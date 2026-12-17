@@ -41,7 +41,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -77,7 +76,6 @@ import com.wanbaohe.calendar.data.CalendarUiState
 import com.wanbaohe.calendar.data.CHINESE_HOUR_SLOTS
 import com.wanbaohe.calendar.data.DaYunItem
 import com.wanbaohe.calendar.data.LunarCalendarCalculator
-import com.wanbaohe.calendar.data.formatLunarMonthDay
 import com.wanbaohe.calendar.data.getChineseHourSlot
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
@@ -102,6 +100,7 @@ fun BaZiTab(
     onAiBaZiClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val localizer = rememberCalendarLocalizer()
     var showDatePicker by remember { mutableStateOf(false) }
     val baZi = state.baZiData ?: return
     val baZiLunar = remember(state.baZiYear, state.baZiMonth, state.baZiDay) {
@@ -147,7 +146,7 @@ fun BaZiTab(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${stringResource(R.string.lunar_label)} ${formatLunarMonthDay(baZiLunar.monthName, baZiLunar.dayName, baZiLunar.isLeapMonth)} ${selectedHourSlot.displayName}",
+                        text = "${stringResource(R.string.lunar_label)} ${localizer.lunarMonthDay(baZiLunar.month, baZiLunar.day, baZiLunar.isLeapMonth)} · ${localizer.chineseHourName(selectedHourSlot)}",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -198,7 +197,7 @@ fun BaZiTab(
                             }
                             Column(horizontalAlignment = if (isSelected) Alignment.Start else Alignment.CenterHorizontally) {
                                 Text(
-                                    text = option.label,
+                                    text = localizer.chineseHourChipLabel(option),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                     color = labelColor
                                 )
@@ -293,6 +292,8 @@ fun BaZiTab(
 private fun NatalChartCard(
     baZi: com.wanbaohe.calendar.data.BaZiData
 ) {
+    val localizer = rememberCalendarLocalizer()
+    val pillars = listOf(baZi.yearPillar, baZi.monthPillar, baZi.dayPillar, baZi.hourPillar)
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(16.dp),
@@ -304,7 +305,7 @@ private fun NatalChartCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.natal_chart_label),
                         style = MaterialTheme.typography.labelSmall,
@@ -318,15 +319,16 @@ private fun NatalChartCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "${stringResource(R.string.day_master)}：${baZi.dayMaster}${getWuXingForGan(baZi.dayMaster)}",
+                        text = localizer.baziDayMaster(baZi.dayMaster),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${baZi.strength}·${baZi.favorableElements}",
+                        text = "${localizer.baziStrength(baZi.strength)} · ${localizer.baziFavorable(baZi.favorableElements)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -338,16 +340,17 @@ private fun NatalChartCard(
             // 十神行
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf(baZi.yearPillar, baZi.monthPillar, baZi.dayPillar, baZi.hourPillar).forEach {
+                pillars.forEach {
                     Text(
-                        text = it.shiShen,
+                        text = localizer.shiShen(it.shiShen),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (it.shiShen == "日主") MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.width(60.dp)
+                        maxLines = 2,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -357,12 +360,14 @@ private fun NatalChartCard(
             // 天干行
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf(baZi.yearPillar, baZi.monthPillar, baZi.dayPillar, baZi.hourPillar).forEach {
+                pillars.forEach {
                     PillarBox(
-                        text = it.tianGan,
-                        isHighlight = it.shiShen == "日主"
+                        text = localizer.stemLabel(it.tianGan),
+                        isChinese = localizer.isChinese,
+                        isHighlight = it.shiShen == "日主",
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -372,10 +377,15 @@ private fun NatalChartCard(
             // 地支行
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf(baZi.yearPillar, baZi.monthPillar, baZi.dayPillar, baZi.hourPillar).forEach {
-                    PillarBox(text = it.diZhi, isHighlight = false)
+                pillars.forEach {
+                    PillarBox(
+                        text = localizer.branchLabel(it.diZhi),
+                        isChinese = localizer.isChinese,
+                        isHighlight = false,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
@@ -384,7 +394,7 @@ private fun NatalChartCard(
             // 柱名行
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
                     stringResource(R.string.year_pillar),
@@ -397,7 +407,8 @@ private fun NatalChartCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.width(60.dp)
+                        maxLines = 2,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -407,32 +418,40 @@ private fun NatalChartCard(
 
 /** 八字方格 */
 @Composable
-private fun PillarBox(text: String, isHighlight: Boolean) {
+private fun PillarBox(
+    text: String,
+    isChinese: Boolean,
+    isHighlight: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Box(
-        modifier = Modifier
-            .size(60.dp)
+        modifier = modifier
+            .height(60.dp)
             .glassBackground(
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                color = if (isHighlight) MaterialTheme.colorScheme.onPrimaryContainer
+                color = if (isHighlight) MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.surfaceContainer
             )
-            .then(
-                if (!isHighlight) Modifier.border(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant,
-                    ThemeCorners(OneBoxDesignSystem.mediumRadius)
-                ) else Modifier
-            ),
+            .padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp
-            ),
+            style = if (isChinese) {
+                MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 28.sp
+                )
+            } else {
+                MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 16.sp
+                )
+            },
             color = if (isHighlight) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.onSurface
+            else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 2
         )
     }
 }
@@ -440,6 +459,7 @@ private fun PillarBox(text: String, isHighlight: Boolean) {
 /** 大运走势卡片：宽度足够时平铺全部大运，窄屏退化为可横向滑动的时间轴 */
 @Composable
 private fun DaYunCard(daYunList: List<DaYunItem>) {
+    val localizer = rememberCalendarLocalizer()
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(16.dp),
@@ -450,7 +470,7 @@ private fun DaYunCard(daYunList: List<DaYunItem>) {
                 .padding(20.dp)
         ) {
             val spacing = 10.dp
-            val minStepWidth = 88.dp
+            val minStepWidth = if (localizer.isChinese) 88.dp else 112.dp
             // 当前宽度能完整容纳几步；容不下才启用横向滚动
             val columns = ((maxWidth.value + spacing.value) / (minStepWidth.value + spacing.value))
                 .toInt().coerceAtLeast(1)
@@ -494,6 +514,7 @@ private fun DaYunCard(daYunList: List<DaYunItem>) {
                             items(daYunList, key = { it.startYear }) { item ->
                                 DaYunStep(
                                     item = item,
+                                    localizer = localizer,
                                     modifier = Modifier.width(minStepWidth)
                                 )
                             }
@@ -507,6 +528,7 @@ private fun DaYunCard(daYunList: List<DaYunItem>) {
                             daYunList.forEach { item ->
                                 DaYunStep(
                                     item = item,
+                                    localizer = localizer,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -538,8 +560,8 @@ private fun DaYunCard(daYunList: List<DaYunItem>) {
                         Text(
                             text = stringResource(
                                 R.string.current_dayun,
-                                current.ganZhi,
-                                getRandomDaYunDesc(current.ganZhi)
+                                localizer.ganZhiPair(current.ganZhi),
+                                localizer.baziDaYunDesc(current.ganZhi)
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -557,6 +579,7 @@ private fun DaYunCard(daYunList: List<DaYunItem>) {
 @Composable
 private fun DaYunStep(
     item: DaYunItem,
+    localizer: CalendarLocalizer,
     modifier: Modifier = Modifier
 ) {
     val gan = item.ganZhi.take(1)
@@ -593,26 +616,39 @@ private fun DaYunStep(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        if (localizer.isChinese) {
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = gan,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp
+                    ),
+                    color = inkColor
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = zhi,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp
+                    ),
+                    color = inkColor
+                )
+            }
+        } else {
             Text(
-                text = gan,
-                style = MaterialTheme.typography.titleLarge.copy(
+                text = localizer.ganZhiPair(item.ganZhi),
+                style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp
+                    lineHeight = 18.sp
                 ),
-                color = inkColor
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = zhi,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp
-                ),
-                color = inkColor
+                color = inkColor,
+                textAlign = TextAlign.Center,
+                maxLines = 2
             )
         }
 
@@ -657,6 +693,7 @@ private fun DaYunStep(
 /** 五行分布卡片 */
 @Composable
 private fun WuXingCard(wuXingDist: Map<String, Float>) {
+    val localizer = rememberCalendarLocalizer()
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(16.dp),
@@ -696,10 +733,11 @@ private fun WuXingCard(wuXingDist: Map<String, Float>) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "$element ($strength)",
+                        text = "${localizer.element(element)} ($strength)",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                         color = color,
-                        modifier = Modifier.width(80.dp)
+                        maxLines = 1,
+                        modifier = Modifier.width(if (localizer.isChinese) 88.dp else 132.dp)
                     )
                     LinearProgressIndicator(
                         progress = { (value / 100f).coerceIn(0f, 1f) },
@@ -727,6 +765,7 @@ private fun WuXingCard(wuXingDist: Map<String, Float>) {
 /** 流年详批卡片 */
 @Composable
 private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
+    val localizer = rememberCalendarLocalizer()
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(16.dp),
@@ -769,31 +808,44 @@ private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
                     modifier = Modifier
                         .glassBackground(
                             shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = MaterialTheme.colorScheme.primaryContainer
                         )
                         .padding(horizontal = 12.dp, vertical = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = fortune.ganZhiYear.substring(0, 1),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Text(
-                            text = fortune.ganZhiYear.substring(1, 2),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        if (localizer.isChinese && fortune.ganZhiYear.length >= 2) {
+                            Text(
+                                text = fortune.ganZhiYear.substring(0, 1),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = fortune.ganZhiYear.substring(1, 2),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        } else {
+                            Text(
+                                text = localizer.ganZhiPair(fortune.ganZhiYear),
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    lineHeight = 18.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.width(64.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "${fortune.year}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
                         )
                     }
                 }
@@ -803,13 +855,13 @@ private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
                 // 运势描述
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = fortune.title,
+                        text = localizer.baziFortuneTitle(fortune.templateIndex, fortune.title),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = fortune.description,
+                        text = localizer.baziFortuneDesc(fortune.templateIndex, fortune.description),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 20.sp
@@ -820,11 +872,11 @@ private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
                     // 标签
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FortuneTag(
-                            text = "FORTUNE:${fortune.fortuneScore}%",
+                            text = stringResource(R.string.fortune_score, fortune.fortuneScore),
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         FortuneTag(
-                            text = "CAREER:${fortune.careerLevel}",
+                            text = stringResource(R.string.career_level, localizer.baziCareerLevel(fortune.careerLevel)),
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
                     }
@@ -841,6 +893,7 @@ private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
                 fortune.monthlyFortunes.forEach { mf ->
                     MonthFortuneCard(
                         fortune = mf,
+                        localizer = localizer,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -867,6 +920,7 @@ private fun FortuneTag(text: String, color: Color) {
 @Composable
 private fun MonthFortuneCard(
     fortune: com.wanbaohe.calendar.data.MonthlyFortune,
+    localizer: CalendarLocalizer,
     modifier: Modifier = Modifier
 ) {
     val tagColor = when (fortune.tagType) {
@@ -881,21 +935,24 @@ private fun MonthFortuneCard(
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = "${fortune.monthDisplay}·${fortune.ganZhi}",
+                text = "${localizer.monthName(fortune.monthNumber)} · ${localizer.ganZhiPair(fortune.ganZhi)}",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = fortune.keyword,
+                text = localizer.baziMonthKeyword(fortune.templateIndex, fortune.keyword),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = fortune.tag,
+                text = localizer.baziMonthTag(fortune.templateIndex, fortune.tag),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = tagColor
+                color = tagColor,
+                maxLines = 2
             )
         }
     }
@@ -952,7 +1009,7 @@ private fun AiBaZiCard(onClick: () -> Unit) {
                     .size(48.dp)
                     .glassBackground(
                         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = MaterialTheme.colorScheme.primaryContainer
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -992,24 +1049,5 @@ private fun AiBaZiCard(onClick: () -> Unit) {
             }
         }
     }
-}
-
-private fun getWuXingForGan(gan: String): String = when (gan) {
-    "甲", "乙" -> "木"
-    "丙", "丁" -> "火"
-    "戊", "己" -> "土"
-    "庚", "辛" -> "金"
-    "壬", "癸" -> "水"
-    else -> ""
-}
-
-private fun getRandomDaYunDesc(ganZhi: String): String {
-    val descs = listOf(
-        "水势壮阔，利于事业开拓与资源广进",
-        "火旺土生，财运稳健，宜守成发展",
-        "木气生发，学业有成，事业上升期",
-        "金水相生，贵人运佳，适合拓展人脉"
-    )
-    return descs[ganZhi.hashCode().and(0x3)]
 }
 

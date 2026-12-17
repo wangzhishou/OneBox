@@ -185,6 +185,8 @@ object LunarJavaBridge {
 
         val fotoYear = callInt(foto, "getYear")
         if (fotoYear <= 0) return null
+        val rawFotoMonth = callInt(foto, "getMonth")
+        val fotoDay = callInt(foto, "getDay").coerceIn(1, 30)
 
         // 解析因果犯忌列表
         val rawFestivals = callObjectList(foto, "getFestivals")
@@ -201,6 +203,9 @@ object LunarJavaBridge {
 
         return FotoData(
             year = fotoYear,
+            month = kotlin.math.abs(rawFotoMonth).coerceIn(1, 12),
+            day = fotoDay,
+            isLeapMonth = rawFotoMonth < 0,
             yearInChinese = callString(foto, "getYearInChinese"),
             monthInChinese = callString(foto, "getMonthInChinese"),
             dayInChinese = callString(foto, "getDayInChinese"),
@@ -229,6 +234,8 @@ object LunarJavaBridge {
 
         val taoYear = callInt(tao, "getYear")
         if (taoYear <= 0) return null
+        val rawTaoMonth = callInt(tao, "getMonth")
+        val taoDay = callInt(tao, "getDay").coerceIn(1, 30)
 
         // 解析节日列表
         val rawFestivals = callObjectList(tao, "getFestivals")
@@ -241,6 +248,9 @@ object LunarJavaBridge {
 
         return TaoData(
             year = taoYear,
+            month = kotlin.math.abs(rawTaoMonth).coerceIn(1, 12),
+            day = taoDay,
+            isLeapMonth = rawTaoMonth < 0,
             yearInChinese = callString(tao, "getYearInChinese"),
             monthInChinese = callString(tao, "getMonthInChinese"),
             dayInChinese = callString(tao, "getDayInChinese"),

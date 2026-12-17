@@ -33,6 +33,7 @@ import com.wanbaohe.calendar.data.LunarTimeSlot
 import com.wanbaohe.calendar.data.UpcomingFestivalItem
 import com.wanbaohe.calendar.data.YiJi
 import com.wanbaohe.calendar.data.getChineseHourSlot
+import com.wanbaohe.calendar.ui.CalendarLocalizer
 import java.time.LocalDate
 import java.time.Month
 import java.time.format.TextStyle
@@ -55,10 +56,12 @@ data class CalendarShareCardData(
     val solarDay: Int,
     val lunarMonthName: String,
     val lunarDayName: String,
+    val lunarBannerText: String,
     val ganZhiYear: String,
     val ganZhiMonth: String,
     val ganZhiDay: String,
     val zodiac: String,
+    val zodiacDisplay: String,
     val weekday: String,
     val weekdayEn: String,
     val yi: List<String>,
@@ -222,6 +225,7 @@ data class CalendarShareRenderOptions(
 data class CalendarShareLuckyHour(
     val name: String,
     val range: String,
+    val startHour: Int = 0,
 )
 
 /**
@@ -243,7 +247,8 @@ fun List<LunarTimeSlot>.toShareLuckyHours(): List<CalendarShareLuckyHour> {
         .map { (slot, hour) ->
             CalendarShareLuckyHour(
                 name = getChineseHourSlot(hour).displayName + "时",
-                range = slot.timeRange.replace("-", "–")
+                range = slot.timeRange.replace("-", "–"),
+                startHour = hour,
             )
         }
 }
@@ -313,6 +318,7 @@ fun buildCalendarShareCardData(
     note: String,
     labels: CalendarShareLabels,
     palette: CalendarSharePalette,
+    localizer: CalendarLocalizer,
 ): CalendarShareCardData? {
     val date = runCatching { LocalDate.of(year, month, day) }.getOrNull() ?: return null
 
@@ -320,22 +326,28 @@ fun buildCalendarShareCardData(
         solarYear = year,
         solarMonth = month,
         solarDay = day,
-        lunarMonthName = LunarCalendarCalculator.normalizeLunarMonthName(
-            monthName = lunar.monthName,
-            isLeapMonth = lunar.isLeapMonth
+        lunarMonthName = localizer.lunarMonthShortName(lunar.month, lunar.isLeapMonth),
+        lunarDayName = localizer.lunarDayName(lunar.day),
+        lunarBannerText = localizer.shareLunarBanner(
+            lunarPrefix = labels.lunarPrefix,
+            month = lunar.month,
+            day = lunar.day,
+            isLeapMonth = lunar.isLeapMonth,
         ),
-        lunarDayName = lunar.dayName,
-        ganZhiYear = lunar.ganZhiYear,
-        ganZhiMonth = lunar.ganZhiMonth,
-        ganZhiDay = lunar.ganZhiDay,
+        ganZhiYear = localizer.ganZhiPair(lunar.ganZhiYear),
+        ganZhiMonth = localizer.ganZhiPair(lunar.ganZhiMonth),
+        ganZhiDay = localizer.ganZhiPair(lunar.ganZhiDay),
         zodiac = lunar.zodiac,
+        zodiacDisplay = if (localizer.isChinese) localizer.zodiac(lunar.zodiac) else localizer.shareZodiacYear(lunar.zodiac),
         weekday = LunarCalendarCalculator.getWeekDayName(year, month, day),
         weekdayEn = date.dayOfWeek
             .getDisplayName(TextStyle.SHORT, labels.locale.takeUnless { it.language == "zh" } ?: Locale.ENGLISH)
             .uppercase(labels.locale),
-        yi = yiJi.yi.filter { it.isNotBlank() }.take(MAX_YI_JI_ITEMS),
-        ji = yiJi.ji.filter { it.isNotBlank() }.take(MAX_YI_JI_ITEMS),
-        luckyHours = luckyHours.take(3),
+        yi = yiJi.yi.filter { it.isNotBlank() }.take(MAX_YI_JI_ITEMS).map(localizer::yiJi),
+        ji = yiJi.ji.filter { it.isNotBlank() }.take(MAX_YI_JI_ITEMS).map(localizer::yiJi),
+        luckyHours = luckyHours.take(3).map { hour ->
+            hour.copy(name = localizer.chineseHourNameForHour(hour.startHour))
+        },
         todayFestivals = todayFestivals,
         upcomingFestivals = upcomingFestivals,
         weather = weather?.takeIf { it.hasContent },

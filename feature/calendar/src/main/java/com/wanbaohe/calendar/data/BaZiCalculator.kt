@@ -240,7 +240,7 @@ object BaZiCalculator {
         val zodiac = LunarCalendarCalculator.getZodiac(targetYear)
 
         // 简化运势生成
-        val seed = (birthYear * 100 + birthMonth) xor targetYear
+        val seed = kotlin.math.abs((birthYear * 100 + birthMonth) xor targetYear)
         val score = 60 + (seed % 35)
         val careerLevel = if (score > 80) "TOP" else if (score > 60) "GOOD" else "FAIR"
 
@@ -249,29 +249,34 @@ object BaZiCalculator {
             "乘风破浪·鹏程万里", "稳中求进·厚积薄发"
         )
         val descriptions = listOf(
-            "本年${yearGan}木遇干，水生木旺，才华得以施展。需注意辰辰自刑，情绪波动较大，凡事三思而后行。",
-            "流年运势稳健，事业有贵人相助，财运亨通。注意健康方面需多加留意。",
+            "本年干支相济，才华得以施展。需留意情绪波动，凡事三思而后行。",
+            "流年运势稳健，事业有贵人相助，财运亨通。健康方面需多加留意。",
             "本年运势向好，学业事业皆有进展，人际关系和谐。宜主动出击，把握良机。",
             "本年宜守不宜攻，稳扎稳打方为上策。下半年运势回升，可适当拓展。"
         )
+        val templateIdx = seed % titles.size
 
         val monthlyFortunes = (2..4).map { m ->
             val mGanIdx = ((targetYear - 4) % 10 * 2 + m) % 10
             val mZhiIdx = (m + 1) % 12
+            val idx = (m - 2) % 4
             MonthlyFortune(
-                ganZhi = "${TIAN_GAN[mGanIdx]}${DI_ZHI[mZhiIdx]}",
+                ganZhi = "${TIAN_GAN[(mGanIdx + 10) % 10]}${DI_ZHI[(mZhiIdx + 12) % 12]}",
+                monthNumber = m,
                 monthDisplay = "${m}月",
-                keyword = listOf("伤官见官", "七杀当令", "正财合身", "偏印夺食")[(m - 2) % 4],
-                tag = listOf("忌争执", "利开拓", "财运亨通", "宜学习")[(m - 2) % 4],
-                tagType = listOf("negative", "positive", "positive", "neutral")[(m - 2) % 4]
+                keyword = listOf("伤官见官", "七杀当令", "正财合身", "偏印夺食")[idx],
+                tag = listOf("忌争执", "利开拓", "财运亨通", "宜学习")[idx],
+                templateIndex = idx,
+                tagType = listOf("negative", "positive", "positive", "neutral")[idx]
             )
         }
 
         return FortuneData(
             year = targetYear,
             ganZhiYear = ganZhiYear,
-            title = titles[seed % titles.size],
-            description = descriptions[seed % descriptions.size],
+            title = titles[templateIdx],
+            description = descriptions[templateIdx],
+            templateIndex = templateIdx,
             fortuneScore = score,
             careerLevel = careerLevel,
             monthlyFortunes = monthlyFortunes

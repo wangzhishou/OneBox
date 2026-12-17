@@ -67,6 +67,7 @@ import com.wanbaohe.app.daily.model.DailyCalendarInfo
 import com.wanbaohe.app.daily.model.DailyTimeScope
 import com.wanbaohe.app.daily.model.DailyViewMode
 import com.wanbaohe.calendar.data.LunarCalendarCalculator
+import com.wanbaohe.calendar.ui.rememberCalendarLocalizer
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -264,15 +265,24 @@ private fun LunarAlmanacStrip(
     info: DailyCalendarInfo,
     onClick: () -> Unit,
 ) {
+    val localizer = rememberCalendarLocalizer()
     val shape = ThemeCorners(12.dp)
-    val yiText = info.yiPreview.takeIf { it.isNotBlank() }?.let {
+    val sep = localizer.listSeparator()
+    val yiJoined = info.yiItems.map(localizer::yiJi).joinToString(sep)
+    val jiJoined = info.jiItems.map(localizer::yiJi).joinToString(sep)
+    val yiText = yiJoined.takeIf { it.isNotBlank() }?.let {
         stringResource(CoreR.string.daily_almanac_yi_prefix, it)
     }
-    val jiText = info.jiPreview.takeIf { it.isNotBlank() }?.let {
+    val jiText = jiJoined.takeIf { it.isNotBlank() }?.let {
         stringResource(CoreR.string.daily_almanac_ji_prefix, it)
     }
-    val lunarLabel = "${stringResource(CoreR.string.daily_lunar_prefix)}${info.lunarMonthDay}"
+    val lunarLabel = localizer.dailyStripLunarDate(info.lunarMonth, info.lunarDay, info.isLeapMonth)
     val summary = listOfNotNull(lunarLabel, yiText, jiText).joinToString(" · ")
+    val festivalLabel = if (!info.festivalName.isNullOrBlank() && info.festivalType != null) {
+        localizer.festivalName(info.festivalName, info.festivalType)
+    } else {
+        null
+    }
 
     Row(
         modifier = Modifier
@@ -295,7 +305,7 @@ private fun LunarAlmanacStrip(
             modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.primary,
         )
-        if (!info.festivalOrTerm.isNullOrBlank()) {
+        if (!festivalLabel.isNullOrBlank()) {
             Box(
                 modifier = Modifier
                     .glassBackground(
@@ -307,7 +317,7 @@ private fun LunarAlmanacStrip(
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             ) {
                 Text(
-                    text = info.festivalOrTerm,
+                    text = festivalLabel,
                     style = MaterialTheme.typography.labelSmallEmphasized,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                     maxLines = 1,
@@ -534,6 +544,7 @@ private fun DailyMonthCalendarSheet(
         mutableStateOf(YearMonth.from(selectedDate))
     }
     val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val localizer = rememberCalendarLocalizer()
     val monthDays = remember(displayedMonth) {
         LunarCalendarCalculator.getMonthCalendarDays(displayedMonth.year, displayedMonth.monthValue)
     }
@@ -669,7 +680,7 @@ private fun DailyMonthCalendarSheet(
                                 maxLines = 1,
                             )
                             Text(
-                                text = dayInfo.lunarDayName,
+                                text = localizer.gridLunarLabel(dayInfo),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = when {
                                     isSelected -> MaterialTheme.colorScheme.onPrimaryContainer

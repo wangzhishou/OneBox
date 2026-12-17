@@ -1,0 +1,1193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated localized calendar terminology & format resources -->
+<resources>
+    <string name="calendar_bazi_favorable_fmt">Favors %1$s &amp; %2$s</string>
+    <string name="calendar_career_fair">Steady</string>
+    <string name="calendar_career_good">Favorable</string>
+    <string name="calendar_career_top">Strong</string>
+    <string name="calendar_chinese_hour_fmt">%1$s Hour</string>
+    <string name="calendar_chong_animal_ganzhi_fmt">%1$s (%2$s)</string>
+    <string name="calendar_chong_fmt">Clash %1$s</string>
+    <string name="calendar_day_master_fmt">%1$s Day Master</string>
+    <string name="calendar_era_date_full">%1$s %2$d · %3$s</string>
+    <string name="calendar_ganzhi_day_fmt">%1$s Day</string>
+    <string name="calendar_ganzhi_hour_fmt">%1$s Hour</string>
+    <string name="calendar_ganzhi_month_fmt">%1$s Month</string>
+    <string name="calendar_ganzhi_pair_fmt">%1$s %2$s</string>
+    <string name="calendar_ganzhi_summary_fmt">%1$s · %2$s · %3$s</string>
+    <string name="calendar_ganzhi_year_fmt">%1$s Year</string>
+    <string name="calendar_holiday_badge_rest">Off</string>
+    <string name="calendar_jianchu_day_fmt">%1$s Day</string>
+    <string name="calendar_leap_month_fmt">Leap %1$s</string>
+    <string name="calendar_list_separator">, </string>
+    <string name="calendar_luck_auspicious">Auspicious</string>
+    <string name="calendar_luck_inauspicious">Inauspicious</string>
+    <string name="calendar_lunar_compact_day">%1$d</string>
+    <string name="calendar_lunar_compact_leap_month">L%1$d</string>
+    <string name="calendar_lunar_compact_month">M%1$d</string>
+    <string name="calendar_lunar_daily_strip_fmt">Lunar M%1$d D%2$d</string>
+    <string name="calendar_lunar_daily_strip_leap_fmt">Lunar L%1$d D%2$d</string>
+    <string name="calendar_lunar_month_day_inline">%1$s %2$s</string>
+    <string name="calendar_sha_fmt">Sha %1$s</string>
+    <string name="calendar_share_lunar_banner_fmt">%1$s · %2$s</string>
+    <string name="calendar_share_zodiac_year_fmt">Year of the %1$s</string>
+    <string name="calendar_star28_fmt">%1$s Mansion</string>
+    <string name="calendar_taishen_fmt">%1$s · %2$s</string>
+    <string name="calendar_tao_full_chronicle">Daoist Era %1$d · %2$s · %3$s · %4$s · %5$s · %6$s</string>
+    <string name="calendar_tianshen_black_path">Black Path</string>
+    <string name="calendar_tianshen_yellow_path">Yellow Path</string>
+    <string name="calendar_xiu_with_luck_fmt">%1$s (%2$s)</string>
+
+    <string-array name="calendar_all_festival_names">
+        <item>New Year\'s Day</item>
+        <item>Valentine\'s Day</item>
+        <item>Women\'s Day</item>
+        <item>Arbor Day</item>
+        <item>Consumer Rights Day</item>
+        <item>April Fools\' Day</item>
+        <item>Earth Day</item>
+        <item>Labor Day</item>
+        <item>Youth Day</item>
+        <item>Nurses Day</item>
+        <item>Children\'s Day</item>
+        <item>Environment Day</item>
+        <item>CPC Founding Day</item>
+        <item>PLA Day</item>
+        <item>VJ Day</item>
+        <item>Teachers\' Day</item>
+        <item>National Day</item>
+        <item>Halloween</item>
+        <item>All Saints\' Day</item>
+        <item>Singles\' Day</item>
+        <item>National Memorial Day</item>
+        <item>Christmas Eve</item>
+        <item>Christmas Day</item>
+        <item>New Year\'s Eve</item>
+        <item>Student Safety Day</item>
+        <item>Mother\'s Day</item>
+        <item>Father\'s Day</item>
+        <item>Thanksgiving</item>
+        <item>Black Friday</item>
+        <item>Spring Festival</item>
+        <item>Lantern Festival</item>
+        <item>Dragon Head Day</item>
+        <item>Shangsi Festival</item>
+        <item>Qingming Festival</item>
+        <item>Dragon Boat Festival</item>
+        <item>Qixi Festival</item>
+        <item>Ghost Festival</item>
+        <item>Mid-Autumn Festival</item>
+        <item>Double Ninth Festival</item>
+        <item>Winter Clothing Day</item>
+        <item>Lower Yuan Festival</item>
+        <item>Laba Festival</item>
+        <item>Little New Year</item>
+        <item>Lunar New Year\'s Eve</item>
+        <item>National &amp; Mid-Autumn</item>
+    </string-array>
+    <string-array name="calendar_all_festival_short_names">
+        <item>NYD</item>
+        <item>Val.</item>
+        <item>Women</item>
+        <item>Arbor</item>
+        <item>Rights</item>
+        <item>Fools</item>
+        <item>Earth</item>
+        <item>Labor</item>
+        <item>Youth</item>
+        <item>Nurse</item>
+        <item>Kids</item>
+        <item>Env.</item>
+        <item>CPC</item>
+        <item>PLA</item>
+        <item>VJ Day</item>
+        <item>Teach</item>
+        <item>Nat\'l</item>
+        <item>Hallow</item>
+        <item>Saints</item>
+        <item>11.11</item>
+        <item>Memor.</item>
+        <item>Xmas E</item>
+        <item>Xmas</item>
+        <item>NYE</item>
+        <item>Safety</item>
+        <item>Mom</item>
+        <item>Dad</item>
+        <item>Thanks</item>
+        <item>BlkFri</item>
+        <item>CNY</item>
+        <item>Lantern</item>
+        <item>Dragon</item>
+        <item>Shangsi</item>
+        <item>Qingm.</item>
+        <item>D.Boat</item>
+        <item>Qixi</item>
+        <item>Ghost</item>
+        <item>MidAut</item>
+        <item>Dbl 9</item>
+        <item>Hanyi</item>
+        <item>Xiayuan</item>
+        <item>Laba</item>
+        <item>L.NY</item>
+        <item>CNY Eve</item>
+        <item>Nat/MA</item>
+    </string-array>
+    <string-array name="calendar_bazi_dayun_descs">
+        <item>Smooth momentum with helpful mentors and steady career growth</item>
+        <item>Build depth steadily; focus on your core craft for lasting gains</item>
+        <item>Fresh opportunities emerge; explore measured expansion</item>
+        <item>Steady and balanced progress bringing enduring stability</item>
+    </string-array>
+    <string-array name="calendar_bazi_fortune_descs">
+        <item>Your talents shine this year with supportive energy. Stay mindful of mood swings and think ahead before acting.</item>
+        <item>Steady annual momentum with strong career support and healthy finances. Remember to prioritize rest and wellness.</item>
+        <item>Upward trend across work, study, and relationships. Take initiative and seize promising openings.</item>
+        <item>Favor consolidation over haste early on. Momentum strengthens in the second half for measured expansion.</item>
+    </string-array>
+    <string-array name="calendar_bazi_fortune_titles">
+        <item>Rising Dragon · Breakthrough Year</item>
+        <item>Turning Tide · Clear Skies Ahead</item>
+        <item>Riding the Wind · Broad Horizons</item>
+        <item>Steady Progress · Deep Foundations</item>
+    </string-array>
+    <string-array name="calendar_bazi_month_keywords">
+        <item>Officer Clash</item>
+        <item>Seven Killings Peak</item>
+        <item>Direct Wealth Harmony</item>
+        <item>Indirect Resource Shift</item>
+    </string-array>
+    <string-array name="calendar_bazi_month_tags">
+        <item>Avoid Disputes</item>
+        <item>Good for Growth</item>
+        <item>Strong Finances</item>
+        <item>Great for Study</item>
+    </string-array>
+    <string-array name="calendar_directions">
+        <item>North</item>
+        <item>Northeast</item>
+        <item>East</item>
+        <item>Southeast</item>
+        <item>South</item>
+        <item>Southwest</item>
+        <item>West</item>
+        <item>Northwest</item>
+        <item>Center</item>
+    </string-array>
+    <string-array name="calendar_elements">
+        <item>Wood</item>
+        <item>Fire</item>
+        <item>Earth</item>
+        <item>Metal</item>
+        <item>Water</item>
+    </string-array>
+    <string-array name="calendar_foto_memorials">
+        <item>Maitreya Bodhisattva\'s Birthday</item>
+        <item>Dipankara Buddha\'s Birthday</item>
+        <item>Shakyamuni\'s Renunciation</item>
+        <item>Shakyamuni\'s Parinirvana</item>
+        <item>Avalokiteshvara\'s Birthday</item>
+        <item>Samantabhadra\'s Birthday</item>
+        <item>Cundi Bodhisattva\'s Birthday</item>
+        <item>Manjushri\'s Birthday</item>
+        <item>Shakyamuni Buddha\'s Birthday</item>
+        <item>Vesak (Auspicious Buddha Day)</item>
+        <item>Medicine King Bodhisattva\'s Birthday</item>
+        <item>Sangharama Bodhisattva\'s Birthday</item>
+        <item>Skanda Bodhisattva\'s Birthday</item>
+        <item>Avalokiteshvara\'s Enlightenment</item>
+        <item>Mahasthamaprapta\'s Birthday</item>
+        <item>Ullambana (Buddha\'s Joyful Day)</item>
+        <item>Nagarjuna\'s Birthday</item>
+        <item>Ksitigarbha\'s Birthday</item>
+        <item>Chandraprabha\'s Birthday</item>
+        <item>Dipankara Buddha\'s Birthday</item>
+        <item>Marici Bodhisattva\'s Birthday</item>
+        <item>Avalokiteshvara\'s Renunciation</item>
+        <item>Medicine Buddha\'s Birthday</item>
+        <item>Bodhidharma\'s Birthday</item>
+        <item>Manjushri\'s Renunciation</item>
+        <item>Amitabha Buddha\'s Birthday</item>
+        <item>Suryaprabha\'s Birthday</item>
+        <item>Shakyamuni\'s Enlightenment</item>
+        <item>Kitchen Guardian Bodhisattva\'s Birthday</item>
+        <item>Avatamsaka Bodhisattva\'s Birthday</item>
+    </string-array>
+    <string-array name="calendar_foto_names">
+        <item>Yang Gong Taboo Day</item>
+        <item>Four Heavenly Kings Inspection</item>
+        <item>Big Dipper Descent</item>
+        <item>New Moon</item>
+        <item>Full Moon</item>
+        <item>Dark Moon</item>
+        <item>Thunder Fast Day</item>
+        <item>Nine Poison Days</item>
+        <item>Human Spirit in Yin</item>
+        <item>Hearth Deity Report</item>
+        <item>Heavenly La · Jade Emperor Audit</item>
+        <item>Assembly of Ten Thousand Deities</item>
+        <item>Five Emptiness Taboo</item>
+        <item>Six Losses Taboo</item>
+        <item>Upper Assembly Day</item>
+        <item>5th Hell King Yama\'s Birthday</item>
+        <item>Jade Emperor\'s Birthday</item>
+        <item>Three Officials Descent</item>
+        <item>Upper Yuan Assembly</item>
+        <item>Master Changchun\'s Birthday</item>
+        <item>Three Corpses Report</item>
+        <item>Heaven &amp; Earth Granary Opening</item>
+        <item>1st Hell King Qinguang\'s Birthday</item>
+        <item>Earth Deity\'s Birthday</item>
+        <item>Wenchang Emperor\'s Birthday</item>
+        <item>Donghua Emperor\'s Birthday</item>
+        <item>Buddha\'s Renunciation Day</item>
+        <item>3rd Hell King Songdi\'s Birthday</item>
+        <item>Emperor Zhang\'s Birthday</item>
+        <item>Buddha\'s Parinirvana Day</item>
+        <item>Laozi\'s Birthday</item>
+        <item>Eastern General Du\'s Birthday</item>
+        <item>4th Hell King Wuguan\'s Birthday</item>
+        <item>Confucius Memorial Day</item>
+        <item>Avalokiteshvara\'s Birthday</item>
+        <item>Samantabhadra\'s Birthday</item>
+        <item>2nd Hell King Chujiang\'s Birthday</item>
+        <item>Xuantian Emperor\'s Birthday</item>
+        <item>6th Hell King Biancheng\'s Birthday</item>
+        <item>Ox-Head Spirits Patrol</item>
+        <item>Central Five-Paths Deity\'s Birthday</item>
+        <item>Supreme Heaven Emperor\'s Birthday</item>
+        <item>Xuantan Deity\'s Birthday</item>
+        <item>Cundi Bodhisattva\'s Birthday</item>
+        <item>Central Peak Emperor\'s Birthday</item>
+        <item>Empress Houtu\'s Birthday</item>
+        <item>Three Mao Lords Descent</item>
+        <item>Fertility Goddess\'s Birthday</item>
+        <item>7th Hell King Taishan\'s Birthday</item>
+        <item>Cangjie\'s Birthday</item>
+        <item>Eastern Peak Emperor\'s Birthday</item>
+        <item>8th Hell King Dushi\'s Birthday</item>
+        <item>Virtuous Assembly of Deities</item>
+        <item>Manjushri\'s Birthday</item>
+        <item>Southern, Northern &amp; Western Dippers Descend</item>
+        <item>Shakyamuni Buddha\'s Birthday</item>
+        <item>Good &amp; Evil Attendants Descend</item>
+        <item>9th Hell King Pingdeng\'s Birthday</item>
+        <item>Patriarch Chunyang\'s Birthday</item>
+        <item>Patriarch Zhongli\'s Birthday</item>
+        <item>10th Hell King Zhuanlun\'s Birthday</item>
+        <item>Ziwei Emperor\'s Birthday</item>
+        <item>Goddess of Sight\'s Birthday</item>
+        <item>South Pole Longevity Emperor\'s Birthday</item>
+        <item>Earth La Festival</item>
+        <item>Five Emperors Rank Review</item>
+        <item>Southern Five-Paths Deity\'s Birthday</item>
+        <item>Supreme City God\'s Birthday</item>
+        <item>Lord Bingling\'s Birthday</item>
+        <item>Lord Guan\'s Descent</item>
+        <item>Midnight Heaven-Earth Harmony</item>
+        <item>Cosmic Qi Creation Hour</item>
+        <item>Celestial Master Zhang\'s Birthday</item>
+        <item>Filial Maiden\'s Birthday</item>
+        <item>Skanda Bodhisattva\'s Birthday</item>
+        <item>Jambudvipa Dharma Wheel Turn</item>
+        <item>Jinsu Tathagata\'s Birthday</item>
+        <item>Avalokiteshvara\'s Enlightenment</item>
+        <item>Southern Fire Deity\'s Birthday</item>
+        <item>Thunder Ancestor\'s Birthday</item>
+        <item>Lord Guan\'s Birthday</item>
+        <item>Middle Assembly Day</item>
+        <item>Dao-De La Festival</item>
+        <item>Five Emperors Merit Review</item>
+        <item>Kuixing\'s Birthday</item>
+        <item>Yin Poison Day</item>
+        <item>Master Tan Changzhen\'s Birthday</item>
+        <item>Mahasthamaprapta\'s Birthday</item>
+        <item>Earth Official Registry Review</item>
+        <item>Queen Mother of the West\'s Birthday</item>
+        <item>Tai Sui\'s Birthday</item>
+        <item>Wealth Deity\'s Birthday</item>
+        <item>Ksitigarbha\'s Birthday</item>
+        <item>Perfected Lord Xu\'s Birthday</item>
+        <item>Big Dipper\'s Birthday</item>
+        <item>Kitchen God\'s Birthday</item>
+        <item>Thunder Emperor\'s Birthday</item>
+        <item>Northern Dipper Emperor\'s Birthday</item>
+        <item>Western Five-Paths Deity\'s Birthday</item>
+        <item>Great Clarity Audience</item>
+        <item>Heavenly Inspector Descent</item>
+        <item>Celestial Blessing Hour</item>
+        <item>General Zhang Fei\'s Birthday</item>
+        <item>Kitchen Goddess\'s Birthday</item>
+        <item>Confucius\'s Birthday</item>
+        <item>Four Heavens Assembly</item>
+        <item>Deities\' Inspection</item>
+        <item>Southern Dipper\'s Birthday</item>
+        <item>Nine Dipper Stars Descent</item>
+        <item>Five Plague Deities\' Birthday</item>
+        <item>Doumu\'s Birthday</item>
+        <item>Fengdu Emperor\'s Birthday</item>
+        <item>Xuantian Emperor\'s Ascension</item>
+        <item>Doumu\'s Descent</item>
+        <item>Observance Recommended</item>
+        <item>Lady Meng Po\'s Birthday</item>
+        <item>Golden Dragon King\'s Birthday</item>
+        <item>Sun &amp; Moon Palaces Conjunction</item>
+        <item>Avalokiteshvara\'s Birthday</item>
+        <item>Medicine Buddha\'s Birthday</item>
+        <item>People\'s Year La Festival</item>
+        <item>Four Heavenly Kings Descent</item>
+        <item>Three Mao Lords\' Birthday</item>
+        <item>Lower Assembly Day</item>
+        <item>Bodhidharma\'s Birthday</item>
+        <item>Heavenly Ministry Review</item>
+        <item>Buddha\'s Nirvana Day</item>
+        <item>Lower Yuan Water Registry Review</item>
+        <item>North Pole Ziwei Emperor Descent</item>
+        <item>Western Peak Emperor\'s Birthday</item>
+        <item>Taiyi Savior Lord\'s Birthday</item>
+        <item>Amitabha Buddha\'s Birthday</item>
+        <item>Sun Palace\'s Birthday</item>
+        <item>Immortal Zhang\'s Birthday</item>
+        <item>Inspector Official Descent</item>
+        <item>Northern Five-Paths Deity\'s Birthday</item>
+        <item>Princes\' La Festival</item>
+        <item>Buddha\'s Enlightenment Day</item>
+        <item>First-Decade Wu Day (Princes\' La)</item>
+        <item>Three Primordial Lords Audience</item>
+        <item>Southern Peak Emperor\'s Birthday</item>
+        <item>Heaven-Earth Convergence</item>
+        <item>Tianyou Emperor\'s Birthday</item>
+        <item>Five Sacred Peaks Descent</item>
+        <item>Hearth Official Report</item>
+        <item>Three Pure Ones &amp; Jade Emperor Inspection</item>
+        <item>Avatamsaka Bodhisattva\'s Birthday</item>
+        <item>Deities Descend to Inspect Deeds</item>
+    </string-array>
+    <string-array name="calendar_foto_remarks">
+        <item>Begin observance a day early</item>
+        <item>Observe on Day 29 in short months</item>
+        <item>Also observed on Day 7</item>
+        <item>Major taboo</item>
+        <item>Burn incense &amp; keep vigil</item>
+        <item>Fast &amp; meditate on good</item>
+        <item>Fast across all nine days</item>
+        <item>Strict abstinence advised</item>
+    </string-array>
+    <string-array name="calendar_foto_results">
+        <item>Shortens life cycle</item>
+        <item>Reduces longevity</item>
+        <item>Premature peril &amp; misfortune</item>
+        <item>Brings illness</item>
+        <item>Reduces fortune &amp; lifespan</item>
+        <item>Diminishes lifespan</item>
+        <item>Diminishes lifespan &amp; harms offspring</item>
+        <item>Invites misfortune</item>
+        <item>Risks troubled pregnancy</item>
+        <item>Risks pregnancy complications</item>
+        <item>Risks severe injury</item>
+        <item>Severe peril to couple</item>
+        <item>Risks fire calamity</item>
+        <item>Risks sudden peril</item>
+        <item>Risks poverty &amp; shortened life</item>
+        <item>Deducts lifespan count</item>
+        <item>Risks water calamity</item>
+        <item>Risks severe illness</item>
+        <item>Severe warning within a year</item>
+        <item>Severe nocturnal taboo</item>
+        <item>Invites unusual misfortune</item>
+        <item>Harm to lineage</item>
+        <item>Invites great misfortune</item>
+        <item>Risks grave illness</item>
+        <item>Shortens lifespan</item>
+        <item>Invites major calamity</item>
+        <item>Severe peril to both</item>
+    </string-array>
+    <string-array name="calendar_jianchu_names">
+        <item>Establish</item>
+        <item>Remove</item>
+        <item>Full</item>
+        <item>Balance</item>
+        <item>Stable</item>
+        <item>Initiate</item>
+        <item>Destruction</item>
+        <item>Danger</item>
+        <item>Success</item>
+        <item>Receive</item>
+        <item>Open</item>
+        <item>Close</item>
+    </string-array>
+    <string-array name="calendar_l10n_solar_term_names">
+        <item>Start of Spring</item>
+        <item>Rain Water</item>
+        <item>Awakening of Insects</item>
+        <item>Spring Equinox</item>
+        <item>Qingming</item>
+        <item>Grain Rain</item>
+        <item>Start of Summer</item>
+        <item>Grain Buds</item>
+        <item>Grain in Ear</item>
+        <item>Summer Solstice</item>
+        <item>Minor Heat</item>
+        <item>Major Heat</item>
+        <item>Start of Autumn</item>
+        <item>End of Heat</item>
+        <item>White Dew</item>
+        <item>Autumn Equinox</item>
+        <item>Cold Dew</item>
+        <item>Frost\'s Descent</item>
+        <item>Start of Winter</item>
+        <item>Minor Snow</item>
+        <item>Major Snow</item>
+        <item>Winter Solstice</item>
+        <item>Minor Cold</item>
+        <item>Major Cold</item>
+    </string-array>
+    <string-array name="calendar_l10n_zodiac_animals">
+        <item>Rat</item>
+        <item>Ox</item>
+        <item>Tiger</item>
+        <item>Rabbit</item>
+        <item>Dragon</item>
+        <item>Snake</item>
+        <item>Horse</item>
+        <item>Goat</item>
+        <item>Monkey</item>
+        <item>Rooster</item>
+        <item>Dog</item>
+        <item>Pig</item>
+    </string-array>
+    <string-array name="calendar_lunar_day_names">
+        <item>Day 1</item>
+        <item>Day 2</item>
+        <item>Day 3</item>
+        <item>Day 4</item>
+        <item>Day 5</item>
+        <item>Day 6</item>
+        <item>Day 7</item>
+        <item>Day 8</item>
+        <item>Day 9</item>
+        <item>Day 10</item>
+        <item>Day 11</item>
+        <item>Day 12</item>
+        <item>Day 13</item>
+        <item>Day 14</item>
+        <item>Day 15</item>
+        <item>Day 16</item>
+        <item>Day 17</item>
+        <item>Day 18</item>
+        <item>Day 19</item>
+        <item>Day 20</item>
+        <item>Day 21</item>
+        <item>Day 22</item>
+        <item>Day 23</item>
+        <item>Day 24</item>
+        <item>Day 25</item>
+        <item>Day 26</item>
+        <item>Day 27</item>
+        <item>Day 28</item>
+        <item>Day 29</item>
+        <item>Day 30</item>
+    </string-array>
+    <string-array name="calendar_lunar_month_names">
+        <item>Month 1</item>
+        <item>Month 2</item>
+        <item>Month 3</item>
+        <item>Month 4</item>
+        <item>Month 5</item>
+        <item>Month 6</item>
+        <item>Month 7</item>
+        <item>Month 8</item>
+        <item>Month 9</item>
+        <item>Month 10</item>
+        <item>Month 11</item>
+        <item>Month 12</item>
+    </string-array>
+    <string-array name="calendar_lunar_month_short_names">
+        <item>M1</item>
+        <item>M2</item>
+        <item>M3</item>
+        <item>M4</item>
+        <item>M5</item>
+        <item>M6</item>
+        <item>M7</item>
+        <item>M8</item>
+        <item>M9</item>
+        <item>M10</item>
+        <item>M11</item>
+        <item>M12</item>
+    </string-array>
+    <string-array name="calendar_nayin_names">
+        <item>Sea Gold</item>
+        <item>Sand Gold</item>
+        <item>Furnace Fire</item>
+        <item>Mountain Foot Fire</item>
+        <item>Great Forest Wood</item>
+        <item>Flatland Wood</item>
+        <item>Roadside Earth</item>
+        <item>Wall Earth</item>
+        <item>Sword-Edge Gold</item>
+        <item>Gold Foil</item>
+        <item>Mountaintop Fire</item>
+        <item>Lamp Fire</item>
+        <item>Ravine Water</item>
+        <item>Milky Way Water</item>
+        <item>City Wall Earth</item>
+        <item>Post-Road Earth</item>
+        <item>White Wax Gold</item>
+        <item>Hairpin Gold</item>
+        <item>Willow Wood</item>
+        <item>Mulberry Wood</item>
+        <item>Spring Water</item>
+        <item>Great Stream Water</item>
+        <item>Rooftop Earth</item>
+        <item>Sand Earth</item>
+        <item>Thunderbolt Fire</item>
+        <item>Heavenly Fire</item>
+        <item>Pine &amp; Cypress Wood</item>
+        <item>Pomegranate Wood</item>
+        <item>Long-Flowing Water</item>
+        <item>Great Ocean Water</item>
+    </string-array>
+    <string-array name="calendar_ninestar_names">
+        <item>1 White Water · Dubhe</item>
+        <item>2 Black Earth · Merak</item>
+        <item>3 Jade Wood · Phecda</item>
+        <item>4 Green Wood · Megrez</item>
+        <item>5 Yellow Earth · Alioth</item>
+        <item>6 White Metal · Mizar</item>
+        <item>7 Red Metal · Alkaid</item>
+        <item>8 White Earth · Dongming</item>
+        <item>9 Purple Fire · Yinyuan</item>
+    </string-array>
+    <string-array name="calendar_pengzu_gan">
+        <item>Jia: Avoid opening granaries lest wealth scatter</item>
+        <item>Yi: Avoid planting lest saplings fail to thrive</item>
+        <item>Bing: Avoid repairing stoves lest misfortune strike</item>
+        <item>Ding: Avoid haircuts lest sores afflict the scalp</item>
+        <item>Wu: Avoid acquiring land lest ill fortune follow</item>
+        <item>Ji: Avoid breaking contracts lest both sides lose</item>
+        <item>Geng: Avoid weaving looms lest effort prove vain</item>
+        <item>Xin: Avoid fermenting sauces lest the host miss them</item>
+        <item>Ren: Avoid channeling water lest floods overwhelm</item>
+        <item>Gui: Avoid litigation lest the opponent prevail</item>
+    </string-array>
+    <string-array name="calendar_pengzu_zhi">
+        <item>Zi (Rat): Avoid divination lest trouble be invited</item>
+        <item>Chou (Ox): Avoid investiture lest one not return home</item>
+        <item>Yin (Tiger): Avoid rituals lest spirits not partake</item>
+        <item>Mao (Rabbit): Avoid digging wells lest water taste foul</item>
+        <item>Chen (Dragon): Avoid weeping lest double mourning follow</item>
+        <item>Si (Snake): Avoid distant travel lest wealth be lost</item>
+        <item>Wu (Horse): Avoid roofing lest the house change hands</item>
+        <item>Wei (Goat): Avoid taking medicine lest toxins linger</item>
+        <item>Shen (Monkey): Avoid setting beds lest spirits intrude</item>
+        <item>You (Rooster): Avoid hosting guests lest revelry turn wild</item>
+        <item>Xu (Dog): Avoid dog meat lest nightmares disturb sleep</item>
+        <item>Hai (Pig): Avoid weddings lest ill luck befall the groom</item>
+    </string-array>
+    <string-array name="calendar_shensha_names">
+        <item>Heavenly Grace</item>
+        <item>Rooster Call</item>
+        <item>Mother Granary</item>
+        <item>No Clash</item>
+        <item>Four Phases</item>
+        <item>Call Counterpart</item>
+        <item>Five Harmonies</item>
+        <item>Three Harmonies</item>
+        <item>Removal Spirit</item>
+        <item>Monthly Virtue</item>
+        <item>Monthly Void</item>
+        <item>Monthly Virtue Union</item>
+        <item>Monthly Grace</item>
+        <item>Hour Yin</item>
+        <item>Five Riches</item>
+        <item>Vital Qi</item>
+        <item>Golden Coffer</item>
+        <item>Minister Day</item>
+        <item>Hidden Virtue</item>
+        <item>Six Harmonies</item>
+        <item>Benefit Posterity</item>
+        <item>Azure Dragon</item>
+        <item>Continue Lineage</item>
+        <item>Bright Hall</item>
+        <item>King Day</item>
+        <item>Key Peace</item>
+        <item>Official Day</item>
+        <item>Auspicious Period</item>
+        <item>Fortune Virtue</item>
+        <item>Six Ceremonies</item>
+        <item>Golden Hall</item>
+        <item>Precious Light</item>
+        <item>People\'s Day</item>
+        <item>Approach Day</item>
+        <item>Heavenly Horse</item>
+        <item>Respectful Peace</item>
+        <item>Universal Protection</item>
+        <item>Post Horse</item>
+        <item>Heavenly Empress</item>
+        <item>Yang Virtue</item>
+        <item>Heavenly Joy</item>
+        <item>Heavenly Physician</item>
+        <item>Fate Controller</item>
+        <item>Sacred Heart</item>
+        <item>Jade Canopy</item>
+        <item>Guard Day</item>
+        <item>Hour Virtue</item>
+        <item>Relief Spirit</item>
+        <item>Hour Yang</item>
+        <item>Heavenly Granary</item>
+        <item>Heavenly Shaman</item>
+        <item>Jade Hall</item>
+        <item>Fortune Birth</item>
+        <item>Heavenly Virtue</item>
+        <item>Heavenly Virtue Union</item>
+        <item>Heavenly Wish</item>
+        <item>Heavenly Pardon</item>
+        <item>Heavenly Talisman</item>
+        <item>Yin Spirit</item>
+        <item>Cleansing</item>
+        <item>Five Emptiness</item>
+        <item>Five Separations</item>
+        <item>Double Day</item>
+        <item>Repeat Day</item>
+        <item>Blood Branch</item>
+        <item>Heavenly Thief</item>
+        <item>Earth Talisman</item>
+        <item>Wandering Calamity</item>
+        <item>White Tiger</item>
+        <item>Minor Loss</item>
+        <item>Lethal Star</item>
+        <item>River Chief</item>
+        <item>Robbery Sha</item>
+        <item>Monthly Sha</item>
+        <item>Monthly Establish</item>
+        <item>Depart &amp; Perish</item>
+        <item>Great Hour</item>
+        <item>Great Defeat</item>
+        <item>Peach Blossom Pool</item>
+        <item>Aversion Counter</item>
+        <item>Beckoning Star</item>
+        <item>Nine Pits</item>
+        <item>Nine Scorches</item>
+        <item>Heavenly Dipper</item>
+        <item>Death Spirit</item>
+        <item>Monthly Harm</item>
+        <item>Dead Qi</item>
+        <item>Monthly Break</item>
+        <item>Great Loss</item>
+        <item>Heavenly Prison</item>
+        <item>Dark Warrior</item>
+        <item>Monthly Aversion</item>
+        <item>Monthly Void</item>
+        <item>Return Taboo</item>
+        <item>Minor Hour</item>
+        <item>Heavenly Punishment</item>
+        <item>Vermilion Bird</item>
+        <item>Nine Voids</item>
+        <item>Heavenly Clerk</item>
+        <item>Earth Fire</item>
+        <item>Four Strikes</item>
+        <item>Great Sha</item>
+        <item>Hooked Array</item>
+        <item>Eight Exclusive</item>
+        <item>Calamity Sha</item>
+        <item>Heavenly Fire</item>
+        <item>Blood Taboo</item>
+        <item>Earth Treasury</item>
+        <item>Monthly Punishment</item>
+        <item>Water Dragon Clash</item>
+        <item>Earth Sack</item>
+        <item>Eight Winds</item>
+        <item>Four Wastes</item>
+        <item>Four Taboos</item>
+        <item>Four Poverties</item>
+        <item>Five Tombs</item>
+        <item>Yin Error</item>
+        <item>Four Losses</item>
+        <item>Yang Error</item>
+        <item>Solitary Star</item>
+        <item>Minor Gathering</item>
+        <item>Major Gathering</item>
+        <item>Eight Dragons</item>
+        <item>Seven Birds</item>
+        <item>Nine Tigers</item>
+        <item>Six Snakes</item>
+        <item>Heavenly Dog</item>
+        <item>Cruel Path</item>
+        <item>Stubborn Clash</item>
+        <item>Year Thinning</item>
+        <item>Chasing Ranks</item>
+        <item>Three Mournings</item>
+        <item>Three Yin</item>
+        <item>Yin Clashing Yang</item>
+        <item>Yin Position</item>
+        <item>Yin-Yang Rupture</item>
+        <item>Yin-Yang Error</item>
+        <item>Yin-Yang Clash</item>
+        <item>Ghost Wail</item>
+        <item>Single Yin</item>
+        <item>Severed Yin</item>
+        <item>Pure Yang</item>
+        <item>Yang Error Yin Clash</item>
+        <item>Seven Talismans</item>
+        <item>Success Day</item>
+        <item>Solitary Yang</item>
+        <item>Severed Yang</item>
+        <item>Pure Yin</item>
+        <item>Great Retreat</item>
+        <item>Four Separations</item>
+        <item>Yang Break Yin Clash</item>
+    </string-array>
+    <string-array name="calendar_shishen_names">
+        <item>Day Master</item>
+        <item>Friend</item>
+        <item>Rob Wealth</item>
+        <item>Eating God</item>
+        <item>Hurting Officer</item>
+        <item>Indirect Wealth</item>
+        <item>Direct Wealth</item>
+        <item>Seven Killings</item>
+        <item>Direct Officer</item>
+        <item>Indirect Resource</item>
+        <item>Direct Resource</item>
+    </string-array>
+    <string-array name="calendar_solar_term_short_names">
+        <item>Spr.</item>
+        <item>Rain</item>
+        <item>Awak.</item>
+        <item>Eqx.</item>
+        <item>Qingm.</item>
+        <item>G.Rain</item>
+        <item>Sum.</item>
+        <item>G.Bud</item>
+        <item>G.Ear</item>
+        <item>S.Sol.</item>
+        <item>L.Heat</item>
+        <item>G.Heat</item>
+        <item>Aut.</item>
+        <item>End H.</item>
+        <item>W.Dew</item>
+        <item>A.Eqx.</item>
+        <item>C.Dew</item>
+        <item>Frost</item>
+        <item>Win.</item>
+        <item>L.Snow</item>
+        <item>G.Snow</item>
+        <item>W.Sol.</item>
+        <item>L.Cold</item>
+        <item>G.Cold</item>
+    </string-array>
+    <string-array name="calendar_star28_names">
+        <item>Horn</item>
+        <item>Neck</item>
+        <item>Root</item>
+        <item>Room</item>
+        <item>Heart</item>
+        <item>Tail</item>
+        <item>Winnowing Basket</item>
+        <item>Dipper</item>
+        <item>Ox</item>
+        <item>Girl</item>
+        <item>Emptiness</item>
+        <item>Rooftop</item>
+        <item>Encampment</item>
+        <item>Wall</item>
+        <item>Legs</item>
+        <item>Bond</item>
+        <item>Stomach</item>
+        <item>Hairy Head</item>
+        <item>Net</item>
+        <item>Turtle Beak</item>
+        <item>Three Stars</item>
+        <item>Well</item>
+        <item>Ghost</item>
+        <item>Willow</item>
+        <item>Star</item>
+        <item>Extended Net</item>
+        <item>Wings</item>
+        <item>Chariot</item>
+    </string-array>
+    <string-array name="calendar_stem_labels">
+        <item>Yang Wood</item>
+        <item>Yin Wood</item>
+        <item>Yang Fire</item>
+        <item>Yin Fire</item>
+        <item>Yang Earth</item>
+        <item>Yin Earth</item>
+        <item>Yang Metal</item>
+        <item>Yin Metal</item>
+        <item>Yang Water</item>
+        <item>Yin Water</item>
+    </string-array>
+    <string-array name="calendar_taishen_locs">
+        <item>Outer Southeast</item>
+        <item>Outer South</item>
+        <item>Outer Southwest</item>
+        <item>Outer West</item>
+        <item>Outer Northwest</item>
+        <item>Outer North</item>
+        <item>Inner North</item>
+        <item>Inner Center</item>
+        <item>Inner South</item>
+        <item>Inner West</item>
+        <item>Inner East</item>
+        <item>Outer Northeast</item>
+        <item>Outer East</item>
+    </string-array>
+    <string-array name="calendar_taishen_places">
+        <item>Door &amp; Pestle</item>
+        <item>Mill &amp; Toilet</item>
+        <item>Kitchen &amp; Hearth</item>
+        <item>Storehouse &amp; Door</item>
+        <item>Bedroom &amp; Roost</item>
+        <item>Door &amp; Bed</item>
+        <item>Pestle &amp; Mill</item>
+        <item>Kitchen &amp; Toilet</item>
+        <item>Storehouse &amp; Hearth</item>
+        <item>Bedroom &amp; Door</item>
+        <item>Door &amp; Roost</item>
+        <item>Mill &amp; Bed</item>
+        <item>Kitchen &amp; Pestle</item>
+        <item>Storehouse &amp; Toilet</item>
+        <item>Bedroom &amp; Hearth</item>
+        <item>Main Gate</item>
+        <item>Mill &amp; Roost</item>
+        <item>Kitchen &amp; Bed</item>
+        <item>Storehouse &amp; Pestle</item>
+        <item>Bedroom &amp; Toilet</item>
+        <item>Door &amp; Hearth</item>
+        <item>Mill &amp; Door</item>
+        <item>Kitchen &amp; Roost</item>
+        <item>Storehouse &amp; Bed</item>
+        <item>Bedroom &amp; Pestle</item>
+        <item>Door &amp; Toilet</item>
+        <item>Mill &amp; Hearth</item>
+        <item>Kitchen &amp; Door</item>
+        <item>Storehouse &amp; Roost</item>
+        <item>Bedroom &amp; Bed</item>
+    </string-array>
+    <string-array name="calendar_tao_names">
+        <item>Heavenly La Festival</item>
+        <item>Master Hao\'s Birthday</item>
+        <item>Master Sun\'s Birthday</item>
+        <item>Sun Buer\'s Birthday</item>
+        <item>Promotion &amp; Reward Assembly</item>
+        <item>Jade Emperor\'s Birthday</item>
+        <item>Lord Guan\'s Ascension</item>
+        <item>Upper Yuan Heaven Official\'s Birthday</item>
+        <item>First Celestial Master\'s Birthday</item>
+        <item>Master Qiu Chuji\'s Birthday</item>
+        <item>Master Xu Xun\'s Birthday</item>
+        <item>Gouchen Emperor\'s Birthday</item>
+        <item>Master Liu Yuanran\'s Birthday</item>
+        <item>Earth Deity\'s Birthday</item>
+        <item>Jiang Ziya\'s Birthday</item>
+        <item>Wenchang Emperor\'s Birthday</item>
+        <item>Donghua Emperor\'s Birthday</item>
+        <item>Master Ge Xuan\'s Birthday</item>
+        <item>Laozi (Daode Tianzun)\'s Birthday</item>
+        <item>Immortal Cihang\'s Birthday</item>
+        <item>Master Tan Chuduan\'s Birthday</item>
+        <item>Xuantian Emperor\'s Birthday</item>
+        <item>Goddess of Sight\'s Birthday</item>
+        <item>Celestial Master Zhang\'s Birthday</item>
+        <item>Marshal Zhao (Wealth God)\'s Birthday</item>
+        <item>Three Mao Lords\' Attainment</item>
+        <item>Central Peak Emperor\'s Birthday</item>
+        <item>Master Wang Chuyi\'s Birthday</item>
+        <item>Empress Houtu\'s Birthday</item>
+        <item>Solar Star Lord\'s Birthday</item>
+        <item>Fertility Goddess\'s Birthday</item>
+        <item>Goddess Mazu\'s Birthday</item>
+        <item>Master Guiguzi\'s Birthday</item>
+        <item>Eastern Peak Emperor\'s Birthday</item>
+        <item>Master Tan\'s Attainment</item>
+        <item>Immortal He Xiangu\'s Birthday</item>
+        <item>Patriarch Lu Dongbin\'s Birthday</item>
+        <item>Patriarch Zhongli Quan\'s Birthday</item>
+        <item>North Pole Ziwei Emperor\'s Birthday</item>
+        <item>Lady Bixia of Mount Tai\'s Birthday</item>
+        <item>Divine Physician Hua Tuo\'s Birthday</item>
+        <item>Holy Mother of Sight\'s Birthday</item>
+        <item>Emperor Shennong\'s Birthday</item>
+        <item>South Pole Longevity Emperor\'s Birthday</item>
+        <item>Earth La Festival</item>
+        <item>Southern Thunder Ancestor\'s Birthday</item>
+        <item>Marshal Wen\'s Birthday</item>
+        <item>Thunder Lord Deng\'s Birthday</item>
+        <item>City God\'s Birthday</item>
+        <item>Lord Guan\'s Manifestation</item>
+        <item>Prince Guan Ping\'s Birthday</item>
+        <item>Celestial Master Zhang\'s Birthday</item>
+        <item>Master Ma Danyang\'s Birthday</item>
+        <item>Patriarch Bai Yuchan\'s Birthday</item>
+        <item>Southern Dipper Descent</item>
+        <item>Patriarch Liu Haichan\'s Birthday</item>
+        <item>Marshal Wang Lingguan\'s Birthday</item>
+        <item>Cihang\'s Enlightenment Day</item>
+        <item>Fire Deity\'s Birthday</item>
+        <item>Central Thunder Ancestor\'s Birthday</item>
+        <item>Lord Guan\'s Birthday</item>
+        <item>Lord Erlang\'s Birthday</item>
+        <item>Dao-De La Festival</item>
+        <item>Middle Assembly of Life</item>
+        <item>Western Thunder Ancestor\'s Birthday</item>
+        <item>Middle Yuan Earth Official\'s Birthday</item>
+        <item>Queen Mother of the West\'s Birthday</item>
+        <item>Master Liu Chuxuan\'s Birthday</item>
+        <item>Civil Wealth God Li Guizu\'s Birthday</item>
+        <item>Patriarch Zhang Sanfeng\'s Birthday</item>
+        <item>Master Xu\'s Ascension Day</item>
+        <item>Nine-Heavens Kitchen God\'s Birthday</item>
+        <item>Northern Thunder Ancestor\'s Birthday</item>
+        <item>Northern Peak Emperor\'s Birthday</item>
+        <item>Lunar Star Lord\'s Birthday</item>
+        <item>Nine Dipper Emperors Descent</item>
+        <item>Goddess Doumu\'s Birthday</item>
+        <item>Double Ninth Emperor\'s Birthday</item>
+        <item>Xuantian Emperor\'s Ascension</item>
+        <item>Fengdu Emperor\'s Birthday</item>
+        <item>Wealth Deity\'s Birthday</item>
+        <item>Perfected Lord Sa\'s Birthday</item>
+        <item>Marshal Ma Lingguan\'s Birthday</item>
+        <item>People\'s Year La Festival</item>
+        <item>Eastern Sovereign\'s Birthday</item>
+        <item>Three Mao Lords\' Birthday</item>
+        <item>Five Peaks &amp; Five Emperors\' Birthday</item>
+        <item>Lower Yuan Water Official\'s Birthday</item>
+        <item>Grand Assembly of Life</item>
+        <item>Earth Mother\'s Birthday</item>
+        <item>Master Qiu\'s Ascension</item>
+        <item>30th Celestial Master Zhang\'s Birthday</item>
+        <item>Western Peak Emperor\'s Birthday</item>
+        <item>Immortal Han Xiangzi\'s Birthday</item>
+        <item>Taiyi Savior Lord\'s Birthday</item>
+        <item>Northern Five-Paths Deity\'s Birthday</item>
+        <item>Princes\' La Festival</item>
+        <item>Southern Peak Emperor\'s Birthday</item>
+        <item>Earth Deity\'s Birthday</item>
+        <item>Master Lu Ban\'s Birthday</item>
+        <item>Tianyou Emperor\'s Birthday</item>
+        <item>Patriarch Wang Chongyang\'s Birthday</item>
+        <item>Kitchen God Offering</item>
+        <item>Jade Emperor\'s Sky Patrol</item>
+        <item>Heavenly Deities Descent</item>
+        <item>Master Sun Buer\'s Attainment</item>
+        <item>Yuanshi Tianzun\'s Birthday</item>
+        <item>Lingbao Tianzun\'s Birthday</item>
+        <item>Heaven Assembly</item>
+        <item>Earth Assembly</item>
+        <item>Human Assembly</item>
+        <item>Sun Assembly</item>
+        <item>Moon Assembly</item>
+        <item>Stars Assembly</item>
+        <item>Five Elements Assembly</item>
+        <item>Four Seasons Assembly</item>
+        <item>Northeast Celestial Worthy Descent</item>
+        <item>East Jade Treasure Celestial Worthy Descent</item>
+        <item>Southeast Life-Nurturing Celestial Worthy Descent</item>
+        <item>South Xuanzhen Celestial Worthy Descent</item>
+        <item>Southwest Tailing Celestial Worthy Descent</item>
+        <item>West Taimiao Celestial Worthy Descent</item>
+        <item>Northwest Taihua Celestial Worthy Descent</item>
+        <item>North Xuanshang Celestial Worthy Descent</item>
+    </string-array>
+    <string-array name="calendar_tao_remarks">
+        <item>Heavenly La: Five Emperors convene in the Eastern Azure Heaven</item>
+        <item>Upper Yuan Blessings: Heaven Official reviews merits with Earth &amp; Water Officials</item>
+        <item>Earth La: Five Emperors convene in the Southern Cinnabar Heaven</item>
+        <item>Dao-De La: Five Emperors convene in the Western Pure Heaven</item>
+        <item>Middle Yuan Absolution: Earth Official reviews merits with Heaven &amp; Water Officials</item>
+        <item>People\'s Year La: Five Emperors convene in the Northern Dark Heaven</item>
+        <item>Lower Yuan Relief: Water Official reviews merits with Heaven &amp; Earth Officials</item>
+        <item>Princes\' La: Five Emperors convene in the Supreme Jade Capital</item>
+        <item>Ideal for thanking the outgoing Tai Sui and welcoming the new year\'s Tai Sui</item>
+    </string-array>
+    <string-array name="calendar_tianshen_names">
+        <item>Azure Dragon</item>
+        <item>Bright Hall</item>
+        <item>Heavenly Punishment</item>
+        <item>Vermilion Bird</item>
+        <item>Golden Coffer</item>
+        <item>Heavenly Virtue</item>
+        <item>White Tiger</item>
+        <item>Jade Hall</item>
+        <item>Heavenly Prison</item>
+        <item>Black Tortoise</item>
+        <item>Controller of Fate</item>
+        <item>Hooked Array</item>
+    </string-array>
+    <string-array name="calendar_xiu_songs">
+        <item>Horn Mansion brings prosperity to building, weddings, and scholarly success.</item>
+        <item>Neck Mansion warns against construction; guard against losses and setbacks.</item>
+        <item>Root Mansion cautions against building and burial; keep undertakings modest.</item>
+        <item>Room Mansion blesses property, livestock, wealth, and lasting peace.</item>
+        <item>Heart Mansion advises caution with construction and legal disputes.</item>
+        <item>Tail Mansion brings heavenly grace, growing fortune, and joyful weddings.</item>
+        <item>Winnowing Basket Mansion favors building, tombs, and thriving harvests.</item>
+        <item>Dipper Mansion attracts wealth, advancement, and honored status.</item>
+        <item>Ox Mansion warns of household unrest; avoid major construction.</item>
+        <item>Girl Mansion cautions against family discord and hasty undertakings.</item>
+        <item>Emptiness Mansion advises restraint; avoid construction and disputes.</item>
+        <item>Rooftop Mansion warns against high building; prioritize safety.</item>
+        <item>Encampment Mansion favors building, bringing lasting prosperity and longevity.</item>
+        <item>Wall Mansion grows wealth, brings good harvests, and welcomes talent.</item>
+        <item>Legs Mansion brings auspicious harmony to building; avoid burials.</item>
+        <item>Bond Mansion favors raising gates and pillars, bringing wealth and renown.</item>
+        <item>Stomach Mansion brings joy, honor, and lasting marital harmony.</item>
+        <item>Hairy Head Mansion favors livestock but warns against burials and disputes.</item>
+        <item>Net Mansion illuminates the household with wealth and abundant harvests.</item>
+        <item>Turtle Beak Mansion warns of penalties; avoid building and burial.</item>
+        <item>Three Stars Mansion brightens scholarly fortune and home wealth; avoid burial.</item>
+        <item>Well Mansion favors harvests and exam success; guard against sudden storms.</item>
+        <item>Ghost Mansion cautions against building, though it favors ancestral honor.</item>
+        <item>Willow Mansion warns of disputes and losses; avoid major projects.</item>
+        <item>Star Mansion favors new homes and promotion; avoid burial and drainage.</item>
+        <item>Extended Net Mansion blesses grand building, estates, and career rise.</item>
+        <item>Wings Mansion advises against tall structures and burials.</item>
+        <item>Chariot Mansion blesses building near water with rank, wealth, and full granaries.</item>
+    </string-array>
+    <string-array name="calendar_yiji_names">
+        <item>Sacrifice</item>
+        <item>Pray for Blessings</item>
+        <item>Pray for Offspring</item>
+        <item>Consecration</item>
+        <item>Sculpt &amp; Paint</item>
+        <item>Ritual Fast</item>
+        <item>Taoist Ritual</item>
+        <item>Bathing</item>
+        <item>Thank Deities</item>
+        <item>Build Temple</item>
+        <item>Worship Hearth</item>
+        <item>Burn Incense</item>
+        <item>Thank Earth</item>
+        <item>Move Stove Fire</item>
+        <item>Carving</item>
+        <item>Wedding</item>
+        <item>Engagement</item>
+        <item>Betrothal Gifts</item>
+        <item>Marriage Inquiry</item>
+        <item>Take Son-in-Law</item>
+        <item>Bride\'s Home Visit</item>
+        <item>Place Bed</item>
+        <item>Hang Bed Curtain</item>
+        <item>Coming-of-Age</item>
+        <item>Formal Alliance</item>
+        <item>Adopt / Hire</item>
+        <item>Tailoring</item>
+        <item>Facial Grooming</item>
+        <item>Bridal Grooming</item>
+        <item>Repair Tomb</item>
+        <item>Exhume</item>
+        <item>Break Ground (Burial)</item>
+        <item>Burial</item>
+        <item>Erect Headstone</item>
+        <item>Wear Mourning</item>
+        <item>End Mourning</item>
+        <item>Prepare Longevity Tomb</item>
+        <item>Make Coffin</item>
+        <item>Encoffining</item>
+        <item>Move Coffin</item>
+        <item>Universal Salvation</item>
+        <item>Move In</item>
+        <item>Set Incense Burner</item>
+        <item>Install Door</item>
+        <item>Renovation</item>
+        <item>Lay Foundation</item>
+        <item>Groundbreaking</item>
+        <item>Raise Roof Beam</item>
+        <item>Erect Pillars</item>
+        <item>Dig Well &amp; Pond</item>
+        <item>Dam &amp; Drain Water</item>
+        <item>Demolition</item>
+        <item>Tear Down House</item>
+        <item>Tear Down Wall</item>
+        <item>Repair Wall</item>
+        <item>Fell Timber for Beams</item>
+        <item>Build Stove</item>
+        <item>Cleansing</item>
+        <item>Drill Pillar Holes</item>
+        <item>Build Screen Frame</item>
+        <item>Roof &amp; Ridge</item>
+        <item>Build Restroom</item>
+        <item>Build Granary</item>
+        <item>Seal Holes</item>
+        <item>Pave Roads</item>
+        <item>Build Bridge</item>
+        <item>Construct Restroom</item>
+        <item>Build Embankment</item>
+        <item>Dig Pond</item>
+        <item>Fell Trees</item>
+        <item>Dig Canal</item>
+        <item>Dig Well</item>
+        <item>Clean House</item>
+        <item>Release Water</item>
+        <item>Build House</item>
+        <item>Join Roof Ridge</item>
+        <item>Build Livestock Pen</item>
+        <item>Repair Door</item>
+        <item>Set Pillar Stones</item>
+        <item>Make Roof Beams</item>
+        <item>Plaster Walls</item>
+        <item>Set Scaffolding</item>
+        <item>Grand Opening</item>
+        <item>Hang Signboard</item>
+        <item>Receive Wealth</item>
+        <item>Seek Wealth</item>
+        <item>Open Granary</item>
+        <item>Buy Vehicle</item>
+        <item>Buy Property</item>
+        <item>Hiring</item>
+        <item>Ship Goods</item>
+        <item>Install Machinery</item>
+        <item>Make Vehicles</item>
+        <item>Weaving</item>
+        <item>Brewing</item>
+        <item>Dyeing</item>
+        <item>Smelting</item>
+        <item>Build Boat</item>
+        <item>Harvest Honey</item>
+        <item>Planting</item>
+        <item>Fishing</item>
+        <item>Knot Nets</item>
+        <item>Herding</item>
+        <item>Install Millstone</item>
+        <item>Learn Craft</item>
+        <item>Start School</item>
+        <item>Haircut</item>
+        <item>Visit the Sick</item>
+        <item>Meet VIPs</item>
+        <item>Board Ship</item>
+        <item>Cross Water</item>
+        <item>Acupuncture</item>
+        <item>Travel</item>
+        <item>Relocate</item>
+        <item>Live Separately</item>
+        <item>Shave Head</item>
+        <item>Trim Nails</item>
+        <item>Acquire Livestock</item>
+        <item>Catching</item>
+        <item>Hunting</item>
+        <item>Train Livestock</item>
+        <item>Meet Friends &amp; Family</item>
+        <item>Assume Office</item>
+        <item>See Doctor</item>
+        <item>Medical Treatment</item>
+        <item>Litigation</item>
+        <item>Foundation &amp; Excavation</item>
+        <item>Demolish House &amp; Wall</item>
+        <item>Roofing</item>
+        <item>Build Warehouse</item>
+        <item>Sign Contracts &amp; Trade</item>
+        <item>Trade</item>
+        <item>Sign Contract</item>
+        <item>Install Machine</item>
+        <item>Meet Friends</item>
+        <item>Seek Medical Care</item>
+        <item>Avoid All Undertakings</item>
+        <item>Avoid Other Matters</item>
+        <item>Funeral</item>
+        <item>Exterminate Ants</item>
+        <item>Return Home</item>
+        <item>None</item>
+    </string-array>
+</resources>

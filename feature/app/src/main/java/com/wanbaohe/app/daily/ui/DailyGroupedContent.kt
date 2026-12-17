@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.shifenmiao.model.money.AppCurrency
 import com.shifenmiao.model.money.MoneyFormat
 import com.shifenmiao.theme.AppTheme
@@ -1044,7 +1045,7 @@ private fun DailyLifetimeCard(
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = cd.name,
+                    text = localizedPresetEventName(cd.name, cd.isPreset),
                     style = MaterialTheme.typography.bodyLargeEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,

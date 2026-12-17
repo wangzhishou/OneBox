@@ -74,8 +74,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
-import com.wanbaohe.calendar.data.FestivalType
-import com.wanbaohe.calendar.ui.localizedSolarFestival
+import com.wanbaohe.calendar.ui.rememberCalendarLocalizer
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
@@ -168,11 +167,12 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
         )
     }
 
-    val todayFestivals = state.todayFestivals.map {
-        if (it.type == FestivalType.SolarFestival) it.copy(name = localizedSolarFestival(it.name)) else it
+    val localizer = rememberCalendarLocalizer()
+    val todayFestivals = remember(state.todayFestivals, localizer) {
+        state.todayFestivals.map { it.copy(name = localizer.festivalName(it.name, it.type)) }
     }
-    val upcomingFestivals = state.upcomingFestivals.map {
-        if (it.type == FestivalType.SolarFestival) it.copy(name = localizedSolarFestival(it.name)) else it
+    val upcomingFestivals = remember(state.upcomingFestivals, localizer) {
+        state.upcomingFestivals.map { it.copy(name = localizer.festivalName(it.name, it.type)) }
     }
     val shareData = remember(
         state.year,
@@ -187,6 +187,7 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
         state.note,
         labels,
         palette,
+        localizer,
     ) {
         state.lunarDate?.let { lunar ->
             buildCalendarShareCardData(
@@ -202,6 +203,7 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
                 note = state.note,
                 labels = labels,
                 palette = palette,
+                localizer = localizer,
             )
         }
     }

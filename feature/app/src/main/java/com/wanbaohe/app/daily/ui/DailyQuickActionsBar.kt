@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
@@ -256,8 +257,9 @@ internal fun DailyHighlightsStrip(
                     modifier = Modifier.size(16.dp),
                     tint = contentColor,
                 )
+                val displayName = localizedPresetEventName(cd.name, cd.isPreset)
                 Text(
-                    text = "${cd.name} · $suffix",
+                    text = "$displayName · $suffix",
                     style = if (cd.isToday) {
                         MaterialTheme.typography.labelMediumEmphasized
                     } else {

@@ -525,6 +525,7 @@ class DailyHubComponent @AssistedInject internal constructor(
                 DailyCountdownItem(
                     id = status.event.id,
                     name = status.event.name,
+                    isPreset = status.event.isPreset,
                     iconKey = status.event.iconKey,
                     daysUntil = status.daysUntil,
                     isToday = status.isToday,
@@ -817,6 +818,7 @@ class DailyHubComponent @AssistedInject internal constructor(
                         title = cd.name,
                         subtitle = AppContext.getString(CoreR.string.daily_countdown_today),
                         countdownId = cd.id,
+                        isPresetCountdown = cd.isPreset,
                     )
                 }
         }

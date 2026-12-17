@@ -53,6 +53,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -576,22 +577,54 @@ object CalendarShareCardRenderer {
             color = accent,
             weight = FontWeight.Bold
         )
-        drawVerticalChars(
-            text = data.ganZhiYear + if (data.labels.locale.language == "zh") data.labels.yearSuffix else "",
-            centerX = 150f,
-            firstBaseline = 398f,
-            step = 64f,
-            textMeasurer = textMeasurer,
-            style = verticalStyle
-        )
-        drawVerticalChars(
-            text = data.zodiac + if (data.labels.locale.language == "zh") data.labels.yearSuffix else "",
-            centerX = 150f,
-            firstBaseline = 642f,
-            step = 64f,
-            textMeasurer = textMeasurer,
-            style = verticalStyle
-        )
+        if (data.labels.locale.language == "zh") {
+            drawVerticalChars(
+                text = data.ganZhiYear + data.labels.yearSuffix,
+                centerX = 150f,
+                firstBaseline = 398f,
+                step = 64f,
+                textMeasurer = textMeasurer,
+                style = verticalStyle
+            )
+            drawVerticalChars(
+                text = data.zodiacDisplay + data.labels.yearSuffix,
+                centerX = 150f,
+                firstBaseline = 642f,
+                step = 64f,
+                textMeasurer = textMeasurer,
+                style = verticalStyle
+            )
+        } else {
+            val sideStyle = serif(
+                size = 24f,
+                color = accent,
+                weight = FontWeight.Bold
+            ).copy(lineHeight = 30.sp)
+            val gzLayout = textMeasurer.measure(
+                text = AnnotatedString(data.ganZhiYear),
+                style = sideStyle,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = true,
+                maxLines = 2,
+                constraints = Constraints(maxWidth = 148)
+            )
+            drawText(
+                textLayoutResult = gzLayout,
+                topLeft = Offset(150f - gzLayout.size.width / 2f, 410f)
+            )
+            val zodiacLayout = textMeasurer.measure(
+                text = AnnotatedString(data.zodiacDisplay),
+                style = sideStyle.copy(fontSize = 21.sp, lineHeight = 26.sp),
+                overflow = TextOverflow.Ellipsis,
+                softWrap = true,
+                maxLines = 3,
+                constraints = Constraints(maxWidth = 148)
+            )
+            drawText(
+                textLayoutResult = zodiacLayout,
+                topLeft = Offset(150f - zodiacLayout.size.width / 2f, 595f)
+            )
+        }
 
         val zodiac = zodiacVector(data.zodiac)
         if (zodiac != null) {
@@ -850,20 +883,27 @@ object CalendarShareCardRenderer {
             tint = accent
         )
 
-        val text = textMeasurer.oneLine(
-            text = buildString {
+        val bannerContent = data.lunarBannerText.ifBlank {
+            buildString {
                 append(data.labels.lunarPrefix)
                 if (data.labels.locale.language != "zh") append(" · ")
                 append(data.lunarMonthName)
                 append(data.lunarDayName)
-            },
-            style = serif(
-                size = if (data.labels.locale.language == "zh") 62f else 42f,
-                color = accent,
-                weight = FontWeight.Bold,
-                letterSpacing = if (data.labels.locale.language == "zh") 8f else 1f
-            )
+            }
+        }
+        var bannerStyle = serif(
+            size = if (data.labels.locale.language == "zh") 62f else 38f,
+            color = accent,
+            weight = FontWeight.Bold,
+            letterSpacing = if (data.labels.locale.language == "zh") 8f else 1f
         )
+        var text = textMeasurer.oneLine(text = bannerContent, style = bannerStyle)
+        val maxBannerWidth = 680f
+        if (text.size.width > maxBannerWidth) {
+            val shrink = maxBannerWidth / text.size.width
+            bannerStyle = bannerStyle.copy(fontSize = bannerStyle.fontSize * shrink)
+            text = textMeasurer.oneLine(text = bannerContent, style = bannerStyle)
+        }
         drawCloudOrnament(
             center = Offset(205f, 912f),
             scale = 1.2f,
@@ -977,17 +1017,20 @@ object CalendarShareCardRenderer {
             tint = palette.jiSeal
         )
 
+        val isChinese = data.labels.locale.language == "zh"
         drawAlmanacList(
             items = data.yi,
             centerX = centers[0],
             textMeasurer = textMeasurer,
-            palette = palette
+            palette = palette,
+            isChinese = isChinese
         )
         drawAlmanacList(
             items = data.ji,
             centerX = centers[2],
             textMeasurer = textMeasurer,
-            palette = palette
+            palette = palette,
+            isChinese = isChinese
         )
         drawAlmanacCenter(
             data = data,
@@ -1001,8 +1044,9 @@ object CalendarShareCardRenderer {
         centerX: Float,
         textMeasurer: TextMeasurer,
         palette: CalendarSharePalette,
+        isChinese: Boolean,
     ) {
-        val shown = items.take(8)
+        val shown = items.take(if (isChinese) 8 else 5)
         if (shown.isEmpty()) {
             drawCentered(
                 layout = textMeasurer.oneLine(
@@ -1012,6 +1056,38 @@ object CalendarShareCardRenderer {
                 centerX = centerX,
                 baselineY = 1180f
             )
+            return
+        }
+
+        if (!isChinese) {
+            val maxWidth = 268f
+            val baseStyle = TextStyle(
+                fontFamily = FontFamily.SansSerif,
+                fontSize = 20.sp,
+                color = palette.ink,
+                letterSpacing = 0.2.sp
+            )
+            shown.forEachIndexed { index, item ->
+                var itemStyle = baseStyle
+                var layout = textMeasurer.oneLine(item, itemStyle)
+                if (layout.size.width > maxWidth) {
+                    val fittedSize = (20f * (maxWidth / layout.size.width)).coerceAtLeast(15f)
+                    itemStyle = itemStyle.copy(fontSize = fittedSize.sp)
+                    layout = textMeasurer.measure(
+                        text = AnnotatedString(item),
+                        style = itemStyle,
+                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
+                        maxLines = 1,
+                        constraints = Constraints(maxWidth = maxWidth.toInt())
+                    )
+                }
+                drawCentered(
+                    layout = layout,
+                    centerX = centerX,
+                    baselineY = 1142f + index * 34f
+                )
+            }
             return
         }
 
@@ -1061,6 +1137,8 @@ object CalendarShareCardRenderer {
         val palette = data.palette
         val accent = palette.accent
         val labels = data.labels
+        val isChinese = labels.locale.language == "zh"
+        val maxColWidth = 272f
 
         drawCentered(
             layout = textMeasurer.oneLine(
@@ -1069,88 +1147,110 @@ object CalendarShareCardRenderer {
                     size = 18f,
                     color = accent,
                     weight = FontWeight.SemiBold,
-                    letterSpacing = 5f
+                    letterSpacing = if (isChinese) 5f else 1.5f
                 )
             ),
             centerX = centerX,
             baselineY = 1030f
         )
 
-        val ganZhi = buildString {
-            append(data.ganZhiYear)
-            if (labels.locale.language == "zh") append(labels.yearSuffix)
-            if (data.ganZhiMonth.isNotBlank()) {
-                append(" ")
-                append(data.ganZhiMonth)
-                if (labels.locale.language == "zh") append(labels.monthSuffix)
+        val dividerY = if (isChinese) 1092f else 1098f
+        if (isChinese) {
+            val ganZhi = buildString {
+                append(data.ganZhiYear)
+                append(labels.yearSuffix)
+                if (data.ganZhiMonth.isNotBlank()) {
+                    append(" ")
+                    append(data.ganZhiMonth)
+                    append(labels.monthSuffix)
+                }
+                if (data.ganZhiDay.isNotBlank()) {
+                    append(" ")
+                    append(data.ganZhiDay)
+                    append(labels.daySuffix)
+                }
             }
-            if (data.ganZhiDay.isNotBlank()) {
-                append(" ")
-                append(data.ganZhiDay)
-                if (labels.locale.language == "zh") append(labels.daySuffix)
+            var gzStyle = serif(size = 20f, color = palette.ink, letterSpacing = 1f)
+            var gzLayout = textMeasurer.oneLine(ganZhi, gzStyle)
+            if (gzLayout.size.width > maxColWidth) {
+                gzStyle = gzStyle.copy(fontSize = gzStyle.fontSize * (maxColWidth / gzLayout.size.width))
+                gzLayout = textMeasurer.oneLine(ganZhi, gzStyle)
             }
+            drawCentered(layout = gzLayout, centerX = centerX, baselineY = 1068f)
+        } else {
+            val ganZhi = listOf(data.ganZhiYear, data.ganZhiMonth, data.ganZhiDay)
+                .filter { it.isNotBlank() }
+                .joinToString(" · ")
+            val gzStyle = serif(size = 16f, color = palette.ink, letterSpacing = 0.2f)
+                .copy(lineHeight = 20.sp, textAlign = TextAlign.Center)
+            val gzLayout = textMeasurer.measure(
+                text = AnnotatedString(ganZhi),
+                style = gzStyle,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = true,
+                maxLines = 2,
+                constraints = Constraints(maxWidth = maxColWidth.toInt())
+            )
+            val topY = 1044f + ((46f - gzLayout.size.height) / 2f).coerceAtLeast(0f)
+            drawText(
+                textLayoutResult = gzLayout,
+                topLeft = Offset(centerX - gzLayout.size.width / 2f, topY)
+            )
         }
-        drawCentered(
-            layout = textMeasurer.oneLine(
-                text = ganZhi,
-                style = serif(
-                    size = 20f,
-                    color = palette.ink,
-                    letterSpacing = 1f
-                )
-            ),
-            centerX = centerX,
-            baselineY = 1068f
-        )
 
         drawLine(
             color = accent.copy(alpha = 0.35f),
-            start = Offset(centerX - 90f, 1092f),
-            end = Offset(centerX - 12f, 1092f),
+            start = Offset(centerX - 90f, dividerY),
+            end = Offset(centerX - 12f, dividerY),
             strokeWidth = 1f
         )
         drawLine(
             color = accent.copy(alpha = 0.35f),
-            start = Offset(centerX + 12f, 1092f),
-            end = Offset(centerX + 90f, 1092f),
+            start = Offset(centerX + 12f, dividerY),
+            end = Offset(centerX + 90f, dividerY),
             strokeWidth = 1f
         )
         val diamond = Path().apply {
-            moveTo(centerX, 1087f)
-            lineTo(centerX + 5f, 1092f)
-            lineTo(centerX, 1097f)
-            lineTo(centerX - 5f, 1092f)
+            moveTo(centerX, dividerY - 5f)
+            lineTo(centerX + 5f, dividerY)
+            lineTo(centerX, dividerY + 5f)
+            lineTo(centerX - 5f, dividerY)
             close()
         }
         drawPath(diamond, accent.copy(alpha = 0.55f))
 
+        val titleBaseline = if (isChinese) 1128f else 1130f
         drawCentered(
             layout = textMeasurer.oneLine(
                 text = labels.auspiciousTitle,
                 style = serif(
-                    size = 22f,
+                    size = if (isChinese) 22f else 19f,
                     color = accent,
                     weight = FontWeight.SemiBold,
-                    letterSpacing = 5f
+                    letterSpacing = if (isChinese) 5f else 1.5f
                 )
             ),
             centerX = centerX,
-            baselineY = 1128f
+            baselineY = titleBaseline
         )
-        drawLine(
-            color = accent.copy(alpha = 0.3f),
-            start = Offset(centerX - 100f, 1120f),
-            end = Offset(centerX - 45f, 1120f),
-            strokeWidth = 1f
-        )
-        drawLine(
-            color = accent.copy(alpha = 0.3f),
-            start = Offset(centerX + 45f, 1120f),
-            end = Offset(centerX + 100f, 1120f),
-            strokeWidth = 1f
-        )
+        if (isChinese) {
+            drawLine(
+                color = accent.copy(alpha = 0.3f),
+                start = Offset(centerX - 100f, 1120f),
+                end = Offset(centerX - 45f, 1120f),
+                strokeWidth = 1f
+            )
+            drawLine(
+                color = accent.copy(alpha = 0.3f),
+                start = Offset(centerX + 45f, 1120f),
+                end = Offset(centerX + 100f, 1120f),
+                strokeWidth = 1f
+            )
+        }
 
         val hours = data.luckyHours.take(3)
+        val firstHourBaseline = if (isChinese) 1162f else 1164f
+        val hourStep = if (isChinese) 40f else 36f
         if (hours.isEmpty()) {
             drawCentered(
                 layout = textMeasurer.oneLine(
@@ -1158,32 +1258,36 @@ object CalendarShareCardRenderer {
                     style = serif(size = 22f, color = palette.inkSoft)
                 ),
                 centerX = centerX,
-                baselineY = 1162f
+                baselineY = firstHourBaseline
             )
         }
 
         hours.forEachIndexed { index, hour ->
-            val nameLayout = textMeasurer.oneLine(
-                text = hour.name,
-                style = serif(
-                    size = 21f,
-                    color = accent,
-                    weight = FontWeight.SemiBold,
-                    letterSpacing = 1.5f
-                )
+            var nameStyle = serif(
+                size = if (isChinese) 21f else 17f,
+                color = accent,
+                weight = FontWeight.SemiBold,
+                letterSpacing = if (isChinese) 1.5f else 0.2f
             )
-            val rangeLayout = textMeasurer.oneLine(
-                text = hour.range,
-                style = serif(
-                    size = 17f,
-                    color = palette.inkSoft,
-                    letterSpacing = 1f
-                )
+            var rangeStyle = serif(
+                size = if (isChinese) 17f else 15f,
+                color = palette.inkSoft,
+                letterSpacing = if (isChinese) 1f else 0.2f
             )
-            val gap = 9f
-            val total = nameLayout.size.width + gap + rangeLayout.size.width
+            var nameLayout = textMeasurer.oneLine(text = hour.name, style = nameStyle)
+            var rangeLayout = textMeasurer.oneLine(text = hour.range, style = rangeStyle)
+            val gap = if (isChinese) 9f else 7f
+            var total = nameLayout.size.width + gap + rangeLayout.size.width
+            if (total > maxColWidth) {
+                val shrink = maxColWidth / total
+                nameStyle = nameStyle.copy(fontSize = nameStyle.fontSize * shrink)
+                rangeStyle = rangeStyle.copy(fontSize = rangeStyle.fontSize * shrink)
+                nameLayout = textMeasurer.oneLine(text = hour.name, style = nameStyle)
+                rangeLayout = textMeasurer.oneLine(text = hour.range, style = rangeStyle)
+                total = nameLayout.size.width + gap + rangeLayout.size.width
+            }
             val startX = centerX - total / 2f
-            val baseline = 1162f + index * 40f
+            val baseline = firstHourBaseline + index * hourStep
             drawLeft(nameLayout, x = startX, baselineY = baseline)
             drawLeft(
                 layout = rangeLayout,

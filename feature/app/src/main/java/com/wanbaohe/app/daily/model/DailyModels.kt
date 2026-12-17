@@ -24,6 +24,7 @@ import androidx.compose.runtime.Immutable
 import com.shifenmiao.database.item.entity.ItemWithCategories
 import com.shifenmiao.model.money.AppCurrency
 import com.wanbaohe.bookkeeping.model.BookkeepingRecordType
+import com.wanbaohe.calendar.data.FestivalType
 import java.time.LocalDate
 
 enum class DailyViewMode {
@@ -49,10 +50,13 @@ enum class DailyFilterType {
 @Immutable
 data class DailyCalendarInfo(
     val date: LocalDate,
-    val lunarMonthDay: String,
-    val festivalOrTerm: String?,
-    val yiPreview: String,
-    val jiPreview: String,
+    val lunarMonth: Int,
+    val lunarDay: Int,
+    val isLeapMonth: Boolean,
+    val festivalName: String?,
+    val festivalType: FestivalType?,
+    val yiItems: List<String>,
+    val jiItems: List<String>,
 )
 
 @Immutable
@@ -146,6 +150,7 @@ data class DailyNoteItem(
 data class DailyCountdownItem(
     val id: Long,
     val name: String,
+    val isPreset: Boolean = false,
     val iconKey: String,
     val daysUntil: Long,
     val isToday: Boolean,
@@ -190,6 +195,7 @@ data class DailyTimelineEntry(
     val bookkeepingRecordId: String? = null,
     val healthTypeKey: String? = null,
     val countdownId: Long? = null,
+    val isPresetCountdown: Boolean = false,
     val scheduleStartMillis: Long? = null,
 )
 

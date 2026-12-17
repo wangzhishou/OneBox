@@ -20,6 +20,7 @@
 package com.wanbaohe.app.daily.data
 
 import com.wanbaohe.app.daily.model.DailyCalendarInfo
+import com.wanbaohe.calendar.data.FestivalType
 import com.wanbaohe.calendar.data.LunarCalendarCalculator
 import com.wanbaohe.calendar.data.YiJiCalculator
 import java.time.LocalDate
@@ -28,8 +29,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 纯本地万年历摘要提供器：基于 [LunarCalendarCalculator] 与 [YiJiCalculator] 计算农历、节气/节日与宜忌预览。
- * 纯内存查表，主线程安全且内置按日缓存。
+ * 纯本地万年历摘要提供器：基于 [LunarCalendarCalculator] 与 [YiJiCalculator] 计算结构化农历、
+ * 节气/节日与宜忌 Canonical Key。与语言无关，主线程安全且内置按日缓存；展示层实时本地化。
  */
 @Singleton
 class DailyCalendarInfoProvider @Inject constructor() {
@@ -43,22 +44,23 @@ class DailyCalendarInfoProvider @Inject constructor() {
         val lunar = LunarCalendarCalculator.solarToLunar(date.year, date.monthValue, date.dayOfMonth)
         val yiji = YiJiCalculator.getYiJi(date.year, date.monthValue, date.dayOfMonth)
 
-        val monthName = LunarCalendarCalculator.normalizeLunarMonthName(
-            monthName = lunar.monthName,
-            isLeapMonth = lunar.isLeapMonth,
-        )
-        val lunarMonthDay = "$monthName${lunar.dayName}"
-        val festivalOrTerm = lunar.solarTerm
-            ?: lunar.lunarFestival
-            ?: lunar.solarFestival
-            ?: lunar.legalHolidayName
+        val (festivalName, festivalType) = when {
+            !lunar.solarTerm.isNullOrBlank() -> lunar.solarTerm to FestivalType.SolarTerm
+            !lunar.lunarFestival.isNullOrBlank() -> lunar.lunarFestival to FestivalType.LunarFestival
+            !lunar.solarFestival.isNullOrBlank() -> lunar.solarFestival to FestivalType.SolarFestival
+            !lunar.legalHolidayName.isNullOrBlank() -> lunar.legalHolidayName to FestivalType.LegalHoliday
+            else -> null to null
+        }
 
         val info = DailyCalendarInfo(
             date = date,
-            lunarMonthDay = lunarMonthDay,
-            festivalOrTerm = festivalOrTerm,
-            yiPreview = yiji.yi.take(2).joinToString(" "),
-            jiPreview = yiji.ji.take(2).joinToString(" "),
+            lunarMonth = lunar.month,
+            lunarDay = lunar.day,
+            isLeapMonth = lunar.isLeapMonth,
+            festivalName = festivalName,
+            festivalType = festivalType,
+            yiItems = yiji.yi.filter { it.isNotBlank() }.take(2),
+            jiItems = yiji.ji.filter { it.isNotBlank() }.take(2),
         )
         if (cache.size > 128) {
             cache.clear()

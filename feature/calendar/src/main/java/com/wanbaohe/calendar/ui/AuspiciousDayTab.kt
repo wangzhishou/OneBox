@@ -91,6 +91,7 @@ fun AuspiciousDayTab(
     onDayClick: (Int, Int, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val localizer = rememberCalendarLocalizer()
     val isAvoid = state.isAvoidMode
     val items = remember(isAvoid) {
         val src = if (isAvoid) YiJiCalculator.JI_ITEMS else YiJiCalculator.YI_ITEMS
@@ -139,7 +140,7 @@ fun AuspiciousDayTab(
                     row1.forEach { item ->
                         val isSelected = item in state.selectedAuspiciousItems
                         ItemChip(
-                            text = item,
+                            text = localizer.yiJi(item),
                             isSelected = isSelected,
                             isAvoidMode = isAvoid,
                             onClick = { onToggleItem(item) }
@@ -156,7 +157,7 @@ fun AuspiciousDayTab(
                     row2.forEach { item ->
                         val isSelected = item in state.selectedAuspiciousItems
                         ItemChip(
-                            text = item,
+                            text = localizer.yiJi(item),
                             isSelected = isSelected,
                             isAvoidMode = isAvoid,
                             onClick = { onToggleItem(item) }
@@ -412,6 +413,7 @@ private fun AuspiciousDayCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val localizer = rememberCalendarLocalizer()
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
@@ -440,7 +442,7 @@ private fun AuspiciousDayCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = result.weekDay,
+                        text = localizer.weekday(result.solarYear, result.solarMonth, result.solarDay),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 2.dp)
@@ -456,7 +458,7 @@ private fun AuspiciousDayCard(
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = result.ganZhiDay,
+                        text = localizer.ganZhiDay(result.ganZhiDay),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -468,7 +470,7 @@ private fun AuspiciousDayCard(
             // 农历信息
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "${result.lunarMonthName}${result.lunarDayName}",
+                    text = localizer.lunarMonthDay(result.lunarMonth, result.lunarDay, result.isLeapMonth),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -483,7 +485,7 @@ private fun AuspiciousDayCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = "${result.jianChu}日",
+                            text = localizer.jianChuDay(result.jianChu),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
@@ -527,7 +529,7 @@ private fun AuspiciousDayCard(
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
                             Text(
-                                text = item,
+                                text = localizer.yiJi(item),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = if (isMatched) FontWeight.Bold else FontWeight.Normal
                                 ),
@@ -577,7 +579,7 @@ private fun AuspiciousDayCard(
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(
-                                    text = item,
+                                    text = localizer.yiJi(item),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = if (isMatched) FontWeight.Bold else FontWeight.Normal
                                     ),

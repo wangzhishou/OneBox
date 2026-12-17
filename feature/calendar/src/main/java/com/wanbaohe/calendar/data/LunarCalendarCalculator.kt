@@ -101,7 +101,22 @@ object LunarCalendarCalculator {
         val rem = 7 - (r.size % 7); if (rem in 1..6) { val nm = if (month == 12) 1 else month + 1; val ny = if (month == 12) year + 1 else year; for (d in 1..rem) { val l = solarToLunar(ny, nm, d); r.add(mk(ny, nm, d, l, ny == ty && nm == tm && d == td, false)) } }
         return r
     }
-    private fun mk(y: Int, m: Int, d: Int, l: LunarDate, t: Boolean, cur: Boolean) = CalendarDayInfo(y, m, d, l.solarTerm ?: l.lunarFestival ?: l.solarFestival ?: l.dayName, l.solarTerm, l.lunarFestival, l.solarFestival, t, cur, isLegalHoliday = l.isLegalHoliday && cur, holidayBadge = if (l.isLegalHoliday && cur) "休" else null)
+    private fun mk(y: Int, m: Int, d: Int, l: LunarDate, t: Boolean, cur: Boolean) = CalendarDayInfo(
+        solarYear = y,
+        solarMonth = m,
+        solarDay = d,
+        lunarDayName = l.solarTerm ?: l.lunarFestival ?: l.solarFestival ?: l.dayName,
+        lunarMonth = l.month,
+        lunarDay = l.day,
+        isLeapMonth = l.isLeapMonth,
+        solarTerm = l.solarTerm,
+        lunarFestival = l.lunarFestival,
+        solarFestival = l.solarFestival,
+        isToday = t,
+        isCurrentMonth = cur,
+        isLegalHoliday = l.isLegalHoliday && cur,
+        holidayBadge = if (l.isLegalHoliday && cur) "休" else null,
+    )
 
     fun getSolarTerm(y: Int, m: Int, d: Int): String? { val i1 = (m - 1) * 2; val i2 = i1 + 1; return when (d) { stDay(y, i1) -> SOLAR_TERMS[i1]; stDay(y, i2) -> SOLAR_TERMS[i2]; else -> null } }
     fun getNextSolarTerm(y: Int, m: Int, d: Int): Pair<String, String>? { for (mo in m..12) { val s = if (mo == m) (m - 1) * 2 else (mo - 1) * 2; for (i in s..(mo - 1) * 2 + 1) { if (i >= 24) continue; val td2 = stDay(y, i); val tm2 = i / 2 + 1; if (tm2 > m || (tm2 == m && td2 >= d)) return SOLAR_TERMS[i] to "${tm2}月${td2}日" } }; return SOLAR_TERMS[0] to "1月${stDay(y + 1, 0)}日" }
@@ -131,6 +146,7 @@ object LunarCalendarCalculator {
 data class CalendarDayInfo(
     val solarYear: Int, val solarMonth: Int, val solarDay: Int,
     val lunarDayName: String,
+    val lunarMonth: Int = 1, val lunarDay: Int = 1, val isLeapMonth: Boolean = false,
     val solarTerm: String? = null, val lunarFestival: String? = null,
     val solarFestival: String? = null,
     val isToday: Boolean = false, val isCurrentMonth: Boolean = true,

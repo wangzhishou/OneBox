@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CardDefaults
@@ -336,6 +337,8 @@ fun CalendarTab(
                 FotoTaoSection(
                     fotoData = state.fotoData,
                     taoData = state.taoData,
+                    lunar = state.lunarDate,
+                    currentTimeSlot = getCurrentTimeSlot(state.timeSlots),
                     solarYear = state.currentYear
                 )
             }
@@ -415,6 +418,7 @@ private fun TimeSlotItem(
     slot: LunarTimeSlot,
     modifier: Modifier = Modifier
 ) {
+    val localizer = rememberCalendarLocalizer()
     GlassCard(
         modifier = modifier.width(260.dp),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
@@ -433,7 +437,7 @@ private fun TimeSlotItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = slot.ganZhi.ifBlank { "--" },
+                    text = localizer.ganZhiPair(slot.ganZhi).ifBlank { "--" },
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -448,10 +452,10 @@ private fun TimeSlotItem(
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (slot.tianShenType.isNotBlank()) {
-                    Badge(text = slot.tianShenType)
+                    Badge(text = localizer.tianShenType(slot.tianShenType))
                 }
                 if (slot.luck.isNotBlank()) {
-                    Badge(text = slot.luck)
+                    Badge(text = localizer.luck(slot.luck))
                 }
             }
 
@@ -461,9 +465,9 @@ private fun TimeSlotItem(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                MiniInfoItem(label = stringResource(R.string.time_slot_deity), value = slot.tianShen.ifBlank { "-" })
-                MiniInfoItem(label = stringResource(R.string.chong_label), value = slot.chong.ifBlank { "-" })
-                MiniInfoItem(label = stringResource(R.string.sha_label), value = slot.sha.ifBlank { "-" })
+                MiniInfoItem(label = stringResource(R.string.time_slot_deity), value = localizer.tianShen(slot.tianShen).ifBlank { "-" })
+                MiniInfoItem(label = stringResource(R.string.chong_label), value = localizer.chongValue(slot.chong).ifBlank { "-" })
+                MiniInfoItem(label = stringResource(R.string.sha_label), value = localizer.shaValue(slot.sha).ifBlank { "-" })
             }
 
             Spacer(modifier = Modifier.weight(1f, fill = true))
@@ -471,7 +475,7 @@ private fun TimeSlotItem(
             if (slot.yi.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "${stringResource(R.string.yi)} ${slot.yi.joinToString("、")}",
+                    text = "${stringResource(R.string.yi)} ${slot.yi.map(localizer::yiJi).joinToString(localizer.listSeparator())}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -479,7 +483,7 @@ private fun TimeSlotItem(
             if (slot.ji.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${stringResource(R.string.ji)} ${slot.ji.joinToString("、")}",
+                    text = "${stringResource(R.string.ji)} ${slot.ji.map(localizer::yiJi).joinToString(localizer.listSeparator())}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
@@ -511,6 +515,8 @@ private fun Badge(text: String) {
 private fun FotoTaoSection(
     fotoData: FotoData?,
     taoData: TaoData?,
+    lunar: LunarDate?,
+    currentTimeSlot: String,
     solarYear: Int
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -518,13 +524,14 @@ private fun FotoTaoSection(
             FotoCard(foto = foto, solarYear = solarYear)
         }
         taoData?.let { tao ->
-            TaoCard(tao = tao, solarYear = solarYear)
+            TaoCard(tao = tao, lunar = lunar, currentTimeSlot = currentTimeSlot, solarYear = solarYear)
         }
     }
 }
 
 @Composable
 private fun FotoCard(foto: FotoData, solarYear: Int) {
+    val localizer = rememberCalendarLocalizer()
     val warmContainer = MaterialTheme.colorScheme.tertiaryContainer
     val onWarmContainer = MaterialTheme.colorScheme.onTertiaryContainer
 
@@ -580,7 +587,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
             ) {
                 FotoTaoInfoBlock(
                     title = stringResource(R.string.buddhist_date_label),
-                    value = "${foto.monthInChinese}月${foto.dayInChinese}",
+                    value = localizer.lunarMonthDay(foto.month, foto.day, foto.isLeapMonth),
                     accentColor = warmContainer,
                     onAccentColor = onWarmContainer,
                     modifier = Modifier.weight(1f)
@@ -607,7 +614,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
                     if (hasXiu) {
                         FotoTaoInfoBlock(
                             title = stringResource(R.string.buddhist_xiu_label),
-                            value = "${foto.xiu}（${foto.xiuLuck}）",
+                            value = localizer.xiuWithLuck(foto.xiu, foto.xiuLuck),
                             accentColor = MaterialTheme.colorScheme.primaryContainer,
                             onAccentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.weight(1f)
@@ -616,8 +623,8 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
                     if (hasFestivals) {
                         val first = foto.festivals.first()
                         val value = buildString {
-                            append(first.name)
-                            if (first.result.isNotBlank()) append(" — ${first.result}")
+                            append(localizer.fotoName(first.name))
+                            if (first.result.isNotBlank()) append(" — ${localizer.fotoResult(first.result)}")
                             if (foto.festivals.size > 1) append(stringResource(R.string.and_more_items, foto.festivals.size))
                         }
                         FotoTaoInfoBlock(
@@ -637,9 +644,9 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
                     Spacer(modifier = Modifier.height(4.dp))
                     foto.festivals.forEach { f ->
                         FotoTaoDetailItem(
-                            title = f.name,
-                            subtitle = f.result,
-                            remark = f.remark
+                            title = localizer.fotoName(f.name),
+                            subtitle = localizer.fotoResult(f.result),
+                            remark = localizer.fotoRemark(f.remark)
                         )
                     }
                 }
@@ -667,7 +674,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
             if (foto.otherFestivals.isNotEmpty()) {
                 FotoTaoTagSection(
                     title = stringResource(R.string.buddhist_memorial_label),
-                    tags = foto.otherFestivals,
+                    tags = foto.otherFestivals.map(localizer::fotoMemorial),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -685,7 +692,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
                         .padding(14.dp)
                 ) {
                     Text(
-                        text = foto.xiuSong,
+                        text = localizer.xiuSong(foto.xiu, foto.xiuSong),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 22.sp
@@ -696,7 +703,13 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
     }
 }
 @Composable
-private fun TaoCard(tao: TaoData, solarYear: Int) {
+private fun TaoCard(
+    tao: TaoData,
+    lunar: LunarDate?,
+    currentTimeSlot: String,
+    solarYear: Int
+) {
+    val localizer = rememberCalendarLocalizer()
     val coolContainer = MaterialTheme.colorScheme.primaryContainer
     val onCoolContainer = MaterialTheme.colorScheme.onPrimaryContainer
 
@@ -752,7 +765,7 @@ private fun TaoCard(tao: TaoData, solarYear: Int) {
             ) {
                 FotoTaoInfoBlock(
                     title = stringResource(R.string.daoist_date_label),
-                    value = "${tao.monthInChinese}月${tao.dayInChinese}",
+                    value = localizer.lunarMonthDay(tao.month, tao.day, tao.isLeapMonth),
                     accentColor = coolContainer,
                     onAccentColor = onCoolContainer,
                     modifier = Modifier.weight(1f)
@@ -796,16 +809,17 @@ private fun TaoCard(tao: TaoData, solarYear: Int) {
                     Spacer(modifier = Modifier.height(10.dp))
                     tao.festivals.forEach { f ->
                         FotoTaoDetailItem(
-                            title = f.name,
+                            title = localizer.taoName(f.name),
                             subtitle = "",
-                            remark = f.remark
+                            remark = localizer.taoRemark(f.remark)
                         )
                     }
                 }
             }
 
             // ── 完整纪年 ──
-            if (tao.fullString.isNotBlank()) {
+            val chronicle = localizer.taoFullChronicle(tao, lunar, currentTimeSlot)
+            if (chronicle.isNotBlank()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -816,7 +830,7 @@ private fun TaoCard(tao: TaoData, solarYear: Int) {
                         .padding(14.dp)
                 ) {
                     Text(
-                        text = tao.fullString,
+                        text = chronicle,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 22.sp
@@ -965,6 +979,7 @@ private fun FotoTaoTagSection(
 // ── 详细信息卡片 ──────────────────────────────────────────────
 @Composable
 private fun DetailInfoCard(lunar: LunarDate) {
+    val localizer = rememberCalendarLocalizer()
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(16.dp),
@@ -986,21 +1001,21 @@ private fun DetailInfoCard(lunar: LunarDate) {
             ) {
                 DirectionChip(
                     label = stringResource(R.string.xi_shen),
-                    direction = lunar.xiShen,
+                    direction = localizer.direction(lunar.xiShen),
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiFace,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     iconColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 DirectionChip(
                     label = stringResource(R.string.cai_shen),
-                    direction = lunar.caiShen,
+                    direction = localizer.direction(lunar.caiShen),
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSunny,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     iconColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 DirectionChip(
                     label = stringResource(R.string.fu_shen),
-                    direction = lunar.fuShen,
+                    direction = localizer.direction(lunar.fuShen),
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompass,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     iconColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -1021,18 +1036,18 @@ private fun DetailInfoCard(lunar: LunarDate) {
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 val liFa = listOfNotNull(
-                    if (lunar.jianChu.isNotBlank()) "${lunar.jianChu}日" else null,
-                    if (lunar.star28.isNotBlank()) "${lunar.star28}宿" else null,
-                    lunar.naYin.takeIf { it.isNotBlank() }
+                    if (lunar.jianChu.isNotBlank()) localizer.jianChuDay(lunar.jianChu) else null,
+                    if (lunar.star28.isNotBlank()) localizer.star28Mansion(lunar.star28) else null,
+                    lunar.naYin.takeIf { it.isNotBlank() }?.let(localizer::naYin)
                 )
                 InfoColumnSection(stringResource(R.string.calendar_elements), liFa, modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight())
 
                 val shenSha = listOfNotNull(
-                    if (lunar.chong.isNotBlank()) "冲${lunar.chong}" else null,
-                    if (lunar.sha.isNotBlank()) "煞${lunar.sha}" else null,
-                    lunar.zhiShen.takeIf { it.isNotBlank() }
+                    if (lunar.chong.isNotBlank()) localizer.chongFull(lunar.chong) else null,
+                    if (lunar.sha.isNotBlank()) localizer.shaFull(lunar.sha) else null,
+                    lunar.zhiShen.takeIf { it.isNotBlank() }?.let(localizer::tianShen)
                 )
                 InfoColumnSection(
                     stringResource(R.string.chong_sha_zhishen),
@@ -1051,8 +1066,8 @@ private fun DetailInfoCard(lunar: LunarDate) {
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 val pengZu = listOfNotNull(
-                    lunar.pengZuGan.takeIf { it.isNotBlank() },
-                    lunar.pengZuZhi.takeIf { it.isNotBlank() }
+                    lunar.pengZuGan.takeIf { it.isNotBlank() }?.let(localizer::pengZuGan),
+                    lunar.pengZuZhi.takeIf { it.isNotBlank() }?.let(localizer::pengZuZhi)
                 )
                 InfoColumnSection(
                     stringResource(R.string.pengzu_taboos),
@@ -1063,8 +1078,8 @@ private fun DetailInfoCard(lunar: LunarDate) {
                 )
 
                 val taiShen = listOfNotNull(
-                    lunar.taiShen.takeIf { it.isNotBlank() },
-                    lunar.nineStar.takeIf { it.isNotBlank() }
+                    lunar.taiShen.takeIf { it.isNotBlank() }?.let(localizer::taiShen),
+                    lunar.nineStar.takeIf { it.isNotBlank() }?.let(localizer::nineStar)
                 )
                 InfoColumnSection(
                     stringResource(R.string.taishen_nine_star),
@@ -1082,7 +1097,7 @@ private fun DetailInfoCard(lunar: LunarDate) {
                     .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                val jiShen = lunar.dayJiShen.split(" ").filter { it.isNotBlank() }
+                val jiShen = lunar.dayJiShen.split(" ").filter { it.isNotBlank() }.map(localizer::shenSha)
                 InfoColumnSection(
                     stringResource(R.string.jishen_yiqu),
                     jiShen,
@@ -1092,7 +1107,7 @@ private fun DetailInfoCard(lunar: LunarDate) {
                         .fillMaxHeight()
                 )
 
-                val xiongSha = lunar.dayXiongSha.split(" ").filter { it.isNotBlank() }
+                val xiongSha = lunar.dayXiongSha.split(" ").filter { it.isNotBlank() }.map(localizer::shenSha)
                 InfoColumnSection(
                     stringResource(R.string.xiongshen_yiji),
                     xiongSha,
@@ -1507,6 +1522,7 @@ private fun CalendarDayCell(
     isSelected: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val localizer = rememberCalendarLocalizer()
     val textColor = when {
         isSelected-> MaterialTheme.colorScheme.onPrimaryContainer
         dayInfo.isToday -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -1553,21 +1569,15 @@ private fun CalendarDayCell(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = when {
-                    dayInfo.solarTerm != null && dayInfo.lunarDayName == dayInfo.solarTerm ->
-                        localizedSolarTerm(dayInfo.lunarDayName)
-                    dayInfo.solarFestival != null && dayInfo.lunarDayName == dayInfo.solarFestival ->
-                        localizedSolarFestival(dayInfo.lunarDayName)
-                    else -> localizedSolarFestival(dayInfo.lunarDayName).let { festival ->
-                        if (festival != dayInfo.lunarDayName) festival
-                        else localizedSolarTerm(dayInfo.lunarDayName)
-                    }
-                },
+                text = localizer.gridLunarLabel(dayInfo),
                 style = MaterialTheme.typography.bodySmall,
                 color = subTextColor,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp),
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 2.dp),
             )
         }
 
@@ -1584,8 +1594,8 @@ private fun CalendarDayCell(
                             .padding(horizontal = 3.dp, vertical = 1.dp)
                 ) {
                     Text(
-                        text = dayInfo.holidayBadge,
-                        style = MaterialTheme.typography.labelSmall,
+                        text = localizer.holidayBadge(),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
@@ -1611,7 +1621,8 @@ private fun SelectedDayCard(
     onReset: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
-    val locale = LocalConfiguration.current.locales[0]
+    val localizer = rememberCalendarLocalizer()
+    val locale = localizer.locale
     val solarDate = LocalDate.of(solarYear, solarMonth, solarDay)
     val iconWatermarkAlpha = if (darkTheme) 0.08f else 0.04f
     val today = Calendar.getInstance()
@@ -1638,7 +1649,7 @@ private fun SelectedDayCard(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = lunarMonthName,
+                        text = localizer.lunarMonthName(lunar.month, lunar.isLeapMonth),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1647,11 +1658,16 @@ private fun SelectedDayCard(
 
                 // 大号农历日名
                 Text(
-                    text = lunarDayName,
-                    style = MaterialTheme.typography.displayLarge.copy(
+                    text = localizer.lunarDayName(lunar.day),
+                    style = (if (localizer.isChinese) {
+                        MaterialTheme.typography.displayLarge
+                    } else {
+                        MaterialTheme.typography.displayMedium
+                    }).copy(
                         fontWeight = FontWeight.Bold
                     ),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -1661,11 +1677,16 @@ private fun SelectedDayCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // 干支月·干支日
+                    // 干支月·干支日·干支时（非中文用五行+生肖）
                     Text(
-                        text = "${ganZhiMonth}月·${ganZhiDay}日·${currentTimeSlot}时",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = localizer.ganZhiSummary(ganZhiMonth, ganZhiDay, currentTimeSlot),
+                        style = if (localizer.isChinese) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                        },
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
                     )
 
                     Box(
@@ -1784,6 +1805,7 @@ private fun YiJiCard(
     chipContentColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val localizer = rememberCalendarLocalizer()
     GlassCard(
         modifier = modifier,
         shape = ThemeCorners(16.dp),
@@ -1832,8 +1854,12 @@ private fun YiJiCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = item,
-                            style = MaterialTheme.typography.titleSmall,
+                            text = localizer.yiJi(item),
+                            style = if (localizer.isChinese) {
+                                MaterialTheme.typography.titleSmall
+                            } else {
+                                MaterialTheme.typography.labelLarge
+                            },
                             color = chipContentColor
                         )
                     }

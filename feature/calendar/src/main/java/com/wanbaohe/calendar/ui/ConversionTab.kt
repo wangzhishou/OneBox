@@ -36,7 +36,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -72,8 +71,8 @@ import com.wanbaohe.calendar.data.CalendarUiState
 import com.wanbaohe.calendar.data.FotoData
 import com.wanbaohe.calendar.data.LunarDate
 import com.wanbaohe.calendar.data.TaoData
-import com.wanbaohe.calendar.data.formatLunarMonthDay
 import com.wanbaohe.calendar.data.getChineseHourSlot
+import kotlin.math.abs
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
 import java.util.GregorianCalendar
@@ -97,6 +96,7 @@ fun ConversionTab(
     onShare: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val localizer = rememberCalendarLocalizer()
     var showDatePicker by remember { mutableStateOf(false) }
 
     if (showDatePicker) {
@@ -264,7 +264,7 @@ fun ConversionTab(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = selectedHourSlot.displayName,
+                        text = localizer.chineseHourName(selectedHourSlot),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -294,7 +294,7 @@ fun ConversionTab(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = option.label,
+                                    text = localizer.chineseHourChipLabel(option),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                                 )
                                 Text(
@@ -378,7 +378,7 @@ fun ConversionTab(
 
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = buildHeadline(state = state, result = result),
+                        text = buildHeadline(state = state, result = result, localizer = localizer),
                         style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -389,7 +389,8 @@ fun ConversionTab(
 
                     val festivalText = listOfNotNull(result.lunarFestival, result.solarFestival)
                         .distinct()
-                        .joinToString("、")
+                        .map { localizer.festival(it) }
+                        .joinToString(localizer.listSeparator())
                         .ifBlank { stringResource(R.string.no_festival_today) }
 
                     if (!state.isConvertSolarToLunar) {
@@ -400,7 +401,7 @@ fun ConversionTab(
                                 stringResource(
                                     R.string.full_solar_date_format,
                                     solarResult.year, solarResult.month, solarResult.day,
-                                    solarResult.weekDay
+                                    localizer.weekday(solarResult.year, solarResult.month, solarResult.day)
                                 )
                             } else {
                                 stringResource(R.string.convert_failed)
@@ -409,18 +410,25 @@ fun ConversionTab(
                         Spacer(modifier = Modifier.height(14.dp))
                     }
 
+                    val ganZhiDisplay = listOf(
+                        localizer.ganZhiYear(result.ganZhiYear),
+                        localizer.ganZhiMonth(result.ganZhiMonth),
+                        localizer.ganZhiDay(result.ganZhiDay),
+                    ).filter { it.isNotBlank() }
+                        .joinToString(if (localizer.isChinese) " " else " · ")
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         ResultGridItem(
                             label = stringResource(R.string.ganzhi_label_long),
-                            value = "${result.ganZhiYear} ${result.ganZhiMonth} ${result.ganZhiDay}",
+                            value = ganZhiDisplay,
                             modifier = Modifier.weight(1f)
                         )
                         ResultGridItem(
                             label = stringResource(R.string.zodiac_label),
-                            value = result.zodiac,
+                            value = localizer.zodiac(result.zodiac),
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -433,12 +441,12 @@ fun ConversionTab(
                     ) {
                         ResultGridItem(
                             label = stringResource(R.string.solar_term_today_label),
-                            value = result.solarTerm ?: stringResource(R.string.none_label),
+                            value = result.solarTerm?.let { localizer.solarTerm(it) } ?: stringResource(R.string.none_label),
                             modifier = Modifier.weight(1f)
                         )
                         ResultGridItem(
                             label = stringResource(R.string.chong_sha_label),
-                            value = listOf(result.chong, result.sha)
+                            value = listOf(localizer.chongFull(result.chong), localizer.shaFull(result.sha))
                                 .filter { it.isNotBlank() }
                                 .joinToString(" ")
                                 .ifBlank { stringResource(R.string.none_label) },
@@ -450,13 +458,13 @@ fun ConversionTab(
 
                     ConvertResultRow(
                         label = stringResource(R.string.constellation_label),
-                        value = result.constellation
+                        value = localizer.constellation(result.constellation)
                     )
                     state.convertTimeSlot?.let { slot ->
                         Spacer(modifier = Modifier.height(8.dp))
                         ConvertResultRow(
                             label = stringResource(R.string.current_time_slot_label),
-                            value = "${slot.ganZhi} ${slot.timeRange}"
+                            value = "${localizer.ganZhiHour(slot.ganZhi)} ${slot.timeRange}"
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -476,13 +484,17 @@ fun ConversionTab(
             BuddhistCalendarCard(
                 solarYear = solarYear,
                 fotoData = state.convertFotoData,
-                cardBg = cardBg
+                cardBg = cardBg,
+                localizer = localizer
             )
             Spacer(modifier = Modifier.height(12.dp))
             DaoistCalendarCard(
                 solarYear = solarYear,
                 taoData = state.convertTaoData,
-                cardBg = cardBg
+                lunar = result,
+                currentTimeSlotGz = state.convertTimeSlot?.ganZhi.orEmpty(),
+                cardBg = cardBg,
+                localizer = localizer
             )
                 }
             }
@@ -521,7 +533,8 @@ fun ConversionTab(
 private fun BuddhistCalendarCard(
     solarYear: Int,
     fotoData: FotoData?,
-    cardBg: androidx.compose.ui.graphics.Color
+    cardBg: androidx.compose.ui.graphics.Color,
+    localizer: CalendarLocalizer,
 ) {
     val buddhistYear = fotoData?.year ?: (solarYear + 544)
 
@@ -556,7 +569,13 @@ private fun BuddhistCalendarCard(
 
             Text(
                 text = if (fotoData != null) {
-                    "${stringResource(R.string.buddhist_calendar)} ${fotoData.yearInChinese}年${fotoData.monthInChinese}月${fotoData.dayInChinese}"
+                    localizer.eraDateFull(
+                        calendarTitle = stringResource(R.string.buddhist_calendar),
+                        year = fotoData.year,
+                        month = fotoData.month,
+                        day = fotoData.day,
+                        isLeapMonth = fotoData.isLeapMonth,
+                    )
                 } else {
                     stringResource(R.string.buddhist_year_value, buddhistYear)
                 },
@@ -592,13 +611,13 @@ private fun BuddhistCalendarCard(
                 ) {
                     ResultGridItem(
                         label = stringResource(R.string.buddhist_date_label),
-                        value = "${fotoData.monthInChinese}月${fotoData.dayInChinese}",
+                        value = localizer.lunarMonthDay(fotoData.month, fotoData.day, fotoData.isLeapMonth),
                         modifier = Modifier.weight(1f)
                     )
                     ResultGridItem(
                         label = stringResource(R.string.buddhist_xiu_label),
                         value = if (fotoData.xiu.isNotBlank()) {
-                            "${fotoData.xiu}（${fotoData.xiuLuck}）"
+                            localizer.xiuWithLuck(fotoData.xiu, fotoData.xiuLuck)
                         } else {
                             stringResource(R.string.none_data)
                         },
@@ -619,7 +638,7 @@ private fun BuddhistCalendarCard(
                     Spacer(modifier = Modifier.height(12.dp))
                     ResultGridItem(
                         label = stringResource(R.string.buddhist_zhai_label),
-                        value = zhaiTags.joinToString("、")
+                        value = zhaiTags.joinToString(localizer.listSeparator())
                     )
                 }
 
@@ -628,11 +647,14 @@ private fun BuddhistCalendarCard(
                     Spacer(modifier = Modifier.height(12.dp))
                     ResultGridItem(
                         label = stringResource(R.string.buddhist_festivals_label),
-                        value = fotoData.festivals.joinToString("；") { f ->
+                        value = fotoData.festivals.joinToString(if (localizer.isChinese) "；" else "; ") { f ->
+                            val name = localizer.fotoName(f.name)
+                            val res = localizer.fotoResult(f.result)
+                            val rem = localizer.fotoRemark(f.remark)
                             buildString {
-                                append(f.name)
-                                if (f.result.isNotBlank()) append("（${f.result}）")
-                                if (f.remark.isNotBlank()) append(" ${f.remark}")
+                                append(name)
+                                if (res.isNotBlank()) append(if (localizer.isChinese) "（$res）" else " ($res)")
+                                if (rem.isNotBlank()) append(" $rem")
                             }
                         }
                     )
@@ -643,7 +665,7 @@ private fun BuddhistCalendarCard(
                     Spacer(modifier = Modifier.height(12.dp))
                     ResultGridItem(
                         label = stringResource(R.string.buddhist_memorial_label),
-                        value = fotoData.otherFestivals.joinToString("、")
+                        value = fotoData.otherFestivals.joinToString(localizer.listSeparator()) { localizer.fotoMemorial(it) }
                     )
                 }
 
@@ -651,7 +673,7 @@ private fun BuddhistCalendarCard(
                 if (fotoData.xiuSong.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "☸ ${fotoData.xiuSong}",
+                        text = "☸ ${localizer.xiuSong(fotoData.xiu, fotoData.xiuSong)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
@@ -675,7 +697,10 @@ private fun BuddhistCalendarCard(
 private fun DaoistCalendarCard(
     solarYear: Int,
     taoData: TaoData?,
-    cardBg: androidx.compose.ui.graphics.Color
+    lunar: LunarDate?,
+    currentTimeSlotGz: String,
+    cardBg: androidx.compose.ui.graphics.Color,
+    localizer: CalendarLocalizer,
 ) {
     val daoistYear = taoData?.year ?: (solarYear + 2697)
 
@@ -710,7 +735,13 @@ private fun DaoistCalendarCard(
 
             Text(
                 text = if (taoData != null) {
-                    "${stringResource(R.string.daoist_calendar)} ${taoData.yearInChinese}年${taoData.monthInChinese}月${taoData.dayInChinese}"
+                    localizer.eraDateFull(
+                        calendarTitle = stringResource(R.string.daoist_calendar),
+                        year = taoData.year,
+                        month = taoData.month,
+                        day = taoData.day,
+                        isLeapMonth = taoData.isLeapMonth,
+                    )
                 } else {
                     stringResource(R.string.daoist_year_value, daoistYear)
                 },
@@ -742,7 +773,7 @@ private fun DaoistCalendarCard(
 
                 ResultGridItem(
                     label = stringResource(R.string.daoist_date_label),
-                    value = "${taoData.monthInChinese}月${taoData.dayInChinese}"
+                    value = localizer.lunarMonthDay(taoData.month, taoData.day, taoData.isLeapMonth)
                 )
 
                 // 特殊日标签
@@ -759,7 +790,7 @@ private fun DaoistCalendarCard(
                     Spacer(modifier = Modifier.height(12.dp))
                     ResultGridItem(
                         label = stringResource(R.string.daoist_special_label),
-                        value = specialTags.joinToString("、")
+                        value = specialTags.joinToString(localizer.listSeparator())
                     )
                 }
 
@@ -768,17 +799,20 @@ private fun DaoistCalendarCard(
                     Spacer(modifier = Modifier.height(12.dp))
                     ResultGridItem(
                         label = stringResource(R.string.daoist_festivals_label),
-                        value = taoData.festivals.joinToString("；") { f ->
-                            if (f.remark.isNotBlank()) "${f.name}[${f.remark}]" else f.name
+                        value = taoData.festivals.joinToString(if (localizer.isChinese) "；" else "; ") { f ->
+                            val name = localizer.taoName(f.name)
+                            val rem = localizer.taoRemark(f.remark)
+                            if (rem.isNotBlank()) "$name [$rem]" else name
                         }
                     )
                 }
 
                 // 完整纪年字符串
-                if (taoData.fullString.isNotBlank()) {
+                val chronicle = localizer.taoFullChronicle(taoData, lunar, currentTimeSlotGz)
+                if (chronicle.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "☯ ${taoData.fullString}",
+                        text = "☯ $chronicle",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
@@ -903,17 +937,21 @@ private fun ResultGridItem(
 }
 
 @Composable
-private fun buildHeadline(state: CalendarUiState, result: LunarDate): String {
+private fun buildHeadline(
+    state: CalendarUiState,
+    result: LunarDate,
+    localizer: CalendarLocalizer,
+): String {
     return if (state.isConvertSolarToLunar) {
-        "${stringResource(R.string.lunar_label)} ${result.ganZhiYear}年 ${formatLunarMonthDay(result.monthName, result.dayName, result.isLeapMonth)}"
+        "${stringResource(R.string.lunar_label)} ${localizer.ganZhiYear(result.ganZhiYear)} ${localizer.lunarMonthDay(abs(result.month), result.day, result.isLeapMonth)}"
     } else {
         state.convertSolarResult?.let {
-            val leapPrefix = if (state.isConvertLunarLeapMonth) {
-                "${stringResource(R.string.leap_prefix)}"
-            } else {
-                ""
-            }
-            "${stringResource(R.string.solar_date)} ${stringResource(R.string.date_ymd_format, it.year, it.month, it.day)} ($leapPrefix${state.convertMonth}月${state.convertDay}日)"
+            val lunarPart = localizer.lunarMonthDay(
+                month = state.convertMonth,
+                day = state.convertDay,
+                isLeapMonth = state.isConvertLunarLeapMonth,
+            )
+            "${stringResource(R.string.solar_date)} ${stringResource(R.string.date_ymd_format, it.year, it.month, it.day)} ($lunarPart)"
         } ?: stringResource(R.string.convert_failed)
     }
 }

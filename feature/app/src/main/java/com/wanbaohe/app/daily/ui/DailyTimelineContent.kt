@@ -54,6 +54,7 @@ import com.shifenmiao.common.components.sectionGradient
 import com.shifenmiao.common.components.sectionIconColor
 import com.shifenmiao.common.components.sectionIconContainerColor
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
@@ -393,8 +394,13 @@ private fun DailyTimelineCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val isDoneTodo = entry.kind == DailyTimelineKind.TODO && entry.isCompleted
+                    val displayTitle = if (entry.kind == DailyTimelineKind.LIFETIME) {
+                        localizedPresetEventName(entry.title, entry.isPresetCountdown)
+                    } else {
+                        entry.title
+                    }
                     Text(
-                        text = entry.title,
+                        text = displayTitle,
                         style = (if (isDoneTodo) {
                             MaterialTheme.typography.bodyLarge
                         } else {

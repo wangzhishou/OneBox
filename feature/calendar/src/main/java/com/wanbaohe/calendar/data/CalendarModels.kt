@@ -221,6 +221,8 @@ data class FortuneData(
     val title: String = "",
     /** 运势详情 */
     val description: String = "",
+    /** 本地化模板索引（用于多语言查表） */
+    val templateIndex: Int = 0,
     /** 运势评分（0-100） */
     val fortuneScore: Int = 50,
     /** 事业评价 */
@@ -236,12 +238,16 @@ data class FortuneData(
 data class MonthlyFortune(
     /** 月份干支（如"丁卯"） */
     val ganZhi: String,
+    /** 公历月份（1-12） */
+    val monthNumber: Int = 1,
     /** 月份显示（如"二月"） */
     val monthDisplay: String,
     /** 关键词 */
     val keyword: String = "",
     /** 标签 */
     val tag: String = "",
+    /** 本地化模板索引（用于多语言查表） */
+    val templateIndex: Int = 0,
     /** 标签颜色类型：positive/negative/neutral */
     val tagType: String = "neutral"
 )
@@ -268,6 +274,12 @@ data class FotoFestivalItem(
 data class FotoData(
     /** 佛历年份 */
     val year: Int,
+    /** 佛历月（1-12） */
+    val month: Int = 1,
+    /** 佛历日（1-30） */
+    val day: Int = 1,
+    /** 是否闰月 */
+    val isLeapMonth: Boolean = false,
     /** 佛历年中文（如"二五七〇"） */
     val yearInChinese: String = "",
     /** 佛历月中文 */
@@ -320,6 +332,12 @@ data class TaoFestivalItem(
 data class TaoData(
     /** 道历年份 */
     val year: Int,
+    /** 道历月（1-12） */
+    val month: Int = 1,
+    /** 道历日（1-30） */
+    val day: Int = 1,
+    /** 是否闰月 */
+    val isLeapMonth: Boolean = false,
     /** 道历年中文 */
     val yearInChinese: String = "",
     /** 道历月中文 */
