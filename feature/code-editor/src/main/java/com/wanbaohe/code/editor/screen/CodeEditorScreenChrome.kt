@@ -21,11 +21,7 @@
 
 package com.wanbaohe.code.editor.screen
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,10 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
@@ -50,12 +43,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSaveAs
-import com.wanbaohe.base.ui.button.CancelButton
-import com.wanbaohe.base.ui.button.ConfirmButton
-import com.wanbaohe.base.ui.button.SecondaryButton
 import com.wanbaohe.code.editor.component.CodeEditorUiState
+import com.wanbaohe.common.editor.EditorExitConfirmDialog
 import com.wanbaohe.common.editor.EditorRecentFileItem
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
@@ -237,45 +227,11 @@ internal fun CodeEditorExitDialog(
     onSaveAndExit: () -> Unit,
     onDiscard: () -> Unit,
 ) {
-    if (!visible) return
-    EnhancedAlertDialog(
+    EditorExitConfirmDialog(
         visible = visible,
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.unsaved_changes)) },
-        text = { Text(stringResource(R.string.unsaved_changes_message)) },
-        confirmButton = {
-            ConfirmButton(
-                text = stringResource(R.string.save_file),
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onSaveAndExit,
-            )
-        },
-        dismissButton = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CancelButton(
-                    text = stringResource(R.string.discard),
-                    modifier = Modifier.weight(1f),
-                    onClick = onDiscard,
-                )
-                SecondaryButton(
-                    text = stringResource(com.shifenmiao.common.R.string.note_keep_editing),
-                    modifier = Modifier.weight(1f),
-                    icon = {
-                        Icon(
-                            imageVector = com.wanbaohe.icons.LineEditorIcons.Edit,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                    },
-                    onClick = onDismiss,
-                )
-            }
-        },
+        onDismiss = onDismiss,
+        onSaveAndExit = onSaveAndExit,
+        onDiscard = onDiscard,
     )
 }
 

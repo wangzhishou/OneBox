@@ -22,12 +22,8 @@ package com.wanbaohe.markdown.edit.screen
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -49,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.editor.EditorMediaStore
 import com.shifenmiao.common.editor.NativeMarkdownEditor
 import com.shifenmiao.common.editor.rememberNativeMarkdownEditorState
@@ -67,9 +62,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSaveAs
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
-import com.wanbaohe.base.ui.button.CancelButton
-import com.wanbaohe.base.ui.button.ConfirmButton
-import com.wanbaohe.base.ui.button.SecondaryButton
+import com.wanbaohe.common.editor.EditorExitConfirmDialog
 import com.wanbaohe.common.editor.EditorStartHub
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
@@ -77,7 +70,6 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.markdown.edit.component.MarkdownEditorComponent
@@ -429,9 +421,6 @@ fun MarkdownEditorScreen(
     ) {
         if (uiState.isLandingMode) {
             EditorStartHub(
-                heroIcon = Icons.Outlined.LineMarkdownEdit,
-                heroTitle = stringResource(R.string.markdown_editor),
-                heroSubtitle = stringResource(R.string.markdown_editor_hub_subtitle),
                 fileIcon = Icons.Outlined.LineMarkdownEdit,
                 recentFiles = uiState.historyList,
                 unsavedDraft = uiState.unsavedNewDraft,
@@ -517,82 +506,48 @@ fun MarkdownEditorScreen(
     )
 
     // 退出确认弹窗
-    EnhancedAlertDialog(
+    EditorExitConfirmDialog(
         visible = showExitConfirmDialog,
-        onDismissRequest = {
+        onDismiss = {
             showExitConfirmDialog = false
             pendingAction = null
         },
-        title = { Text(stringResource(R.string.unsaved_changes)) },
-        text = { Text(stringResource(R.string.unsaved_changes_message)) },
-        confirmButton = {
-            ConfirmButton(
-                text = stringResource(R.string.save_file),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                showExitConfirmDialog = false
-                scope.launch {
-                    val content = editorState.exportMarkdown()
-                    if (component.isEditMode()) {
-                        component.saveEditResult(content) {
+        onSaveAndExit = {
+            showExitConfirmDialog = false
+            scope.launch {
+                val content = editorState.exportMarkdown()
+                if (component.isEditMode()) {
+                    component.saveEditResult(content) {
+                        pendingAction?.invoke()
+                        pendingAction = null
+                    }
+                } else if (component.hasExistingFile()) {
+                    component.saveToExistingFile(
+                        context = context,
+                        content = content,
+                        onSuccess = {
+                            component.parseSaveResult(saveResult = it)
                             pendingAction?.invoke()
                             pendingAction = null
+                        },
+                        onFailure = { msg ->
+                            pendingAction = null
+                            AppToastHost.showToast(msg)
                         }
-                    } else if (component.hasExistingFile()) {
-                        component.saveToExistingFile(
-                            context = context,
-                            content = content,
-                            onSuccess = {
-                                component.parseSaveResult(saveResult = it)
-                                pendingAction?.invoke()
-                                pendingAction = null
-                            },
-                            onFailure = { msg ->
-                                pendingAction = null
-                                AppToastHost.showToast(msg)
-                            }
-                        )
-                    } else {
-                        fileSaver.make(component.generateFileNameFromContent(content))
-                    }
+                    )
+                } else {
+                    fileSaver.make(component.generateFileNameFromContent(content))
                 }
             }
         },
-        dismissButton = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CancelButton(
-                    text = stringResource(R.string.discard),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    showExitConfirmDialog = false
-                    component.discardDraft()
-                    val action = pendingAction
-                    pendingAction = null
-                    if (action != null) action.invoke()
-                    else component.onGoBack()
-                }
-                SecondaryButton(
-                    text = stringResource(com.shifenmiao.common.R.string.note_keep_editing),
-                    modifier = Modifier.weight(1f),
-                    icon = {
-                        Icon(
-                            imageVector = com.wanbaohe.icons.LineEditorIcons.Edit,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                    },
-                    onClick = {
-                        showExitConfirmDialog = false
-                        pendingAction = null
-                    }
-                )
-            }
-        }
+        onDiscard = {
+            showExitConfirmDialog = false
+            component.discardDraft()
+            val action = pendingAction
+            pendingAction = null
+            if (action != null) action.invoke()
+            else component.onGoBack()
+        },
     )
 
     BackHandler(onBack = ::handleBackNavigation)

@@ -314,9 +314,6 @@ fun CodeEditorScreen(
     ) {
         if (uiState.isLandingMode) {
             EditorStartHub(
-                heroIcon = Icons.Outlined.LineCode,
-                heroTitle = stringResource(R.string.code_editor_title),
-                heroSubtitle = stringResource(R.string.code_editor_hub_subtitle),
                 fileIcon = Icons.Outlined.LineCode,
                 recentFiles = uiState.historyList,
                 unsavedDraft = uiState.unsavedNewDraft,
