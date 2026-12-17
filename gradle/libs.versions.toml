@@ -7,7 +7,7 @@ androidCompileSdkMinor = "2"
 # NDK 版本单一来源:app 模块与 feature:xiangqi 的端侧引擎构建任务都引用它
 androidNdk = "30.0.16248370"
 oboe = "1.11.2"
-gamesFramePacing = "2.1.3"
+gamesFramePacing = "2.3.0-beta01"
 
 eddsa = "0.3.0"
 nanohttpd = "2.3.1"
@@ -17,75 +17,75 @@ gitVersion = "000"
 jvmTarget = "17"
 
 oneBoxLibs = "1.1.3"
-trickle = "2.1.1"
+trickle = "2.1.4"
 evaluator = "1.0.0"
 logger = "1.0.2"
 
 avifCoder = "3.0.2"
 avifCoderCoil = "3.0.0"
 aire = "0.18.1"
-jxlCoder = "2.6.1"
+jxlCoder = "3.0.0-alpha12"
 jxlCoderCoil = "2.6.1"
 jpegliCoder = "1.0.2"
 
 m3color = "2026.1"
 paletteKtx = "1.1.0"
-material3 = "1.5.0"
-material3A2ui = "1.0.0-alpha02"
-composeVersion = "1.13.0"
+material3 = "1.6.0-alpha03"
+material3A2ui = "1.0.0-alpha03"
+composeVersion = "1.14.0-alpha03"
 materialIconsExtended = "1.7.8"
 shadowGadgets = "2.5.1"
 fadingEdges = "1.0.4"
 firebaseCrashlyticsKtx = "19.4.4"
-firebaseBom = "35.2.0"
-konfettiCompose = "2.2.0"
+firebaseBom = "35.3.0"
+konfettiCompose = "3.0.0-alpha02"
 reimagined = "1.5.0"
 shadowsPlus = "1.0.4"
-exifinterface = "1.4.2"
-# 与 detektCompose 0.6.10 依赖的 Detekt API 版本对齐（compose-rules 0.6.10 → detekt 2.0.0-alpha.7）。
-detekt = "2.0.0-alpha.7"
-detektCompose = "0.6.10"
-decompose = "3.6.2"
+exifinterface = "1.5.0-beta03"
+# 与 detektCompose 0.7.0 依赖的 Detekt API 版本对齐（compose-rules 0.7.0 → detekt 2.0.0-alpha.8）。
+detekt = "2.0.0-alpha.8"
+detektCompose = "0.7.0"
+decompose = "3.7.0"
 essenty = "2.7.1"
 
 kotlin = "2.5.0"
-agp = "9.5.2"
+agp = "9.6.0-rc01"
 hilt = "2.61"
 
-ktor = "3.6.2"
-coil = "3.6.3"
+ktor = "3.6.3"
+coil = "3.7.0"
 appCompat = "1.8.0"
-androidxCore = "1.19.1"
-camerax = "1.7.0"
+androidxCore = "1.20.0"
+camerax = "1.8.0-alpha01"
 
-androidxLifecycle = "2.11.1"
+androidxLifecycle = "2.12.0-rc01"
 desugaring-version = "2.1.5"
-activityCompose = "1.13.0"
-media3 = "1.11.1"
+activityCompose = "1.14.0-alpha03"
+media3 = "1.12.0-rc01"
 kotlinxCollectionsImmutable = "0.5.2"
 scrollbar = "3.0.0"
 reorderable = "3.1.0"
 splashScreen = "1.2.0"
 room = "2.8.5"
-ink = "1.0.0"
+ink = "1.1.0-alpha14"
 inputMotionPrediction = "1.0.1"
 
-espresso = "3.7.0"
+espresso = "3.8.0-alpha04"
 kotlinxSerializationJson = "1.13.0"
-ksp = "2.3.15"
+ksp = "2.3.16"
 
-androidx-test-ext-junit = "1.3.0"
+androidx-test-ext-junit = "1.4.0-alpha04"
 documentfile = "1.1.0"
 uiautomator = "2.4.1"
-androidxMacroBenchmark = "1.6.0-alpha02"
-quickie = "1.19.0"
+androidxMacroBenchmark = "1.6.0-alpha04"
+quickie = "1.19.1"
 playServicesAuth = "22.0.0"
-playServicesAds = "25.5.0"
+playServicesAds = "25.6.0"
 mlkitDocumentScanner = "16.0.0"
-groMoreMediationSdk = "7.8.1.4"
+groMoreMediationSdk = "7.9.2.3"
 playReview = "2.0.2"
 places = "6.1.0"
-squircle-shape = "5.4.0"
+squircle-shape = "5.5.0"
 #人肉添加开始
 coroutines = "1.11.0"
 retrofit = "3.0.0"
@@ -96,7 +96,7 @@ jsoup = "1.24.1"
 materialKolor = "5.0.1"
 juniversalchardet = "2.5.2"
 androidliquidglass = "2.0.2"
-capsule = "2.1.3"
+capsule = "2.1.4"
 zxingAndroidEmbedded = "4.3.0"
 capturable = "3.0.1"
 smbj = "0.15.0"
@@ -108,11 +108,11 @@ androidxSecurityCrypto = "1.1.0"
 # beta01 另外把 OCR provider 拆成 GMS ML Kit 依赖(pdf-ocr-play-services), 本模块用自建 PP-OCRv6 桥接, 故排除.
 pdfviewer = "1.0.0-beta01"
 fragmentCompose = "1.9.2"
-aboutlibraries = "15.3.0"
+aboutlibraries = "15.4.0-rc01"
 
-window = "1.5.1"
+window = "1.6.0-alpha06"
 
-dataStore = "1.3.0"
+dataStore = "1.4.0-alpha01"
 lunarJava = "v1.7.9"
 
 commonmark = "0.33.0"
@@ -154,7 +154,7 @@ nanohttpd = { module = "org.nanohttpd:nanohttpd", version.ref = "nanohttpd" }
 nanohttpd-websocket = { module = "org.nanohttpd:nanohttpd-websocket", version.ref = "nanohttpd" }
 
 alipaysdk-android = { module = "com.alipay.sdk:alipaysdk-android", version.ref = "alipaysdkAndroid" }
-com-android-billingclient-billing-ktx = "com.android.billingclient:billing-ktx:9.1.0"
+com-android-billingclient-billing-ktx = "com.android.billingclient:billing-ktx:9.2.1"
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 androidliquidglass = { module = "io.github.kyant0:backdrop-android", version.ref = "androidliquidglass" }
 materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
@@ -166,8 +166,8 @@ androidx-lifecycle = { module = "androidx.lifecycle:lifecycle-livedata-ktx", ver
 androidx-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidxLifecycle" }
 androidx-ui-tooling-preview-android = { group = "androidx.compose.ui", name = "ui-tooling-preview-android", version.ref = "composeVersion" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
-com-tencent-mmkv = "com.tencent:mmkv:2.4.3"
-com-tencent-opensdk = "com.tencent.mm.opensdk:wechat-sdk-android:6.8.40"
+com-tencent-mmkv = "com.tencent:mmkv:2.5.0"
+com-tencent-opensdk = "com.tencent.mm.opensdk:wechat-sdk-android:6.8.44"
 org-greenrebot-eventbus = "org.greenrobot:eventbus:3.3.1"
 androidx-security-crypto = { module = "androidx.security:security-crypto-ktx", version.ref = "androidxSecurityCrypto" }
 com-squareup-retrofit2-retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
@@ -175,8 +175,8 @@ com-squareup-retrofit2-converter-kotlinx-serialization = { module = "com.squareu
 com-squareup-okhttp3-okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp3-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 hierynomus-smbj = { module = "com.hierynomus:smbj", version.ref = "smbj" }
-androidx-paging-compose = { module = "androidx.paging:paging-compose", version = "3.5.3" }
-androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version = "3.5.3" }
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version = "3.6.0-alpha01" }
+androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version = "3.6.0-alpha01" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
