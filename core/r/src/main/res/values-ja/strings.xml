@@ -2571,4 +2571,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA 認証コード</string>
     <string name="authenticator_2fa_description">オフラインで使える TOTP / HOTP 動的認証コード。パスワード管理庫で暗号化保存。</string>
+
+    <string name="editor_continue_draft">未保存の下書きを続ける</string>
+    <string name="editor_open_sample">サンプルを開く</string>
+    <string name="markdown_editor_hub_subtitle">新規ドキュメントを作成するか、ローカルの Markdown ファイルを開きます</string>
+    <string name="code_editor_hub_subtitle">新規ファイルを作成するか、ローカルのコードや設定ファイルを開きます</string>
 </resources>

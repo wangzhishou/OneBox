@@ -23,12 +23,13 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.instancekeeper.InstanceKeeper
+import com.arkivanov.essenty.instancekeeper.getOrCreate
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.common.editor.EditorDraftRepository
 import com.shifenmiao.common.recent.RecentAccessRepository
 import com.shifenmiao.core.R
 import com.shifenmiao.database.data_draft.DataDraftHelper
-import com.shifenmiao.database.recent_access.entity.RecentAccessEntity
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.event.EditorResultEvent
@@ -38,14 +39,24 @@ import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.domain.saving.FilenameCreator
 import com.wanbaohe.code.editor.CodeEditorDataStore
 import com.wanbaohe.codeeditor.CodeLanguage
+import com.wanbaohe.common.editor.EDITOR_RECENT_QUERY_LIMIT
+import com.wanbaohe.common.editor.EditorRecentFileItem
+import com.wanbaohe.common.editor.EditorUnsavedDraftItem
+import com.wanbaohe.common.editor.isEditorUriReadable
+import com.wanbaohe.common.editor.resolveExtension
+import com.wanbaohe.common.editor.takePersistableEditorPermission
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,17 +66,23 @@ import kotlinx.coroutines.withContext
  */
 @Immutable
 data class CodeEditorUiState(
+    val isLandingMode: Boolean = false,
     val content: String = "",
     val fileName: String? = null,
     val fileUri: Uri? = null,
     val language: CodeLanguage = CodeLanguage.PlainText,
     val isDirty: Boolean = false,
+    val isSaving: Boolean = false,
     val isLoading: Boolean = false,
     /** file:// 加载失败(无读权限)标记,驱动统一授权引导;成功加载/新建时复位 */
     val loadFailed: Boolean = false,
+    val loadFailedUri: Uri? = null,
     val editDraftId: Long = 0L,
     val editTitle: String? = null,
-    val historyList: List<RecentAccessEntity> = emptyList()
+    val loadVersion: Int = 0,
+    val unsavedNewDraft: EditorUnsavedDraftItem? = null,
+    val unreadableRecentItem: EditorRecentFileItem? = null,
+    val historyList: List<EditorRecentFileItem> = emptyList(),
 )
 
 /**
@@ -81,16 +98,30 @@ private val TEXT_EXTENSIONS = setOf(
     "sql", "dart", "md", "markdown", "mdown", "html", "htm", "xhtml"
 )
 
+private const val NEW_FILE_DRAFT_KEY = "code_editor_new_file"
+
+/**
+ * 内存快照（用于配置变更恢复当前文档与工作台状态）
+ */
+private data class CodeDraftState(
+    val isLandingMode: Boolean,
+    val content: String,
+    val fileName: String?,
+    val fileUri: String?,
+    val language: CodeLanguage,
+    val isDirty: Boolean,
+)
+
 /**
  * 代码编辑器 Component
  *
- * Phase 6：完整业务能力
+ * - 无参直达进入启动工作台（新建空白 / 打开文件 / 继续未保存草稿 / 最近编辑）
  * - 文件 I/O（loadFile / saveToExistingFile / saveToNewFile / newFile）
- * - 历史记录（基于 [RecentAccessRepository]，与项目共用）
+ * - 历史记录（实时观察 [RecentAccessRepository]，与项目共用）
  * - 草稿自动保存（共享 MMKV 持久草稿 + dirty 标记）
  * - editDraftId 模式（基于 [CodeEditorDataStore]，保存后通过 EventBus 回传）
  */
-@Suppress("LongParameterList", "TooManyFunctions") // Decompose 组件：assisted + 注入依赖与文件/历史/草稿流程都收在这里
+@Suppress("LongParameterList", "TooManyFunctions")
 class CodeEditorComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val initialUri: Uri?,
@@ -104,13 +135,42 @@ class CodeEditorComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
+    private class DraftHolder(var draft: CodeDraftState?) : InstanceKeeper.Instance
+
+    private val draftHolder: DraftHolder =
+        componentContext.instanceKeeper.getOrCreate("CodeEditorComponent.draft") {
+            DraftHolder(draft = null)
+        }
+
+    private val restoredDraft: CodeDraftState? = draftHolder.draft
+    private val startedFromLanding: Boolean = initialUri == null && editDraftId == 0L
+    private var loadJob: Job? = null
+    private var loadGeneration: Long = 0L
+    @Volatile
+    private var matchingHistoryUris: List<String> = emptyList()
+
     private val _uiState = MutableStateFlow(
-        CodeEditorUiState(
+        restoredDraft?.let {
+            CodeEditorUiState(
+                isLandingMode = it.isLandingMode,
+                content = it.content,
+                fileName = it.fileName,
+                fileUri = it.fileUri?.let { uriStr -> runCatching { Uri.parse(uriStr) }.getOrNull() },
+                language = it.language,
+                isDirty = it.isDirty,
+                editDraftId = editDraftId,
+                editTitle = editTitle,
+                unsavedNewDraft = loadNewDraftPreview(),
+            )
+        } ?: CodeEditorUiState(
+            isLandingMode = startedFromLanding,
             fileName = initialUri?.lastPathSegment,
             fileUri = initialUri,
-            language = CodeLanguage.fromFileName(initialUri?.lastPathSegment),
+            language = CodeLanguage.fromFileName(initialUri?.lastPathSegment ?: editTitle),
+            isLoading = initialUri != null || editDraftId != 0L,
             editDraftId = editDraftId,
-            editTitle = editTitle
+            editTitle = editTitle,
+            unsavedNewDraft = if (startedFromLanding) loadNewDraftPreview() else null,
         )
     )
     val uiState = _uiState.asStateFlow()
@@ -118,32 +178,196 @@ class CodeEditorComponent @AssistedInject internal constructor(
     init {
         componentContext.lifecycle.doOnDestroy {
             if (editDraftId != 0L) {
-                componentScope.launch(ioDispatcher) {
+                CoroutineScope(Dispatchers.IO).launch {
                     CodeEditorDataStore.clear(dataDraftHelper, editDraftId)
                 }
             }
         }
 
+        // 保存状态到内存（应对配置变更）
+        componentScope.launch {
+            uiState.collect { state ->
+                if (!state.isLoading && !state.loadFailed) {
+                    draftHolder.draft = CodeDraftState(
+                        isLandingMode = state.isLandingMode,
+                        content = state.content,
+                        fileName = state.fileName,
+                        fileUri = state.fileUri?.toString(),
+                        language = state.language,
+                        isDirty = state.isDirty,
+                    )
+                }
+            }
+        }
+
+        // 实时观察共享最近文件仓库（放大查询上限后再过滤，避免被其他模块记录挤出）
+        recentAccessRepository.observeByType(
+            type = RecentAccessRepository.TYPE_FILE,
+            limit = EDITOR_RECENT_QUERY_LIMIT,
+        )
+            .onEach { entities ->
+                val matching = entities.filter {
+                    it.resolveExtension(TEXT_EXTENSIONS) in TEXT_EXTENSIONS
+                }
+                matchingHistoryUris = matching.map { it.uri }
+                val filtered = matching
+                    .take(RecentAccessRepository.DEFAULT_LIMIT)
+                    .map { entity ->
+                        val ext = entity.resolveExtension(TEXT_EXTENSIONS)
+                        val badge = CodeLanguage.fromFileName("file.$ext").shortLabel
+                        EditorRecentFileItem(
+                            uri = entity.uri,
+                            displayName = entity.displayName,
+                            pathHint = entity.pathHint,
+                            accessedAt = entity.accessedAt,
+                            badge = badge,
+                        )
+                    }
+                _uiState.update { it.copy(historyList = filtered) }
+            }
+            .launchIn(componentScope)
+
         when {
-            initialUri != null -> {
+            restoredDraft == null && initialUri != null -> {
                 loadFile(AppContext.getContext(), initialUri)
             }
-            editDraftId != 0L -> {
+            restoredDraft == null && editDraftId != 0L -> {
                 componentScope.launch(ioDispatcher) {
                     val initialText = CodeEditorDataStore.get(dataDraftHelper, editDraftId) ?: ""
                     withContext(Dispatchers.Main) {
                         _uiState.update {
                             it.copy(
                                 content = initialText,
-                                language = CodeLanguage.Html,
-                                isLoading = false
+                                language = CodeLanguage.fromFileName(editTitle),
+                                isLoading = false,
+                                loadVersion = it.loadVersion + 1,
                             )
                         }
                     }
                 }
             }
         }
-        loadHistory()
+    }
+
+    // ── 启动工作台动作 ─────────────────────────────────────
+
+    private fun cancelPendingLoad(): Long {
+        loadJob?.cancel()
+        loadJob = null
+        return ++loadGeneration
+    }
+
+    fun shouldReturnToLandingOnBack(): Boolean =
+        startedFromLanding && !_uiState.value.isLandingMode
+
+    fun returnToLanding() {
+        cancelPendingLoad()
+        _uiState.update {
+            it.copy(
+                isLandingMode = true,
+                content = "",
+                fileName = null,
+                fileUri = null,
+                language = CodeLanguage.PlainText,
+                isDirty = false,
+                isLoading = false,
+                loadFailed = false,
+                loadFailedUri = null,
+                unsavedNewDraft = loadNewDraftPreview(),
+            )
+        }
+    }
+
+    fun startBlankDocument() {
+        cancelPendingLoad()
+        draftRepository.clear(NEW_FILE_DRAFT_KEY)
+        _uiState.update {
+            it.copy(
+                isLandingMode = false,
+                content = "",
+                fileName = null,
+                fileUri = null,
+                language = CodeLanguage.PlainText,
+                isDirty = false,
+                isLoading = false,
+                loadFailed = false,
+                loadFailedUri = null,
+                unsavedNewDraft = null,
+                loadVersion = it.loadVersion + 1,
+            )
+        }
+    }
+
+    fun continueUnsavedNewDraft() {
+        cancelPendingLoad()
+        val draft = draftRepository.load(NEW_FILE_DRAFT_KEY)
+        if (draft == null || draft.text.isBlank()) {
+            startBlankDocument()
+            return
+        }
+        _uiState.update {
+            it.copy(
+                isLandingMode = false,
+                content = draft.text,
+                fileName = null,
+                fileUri = null,
+                language = CodeLanguage.PlainText,
+                isDirty = true,
+                isLoading = false,
+                loadFailed = false,
+                loadFailedUri = null,
+                loadVersion = it.loadVersion + 1,
+            )
+        }
+    }
+
+    fun discardUnsavedNewDraft() {
+        draftRepository.clear(NEW_FILE_DRAFT_KEY)
+        _uiState.update { it.copy(unsavedNewDraft = null) }
+    }
+
+    fun openRecentFile(context: Context, item: EditorRecentFileItem) {
+        val targetUri = runCatching { Uri.parse(item.uri) }.getOrNull() ?: run {
+            _uiState.update { it.copy(unreadableRecentItem = item) }
+            return
+        }
+        val generation = cancelPendingLoad()
+        loadJob = componentScope.launch(ioDispatcher) {
+            val readable = isEditorUriReadable(context, targetUri)
+            withContext(Dispatchers.Main) {
+                if (generation != loadGeneration) return@withContext
+                if (readable) {
+                    loadFile(context, targetUri)
+                } else {
+                    _uiState.update { it.copy(unreadableRecentItem = item) }
+                }
+            }
+        }
+    }
+
+    fun dismissUnreadableRecentDialog() {
+        _uiState.update { it.copy(unreadableRecentItem = null) }
+    }
+
+    fun removeRecentFile(uri: String) {
+        if (_uiState.value.unreadableRecentItem?.uri == uri) {
+            _uiState.update { it.copy(unreadableRecentItem = null) }
+        }
+        componentScope.launch(ioDispatcher) {
+            recentAccessRepository.remove(uri)
+        }
+    }
+
+    private fun loadNewDraftPreview(): EditorUnsavedDraftItem? {
+        val draft = draftRepository.load(NEW_FILE_DRAFT_KEY) ?: return null
+        if (draft.text.isBlank() || draft.text == draft.originalText) return null
+        val preview = draft.text
+            .lineSequence()
+            .firstOrNull { it.isNotBlank() }
+            ?.trim()
+            ?.take(80)
+            .orEmpty()
+        return EditorUnsavedDraftItem(previewText = preview)
     }
 
     // ── 文件加载 ──────────────────────────────────────────
@@ -151,40 +375,60 @@ class CodeEditorComponent @AssistedInject internal constructor(
     /**
      * 加载文件
      */
-    @Suppress("TooGenericExceptionCaught") // ContentResolver 的 provider 可能抛任意 RuntimeException，统一兜底提示
+    @Suppress("TooGenericExceptionCaught")
     fun loadFile(context: Context, uri: Uri) {
-        _uiState.update { it.copy(isLoading = true) }
-        componentScope.launch(ioDispatcher) {
+        val generation = cancelPendingLoad()
+        _uiState.update {
+            it.copy(
+                isLandingMode = false,
+                content = "",
+                fileName = null,
+                fileUri = null,
+                language = CodeLanguage.PlainText,
+                isDirty = false,
+                isLoading = true,
+                loadFailed = false,
+                loadFailedUri = null,
+                unreadableRecentItem = null,
+            )
+        }
+        loadJob = componentScope.launch(ioDispatcher) {
             try {
+                takePersistableEditorPermission(context, uri)
                 val content = context.contentResolver.openInputStream(uri)?.use { inputStream ->
                     inputStream.bufferedReader().readText()
                 } ?: ""
                 val displayName = resolveFileName(uri)
                 val language = CodeLanguage.fromFileName(displayName)
+                if (generation != loadGeneration) return@launch
                 withContext(Dispatchers.Main) {
+                    if (generation != loadGeneration) return@withContext
                     _uiState.update {
                         it.copy(
+                            isLandingMode = false,
                             content = content,
                             fileName = displayName,
                             fileUri = uri,
                             language = language,
                             isDirty = false,
                             isLoading = false,
-                            loadFailed = false
+                            loadFailed = false,
+                            loadFailedUri = null,
+                            loadVersion = it.loadVersion + 1,
                         )
                     }
                 }
-                // 记录到历史
                 recordRecent(uri, displayName)
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
+                    if (generation != loadGeneration) return@withContext
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            loadFailed = uri.scheme == "file"
+                            loadFailed = uri.scheme == "file",
+                            loadFailedUri = uri.takeIf { u -> u.scheme == "file" },
                         )
                     }
-                    // 失败时给用户 Toast 提示,否则静默失败毫无线索
                     AppToastHost.showToast(
                         e.message ?: AppContext.getString(R.string.error_message)
                     )
@@ -198,32 +442,42 @@ class CodeEditorComponent @AssistedInject internal constructor(
     /**
      * 覆盖保存到已有文件
      */
-    @Suppress("TooGenericExceptionCaught") // 同上：写入失败的具体异常类型由 provider 决定
+    @Suppress("TooGenericExceptionCaught")
     fun saveToExistingFile(
         context: Context,
         content: String,
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
+        if (_uiState.value.isSaving) return
         val uri = _uiState.value.fileUri ?: run {
             onFailure("no file uri")
             return
         }
+        val currentDraftKey = draftKey()
+        _uiState.update { it.copy(isSaving = true) }
         componentScope.launch(ioDispatcher) {
             try {
-                // componentScope 已在 ioDispatcher 上,不需要 withContext(Dispatchers.IO) 嵌套
                 context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                     outputStream.write(content.toByteArray(Charsets.UTF_8))
                 }
                 val displayName = resolveFileName(uri)
+                draftRepository.clear(currentDraftKey)
                 withContext(Dispatchers.Main) {
-                    // 内容已落盘：同步 content，后续草稿校验的「原始正文」才是磁盘上的最新版本
-                    _uiState.update { it.copy(isDirty = false, content = content) }
+                    // 注意：不递增 loadVersion，避免保存后重新 load 编辑器导致光标与滚动位置跳动
+                    _uiState.update {
+                        it.copy(
+                            isDirty = false,
+                            isSaving = false,
+                            content = content,
+                        )
+                    }
                 }
                 recordRecent(uri, displayName)
-                onSuccess()
+                withContext(Dispatchers.Main) { onSuccess() }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(isSaving = false) }
                     onFailure(e.message ?: "save failed")
                 }
             }
@@ -233,7 +487,7 @@ class CodeEditorComponent @AssistedInject internal constructor(
     /**
      * 保存到新文件（另存为）
      */
-    @Suppress("TooGenericExceptionCaught") // 同上：写入失败的具体异常类型由 provider 决定
+    @Suppress("TooGenericExceptionCaught")
     fun saveToNewFile(
         context: Context,
         uri: Uri,
@@ -241,14 +495,18 @@ class CodeEditorComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
+        if (_uiState.value.isSaving) return
+        val previousDraftKey = draftKey()
+        _uiState.update { it.copy(isSaving = true) }
         componentScope.launch(ioDispatcher) {
             try {
-                // "wt" = 写入并截断,与 saveToExistingFile 行为一致
+                takePersistableEditorPermission(context, uri)
                 context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                     outputStream.write(content.toByteArray(Charsets.UTF_8))
                 }
                 val displayName = resolveFileName(uri)
                 val language = CodeLanguage.fromFileName(displayName)
+                draftRepository.clear(previousDraftKey)
                 withContext(Dispatchers.Main) {
                     _uiState.update {
                         it.copy(
@@ -256,14 +514,17 @@ class CodeEditorComponent @AssistedInject internal constructor(
                             fileUri = uri,
                             language = language,
                             content = content,
-                            isDirty = false
+                            isDirty = false,
+                            isSaving = false,
+                            unsavedNewDraft = loadNewDraftPreview(),
                         )
                     }
                 }
                 recordRecent(uri, displayName)
-                onSuccess()
+                withContext(Dispatchers.Main) { onSuccess() }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(isSaving = false) }
                     onFailure(e.message ?: "save failed")
                 }
             }
@@ -298,13 +559,8 @@ class CodeEditorComponent @AssistedInject internal constructor(
 
     // ── 新建 / 状态 ──────────────────────────────────────
 
-    /**
-     * 重置编辑器（新建）
-     */
     fun newFile() {
-        _uiState.update {
-            CodeEditorUiState(historyList = it.historyList)
-        }
+        startBlankDocument()
     }
 
     fun markAsDirty() {
@@ -320,67 +576,31 @@ class CodeEditorComponent @AssistedInject internal constructor(
 
     // ── 历史记录（基于 [RecentAccessRepository]） ─────────
 
-    /**
-     * 记录文件访问到共享历史
-     */
     private fun recordRecent(uri: Uri, displayName: String) {
         componentScope.launch(ioDispatcher) {
+            val pathHint = uri.toString().getPath(AppContext.getContext()).takeIf { it.isNotBlank() }
             recentAccessRepository.recordAccess(
                 uri = uri.toString(),
                 displayName = displayName,
                 accessType = RecentAccessRepository.TYPE_FILE,
-                pathHint = uri.toString().getPath(AppContext.getContext())
+                pathHint = pathHint,
             )
-            // 重新拉取,只显示代码编辑器能打开的扩展名
-            loadHistoryInternal()
         }
     }
 
     /**
-     * 加载历史
-     */
-    fun loadHistory() {
-        componentScope.launch(ioDispatcher) {
-            loadHistoryInternal()
-        }
-    }
-
-    private suspend fun loadHistoryInternal() {
-        val entities = recentAccessRepository.getAll(RecentAccessRepository.DEFAULT_LIMIT)
-        val filtered = entities.filter { entity ->
-            val ext = entity.displayName.substringAfterLast('.', "").lowercase()
-            ext in TEXT_EXTENSIONS
-        }
-        withContext(Dispatchers.Main) {
-            _uiState.update { it.copy(historyList = filtered) }
-        }
-    }
-
-    /**
-     * 清除历史
+     * 清除历史（仅清除文本/代码文件，不影响其他模块）
      */
     fun clearHistory() {
+        val urisToRemove = matchingHistoryUris
+        if (urisToRemove.isEmpty()) return
         componentScope.launch(ioDispatcher) {
-            // 仅清除文本/代码文件的历史,不影响其他模块
-            val entities = recentAccessRepository.getAll(RecentAccessRepository.DEFAULT_LIMIT)
-            entities
-                .filter { it.displayName.substringAfterLast('.', "").lowercase() in TEXT_EXTENSIONS }
-                .forEach { recentAccessRepository.remove(it.uri) }
-            withContext(Dispatchers.Main) {
-                _uiState.update { it.copy(historyList = emptyList()) }
-            }
+            urisToRemove.forEach { recentAccessRepository.remove(it) }
         }
     }
 
     // ── Edit 模式（基于 [CodeEditorDataStore]） ──────────
 
-    /**
-     * 作为纯文本编辑器保存结果（edit mode）
-     *
-     * - 写入 [CodeEditorDataStore]（draftId 不变）
-     * - emit [EditorResultEvent]，调用方通过 [AppEventBus.editorResultEvents] 接收
-     * - 标记 isDirty=false,防止退出确认弹窗再次弹出
-     */
     fun saveEditResult(content: String, onSuccess: () -> Unit) {
         if (editDraftId == 0L) {
             onSuccess()
@@ -400,26 +620,14 @@ class CodeEditorComponent @AssistedInject internal constructor(
 
     // ── 未保存草稿（进程被杀后恢复） ─────────────────────
 
-    /**
-     * 草稿分桶 key：
-     * - 临时编辑（editDraftId）不落草稿——正文本来就在 Room 草稿表里；
-     * - 有文件按 URI 分桶；
-     * - 新建页共用一个桶，靠 original="" 校验。
-     */
     fun draftKey(): String = when {
         editDraftId != 0L -> "edit_$editDraftId"
         _uiState.value.fileUri != null -> "file_${_uiState.value.fileUri}"
-        else -> "code_editor_new_file"
+        else -> NEW_FILE_DRAFT_KEY
     }
 
-    /**
-     * 读取可恢复的草稿。
-     *
-     * 只有草稿里的「原始正文」与当前磁盘正文完全一致才返回——文件在别处被改过时，
-     * 恢复旧草稿会把磁盘内容盖回去，这里直接放弃并清掉脏草稿。
-     */
     suspend fun restoreDraft(): String? = withContext(ioDispatcher) {
-        if (isEditMode()) return@withContext null
+        if (isEditMode() || _uiState.value.isLandingMode) return@withContext null
         val key = draftKey()
         val draft = draftRepository.load(key) ?: return@withContext null
         if (draft.originalText != _uiState.value.content) {
@@ -433,25 +641,20 @@ class CodeEditorComponent @AssistedInject internal constructor(
         draft.text
     }
 
-    /** 输入停顿后落盘草稿；临时编辑模式不处理。 */
     suspend fun persistDraft(content: String) = withContext(ioDispatcher) {
-        if (isEditMode()) return@withContext
+        val state = _uiState.value
+        if (isEditMode() || state.isLandingMode || state.isLoading) return@withContext
         draftRepository.save(
             draftKey = draftKey(),
-            originalText = _uiState.value.content,
+            originalText = state.content,
             draftText = content,
         )
     }
 
-    /** 保存成功时清掉草稿。 */
     suspend fun clearDraft(key: String = draftKey()) = withContext(ioDispatcher) {
         draftRepository.clear(key)
     }
 
-    /**
-     * 丢弃内容时同步清空草稿：退出页面的动作里不能依赖协程，
-     * 页面一销毁协程就被取消，草稿会留在磁盘上。
-     */
     fun discardDraft(key: String = draftKey()) {
         draftRepository.clear(key)
     }

@@ -2767,4 +2767,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA Authenticator</string>
     <string name="authenticator_2fa_description">Offline TOTP &amp; HOTP dynamic verification codes encrypted in your vault.</string>
+
+    <string name="editor_continue_draft">Continue unsaved draft</string>
+    <string name="editor_open_sample">Open sample</string>
+    <string name="markdown_editor_hub_subtitle">Create a blank document or open a local Markdown file</string>
+    <string name="code_editor_hub_subtitle">Create a blank file or open local code and config files</string>
 </resources>

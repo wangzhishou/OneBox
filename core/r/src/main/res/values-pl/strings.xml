@@ -2518,4 +2518,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Uwierzytelniacz 2FA</string>
     <string name="authenticator_2fa_description">Kody jednorazowe TOTP i HOTP offline, szyfrowane w Twoim sejfie.</string>
+
+    <string name="editor_continue_draft">Kontynuuj niezapisaną wersję roboczą</string>
+    <string name="editor_open_sample">Otwórz przykład</string>
+    <string name="markdown_editor_hub_subtitle">Utwórz pusty dokument lub otwórz lokalny plik Markdown</string>
+    <string name="code_editor_hub_subtitle">Utwórz pusty plik lub otwórz lokalne pliki kodu i konfiguracji</string>
 </resources>

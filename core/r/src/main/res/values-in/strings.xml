@@ -2568,4 +2568,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Autentikator 2FA</string>
     <string name="authenticator_2fa_description">Kode dinamis TOTP &amp; HOTP luring yang terenkripsi di brankas Anda.</string>
+
+    <string name="editor_continue_draft">Lanjutkan draf belum tersimpan</string>
+    <string name="editor_open_sample">Buka contoh</string>
+    <string name="markdown_editor_hub_subtitle">Buat dokumen kosong atau buka file Markdown lokal</string>
+    <string name="code_editor_hub_subtitle">Buat file kosong atau buka file kode dan konfigurasi lokal</string>
 </resources>

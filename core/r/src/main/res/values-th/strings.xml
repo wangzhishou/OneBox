@@ -2473,4 +2473,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">รหัสยืนยัน 2FA</string>
     <string name="authenticator_2fa_description">รหัสผ่านครั้งเดียวแบบออฟไลน์ TOTP และ HOTP เข้ารหัสเก็บไว้ในตู้นิรภัยของคุณ</string>
+
+    <string name="editor_continue_draft">ทำแบบร่างที่ยังไม่บันทึกต่อ</string>
+    <string name="editor_open_sample">เปิดตัวอย่าง</string>
+    <string name="markdown_editor_hub_subtitle">สร้างเอกสารเปล่า หรือเปิดไฟล์ Markdown ในเครื่อง</string>
+    <string name="code_editor_hub_subtitle">สร้างไฟล์เปล่า หรือเปิดไฟล์โค้ดและการตั้งค่าในเครื่อง</string>
 </resources>

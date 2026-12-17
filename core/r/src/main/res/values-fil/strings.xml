@@ -2579,4 +2579,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA Authenticator</string>
     <string name="authenticator_2fa_description">Offline na mga code na TOTP at HOTP na naka-encrypt sa iyong vault.</string>
+
+    <string name="editor_continue_draft">Ituloy ang hindi na-save na draft</string>
+    <string name="editor_open_sample">Buksan ang halimbawa</string>
+    <string name="markdown_editor_hub_subtitle">Gumawa ng blangkong dokumento o magbukas ng lokal na Markdown file</string>
+    <string name="code_editor_hub_subtitle">Gumawa ng blangkong file o magbukas ng lokal na code at config file</string>
 </resources>

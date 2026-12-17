@@ -19,8 +19,6 @@
 
 package com.wanbaohe.markdown.edit.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -29,9 +27,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -60,10 +56,12 @@ import com.shifenmiao.common.editor.rememberNativeMarkdownEditorState
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkdownEdit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
@@ -72,6 +70,7 @@ import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.base.ui.button.SecondaryButton
+import com.wanbaohe.common.editor.EditorStartHub
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
@@ -80,6 +79,7 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.markdown.edit.component.MarkdownEditorComponent
 import com.wanbaohe.markdown.edit.component.MarkdownEditorUiState
 import com.wanbaohe.markdown.edit.export.NativeMarkdownPdfExporter
@@ -91,11 +91,8 @@ import kotlinx.coroutines.launch
 /**
  * 纯净的 Markdown 编辑器页面
  *
- * 功能：
- * - 基于 Compose BasicTextField 的 Native 所见即所得 Markdown 编辑
- * - 打开 MD 文件编辑
- * - 保存为 MD 文件
- * - 新建文件
+ * - 无参直达时展示 [EditorStartHub]（新建空白 / 打开文件 / 继续草稿 / 最近编辑）
+ * - 进入文档后展示基于 Compose 的 Native 所见即所得 Markdown 编辑器
  */
 @Composable
 fun MarkdownEditorScreen(
@@ -103,7 +100,6 @@ fun MarkdownEditorScreen(
 ) {
     val context = LocalComponentActivity.current
     val scope = rememberCoroutineScope()
-
 
     val uiState by component.uiState.collectAsState()
     val editorState = rememberNativeMarkdownEditorState(uiState.content)
@@ -117,6 +113,7 @@ fun MarkdownEditorScreen(
     // 文件保存器（用于新建文件或另存为）
     val fileSaver = rememberFileCreator(
         mimeType = MimeType.Markdown,
+        onFailure = { pendingAction = null },
         onSuccess = { uri ->
             scope.launch {
                 val content = editorState.exportMarkdown()
@@ -126,11 +123,11 @@ fun MarkdownEditorScreen(
                     content = content,
                     onSuccess = {
                         component.parseSaveResult(it)
-                        // 执行待处理的操作（如退出）
                         pendingAction?.invoke()
                         pendingAction = null
                     },
                     onFailure = { msg: String ->
+                        pendingAction = null
                         AppToastHost.showToast(msg)
                     }
                 )
@@ -162,9 +159,9 @@ fun MarkdownEditorScreen(
         }
     }
 
-    // 异步加载或切换文件时同步到 Native 编辑器；用户输入不会回写 uiState.content。
-    LaunchedEffect(uiState.content, uiState.isLoading, uiState.loadFailed) {
-        if (!uiState.isLoading && !uiState.loadFailed) {
+    // 仅在外部加载/切换文档（loadVersion 变化）时同步到 Native 编辑器，保存不再重置光标和滚动位置
+    LaunchedEffect(uiState.loadVersion, uiState.isLoading, uiState.loadFailed, uiState.isLandingMode) {
+        if (!uiState.isLandingMode && !uiState.isLoading && !uiState.loadFailed) {
             editorState.load(uiState.content)
             val draftKey = component.draftKey()
             if (restoredDraftKey != draftKey) {
@@ -179,6 +176,7 @@ fun MarkdownEditorScreen(
             }
         }
     }
+
     LaunchedEffect(editorState) {
         snapshotFlow { editorState.userContentVersion }
             .drop(1)
@@ -188,13 +186,23 @@ fun MarkdownEditorScreen(
             }
     }
 
-    // 处理带确认的操作
     fun handleActionWithConfirm(action: () -> Unit) {
-        if (uiState.isDirty) {
+        if (!uiState.isLandingMode && uiState.isDirty) {
             pendingAction = action
             showExitConfirmDialog = true
         } else {
             action()
+        }
+    }
+
+    fun handleBackNavigation() {
+        if (component.shouldReturnToLandingOnBack()) {
+            handleActionWithConfirm {
+                restoredDraftKey = null
+                component.returnToLanding()
+            }
+        } else {
+            handleActionWithConfirm { component.onGoBack() }
         }
     }
 
@@ -208,216 +216,210 @@ fun MarkdownEditorScreen(
             navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
-        onGoBack = {
-            handleActionWithConfirm { component.onGoBack() }
-        },
+        onGoBack = ::handleBackNavigation,
         supportGlassEffect = true,
         actions = {
-            // 保存按钮（独立显示，方便快捷操作）
-            GlassIconButton(
-                onClick = {
-                    scope.launch {
-                        val content = editorState.exportMarkdown()
-                        if (component.isEditMode()) {
-                            component.saveEditResult(content) {
-                                AppToastHost.showToast(context.getString(R.string.save_success))
-                                component.onGoBack()
-                            }
-                        } else if (component.hasExistingFile()) {
-                            // 覆盖保存到已有文件
-                            component.saveToExistingFile(
-                                context = context,
-                                content = content,
-                                onSuccess = {
-                                                component.parseSaveResult(saveResult = it)
-                                },
-                                onFailure = { msg ->
-                                    AppToastHost.showToast(msg)
+            if (!uiState.isLandingMode) {
+                // 保存按钮：有未保存改动时以强调色提示，保存中禁用防连点
+                GlassIconButton(
+                    enabled = !uiState.isSaving && !uiState.isLoading,
+                    onClick = {
+                        scope.launch {
+                            val content = editorState.exportMarkdown()
+                            if (component.isEditMode()) {
+                                component.saveEditResult(content) {
+                                    AppToastHost.showToast(context.getString(R.string.save_success))
+                                    component.onGoBack()
                                 }
-                            )
-                        } else {
-                            // 新文件，弹出保存对话框
-                            fileSaver.make(component.generateFileNameFromContent(content))
-                        }
-                    }
-                }
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
-                    contentDescription = stringResource(R.string.save_file),
-                )
-            }
-
-            // 更多菜单
-            Box {
-                GlassIconButton(onClick = { showMenu = true }) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
-                        contentDescription = stringResource(R.string.open_menu)
-                    )
-                }
-
-                EnhancedDropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false }
-                ) {
-                    if (!component.isEditMode()) {
-                        // 新建
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.new_file)) },
-                            onClick = {
-                                showMenu = false
-                                handleActionWithConfirm {
-                                    component.discardDraft()
-                                    component.discardDraft("markdown_new_file")
-                                    component.newFile()
-                                    editorState.load("")
-                                    restoredDraftKey = component.draftKey()
-                                }
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
-                                    contentDescription = null
-                                )
-                            }
-                        )
-
-                        // 打开文件
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.open_file)) },
-                            onClick = {
-                                showMenu = false
-                                handleActionWithConfirm {
-                                    filePicker.pickFile()
-                                }
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen,
-                                    contentDescription = null
-                                )
-                            }
-                        )
-
-                        // 另存为
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.save_as)) },
-                            onClick = {
-                                showMenu = false
-                                scope.launch {
-                                    val content = editorState.exportMarkdown()
-                                    fileSaver.make(component.generateFileNameFromContent(content))
-                                }
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSaveAs,
-                                    contentDescription = null
-                                )
-                            }
-                        )
-                    }
-
-                    // 保存为PDF
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.save_as_pdf)) },
-                        onClick = {
-                            showMenu = false
-                            scope.launch {
-                                val content = editorState.exportMarkdown()
-                                val printableContent = EditorMediaStore.resolveForDisplay(
+                            } else if (component.hasExistingFile()) {
+                                component.saveToExistingFile(
                                     context = context,
-                                    markdown = content,
-                                )
-
-                                NativeMarkdownPdfExporter.export(
-                                    activity = context,
-                                    markdown = printableContent,
-                                    fileName = component.generateFileNameFromContent(content)
-                                        .replace(".md", ".pdf"),
-                                ) { flag, msg ->
-                                    if (flag) {
-                                        AppToastHost.showToast(
-                                            msg ?: context.getString(R.string.save_success)
-                                        )
-                                    } else {
-                                        AppToastHost.showToast(
-                                            msg ?: context.getString(R.string.save_failed)
-                                        )
+                                    content = content,
+                                    onSuccess = {
+                                        component.parseSaveResult(saveResult = it)
+                                    },
+                                    onFailure = { msg ->
+                                        AppToastHost.showToast(msg)
                                     }
-                                }
-                            }
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdf,
-                                contentDescription = null
-                            )
-                        }
-                    )
-
-                    // 历史记录分隔线
-                    if (uiState.historyList.isNotEmpty()) {
-                        HorizontalDivider()
-
-                        // 历史记录标题
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = stringResource(R.string.recent_files),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
-                            },
-                            onClick = { },
-                            enabled = false
-                        )
+                            } else {
+                                fileSaver.make(component.generateFileNameFromContent(content))
+                            }
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineSave,
+                        contentDescription = stringResource(R.string.save_file),
+                        tint = if (uiState.isDirty) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                }
 
-                        // 历史记录列表（最多显示5条）
-                        uiState.historyList.take(5).forEach { entry ->
+                // 更多菜单
+                Box {
+                    GlassIconButton(onClick = { showMenu = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineMore,
+                            contentDescription = stringResource(R.string.open_menu)
+                        )
+                    }
+
+                    EnhancedDropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false }
+                    ) {
+                        if (!component.isEditMode()) {
                             DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = entry.displayName,
-                                        maxLines = 1
-                                    )
-                                },
+                                text = { Text(stringResource(R.string.new_file)) },
                                 onClick = {
                                     showMenu = false
                                     handleActionWithConfirm {
-                                        component.loadFile(context, entry.uri)
+                                        component.discardDraft()
+                                        component.discardDraft("markdown_new_file")
+                                        component.newFile()
+                                        restoredDraftKey = component.draftKey()
                                     }
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
+                                        imageVector = Icons.Outlined.NoteAdd,
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.open_file)) },
+                                onClick = {
+                                    showMenu = false
+                                    handleActionWithConfirm {
+                                        filePicker.pickFile()
+                                    }
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineFileOpen,
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.save_as)) },
+                                onClick = {
+                                    showMenu = false
+                                    scope.launch {
+                                        val content = editorState.exportMarkdown()
+                                        fileSaver.make(component.generateFileNameFromContent(content))
+                                    }
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineSaveAs,
                                         contentDescription = null
                                     )
                                 }
                             )
                         }
 
-                        // 清除历史
                         DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = stringResource(R.string.clear_history),
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            },
+                            text = { Text(stringResource(R.string.save_as_pdf)) },
                             onClick = {
                                 showMenu = false
-                                showClearHistoryDialog.value = true
+                                scope.launch {
+                                    val content = editorState.exportMarkdown()
+                                    val printableContent = EditorMediaStore.resolveForDisplay(
+                                        context = context,
+                                        markdown = content,
+                                    )
+
+                                    NativeMarkdownPdfExporter.export(
+                                        activity = context,
+                                        markdown = printableContent,
+                                        fileName = component.generatePdfFileNameFromContent(content),
+                                    ) { flag, msg ->
+                                        if (flag) {
+                                            AppToastHost.showToast(
+                                                msg ?: context.getString(R.string.save_success)
+                                            )
+                                        } else {
+                                            AppToastHost.showToast(
+                                                msg ?: context.getString(R.string.save_failed)
+                                            )
+                                        }
+                                    }
+                                }
                             },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    imageVector = Icons.Outlined.LinePdf,
+                                    contentDescription = null
                                 )
                             }
                         )
+
+                        if (uiState.historyList.isNotEmpty()) {
+                            HorizontalDivider()
+
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.recent_files),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                },
+                                onClick = { },
+                                enabled = false
+                            )
+
+                            uiState.historyList.take(5).forEach { entry ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = entry.displayName,
+                                            maxLines = 1
+                                        )
+                                    },
+                                    onClick = {
+                                        showMenu = false
+                                        handleActionWithConfirm {
+                                            component.openRecentFile(context, entry)
+                                        }
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Outlined.LineHistory,
+                                            contentDescription = null
+                                        )
+                                    }
+                                )
+                            }
+
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.clear_history),
+                                        color = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    showClearHistoryDialog.value = true
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.DeleteSweep,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -425,35 +427,83 @@ fun MarkdownEditorScreen(
         isBackHandler = false,
         showNavigationBarsPadding = false
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            NativeMarkdownEditor(
-                state = editorState,
-                modifier = Modifier.fillMaxSize(),
-                useVectorDockIcons = true,
-                onContentChanged = component::markAsDirty,
+        if (uiState.isLandingMode) {
+            EditorStartHub(
+                heroIcon = Icons.Outlined.LineMarkdownEdit,
+                heroTitle = stringResource(R.string.markdown_editor),
+                heroSubtitle = stringResource(R.string.markdown_editor_hub_subtitle),
+                fileIcon = Icons.Outlined.LineMarkdownEdit,
+                recentFiles = uiState.historyList,
+                unsavedDraft = uiState.unsavedNewDraft,
+                unreadableRecentItem = uiState.unreadableRecentItem,
+                onNewBlank = {
+                    component.startBlankDocument()
+                    restoredDraftKey = component.draftKey()
+                },
+                onOpenFile = { filePicker.pickFile() },
+                onOpenRecentFile = { item -> component.openRecentFile(context, item) },
+                onRemoveRecentFile = component::removeRecentFile,
+                onClearRecentFiles = component::clearHistory,
+                onContinueDraft = {
+                    component.continueUnsavedNewDraft()
+                    restoredDraftKey = component.draftKey()
+                },
+                onDiscardDraft = component::discardUnsavedNewDraft,
+                onDismissUnreadableDialog = component::dismissUnreadableRecentDialog,
+                sampleActionLabel = stringResource(R.string.editor_open_sample),
+                onOpenSample = {
+                    restoredDraftKey = null
+                    component.openSampleDocument()
+                },
             )
+        } else {
+            Box(modifier = Modifier.fillMaxSize()) {
+                NativeMarkdownEditor(
+                    state = editorState,
+                    modifier = Modifier.fillMaxSize(),
+                    useVectorDockIcons = true,
+                    onContentChanged = component::markAsDirty,
+                )
 
-            // 授权引导覆盖层:面板是深色设计,浅色页面上垫深色容器;
-            // 静默检查已持久化授权期间只转 loading,不闪引导面板
-            if (accessController.isCheckingPersistedGrants || accessController.isGuidanceVisible) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0xFF121212))
-                        // 挡住触摸,避免穿透到底下被遮住的 Native 编辑器
-                        .pointerInput(Unit) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    awaitPointerEvent().changes.forEach { it.consume() }
+                if (uiState.isLoading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.12f))
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        awaitPointerEvent().changes.forEach { it.consume() }
+                                    }
                                 }
-                            }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (accessController.isGuidanceVisible) {
-                        FileAccessGuidance(accessController)
-                    } else {
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
                         CircularProgressIndicator()
+                    }
+                }
+
+                // 授权引导覆盖层:面板是深色设计,浅色页面上垫深色容器;
+                // 静默检查已持久化授权期间只转 loading,不闪引导面板
+                if (accessController.isCheckingPersistedGrants || accessController.isGuidanceVisible) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFF121212))
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        awaitPointerEvent().changes.forEach { it.consume() }
+                                    }
+                                }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (accessController.isGuidanceVisible) {
+                            FileAccessGuidance(accessController)
+                        } else {
+                            CircularProgressIndicator()
+                        }
                     }
                 }
             }
@@ -476,14 +526,11 @@ fun MarkdownEditorScreen(
         title = { Text(stringResource(R.string.unsaved_changes)) },
         text = { Text(stringResource(R.string.unsaved_changes_message)) },
         confirmButton = {
-            // 主操作「保存」整行,「放弃 / 继续编辑」平分下一行:
-            // 三个胶囊挤一行在长语种下会换行, 主按钮被挤到右下角很难看。
             ConfirmButton(
                 text = stringResource(R.string.save_file),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 showExitConfirmDialog = false
-                // 保存后执行待处理操作
                 scope.launch {
                     val content = editorState.exportMarkdown()
                     if (component.isEditMode()) {
@@ -492,30 +539,26 @@ fun MarkdownEditorScreen(
                             pendingAction = null
                         }
                     } else if (component.hasExistingFile()) {
-                        // 覆盖保存到已有文件
                         component.saveToExistingFile(
                             context = context,
                             content = content,
                             onSuccess = {
-                                        component.parseSaveResult(saveResult = it)
+                                component.parseSaveResult(saveResult = it)
                                 pendingAction?.invoke()
                                 pendingAction = null
                             },
                             onFailure = { msg ->
+                                pendingAction = null
                                 AppToastHost.showToast(msg)
                             }
                         )
                     } else {
-                        // 新文件，弹出保存对话框
                         fileSaver.make(component.generateFileNameFromContent(content))
                     }
                 }
             }
         },
         dismissButton = {
-            // 三个动作统一走胶囊按钮：TextButton 在弹窗里既没有按钮外框，
-            // 又自带 48dp 最小触控高度，夹在两个胶囊中间会整体下沉，
-            // 看起来像一行漏排版的蓝色链接。
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -529,8 +572,6 @@ fun MarkdownEditorScreen(
                     component.discardDraft()
                     val action = pendingAction
                     pendingAction = null
-                    // 有 pendingAction (从"新建/打开/历史"menu 触发) → 执行该动作
-                    // 没有 pendingAction (从返回键触发) → 退出页面
                     if (action != null) action.invoke()
                     else component.onGoBack()
                 }
@@ -554,23 +595,21 @@ fun MarkdownEditorScreen(
         }
     )
 
-    // 返回键处理
-    BackHandler {
-        handleActionWithConfirm { component.onGoBack() }
-    }
+    BackHandler(onBack = ::handleBackNavigation)
 }
 
 /**
  * 解析标题:
+ * - 启动工作台模式返回空（交由默认标题 Markdown 编辑器显示）
  * - 优先 editTitle (edit 模式)
  * - 然后 fileName (打开文件)
- * - 都没有时,返回空白标题 (新建状态)
  */
 private fun resolveTitle(uiState: MarkdownEditorUiState): String {
+    if (uiState.isLandingMode) return ""
     return when {
         !uiState.editTitle.isNullOrBlank() -> uiState.editTitle
         !uiState.fileName.isNullOrBlank() -> uiState.fileName
-        else -> ""  // 新建状态:标题空白
+        else -> ""
     }
 }
 

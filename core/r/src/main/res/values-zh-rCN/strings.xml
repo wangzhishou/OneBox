@@ -2733,4 +2733,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA 验证码</string>
     <string name="authenticator_2fa_description">离线 TOTP / HOTP 动态两步验证码，与密码本同源强加密存储</string>
+
+    <string name="editor_continue_draft">继续未保存草稿</string>
+    <string name="editor_open_sample">打开示例文档</string>
+    <string name="markdown_editor_hub_subtitle">新建空白文档，或打开本地 Markdown 文件</string>
+    <string name="code_editor_hub_subtitle">新建空白文件，或打开本地代码与配置文件</string>
 </resources>

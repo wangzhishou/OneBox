@@ -2568,4 +2568,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA 인증 코드</string>
     <string name="authenticator_2fa_description">금고에 암호화되어 저장되는 오프라인 TOTP/HOTP 동적 인증 코드.</string>
+
+    <string name="editor_continue_draft">저장하지 않은 초안 이어서 작성</string>
+    <string name="editor_open_sample">샘플 열기</string>
+    <string name="markdown_editor_hub_subtitle">새 문서를 만들거나 로컬 Markdown 파일을 엽니다</string>
+    <string name="code_editor_hub_subtitle">새 파일을 만들거나 로컬 코드 및 설정 파일을 엽니다</string>
 </resources>

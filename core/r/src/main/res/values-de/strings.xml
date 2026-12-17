@@ -2579,4 +2579,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA-Authentifikator</string>
     <string name="authenticator_2fa_description">Offline-TOTP- und HOTP-Einmalcodes, verschlüsselt in deinem Tresor.</string>
+
+    <string name="editor_continue_draft">Ungespeicherten Entwurf fortsetzen</string>
+    <string name="editor_open_sample">Beispiel öffnen</string>
+    <string name="markdown_editor_hub_subtitle">Leeres Dokument erstellen oder lokale Markdown-Datei öffnen</string>
+    <string name="code_editor_hub_subtitle">Leere Datei erstellen oder lokale Code- und Konfigurationsdateien öffnen</string>
 </resources>

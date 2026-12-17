@@ -2566,4 +2566,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Trình xác thực 2FA</string>
     <string name="authenticator_2fa_description">Mã xác minh động TOTP &amp; HOTP ngoại tuyến, mã hóa trong két mật khẩu.</string>
+
+    <string name="editor_continue_draft">Tiếp tục bản nháp chưa lưu</string>
+    <string name="editor_open_sample">Mở tệp mẫu</string>
+    <string name="markdown_editor_hub_subtitle">Tạo tài liệu trống hoặc mở tệp Markdown cục bộ</string>
+    <string name="code_editor_hub_subtitle">Tạo tệp trống hoặc mở tệp mã nguồn và cấu hình cục bộ</string>
 </resources>

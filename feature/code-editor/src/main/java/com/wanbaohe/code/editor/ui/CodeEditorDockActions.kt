@@ -22,7 +22,6 @@
 package com.wanbaohe.code.editor.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +38,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentCut
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatLineSpacing
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
@@ -56,7 +56,6 @@ import com.wanbaohe.codeeditor.selectAll
 import com.wanbaohe.codeeditor.toggleComment
 import com.wanbaohe.codeeditor.wrapSelection
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import androidx.compose.material.icons.Icons as MaterialIcons
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
 
 /** 工具坞动作表：撤销/重做 → 查找 → 缩进/注释/整行 → 软换行 → 剪贴板。 */
@@ -242,7 +241,7 @@ internal fun CodeEditorLanguageChip(
                     leadingIcon = {
                         if (language == state.language) {
                             Icon(
-                                imageVector = MaterialIcons.Filled.Check,
+                                imageVector = OneBoxIcons.Outlined.LineDoneOutline,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             )

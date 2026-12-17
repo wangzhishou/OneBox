@@ -2473,4 +2473,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Autenticatore 2FA</string>
     <string name="authenticator_2fa_description">Codici dinamici TOTP e HOTP offline, crittografati nella tua cassaforte.</string>
+
+    <string name="editor_continue_draft">Continua bozza non salvata</string>
+    <string name="editor_open_sample">Apri esempio</string>
+    <string name="markdown_editor_hub_subtitle">Crea un documento vuoto o apri un file Markdown locale</string>
+    <string name="code_editor_hub_subtitle">Crea un file vuoto o apri file locali di codice e configurazione</string>
 </resources>

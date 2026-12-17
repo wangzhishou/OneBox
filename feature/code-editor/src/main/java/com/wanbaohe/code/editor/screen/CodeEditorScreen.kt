@@ -10,7 +10,6 @@
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
@@ -41,11 +40,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.data.utils.getPath
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCode
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.code.editor.component.CodeEditorComponent
 import com.wanbaohe.code.editor.component.CodeEditorUiState
@@ -54,6 +56,7 @@ import com.wanbaohe.codeeditor.CodeLanguage
 import com.wanbaohe.codeeditor.JsonCodeFormatter
 import com.wanbaohe.codeeditor.JsonFormatResult
 import com.wanbaohe.codeeditor.rememberCodeEditorState
+import com.wanbaohe.common.editor.EditorStartHub
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
@@ -73,8 +76,8 @@ import com.wanbaohe.code.editor.R as EditorR
  * 原生代码编辑器页面（纯 Kotlin / Compose）。
  *
  * 与 Markdown 编辑器共用同一套页面骨架：
- * - 顶栏只有保存与更多菜单；
- * - 正文下方的工具坞承载撤销/重做、查找、缩进、注释、整行操作、软换行与剪贴板操作；
+ * - 无参直达时展示 [EditorStartHub]（新建空白 / 打开文件 / 继续草稿 / 最近编辑）；
+ * - 进入文档后顶栏展示保存与更多菜单，正文下方工具坞承载编辑与剪贴板操作；
  * - 选中文字浮出自绘工具条，退出前对未保存内容做确认；
  * - 输入停顿后把未保存内容落成草稿，进程被杀后再进来能恢复。
  */
@@ -97,9 +100,9 @@ fun CodeEditorScreen(
     // 每个草稿桶只尝试恢复一次：换文件/新建才重新尝试，另存为不会触发
     var restoredDraftKey by remember { mutableStateOf<String?>(null) }
 
-    // 外部内容变化时整体载入，并尝试恢复该文件的未保存草稿
-    LaunchedEffect(uiState.content, uiState.isLoading, uiState.loadFailed) {
-        if (!uiState.isLoading && !uiState.loadFailed) {
+    // 仅在外部加载/切换文件（loadVersion 变化）时整体载入，保存不重置光标与滚动位置
+    LaunchedEffect(uiState.loadVersion, uiState.isLoading, uiState.loadFailed, uiState.isLandingMode) {
+        if (!uiState.isLandingMode && !uiState.isLoading && !uiState.loadFailed) {
             editorState.load(uiState.content, uiState.language)
             val draftKey = component.draftKey()
             if (restoredDraftKey != draftKey) {
@@ -109,9 +112,7 @@ fun CodeEditorScreen(
                     editorState.load(draft, uiState.language)
                     component.markAsDirty()
                     AppToastHost.showToast(
-                        context.getString(
-                            com.wanbaohe.code.editor.R.string.code_editor_draft_restored
-                        )
+                        context.getString(EditorR.string.code_editor_draft_restored)
                     )
                 }
             }
@@ -132,7 +133,7 @@ fun CodeEditorScreen(
 
     // file:// 直开无读权限时走统一授权引导（代码文本非媒体文件，无媒体权限路径）
     val accessController = rememberFileAccessController(
-        uriString = uiState.fileUri?.toString().orEmpty(),
+        uriString = uiState.loadFailedUri?.toString().orEmpty(),
         isLoadFailed = uiState.loadFailed,
         mediaReadPermission = null,
     )
@@ -142,7 +143,7 @@ fun CodeEditorScreen(
     }
 
     fun handleActionWithConfirm(action: () -> Unit) {
-        if (uiState.isDirty) {
+        if (!uiState.isLandingMode && uiState.isDirty) {
             pendingAction = action
             showExitConfirmDialog = true
         } else {
@@ -150,23 +151,35 @@ fun CodeEditorScreen(
         }
     }
 
+    fun handleBackNavigation() {
+        when {
+            !uiState.isLandingMode && editorState.isFindVisible -> editorState.closeFind()
+            component.shouldReturnToLandingOnBack() -> handleActionWithConfirm {
+                restoredDraftKey = null
+                component.returnToLanding()
+            }
+            else -> handleActionWithConfirm { component.onGoBack() }
+        }
+    }
+
     val fileSaver = rememberFileCreator(
         mimeType = MimeType.All,
+        onFailure = { pendingAction = null },
         onSuccess = { uri ->
             scope.launch {
-                // 另存为后 fileUri 会变，草稿桶也跟着换；旧桶要先清掉
-                val draftKeyBeforeSave = component.draftKey()
                 component.saveToNewFile(
                     context = context,
                     uri = uri,
                     content = editorState.text,
                     onSuccess = {
-                        scope.launch { component.clearDraft(draftKeyBeforeSave) }
                         notifyFileSaved(context, uri)
                         pendingAction?.invoke()
                         pendingAction = null
                     },
-                    onFailure = { msg -> AppToastHost.showToast(msg) },
+                    onFailure = { msg ->
+                        pendingAction = null
+                        AppToastHost.showToast(msg)
+                    },
                 )
             }
         },
@@ -182,11 +195,13 @@ fun CodeEditorScreen(
             content = editorState.text,
             onSuccess = {
                 editorState.markSaved()
-                scope.launch { component.clearDraft() }
                 uiState.fileUri?.let { uri -> notifyFileSaved(context, uri) }
                 afterSave()
             },
-            onFailure = { msg -> AppToastHost.showToast(msg) },
+            onFailure = { msg ->
+                pendingAction = null
+                AppToastHost.showToast(msg)
+            },
         )
     }
 
@@ -203,110 +218,152 @@ fun CodeEditorScreen(
         }
     }
 
-    BackHandler {
-        when {
-            editorState.isFindVisible -> editorState.closeFind()
-            uiState.isDirty -> showExitConfirmDialog = true
-            else -> component.onGoBack()
-        }
-    }
+    BackHandler(onBack = ::handleBackNavigation)
 
     BaseScreen(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+        modifier = Modifier,
         title = resolveTitle(uiState).ifBlank { stringResource(R.string.code_editor_title) },
-        onGoBack = { handleActionWithConfirm { component.onGoBack() } },
-        supportGlassEffect = false,
+        onGoBack = ::handleBackNavigation,
+        supportGlassEffect = true,
         isBackHandler = false,
         showNavigationBarsPadding = false,
         actions = {
-            CodeEditorSaveAction(isDirty = uiState.isDirty) {
-                scope.launch {
-                    saveCurrent(
-                        afterEditModeSave = { component.onGoBack() },
-                        afterFileSave = {},
-                    )
+            if (!uiState.isLandingMode) {
+                CodeEditorSaveAction(
+                    isDirty = uiState.isDirty,
+                    enabled = !uiState.isSaving && !uiState.isLoading,
+                ) {
+                    scope.launch {
+                        saveCurrent(
+                            afterEditModeSave = { component.onGoBack() },
+                            afterFileSave = {},
+                        )
+                    }
                 }
-            }
-            CodeEditorMoreMenu(
-                uiState = uiState,
-                isEditMode = component.isEditMode(),
-                actions = CodeEditorMenuActions(
-                    onNewFile = {
-                        handleActionWithConfirm {
-                            component.discardDraft()
-                            component.newFile()
-                            editorState.load("")
-                        }
-                    },
-                    onOpenFile = { handleActionWithConfirm { filePicker.pickFile() } },
-                    onSaveAs = {
-                        scope.launch {
-                            fileSaver.make(
-                                component.generateFileNameFromContent(editorState.text)
-                            )
-                        }
-                    },
-                    onOpenRecent = { uriString ->
-                        val uri = runCatching { Uri.parse(uriString) }.getOrNull()
-                        if (uri != null) {
-                            handleActionWithConfirm { component.loadFile(context, uri) }
-                        }
-                    },
-                    onClearHistory = { showClearHistoryDialog.value = true },
-                    onFormatJson = {
-                        scope.launch {
-                            isFormatting = true
-                            try {
-                                val source = editorState.text
-                                val version = editorState.contentVersion
-                                val tabWidth = editorState.tabWidth
-                                val result = withContext(Dispatchers.Default) {
-                                    JsonCodeFormatter.format(source, tabWidth)
-                                }
-                                if (version != editorState.contentVersion ||
-                                    component.uiState.value.isLoading ||
-                                    uiState.fileUri != component.uiState.value.fileUri
-                                ) return@launch
-                                when (result) {
-                                    is JsonFormatResult.Formatted -> {
-                                        editorState.updateLanguage(CodeLanguage.Json)
-                                        component.updateLanguage(CodeLanguage.Json)
-                                        editorState.replaceDocumentText(result.text)
-                                        AppToastHost.showToast(context.getString(EditorR.string.code_editor_json_formatted))
+                CodeEditorMoreMenu(
+                    uiState = uiState,
+                    isEditMode = component.isEditMode(),
+                    actions = CodeEditorMenuActions(
+                        onNewFile = {
+                            handleActionWithConfirm {
+                                component.discardDraft()
+                                component.discardDraft("code_editor_new_file")
+                                component.newFile()
+                                restoredDraftKey = component.draftKey()
+                            }
+                        },
+                        onOpenFile = { handleActionWithConfirm { filePicker.pickFile() } },
+                        onSaveAs = {
+                            scope.launch {
+                                fileSaver.make(
+                                    component.generateFileNameFromContent(editorState.text)
+                                )
+                            }
+                        },
+                        onOpenRecent = { item ->
+                            handleActionWithConfirm { component.openRecentFile(context, item) }
+                        },
+                        onClearHistory = { showClearHistoryDialog.value = true },
+                        onFormatJson = {
+                            scope.launch {
+                                isFormatting = true
+                                try {
+                                    val source = editorState.text
+                                    val version = editorState.contentVersion
+                                    val tabWidth = editorState.tabWidth
+                                    val result = withContext(Dispatchers.Default) {
+                                        JsonCodeFormatter.format(source, tabWidth)
                                     }
-                                    is JsonFormatResult.Invalid -> {
-                                        val line = source.take(result.offset).count { it == '\n' } + 1
-                                        editorState.requestReveal(result.offset)
-                                        AppToastHost.showToast(
-                                            context.getString(EditorR.string.code_editor_json_invalid, line)
+                                    if (version != editorState.contentVersion ||
+                                        component.uiState.value.isLoading ||
+                                        uiState.fileUri != component.uiState.value.fileUri
+                                    ) return@launch
+                                    when (result) {
+                                        is JsonFormatResult.Formatted -> {
+                                            editorState.updateLanguage(CodeLanguage.Json)
+                                            component.updateLanguage(CodeLanguage.Json)
+                                            editorState.replaceDocumentText(result.text)
+                                            AppToastHost.showToast(
+                                                context.getString(EditorR.string.code_editor_json_formatted)
+                                            )
+                                        }
+                                        is JsonFormatResult.Invalid -> {
+                                            val line = source.take(result.offset).count { it == '\n' } + 1
+                                            editorState.requestReveal(result.offset)
+                                            AppToastHost.showToast(
+                                                context.getString(EditorR.string.code_editor_json_invalid, line)
+                                            )
+                                        }
+                                        JsonFormatResult.TooLarge -> AppToastHost.showToast(
+                                            context.getString(EditorR.string.code_editor_json_too_large)
                                         )
                                     }
-                                    JsonFormatResult.TooLarge -> AppToastHost.showToast(
-                                        context.getString(EditorR.string.code_editor_json_too_large)
-                                    )
+                                } finally {
+                                    isFormatting = false
                                 }
-                            } finally {
-                                isFormatting = false
                             }
-                        }
-                    },
-                    onExpandAll = editorState::expandAllBlocks,
-                ),
-                canFormatJson = !isFormatting && !uiState.isLoading && !uiState.loadFailed &&
-                    editorState.text.isNotBlank(),
-                hasFoldedBlocks = editorState.hasFoldedBlocks,
-            )
+                        },
+                        onExpandAll = editorState::expandAllBlocks,
+                    ),
+                    canFormatJson = !isFormatting && !uiState.isLoading && !uiState.loadFailed &&
+                        editorState.text.isNotBlank(),
+                    hasFoldedBlocks = editorState.hasFoldedBlocks,
+                )
+            }
         },
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            NativeCodeEditor(
-                state = editorState,
-                modifier = Modifier.fillMaxSize(),
-                onContentChanged = component::markAsDirty,
-                onLanguageChange = component::updateLanguage,
+        if (uiState.isLandingMode) {
+            EditorStartHub(
+                heroIcon = Icons.Outlined.LineCode,
+                heroTitle = stringResource(R.string.code_editor_title),
+                heroSubtitle = stringResource(R.string.code_editor_hub_subtitle),
+                fileIcon = Icons.Outlined.LineCode,
+                recentFiles = uiState.historyList,
+                unsavedDraft = uiState.unsavedNewDraft,
+                unreadableRecentItem = uiState.unreadableRecentItem,
+                onNewBlank = {
+                    component.startBlankDocument()
+                    restoredDraftKey = component.draftKey()
+                },
+                onOpenFile = { filePicker.pickFile() },
+                onOpenRecentFile = { item -> component.openRecentFile(context, item) },
+                onRemoveRecentFile = component::removeRecentFile,
+                onClearRecentFiles = component::clearHistory,
+                onContinueDraft = {
+                    component.continueUnsavedNewDraft()
+                    restoredDraftKey = component.draftKey()
+                },
+                onDiscardDraft = component::discardUnsavedNewDraft,
+                onDismissUnreadableDialog = component::dismissUnreadableRecentDialog,
             )
-            if (accessController.isGuidanceVisible || accessController.isCheckingPersistedGrants) {
-                FileAccessOverlay(accessController = accessController)
+        } else {
+            Box(modifier = Modifier.fillMaxSize()) {
+                NativeCodeEditor(
+                    state = editorState,
+                    modifier = Modifier.fillMaxSize(),
+                    onContentChanged = component::markAsDirty,
+                    onLanguageChange = component::updateLanguage,
+                )
+                if (uiState.isLoading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.12f))
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        awaitPointerEvent().changes.forEach { it.consume() }
+                                    }
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                if (accessController.isGuidanceVisible || accessController.isCheckingPersistedGrants) {
+                    FileAccessOverlay(accessController = accessController)
+                }
             }
         }
     }
@@ -342,7 +399,7 @@ fun CodeEditorScreen(
     )
 }
 
-/** 授权引导覆盖层：面板是深色背景设计，页面浅色故垫深色容器。 */
+/** 授权引导覆盖层：面板是深色背景设计，页面浅色故垫深色容器并拦截底层点击。 */
 @Composable
 private fun FileAccessOverlay(
     accessController: com.wanbaohe.core.ui.utils.content.FileAccessController,
@@ -350,13 +407,19 @@ private fun FileAccessOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color(0xFF121212))
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent().changes.forEach { it.consume() }
+                    }
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
         if (accessController.isGuidanceVisible) {
             FileAccessGuidance(accessController)
         } else {
-            // 静默检查已持久化授权期间只出 loading，不闪引导面板
             CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
     }
@@ -378,14 +441,17 @@ private fun notifyFileSaved(
 
 /**
  * 解析标题：
+ * - 启动工作台模式返回空（交由默认标题显示）
  * - 优先 editTitle（edit 模式）
  * - 然后 fileName（打开文件）
- * - 都没有时返回空白标题（新建状态）
  */
-private fun resolveTitle(uiState: CodeEditorUiState): String = when {
-    !uiState.editTitle.isNullOrBlank() -> uiState.editTitle
-    !uiState.fileName.isNullOrBlank() -> uiState.fileName
-    else -> ""
+private fun resolveTitle(uiState: CodeEditorUiState): String {
+    if (uiState.isLandingMode) return ""
+    return when {
+        !uiState.editTitle.isNullOrBlank() -> uiState.editTitle
+        !uiState.fileName.isNullOrBlank() -> uiState.fileName
+        else -> ""
+    }
 }
 
 /** 输入停顿多久落一次草稿。 */

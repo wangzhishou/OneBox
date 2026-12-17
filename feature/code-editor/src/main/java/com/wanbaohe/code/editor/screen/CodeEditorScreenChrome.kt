@@ -10,7 +10,6 @@
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
@@ -30,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
-import com.shifenmiao.database.recent_access.entity.RecentAccessEntity
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDataObject
@@ -57,18 +54,24 @@ import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.base.ui.button.SecondaryButton
 import com.wanbaohe.code.editor.component.CodeEditorUiState
+import com.wanbaohe.common.editor.EditorRecentFileItem
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
 import com.wanbaohe.code.editor.R as EditorR
 
-/** 顶栏保存按钮：有未保存改动时用强调色提示。 */
+/** 顶栏保存按钮：有未保存改动时用强调色提示，保存中禁用防连点。 */
 @Composable
 internal fun CodeEditorSaveAction(
     isDirty: Boolean,
+    enabled: Boolean = true,
     onSave: () -> Unit,
 ) {
-    GlassIconButton(onClick = onSave) {
+    GlassIconButton(
+        onClick = onSave,
+        enabled = enabled,
+    ) {
         Icon(
             imageVector = OneBoxIcons.Outlined.LineSave,
             contentDescription = stringResource(R.string.save_file),
@@ -86,7 +89,7 @@ internal data class CodeEditorMenuActions(
     val onNewFile: () -> Unit,
     val onOpenFile: () -> Unit,
     val onSaveAs: () -> Unit,
-    val onOpenRecent: (String) -> Unit,
+    val onOpenRecent: (EditorRecentFileItem) -> Unit,
     val onClearHistory: () -> Unit,
     val onFormatJson: () -> Unit,
     val onExpandAll: () -> Unit,
@@ -104,7 +107,7 @@ internal fun CodeEditorMoreMenu(
     Box {
         GlassIconButton(onClick = { expanded = true }) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
+                imageVector = OneBoxIcons.Outlined.LineMore,
                 contentDescription = stringResource(R.string.open_menu),
             )
         }
@@ -179,7 +182,7 @@ private fun MenuFileActions(
 
 @Composable
 private fun MenuHistorySection(
-    historyList: List<RecentAccessEntity>,
+    historyList: List<EditorRecentFileItem>,
     actions: CodeEditorMenuActions,
     onDismiss: () -> Unit,
 ) {
@@ -200,7 +203,7 @@ private fun MenuHistorySection(
             text = { Text(text = entry.displayName, maxLines = 1) },
             onClick = {
                 onDismiss()
-                actions.onOpenRecent(entry.uri)
+                actions.onOpenRecent(entry)
             },
             leadingIcon = { Icon(OneBoxIcons.Outlined.LineHistory, contentDescription = null) },
         )
@@ -241,7 +244,6 @@ internal fun CodeEditorExitDialog(
         title = { Text(stringResource(R.string.unsaved_changes)) },
         text = { Text(stringResource(R.string.unsaved_changes_message)) },
         confirmButton = {
-            // 主操作「保存」整行,「放弃 / 继续编辑」平分下一行(理由同笔记编辑器)
             ConfirmButton(
                 text = stringResource(R.string.save_file),
                 modifier = Modifier.fillMaxWidth(),
@@ -249,8 +251,6 @@ internal fun CodeEditorExitDialog(
             )
         },
         dismissButton = {
-            // 三个动作统一走胶囊按钮：TextButton 在弹窗里没有按钮外框，
-            // 又自带 48dp 最小触控高度，夹在两个胶囊中间会整体下沉，看着像漏排版的链接。
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

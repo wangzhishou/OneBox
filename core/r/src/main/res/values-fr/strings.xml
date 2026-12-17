@@ -2579,4 +2579,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Authentificateur 2FA</string>
     <string name="authenticator_2fa_description">Codes dynamiques TOTP et HOTP hors ligne, chiffrés dans votre coffre.</string>
+
+    <string name="editor_continue_draft">Reprendre le brouillon non enregistré</string>
+    <string name="editor_open_sample">Ouvrir l\'exemple</string>
+    <string name="markdown_editor_hub_subtitle">Créer un document vierge ou ouvrir un fichier Markdown local</string>
+    <string name="code_editor_hub_subtitle">Créer un fichier vierge ou ouvrir des fichiers locaux de code et de configuration</string>
 </resources>

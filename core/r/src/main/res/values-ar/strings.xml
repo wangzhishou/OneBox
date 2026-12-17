@@ -2641,4 +2641,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">مصادقة 2FA</string>
     <string name="authenticator_2fa_description">رموز تحقق ديناميكية TOTP وHOTP دون اتصال، مشفرة داخل خزنتك.</string>
+
+    <string name="editor_continue_draft">متابعة المسودة غير المحفوظة</string>
+    <string name="editor_open_sample">فتح مستند تجريبي</string>
+    <string name="markdown_editor_hub_subtitle">أنشئ مستندًا فارغًا أو افتح ملف Markdown محليًا</string>
+    <string name="code_editor_hub_subtitle">أنشئ ملفًا فارغًا أو افتح ملفات الشفرة والإعدادات المحلية</string>
 </resources>

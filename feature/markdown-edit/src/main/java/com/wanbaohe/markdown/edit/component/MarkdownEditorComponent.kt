@@ -30,46 +30,44 @@ import com.shifenmiao.common.editor.EditorDraftRepository
 import com.shifenmiao.common.recent.RecentAccessRepository
 import com.shifenmiao.core.R
 import com.shifenmiao.database.data_draft.DataDraftHelper
-import com.shifenmiao.database.recent_access.entity.RecentAccessEntity
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.event.EditorResultEvent
-import com.t8rin.imagetoolbox.core.data.utils.getFilename
 import com.t8rin.imagetoolbox.core.data.utils.getPath
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
-import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.FilenameCreator
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
-import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.com.string.MarkdownSummary
+import com.wanbaohe.common.editor.EDITOR_RECENT_QUERY_LIMIT
+import com.wanbaohe.common.editor.EditorRecentFileItem
+import com.wanbaohe.common.editor.EditorUnsavedDraftItem
+import com.wanbaohe.common.editor.isEditorUriReadable
+import com.wanbaohe.common.editor.resolveExtension
+import com.wanbaohe.common.editor.takePersistableEditorPermission
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.markdown.edit.EditorDataStore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import com.wanbaohe.markdown.edit.R as MarkdownR
-
-/**
- * Markdown 编辑器历史条目 (UI 轻量包装)
- */
-@Immutable
-data class MarkdownHistoryEntry(
-    val uri: Uri,
-    val displayName: String,
-    val visitedAtEpochMs: Long
-)
 
 /**
  * Markdown 编辑器 UI 状态
  */
 @Immutable
 data class MarkdownEditorUiState(
+    val isLandingMode: Boolean = false,
     val content: String = "",
     val fileName: String? = null,
     val filePath: String = "",
@@ -83,7 +81,11 @@ data class MarkdownEditorUiState(
     val loadFailedUri: Uri? = null,
     val editDraftId: Long = 0L,
     val editTitle: String? = null,
-    val historyList: List<MarkdownHistoryEntry> = emptyList()
+    val isSampleDocument: Boolean = false,
+    val loadVersion: Int = 0,
+    val unsavedNewDraft: EditorUnsavedDraftItem? = null,
+    val unreadableRecentItem: EditorRecentFileItem? = null,
+    val historyList: List<EditorRecentFileItem> = emptyList(),
 )
 
 /**
@@ -93,38 +95,37 @@ private val MARKDOWN_EXTENSIONS = setOf(
     "md", "markdown", "mkd", "mdown", "txt"
 )
 
-private fun isMarkdownExtension(name: String): Boolean {
-    val ext = name.substringAfterLast('.', "").lowercase()
-    return ext in MARKDOWN_EXTENSIONS
-}
+private const val NEW_FILE_DRAFT_KEY = "markdown_new_file"
 
 /**
- * 草稿状态（用于进程恢复）
+ * 草稿状态（用于配置变更恢复）
  */
 @Serializable
 private data class DraftState(
+    val isLandingMode: Boolean = false,
     val content: String,
     val fileName: String?,
     val isDirty: Boolean,
     val filePath: String = "",
+    val fileUri: String? = null,
+    val isSampleDocument: Boolean = false,
 )
 
 /**
  * 纯净的 Markdown 编辑器 Component
  *
  * 功能：
- * - 编辑 Markdown 内容
- * - 打开 MD/TXT 文件
- * - 保存为 MD 文件
- * - 草稿自动保存
+ * - 无参直达进入启动工作台（新建空白 / 打开文件 / 继续未保存草稿 / 最近编辑）
+ * - 带 URI 或 editDraftId 直接进入编辑模式
+ * - 打开、覆盖保存、另存为 MD 文件及草稿自动保存
  */
+@Suppress("LongParameterList", "TooManyFunctions")
 class MarkdownEditorComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val initialUri: Uri?,
     @Assisted("editDraftId") val editDraftId: Long,
     @Assisted("editTitle") val editTitle: String?,
     @Assisted val onGoBack: () -> Unit,
-    private val fileController: FileController,
     private val filenameCreator: FilenameCreator,
     private val dataDraftHelper: DataDraftHelper,
     private val recentAccessRepository: RecentAccessRepository,
@@ -140,26 +141,32 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
         componentContext.instanceKeeper.getOrCreate(draftStateKey) { DraftHolder(draft = null) }
 
     private val restoredDraft: DraftState? = draftHolder.draft
-    private val newFileDraft = if (restoredDraft == null && editDraftId == 0L && initialUri == null) {
-        draftRepository.load("markdown_new_file")
-    } else {
-        null
-    }
+    private val startedFromLanding: Boolean = initialUri == null && editDraftId == 0L
+    private var loadJob: Job? = null
+    private var loadGeneration: Long = 0L
+    @Volatile
+    private var matchingHistoryUris: List<String> = emptyList()
 
     private val _uiState = MutableStateFlow(
         restoredDraft?.let {
             MarkdownEditorUiState(
+                isLandingMode = it.isLandingMode,
                 content = it.content,
                 fileName = it.fileName,
                 isDirty = it.isDirty,
                 filePath = it.filePath,
+                fileUri = it.fileUri?.let { uriStr -> runCatching { Uri.parse(uriStr) }.getOrNull() },
                 editDraftId = editDraftId,
-                editTitle = editTitle
+                editTitle = editTitle,
+                isSampleDocument = it.isSampleDocument,
+                unsavedNewDraft = loadNewDraftPreview(),
             )
         } ?: MarkdownEditorUiState(
+            isLandingMode = startedFromLanding,
             editDraftId = editDraftId,
             editTitle = editTitle,
-            isLoading = editDraftId == 0L && initialUri == null
+            isLoading = editDraftId != 0L || initialUri != null,
+            unsavedNewDraft = if (startedFromLanding) loadNewDraftPreview() else null,
         )
     )
     val uiState = _uiState.asStateFlow()
@@ -168,93 +175,249 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
         componentContext.lifecycle.doOnDestroy {
             // 组件销毁时清理编辑模式草稿
             if (editDraftId != 0L) {
-                val scope = kotlinx.coroutines.CoroutineScope(Dispatchers.IO)
-                scope.launch { dataDraftHelper.deleteById(editDraftId) }
+                CoroutineScope(Dispatchers.IO).launch { dataDraftHelper.deleteById(editDraftId) }
             }
         }
 
-        // 保存草稿到内存
+        // 保存状态到内存（应对配置变更）
         componentScope.launch {
             uiState.collect { state ->
-                draftHolder.draft = DraftState(
-                    content = state.content,
-                    fileName = state.fileName,
-                    isDirty = state.isDirty,
-                    filePath = state.filePath
-                )
+                if (!state.isLoading && !state.loadFailed) {
+                    draftHolder.draft = DraftState(
+                        isLandingMode = state.isLandingMode,
+                        content = state.content,
+                        fileName = state.fileName,
+                        isDirty = state.isDirty,
+                        filePath = state.filePath,
+                        fileUri = state.fileUri?.toString(),
+                        isSampleDocument = state.isSampleDocument,
+                    )
+                }
             }
         }
 
-        // 如果有初始 URI，加载文件
-        // 如果没有初始 URI 且没有草稿（或草稿内容为空），加载默认 README
+        // 实时观察共享最近文件仓库（放大查询上限后再过滤，避免被其他模块记录挤出）
+        recentAccessRepository.observeByType(
+            type = RecentAccessRepository.TYPE_FILE,
+            limit = EDITOR_RECENT_QUERY_LIMIT,
+        )
+            .onEach { entities ->
+                val matching = entities.filter {
+                    it.resolveExtension(MARKDOWN_EXTENSIONS) in MARKDOWN_EXTENSIONS
+                }
+                matchingHistoryUris = matching.map { it.uri }
+                val filtered = matching
+                    .take(RecentAccessRepository.DEFAULT_LIMIT)
+                    .map { entity ->
+                        EditorRecentFileItem(
+                            uri = entity.uri,
+                            displayName = entity.displayName,
+                            pathHint = entity.pathHint,
+                            accessedAt = entity.accessedAt,
+                        )
+                    }
+                _uiState.update { it.copy(historyList = filtered) }
+            }
+            .launchIn(componentScope)
+
         when {
             restoredDraft == null && editDraftId != 0L -> {
-                // 作为文本编辑器启动，从数据库加载初始内容
                 componentScope.launch(ioDispatcher) {
                     val initialText = EditorDataStore.get(dataDraftHelper, editDraftId) ?: ""
                     withContext(Dispatchers.Main) {
-                        _uiState.update { it.copy(content = initialText) }
+                        _uiState.update {
+                            it.copy(
+                                content = initialText,
+                                isLoading = false,
+                                loadVersion = it.loadVersion + 1,
+                            )
+                        }
                     }
                 }
             }
 
-            initialUri != null -> {
+            restoredDraft == null && initialUri != null -> {
                 loadFile(AppContext.getContext(), initialUri)
             }
-
-            restoredDraft == null || restoredDraft.content.isEmpty() -> {
-                loadDefaultReadme()
-            }
         }
+    }
 
-        // 加载历史记录
-        loadHistory()
+    // ── 启动工作台动作 ─────────────────────────────────────
+
+    private fun cancelPendingLoad(): Long {
+        loadJob?.cancel()
+        loadJob = null
+        return ++loadGeneration
+    }
+
+    fun shouldReturnToLandingOnBack(): Boolean =
+        startedFromLanding && !_uiState.value.isLandingMode
+
+    fun returnToLanding() {
+        cancelPendingLoad()
+        _uiState.update {
+            it.copy(
+                isLandingMode = true,
+                content = "",
+                fileName = null,
+                filePath = "",
+                fileUri = null,
+                isDirty = false,
+                isLoading = false,
+                isSampleDocument = false,
+                loadFailed = false,
+                loadFailedUri = null,
+                errorMessage = null,
+                unsavedNewDraft = loadNewDraftPreview(),
+            )
+        }
+    }
+
+    fun startBlankDocument() {
+        cancelPendingLoad()
+        draftRepository.clear(NEW_FILE_DRAFT_KEY)
+        _uiState.update {
+            it.copy(
+                isLandingMode = false,
+                content = "",
+                fileName = null,
+                filePath = "",
+                fileUri = null,
+                isDirty = false,
+                isLoading = false,
+                isSampleDocument = false,
+                loadFailed = false,
+                loadFailedUri = null,
+                errorMessage = null,
+                unsavedNewDraft = null,
+                loadVersion = it.loadVersion + 1,
+            )
+        }
+    }
+
+    fun continueUnsavedNewDraft() {
+        cancelPendingLoad()
+        val draft = draftRepository.load(NEW_FILE_DRAFT_KEY)
+        if (draft == null || draft.text.isBlank()) {
+            startBlankDocument()
+            return
+        }
+        _uiState.update {
+            it.copy(
+                isLandingMode = false,
+                content = draft.text,
+                fileName = null,
+                filePath = "",
+                fileUri = null,
+                isDirty = true,
+                isLoading = false,
+                isSampleDocument = false,
+                loadFailed = false,
+                loadFailedUri = null,
+                errorMessage = null,
+                loadVersion = it.loadVersion + 1,
+            )
+        }
+    }
+
+    fun discardUnsavedNewDraft() {
+        draftRepository.clear(NEW_FILE_DRAFT_KEY)
+        _uiState.update { it.copy(unsavedNewDraft = null) }
     }
 
     /**
-     * 加载默认的 README 示例文件
+     * 打开内置 Markdown 示例文档（由启动工作台手动触发，不再强塞给每次新建）
      */
-    private fun loadDefaultReadme() {
-        componentScope.launch(ioDispatcher) {
-            try {
-                val context = AppContext.getContext()
-                val content = context.resources.openRawResource(MarkdownR.raw.markdown_readme)
+    fun openSampleDocument() {
+        val generation = cancelPendingLoad()
+        _uiState.update {
+            it.copy(
+                isLandingMode = false,
+                content = "",
+                fileName = null,
+                filePath = "",
+                fileUri = null,
+                isDirty = false,
+                isLoading = true,
+                isSampleDocument = true,
+                loadFailed = false,
+                loadFailedUri = null,
+                errorMessage = null,
+            )
+        }
+        loadJob = componentScope.launch(ioDispatcher) {
+            val content = runCatching {
+                AppContext.getContext().resources.openRawResource(MarkdownR.raw.markdown_readme)
                     .bufferedReader()
                     .use { it.readText() }
-
-                val recovered = newFileDraft?.takeIf { draft ->
-                    draft.text != draft.originalText &&
-                        (draft.originalText.isEmpty() || draft.originalText == content)
-                }?.text
-                withContext(Dispatchers.Main) {
-                    _uiState.update {
-                        it.copy(
-                            content = recovered ?: content,
-                            fileName = null, // 不设置文件名，表示是新文档
-                            isDirty = recovered != null,
-                            isLoading = false
-                        )
-                    }
-                }
-            } catch (_: Exception) {
-                // 加载失败则保持空白
-                withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(isLoading = false) }
+            }.getOrDefault("")
+            withContext(Dispatchers.Main) {
+                if (generation != loadGeneration) return@withContext
+                _uiState.update {
+                    it.copy(
+                        isLandingMode = false,
+                        content = content,
+                        fileName = null,
+                        filePath = "",
+                        fileUri = null,
+                        isDirty = false,
+                        isLoading = false,
+                        isSampleDocument = true,
+                        loadFailed = false,
+                        loadFailedUri = null,
+                        loadVersion = it.loadVersion + 1,
+                    )
                 }
             }
         }
     }
 
-    /**
-     * 更新内容
-     */
-    fun updateContent(content: String) {
-        _uiState.update { it.copy(content = content, isDirty = true) }
+    fun openRecentFile(context: Context, item: EditorRecentFileItem) {
+        val targetUri = runCatching { Uri.parse(item.uri) }.getOrNull() ?: run {
+            _uiState.update { it.copy(unreadableRecentItem = item) }
+            return
+        }
+        val generation = cancelPendingLoad()
+        loadJob = componentScope.launch(ioDispatcher) {
+            val readable = isEditorUriReadable(context, targetUri)
+            withContext(Dispatchers.Main) {
+                if (generation != loadGeneration) return@withContext
+                if (readable) {
+                    loadFile(context, targetUri)
+                } else {
+                    _uiState.update { it.copy(unreadableRecentItem = item) }
+                }
+            }
+        }
     }
 
-    /**
-     * 标记为已修改
-     */
+    fun dismissUnreadableRecentDialog() {
+        _uiState.update { it.copy(unreadableRecentItem = null) }
+    }
+
+    fun removeRecentFile(uri: String) {
+        if (_uiState.value.unreadableRecentItem?.uri == uri) {
+            _uiState.update { it.copy(unreadableRecentItem = null) }
+        }
+        componentScope.launch(ioDispatcher) {
+            recentAccessRepository.remove(uri)
+        }
+    }
+
+    private fun loadNewDraftPreview(): EditorUnsavedDraftItem? {
+        val draft = draftRepository.load(NEW_FILE_DRAFT_KEY) ?: return null
+        if (draft.text.isBlank() || draft.text == draft.originalText) return null
+        val preview = draft.text
+            .lineSequence()
+            .firstOrNull { it.isNotBlank() }
+            ?.trim()
+            ?.take(80)
+            .orEmpty()
+        return EditorUnsavedDraftItem(previewText = preview)
+    }
+
+    // ── 编辑与草稿 ─────────────────────────────────────────
+
     fun markAsDirty() {
         _uiState.update { it.copy(isDirty = true) }
     }
@@ -262,17 +425,17 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
     fun draftKey(): String = when {
         isEditMode() -> "markdown_edit_$editDraftId"
         _uiState.value.fileUri != null -> "markdown_file_${_uiState.value.fileUri}"
-        else -> "markdown_new_file"
+        else -> NEW_FILE_DRAFT_KEY
     }
 
     suspend fun restoreDraft(): String? {
+        val state = _uiState.value
+        if (state.isLandingMode || state.isSampleDocument) return null
         val key = draftKey()
         val draft = draftRepository.load(key) ?: return null
-        val currentContent = _uiState.value.content
-        if (currentContent == draft.text) return draft.text
-        val originalMatches = draft.originalText == currentContent ||
-            (_uiState.value.fileUri == null && draft.originalText.isEmpty() && !isEditMode())
-        if (!originalMatches || draft.text == draft.originalText) {
+        val currentContent = state.content
+        if (currentContent == draft.text) return null
+        if (draft.originalText != currentContent || draft.text == draft.originalText) {
             draftRepository.clear(key)
             return null
         }
@@ -280,73 +443,94 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
     }
 
     suspend fun persistDraft(content: String) {
+        val state = _uiState.value
+        if (state.isLandingMode || state.isLoading || state.isSampleDocument) return
         if (isEditMode()) {
             EditorDataStore.update(dataDraftHelper, editDraftId, content)
         } else {
             draftRepository.save(
                 draftKey = draftKey(),
-                originalText = _uiState.value.content,
+                originalText = state.content,
                 draftText = content,
             )
         }
     }
 
-    suspend fun clearDraft(key: String = draftKey()) {
+    fun discardDraft() {
+        if (!isEditMode() && !_uiState.value.isSampleDocument) {
+            draftRepository.clear(draftKey())
+        }
+    }
+
+    fun discardDraft(key: String) {
         if (!isEditMode()) draftRepository.clear(key)
     }
 
-    fun discardDraft(key: String = draftKey()) {
-        if (!isEditMode()) draftRepository.clear(key)
-    }
+    // ── 文件 I/O ───────────────────────────────────────────
 
     /**
      * 加载文件
      */
+    @Suppress("TooGenericExceptionCaught")
     fun loadFile(context: Context, uri: Uri) {
+        val generation = cancelPendingLoad()
         _uiState.update {
             it.copy(
+                isLandingMode = false,
+                content = "",
+                fileName = null,
+                filePath = "",
+                fileUri = null,
+                isDirty = false,
                 isLoading = true,
+                isSampleDocument = false,
                 errorMessage = null,
                 loadFailed = false,
-                loadFailedUri = null
+                loadFailedUri = null,
+                unreadableRecentItem = null,
             )
         }
 
-        componentScope.launch(ioDispatcher) {
+        loadJob = componentScope.launch(ioDispatcher) {
             try {
+                takePersistableEditorPermission(context, uri)
                 val content = context.contentResolver.openInputStream(uri)?.use { inputStream ->
                     inputStream.bufferedReader().readText()
                 } ?: ""
 
                 // 使用文章内容摘要作为显示名称
                 val summary = MarkdownSummary.derive(content, titleMaxChars = 30)
-                val fallbackName = uri.lastPathSegment?.substringAfterLast('/') ?: "untitled"
+                val fallbackName = uri.lastPathSegment?.substringAfterLast('/') ?: "untitled.md"
                 val displayName = summary.title.ifBlank { fallbackName }
 
-                // 记录到历史 (基于 [RecentAccessRepository],与项目共用)
+                if (generation != loadGeneration) return@launch
                 recordRecent(uri, displayName)
 
                 withContext(Dispatchers.Main) {
+                    if (generation != loadGeneration) return@withContext
                     _uiState.update {
                         it.copy(
+                            isLandingMode = false,
                             content = content,
-                            fileName = displayName, // 使用文章标题作为显示名称
+                            fileName = displayName,
                             fileUri = uri,
                             filePath = uri.toString().getPath(context),
                             isDirty = false,
                             isLoading = false,
-                            historyList = loadMarkdownHistorySnapshot()
+                            isSampleDocument = false,
+                            loadVersion = it.loadVersion + 1,
                         )
                     }
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
+                    if (generation != loadGeneration) return@withContext
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessage = AppContext.getString(R.string.error_message),
                             loadFailed = uri.scheme == "file",
-                            loadFailedUri = uri.takeIf { u -> u.scheme == "file" }
+                            loadFailedUri = uri.takeIf { u -> u.scheme == "file" },
                         )
                     }
                 }
@@ -357,12 +541,14 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
     /**
      * 保存到已有文件（覆盖保存）
      */
+    @Suppress("TooGenericExceptionCaught")
     fun saveToExistingFile(
         context: Context,
         content: String,
         onSuccess: (SaveResult.Success) -> Unit,
         onFailure: (String) -> Unit
     ) {
+        if (_uiState.value.isSaving) return
         val uri = _uiState.value.fileUri ?: run {
             onFailure(AppContext.getString(R.string.save_failure))
             return
@@ -372,22 +558,20 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
 
         componentScope.launch(ioDispatcher) {
             try {
-                // 使用 "wt" 模式覆盖写入
                 context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                     outputStream.write(content.toByteArray(Charsets.UTF_8))
                 }
 
-                // 使用文章内容摘要作为显示名称
                 val summary = MarkdownSummary.derive(content, titleMaxChars = 30)
                 val displayName = summary.title.ifBlank {
-                    uri.lastPathSegment?.substringAfterLast('/') ?: "untitled"
+                    uri.lastPathSegment?.substringAfterLast('/') ?: "untitled.md"
                 }
 
-                // 更新历史记录
                 recordRecent(uri, displayName)
                 draftRepository.clear(draftKey())
 
                 withContext(Dispatchers.Main) {
+                    // 注意：不递增 loadVersion，避免保存后重新 load 编辑器导致光标与滚动位置跳动
                     _uiState.update {
                         it.copy(
                             content = content,
@@ -395,12 +579,10 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
                             isDirty = false,
                             isSaving = false,
                             filePath = uri.toString().getPath(context),
-                            historyList = loadMarkdownHistorySnapshot()
                         )
                     }
-                    draftHolder.draft = null
                     val savePath = uri.toString().getPath(context)
-                    val fileName = "$displayName.md"
+                    val fileName = ensureMarkdownExtension(displayName)
                     onSuccess(
                         SaveResult.Success(
                             fileName = fileName,
@@ -426,6 +608,7 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
     /**
      * 保存到新文件（另存为）
      */
+    @Suppress("TooGenericExceptionCaught")
     fun saveToNewFile(
         context: Context,
         uri: Uri,
@@ -433,41 +616,43 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
         onSuccess: (SaveResult.Success) -> Unit,
         onFailure: (String) -> Unit
     ) {
+        if (_uiState.value.isSaving) return
+        val shouldClearPreviousDraft = !_uiState.value.isSampleDocument
         val previousDraftKey = draftKey()
         _uiState.update { it.copy(isSaving = true, errorMessage = null) }
 
         componentScope.launch(ioDispatcher) {
             try {
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                takePersistableEditorPermission(context, uri)
+                context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                     outputStream.write(content.toByteArray(Charsets.UTF_8))
                 }
 
-                // 使用文章内容摘要作为显示名称
                 val summary = MarkdownSummary.derive(content, titleMaxChars = 30)
                 val displayName = summary.title.ifBlank {
-                    uri.lastPathSegment?.substringAfterLast('/') ?: "untitled"
+                    uri.lastPathSegment?.substringAfterLast('/') ?: "untitled.md"
                 }
 
-                // 记录到历史
                 recordRecent(uri, displayName)
-                draftRepository.clear(previousDraftKey)
+                if (shouldClearPreviousDraft) {
+                    draftRepository.clear(previousDraftKey)
+                }
 
                 withContext(Dispatchers.Main) {
                     _uiState.update {
                         it.copy(
                             content = content,
-                            fileName = displayName, // 使用文章标题作为显示名称
+                            fileName = displayName,
                             fileUri = uri,
                             isDirty = false,
                             isSaving = false,
+                            isSampleDocument = false,
                             filePath = uri.toString().getPath(context),
-                            historyList = loadMarkdownHistorySnapshot()
+                            unsavedNewDraft = loadNewDraftPreview(),
                         )
                     }
-                    // 清除草稿
-                    draftHolder.draft = null
                     val savePath = uri.toString().getPath(context)
-                    val fileName = "$displayName.md"
+                    val fileName = ensureMarkdownExtension(displayName)
                     onSuccess(
                         SaveResult.Success(
                             fileName = fileName,
@@ -491,123 +676,81 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 基于内容生成文件名（供外部调用，传入最新内容）
+     * 基于内容生成文件名（保证带 .md 扩展名）
      */
     fun generateFileNameFromContent(content: String): String {
-        // 如果已有文件名，直接使用
-        _uiState.value.fileName?.let { return it }
+        _uiState.value.fileName?.takeIf { it.isNotBlank() }?.let { existing ->
+            val sanitized = existing.replace(Regex("[\\\\/:*?\"<>|]"), "").trim()
+            if (sanitized.isNotBlank()) return ensureMarkdownExtension(sanitized)
+        }
 
-        // 从内容中提取标题作为文件名
         val summary = MarkdownSummary.derive(content, titleMaxChars = 30)
         val titleName = summary.title
-            .replace(Regex("[\\\\/:*?\"<>|]"), "") // 移除文件名非法字符
+            .replace(Regex("[\\\\/:*?\"<>|]"), "")
             .trim()
-            .take(10) // 限制长度
+            .take(10)
 
         return if (titleName.isNotBlank()) {
-            "$titleName.md"
+            ensureMarkdownExtension(titleName)
         } else {
-            // 使用 filenameCreator 生成随机文件名
             filenameCreator.constructRandomFilename("md")
         }
     }
 
     /**
-     * 清除错误信息
+     * 生成 PDF 导出文件名（保证带 .pdf 扩展名）
      */
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+    fun generatePdfFileNameFromContent(content: String): String {
+        val base = generateFileNameFromContent(content)
+        val ext = base.substringAfterLast('.', "").lowercase()
+        val stem = if (ext in MARKDOWN_EXTENSIONS) base.substringBeforeLast('.') else base
+        return "$stem.pdf"
+    }
+
+    private fun ensureMarkdownExtension(name: String): String {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        return if (ext in MARKDOWN_EXTENSIONS) name else "$name.md"
     }
 
     /**
-     * 重置编辑器（新建）
+     * 重置编辑器（新建空白）
      */
     fun newFile() {
-        _uiState.update {
-            MarkdownEditorUiState(historyList = it.historyList)
-        }
-        draftHolder.draft = null
+        startBlankDocument()
     }
 
     /**
-     * 加载历史记录
-     */
-    fun loadHistory() {
-        componentScope.launch(ioDispatcher) {
-            val history = loadMarkdownHistorySnapshot()
-            withContext(Dispatchers.Main) {
-                _uiState.update { it.copy(historyList = history) }
-            }
-        }
-    }
-
-    /**
-     * 清除历史记录
+     * 清除历史记录（仅清除 Markdown/Text 类型，不影响其他模块）
      */
     fun clearHistory() {
+        val urisToRemove = matchingHistoryUris
+        if (urisToRemove.isEmpty()) return
         componentScope.launch(ioDispatcher) {
-            // 仅清除 markdown/text 扩展名的历史,不影响其他模块
-            val entities = recentAccessRepository.getAll(RecentAccessRepository.DEFAULT_LIMIT)
-            entities
-                .filter { isMarkdownExtension(it.displayName) }
-                .forEach { recentAccessRepository.remove(it.uri) }
-            withContext(Dispatchers.Main) {
-                _uiState.update { it.copy(historyList = emptyList()) }
-            }
+            urisToRemove.forEach { recentAccessRepository.remove(it) }
         }
     }
 
-    // ── 历史记录（基于 [RecentAccessRepository]） ─────────
-
-    /**
-     * 记录文件访问到共享历史
-     */
     private fun recordRecent(uri: Uri, displayName: String) {
         componentScope.launch(ioDispatcher) {
+            val pathHint = uri.toString().getPath(AppContext.getContext()).takeIf { it.isNotBlank() }
             recentAccessRepository.recordAccess(
                 uri = uri.toString(),
                 displayName = displayName,
                 accessType = RecentAccessRepository.TYPE_FILE,
-                pathHint = uri.toString().getPath(AppContext.getContext())
+                pathHint = pathHint,
             )
         }
     }
 
-    /**
-     * 一次性快照:读取 markdown 相关的历史并映射为 [MarkdownHistoryEntry]
-     */
-    private suspend fun loadMarkdownHistorySnapshot(): List<MarkdownHistoryEntry> {
-        val entities = recentAccessRepository.getAll(RecentAccessRepository.DEFAULT_LIMIT)
-        return entities
-            .filter { isMarkdownExtension(it.displayName) }
-            .mapNotNull { entity ->
-                val uri = runCatching { Uri.parse(entity.uri) }.getOrNull() ?: return@mapNotNull null
-                MarkdownHistoryEntry(
-                    uri = uri,
-                    displayName = entity.displayName,
-                    visitedAtEpochMs = entity.accessedAt
-                )
-            }
-    }
-
-    /**
-     * 判断当前是否作为文本编辑器使用（即通过 editDraftId 启动）
-     */
     fun isEditMode(): Boolean = uiState.value.editDraftId != 0L
 
-    /**
-     * 作为纯文本编辑器保存结果
-     */
     fun saveEditResult(content: String, onSuccess: () -> Unit) {
         val draftId = uiState.value.editDraftId
         if (draftId != 0L) {
             componentScope.launch(ioDispatcher) {
                 EditorDataStore.update(dataDraftHelper, draftId, content)
                 withContext(Dispatchers.Main) {
-                    AppEventBus.emit(
-                        EditorResultEvent(draftId, content)
-                    )
-                    // 标记为未修改，防止退出时再次弹窗
+                    AppEventBus.emit(EditorResultEvent(draftId, content))
                     _uiState.update { it.copy(isDirty = false) }
                     draftHolder.draft = null
                     onSuccess()
@@ -616,15 +759,7 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 是否有已打开的文件（用于判断保存还是另存为）
-     */
     fun hasExistingFile(): Boolean = _uiState.value.fileUri != null
-
-    /**
-     * 检查是否有未保存的更改
-     */
-    fun hasUnsavedChanges(): Boolean = _uiState.value.isDirty
 
     @AssistedFactory
     fun interface Factory {

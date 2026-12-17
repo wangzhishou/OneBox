@@ -2579,4 +2579,9 @@
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA प्रमाणक</string>
     <string name="authenticator_2fa_description">ऑफ़लाइन TOTP और HOTP डायनेमिक कोड, आपके वॉल्ट में एन्क्रिप्टेड।</string>
+
+    <string name="editor_continue_draft">बिना सहेजा ड्राफ्ट जारी रखें</string>
+    <string name="editor_open_sample">नमूना खोलें</string>
+    <string name="markdown_editor_hub_subtitle">नया खाली दस्तावेज़ बनाएँ या स्थानीय Markdown फ़ाइल खोलें</string>
+    <string name="code_editor_hub_subtitle">नई खाली फ़ाइल बनाएँ या स्थानीय कोड और कॉन्फ़िग फ़ाइलें खोलें</string>
 </resources>
