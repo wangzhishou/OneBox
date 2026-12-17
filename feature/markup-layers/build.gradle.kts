@@ -32,13 +32,10 @@ plugins {
 
 android.namespace = "com.wanbaohe.markuplayers"
 
-// 端侧推理运行时按 flavor 分源码集(同 feature/ai 的 litertlm/domestic 范式):
-//   - google/国内 6 渠道: src/main + src/litert2 (LiteRT 2.x CompiledModel)
-//   - foss:              src/main + src/foss (LiteRT 经典解释器 1.4.x;
-//                      litert-api:2.x 集成 Play 分发被 F-Droid 判为非自由, foss 不得携带)
+// 全渠道共用 LiteRT 2.x CompiledModel；2.5.0 起 litert-api 不再携带 Play AI Delivery。
 androidComponents.finalizeDsl { android ->
     android.sourceSets {
-        listOf("google", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+        listOf("google", "foss", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/litert2/java")
         }
     }
@@ -55,8 +52,6 @@ dependencies {
     implementation(projects.libs.opencvTools)
     implementation(projects.core.litert)
     implementation(libs.kotlinx.serialization.json)
-    "fossImplementation"(libs.litert.classic)
-    "fossImplementation"(libs.litert.gpu.classic)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.reflect)

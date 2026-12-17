@@ -26,7 +26,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * FOSS 与国内 6 渠道实现：使用随包打包的官方 Maven 独立 LiteRT 运行时。
+ * 全渠道实现：使用随包打包的官方 Maven 独立 LiteRT 运行时。
  */
 @Singleton
 class StandaloneLiteRtEnvironmentProvider @Inject constructor() : LiteRtEnvironmentProvider {

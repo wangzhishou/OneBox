@@ -73,6 +73,13 @@ allprojects {
                 useTarget("org.commonmark:${requested.name}:${libs.versions.commonmark.get()}")
                 because("Markwon 4.6.2 still uses the legacy CommonMark group")
             }
+            if (
+                requested.group == "com.google.ai.edge.litert" &&
+                (requested.name == "litert" || requested.name == "litert-api" || requested.name == "litert-gpu")
+            ) {
+                useVersion(libs.versions.litert.get())
+                because("统一 LiteRT-LM 与独立运行时版本；2.5.0 起不再携带 Play AI Delivery")
+            }
         }
     }
 }

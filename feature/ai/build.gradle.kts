@@ -30,8 +30,6 @@ android.namespace = "com.shifenmiao.ai"
 //   - google/foss:    src/main + src/litertlm (LiteRtLmRuntime + InMemoryLocalLlmModelRegistry)
 //   - 国内 6 渠道:    src/main + src/domestic (UnsupportedLocalLlmRuntime + EmptyLocalLlmModelRegistry)
 // 模型文件从 HuggingFace 分发, 国内用户拿不到, 且 ~21MB native .so 不进国内包。
-// foss 与 google 同源码集但版本钉在 0.19.1: 0.20+ 经 litert-api:2.x 传递集成 Play 分发,
-// 被 F-Droid SUSS 判非自由(fdroid-suss!63)且不接受依赖排除; 0.19.1 无 litert-api 依赖(1.5.9 实证)
 androidComponents.finalizeDsl { android ->
     android.sourceSets {
         listOf("google", "foss").forEach { flavor ->
@@ -113,8 +111,8 @@ dependencies {
     implementation(projects.libs.markdown)
 
     /**
-     * 端侧 LLM 推理(LiteRT-LM),仅海外渠道携带; foss 钉 0.19.1 合规线(见 toml 注释)
+     * 端侧 LLM 推理(LiteRT-LM),仅海外渠道携带
      */
     "googleImplementation"(libs.litertlm.android)
-    "fossImplementation"(libs.litertlm.android.foss)
+    "fossImplementation"(libs.litertlm.android)
 }

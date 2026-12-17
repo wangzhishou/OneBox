@@ -19,14 +19,10 @@
 
 package com.wanbaohe.model.remote
 
-import com.shifenmiao.model.channel.FlavorType
-
 /**
  * 端侧离线语音转录（ASR）`.litertlm` 模型配置（仅海外 google / foss 渠道）。
- *
- * 与 `LocalTranslationModel` 保持一致的双版本分流策略：
- * - `google`（litertlm 0.20.x）：主力使用 `parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm`（欧美 25 语种）；
- * - `foss`（litertlm 0.19.1 F-Droid 合规线）：默认回退至 `whisper_tiny_30s_i8.litertlm`。
+ * 默认使用 `parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm`（欧美 25 语种），
+ * Whisper Tiny 作为旧安装与用户手动导入模型的兼容档保留。
  */
 object LocalAsrModel {
     const val FILE_NAME = "parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm"
@@ -44,10 +40,7 @@ object LocalAsrModel {
     const val DEFAULT_DOWNLOAD_URL =
         "https://huggingface.co/litert-community/parakeet-tdt-0.6b-v3/resolve/main/parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm"
 
-    /**
-     * foss 0.19.1 兼容档兜底下载地址：Hugging Face `litert-community` 官方直链；
-     * 后续可通过远程配置 `localAsrLegacyModelUrl` 覆盖。
-     */
+    /** 旧版 Whisper Tiny 兜底下载地址；可通过远程配置 `localAsrLegacyModelUrl` 覆盖。 */
     const val LEGACY_DEFAULT_DOWNLOAD_URL =
         "https://huggingface.co/litert-community/whisper-tiny/resolve/main/whisper_tiny_30s_i8.litertlm"
 
@@ -55,17 +48,10 @@ object LocalAsrModel {
 
     val legacyDefaultDownloadUrl: String get() = LEGACY_DEFAULT_DOWNLOAD_URL
 
-    val activeFileName: String
-        get() = if (FlavorType.fromName() == FlavorType.FOSS) LEGACY_FILE_NAME else FILE_NAME
-
-    val activeModelName: String
-        get() = if (FlavorType.fromName() == FlavorType.FOSS) LEGACY_MODEL_NAME else MODEL_NAME
-
-    val activeDisplayName: String
-        get() = if (FlavorType.fromName() == FlavorType.FOSS) LEGACY_DISPLAY_NAME else DISPLAY_NAME
-
-    val activeDefaultDownloadUrl: String
-        get() = if (FlavorType.fromName() == FlavorType.FOSS) LEGACY_DEFAULT_DOWNLOAD_URL else DEFAULT_DOWNLOAD_URL
+    val activeFileName: String = FILE_NAME
+    val activeModelName: String = MODEL_NAME
+    val activeDisplayName: String = DISPLAY_NAME
+    val activeDefaultDownloadUrl: String = DEFAULT_DOWNLOAD_URL
 
     /**
      * 判断给定模型名（不含 `.litertlm` 扩展名）是否需要启用 LiteRT-LM 音频执行器。

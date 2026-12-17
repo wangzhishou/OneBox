@@ -19,8 +19,6 @@
 
 package com.shifenmiao.model.remote
 
-import com.shifenmiao.model.channel.FlavorType
-
 object LocalTranslationModel {
     const val FILE_NAME = "Hy-MT3-1.8B_int8.litertlm"
     const val MODEL_NAME = "Hy-MT3-1.8B_int8"
@@ -44,16 +42,8 @@ object LocalTranslationModel {
     const val LEGACY_DEFAULT_DOWNLOAD_URL =
         "https://images.oneboxable.com/models/Hy-MT2-1.8B_int8.litertlm"
 
-    /**
-     * 当前 flavor 的活跃翻译模型。foss 钉 litertlm 0.19.1（F-Droid 合规，见 gradle/libs.versions.toml）,
-     * 跑不动需要 0.20.x runtime 的 Hy-MT3，活跃模型回退 Hy-MT2（与 1.5.9 一致）。
-     */
-    val activeFileName: String
-        get() = if (FlavorType.fromName() == FlavorType.FOSS) LEGACY_FILE_NAME else FILE_NAME
-
-    val activeDisplayName: String
-        get() = if (FlavorType.fromName() == FlavorType.FOSS) LEGACY_DISPLAY_NAME else DISPLAY_NAME
-
-    val activeDefaultDownloadUrl: String
-        get() = if (FlavorType.fromName() == FlavorType.FOSS) LEGACY_DEFAULT_DOWNLOAD_URL else DEFAULT_DOWNLOAD_URL
+    /** 当前默认翻译模型；旧版 Hy-MT2 仅用于兼容已安装模型。 */
+    val activeFileName: String = FILE_NAME
+    val activeDisplayName: String = DISPLAY_NAME
+    val activeDefaultDownloadUrl: String = DEFAULT_DOWNLOAD_URL
 }

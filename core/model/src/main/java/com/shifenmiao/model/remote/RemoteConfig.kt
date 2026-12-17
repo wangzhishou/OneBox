@@ -442,13 +442,13 @@ data class RemoteConfig(
     val gamePointsConfig: GamePointsConfig? = null,
 
     /**
-     * 端侧语音转录主力模型下载地址（google 渠道 litertlm 0.20.x，默认 Parakeet-TDT 0.6B v3）。
+     * 端侧语音转录主力模型下载地址（海外渠道默认 Parakeet-TDT 0.6B v3）。
      * 未下发或为空时回退 LocalAsrModel.defaultDownloadUrl。必须追加在 Parcelable 末尾。
      */
     val localAsrModelUrl: String? = null,
 
     /**
-     * 端侧语音转录兼容模型下载地址（foss 渠道 litertlm 0.19.1，默认 Whisper Tiny）。
+     * 端侧语音转录旧版兼容模型下载地址（Whisper Tiny，供旧客户端与已安装模型使用）。
      * 未下发或为空时回退 LocalAsrModel.legacyDefaultDownloadUrl。必须追加在 Parcelable 末尾。
      */
     val localAsrLegacyModelUrl: String? = null
