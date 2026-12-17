@@ -47,7 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -157,7 +157,7 @@ fun ThemePresetSelector(
     val listState = rememberLazyListState()
 
     val allThemes by themeRepository.observeAllThemes()
-        .collectAsState(initial = themeRepository.themesSnapshot)
+        .collectAsStateWithLifecycle(initialValue = themeRepository.themesSnapshot)
     val activeThemeId = LocalSettingsState.current.activeThemeId
 
     // 删除确认状态

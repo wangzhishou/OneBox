@@ -25,29 +25,20 @@
 
 package com.wanbaohe.core.ui.utils.provider
 
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.t8rin.dynamic.theme.observeAsState
-import com.wanbaohe.core.ui.widget.utils.FullscreenPopup
 
 val LocalScreenSize = compositionLocalOf<ScreenSize> { error("ScreenSize not present") }
 
+@Immutable
 @ConsistentCopyVisibility
 data class ScreenSize internal constructor(
     val width: Dp,
@@ -56,49 +47,21 @@ data class ScreenSize internal constructor(
     val heightPx: Int
 )
 
-private fun Density.ScreenSize(
-    width: Dp,
-    height: Dp,
-) = ScreenSize(
-    width = width,
-    height = height,
-    widthPx = width.roundToPx(),
-    heightPx = height.roundToPx()
-)
-
 @Composable
 fun rememberScreenSize(): ScreenSize {
-    val windowInfo = LocalWindowInfo.current
-
-    var constraints by remember(windowInfo) {
-        mutableStateOf<Constraints?>(null)
-    }
-
-    if (constraints == null) {
-        FullscreenPopup {
-            BoxWithConstraints(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                SideEffect {
-                    constraints = this.constraints
-                }
-            }
-        }
-    }
-
+    val containerSize = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
 
-    return remember(constraints, windowInfo, density) {
-        derivedStateOf {
-            with(density) {
-                ScreenSize(
-                    width = constraints?.maxWidth?.toDp() ?: windowInfo.containerSize.height.toDp(),
-                    height = constraints?.maxHeight?.toDp()
-                        ?: windowInfo.containerSize.width.toDp(),
-                )
-            }
+    return remember(containerSize, density) {
+        with(density) {
+            ScreenSize(
+                width = containerSize.width.toDp(),
+                height = containerSize.height.toDp(),
+                widthPx = containerSize.width,
+                heightPx = containerSize.height,
+            )
         }
-    }.value
+    }
 }
 
 @Composable

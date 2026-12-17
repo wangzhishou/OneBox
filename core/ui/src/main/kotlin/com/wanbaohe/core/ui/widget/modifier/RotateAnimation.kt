@@ -25,32 +25,97 @@
 
 package com.wanbaohe.core.ui.widget.modifier
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 fun Modifier.rotateAnimation(
     range: IntRange = 0..180,
     duration: Int = 1000,
     enabled: Boolean = true
-) = this.composed {
-    val infiniteTransition = rememberInfiniteTransition()
+): Modifier = if (!enabled) {
+    this
+} else {
+    this then RotateAnimationElement(range = range, duration = duration)
+}
 
-    val rotation by infiniteTransition.animateFloat(
-        initialValue = range.first.toFloat(),
-        targetValue = range.last.toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = duration),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
+private data class RotateAnimationElement(
+    val range: IntRange,
+    val duration: Int,
+) : ModifierNodeElement<RotateAnimationNode>() {
+    override fun create(): RotateAnimationNode = RotateAnimationNode(range = range, duration = duration)
 
-    if (enabled) Modifier.rotate(rotation)
-    else this
+    override fun update(node: RotateAnimationNode) {
+        node.updateParams(range = range, duration = duration)
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "rotateAnimation"
+        properties["range"] = range
+        properties["duration"] = duration
+    }
+}
+
+private class RotateAnimationNode(
+    private var range: IntRange,
+    private var duration: Int,
+) : Modifier.Node(), LayoutModifierNode {
+    private val rotation = Animatable(range.first.toFloat())
+    private var animationJob: Job? = null
+
+    override fun onAttach() {
+        startAnimation()
+    }
+
+    override fun onDetach() {
+        animationJob?.cancel()
+        animationJob = null
+    }
+
+    fun updateParams(range: IntRange, duration: Int) {
+        if (this.range != range || this.duration != duration) {
+            this.range = range
+            this.duration = duration
+            if (isAttached) {
+                startAnimation()
+            }
+        }
+    }
+
+    private fun startAnimation() {
+        animationJob?.cancel()
+        animationJob = coroutineScope.launch {
+            rotation.snapTo(range.first.toFloat())
+            rotation.animateTo(
+                targetValue = range.last.toFloat(),
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = duration),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+            )
+        }
+    }
+
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints,
+    ): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) {
+            placeable.placeWithLayer(0, 0) {
+                rotationZ = rotation.value
+            }
+        }
+    }
 }

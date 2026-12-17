@@ -19,23 +19,29 @@
 
 package com.wanbaohe.core.ui.skeleton
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.platform.InspectorInfo
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 @Composable
 fun Modifier.shimmerLoading(
@@ -44,33 +50,116 @@ fun Modifier.shimmerLoading(
     widthOfShadowBrush: Int = 500,
     durationMillis: Int = 1500
 ): Modifier {
-    if (!isActive) {
-        return this
-    } else {
-        return composed {
-            val colorScheme = MaterialTheme.colorScheme
-            val shimmerColors = remember(isLightMode, colorScheme) {
-                getColors(isLightMode, colorScheme)
-            }
-            val transition = rememberInfiniteTransition(label = "")
-            val offsetX by transition.animateFloat(
-                initialValue = 0f,
+    if (!isActive) return this
+    val colorScheme = MaterialTheme.colorScheme
+    val shimmerColors = remember(isLightMode, colorScheme) {
+        getColors(isLightMode, colorScheme)
+    }
+    return this then ShimmerLoadingElement(
+        colors = shimmerColors,
+        widthOfShadowBrush = widthOfShadowBrush,
+        durationMillis = durationMillis,
+    )
+}
+
+private data class ShimmerLoadingElement(
+    val colors: List<Color>,
+    val widthOfShadowBrush: Int,
+    val durationMillis: Int,
+) : ModifierNodeElement<ShimmerLoadingNode>() {
+    override fun create(): ShimmerLoadingNode = ShimmerLoadingNode(
+        colors = colors,
+        widthOfShadowBrush = widthOfShadowBrush,
+        durationMillis = durationMillis,
+    )
+
+    override fun update(node: ShimmerLoadingNode) {
+        node.updateParams(
+            colors = colors,
+            widthOfShadowBrush = widthOfShadowBrush,
+            durationMillis = durationMillis,
+        )
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "shimmerLoading"
+        properties["widthOfShadowBrush"] = widthOfShadowBrush
+        properties["durationMillis"] = durationMillis
+    }
+}
+
+private class ShimmerLoadingNode(
+    private var colors: List<Color>,
+    private var widthOfShadowBrush: Int,
+    private var durationMillis: Int,
+) : Modifier.Node(), DrawModifierNode {
+    private val offsetX = Animatable(0f)
+    private var animationJob: Job? = null
+    private var cachedBrush: Brush = buildBrush(colors, widthOfShadowBrush)
+
+    override fun onAttach() {
+        startAnimation()
+    }
+
+    override fun onDetach() {
+        animationJob?.cancel()
+        animationJob = null
+    }
+
+    fun updateParams(
+        colors: List<Color>,
+        widthOfShadowBrush: Int,
+        durationMillis: Int,
+    ) {
+        val brushChanged = this.colors != colors || this.widthOfShadowBrush != widthOfShadowBrush
+        val animChanged = this.widthOfShadowBrush != widthOfShadowBrush || this.durationMillis != durationMillis
+        this.colors = colors
+        this.widthOfShadowBrush = widthOfShadowBrush
+        this.durationMillis = durationMillis
+        if (brushChanged) {
+            cachedBrush = buildBrush(colors, widthOfShadowBrush)
+            invalidateDraw()
+        }
+        if (animChanged && isAttached) {
+            startAnimation()
+        }
+    }
+
+    private fun startAnimation() {
+        animationJob?.cancel()
+        animationJob = coroutineScope.launch {
+            offsetX.snapTo(0f)
+            offsetX.animateTo(
                 targetValue = (durationMillis + widthOfShadowBrush).toFloat(),
                 animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = durationMillis),
-                    repeatMode = RepeatMode.Restart
+                    animation = tween(durationMillis = durationMillis, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
                 ),
-                label = "ShimmerLoadingAnimation"
-            )
-
-            this.background(
-                brush = Brush.linearGradient(
-                    colors = shimmerColors,
-                    start = Offset(x = offsetX - widthOfShadowBrush, y = 0f),
-                    end = Offset(x = offsetX, y = 0f)
-                )
             )
         }
+    }
+
+    override fun ContentDrawScope.draw() {
+        val currentOffset = offsetX.value
+        clipRect {
+            translate(left = currentOffset) {
+                drawRect(
+                    brush = cachedBrush,
+                    topLeft = Offset(x = -currentOffset, y = 0f),
+                    size = size,
+                )
+            }
+        }
+        drawContent()
+    }
+
+    companion object {
+        private fun buildBrush(colors: List<Color>, widthOfShadowBrush: Int): Brush =
+            Brush.linearGradient(
+                colors = colors,
+                start = Offset(x = -widthOfShadowBrush.toFloat(), y = 0f),
+                end = Offset.Zero,
+            )
     }
 }
 

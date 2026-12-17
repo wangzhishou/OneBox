@@ -35,7 +35,6 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.Indication
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -159,7 +158,7 @@ fun Modifier.hapticsClickable(
     role: Role? = null,
     enableHaptics: Boolean = true,
     onClick: () -> Unit
-): Modifier = this.composed {
+): Modifier = composed {
     val haptics = LocalHapticFeedback.current
 
     Modifier.clickable(
@@ -181,14 +180,17 @@ fun Modifier.hapticsClickable(
     onClickLabel: String? = null,
     role: Role? = null,
     onClick: () -> Unit
-): Modifier = this.composed {
-    hapticsClickable(
-        interactionSource = null,
-        indication = LocalIndication.current,
+): Modifier = composed {
+    val haptics = LocalHapticFeedback.current
+
+    Modifier.clickable(
         enabled = enabled,
         onClickLabel = onClickLabel,
         role = role,
-        onClick = onClick
+        onClick = {
+            haptics.longPress()
+            onClick()
+        }
     )
 }
 
@@ -202,7 +204,7 @@ fun Modifier.hapticsCombinedClickable(
     onLongClick: (() -> Unit)? = null,
     onDoubleClick: (() -> Unit)? = null,
     onClick: () -> Unit
-) = this.composed {
+): Modifier = composed {
     val haptics = LocalHapticFeedback.current
 
     Modifier.combinedClickable(
@@ -241,16 +243,31 @@ fun Modifier.hapticsCombinedClickable(
     onLongClick: (() -> Unit)? = null,
     onDoubleClick: (() -> Unit)? = null,
     onClick: () -> Unit
-) = this.composed {
-    hapticsCombinedClickable(
-        interactionSource = null,
-        indication = LocalIndication.current,
+): Modifier = composed {
+    val haptics = LocalHapticFeedback.current
+
+    Modifier.combinedClickable(
         enabled = enabled,
         onClickLabel = onClickLabel,
         role = role,
         onLongClickLabel = onLongClickLabel,
-        onLongClick = onLongClick,
-        onDoubleClick = onDoubleClick,
-        onClick = onClick
+        onLongClick = if (onLongClick != null) {
+            {
+                haptics.longPress()
+                onLongClick()
+            }
+        } else null,
+        onDoubleClick = if (onDoubleClick != null) {
+            {
+                haptics.press()
+                haptics.longPress()
+                onDoubleClick()
+            }
+        } else null,
+        hapticFeedbackEnabled = false,
+        onClick = {
+            haptics.longPress()
+            onClick()
+        }
     )
 }

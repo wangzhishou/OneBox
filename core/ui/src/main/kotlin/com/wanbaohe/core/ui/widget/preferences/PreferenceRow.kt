@@ -48,8 +48,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -147,8 +147,14 @@ fun PreferenceRow(
             )
             .then(resultModifier)
             .then(
-                if (changeAlphaWhenDisabled) Modifier.alpha(animateFloatAsState(targetValue = if (enabled) 1f else 0.5f).value)
-                else Modifier
+                if (changeAlphaWhenDisabled) {
+                    val contentAlpha = animateFloatAsState(targetValue = if (enabled) 1f else 0.5f)
+                    Modifier.graphicsLayer {
+                        val a = contentAlpha.value
+                        alpha = a
+                        clip = a != 1f
+                    }
+                } else Modifier
             )
 
         val rowContent: @Composable (Modifier) -> Unit = { modifier ->

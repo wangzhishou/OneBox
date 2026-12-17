@@ -32,7 +32,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -64,8 +63,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -243,7 +243,7 @@ private fun EnhancedDialogHost(
     transition.targetState = visible
     if (visible || transition.currentState || !transition.isIdle) {
         var scale by remember(visible) { mutableFloatStateOf(1f) }
-        val animatedScale by animateFloatAsState(
+        val animatedScale = animateFloatAsState(
             targetValue = scale,
             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         )
@@ -260,7 +260,7 @@ private fun EnhancedDialogHost(
                     enter = fadeIn(effectsSpec),
                     exit = fadeOut(effectsSpec),
                 ) {
-                    val alpha = (if (backdrop != null) OverlayScrimAlpha else 0.5f) * animatedScale
+                    val baseScrimAlpha = if (backdrop != null) OverlayScrimAlpha else 0.5f
                     val baseScrim = MaterialTheme.colorScheme.scrim
 
                     Box(
@@ -270,7 +270,9 @@ private fun EnhancedDialogHost(
                                     onDismissRequest?.invoke()
                                 }
                             }
-                            .background(baseScrim.copy(alpha = alpha))
+                            .drawBehind {
+                                drawRect(baseScrim.copy(alpha = baseScrimAlpha * animatedScale.value))
+                            }
                             .fillMaxSize()
                     )
                 }
@@ -278,7 +280,11 @@ private fun EnhancedDialogHost(
                     visibleState = transition,
                     enter = fadeIn(effectsSpec) + scaleIn(spatialSpec, initialScale = .96f),
                     exit = fadeOut(effectsSpec) + scaleOut(effectsSpec, targetScale = .98f),
-                    modifier = Modifier.scale(animatedScale)
+                    modifier = Modifier.graphicsLayer {
+                        val s = animatedScale.value
+                        scaleX = s
+                        scaleY = s
+                    }
                 ) {
                     Box(
                         modifier = modifier

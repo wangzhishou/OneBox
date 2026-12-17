@@ -19,7 +19,6 @@
 
 package com.wanbaohe.base.ui.tab
 
-import android.annotation.SuppressLint
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -47,7 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -55,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.debugInspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -392,7 +392,6 @@ fun Modifier.tabIndicatorOffset(currentTabPosition: TabPosition): Modifier =
             .zIndex(-1f)
     }
 
-@SuppressLint("UseOfNonLambdaOffsetOverload")
 fun Modifier.customTabIndicatorOffset(
     currentTabPosition: TabPosition,
     tabWidth: Dp,
@@ -403,53 +402,70 @@ fun Modifier.customTabIndicatorOffset(
         value = currentTabPosition
     }
 ) {
-    val currentTabWidth by animateDpAsState(
+    val currentTabWidth = animateDpAsState(
         targetValue = tabWidth,
         animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing), label = ""
     )
-    val indicatorOffset by animateDpAsState(
+    val indicatorOffset = animateDpAsState(
         targetValue = ((currentTabPosition.left + currentTabPosition.right - tabWidth) / 2),
         animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing), label = ""
     )
     fillMaxWidth()
         .wrapContentSize(alignment)
-        .offset(x = indicatorOffset)
-        .width(currentTabWidth)
+        .offset { IntOffset(x = indicatorOffset.value.roundToPx(), y = 0) }
+        .layout { measurable, constraints ->
+            val widthPx = currentTabWidth.value.roundToPx().coerceAtLeast(0)
+            val placeable = measurable.measure(constraints.copy(minWidth = widthPx, maxWidth = widthPx))
+            layout(widthPx, placeable.height) {
+                placeable.placeRelative(0, 0)
+            }
+        }
         .zIndex(-1f)
 }
 
-private fun Modifier.scrollEdgeFade(scrollState: ScrollState): Modifier = drawWithContent {
+private fun Modifier.scrollEdgeFade(scrollState: ScrollState): Modifier = drawWithCache {
     // 贴边很快擦干净，避免只切掉最后一个字母、剩下的看着像另一个词。
     val fadePx = 56.dp.toPx().coerceIn(0f, size.width / 2f)
-    val fadeRight = scrollState.canScrollForward && fadePx > 0f
-    val fadeLeft = scrollState.canScrollBackward && fadePx > 0f
-    if (!fadeRight && !fadeLeft) {
+    val layerRect = Rect(0f, 0f, size.width, size.height)
+    val layerPaint = Paint()
+    val rightBrush = if (fadePx > 0f) {
+        Brush.horizontalGradient(
+            *edgeFadeStops,
+            startX = size.width - fadePx,
+            endX = size.width,
+        )
+    } else null
+    val leftBrush = if (fadePx > 0f) {
+        Brush.horizontalGradient(
+            *edgeFadeStops,
+            startX = fadePx,
+            endX = 0f,
+        )
+    } else null
+
+    onDrawWithContent {
+        val fadeRight = scrollState.canScrollForward && rightBrush != null
+        val fadeLeft = scrollState.canScrollBackward && leftBrush != null
+        if (!fadeRight && !fadeLeft) {
+            drawContent()
+            return@onDrawWithContent
+        }
+        drawContext.canvas.saveLayer(layerRect, layerPaint)
         drawContent()
-        return@drawWithContent
+        if (fadeRight) {
+            drawRect(
+                brush = rightBrush,
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        if (fadeLeft) {
+            drawRect(
+                brush = leftBrush,
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        drawContext.canvas.restore()
     }
-    drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
-    drawContent()
-    if (fadeRight) {
-        drawRect(
-            brush = Brush.horizontalGradient(
-                *edgeFadeStops,
-                startX = size.width - fadePx,
-                endX = size.width,
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
-    if (fadeLeft) {
-        drawRect(
-            brush = Brush.horizontalGradient(
-                *edgeFadeStops,
-                startX = fadePx,
-                endX = 0f,
-            ),
-            blendMode = BlendMode.DstIn,
-        )
-    }
-    drawContext.canvas.restore()
 }
 
 /** 越靠近视口边缘擦得越干净：alpha = (1 - 进度)²。 */

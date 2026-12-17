@@ -31,7 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -65,7 +65,7 @@ fun ThemeModeSelector(
     settingsManager: SettingsManager = LocalSettingsManager.current,
 ) {
     val scope = rememberCoroutineScope()
-    val settingsState by settingsManager.settingsState.collectAsState()
+    val settingsState by settingsManager.settingsState.collectAsStateWithLifecycle()
     val nightMode = settingsState.nightMode
 
     val options = listOf(

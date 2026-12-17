@@ -46,7 +46,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
@@ -485,10 +484,25 @@ private fun Modifier.ambientShadow(
         if (minSide < 16.dp) {
             return@drawWithCache onDrawBehind {}
         }
-        val (blurRadiusPx, offsetYPx, alphaScale) = when {
-            minSide >= 72.dp -> Triple(12.dp.toPx(), 4.dp.toPx(), 1f)
-            minSide >= 40.dp -> Triple(8.dp.toPx(), 2.dp.toPx(), 0.85f)
-            else -> Triple(6.dp.toPx(), 1.5.dp.toPx(), 0.72f)
+        val blurRadiusPx: Float
+        val offsetYPx: Float
+        val alphaScale: Float
+        when {
+            minSide >= 72.dp -> {
+                blurRadiusPx = 12.dp.toPx()
+                offsetYPx = 4.dp.toPx()
+                alphaScale = 1f
+            }
+            minSide >= 40.dp -> {
+                blurRadiusPx = 8.dp.toPx()
+                offsetYPx = 2.dp.toPx()
+                alphaScale = 0.85f
+            }
+            else -> {
+                blurRadiusPx = 6.dp.toPx()
+                offsetYPx = 1.5.dp.toPx()
+                alphaScale = 0.72f
+            }
         }
         val outline = shape.createOutline(size, layoutDirection, this)
         val cardPath = Path().apply { addOutline(outline) }
@@ -521,39 +535,49 @@ private fun Modifier.veilGlass(
         .let { if (clipToShape) it.clip(shape) else it }
         .drawWithCache {
             val outline = shape.createOutline(size, layoutDirection, this)
+            val hasRim = veil.rimWidth > 0.dp && veil.rimTopLeft.alpha > 0f
+            val rimStrokeWidth = if (hasRim) veil.rimWidth.toPx().coerceAtLeast(1f) else 0f
+            val rimInset = rimStrokeWidth / 2f
+            val rimOutline = if (hasRim) {
+                // 描边往里收半个线宽，整条线都落在裁切里面，避免被切掉一半后发虚。
+                val width = (size.width - rimStrokeWidth).coerceAtLeast(1f)
+                val height = (size.height - rimStrokeWidth).coerceAtLeast(1f)
+                shape.createOutline(Size(width, height), layoutDirection, this)
+            } else {
+                null
+            }
+            val rimBrush = if (hasRim) {
+                val width = (size.width - rimStrokeWidth).coerceAtLeast(1f)
+                val height = (size.height - rimStrokeWidth).coerceAtLeast(1f)
+                Brush.linearGradient(
+                    0.0f to veil.rimTopLeft,
+                    0.38f to veil.rimMid,
+                    0.72f to veil.rimMid,
+                    1.0f to veil.rimBottomRight,
+                    start = Offset.Zero,
+                    end = Offset(width, height),
+                )
+            } else {
+                null
+            }
+            val rimStroke = if (hasRim) Stroke(width = rimStrokeWidth) else null
+
             onDrawWithContent {
                 if (veil.scrim.alpha > 0f) drawOutline(outline, veil.scrim)
                 if (veil.frost.alpha > 0f) drawOutline(outline, veil.frost)
                 if (veil.tint.alpha > 0f) drawOutline(outline, veil.tint)
                 drawContent()
-                drawGlassRim(shape, veil)
+                if (rimOutline != null && rimBrush != null && rimStroke != null) {
+                    translate(rimInset, rimInset) {
+                        drawOutline(
+                            outline = rimOutline,
+                            brush = rimBrush,
+                            style = rimStroke,
+                        )
+                    }
+                }
             }
         }
-}
-
-private fun DrawScope.drawGlassRim(shape: Shape, veil: GlassVeil) {
-    if (veil.rimWidth <= 0.dp || veil.rimTopLeft.alpha <= 0f) return
-    // 描边往里收半个线宽，整条线都落在裁切里面，避免被切掉一半后发虚。
-    val stroke = veil.rimWidth.toPx().coerceAtLeast(1f)
-    val inset = stroke / 2f
-    val width = (size.width - stroke).coerceAtLeast(1f)
-    val height = (size.height - stroke).coerceAtLeast(1f)
-    val outline = shape.createOutline(Size(width, height), layoutDirection, this)
-    val specularBrush = Brush.linearGradient(
-        0.0f to veil.rimTopLeft,
-        0.38f to veil.rimMid,
-        0.72f to veil.rimMid,
-        1.0f to veil.rimBottomRight,
-        start = Offset.Zero,
-        end = Offset(width, height),
-    )
-    translate(inset, inset) {
-        drawOutline(
-            outline = outline,
-            brush = specularBrush,
-            style = Stroke(width = stroke),
-        )
-    }
 }
 
 /**

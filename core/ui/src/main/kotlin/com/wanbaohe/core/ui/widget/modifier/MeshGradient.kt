@@ -26,11 +26,9 @@
 package com.wanbaohe.core.ui.widget.modifier
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -57,21 +55,49 @@ fun Modifier.meshGradient(
     indicesModifier: (List<Int>) -> List<Int> = { it },
     alpha: Float = 1f
 ): Modifier {
-    val pointData by remember(points, resolutionX, resolutionY) {
-        derivedStateOf {
-            PointData(points, resolutionX, resolutionY)
-        }
+    val pointData = remember(points, resolutionX, resolutionY) {
+        PointData(points, resolutionX, resolutionY)
     }
 
-    return drawBehind {
-        drawIntoCanvas { canvas ->
-            canvas.drawMeshGradient(
-                pointData = pointData,
-                showPoints = showPoints,
-                indicesModifier = indicesModifier,
-                size = size,
-                alpha = alpha
-            )
+    return drawWithCache {
+        val vertices = Vertices(
+            vertexMode = VertexMode.Triangles,
+            positions = pointData.offsets,
+            textureCoordinates = pointData.offsets,
+            colors = pointData.colors,
+            indices = indicesModifier(pointData.indices),
+        )
+        val meshPaint = Paint().apply {
+            this.color = Color.White
+            this.alpha = alpha
+        }
+        val pointsPaint = if (showPoints) {
+            Paint().apply {
+                color = Color.White.copy(alpha = .9f)
+                strokeWidth = 4f * .001f
+                strokeCap = StrokeCap.Round
+                blendMode = BlendMode.SrcOver
+            }
+        } else {
+            null
+        }
+        onDrawBehind {
+            scale(scaleX = size.width, scaleY = size.height, pivot = Offset.Zero) {
+                drawIntoCanvas { canvas ->
+                    canvas.drawVertices(
+                        vertices = vertices,
+                        blendMode = BlendMode.Dst,
+                        paint = meshPaint,
+                    )
+                    if (pointsPaint != null) {
+                        canvas.drawPoints(
+                            pointMode = PointMode.Points,
+                            points = pointData.offsets,
+                            paint = pointsPaint,
+                        )
+                    }
+                }
+            }
         }
     }
 }

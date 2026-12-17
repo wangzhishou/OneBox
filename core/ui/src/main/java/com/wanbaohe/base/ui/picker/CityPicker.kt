@@ -33,7 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -153,7 +153,7 @@ fun CityPicker(
     initialDistrictIndex: Int = 0,
     initLayer: Int = 2
 ) {
-    val countryDataState = cityPickerDataHolder.countryData.collectAsState()
+    val countryDataState = cityPickerDataHolder.countryData.collectAsStateWithLifecycle()
     val selectedData = remember { mutableStateOf(SelectedCountryData()) }
     var selectedProvinceIndex by remember { mutableIntStateOf(initialProvinceIndex) }
     var selectedCityIndex by remember { mutableIntStateOf(initialCityIndex) }

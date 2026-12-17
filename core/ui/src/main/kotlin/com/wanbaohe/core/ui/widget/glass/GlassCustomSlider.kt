@@ -20,34 +20,30 @@
 package com.wanbaohe.core.ui.widget.glass
 
 import androidx.annotation.IntRange
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomRangeSliderState
@@ -400,39 +396,26 @@ object GlassCustomSliderDefaults {
         val activeWidthFraction = (clampedEnd - clampedStart).coerceIn(0f, 1f)
         val visualStartFraction = if (isRtl) 1f - clampedEnd else clampedStart
 
-        // BoxWithConstraints 对外报告的尺寸 = 外层 CustomSlider 分配给 track 的
-        // 宽度 (= sliderWidth - thumbWidth)；但通过 Modifier.layout 把其内部的
-        // 测量宽度扩大为 (+ 2 * edgeInset)，并在放置时向左平移 edgeInset，
-        // 使得内部子项的坐标系 [0, extendedWidth] 恰好对应整个 slider 的
-        // [0, sliderWidth]。这样就不再依赖 align(CenterStart) + offset +
-        // requiredWidth 这种组合，避免某些场景下位置漂移。
-        BoxWithConstraints(
+        // 单次自定义 Layout 直接测量非激活底轨与激活段，并在 drawWithContent 绘制刻度，
+        // 消除 BoxWithConstraints 子组合、独立 Canvas 节点与 Dp offset 重组开销。
+        Layout(
             modifier = modifier
                 .fillMaxWidth()
                 .height(height)
-                .layout { measurable, constraints ->
-                    val insetPx = edgeInset.roundToPx()
-                    val outerWidth = constraints.maxWidth
-                    val extendedWidth = (outerWidth + insetPx * 2).coerceAtLeast(0)
-                    val childConstraints = constraints.copy(
-                        minWidth = extendedWidth,
-                        maxWidth = extendedWidth,
-                    )
-                    val placeable = measurable.measure(childConstraints)
-                    layout(outerWidth, placeable.height) {
-                        placeable.place(-insetPx, 0)
+                .drawWithContent {
+                    drawContent()
+                    val movableWidthPx = size.width.coerceAtLeast(0f)
+                    val fractionToX: (Float) -> Float = { fraction ->
+                        val visualFraction = if (isRtl) 1f - fraction.coerceIn(0f, 1f)
+                        else fraction.coerceIn(0f, 1f)
+                        movableWidthPx * visualFraction
                     }
-                }
-        ) {
-            // 此处 maxWidth = 扩展后的宽度 (= sliderWidth，也就是覆盖 thumb
-            // 两端端点后的完整玻璃轨道宽度)
-            val visualMaxWidth = maxWidth
-
-            // 1) 完整的非激活玻璃底 —— 直接铺满 BoxWithConstraints
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .glassSelectionBackground(
+                    ticks(fractionToX)
+                },
+            content = {
+                // 1) 完整的非激活玻璃底
+                Box(
+                    modifier = Modifier.glassSelectionBackground(
                         selected = false,
                         style = trackStyle,
                         shape = shape,
@@ -440,30 +423,11 @@ object GlassCustomSliderDefaults {
                         borderWidth = glassBorderWidth,
                         enabled = enabled,
                     )
-            )
-
-            // 2) 激活段（可选）。fraction 对应的是 thumb 的运动区间
-            //    (slider.x = edgeInset .. sliderWidth - edgeInset)，所以需要
-            //    把 fraction 映射到 [edgeInset, visualMaxWidth - edgeInset]，
-            //    再在两端贴边时额外扩展 edgeInset 以覆盖 thumb 端点。
-            if (activeWidthFraction > 0f) {
-                val isAtStart = visualStartFraction == 0f
-                val isAtEnd = (visualStartFraction + activeWidthFraction) >= 0.99f
-                val movableWidth = (visualMaxWidth - edgeInset * 2).coerceAtLeast(0.dp)
-
-                val baseStart = edgeInset + movableWidth * visualStartFraction
-                val baseEnd = edgeInset + movableWidth * (visualStartFraction + activeWidthFraction)
-                val startOffset = baseStart - if (isAtStart) edgeInset else 0.dp
-                val endOffset = baseEnd + if (isAtEnd) edgeInset else 0.dp
-                val activeWidth = (endOffset - startOffset).coerceAtLeast(0.dp)
-
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .offset(x = startOffset)
-                        .requiredWidth(activeWidth)
-                        .fillMaxHeight()
-                        .glassSelectionBackground(
+                )
+                // 2) 激活段（可选）
+                if (activeWidthFraction > 0f) {
+                    Box(
+                        modifier = Modifier.glassSelectionBackground(
                             selected = true,
                             style = activeTrackStyle,
                             shape = shape,
@@ -471,21 +435,41 @@ object GlassCustomSliderDefaults {
                             borderWidth = glassBorderWidth,
                             enabled = enabled,
                         )
+                    )
+                }
+            },
+        ) { measurables, constraints ->
+            val insetPx = edgeInset.roundToPx()
+            val outerWidth = constraints.maxWidth.coerceAtLeast(0)
+            val trackHeightPx = constraints.maxHeight.coerceAtLeast(0)
+            val extendedWidth = (outerWidth + insetPx * 2).coerceAtLeast(0)
+
+            val inactivePlaceable = measurables[0].measure(
+                Constraints.fixed(extendedWidth, trackHeightPx)
+            )
+
+            val activePlaceableAndX = if (measurables.size > 1 && activeWidthFraction > 0f) {
+                val isAtStart = visualStartFraction == 0f
+                val isAtEnd = (visualStartFraction + activeWidthFraction) >= 0.99f
+                val movableWidthPx = outerWidth.toFloat()
+                val baseStartPx = insetPx + movableWidthPx * visualStartFraction
+                val baseEndPx = insetPx + movableWidthPx * (visualStartFraction + activeWidthFraction)
+                val startOffsetPx = (baseStartPx - if (isAtStart) insetPx else 0).roundToInt()
+                val endOffsetPx = (baseEndPx + if (isAtEnd) insetPx else 0).roundToInt()
+                val activeWidthPx = (endOffsetPx - startOffsetPx).coerceAtLeast(0)
+                val placeable = measurables[1].measure(
+                    Constraints.fixed(activeWidthPx, trackHeightPx)
                 )
+                placeable to (startOffsetPx - insetPx)
+            } else {
+                null
             }
 
-            // 3) 刻度点。Canvas 铺满 BWC，内部 x = edgeInset + movableWidth * fraction
-            Canvas(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                val edgeInsetPx = edgeInset.toPx()
-                val movableWidthPx = (size.width - edgeInsetPx * 2).coerceAtLeast(0f)
-                val fractionToX: (Float) -> Float = { fraction ->
-                    val visualFraction = if (isRtl) 1f - fraction.coerceIn(0f, 1f)
-                    else fraction.coerceIn(0f, 1f)
-                    edgeInsetPx + movableWidthPx * visualFraction
+            layout(outerWidth, trackHeightPx) {
+                inactivePlaceable.place(-insetPx, 0)
+                activePlaceableAndX?.let { (placeable, x) ->
+                    placeable.place(x, 0)
                 }
-                ticks(fractionToX)
             }
         }
     }

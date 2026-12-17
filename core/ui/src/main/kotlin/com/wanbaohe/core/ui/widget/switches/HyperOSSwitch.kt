@@ -63,8 +63,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.kyant.capsule.ContinuousCapsule
 import com.wanbaohe.core.ui.utils.animation.PointToPointEasing
@@ -101,25 +104,25 @@ fun HyperOSSwitch(
     }
 
     var dragOffset by remember { mutableFloatStateOf(0f) }
-    val thumbOffset by animateDpAsState(
+    val thumbOffset = animateDpAsState(
         targetValue = if (checked) {
             if (!enabled) 26.dp else if (isPressed || isDragged || isHovered) 24.dp else 26.dp
         } else {
             if (!enabled) 4.dp else if (isPressed || isDragged || isHovered) 3.dp else 4.dp
-        } + dragOffset.dp,
+        },
         animationSpec = tween(600, easing = PointToPointEasing)
     )
 
-    val thumbSize by animateDpAsState(
+    val thumbSize = animateDpAsState(
         targetValue = if (!enabled) 20.dp else if (isPressed || isDragged || isHovered) 23.dp else 20.dp,
         animationSpec = springSpec
     )
 
-    val thumbColor by animateColorAsState(
+    val thumbColor = animateColorAsState(
         if (checked) colors.checkedThumbColor(enabled) else colors.uncheckedThumbColor(enabled)
     )
 
-    val backgroundColor by animateColorAsState(
+    val backgroundColor = animateColorAsState(
         if (checked) colors.checkedTrackColor(enabled) else colors.uncheckedTrackColor(enabled),
         animationSpec = tween(durationMillis = 200)
     )
@@ -144,7 +147,7 @@ fun HyperOSSwitch(
             .requiredSize(50.dp, 28.5.dp)
             .clip(ContinuousCapsule)
             .drawBehind {
-                drawRect(backgroundColor)
+                drawRect(backgroundColor.value)
             }
             .hoverable(
                 interactionSource = interactionSource,
@@ -156,10 +159,16 @@ fun HyperOSSwitch(
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .offset(x = thumbOffset)
-                .size(thumbSize)
+                .offset { IntOffset((thumbOffset.value + dragOffset.dp).roundToPx(), 0) }
+                .layout { measurable, _ ->
+                    val sizePx = thumbSize.value.roundToPx().coerceAtLeast(0)
+                    val placeable = measurable.measure(Constraints.fixed(sizePx, sizePx))
+                    layout(sizePx, sizePx) {
+                        placeable.place(0, 0)
+                    }
+                }
                 .drawBehind {
-                    drawCircle(color = thumbColor)
+                    drawCircle(color = thumbColor.value)
                 }
                 .pointerInput(checked, enabled) {
                     if (!enabled) return@pointerInput

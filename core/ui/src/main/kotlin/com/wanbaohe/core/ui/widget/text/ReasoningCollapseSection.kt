@@ -34,7 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -70,7 +70,7 @@ fun ReasoningCollapseSection(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     if (reasoning.isBlank()) return
-    val expanded by AppSharedStorage.isExpandedReasoningChat.collectAsState()
+    val expanded by AppSharedStorage.isExpandedReasoningChat.collectAsStateWithLifecycle()
     // 折叠态预览:取最后一行非空内容(对齐 AI 助手的 buildReasoningPreview 策略)
     val preview = remember(reasoning) {
         reasoning.replace("\r\n", "\n")

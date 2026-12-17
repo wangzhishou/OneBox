@@ -59,8 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -198,7 +197,7 @@ private fun ActionGridOverlay(
                             rowActions.forEachIndexed { columnIndex, action ->
                                 val index = rowIndex * ACTION_GRID_COLUMNS + columnIndex
                                 val isClicked = clickedActionIndex == index
-                                val scale by animateFloatAsState(
+                                val scale = animateFloatAsState(
                                     targetValue = if (isClicked) 0.85f else 1f,
                                     animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                                     label = "actionScale"
@@ -210,7 +209,11 @@ private fun ActionGridOverlay(
                                     verticalArrangement = Arrangement.Center,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .scale(scale)
+                                        .graphicsLayer {
+                                            val s = scale.value
+                                            scaleX = s
+                                            scaleY = s
+                                        }
                                         .clip(tileShape)
                                         .glassBackground(
                                             style = GlassStyle.Regular,
@@ -561,16 +564,19 @@ private fun CardDescription(
 /** 把文本自身的底部淡出, 玻璃底色会透出来, 不依赖卡片填色。 */
 private fun Modifier.fadedBottomEdge(): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0f to Color.Black,
-                    0.68f to Color.Black,
-                    1f to Color.Transparent,
-                ),
-                blendMode = BlendMode.DstIn,
+        .drawWithCache {
+            val fadeBrush = Brush.verticalGradient(
+                0f to Color.Black,
+                0.68f to Color.Black,
+                1f to Color.Transparent,
             )
+            onDrawWithContent {
+                drawContent()
+                drawRect(
+                    brush = fadeBrush,
+                    blendMode = BlendMode.DstIn,
+                )
+            }
         }
 
 

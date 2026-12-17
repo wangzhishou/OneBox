@@ -61,7 +61,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -70,7 +69,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -216,7 +215,7 @@ fun BottomNavigationBar(
                         bottom = style.innerBottomPadding,
                     )
                     .padding(horizontal = style.innerHorizontalPadding)
-                    .onGloballyPositioned { coords ->
+                    .onPlaced { coords ->
                         containerCoords = coords
                         tabCoords.forEach { (id, childCoords) ->
                             updateTabBounds(id, childCoords)
@@ -478,7 +477,7 @@ private fun BottomNavigationTabItem(
         Column(
             modifier = Modifier
                 .widthIn(min = style.tabMinWidth, max = style.tabMaxWidth)
-                .onGloballyPositioned(onPillPositioned)
+                .onPlaced(onPillPositioned)
                 .clip(style.tabItemShape)
                 .indication(interactionSource, ripple(bounded = true))
                 .padding(
@@ -530,7 +529,7 @@ private fun CenterActionButton(
     style: BottomNavigationBarStyle,
     onClick: (() -> Unit)?,
 ) {
-    val rotation by animateFloatAsState(
+    val rotation = animateFloatAsState(
         targetValue = if (action.expanded) 45f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "center_action_icon_rotation",
@@ -570,7 +569,7 @@ private fun CenterActionButton(
                 contentDescription = action.contentDescription,
                 modifier = Modifier
                     .size(style.centerIconSize)
-                    .rotate(rotation),
+                    .graphicsLayer { rotationZ = rotation.value },
                 tint = selectedContentColor,
             )
         }

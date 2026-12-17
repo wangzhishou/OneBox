@@ -51,9 +51,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -115,6 +115,11 @@ fun PreferenceItemOverload(
             interactionSource = interactionSource,
             enabled = enabled,
         )
+        val contentAlpha = animateFloatAsState(
+            targetValue = if (enabled) 1f else DisabledAlpha,
+            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+            label = "preferenceItemEnabledAlpha",
+        )
         Card(
             shape = animatedShape,
             modifier = modifier
@@ -123,13 +128,11 @@ fun PreferenceItemOverload(
                     resultPadding = 0.dp,
                     color = color
                 )
-                .alpha(
-                    animateFloatAsState(
-                        targetValue = if (enabled) 1f else DisabledAlpha,
-                        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        label = "preferenceItemEnabledAlpha",
-                    ).value
-                ),
+                .graphicsLayer {
+                    val a = contentAlpha.value
+                    alpha = a
+                    clip = a != 1f
+                },
             colors = CardDefaults.cardColors(
                 containerColor = Color.Transparent,
                 contentColor = contentColor

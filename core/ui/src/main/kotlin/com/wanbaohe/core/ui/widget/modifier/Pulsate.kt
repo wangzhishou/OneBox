@@ -25,32 +25,99 @@
 
 package com.wanbaohe.core.ui.widget.modifier
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 fun Modifier.pulsate(
     range: ClosedFloatingPointRange<Float> = 0.95f..1.05f,
     duration: Int = 1000,
     enabled: Boolean = true
-) = this.composed {
-    val infiniteTransition = rememberInfiniteTransition()
+): Modifier = if (!enabled) {
+    this
+} else {
+    this then PulsateElement(range = range, duration = duration)
+}
 
-    val scale by infiniteTransition.animateFloat(
-        initialValue = range.start,
-        targetValue = range.endInclusive,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = duration),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
+private data class PulsateElement(
+    val range: ClosedFloatingPointRange<Float>,
+    val duration: Int,
+) : ModifierNodeElement<PulsateNode>() {
+    override fun create(): PulsateNode = PulsateNode(range = range, duration = duration)
 
-    if (enabled) Modifier.scale(scale)
-    else this
+    override fun update(node: PulsateNode) {
+        node.updateParams(range = range, duration = duration)
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "pulsate"
+        properties["range"] = range
+        properties["duration"] = duration
+    }
+}
+
+private class PulsateNode(
+    private var range: ClosedFloatingPointRange<Float>,
+    private var duration: Int,
+) : Modifier.Node(), LayoutModifierNode {
+    private val scale = Animatable(range.start)
+    private var animationJob: Job? = null
+
+    override fun onAttach() {
+        startAnimation()
+    }
+
+    override fun onDetach() {
+        animationJob?.cancel()
+        animationJob = null
+    }
+
+    fun updateParams(range: ClosedFloatingPointRange<Float>, duration: Int) {
+        if (this.range != range || this.duration != duration) {
+            this.range = range
+            this.duration = duration
+            if (isAttached) {
+                startAnimation()
+            }
+        }
+    }
+
+    private fun startAnimation() {
+        animationJob?.cancel()
+        animationJob = coroutineScope.launch {
+            scale.snapTo(range.start)
+            scale.animateTo(
+                targetValue = range.endInclusive,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = duration),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+            )
+        }
+    }
+
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints,
+    ): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) {
+            placeable.placeWithLayer(0, 0) {
+                val s = scale.value
+                scaleX = s
+                scaleY = s
+            }
+        }
+    }
 }

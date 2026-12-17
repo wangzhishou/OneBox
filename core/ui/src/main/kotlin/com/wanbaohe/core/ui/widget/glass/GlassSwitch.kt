@@ -21,7 +21,6 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -43,10 +42,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -138,15 +141,15 @@ fun GlassSwitch(
         checked -> SwitchCheckedThumb
         else -> SwitchUncheckedThumb
     }
-    val thumbSize by animateDpAsState(targetThumbSize, spatial)
+    val thumbSize = animateDpAsState(targetThumbSize, spatial)
     val targetOffset = when {
         enabled && pressed && checked -> SwitchCheckedOffset - SwitchPressOutset
         enabled && pressed -> SwitchPressOutset
         checked -> SwitchCheckedOffset
         else -> (SwitchTrackHeight - SwitchUncheckedThumb) / 2
     }
-    val thumbOffset by animateDpAsState(targetOffset, spatial)
-    val thumbColor by animateColorAsState(
+    val thumbOffset = animateDpAsState(targetOffset, spatial)
+    val thumbColor = animateColorAsState(
         targetValue = when {
             !enabled && checked -> colors.disabledCheckedThumbColor
             !enabled -> colors.disabledUncheckedThumbColor
@@ -164,7 +167,7 @@ fun GlassSwitch(
         },
         animationSpec = effects,
     )
-    val trackColor by animateColorAsState(
+    val trackColor = animateColorAsState(
         targetValue = when {
             !enabled && checked -> colors.disabledCheckedTrackColor
             !enabled -> colors.disabledUncheckedTrackColor
@@ -197,7 +200,7 @@ fun GlassSwitch(
             enabled = enabled,
         )
     } else {
-        Modifier.clip(shape).background(trackColor)
+        Modifier.clip(shape).drawBehind { drawRect(trackColor.value) }
     }
 
     Box(
@@ -215,10 +218,16 @@ fun GlassSwitch(
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .offset(x = thumbOffset)
-                    .size(thumbSize)
+                    .offset { IntOffset(thumbOffset.value.roundToPx(), 0) }
+                    .layout { measurable, _ ->
+                        val sizePx = thumbSize.value.roundToPx().coerceAtLeast(0)
+                        val placeable = measurable.measure(Constraints.fixed(sizePx, sizePx))
+                        layout(sizePx, sizePx) {
+                            placeable.place(0, 0)
+                        }
+                    }
                     .clip(thumbShape)
-                    .background(thumbColor),
+                    .drawBehind { drawRect(thumbColor.value) },
                 contentAlignment = Alignment.Center,
             ) {
                 CompositionLocalProvider(LocalContentColor provides iconColor) {

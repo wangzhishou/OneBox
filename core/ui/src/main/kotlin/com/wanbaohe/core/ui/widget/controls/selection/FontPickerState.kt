@@ -21,7 +21,7 @@ package com.wanbaohe.core.ui.widget.controls.selection
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,7 +73,7 @@ internal fun rememberFontCatalogSnapshot(fontCatalog: FontCatalog?): FontCatalog
     val snapshots = remember(fontCatalog) {
         fontCatalog?.snapshots ?: MutableStateFlow(FontCatalogSnapshot(emptyList(), emptyList()))
     }
-    val snapshot by snapshots.collectAsState()
+    val snapshot by snapshots.collectAsStateWithLifecycle()
     LaunchedEffect(fontCatalog) {
         fontCatalog?.refreshSnapshot()
     }
