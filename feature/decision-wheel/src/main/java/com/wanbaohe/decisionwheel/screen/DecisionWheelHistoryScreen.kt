@@ -19,12 +19,9 @@
 
 package com.wanbaohe.decisionwheel.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,18 +30,18 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -62,7 +59,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.database.decision_wheel.entity.WheelHistoryEntity
@@ -70,6 +66,8 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.decisionwheel.R
@@ -80,8 +78,7 @@ import java.util.Locale
 
 @Composable
 fun DecisionWheelHistoryScreen(
-    router: DecisionWheelRouterComponent,
-    bottomInset: Dp = 0.dp
+    router: DecisionWheelRouterComponent
 ) {
     val history by router.history.collectAsState()
     val wheels by router.wheels.collectAsState()
@@ -92,12 +89,15 @@ fun DecisionWheelHistoryScreen(
         if (filterWheelId == null) history else history.filter { it.wheelId == filterWheelId }
     }
 
+    val formatter = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val listState = rememberLazyListState(cacheWindow = cacheWindow)
     val allLabel = stringResource(R.string.history_filter_all)
 
     BaseScreen(
-        modifier = Modifier.padding(bottom = bottomInset),
         title = stringResource(R.string.history),
         onGoBack = router::onTabBack,
+        showNavigationBarsPadding = false,
         actions = {
             if (history.isNotEmpty()) {
                 GlassIconButton(onClick = { showClearConfirm.value = true }) {
@@ -111,7 +111,6 @@ fun DecisionWheelHistoryScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (history.isNotEmpty()) {
-                // 转盘名长度不可控，横向滚动让筛选行能容纳任意多个 / 任意长名字的转盘
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -119,16 +118,28 @@ fun DecisionWheelHistoryScreen(
                         .padding(horizontal = OneBoxDesignSystem.screenPadding, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilterChip(
-                        label = allLabel,
+                    GlassFilterChip(
                         selected = filterWheelId == null,
-                        onClick = { filterWheelId = null }
+                        onClick = { filterWheelId = null },
+                        label = {
+                            Text(
+                                text = allLabel,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     )
                     wheels.forEach { wheel ->
-                        FilterChip(
-                            label = wheel.title,
+                        GlassFilterChip(
                             selected = filterWheelId == wheel.id,
-                            onClick = { filterWheelId = wheel.id }
+                            onClick = { filterWheelId = wheel.id },
+                            label = {
+                                Text(
+                                    text = wheel.title,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                     }
                 }
@@ -147,6 +158,7 @@ fun DecisionWheelHistoryScreen(
                 }
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         horizontal = OneBoxDesignSystem.screenPadding,
@@ -154,9 +166,14 @@ fun DecisionWheelHistoryScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(visible, key = { it.id }) { record ->
+                    items(
+                        items = visible,
+                        key = { it.id },
+                        contentType = { "history_row" }
+                    ) { record ->
                         SwipeToDeleteHistoryRow(
                             record = record,
+                            formatter = formatter,
                             onDelete = { router.deleteHistory(record.id) }
                         )
                     }
@@ -173,42 +190,11 @@ fun DecisionWheelHistoryScreen(
     )
 }
 
-@Composable
-private fun FilterChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Surface(
-        shape = OneBoxDesignSystem.chipShape,
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-        )
-    }
-}
-
-/**
- * 单条历史：左滑删除。
- *
- * 只接受 EndToStart（左滑），反方向返回 false 让它弹回 —— 这样"误滑"不会误删。
- * 删除本身不弹确认框：滑动是一个需要主动用力的手势，再套一层确认是多余的一次点击。
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeToDeleteHistoryRow(
     record: WheelHistoryEntity,
+    formatter: SimpleDateFormat,
     onDelete: () -> Unit
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
@@ -253,14 +239,15 @@ private fun SwipeToDeleteHistoryRow(
             }
         }
     ) {
-        HistoryRow(record = record)
+        HistoryRow(record = record, formatter = formatter)
     }
 }
 
 @Composable
-private fun HistoryRow(record: WheelHistoryEntity) {
-    val formatter = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
-
+private fun HistoryRow(
+    record: WheelHistoryEntity,
+    formatter: SimpleDateFormat
+) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = OneBoxDesignSystem.listRowShape,

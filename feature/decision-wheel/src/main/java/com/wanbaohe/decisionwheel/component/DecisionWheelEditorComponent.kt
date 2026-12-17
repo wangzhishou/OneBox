@@ -32,8 +32,8 @@ import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.storage.TokenStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
-import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.com.color.ColorGenerator
+import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.decisionwheel.R
 import com.wanbaohe.decisionwheel.data.WheelRepository
 import dagger.assisted.Assisted
@@ -47,8 +47,7 @@ import kotlinx.coroutines.launch
 /**
  * 转盘编辑页状态。
  *
- * 全程只改内存草稿，[save] 时一次性落库 —— 之前是"加选项立即写库、标题等保存才写"，
- * 用户中途放弃会留下脏数据。
+ * 全程只改内存草稿，[save] 时一次性落库。
  */
 @Immutable
 data class WheelEditorUiState(
@@ -104,25 +103,46 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
     }
 
     fun addOption(name: String) {
-        if (name.isBlank()) return
-        val current = _uiState.value.options
+        addOptionsBatch(listOf(name))
+    }
+
+    /**
+     * 批量添加选项（支持换行或逗号粘贴）。
+     */
+    fun addOptionsFromText(rawText: String): Int {
+        val names = rawText
+            .replace("\r", "\n")
+            .split('\n', ',', '，')
+            .map { it.trim().take(MAX_OPTION_LENGTH) }
+            .filter { it.isNotBlank() }
+        if (names.isEmpty()) return 0
+        return addOptionsBatch(names)
+    }
+
+    private fun addOptionsBatch(names: List<String>): Int {
+        val cleaned = names.map { it.trim() }.filter { it.isNotBlank() }
+        if (cleaned.isEmpty()) return 0
+
+        val current = _uiState.value.options.toMutableList()
         val baseColor = current.firstOrNull { it.color != Color.Unspecified }?.color
             ?: ColorGenerator.generateSegmentBackgrounds(Color(0xFFA3B7F6), 1).first()
         val palette = ColorGenerator.generateSegmentBackgrounds(
             baseColor = baseColor,
-            count = current.size + 1
+            count = current.size + cleaned.size
         )
-        val used = current.map { it.color }.toMutableSet()
-        val color = palette.firstOrNull { c ->
-            used.none { u -> closeEnough(u, c) }
-        } ?: palette.getOrNull(current.size) ?: baseColor
+
+        cleaned.forEach { name ->
+            val used = current.map { it.color }.toSet()
+            val color = palette.firstOrNull { c ->
+                used.none { u -> closeEnough(u, c) }
+            } ?: palette.getOrNull(current.size) ?: baseColor
+            current.add(WheelOption(name = name, color = color))
+        }
 
         _uiState.update {
-            it.copy(
-                options = current + WheelOption(name = name.trim(), color = color),
-                dirty = true
-            ).validated()
+            it.copy(options = current, dirty = true).validated()
         }
+        return cleaned.size
     }
 
     fun renameOption(optionId: String, name: String) {
@@ -155,13 +175,6 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 手动放回 / 摘掉单个选项。
-     *
-     * "抽后移除"抽走的选项会一直保持 disabled，而主页只有"全部恢复"一个入口、
-     * 且它只在开关打开时才显示。编辑页是唯一能单独处理某一条的地方，不露出来
-     * 用户要么全量恢复、要么 rebuild 转盘。
-     */
     fun setOptionEnabled(optionId: String, enabled: Boolean) {
         _uiState.update {
             it.copy(
@@ -173,7 +186,6 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 放回所有被"抽后移除"摘掉的选项 */
     fun restoreAllOptions() {
         if (_uiState.value.options.none { !it.enabled }) return
         _uiState.update {
@@ -184,7 +196,6 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 返回 false 表示已达下限（至少保留 2 项），UI 应提示而不是弹确认框 */
     fun removeOption(optionId: String): Boolean {
         val current = _uiState.value.options
         if (current.size <= 2) return false
@@ -221,7 +232,6 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 整体换配色：以 baseColor 为基色重新生成一整套扇区色 */
     fun applyPalette(baseColor: Color) {
         val current = _uiState.value.options
         if (current.isEmpty()) return
@@ -241,21 +251,10 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
 
     // ─── AI 生成选项 ────────────────────────────────────────────────────────
 
-    /**
-     * 打开「AI 创建」前的准入。直连引擎直接放行；代理路由先走全局登录，
-     * 登录成功后再开弹窗。积分预估和成功后扣费仍由 [AIPromptExecutor] 的 MANAGED 计费负责。
-     */
     fun prepareAiCreate(onReady: () -> Unit) {
         aiPromptExecutor.runWithAccessGate(source = AI_CREATE_SOURCE, onAllowed = onReady)
     }
 
-    /**
-     * 让当前引擎的模型按用户描述列出候选选项。
-     *
-     * 结果只先放进 [WheelEditorUiState.aiSuggestions] 供用户在弹窗里过一眼，
-     * 确认后才 [applyAiSuggestions] 落进草稿 —— AI 会胡说，加之前人得看一眼。
-     * 生成前再过一次准入，避免弹窗开着时登录态变了还直接打到代理。
-     */
     fun requestAiOptions(input: String) {
         val prompt = input.trim()
         if (prompt.isBlank() || _uiState.value.aiGenerating) return
@@ -293,7 +292,6 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 代理路由被门槛拦住：未登录不该走到这里；已登录则是积分不足，toast 并打开打赏面板。 */
     private fun showAiBlocked(message: String?) {
         val fallback = ActionUtils.getString(com.shifenmiao.core.R.string.no_points)
         ActionUtils.showToast(message?.takeIf { it.isNotBlank() } ?: fallback)
@@ -306,21 +304,13 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
         )
     }
 
-    /** 把 AI 候选一次性加进草稿。 */
     fun applyAiSuggestions() {
         val names = _uiState.value.aiSuggestions
         if (names.isEmpty()) return
-        names.forEach { addOption(it) }
+        addOptionsBatch(names)
         clearAiState()
     }
 
-    /**
-     * 带着填充词跳到 AI 助手 Tab。
-     *
-     * 和弹窗里那次"直接生成"是两条路：弹窗是就地拿一批候选，这里是让人去跟模型多轮聊
-     * （比如"再加点便宜的""把烧烤换成火锅"）。填充词带上转盘名和现有选项，
-     * 免得用户到了那边还得从头描述一遍自己在干嘛。
-     */
     fun openAiAssistant() {
         val title = _uiState.value.title.ifBlank {
             AppContext.getString(R.string.ai_assistant_fallback_topic)
@@ -329,7 +319,6 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
             .takeIf { it.isNotEmpty() }
             ?.joinToString("、") { it.name }
             ?: AppContext.getString(R.string.ai_assistant_no_options)
-        // AppContext.getString 只带一个占位符，这里两个参数只能自己 format
         val template = AppContext.getString(R.string.ai_assistant_filler)
         onOpenAiAssistant(String.format(java.util.Locale.getDefault(), template, title, existing))
     }
@@ -348,6 +337,7 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
             repository.updateWheel(
                 base.copy(title = state.title.trim(), options = state.options)
             )
+            _uiState.update { it.copy(dirty = false) }
             onGoBack()
         }
     }
@@ -363,13 +353,6 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
             kotlin.math.abs(a.green - b.green) < 0.01f &&
             kotlin.math.abs(a.blue - b.blue) < 0.01f
 
-    /**
-     * 从模型回复里抠出选项名。
-     *
-     * 不要指望模型乖乖输出 JSON —— 它更爱给你 "1. 火锅\n2. 烧烤" 或者一行逗号串。
-     * 所以这里按行拆、削掉常见的列表前缀，单行结果再退一步按逗号拆，
-     * 最后去重截断。宁可少收两个，也不要把"好的，以下是"当成选项加进盘面。
-     */
     private fun parseOptionNames(raw: String): List<String> {
         if (raw.isBlank()) return emptyList()
 
@@ -402,10 +385,8 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
         private const val MAX_OPTION_LENGTH = 24
         private const val AI_CREATE_SOURCE = "decision_wheel_ai_create"
 
-        /** 匹配 "1." "2、" "- " "• " "* " 这类列表前缀 */
         private val LIST_PREFIX = Regex("^([0-9]{1,2}\\s*[.、)．:]\\s*|[-•*·]\\s*)")
 
-        /** 选项名直接画在转盘上, 跟随应用语言; "8 个字以内" 对外语改为按词计的等价限制。 */
         private fun aiSystemPrompt(): String = """
 You generate candidate options for a decision wheel. The user describes a scenario; you only supply the candidate options.
 Requirements:

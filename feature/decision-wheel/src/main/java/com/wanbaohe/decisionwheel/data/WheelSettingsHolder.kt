@@ -37,10 +37,19 @@ class WheelSettingsHolder @Inject constructor() {
     private val _settings = MutableStateFlow(WheelSettingsStorage.load())
     val settings: StateFlow<WheelSettings> = _settings.asStateFlow()
 
+    private val _lastWheelId = MutableStateFlow(WheelSettingsStorage.loadLastWheelId())
+    val lastWheelId: StateFlow<String?> = _lastWheelId.asStateFlow()
+
     fun update(settings: WheelSettings) {
         WheelSettingsStorage.save(settings)
         _settings.value = WheelSettingsStorage.load()
     }
 
+    fun setLastWheelId(wheelId: String?) {
+        WheelSettingsStorage.saveLastWheelId(wheelId)
+        _lastWheelId.value = wheelId?.takeIf { it.isNotBlank() }
+    }
+
     fun current(): WheelSettings = _settings.value
+    fun currentLastWheelId(): String? = _lastWheelId.value
 }

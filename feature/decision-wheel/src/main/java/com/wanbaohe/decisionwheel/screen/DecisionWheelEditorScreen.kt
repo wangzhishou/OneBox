@@ -19,8 +19,7 @@
 
 package com.wanbaohe.decisionwheel.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,28 +29,34 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ButtonColors
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,43 +65,75 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAssistant
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
+import com.wanbaohe.com.color.ColorGenerator
+import com.wanbaohe.core.ui.theme.DisabledAlpha
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
+import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
+import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.decisionwheel.R
 import com.wanbaohe.decisionwheel.component.DecisionWheelEditorComponent
 import com.wanbaohe.decisionwheel.component.WheelOption
 import com.wanbaohe.decisionwheel.ui.DecisionWheelPalettePickerSheet
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import java.util.Locale
+import kotlin.math.roundToInt
 
-/**
- * 与盘面上"已被抽后移除摘掉"的扇区同一个灰。
- * 编辑页和主页必须用同一个颜色，否则用户得靠猜才能把两边对上号。
- */
-private val removedOptionColor = Color(0xFF9E9E9E)
+private val SINGLE_OPTION_SWATCHES = listOf(
+    Color(0xFFA3F6F6),
+    Color(0xFFF5A3F6),
+    Color(0xFFD8F6A3),
+    Color(0xFFF6D0A3),
+    Color(0xFFA3B7F6),
+    Color(0xFFFFB3BA),
+    Color(0xFFBAFFC9),
+    Color(0xFFFFDFBA),
+    Color(0xFFBAE1FF),
+    Color(0xFFE2C6FF),
+    Color(0xFFFFF2A6),
+    Color(0xFFC8E6C9)
+)
 
 @Composable
 fun DecisionWheelEditorScreen(
@@ -106,15 +143,50 @@ fun DecisionWheelEditorScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var showAiDialog by remember { mutableStateOf(false) }
     var showPaletteSheet by remember { mutableStateOf(false) }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+    var colorEditingOption by remember { mutableStateOf<WheelOption?>(null) }
     var undoMessage by remember { mutableStateOf<String?>(null) }
     val removedTip = stringResource(R.string.option_removed)
 
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val listState = rememberLazyListState(cacheWindow = cacheWindow)
+
+    val titleState = rememberTextFieldState(initialText = uiState.title)
+    LaunchedEffect(uiState.loading) {
+        if (!uiState.loading && titleState.text.toString() != uiState.title) {
+            titleState.setTextAndPlaceCursorAtEnd(uiState.title)
+        }
+    }
+    LaunchedEffect(titleState, uiState.loading) {
+        if (uiState.loading) return@LaunchedEffect
+        snapshotFlow { titleState.text.toString() }
+            .distinctUntilChanged()
+            .collect { text ->
+                if (text != component.uiState.value.title) {
+                    component.updateTitle(text)
+                }
+            }
+    }
+
     val baseColor = uiState.options.firstOrNull { it.color != Color.Unspecified }?.color
         ?: MaterialTheme.colorScheme.primaryContainer
+    val totalEnabledWeight = remember(uiState.options) {
+        uiState.options.asSequence().filter { it.enabled }.sumOf { it.weight.toDouble() }.toFloat()
+    }
+    val removedCount = remember(uiState.options) { uiState.options.count { !it.enabled } }
+
+    fun requestBack() {
+        if (uiState.dirty) showDiscardConfirm = true else component.goBack()
+    }
+
+    BackHandler(enabled = uiState.dirty) {
+        showDiscardConfirm = true
+    }
 
     BaseScreen(
         title = stringResource(R.string.edit_wheel),
-        onGoBack = component::goBack,
+        onGoBack = ::requestBack,
+        consumeImeInsets = true,
         actions = {
             GlassIconButton(
                 onClick = component::save,
@@ -125,83 +197,84 @@ fun DecisionWheelEditorScreen(
                     contentDescription = stringResource(R.string.save),
                 )
             }
+        },
+        bottomBar = {
+            EditorBottomActionBar(
+                onAddClick = { showAddDialog = true },
+                onAiCreateClick = { component.prepareAiCreate { showAiDialog = true } },
+                onAiAssistantClick = component::openAiAssistant,
+            )
         }
     ) {
-        // 不再整体 verticalScroll：选项列表自己滚，底部操作条固定在屏幕底部。
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .imePadding()
-                .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = OneBoxDesignSystem.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing)
         ) {
-            GlassOutlinedTextField(
-                value = uiState.title,
-                onValueChange = component::updateTitle,
-                label = { Text(stringResource(R.string.wheel_title)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                colors = AppTheme.colors.getOutlinedTextFieldColors()
-            )
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
 
-            val removedCount = uiState.options.count { !it.enabled }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.options_list_count, uiState.options.size),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+            Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
+                OneBoxSectionHeader(title = stringResource(R.string.wheel_title))
+                OneBoxOutlinedTextField(
+                    state = titleState,
+                    placeholder = { Text(stringResource(R.string.wheel_title)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
+            }
 
-                // 被"抽后移除"摘掉的选项在这里是看不见的：它们跟正常选项长得一模一样，
-                // 保存后仍然是灰扇区。不放个入口，用户只能回主页点"全部恢复"。
-                if (removedCount > 0) {
-                    GlassTextButton(
-                        onClick = component::restoreAllOptions,
-                        modifier = Modifier.heightIn(min = 48.dp)
+            OneBoxSectionHeader(
+                title = stringResource(R.string.options_list_count, uiState.options.size),
+                trailing = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.restore_all_action),
-                            fontSize = 13.sp
+                        if (removedCount > 0) {
+                            GlassTextButton(
+                                onClick = component::restoreAllOptions,
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.restore_all_action),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+                        }
+                        OneSecondaryButton(
+                            text = stringResource(R.string.palette_scheme),
+                            onClick = { showPaletteSheet = true },
+                            leadingIcon = Icons.Outlined.LineTheme,
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                GlassTonalButton(
-                    onClick = { showPaletteSheet = true },
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineTheme,
-                        contentDescription = stringResource(R.string.palette_scheme),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.palette_scheme), fontSize = 13.sp)
-                }
-            }
+            )
 
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(bottom = OneBoxDesignSystem.itemSpacing),
+                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)
             ) {
-                itemsIndexed(uiState.options, key = { _, option -> option.id }) { index, option ->
+                itemsIndexed(
+                    items = uiState.options,
+                    key = { _, option -> option.id },
+                    contentType = { _, _ -> "option_row" }
+                ) { index, option ->
+                    val sharePercent = if (option.enabled && totalEnabledWeight > 0f) {
+                        ((option.weight / totalEnabledWeight) * 100f).roundToInt()
+                    } else null
+
                     OptionEditRow(
                         option = option,
+                        sharePercent = sharePercent,
                         canDelete = uiState.options.size > 2,
                         canMoveUp = index > 0,
                         canMoveDown = index < uiState.options.lastIndex,
+                        onColorClick = { colorEditingOption = option },
                         onRename = { component.renameOption(option.id, it) },
                         onWeightChange = { component.setWeight(option.id, it) },
                         onDelete = {
@@ -217,67 +290,83 @@ fun DecisionWheelEditorScreen(
             }
 
             AnimatedVisibility(visible = undoMessage != null) {
-                UndoBar(
-                    text = undoMessage.orEmpty(),
-                    onUndo = {
-                        component.undoRemove()
-                        undoMessage = null
-                    },
-                    onDismiss = {
-                        component.consumeUndo()
-                        undoMessage = null
-                    }
-                )
-            }
-
-            // 三个等宽按钮横排，长文案会在词中间折断。图标在上、短文案在下，
-            // 添加用「Add / 添加」，AI 两个动作按词折行，不再把最后一个字母甩到下一行。
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                EditorBarButton(
-                    text = stringResource(R.string.add),
-                    icon = Icons.Outlined.Add,
-                    colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                    onClick = { showAddDialog = true },
-                )
-                EditorBarButton(
-                    text = stringResource(R.string.ai_create_options),
-                    icon = Icons.Outlined.LineAutoFix,
-                    colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                    onClick = { component.prepareAiCreate { showAiDialog = true } },
-                )
-                // 弹窗里那次是"就地生成一批"，这个是把人送去 AI 助手继续聊
-                EditorBarButton(
-                    text = stringResource(R.string.ai_assistant_action),
-                    icon = Icons.Outlined.LineAssistant,
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                    onClick = component::openAiAssistant,
-                )
+                Box(modifier = Modifier.padding(bottom = OneBoxDesignSystem.compactSpacing)) {
+                    UndoBar(
+                        text = undoMessage.orEmpty(),
+                        onUndo = {
+                            component.undoRemove()
+                            undoMessage = null
+                        },
+                        onDismiss = {
+                            component.consumeUndo()
+                            undoMessage = null
+                        }
+                    )
+                }
             }
         }
     }
 
-    if (showAddDialog) {
-        AddOptionDialog(
-            onDismiss = { showAddDialog = false },
-            onAdd = { name ->
-                component.addOption(name)
-                showAddDialog = false
+    AddOptionDialog(
+        visible = showAddDialog,
+        onDismiss = { showAddDialog = false },
+        onAdd = { raw ->
+            component.addOptionsFromText(raw)
+            showAddDialog = false
+        },
+        onAddAndContinue = { raw ->
+            component.addOptionsFromText(raw)
+        }
+    )
+
+    colorEditingOption?.let { editing ->
+        OptionColorDialog(
+            visible = true,
+            optionName = editing.name,
+            selectedColor = editing.color,
+            onDismiss = { colorEditingOption = null },
+            onSelectColor = { color ->
+                component.setOptionColor(editing.id, color)
+                colorEditingOption = null
             }
         )
     }
 
+    EnhancedAlertDialog(
+        visible = showDiscardConfirm,
+        containerColor = AppTheme.colors.getContainerSurfaceColor(),
+        onDismissRequest = { showDiscardConfirm = false },
+        title = {
+            Text(stringResource(R.string.discard_changes_title), fontWeight = FontWeight.Bold)
+        },
+        text = {
+            Text(stringResource(R.string.discard_changes_message))
+        },
+        confirmButton = {
+            OneBoxDangerButton(
+                text = stringResource(R.string.discard_action),
+                onClick = {
+                    showDiscardConfirm = false
+                    component.goBack()
+                },
+            )
+        },
+        dismissButton = {
+            OneSecondaryButton(
+                text = stringResource(R.string.cancel),
+                onClick = { showDiscardConfirm = false },
+            )
+        }
+    )
+
     if (showAiDialog) {
         val fallbackTopic = stringResource(R.string.ai_create_fallback_topic)
-        // 填充词带上当前转盘名：用户点开就能直接生成，不用先想怎么描述
         val initialPrompt = stringResource(
             R.string.ai_create_filler,
             uiState.title.ifBlank { fallbackTopic }
         )
         AiCreateDialog(
+            visible = true,
             initialPrompt = initialPrompt,
             generating = uiState.aiGenerating,
             suggestions = uiState.aiSuggestions,
@@ -307,11 +396,78 @@ fun DecisionWheelEditorScreen(
 }
 
 @Composable
+private fun EditorBottomActionBar(
+    onAddClick: () -> Unit,
+    onAiCreateClick: () -> Unit,
+    onAiAssistantClick: () -> Unit,
+) {
+    val actionLabelStyle = MaterialTheme.typography.labelLarge
+    val actionLabelAutoSize = remember(actionLabelStyle.fontSize) {
+        val maxSize = actionLabelStyle.fontSize.takeIf { it.isSpecified } ?: 14.sp
+        val minSize = 11.sp
+        TextAutoSize.StepBased(
+            minFontSize = if (maxSize > minSize) minSize else maxSize,
+            maxFontSize = maxSize,
+            stepSize = 0.5.sp,
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .bottomBarBackground(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars.exclude(WindowInsets.ime))
+                .padding(
+                    horizontal = OneBoxDesignSystem.screenPadding,
+                    vertical = OneBoxDesignSystem.compactSpacing,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OneSecondaryButton(
+                text = stringResource(R.string.ai_assistant_action),
+                onClick = onAiAssistantClick,
+                leadingIcon = Icons.Outlined.LineAssistant,
+                textAutoSize = actionLabelAutoSize,
+                modifier = Modifier.weight(1f),
+            )
+            OneBoxPillButton(
+                text = stringResource(R.string.ai_create_options),
+                onClick = onAiCreateClick,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                textAutoSize = actionLabelAutoSize,
+                leadingIcon = {
+                    OneBoxButtonIcon(
+                        imageVector = Icons.Outlined.LineAutoFix,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                },
+                modifier = Modifier.weight(1f),
+            )
+            OnePrimaryButton(
+                text = stringResource(R.string.add),
+                onClick = onAddClick,
+                leadingIcon = Icons.Outlined.Add,
+                textAutoSize = actionLabelAutoSize,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
 private fun OptionEditRow(
     option: WheelOption,
+    sharePercent: Int?,
     canDelete: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
+    onColorClick: () -> Unit,
     onRename: (String) -> Unit,
     onWeightChange: (Float) -> Unit,
     onDelete: () -> Unit,
@@ -319,63 +475,121 @@ private fun OptionEditRow(
     onMoveDown: () -> Unit,
     onRestore: () -> Unit
 ) {
-    var draftName by remember(option.id) { mutableStateOf(option.name) }
+    val nameState = rememberTextFieldState(initialText = option.name)
+    LaunchedEffect(option.id) {
+        if (nameState.text.toString() != option.name) {
+            nameState.setTextAndPlaceCursorAtEnd(option.name)
+        }
+    }
+    LaunchedEffect(nameState, option.id) {
+        snapshotFlow { nameState.text.toString() }
+            .distinctUntilChanged()
+            .collect { text ->
+                if (text.isNotBlank() && text != option.name) {
+                    onRename(text)
+                }
+            }
+    }
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = OneBoxDesignSystem.listRowShape,
         style = OneBoxDesignSystem.sectionGlassStyle,
+        borderWidth = 0.dp,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(30.dp)
                         .clip(CircleShape)
                         .background(option.color)
-                )
+                        .clickable(role = Role.Button, onClick = onColorClick),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                    )
+                }
 
-                GlassOutlinedTextField(
-                    value = draftName,
-                    onValueChange = {
-                        draftName = it
-                        if (it.isNotBlank()) onRename(it)
+                GlassSurface(
+                    modifier = Modifier.weight(1f),
+                    shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
+                    style = GlassStyle.Thin,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    borderWidth = 0.dp,
+                ) {
+                    BasicTextField(
+                        state = nameState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
+                        decorator = { innerTextField ->
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                if (nameState.text.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.option_name),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                innerTextField()
+                            }
+                        }
+                    )
+                }
+
+                CompactIconAction(
+                    onClick = onDelete,
+                    enabled = canDelete,
+                    containerColor = if (canDelete) {
+                        MaterialTheme.colorScheme.errorContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
                     },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(52.dp),
-                    singleLine = true,
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                    colors = AppTheme.colors.getOutlinedTextFieldColors(),
-                    textStyle = MaterialTheme.typography.bodyMedium
-                )
-
-                IconButton(onClick = onDelete, enabled = canDelete) {
+                ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
                         contentDescription = stringResource(R.string.delete),
-                        tint = if (canDelete) MaterialTheme.colorScheme.onErrorContainer
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        tint = if (canDelete) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
 
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 8.dp)
             ) {
                 Text(
                     text = stringResource(R.string.option_weight),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -384,14 +598,23 @@ private fun OptionEditRow(
                     onChange = onWeightChange
                 )
 
+                if (sharePercent != null) {
+                    Text(
+                        text = "$sharePercent%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
                 if (!option.enabled) {
                     GlassTextButton(
                         onClick = onRestore,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         modifier = Modifier.height(30.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.option_removed_badge),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                     }
@@ -399,14 +622,88 @@ private fun OptionEditRow(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                IconButton(onClick = onMoveUp, enabled = canMoveUp, modifier = Modifier.size(32.dp)) {
-                    Text("▲", fontSize = 12.sp, color = if (canMoveUp) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton(onClick = onMoveDown, enabled = canMoveDown, modifier = Modifier.size(32.dp)) {
-                    Text("▼", fontSize = 12.sp, color = if (canMoveDown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                GlassSurface(
+                    shape = OneBoxDesignSystem.pillShape,
+                    style = GlassStyle.Thin,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    borderWidth = 0.dp,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
+                    ) {
+                        PillMiniIconButton(
+                            onClick = onMoveUp,
+                            enabled = canMoveUp,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineKeyboardArrowUp,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        PillMiniIconButton(
+                            onClick = onMoveDown,
+                            enabled = canMoveDown,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CompactIconAction(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    containerColor: Color,
+    content: @Composable () -> Unit,
+) {
+    GlassSurface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .size(36.dp)
+            .alpha(if (enabled) 1f else DisabledAlpha),
+        shape = CircleShape,
+        style = GlassStyle.Thin,
+        color = containerColor,
+        borderWidth = 0.dp,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun PillMiniIconButton(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .alpha(if (enabled) 1f else DisabledAlpha)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 
@@ -415,28 +712,50 @@ private fun WeightStepper(
     weight: Float,
     onChange: (Float) -> Unit
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    val canDecrease = weight > 0.25f
+    val canIncrease = weight < 10f
+
+    GlassSurface(
+        shape = OneBoxDesignSystem.pillShape,
+        style = GlassStyle.Thin,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        borderWidth = 0.dp,
     ) {
-        IconButton(
-            onClick = { onChange(weight - 0.5f) },
-            modifier = Modifier.size(28.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
         ) {
-            Text("−", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        }
-        Text(
-            text = weight.trimText(),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.width(36.dp),
-            textAlign = TextAlign.Center
-        )
-        IconButton(
-            onClick = { onChange(weight + 0.5f) },
-            modifier = Modifier.size(28.dp)
-        ) {
-            Text("+", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            PillMiniIconButton(
+                onClick = { onChange(weight - 0.5f) },
+                enabled = canDecrease,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineMinus,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Text(
+                text = weight.trimText(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.widthIn(min = 28.dp),
+                textAlign = TextAlign.Center,
+            )
+            PillMiniIconButton(
+                onClick = { onChange(weight + 0.5f) },
+                enabled = canIncrease,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Add,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
         }
     }
 }
@@ -456,6 +775,7 @@ private fun UndoBar(
         modifier = Modifier.fillMaxWidth(),
         shape = OneBoxDesignSystem.listRowShape,
         style = OneBoxDesignSystem.sectionGlassStyle,
+        borderWidth = 0.dp,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer
@@ -468,12 +788,13 @@ private fun UndoBar(
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = stringResource(R.string.undo),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable(
                     onClick = onUndo,
@@ -485,106 +806,132 @@ private fun UndoBar(
     }
 }
 
-/**
- * 底栏动作：图标在上、文案在下，三个按钮等宽。
- * 文案按词折行，最多两行，避免「AI Assistan / t」这种把最后一个字母甩下去。
- */
-@Composable
-private fun RowScope.EditorBarButton(
-    text: String,
-    icon: ImageVector,
-    colors: ButtonColors,
-    onClick: () -> Unit,
-) {
-    GlassTonalButton(
-        onClick = onClick,
-        colors = colors,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-        modifier = Modifier
-            .weight(1f)
-            .heightIn(min = 68.dp),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = text,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
 @Composable
 private fun AddOptionDialog(
+    visible: Boolean,
     onDismiss: () -> Unit,
-    onAdd: (String) -> Unit
+    onAdd: (String) -> Unit,
+    onAddAndContinue: (String) -> Unit
 ) {
-    var name by remember { mutableStateOf("") }
+    val nameState = rememberTextFieldState()
+    LaunchedEffect(visible) {
+        if (visible) nameState.setTextAndPlaceCursorAtEnd("")
+    }
+    val hasText = nameState.text.isNotBlank()
 
-    androidx.compose.material3.AlertDialog(
+    EnhancedAlertDialog(
+        visible = visible,
         containerColor = AppTheme.colors.getContainerSurfaceColor(),
         onDismissRequest = onDismiss,
         title = {
             Text(text = stringResource(R.string.add_new_option), fontWeight = FontWeight.Bold)
         },
         text = {
-            GlassOutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(stringResource(R.string.option_name)) },
-                placeholder = { Text(stringResource(R.string.option_placeholder)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                colors = AppTheme.colors.getOutlinedTextFieldColors()
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OneBoxOutlinedTextField(
+                    state = nameState,
+                    label = { Text(stringResource(R.string.option_name)) },
+                    placeholder = { Text(stringResource(R.string.batch_add_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 5),
+                )
+            }
         },
         confirmButton = {
-            GlassTonalButton(
-                onClick = { if (name.isNotBlank()) onAdd(name) },
-                enabled = name.isNotBlank(),
-                colors = AppTheme.colors.getPrimaryButtonColors(),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(stringResource(R.string.add))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OneSecondaryButton(
+                    text = stringResource(R.string.add_and_continue),
+                    onClick = {
+                        val raw = nameState.text.toString()
+                        if (raw.isNotBlank()) {
+                            onAddAndContinue(raw)
+                            nameState.setTextAndPlaceCursorAtEnd("")
+                        }
+                    },
+                    enabled = hasText,
+                )
+                OnePrimaryButton(
+                    text = stringResource(R.string.add),
+                    onClick = {
+                        val raw = nameState.text.toString()
+                        if (raw.isNotBlank()) onAdd(raw)
+                    },
+                    enabled = hasText,
+                )
             }
         },
         dismissButton = {
-            GlassTonalButton(
+            OneSecondaryButton(
+                text = stringResource(R.string.cancel),
                 onClick = onDismiss,
-                colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(stringResource(R.string.cancel))
-            }
+            )
         }
     )
 }
 
-/**
- * AI 创建选项。
- *
- * 输入框里预填了一句能直接用的描述（见 [R.string.ai_create_filler]），
- * 生成结果先摊开给用户看过再决定要不要加 —— AI 会一本正经地胡说，直接落盘是不负责任的。
- */
+@Composable
+private fun OptionColorDialog(
+    visible: Boolean,
+    optionName: String,
+    selectedColor: Color,
+    onDismiss: () -> Unit,
+    onSelectColor: (Color) -> Unit
+) {
+    EnhancedAlertDialog(
+        visible = visible,
+        containerColor = AppTheme.colors.getContainerSurfaceColor(),
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = optionName.ifBlank { stringResource(R.string.select_color) },
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        text = {
+            FlexBox(
+                modifier = Modifier.fillMaxWidth(),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    columnGap(10.dp)
+                    rowGap(10.dp)
+                }
+            ) {
+                SINGLE_OPTION_SWATCHES.forEach { swatch ->
+                    val isSelected = swatch == selectedColor
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(swatch)
+                            .clickable(role = Role.Button) { onSelectColor(swatch) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = ColorGenerator.contentColorFor(swatch),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            OneSecondaryButton(
+                text = stringResource(R.string.close),
+                onClick = onDismiss,
+            )
+        }
+    )
+}
+
 @Composable
 private fun AiCreateDialog(
+    visible: Boolean,
     initialPrompt: String,
     generating: Boolean,
     suggestions: List<String>,
@@ -593,10 +940,14 @@ private fun AiCreateDialog(
     onGenerate: (String) -> Unit,
     onApply: () -> Unit
 ) {
-    var text by remember(initialPrompt) { mutableStateOf(initialPrompt) }
+    val promptState = rememberTextFieldState(initialText = initialPrompt)
+    LaunchedEffect(initialPrompt) {
+        promptState.setTextAndPlaceCursorAtEnd(initialPrompt)
+    }
     val engineMissing = error?.contains("engine", ignoreCase = true) == true
 
-    androidx.compose.material3.AlertDialog(
+    EnhancedAlertDialog(
+        visible = visible,
         containerColor = AppTheme.colors.getContainerSurfaceColor(),
         onDismissRequest = onDismiss,
         title = {
@@ -604,14 +955,11 @@ private fun AiCreateDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassOutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                OneBoxOutlinedTextField(
+                    state = promptState,
                     label = { Text(stringResource(R.string.ai_create_hint)) },
                     modifier = Modifier.fillMaxWidth(),
-                    maxLines = 4,
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                    colors = AppTheme.colors.getOutlinedTextFieldColors()
+                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                 )
 
                 if (generating) {
@@ -651,15 +999,16 @@ private fun AiCreateDialog(
                         },
                     ) {
                         suggestions.forEach { name ->
-                            Surface(
-                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            GlassSurface(
+                                shape = OneBoxDesignSystem.chipShape,
+                                style = GlassStyle.Medium,
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                tonalElevation = 0.dp,
-                                shadowElevation = 0.dp
+                                borderWidth = 0.dp,
                             ) {
                                 Text(
                                     text = name,
                                     style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
@@ -669,34 +1018,28 @@ private fun AiCreateDialog(
             }
         },
         confirmButton = {
-            GlassTonalButton(
-                onClick = { if (suggestions.isEmpty()) onGenerate(text) else onApply() },
-                enabled = !generating && text.isNotBlank(),
-                colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(
-                    text = if (suggestions.isEmpty()) {
-                        stringResource(R.string.ai_create_options)
-                    } else {
-                        stringResource(R.string.ai_add_count, suggestions.size)
-                    }
-                )
-            }
+            OneBoxPillButton(
+                text = if (suggestions.isEmpty()) {
+                    stringResource(R.string.ai_create_options)
+                } else {
+                    stringResource(R.string.ai_add_count, suggestions.size)
+                },
+                onClick = {
+                    if (suggestions.isEmpty()) onGenerate(promptState.text.toString()) else onApply()
+                },
+                enabled = !generating && promptState.text.isNotBlank(),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
         },
         dismissButton = {
-            GlassTonalButton(
+            OneSecondaryButton(
+                text = stringResource(R.string.cancel),
                 onClick = onDismiss,
-                colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(stringResource(R.string.cancel))
-            }
+            )
         }
     )
 }
 
 private fun Float.trimText(): String =
-    if (this % 1f == 0f) toInt().toString() else String.format(java.util.Locale.US, "%.1f", this)
+    if (this % 1f == 0f) toInt().toString() else String.format(Locale.US, "%.1f", this)

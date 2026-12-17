@@ -23,18 +23,14 @@ import android.os.SystemClock
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.base.audio.NetworkAudioPlayer
-import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
-import com.wanbaohe.core.ui.utils.BaseComponent
-import com.wanbaohe.com.color.ColorGenerator
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
-import com.wanbaohe.decisionwheel.data.DecisionWheelPresetsProvider
+import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.widget.other.computeWheelSectorRanges
 import com.wanbaohe.decisionwheel.data.WheelRepository
 import com.wanbaohe.decisionwheel.data.WheelSettingsHolder
 import dagger.assisted.Assisted
@@ -44,11 +40,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -85,7 +81,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
     @Assisted("onOpenWheelList") private val onOpenWheelList: () -> Unit,
     @Assisted private val onNavigate: (SpinDestination) -> Unit,
     private val repository: WheelRepository,
-    private val presetsProvider: DecisionWheelPresetsProvider,
     private val settingsHolder: WheelSettingsHolder,
     private val audioPlayer: NetworkAudioPlayer,
     dispatchersHolder: DispatchersHolder
@@ -168,28 +163,19 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
 
     private fun initWheel() {
         componentScope.launch {
-            var wheels = repository.getAllWheels().firstOrNull()
-            if (wheels.isNullOrEmpty()) {
-                createPresets()
-                wheels = repository.getAllWheels().firstOrNull()
-            }
+            val wheels = repository.getAllWheels().firstOrNull().orEmpty()
             _uiState.update {
+                val chosen = it.currentWheelId
+                    ?: settingsHolder.currentLastWheelId()?.takeIf { savedId ->
+                        wheels.any { w -> w.id == savedId }
+                    }
+                    ?: wheels.firstOrNull()?.id
                 it.copy(
-                    wheels = wheels.orEmpty(),
-                    currentWheelId = it.currentWheelId ?: defaultWheelId(wheels.orEmpty())
+                    wheels = wheels,
+                    currentWheelId = chosen
                 )
             }
         }
-    }
-
-    /**
-     * 默认选中哪个转盘：优先预置列表的第一项（"喝酒惩罚"），找不到再退回库里第一条。
-     *
-     * 老用户库里的预置是按旧顺序建的，纯按插入序取第一项会拿到"吃什么"。
-     */
-    private fun defaultWheelId(wheels: List<DecisionWheel>): String? {
-        val preferred = runCatching { presetsProvider.defaultPresetTitle() }.getOrNull()
-        return wheels.firstOrNull { it.title == preferred }?.id ?: wheels.firstOrNull()?.id
     }
 
     private fun observeWheels() {
@@ -197,9 +183,12 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
             repository.getAllWheels().collect { wheels ->
                 _uiState.update {
                     val stillExists = wheels.any { w -> w.id == it.currentWheelId }
+                    val fallbackId = settingsHolder.currentLastWheelId()
+                        ?.takeIf { savedId -> wheels.any { w -> w.id == savedId } }
+                        ?: wheels.firstOrNull()?.id
                     it.copy(
                         wheels = wheels,
-                        currentWheelId = if (stillExists) it.currentWheelId else defaultWheelId(wheels)
+                        currentWheelId = if (stillExists) it.currentWheelId else fallbackId
                     )
                 }
                 restoreRemovedIfDisabled()
@@ -209,10 +198,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
 
     /**
      * 关掉"抽后移除"就把之前摘掉的选项全部放回。
-     *
-     * 不做这一步会留下一种无解状态：盘面上一堆灰扇区永远抽不到，界面上又没有恢复入口
-     * （入口只在开关打开时才显示），用户只能一个个转盘删掉重建。这里顺手把历史遗留的
-     * 禁用项也一并清掉，老版本切过开关的用户升级后能自动恢复。
      */
     private fun observeSettings() {
         componentScope.launch {
@@ -222,55 +207,19 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
 
     private fun restoreRemovedIfDisabled() {
         if (settingsHolder.current().removeOnSpin) return
-        // 按"全部转盘"判定而不是当前转盘：只清当前的话，切到别的转盘仍是灰扇区。
-        // 判空是必须的 —— 无脑 UPDATE 会再次触发本 Flow，形成死循环。
         val hasRemoved = _uiState.value.wheels.any { w -> w.options.any { !it.enabled } }
         if (hasRemoved) {
             componentScope.launch { repository.resetAllOptionsEnabled() }
         }
     }
 
-    /**
-     * 创建预置转盘。
-     *
-     * 标题/选项名全部来自 `strings.xml`；颜色按"基色 -> 混合色"规则生成并直接落库。
-     */
-    private suspend fun createPresets() {
-        val listColor = listOf(
-            Color(0xFFA3F6F6),
-            Color(0xFFF5A3F6),
-            Color(0xFFD8F6A3),
-            Color(0xFFF6D0A3),
-            Color(0xFFA3B7F6),
-            Color(0xFFB3F2EA)
-        )
-
-        val presets = presetsProvider.presets().map { preset ->
-            val baseColor = listColor.randomOrNull() ?: Color(AppTheme.colorScheme.primaryContainer.toArgb())
-            val backgrounds = ColorGenerator.generateSegmentBackgrounds(
-                baseColor = baseColor,
-                count = preset.options.size
-            )
-            DecisionWheel(
-                title = preset.title,
-                options = preset.options.mapIndexed { index, optionName ->
-                    WheelOption(
-                        name = optionName,
-                        color = backgrounds.getOrNull(index) ?: baseColor
-                    )
-                }
-            )
-        }
-        presets.forEach { repository.saveWheel(it) }
-    }
-
     // ─── 旋转 ────────────────────────────────────────────────────────────────
 
     /**
-     * 生成一次旋转计划：**先按权重定结果**，再反算让该扇区中心对齐 12 点指针的目标角度。
+     * 生成一次旋转计划：**先按权重定结果**，再按权重扇区区间反算让该扇区中心对齐 12 点指针的目标角度。
      *
-     * 盘面绘制约定（`DecisionWheelCanvas`）：扇区 i 的起始角 = `i * sector - 90`，整体再 `rotate(rotation)`。
-     * 令扇区中心落在 12 点（-90°）可解得 `rotation ≡ -i*sector - sector/2 (mod 360)`。
+     * 盘面绘制约定（`DecisionWheelCanvas`）：扇区 i 的起始角 = `range.startOffsetDeg - 90`，整体再 `rotate(rotation)`。
+     * 令扇区中心落在 12 点（-90°）可解得 `rotation ≡ -range.centerOffsetDeg (mod 360)`。
      *
      * @param currentRotation 当前盘面角度（度，累积值）
      * @return 计划；选项不足或全部被移除时返回 null
@@ -283,8 +232,9 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         val winnerIndex = weightedIndex(options)
         if (winnerIndex < 0) return null
 
-        val sector = 360f / options.size
-        val desired = (-winnerIndex * sector - sector / 2f).mod(360f)
+        val ranges = computeWheelSectorRanges(options.map { it.weight })
+        val winnerRange = ranges.getOrNull(winnerIndex) ?: return null
+        val desired = (-winnerRange.centerOffsetDeg).mod(360f)
         val delta = (desired - currentRotation.mod(360f) + 360f).mod(360f)
 
         val duration = settingsHolder.current().spinDurationMillis
@@ -321,9 +271,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
 
     /**
      * 开始旋转（仅切状态，角度由 [planSpin] 决定）。
-     *
-     * @param durationMillis 本次动画时长，由界面连同甩动力度一起算好传进来 ——
-     *                       转动声的减速节奏要跟盘面严格同步，时长必须对齐。
      */
     fun startSpinning(durationMillis: Int) {
         if (_uiState.value.isSpinning) return
@@ -335,13 +282,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 起转并让转动声跟着盘面减速。
-     *
-     * 声音是固定节奏的 2s 循环,不加处理就是"盘快停了咔哒还一样密",很假。
-     * 这里按 [SPIN_EASING] 的瞬时斜率推播放速度:斜率大(走得快)速度高,
-     * 收尾斜率趋零时压到 [SPEED_MIN],跟盘面一起停下来。
-     */
     private fun startSpinSound(durationMillis: Int) {
         spinSoundJob?.cancel()
         spinSoundJob = componentScope.launch(Dispatchers.Main) {
@@ -357,10 +297,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 缓动曲线在 [t] 处的瞬时斜率 —— 也就是盘面此刻的角速度(归一化,均值为 1)。
-     * 中心差分足够用,解析导数没意义:这条曲线本身就只是个手感。
-     */
     private fun spinSpeedAt(t: Float): Float {
         val h = 0.02f
         val lo = (t - h).coerceAtLeast(0f)
@@ -371,7 +307,7 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 动画结束回调：写历史、更新使用记录、按需移除该选项。
+     * 动画结束回调：写历史、更新使用记录与上次转盘ID、按需移除该选项。
      */
     fun onSpinSettled(winnerIndex: Int) {
         componentScope.launch {
@@ -380,6 +316,7 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
 
             repository.saveHistory(wheel.id, wheel.title, option)
             repository.updateWheelUsage(wheel.id)
+            settingsHolder.setLastWheelId(wheel.id)
 
             if (settingsHolder.current().removeOnSpin) {
                 repository.setOptionEnabled(option.id, false)
@@ -389,11 +326,8 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
                 it.copy(isSpinning = false, settledIndex = winnerIndex, showResult = true)
             }
 
-            // 结果已落库并展示 = 用户刚拿到价值,报给应用内评分弹层做门控判断
-            // (真正弹不弹由 InAppReviewPrompt 的次数门槛/冷却/Play 配额决定)
             ReviewPromptHost.notifySuccess(ReviewPromptTrigger.DECISION_WHEEL_SUCCESS)
 
-            // 停稳:转动声淡出,同时补一记结果揭示音,两段交叉着走
             spinSoundJob?.cancel()
             spinSoundJob = null
             audioPlayer.fadeOutBackground(SPIN_FADE_OUT_MS)
@@ -401,9 +335,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 播放音效。播放失败静默吞掉（网络问题不该影响转盘本身能用）。
-     */
     private fun playSound(url: String, isBackground: Boolean = false) {
         componentScope.launch {
             runCatching {
@@ -412,14 +343,7 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 界面被销毁（切 tab、退出模块）时调用。
-     *
-     * 旋转动画的 LaunchedEffect 会随界面一起取消，[onSpinSettled] 也就永远不会执行；
-     * 不复位的话 `isSpinning` 会永久卡在 true，切回来转盘按钮消失、再也转不动。
-     */
     fun cancelSpin() {
-        // 界面被销毁时旋转 BGM 必须跟着停，否则音乐会在后台一直循环
         spinSoundJob?.cancel()
         spinSoundJob = null
         audioPlayer.stopBackground()
@@ -428,12 +352,10 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 关掉结果卡 */
     fun dismissResult() {
         _uiState.update { it.copy(showResult = false) }
     }
 
-    /** 恢复所有被移除的选项 */
     fun restoreRemovedOptions() {
         val wheel = _uiState.value.currentWheel ?: return
         componentScope.launch { repository.resetOptionsEnabled(wheel.id) }
@@ -442,6 +364,7 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
     // ─── 导航与设置 ─────────────────────────────────────────────────────────
 
     fun switchWheel(wheelId: String) {
+        settingsHolder.setLastWheelId(wheelId)
         _uiState.update {
             it.copy(currentWheelId = wheelId, showResult = false, settledIndex = null)
         }

@@ -19,12 +19,11 @@
 
 package com.wanbaohe.decisionwheel.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -47,7 +46,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,7 +53,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -75,51 +73,60 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChangeCircle
+import com.wanbaohe.com.color.ColorGenerator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.DecisionWheelCanvas
 import com.wanbaohe.core.ui.widget.other.DecisionWheelItem
 import com.wanbaohe.core.ui.widget.other.DecisionWheelPointer
 import com.wanbaohe.core.ui.widget.other.DecisionWheelSpinButton
-import com.wanbaohe.com.color.ColorGenerator
+import com.wanbaohe.core.ui.widget.other.computeWheelSectorRanges
+import com.wanbaohe.core.ui.widget.other.findWheelSectorIndex
+import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.decisionwheel.R
+import com.wanbaohe.decisionwheel.component.DecisionWheel
 import com.wanbaohe.decisionwheel.component.DecisionWheelSpinComponent
 import com.wanbaohe.decisionwheel.component.WheelOption
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan2
-import kotlin.math.floor
-import com.t8rin.imagetoolbox.core.resources.Icons
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
 
 @Composable
 fun DecisionWheelSpinScreen(
-    component: DecisionWheelSpinComponent,
-    bottomInset: Dp = 0.dp
+    component: DecisionWheelSpinComponent
 ) {
     val uiState by component.uiState.collectAsState()
     val settings by component.settings.collectAsState()
@@ -129,43 +136,48 @@ fun DecisionWheelSpinScreen(
 
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val copiedMsg = stringResource(R.string.result_copied)
 
     val rotationAnim = remember { Animatable(component.rotationDeg) }
-    /** 拖动产生的临时偏移，开始旋转时会被折进 [rotationAnim] */
     var dragOffset by remember { mutableFloatStateOf(0f) }
     var isAnimating by remember { mutableStateOf(false) }
     val displayRotation = rotationAnim.value + dragOffset
 
-    /**
-     * 旋转请求计数器。
-     *
-     * 注意：不能把 LaunchedEffect 的 key 直接设成 plan 对象再在 effect 里把它置空 ——
-     * 置空会改变 key，effect 立刻被取消，动画刚起步就停了（这就是"转不了"的原因）。
-     * 这里用一个只增不减的计数器当 key，plan 在 effect 内部现算。
-     */
     var spinNonce by remember { mutableIntStateOf(0) }
     var spinVelocity by remember { mutableFloatStateOf(0f) }
 
     var selectedIndex by remember { mutableStateOf<Int?>(null) }
+    var showQuickSwitch by remember { mutableStateOf(false) }
     val segmentPulse = remember { Animatable(0f) }
 
-    // 切 tab / 退出时界面被销毁，未跑完的旋转必须复位，否则 isSpinning 永久卡 true
+    val wheelItems = remember(options) {
+        options.map {
+            DecisionWheelItem(
+                label = it.name,
+                color = it.color,
+                enabled = it.enabled,
+                weight = it.weight
+            )
+        }
+    }
+    val sectorRanges = remember(options) {
+        computeWheelSectorRanges(options.map { it.weight })
+    }
+
     DisposableEffect(Unit) {
         onDispose { component.cancelSpin() }
     }
 
-    // ─── 旋转：Component 先定结果，UI 只负责补间 ───────────────────────────
     LaunchedEffect(spinNonce) {
         if (spinNonce == 0) return@LaunchedEffect
 
         val velocity = spinVelocity
         val plan = component.planSpin(rotationAnim.value + dragOffset) ?: return@LaunchedEffect
 
-        // 把拖动偏移折进主角度，之后 dragOffset 归零，两者不再重复计入
         rotationAnim.snapTo(rotationAnim.value + dragOffset)
         dragOffset = 0f
 
-        // 甩得越猛转得越多、越久，但不改变已经定好的 winner
         val boost = (abs(velocity) / 1000f).coerceIn(0f, 2f)
         val extraTurns = (boost * 3).toInt()
         val targetRotation = plan.targetRotation + extraTurns * 360f
@@ -190,24 +202,24 @@ fun DecisionWheelSpinScreen(
         component.onSpinSettled(plan.winnerIndex)
     }
 
-    // ─── 过扇区 tick 触觉 ──────────────────────────────────────────────────
+    // ─── 按加权扇区边界触发过扇区 tick 触觉 ────────────────────────────────
     val hapticsEnabled = settings.hapticsEnabled
     val latestIsAnimating by rememberUpdatedState(isAnimating)
-    val sectorCount by rememberUpdatedState(options.size)
-    LaunchedEffect(sectorCount, hapticsEnabled) {
-        if (sectorCount <= 0) return@LaunchedEffect
-        var lastTick = Int.MIN_VALUE
+    val latestRanges by rememberUpdatedState(sectorRanges)
+    LaunchedEffect(hapticsEnabled) {
+        var lastSector = Int.MIN_VALUE
         snapshotFlow { rotationAnim.value }.collect { value ->
-            if (!latestIsAnimating || !hapticsEnabled) {
-                lastTick = Int.MIN_VALUE
+            val ranges = latestRanges
+            if (!latestIsAnimating || !hapticsEnabled || ranges.isEmpty()) {
+                lastSector = Int.MIN_VALUE
                 return@collect
             }
-            val sector = 360f / sectorCount
-            val index = floor(value / sector).toInt()
-            if (lastTick != Int.MIN_VALUE && index != lastTick) {
+            val pointerAngle = ((360f - (value % 360f)) + 360f) % 360f
+            val idx = findWheelSectorIndex(ranges, pointerAngle)
+            if (lastSector != Int.MIN_VALUE && idx != lastSector) {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
-            lastTick = index
+            lastSector = idx
         }
     }
 
@@ -227,9 +239,6 @@ fun DecisionWheelSpinScreen(
     val centerButtonContentColor = remember(centerButtonColor) { ColorGenerator.contentColorFor(centerButtonColor) }
 
     BaseScreen(
-        modifier = Modifier.padding(bottom = bottomInset),
-        // 标题区固定放模块名：转盘名长度不可控，塞进标题会挤掉返回键 / 触发 marquee 滚动。
-        // 当前转盘名挪到右上角的切换控件里，超长也只是控件内省略，不影响导航布局。
         title = stringResource(R.string.decision_wheel_title),
         onGoBack = component::goBack,
         actions = {
@@ -248,21 +257,41 @@ fun DecisionWheelSpinScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 转盘名放正文：长度完全由用户决定，塞进标题栏会挤掉返回键 / 触发 marquee 滚动。
-            // 在这里它有两行空间，超长也只是自己省略，右边还有切换图标兜底。
-            Text(
-                text = wheel?.title?.ifBlank { null } ?: stringResource(R.string.my_wheels),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp)
-            )
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // 指针自身还向上探出 8dp，这里的留白要把它一并算进去，否则盘顶会贴着标题
+            // 可点标题胶囊：点一下秒切其他转盘，不必退回大厅
+            GlassCard(
+                onClick = { if (uiState.wheels.isNotEmpty()) showQuickSwitch = true },
+                shape = OneBoxDesignSystem.chipShape,
+                style = OneBoxDesignSystem.sectionGlassStyle,
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = wheel?.title?.ifBlank { null } ?: stringResource(R.string.my_wheels),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (uiState.wheels.size > 1) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineArrowDropDown,
+                            contentDescription = stringResource(R.string.switch_wheel),
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(32.dp))
 
             if (options.size >= 2) {
@@ -282,13 +311,7 @@ fun DecisionWheelSpinScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     DecisionWheelCanvas(
-                        items = options.map {
-                            DecisionWheelItem(
-                                label = it.name,
-                                color = it.color,
-                                enabled = it.enabled
-                            )
-                        },
+                        items = wheelItems,
                         rotation = displayRotation,
                         selectedIndex = selectedIndex,
                         highlightAlpha = if (selectedIndex != null) 0.18f else 0f,
@@ -323,6 +346,36 @@ fun DecisionWheelSpinScreen(
                         )
                     }
                 }
+            } else {
+                GlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                    shape = OneBoxDesignSystem.sectionCardShape,
+                    style = OneBoxDesignSystem.sectionGlassStyle,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (wheel == null) R.string.no_wheels
+                                else R.string.delete_option_min_two_tip
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -331,24 +384,14 @@ fun DecisionWheelSpinScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                GlassTonalButton(
+                OneSecondaryButton(
+                    text = stringResource(R.string.edit_options),
                     onClick = component::openEditor,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors()
-                ) {
-                    Icon(
-                        modifier = Modifier.size(16.dp),
-                        imageVector = Icons.Outlined.Edit,
-                        contentDescription = stringResource(R.string.edit_options)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.edit_options))
-                }
+                    enabled = wheel != null,
+                    leadingIcon = Icons.Outlined.Edit,
+                )
             }
 
-            // 转盘要 2 个以上未抽中的选项才转得动。剩 1 个时点中间按钮是没反应的，
-            // 不写清楚用户只会以为 App 卡了。
             if (options.size >= 2 && uiState.activeCount < 2) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
@@ -357,12 +400,11 @@ fun DecisionWheelSpinScreen(
                         else R.string.not_enough_active_options
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    textAlign = TextAlign.Center
                 )
             }
 
-            // 只有"抽后移除"开着时才解释这件事：关着的时候盘面不会有灰扇区，
-            // 冒出一行"已移除 N 个"纯属把没用到的功能怼到用户脸上。
             val removedCount = options.count { !it.enabled }
             if (removedCount > 0 && settings.removeOnSpin) {
                 Spacer(modifier = Modifier.height(8.dp))
@@ -390,14 +432,110 @@ fun DecisionWheelSpinScreen(
         remaining = uiState.activeCount,
         removeOnSpin = settings.removeOnSpin,
         onDismiss = component::dismissResult,
-        onSpinAgain = { requestSpin() }
+        onCopy = { name ->
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            clipboard?.setPrimaryClip(ClipData.newPlainText("decision_wheel_result", name))
+            AppToastHost.showToast(copiedMsg)
+        },
+        onSpinAgain = { requestSpin() },
+        onRestoreAll = {
+            component.restoreRemovedOptions()
+            component.dismissResult()
+        }
+    )
+
+    QuickSwitchWheelSheet(
+        visible = showQuickSwitch,
+        wheels = uiState.wheels,
+        currentWheelId = wheel?.id,
+        onDismiss = { showQuickSwitch = false },
+        onSelect = { id ->
+            component.switchWheel(id)
+            showQuickSwitch = false
+        },
+        onManageAll = {
+            showQuickSwitch = false
+            component.openWheelList()
+        }
     )
 }
 
-/**
- * 结果弹窗：用项目公共的 [BasicEnhancedAlertDialog]，自带遮罩、进出场动画与玻璃降级，
- * 不用自己再维护一套 AnimatedVisibility（之前那版 `visible = true` 恒真就是漏了受控）。
- */
+@Composable
+private fun QuickSwitchWheelSheet(
+    visible: Boolean,
+    wheels: List<DecisionWheel>,
+    currentWheelId: String?,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+    onManageAll: () -> Unit
+) {
+    EnhancedModalBottomSheet(
+        visible = visible,
+        onDismiss = { if (!it) onDismiss() },
+        title = stringResource(R.string.switch_wheel),
+        confirmButton = {
+            GlassTextButton(onClick = onManageAll) {
+                Text(stringResource(R.string.hub_manage_wheels))
+            }
+        },
+        sheetContent = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = OneBoxDesignSystem.screenPadding, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                wheels.forEach { item ->
+                    val isCurrent = item.id == currentWheelId
+                    GlassCard(
+                        onClick = { onSelect(item.id) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = OneBoxDesignSystem.listRowShape,
+                        style = OneBoxDesignSystem.sectionGlassStyle,
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isCurrent) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainer
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = stringResource(R.string.options_count, item.options.size),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (isCurrent) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    )
+}
+
 @Composable
 private fun ResultDialog(
     option: WheelOption?,
@@ -405,7 +543,9 @@ private fun ResultDialog(
     remaining: Int,
     removeOnSpin: Boolean,
     onDismiss: () -> Unit,
-    onSpinAgain: () -> Unit
+    onCopy: (String) -> Unit,
+    onSpinAgain: () -> Unit,
+    onRestoreAll: () -> Unit
 ) {
     BasicEnhancedAlertDialog(
         visible = visible && option != null,
@@ -413,9 +553,8 @@ private fun ResultDialog(
     ) {
         if (option == null) return@BasicEnhancedAlertDialog
         val optionTextColor = remember(option.color) { ColorGenerator.contentColorFor(option.color) }
+        val needsRestore = removeOnSpin && remaining < 2
 
-        // 结果弹窗要的是"读得清"，不是氛围感：这里刻意不用 GlassCard 的半透明，
-        // 用实色容器底色，避免背后盘面上的高饱和扇区透上来干扰文字。
         Surface(
             modifier = Modifier
                 .align(Alignment.Center)
@@ -448,54 +587,65 @@ private fun ResultDialog(
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Bold,
                         color = optionTextColor,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp)
                     )
                 }
 
                 if (removeOnSpin) {
                     Text(
-                        text = stringResource(R.string.remaining_options, remaining),
+                        text = if (needsRestore) {
+                            stringResource(
+                                if (remaining == 0) R.string.all_options_drawn
+                                else R.string.not_enough_active_options
+                            )
+                        } else {
+                            stringResource(R.string.remaining_options, remaining)
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilledTonalButton(
-                        onClick = onDismiss,
-                        colors = AppTheme.colors.getSurfaceContainerButtonColors()
-                    ) {
-                        Text(stringResource(R.string.close))
-                    }
-
-                    GlassTonalButton(
-                        onClick = onSpinAgain,
-                        colors = AppTheme.colors.getSecondaryContainerButtonColors()
-                    ) {
+                    GlassIconButton(onClick = { onCopy(option.name) }) {
                         Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = null,
+                            imageVector = Icons.Outlined.ContentCopy,
+                            contentDescription = stringResource(R.string.copy_result),
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.spin_again_action))
                     }
+
+                    OneSecondaryButton(
+                        text = stringResource(R.string.close),
+                        onClick = onDismiss,
+                    )
+
+                    OneBoxPillButton(
+                        text = stringResource(
+                            if (needsRestore) R.string.restore_all_action
+                            else R.string.spin_again_action
+                        ),
+                        onClick = if (needsRestore) onRestoreAll else onSpinAgain,
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        leadingIcon = {
+                            OneBoxButtonIcon(
+                                imageVector = Icons.Outlined.Refresh,
+                            )
+                        },
+                    )
                 }
             }
         }
     }
 }
 
-/**
- * 被移除选项的恢复入口。
- *
- * "已移除 N 个选项 + 全部恢复"：带上数量的上下文，比弹窗底部那句没头没尾的
- * "恢复全部选项"好懂得多，也不用进弹窗才能点。
- */
 @Composable
 private fun RemovedOptionsBar(
     removedCount: Int,
@@ -519,9 +669,6 @@ private fun RemovedOptionsBar(
     }
 }
 
-/**
- * 转盘甩动手势：拖动跟手，松手时若角速度够大则触发一次旋转。
- */
 private fun Modifier.wheelDrag(
     enabled: Boolean,
     onDelta: (Float) -> Unit,
@@ -564,7 +711,6 @@ private fun Modifier.wheelDrag(
 
                 val now = System.currentTimeMillis()
                 val dt = (now - lastTime).coerceAtLeast(1)
-                // 简单低通，避免单帧抖动把角速度算飞
                 velocity = velocity * 0.6f + (delta / dt) * 1000f * 0.4f
                 lastTime = now
 
@@ -575,15 +721,6 @@ private fun Modifier.wheelDrag(
     )
 }
 
-/**
- * 被移除（抽后移除）的扇区显示为低饱和灰，但仍留在盘面上保持扇区角度不变。
- */
-/**
- * 已移除选项的统一灰。
- *
- * 和盘面扇区用同一个值：下面 chip 灰、上面扇区也灰，用户才对得上号。
- * 早先是"保留原色、把饱和度压到 12%"，在浅底上几乎看不出来，等于没提示。
- */
 private val removedOptionColor = Color(0xFF9E9E9E)
 
 @Composable
@@ -633,7 +770,10 @@ private fun OptionChip(
     Surface(
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .padding(horizontal = 0.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clickable(
                 onClick = onClick,
                 indication = null,

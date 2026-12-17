@@ -23,9 +23,7 @@ import com.tencent.mmkv.MMKV
 import com.wanbaohe.decisionwheel.component.WheelSettings
 
 /**
- * 转盘设置的轻量持久化（MMKV）。
- *
- * 之前这些值存在 Screen 的 remember 里，重建即丢；改为持久化后跨进程重建保留。
+ * 转盘设置与上次使用转盘的轻量持久化（MMKV）。
  */
 object WheelSettingsStorage {
 
@@ -33,6 +31,7 @@ object WheelSettingsStorage {
     private const val KEY_SOUND = "sound_enabled"
     private const val KEY_HAPTICS = "haptics_enabled"
     private const val KEY_REMOVE_ON_SPIN = "remove_on_spin"
+    private const val KEY_LAST_WHEEL_ID = "last_wheel_id"
 
     private val mmkv: MMKV get() = MMKV.mmkvWithID("decision_wheel")
 
@@ -48,5 +47,15 @@ object WheelSettingsStorage {
         mmkv.encode(KEY_SOUND, settings.soundEnabled)
         mmkv.encode(KEY_HAPTICS, settings.hapticsEnabled)
         mmkv.encode(KEY_REMOVE_ON_SPIN, settings.removeOnSpin)
+    }
+
+    fun loadLastWheelId(): String? = mmkv.decodeString(KEY_LAST_WHEEL_ID, null)?.takeIf { it.isNotBlank() }
+
+    fun saveLastWheelId(wheelId: String?) {
+        if (wheelId.isNullOrBlank()) {
+            mmkv.removeValueForKey(KEY_LAST_WHEEL_ID)
+        } else {
+            mmkv.encode(KEY_LAST_WHEEL_ID, wheelId)
+        }
     }
 }

@@ -41,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
@@ -55,15 +54,14 @@ import kotlin.math.roundToInt
 
 @Composable
 fun DecisionWheelSettingsScreen(
-    router: DecisionWheelRouterComponent,
-    bottomInset: Dp = 0.dp
+    router: DecisionWheelRouterComponent
 ) {
     val settings by router.settings.collectAsState()
 
     BaseScreen(
-        modifier = Modifier.padding(bottom = bottomInset),
         title = stringResource(R.string.wheel_settings),
-        onGoBack = router::onTabBack
+        onGoBack = router::onTabBack,
+        showNavigationBarsPadding = false,
     ) {
         Column(
             modifier = Modifier

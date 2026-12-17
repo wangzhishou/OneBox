@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -59,6 +58,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.wanbaohe.com.color.ColorGenerator
@@ -67,6 +67,54 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
+
+/**
+ * 扇区角度区间（度，从 0° 起顺时针累积，总和 360°）。
+ */
+@Immutable
+data class WheelSectorRange(
+    val startOffsetDeg: Float,
+    val sweepDeg: Float
+) {
+    val centerOffsetDeg: Float get() = startOffsetDeg + sweepDeg / 2f
+}
+
+/**
+ * 根据选项权重计算每个扇区的角度区间。
+ * 权重 <= 0 的扇区回退为最小可见占比（或全部为 0 时等分），确保盘面与抽样逻辑一致。
+ */
+fun computeWheelSectorRanges(weights: List<Float>): List<WheelSectorRange> {
+    if (weights.isEmpty()) return emptyList()
+    val safeWeights = weights.map { it.coerceAtLeast(0f) }
+    val total = safeWeights.sum()
+    if (total <= 0f) {
+        val equalSweep = 360f / weights.size
+        return List(weights.size) { i -> WheelSectorRange(i * equalSweep, equalSweep) }
+    }
+    var cursor = 0f
+    return safeWeights.mapIndexed { index, w ->
+        val sweep = if (index == safeWeights.lastIndex) {
+            (360f - cursor).coerceAtLeast(0f)
+        } else {
+            (w / total) * 360f
+        }
+        val range = WheelSectorRange(startOffsetDeg = cursor, sweepDeg = sweep)
+        cursor += sweep
+        range
+    }
+}
+
+/** 给定归一化角度 [0, 360)，返回命中的扇区下标。 */
+fun findWheelSectorIndex(ranges: List<WheelSectorRange>, normalizedAngle: Float): Int {
+    if (ranges.isEmpty()) return -1
+    val angle = ((normalizedAngle % 360f) + 360f) % 360f
+    ranges.forEachIndexed { index, range ->
+        if (angle >= range.startOffsetDeg && angle < range.startOffsetDeg + range.sweepDeg) {
+            return index
+        }
+    }
+    return ranges.lastIndex
+}
 
 /** 按像素宽度截断文案,超长补省略号,避免扇区标签互相压字。 */
 private fun ellipsizeToWidth(label: String, paint: android.graphics.Paint, maxWidth: Float): String {
@@ -94,7 +142,11 @@ data class DecisionWheelItem(
      * 盘面上仍然保留它的扇区（去掉会改变扇区角度、把结果计算全打乱），但整个扇区置灰、
      * 文字加删除线 —— 只降饱和度的话用户根本分不清"颜色淡"和"已被抽走"。
      */
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    /**
+     * 扇区权重，用于按比例绘制扇区弧度，默认 1f（等分）。
+     */
+    val weight: Float = 1f
 )
 
 /**
@@ -119,10 +171,25 @@ fun DecisionWheelCanvas(
     onSegmentClick: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val sectorRanges = remember(items) {
+        computeWheelSectorRanges(items.map { it.weight })
+    }
+    val latestItems by rememberUpdatedState(items)
+    val latestRanges by rememberUpdatedState(sectorRanges)
+    val latestRotation by rememberUpdatedState(rotation)
+    val latestOnSegmentClick by rememberUpdatedState(onSegmentClick)
+    val labelPaint = remember {
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+    }
+
     Canvas(
-        modifier = modifier.pointerInput(items, rotation) {
+        modifier = modifier.pointerInput(Unit) {
             detectTapGestures { tapOffset: Offset ->
-                if (items.isEmpty()) return@detectTapGestures
+                val currentItems = latestItems
+                val currentRanges = latestRanges
+                if (currentItems.isEmpty() || currentRanges.isEmpty()) return@detectTapGestures
 
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val dx = tapOffset.x - center.x
@@ -136,26 +203,29 @@ fun DecisionWheelCanvas(
                     Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat()
                 if (angle < 0f) angle += 360f
 
-                val adjusted = (angle + 90f - (rotation % 360f) + 360f) % 360f
-                val sectorAngle = 360f / items.size
-                val idx = (adjusted / sectorAngle).toInt().coerceIn(0, items.lastIndex)
-                onSegmentClick(idx)
+                val adjusted = (angle + 90f - (latestRotation % 360f) + 360f) % 360f
+                val idx = findWheelSectorIndex(currentRanges, adjusted)
+                if (idx in currentItems.indices) {
+                    latestOnSegmentClick(idx)
+                }
             }
         }
     ) {
-        if (items.isEmpty()) return@Canvas
+        if (items.isEmpty() || sectorRanges.isEmpty()) return@Canvas
 
         val canvasSize = size.minDimension
         val radius = canvasSize / 2
         val center = Offset(size.width / 2, size.height / 2)
 
-        val sectorAngle = 360f / items.size
         // 被移除扇区的灰。用中性灰而不是"原色降饱和"：后者在浅色盘面上几乎看不出差别。
         val removedSectorColor = Color(0xFF9E9E9E)
 
         rotate(degrees = rotation, pivot = center) {
             items.forEachIndexed { index, item ->
-                val startAngle = index * sectorAngle - 90f
+                val range = sectorRanges[index]
+                val startAngle = range.startOffsetDeg - 90f
+                val sectorAngle = range.sweepDeg
+                if (sectorAngle <= 0f) return@forEachIndexed
 
                 // 被移除的扇区统一画成灰：颜色语义在这里比"保留原色降低饱和"清楚得多
                 val backgroundColor = if (item.enabled) item.color else removedSectorColor
@@ -188,31 +258,28 @@ fun DecisionWheelCanvas(
                     )
                 }
 
-                val textAngle = Math.toRadians((startAngle + sectorAngle / 2).toDouble())
+                val textAngle = Math.toRadians((startAngle + sectorAngle / 2f).toDouble())
                 val textRadius = radius * 0.65f
                 val textX = center.x + textRadius * cos(textAngle).toFloat()
                 val textY = center.y + textRadius * sin(textAngle).toFloat()
 
                 drawContext.canvas.nativeCanvas.apply {
-                    val paint = android.graphics.Paint().apply {
-                        color = contentColor.copy(alpha = if (item.enabled) 1f else 0.62f).toArgb()
-                        textAlign = android.graphics.Paint.Align.CENTER
-                        // 删除线是"这个已经出局了"最不需要解释的表达
-                        isStrikeThruText = !item.enabled
-                    }
+                    labelPaint.color = contentColor.copy(alpha = if (item.enabled) 1f else 0.62f).toArgb()
+                    // 删除线是"这个已经出局了"最不需要解释的表达
+                    labelPaint.isStrikeThruText = !item.enabled
                     // 先把字号收到扇区弧长里，仍放不下再省略，避免西语短语只剩一个词
                     val maxTextWidth = (sectorAngle / 360f * 2f * Math.PI * textRadius).toFloat() * 0.9f
                     var textSizePx = 40f
                     val minTextSize = 22f
-                    paint.textSize = textSizePx
+                    labelPaint.textSize = textSizePx
                     if (maxTextWidth > 0f) {
-                        while (textSizePx > minTextSize && paint.measureText(item.label) > maxTextWidth) {
+                        while (textSizePx > minTextSize && labelPaint.measureText(item.label) > maxTextWidth) {
                             textSizePx -= 2f
-                            paint.textSize = textSizePx
+                            labelPaint.textSize = textSizePx
                         }
                     }
-                    val displayLabel = ellipsizeToWidth(item.label, paint, maxTextWidth)
-                    drawText(displayLabel, textX, textY + paint.textSize * 0.35f, paint)
+                    val displayLabel = ellipsizeToWidth(item.label, labelPaint, maxTextWidth)
+                    drawText(displayLabel, textX, textY + labelPaint.textSize * 0.35f, labelPaint)
                 }
             }
         }
@@ -281,7 +348,7 @@ fun DecisionWheelSpinButton(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
+            imageVector = Icons.Outlined.LinePlay,
             contentDescription = stringResource(R.string.start),
             tint = contentColor,
             modifier = Modifier.size(40.dp)
@@ -345,11 +412,12 @@ fun DecisionWheel(
 
             val currentItems = latestItems
             if (currentItems.isNotEmpty()) {
-                val sectorAngle = 360f / currentItems.size
+                val ranges = computeWheelSectorRanges(currentItems.map { it.weight })
                 val normalizedRotation = ((360f - (targetRotation % 360f)) % 360f)
-                val selectedIndex =
-                    (normalizedRotation / sectorAngle).toInt() % currentItems.size
-                onItemSelected(currentItems[selectedIndex])
+                val selectedIndex = findWheelSectorIndex(ranges, normalizedRotation)
+                if (selectedIndex in currentItems.indices) {
+                    onItemSelected(currentItems[selectedIndex])
+                }
             }
         }
     }

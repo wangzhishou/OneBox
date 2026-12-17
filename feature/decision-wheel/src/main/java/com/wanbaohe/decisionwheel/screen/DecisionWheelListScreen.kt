@@ -19,8 +19,6 @@
 
 package com.wanbaohe.decisionwheel.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,13 +33,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,9 +65,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.decisionwheel.R
 import com.wanbaohe.decisionwheel.component.DecisionWheel
 import com.wanbaohe.decisionwheel.component.DecisionWheelRouterComponent
@@ -81,6 +81,8 @@ fun DecisionWheelListScreen(
     val wheels by router.wheels.collectAsState()
     val currentId = router.spinComponent.uiState.collectAsState().value.currentWheel?.id
     var pendingDelete by remember { mutableStateOf<DecisionWheel?>(null) }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val listState = rememberLazyListState(cacheWindow = cacheWindow)
 
     BaseScreen(
         title = stringResource(R.string.my_wheels),
@@ -107,6 +109,7 @@ fun DecisionWheelListScreen(
             }
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     horizontal = OneBoxDesignSystem.screenPadding,
@@ -114,7 +117,11 @@ fun DecisionWheelListScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(wheels, key = { it.id }) { wheel ->
+                items(
+                    items = wheels,
+                    key = { it.id },
+                    contentType = { "wheel_row" }
+                ) { wheel ->
                     WheelRow(
                         wheel = wheel,
                         isCurrent = wheel.id == currentId,
@@ -135,23 +142,19 @@ fun DecisionWheelListScreen(
             title = { Text(stringResource(R.string.delete), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.delete_wheel_confirm)) },
             confirmButton = {
-                GlassTonalButton(
+                OneBoxDangerButton(
+                    text = stringResource(R.string.delete),
                     onClick = {
                         router.deleteWheel(wheel.id)
                         pendingDelete = null
                     },
-                    colors = AppTheme.colors.getSecondaryContainerButtonColors()
-                ) {
-                    Text(text = stringResource(R.string.delete), color = MaterialTheme.colorScheme.onErrorContainer)
-                }
+                )
             },
             dismissButton = {
-                FilledTonalButton(
+                OneSecondaryButton(
+                    text = stringResource(R.string.cancel),
                     onClick = { pendingDelete = null },
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors()
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
+                )
             }
         )
     }
@@ -222,17 +225,21 @@ private fun WheelRow(
                 )
             }
 
-            Text(
-                text = stringResource(R.string.duplicate),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                fontSize = 12.sp,
+            Box(
                 modifier = Modifier
                     .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .heightIn(min = 48.dp)
                     .clickable(onClick = onDuplicate)
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
-            )
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.duplicate),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontSize = 12.sp
+                )
+            }
 
             IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                 Icon(

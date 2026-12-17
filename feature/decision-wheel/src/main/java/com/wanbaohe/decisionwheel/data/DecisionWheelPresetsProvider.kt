@@ -26,63 +26,70 @@ import com.wanbaohe.decisionwheel.R
 /**
  * Provides decision wheel preset titles and option names from Android resources.
  *
- * This class exists to satisfy the requirement that *all user-visible texts* come from
- * `strings.xml`, while keeping resource access out of Compose-only APIs.
- *
- * Important notes:
- * - This provider uses [Context.getString] so it can be called from non-Compose layers.
- * - Returned text is localized using the current [Context] configuration.
+ * Presets live permanently as a template library (instead of only seeding once on empty DB),
+ * so returning users and language switchers always see up-to-date, localized templates.
  */
 class DecisionWheelPresetsProvider(
     private val appContext: Context
 ) {
 
-    /**
-     * Returns a localized string for the given resource id.
-     */
     fun getString(@StringRes id: Int): String = appContext.getString(id)
 
-    /**
-     * Returns the localized default title for a new wheel.
-     */
     fun defaultNewWheelTitle(): String = getString(R.string.new_wheel_name)
 
-    /**
-     * Returns the localized default option names for a new wheel.
-     */
     fun defaultNewWheelOptionNames(): List<String> = listOf(
         getString(R.string.option_1),
         getString(R.string.option_2)
     )
 
-    /**
-     * Returns the localized suffix used when duplicating a wheel.
-     */
     fun copyTitleSuffix(): String = getString(R.string.wheel_copy_suffix)
 
-    /**
-     * Returns the full list of preset wheel definitions as localized strings.
-     */
-    /**
-     * 预置列表第一项的标题，用于决定"默认选中哪个转盘"。
-     *
-     * 老用户库里那批预置是按旧顺序建的，光改 [presets] 的顺序对他们无效 ——
-     * 这里给一个显式口径，新建和已存在的情况都能落到同一个转盘上。
-     */
-    fun defaultPresetTitle(): String = getString(R.string.preset_drink_penalty)
+    fun defaultPresetTitle(): String = getString(R.string.preset_food)
 
     /**
-     * 预置转盘。
-     *
-     * 选品口径:只留"真会拿它做决定"的场景 —— 要么天天要选(吃什么),要么一选就有乐子(喝酒惩罚)。
-     * 骰子、幸运数字这类别的模块已经有了,纯粹凑数的转盘不占位置。
-     *
-     * 列表顺序 = 创建顺序 = 默认选中项:第一个位置给"喝酒惩罚"。这是个情绪型场景,
-     * 打开就转、转完就有人起哄,比"吃什么"更能说明这个转盘是干嘛的。
+     * 精选常驻模板列表：10 个高共鸣场景，与用户已有转盘自动按标题去重合并展示。
      */
     fun presets(): List<PresetDefinitionLocalized> = listOf(
-        // Drink penalty —— 默认转盘
         PresetDefinition(
+            id = "food",
+            titleRes = R.string.preset_food,
+            optionRes = listOf(
+                R.string.food_hotpot,
+                R.string.food_bbq,
+                R.string.food_malatang,
+                R.string.food_noodles,
+                R.string.food_burger,
+                R.string.food_salad,
+                R.string.food_japanese,
+                R.string.food_mystery_takeout
+            )
+        ),
+        PresetDefinition(
+            id = "drink",
+            titleRes = R.string.preset_drink,
+            optionRes = listOf(
+                R.string.drink_iced_americano,
+                R.string.drink_coconut_latte,
+                R.string.drink_milk_tea,
+                R.string.drink_sparkling_water,
+                R.string.drink_tea,
+                R.string.drink_water
+            )
+        ),
+        PresetDefinition(
+            id = "buy_or_not",
+            titleRes = R.string.preset_buy_or_not,
+            optionRes = listOf(
+                R.string.buy_now,
+                R.string.buy_wait_three_days,
+                R.string.buy_find_dupe,
+                R.string.buy_ask_friend,
+                R.string.buy_earn_more,
+                R.string.buy_skip_save
+            )
+        ),
+        PresetDefinition(
+            id = "drink_penalty",
             titleRes = R.string.preset_drink_penalty,
             optionRes = listOf(
                 R.string.penalty_one,
@@ -95,22 +102,8 @@ class DecisionWheelPresetsProvider(
                 R.string.penalty_double
             )
         ),
-        // Food
         PresetDefinition(
-            titleRes = R.string.preset_food,
-            optionRes = listOf(
-                R.string.food_hotpot,
-                R.string.food_bbq,
-                R.string.food_japanese,
-                R.string.food_western,
-                R.string.food_chinese,
-                R.string.food_fastfood,
-                R.string.food_snacks,
-                R.string.food_dessert
-            )
-        ),
-        // Truth or dare
-        PresetDefinition(
+            id = "truth_dare",
             titleRes = R.string.preset_truth_dare,
             optionRes = listOf(
                 R.string.td_truth,
@@ -123,8 +116,20 @@ class DecisionWheelPresetsProvider(
                 R.string.td_free_pass
             )
         ),
-        // Blame game
         PresetDefinition(
+            id = "who_pays",
+            titleRes = R.string.preset_who_pays,
+            optionRes = listOf(
+                R.string.pay_me,
+                R.string.pay_you,
+                R.string.pay_aa,
+                R.string.pay_loser_milk_tea,
+                R.string.pay_rps,
+                R.string.pay_youngest_free
+            )
+        ),
+        PresetDefinition(
+            id = "blame",
             titleRes = R.string.preset_blame,
             optionRes = listOf(
                 R.string.blame_requirements,
@@ -136,32 +141,22 @@ class DecisionWheelPresetsProvider(
                 R.string.blame_legacy
             )
         ),
-        // Drink
         PresetDefinition(
-            titleRes = R.string.preset_drink,
+            id = "after_work",
+            titleRes = R.string.preset_after_work,
             optionRes = listOf(
-                R.string.drink_coffee,
-                R.string.drink_milk_tea,
-                R.string.drink_juice,
-                R.string.drink_water,
-                R.string.drink_soda,
-                R.string.drink_tea
+                R.string.after_work_chill,
+                R.string.after_work_walk,
+                R.string.after_work_cafe,
+                R.string.after_work_workout,
+                R.string.after_work_tidy,
+                R.string.after_work_dinner,
+                R.string.after_work_read,
+                R.string.after_work_sleep
             )
         ),
-        // Who Pays
         PresetDefinition(
-            titleRes = R.string.preset_who_pays,
-            optionRes = listOf(
-                R.string.pay_me,
-                R.string.pay_you,
-                R.string.pay_aa,
-                R.string.pay_boss,
-                R.string.pay_next_time,
-                R.string.pay_luck
-            )
-        ),
-        // Date Night
-        PresetDefinition(
+            id = "date_night",
             titleRes = R.string.preset_date_night,
             optionRes = listOf(
                 R.string.date_movie,
@@ -172,8 +167,8 @@ class DecisionWheelPresetsProvider(
                 R.string.date_travel
             )
         ),
-        // Household Chores
         PresetDefinition(
+            id = "chores",
             titleRes = R.string.preset_chores,
             optionRes = listOf(
                 R.string.chore_dishes,
@@ -186,28 +181,22 @@ class DecisionWheelPresetsProvider(
         )
     ).map { it.localize(appContext) }
 
-    /**
-     * Preset definition holding resource ids.
-     */
     data class PresetDefinition(
+        val id: String,
         @StringRes val titleRes: Int,
         val optionRes: List<Int>
     ) {
-        /**
-         * Converts [titleRes]/[optionRes] into localized strings.
-         */
         fun localize(context: Context): PresetDefinitionLocalized {
             return PresetDefinitionLocalized(
+                id = id,
                 title = context.getString(titleRes),
                 options = optionRes.map(context::getString)
             )
         }
     }
 
-    /**
-     * Localized preset definition.
-     */
     data class PresetDefinitionLocalized(
+        val id: String,
         val title: String,
         val options: List<String>
     )
