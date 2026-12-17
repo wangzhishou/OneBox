@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.a2ui.catalog.A2uiComponentRenderer
 import com.wanbaohe.a2ui.catalog.A2uiRenderContext
 import com.wanbaohe.a2ui.domain.model.A2uiComponent
@@ -63,9 +64,9 @@ class ModalRenderer @Inject constructor() : A2uiComponentRenderer {
             text = { children() },
             confirmButton = {
                 if (confirmText != null) {
-                    com.wanbaohe.core.ui.widget.glass.GlassButton(
+                    OnePrimaryButton(
+                        text = confirmText,
                         onClick = onConfirm,
-                        content = { Text(confirmText) },
                     )
                 }
             },

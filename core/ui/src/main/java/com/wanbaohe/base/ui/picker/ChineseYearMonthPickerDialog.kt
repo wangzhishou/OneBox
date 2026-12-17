@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +45,8 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import java.time.Year
 import java.time.YearMonth
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
@@ -82,17 +83,16 @@ fun ChineseYearMonthPickerDialog(
             )
         },
         confirmButton = {
-            FilledTonalButton(
-                enabled = inputYear != null,
+            OnePrimaryButton(
+                text = stringResource(R.string.date_picker_confirm),
                 onClick = {
                     inputYear?.let {
                         onYearMonthSelected(YearMonth.of(it, initialYearMonth.monthValue))
                         onDismiss()
                     }
                 },
-            ) {
-                Text(stringResource(R.string.date_picker_confirm))
-            }
+                enabled = inputYear != null,
+            )
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
@@ -144,29 +144,30 @@ fun ChineseYearMonthPickerDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         months.forEach { month ->
-                            FilledTonalButton(
+                            val selected = year == initialYearMonth.year &&
+                                month == initialYearMonth.monthValue
+                            OneBoxPillButton(
+                                text = stringResource(
+                                    R.string.date_picker_month_format,
+                                    month,
+                                ),
                                 onClick = {
                                     onYearMonthSelected(YearMonth.of(year, month))
                                     onDismiss()
                                 },
                                 modifier = Modifier.weight(1f),
-                                colors = if (
-                                    year == initialYearMonth.year &&
-                                    month == initialYearMonth.monthValue
-                                ) {
-                                    AppTheme.colors.getSecondaryContainerButtonColors()
+                                containerColor = if (selected) {
+                                    MaterialTheme.colorScheme.secondaryContainer
                                 } else {
-                                    AppTheme.colors.getSurfaceContainerButtonColors()
+                                    MaterialTheme.colorScheme.surfaceContainer
                                 },
-                            ) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.date_picker_month_format,
-                                        month,
-                                    ),
-                                    modifier = Modifier.padding(vertical = 2.dp),
-                                )
-                            }
+                                contentColor = if (selected) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                textStyle = MaterialTheme.typography.labelLarge,
+                            )
                         }
                     }
                 }

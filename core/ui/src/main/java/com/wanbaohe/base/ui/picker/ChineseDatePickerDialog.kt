@@ -44,7 +44,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +74,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowLeft
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 
 /**
@@ -183,8 +184,8 @@ fun ChineseDatePickerDialog(
         enableGlass = true,
         placeAboveAll = placeAboveAll,
         confirmButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSecondaryContainerButtonColors(),
+            OnePrimaryButton(
+                text = if (isInputMode) stringResource(R.string.date_picker_apply) else confirmText,
                 onClick = {
                     if (isInputMode) {
                         // 输入模式下，验证并应用输入的日期
@@ -211,13 +212,12 @@ fun ChineseDatePickerDialog(
                     } else {
                         onDateSelected(selectedDate)
                     }
-                }) {
-                Text(if (isInputMode) stringResource(R.string.date_picker_apply) else confirmText)
-            }
+                },
+            )
         },
         dismissButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSurfaceContainerButtonColors(),
+            OneSecondaryButton(
+                text = if (isInputMode) stringResource(R.string.date_picker_cancel) else cancelText,
                 onClick = {
                     if (isInputMode) {
                         // 取消输入模式，恢复原来的值
@@ -228,10 +228,8 @@ fun ChineseDatePickerDialog(
                     } else {
                         onDismiss()
                     }
-                }
-            ) {
-                Text(if (isInputMode) stringResource(R.string.date_picker_cancel) else cancelText)
-            }
+                },
+            )
         },
         title = null,
         text = {

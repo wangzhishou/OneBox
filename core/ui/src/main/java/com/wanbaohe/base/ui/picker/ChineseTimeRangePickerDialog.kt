@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -47,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 /**
  * 中文时间段选择器对话框
@@ -88,26 +89,22 @@ fun ChineseTimeRangePickerDialog(
         placeAboveAll = placeAboveAll,
         enableGlass = true,
         confirmButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSecondaryContainerButtonColors(),
+            OnePrimaryButton(
+                text = confirmText,
                 onClick = {
                     val sh = startHour.toIntOrNull()?.coerceIn(0, 23) ?: 0
                     val sm = startMinute.toIntOrNull()?.coerceIn(0, 59) ?: 0
                     val eh = endHour.toIntOrNull()?.coerceIn(0, 23) ?: 0
                     val em = endMinute.toIntOrNull()?.coerceIn(0, 59) ?: 0
                     onTimeRangeSelected(sh, sm, eh, em)
-                }
-            ) {
-                Text(confirmText)
-            }
+                },
+            )
         },
         dismissButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                onClick = onDismiss
-            ) {
-                Text(cancelText)
-            }
+            OneSecondaryButton(
+                text = cancelText,
+                onClick = onDismiss,
+            )
         },
         title = null,
         text = {

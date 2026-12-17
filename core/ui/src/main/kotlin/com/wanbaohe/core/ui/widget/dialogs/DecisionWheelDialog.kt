@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,7 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
+import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
+import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.DecisionWheel
 import com.wanbaohe.core.ui.widget.other.DecisionWheelItem
@@ -205,28 +206,27 @@ fun DecisionWheelDialog(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (showResult) {
-                    EnhancedButton(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    OneBoxPillButton(
+                        text = stringResource(R.string.spin_again),
                         onClick = {
                             showResult = false
                             selectedItem = null
+                        },
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        leadingIcon = {
+                            OneBoxButtonIcon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                            )
                         }
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 4.dp)
-                        )
-                        Text(stringResource(R.string.spin_again))
-                    }
+                    )
                 }
 
-                EnhancedButton(
+                OneSecondaryButton(
+                    text = stringResource(R.string.close),
                     onClick = onDismissRequest,
                     enabled = !isSpinning
-                ) {
-                    Text(stringResource(R.string.close))
-                }
+                )
             }
         }
     }

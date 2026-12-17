@@ -50,8 +50,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.theme.toColor
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelection
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import com.wanbaohe.decisionwheel.R
@@ -106,14 +106,13 @@ fun DecisionWheelPalettePickerSheet(
         onDismiss = { if (!it) onDismiss() },
         title = stringResource(R.string.palette_scheme),
         confirmButton = {
-            EnhancedButton(
+            OnePrimaryButton(
+                text = stringResource(R.string.apply),
                 onClick = {
                     onConfirm(Color(tempColorInt))
                     onDismiss()
-                }
-            ) {
-                Text(text = stringResource(R.string.apply))
-            }
+                },
+            )
         },
         sheetContent = {
             Column(

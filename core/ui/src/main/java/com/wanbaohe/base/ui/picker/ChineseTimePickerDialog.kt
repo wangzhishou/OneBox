@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
@@ -39,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 /**
  * 时间选择器对话框
@@ -77,22 +78,18 @@ fun ChineseTimePickerDialog(
         containerColor = AppTheme.colors.getContainerSurfaceColor(),
         onDismissRequest = onDismiss,
         confirmButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSecondaryContainerButtonColors(),
+            OnePrimaryButton(
+                text = confirmText,
                 onClick = {
                     onTimeSelected(timePickerState.hour, timePickerState.minute)
                 },
-            ) {
-                Text(confirmText)
-            }
+            )
         },
         dismissButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSurfaceContainerButtonColors(),
+            OneSecondaryButton(
+                text = cancelText,
                 onClick = onDismiss,
-            ) {
-                Text(cancelText)
-            }
+            )
         },
         title = null,
         text = {
