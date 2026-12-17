@@ -123,8 +123,24 @@ object CalendarFestivalResolver {
             }
         }
 
-        return result
+        val deduped = LinkedHashMap<Pair<LocalDate, String>, UpcomingFestivalItem>()
+        for (item in result) {
+            val key = item.date to item.name.trim().removeSuffix("节")
+            val existing = deduped[key]
+            if (existing == null || item.type.displayPriority() > existing.type.displayPriority()) {
+                deduped[key] = item
+            }
+        }
+
+        return deduped.values
             .sortedBy { it.daysUntil }
             .take(limit)
+    }
+
+    private fun FestivalType.displayPriority(): Int = when (this) {
+        FestivalType.LegalHoliday -> 4
+        FestivalType.SolarTerm -> 3
+        FestivalType.LunarFestival -> 2
+        FestivalType.SolarFestival -> 1
     }
 }

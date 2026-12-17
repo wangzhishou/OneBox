@@ -19,7 +19,7 @@
     <string name="calendar_holiday_badge_rest">Off</string>
     <string name="calendar_jianchu_day_fmt">%1$s Day</string>
     <string name="calendar_leap_month_fmt">Leap %1$s</string>
-    <string name="calendar_list_separator">, </string>
+    <string name="calendar_list_separator">", "</string>
     <string name="calendar_luck_auspicious">Auspicious</string>
     <string name="calendar_luck_inauspicious">Inauspicious</string>
     <string name="calendar_lunar_compact_day">%1$d</string>
