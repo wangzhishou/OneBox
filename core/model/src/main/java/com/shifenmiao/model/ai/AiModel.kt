@@ -184,7 +184,7 @@ data class AiModel(
         fun getDefaultModelForProvider(provider: AiProvider): AiModel {
             return when (provider) {
                 AiProvider.OpenAi -> AiModel(
-                    name = "gpt-5.6-luna",
+                    name = "gpt-6-luna",
                     title = AppContext.getString(R.string.ai_model_default_openai_title),
                     description = "",
                     canUploadFile = false,
@@ -260,7 +260,7 @@ data class AiModel(
                 )
 
                 AiProvider.Tencent -> AiModel(
-                    name = "hy4-preview",
+                    name = "hy4",
                     title = AppContext.getString(R.string.ai_model_default_tencent_title),
                     description = "",
                     canUploadFile = false,
@@ -317,7 +317,7 @@ data class AiModel(
                 )
 
                 AiProvider.Gemini -> AiModel(
-                    name = "gemini-3.8-flash",
+                    name = "gemini-4-hydrogen",
                     title = AppContext.getString(R.string.ai_model_default_gemini_title),
                     description = "",
                     canUploadFile = false,
@@ -355,7 +355,7 @@ data class AiModel(
                 )
 
                 AiProvider.Claude -> AiModel(
-                    name = "claude-sonnet-5",
+                    name = "claude-sonnet-5-5",
                     title = AppContext.getString(R.string.ai_model_default_claude_title),
                     description = "",
                     canUploadFile = false,
@@ -412,7 +412,7 @@ data class AiModel(
                 )
 
                 AiProvider.MinMax -> AiModel(
-                    name = "MiniMax-M2.7",
+                    name = "MiniMax-M3.1-Flash",
                     title = AppContext.getString(R.string.ai_model_default_minimax_title),
                     description = "",
                     canUploadFile = false,
@@ -431,7 +431,7 @@ data class AiModel(
                 )
 
                 AiProvider.Baidu -> AiModel(
-                    name = "ernie-4.5-turbo-128k",
+                    name = "ernie-5.5-flash-preview",
                     title = AppContext.getString(R.string.ai_model_default_baidu_title),
                     description = "",
                     canUploadFile = false,
@@ -511,4 +511,3 @@ data class AiModel(
         }
     }
 }
-
