@@ -22,6 +22,7 @@ package com.shifenmiao.common.manager
 import com.shifenmiao.base.utils.RateLimiter
 import com.shifenmiao.database.ai.entity.AiEngineEntity
 import com.shifenmiao.database.ai.entity.AiModelEntity
+import com.shifenmiao.model.ai.AiConfigSource
 import com.shifenmiao.model.ai.AiModel
 import com.shifenmiao.model.ai.AiProvider
 import com.shifenmiao.model.ai.config.AiConfigData
@@ -117,6 +118,71 @@ class AIEngineSyncManager @Inject constructor(
             .mapValues { (_, models) -> models.mapTo(linkedSetOf()) { it.name } }
             .toMutableMap()
         val renamedModelNamesByEngine = mutableMapOf<String, MutableMap<String, String>>()
+
+        // 远程模型对账：服务端已下架/禁用的模型，要从本地 REMOTE 行里删除。
+        // 只处理本次响应中有模型下发的引擎，跳过本地自有引擎；remoteId 仍出现在响应中的重命名模型会走原有 upsert。
+        val incomingModelsByEngine = configData.models
+            .asSequence()
+            .filter { it.enabled != false }
+            .mapNotNull { config ->
+                val modelName = config.name?.trim().orEmpty()
+                val engineName = config.provider?.trim().orEmpty()
+                if (modelName.isBlank() || engineName.isBlank()) {
+                    null
+                } else {
+                    engineName.lowercase() to config
+                }
+            }
+            .groupBy({ it.first }, { it.second })
+        val incomingModelNamesByEngine = incomingModelsByEngine.mapValues { (_, models) ->
+            models.mapNotNull { it.name?.trim() }.toSet()
+        }
+        val incomingRemoteIdsByEngine = incomingModelsByEngine.mapValues { (_, models) ->
+            models.mapNotNull { it.remoteId }.toSet()
+        }
+        val incomingEngineNames = configData.engines
+            .asSequence()
+            .filter { it.enabled != false }
+            .mapNotNull { engine ->
+                engine.name?.trim()?.takeIf { it.isNotBlank() }?.lowercase()
+            }
+            .toSet()
+        val localOwnedEngineNames = existingEngineList
+            .asSequence()
+            .filter { it.isLocalOwned() }
+            .map { it.name.lowercase() }
+            .toSet()
+        val staleRemoteModels = if (configData.models.isNotEmpty() && configData.engines.isNotEmpty()) {
+            incomingModelNamesByEngine.keys
+                .asSequence()
+                .filter { it in incomingEngineNames && it !in localOwnedEngineNames }
+                .flatMap { engineName ->
+                    val keepNames = incomingModelNamesByEngine[engineName].orEmpty()
+                    val keepRemoteIds = incomingRemoteIdsByEngine[engineName].orEmpty()
+                    existingModelList.asSequence().filter { model ->
+                        val remoteId = model.remoteId
+                        model.engineName.equals(engineName, ignoreCase = true) &&
+                            model.sourceType() == AiConfigSource.REMOTE &&
+                            !model.isLocalOwned() &&
+                            remoteId != null &&
+                            remoteId !in keepRemoteIds &&
+                            model.name !in keepNames
+                    }
+                }
+                .toList()
+        } else {
+            emptyList()
+        }
+        if (staleRemoteModels.isNotEmpty()) {
+            staleRemoteModels.forEach { model ->
+                aiEngineRepository.deleteModel(model)
+                availableModelNamesByEngine[model.engineName.lowercase()]?.remove(model.name)
+            }
+            makeLog {
+                "AIEngineSyncManager: Removed ${staleRemoteModels.size} stale remote models: " +
+                    staleRemoteModels.joinToString { "${it.engineName}/${it.name}" }
+            }
+        }
 
         makeLog { "AIEngineSyncManager: Received ${configData.engines.size} engines, ${configData.models.size} models from server" }
 
@@ -239,4 +305,3 @@ class AIEngineSyncManager @Inject constructor(
             ?: availableModelNames.firstOrNull().orEmpty()
     }
 }
-
