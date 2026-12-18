@@ -61,8 +61,7 @@ class DailyWhisperService @Inject constructor(
                 override val priority: Int = 20
 
                 override suspend fun produce(context: AssistantTipContext): AssistantBubbleMessage? {
-                    if (repository.hasShownTipToday()) return null
-                    repository.markTipShownToday()
+                    if (!repository.tryMarkTipShownToday()) return null
 
                     val todayWhisper = repository.latestToday()
                     val text = todayWhisper?.content ?: defaultTimeGreeting()

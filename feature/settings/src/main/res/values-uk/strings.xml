@@ -249,8 +249,6 @@
     <string name="ai_engine_remote_models_empty">Список моделей не отримано</string>
     <string name="ai_engine_remote_models_found">Знайдено %1$d доступних моделей</string>
     <string name="ai_engine_view_models">Переглянути</string>
-    <string name="ai_engine_export_menu_json">Копіювати конфігурацію (JSON)</string>
-    <string name="ai_engine_export_menu_link">Копіювати посилання для імпорту</string>
     <string name="ai_engine_load_from_provider">Отримати моделі</string>
     <string name="ai_engine_file_upload_strategy_title">Стратегія завантаження файлів</string>
     <string name="ai_engine_file_upload_strategy_base64">Пряме вбудовування Base64</string>
@@ -273,12 +271,6 @@
     <string name="ai_engine_set_default_confirm">Зробити поточним рушієм</string>
     <string name="ai_engine_set_default_later">Не зараз</string>
     <string name="ai_engine_set_default_failed">Збережено, але не вдалося зробити поточним рушієм</string>
-    <string name="ai_engine_export_action">Експортувати конфігурацію</string>
-    <string name="ai_engine_export_success">Конфігурацію скопійовано в буфер обміну (містить токен автентифікації, зберігайте в таємниці)</string>
-    <string name="ai_engine_export_failed">Не вдалося експортувати, спробуйте пізніше</string>
-    <string name="ai_engine_import_invalid">Вміст буфера обміну не є дійсною конфігурацією рушія</string>
-    <string name="ai_engine_import_success">Імпортовано «%1$s», перевірте та збережіть</string>
-    <string name="ai_engine_import_success_renamed">Ідентифікатор служби вже зайнятий, автоматично змінено на «%1$s», перевірте та збережіть</string>
     <string name="tts_settings_engine_section">Рушій синтезу мовлення</string>
     <string name="tts_settings_connection_section">Пряма конфігурація</string>
     <string name="tts_settings_model_section">Конфігурація моделі</string>

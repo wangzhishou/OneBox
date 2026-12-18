@@ -249,8 +249,6 @@
     <string name="ai_engine_remote_models_empty">ไม่ได้รับรายการโมเดล</string>
     <string name="ai_engine_remote_models_found">พบโมเดลที่ใช้ได้ %1$d รายการ</string>
     <string name="ai_engine_view_models">ดู</string>
-    <string name="ai_engine_export_menu_json">คัดลอกการตั้งค่า(JSON)</string>
-    <string name="ai_engine_export_menu_link">คัดลอกลิงก์นำเข้า</string>
     <string name="ai_engine_load_from_provider">ดึงโมเดล</string>
     <string name="ai_engine_file_upload_strategy_title">นโยบายอัปโหลดไฟล์</string>
     <string name="ai_engine_file_upload_strategy_base64">ฝัง Base64 โดยตรง</string>
@@ -273,12 +271,6 @@
     <string name="ai_engine_set_default_confirm">ตั้งเป็นเอนจินปัจจุบัน</string>
     <string name="ai_engine_set_default_later">ยังไม่</string>
     <string name="ai_engine_set_default_failed">บันทึกแล้ว แต่ตั้งเป็นเอนจินปัจจุบันไม่สำเร็จ</string>
-    <string name="ai_engine_export_action">ส่งออกการตั้งค่า</string>
-    <string name="ai_engine_export_success">คัดลอกการตั้งค่าไปยังคลิปบอร์ดแล้ว (รวม Token การยืนยันตัวตน โปรดเก็บเป็นความลับ)</string>
-    <string name="ai_engine_export_failed">ส่งออกไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
-    <string name="ai_engine_import_invalid">เนื้อหาในคลิปบอร์ดไม่ใช่การตั้งค่าเอนจินที่ถูกต้อง</string>
-    <string name="ai_engine_import_success">นำเข้า「%1$s」แล้ว โปรดตรวจสอบแล้วบันทึก</string>
-    <string name="ai_engine_import_success_renamed">ตัวระบุบริการถูกใช้งานแล้ว เปลี่ยนเป็น「%1$s」โดยอัตโนมัติ โปรดตรวจสอบแล้วบันทึก</string>
     <string name="tts_settings_engine_section">เอนจินสังเคราะห์เสียง</string>
     <string name="tts_settings_connection_section">การตั้งค่าเชื่อมต่อโดยตรง</string>
     <string name="tts_settings_model_section">การตั้งค่าโมเดล</string>

@@ -249,8 +249,6 @@
     <string name="ai_engine_remote_models_empty">Nie pobrano listy modeli</string>
     <string name="ai_engine_remote_models_found">Znaleziono %1$d dostępnych modeli</string>
     <string name="ai_engine_view_models">Zobacz</string>
-    <string name="ai_engine_export_menu_json">Kopiuj konfigurację (JSON)</string>
-    <string name="ai_engine_export_menu_link">Kopiuj link importu</string>
     <string name="ai_engine_load_from_provider">Pobierz modele</string>
     <string name="ai_engine_file_upload_strategy_title">Strategia przesyłania plików</string>
     <string name="ai_engine_file_upload_strategy_base64">Bezpośrednie osadzanie Base64</string>
@@ -273,12 +271,6 @@
     <string name="ai_engine_set_default_confirm">Ustaw jako bieżący silnik</string>
     <string name="ai_engine_set_default_later">Nie teraz</string>
     <string name="ai_engine_set_default_failed">Zapisano, ale nie udało się ustawić jako bieżącego silnika</string>
-    <string name="ai_engine_export_action">Eksportuj konfigurację</string>
-    <string name="ai_engine_export_success">Konfiguracja skopiowana do schowka (zawiera token uwierzytelniania, zachowaj poufność)</string>
-    <string name="ai_engine_export_failed">Eksport nie powiódł się, spróbuj ponownie później</string>
-    <string name="ai_engine_import_invalid">Zawartość schowka nie jest prawidłową konfiguracją silnika</string>
-    <string name="ai_engine_import_success">Zaimportowano „%1$s”, sprawdź i zapisz</string>
-    <string name="ai_engine_import_success_renamed">Identyfikator usługi jest już zajęty, automatycznie zmieniono na „%1$s”, sprawdź i zapisz</string>
     <string name="tts_settings_engine_section">Silnik syntezy mowy</string>
     <string name="tts_settings_connection_section">Konfiguracja bezpośrednia</string>
     <string name="tts_settings_model_section">Konfiguracja modelu</string>

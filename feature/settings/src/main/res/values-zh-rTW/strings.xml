@@ -463,8 +463,6 @@
     <string name="ai_engine_discard_message_engine">目前模型服務設定尚未儲存，確定要放棄這些修改嗎？注意：連線測試通過的驗證狀態只在儲存後生效，放棄修改將不會保留。</string>
     <string name="ai_engine_remote_models_found">發現 %1$d 個可用模型</string>
     <string name="ai_engine_view_models">檢視</string>
-    <string name="ai_engine_export_menu_json">複製設定(JSON)</string>
-    <string name="ai_engine_export_menu_link">複製匯入連結</string>
     <string name="ai_engine_parameter_input_range_hint">取值範圍：%1$s ~ %2$s</string>
     <string name="ai_engine_parameter_input_invalid">請輸入有效數字</string>
     <string name="ai_engine_parameter_input_out_of_range">數值需在 %1$s 到 %2$s 之間</string>
@@ -475,12 +473,6 @@
     <string name="ai_engine_set_default_confirm">設為目前引擎</string>
     <string name="ai_engine_set_default_later">暫不</string>
     <string name="ai_engine_set_default_failed">已儲存，但設為目前引擎失敗</string>
-    <string name="ai_engine_export_action">匯出設定</string>
-    <string name="ai_engine_export_success">設定已複製到剪貼簿（含驗證 Token，請注意保密）</string>
-    <string name="ai_engine_export_failed">匯出失敗，請稍後重試</string>
-    <string name="ai_engine_import_invalid">剪貼簿內容不是有效的引擎設定</string>
-    <string name="ai_engine_import_success">已匯入「%1$s」，請檢查後儲存</string>
-    <string name="ai_engine_import_success_renamed">服務識別碼已被占用，已自動改為「%1$s」，請檢查後儲存</string>
     <string name="local_model_hy_mt3_name">騰訊混元 Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">騰訊開源的 102 語種翻譯模型，下載後可在翻譯功能中完全離線使用。</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>

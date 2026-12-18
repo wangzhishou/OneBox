@@ -461,8 +461,6 @@
     <string name="ai_engine_discard_message_engine">Cấu hình dịch vụ mô hình hiện tại chưa được lưu, bạn có chắc chắn muốn hủy bỏ các thay đổi này không? Lưu ý: trạng thái xác minh đã vượt qua kiểm tra kết nối chỉ có hiệu lực sau khi lưu, hủy bỏ thay đổi sẽ không được giữ lại.</string>
     <string name="ai_engine_remote_models_found">Phát hiện %1$d mô hình khả dụng</string>
     <string name="ai_engine_view_models">Xem</string>
-    <string name="ai_engine_export_menu_json">Sao chép cấu hình (JSON)</string>
-    <string name="ai_engine_export_menu_link">Sao chép liên kết nhập</string>
     <string name="ai_engine_parameter_input_range_hint">Phạm vi giá trị: %1$s ~ %2$s</string>
     <string name="ai_engine_parameter_input_invalid">Vui lòng nhập số hợp lệ</string>
     <string name="ai_engine_parameter_input_out_of_range">Giá trị phải nằm trong khoảng %1$s đến %2$s</string>
@@ -473,12 +471,6 @@
     <string name="ai_engine_set_default_confirm">Đặt làm engine hiện tại</string>
     <string name="ai_engine_set_default_later">Để sau</string>
     <string name="ai_engine_set_default_failed">Đã lưu, nhưng đặt làm engine hiện tại thất bại</string>
-    <string name="ai_engine_export_action">Xuất cấu hình</string>
-    <string name="ai_engine_export_success">Đã sao chép cấu hình vào clipboard (bao gồm Token xác thực, vui lòng giữ bí mật)</string>
-    <string name="ai_engine_export_failed">Xuất thất bại, vui lòng thử lại sau</string>
-    <string name="ai_engine_import_invalid">Nội dung clipboard không phải là cấu hình engine hợp lệ</string>
-    <string name="ai_engine_import_success">Đã nhập \"%1$s\", vui lòng kiểm tra rồi lưu</string>
-    <string name="ai_engine_import_success_renamed">Mã định danh dịch vụ đã được sử dụng, đã tự động đổi thành \"%1$s\", vui lòng kiểm tra rồi lưu</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Mô hình dịch mở của Tencent cho 102 ngôn ngữ. Sau khi tải, có thể dùng ngoại tuyến trong trình dịch.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>

@@ -20,9 +20,12 @@
 package com.shifenmiao.network.api
 
 import com.shifenmiao.model.ai.AnthropicMessagesRequest
+import com.shifenmiao.model.ai.openai.OpenAIModelsResponse
 import okhttp3.ResponseBody
 import retrofit2.Call
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Streaming
@@ -31,11 +34,11 @@ import retrofit2.http.Url
 /**
  * Anthropic 兼容协议 Service 接口
  *
- * 用于支持 Anthropic Messages API 格式的大模型（如小米 MiMo）。
+ * 用于支持 Anthropic Messages API 格式的大模型（如小米 MiMo、Claude 及兼容中转站）。
  * 主要特点：
- * 1. 请求路径: /v1/messages
- * 2. 认证方式: x-api-key header
- * 3. 请求格式: Anthropic Messages API 格式
+ * 1. 请求路径: /v1/messages（模型列表: /v1/models）
+ * 2. 认证方式: 默认 x-api-key，也支持按 AuthType.BEARER 覆盖为 Authorization: Bearer，或 AuthType.NONE 跳过鉴权头
+ * 3. 请求格式: Anthropic Messages API 格式，固定携带 anthropic-version
  */
 interface AnthropicCompatibleService {
 
@@ -46,9 +49,10 @@ interface AnthropicCompatibleService {
     @POST
     fun messagesWithStreaming(
         @Url url: String,
-        @Header("x-api-key") apiKey: String,
+        @Header("x-api-key") apiKey: String? = null,
         @Header("anthropic-version") version: String = "2023-06-01",
-        @Body request: AnthropicMessagesRequest
+        @Body request: AnthropicMessagesRequest,
+        @Header("Authorization") authorization: String? = null,
     ): Call<ResponseBody>
 
     /**
@@ -57,8 +61,20 @@ interface AnthropicCompatibleService {
     @POST
     fun messagesNoStreaming(
         @Url url: String,
-        @Header("x-api-key") apiKey: String,
+        @Header("x-api-key") apiKey: String? = null,
         @Header("anthropic-version") version: String = "2023-06-01",
-        @Body request: AnthropicMessagesRequest
+        @Body request: AnthropicMessagesRequest,
+        @Header("Authorization") authorization: String? = null,
     ): Call<ResponseBody>
+
+    /**
+     * 拉取模型列表（GET /v1/models）
+     */
+    @GET
+    suspend fun listModels(
+        @Url url: String,
+        @Header("x-api-key") apiKey: String? = null,
+        @Header("anthropic-version") version: String = "2023-06-01",
+        @Header("Authorization") authorization: String? = null,
+    ): Response<OpenAIModelsResponse>
 }

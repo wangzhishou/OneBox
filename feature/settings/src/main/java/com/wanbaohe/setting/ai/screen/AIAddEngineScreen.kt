@@ -35,7 +35,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +71,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDownload
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.wanbaohe.setting.ai.component.AIAddEngineComponent
 import com.wanbaohe.setting.ai.component.AIEngineSettingsDetailComponent
-import com.wanbaohe.setting.ai.component.EngineImportResult
 import com.wanbaohe.settings.R
 import kotlinx.coroutines.launch
 import com.shifenmiao.core.R as CoreR
@@ -140,37 +138,6 @@ fun AIAddEngineScreen(
     val isRequestPathError = !skipCloudValidation && showValidationErrors &&
         hasAbsoluteRequestPath && !hasValidRequestTarget
 
-    fun onImportResult(result: EngineImportResult) {
-        when (result) {
-            EngineImportResult.Invalid -> coroutineScope.launch {
-                AppToastHost.showFailureToast(getString(R.string.ai_engine_import_invalid))
-            }
-            is EngineImportResult.Success -> {
-                // 导入的名字是显式配置, 不再跟随显示名派生
-                serviceKeyEdited = true
-                coroutineScope.launch {
-                    AppToastHost.showToast(
-                        getString(
-                            if (result.renamed) {
-                                R.string.ai_engine_import_success_renamed
-                            } else {
-                                R.string.ai_engine_import_success
-                            },
-                            result.displayName,
-                        )
-                    )
-                }
-            }
-        }
-    }
-
-    // 深链 onebox://action/import_engine 带入的配置, 进页消费一次
-    LaunchedEffect(Unit) {
-        val pending = component.takePendingImportConfig()
-        if (pending.isNotBlank()) {
-            component.applyImportedConfig(pending, ::onImportResult)
-        }
-    }
 
     BackHandler(enabled = hasUnsavedChanges) {
         showExitConfirmDialog = true

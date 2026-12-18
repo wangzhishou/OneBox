@@ -1495,25 +1495,23 @@ object AppNavigationRegistry {
             ),
             AppNavigationTarget(
                 targetType = AppNavigationTargetType.ACTION,
-                routeKey = "import_engine",
-                canonicalName = "action.import_engine",
-                title = "导入引擎配置",
-                description = "打开新增模型服务页，并用 config 参数中的引擎配置（JSON 或 base64 包裹的 JSON）预填表单",
+                routeKey = "add_engine",
+                canonicalName = "action.add_engine",
+                title = "新增模型服务",
+                description = "打开新增模型服务页",
                 aliases = listOf(
-                    "import_ai_engine",
-                    "engine_import",
-                    "add_engine",
-                    "导入引擎",
-                    "导入模型服务"
+                    "add_ai_engine",
+                    "新增引擎",
+                    "新增模型服务"
                 ),
                 deeplink = buildStructuredDeeplink(
                     targetType = AppNavigationTargetType.ACTION,
-                    routeKey = "import_engine"
+                    routeKey = "add_engine"
                 ),
                 screenBuilder = { params ->
                     Screen.AISettings(
                         Screen.AISettings.Type.AddEngine(
-                            importConfig = params["config"].orEmpty()
+                            initialProtocol = (params["protocol"] ?: params["initialProtocol"]).orEmpty()
                         )
                     )
                 }

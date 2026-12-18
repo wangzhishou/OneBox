@@ -46,10 +46,26 @@ interface OwnProxyAIService {
         @Body chatCompletionRequest: ChatCompletionRequest
     ): Call<ResponseBody>
 
+    @Streaming
+    @Headers("Accept: text/event-stream")
+    @POST
+    fun responsesWithStreaming(
+        @Url url: String,
+        @Body request: ResponsesApiRequest
+    ): Call<ResponseBody>
+
     @POST
     fun responsesNoStreaming(
         @Url url: String,
         @Body request: ResponsesApiRequest
+    ): Call<ResponseBody>
+
+    @Streaming
+    @Headers("Accept: text/event-stream")
+    @POST
+    fun messagesWithStreaming(
+        @Url url: String,
+        @Body request: AnthropicMessagesRequest
     ): Call<ResponseBody>
 
     @POST

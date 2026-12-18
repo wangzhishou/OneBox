@@ -249,8 +249,6 @@
     <string name="ai_engine_remote_models_empty">Nessun elenco di modelli ottenuto</string>
     <string name="ai_engine_remote_models_found">Trovati %1$d modelli disponibili</string>
     <string name="ai_engine_view_models">Visualizza</string>
-    <string name="ai_engine_export_menu_json">Copia configurazione (JSON)</string>
-    <string name="ai_engine_export_menu_link">Copia link di importazione</string>
     <string name="ai_engine_load_from_provider">Recupera modelli</string>
     <string name="ai_engine_file_upload_strategy_title">Strategia di caricamento file</string>
     <string name="ai_engine_file_upload_strategy_base64">Incorporamento diretto Base64</string>
@@ -273,12 +271,6 @@
     <string name="ai_engine_set_default_confirm">Imposta come motore attuale</string>
     <string name="ai_engine_set_default_later">Non ora</string>
     <string name="ai_engine_set_default_failed">Salvato, ma impossibile impostare come motore attuale</string>
-    <string name="ai_engine_export_action">Esporta configurazione</string>
-    <string name="ai_engine_export_success">Configurazione copiata negli appunti (include il Token di autenticazione, mantienilo riservato)</string>
-    <string name="ai_engine_export_failed">Esportazione non riuscita, riprova più tardi</string>
-    <string name="ai_engine_import_invalid">Il contenuto degli appunti non è una configurazione del motore valida</string>
-    <string name="ai_engine_import_success">Importato «%1$s», verifica e salva</string>
-    <string name="ai_engine_import_success_renamed">L\'identificativo del servizio è già in uso, modificato automaticamente in «%1$s», verifica e salva</string>
     <string name="tts_settings_engine_section">Motore di sintesi vocale</string>
     <string name="tts_settings_connection_section">Configurazione diretta</string>
     <string name="tts_settings_model_section">Configurazione modello</string>

@@ -19,11 +19,6 @@
 
 package com.wanbaohe.setting.ai.component
 
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
-import android.content.Context
-import android.os.PersistableBundle
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.common.manager.AIEngineCatalogManager
 import com.shifenmiao.common.manager.AIEngineManager
@@ -40,7 +35,6 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,7 +47,6 @@ class AIEngineSettingsDetailComponent @AssistedInject internal constructor(
     @Assisted("requestProtocol") private val requestProtocol: String,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
-    @ApplicationContext private val context: Context,
     private val aiEngineCatalogManager: AIEngineCatalogManager,
     private val aiEngineManager: AIEngineManager,
     private val modelsFetcher: AiEngineModelsFetcher,
@@ -223,8 +216,6 @@ class AIEngineSettingsDetailComponent @AssistedInject internal constructor(
     }
 
     companion object {
-        private const val CLIP_LABEL = "ai_engine_config"
-
         /** deepseek-flash → Deepseek-Flash；每个 -/_/空格 后的首字母大写 */
         internal fun prettifyModelTitle(raw: String): String {
             if (raw.isBlank()) return raw
@@ -320,33 +311,6 @@ class AIEngineSettingsDetailComponent @AssistedInject internal constructor(
         _draftEngine.value = _draftEngine.value?.copy(isDetestPassed = true, isUrlError = false)
     }
 
-    /**
-     * 导出当前引擎配置到系统剪贴板(JSON, 含鉴权 Token)。
-     *
-     * 标记为敏感内容: Android 13+ 的剪贴板预览会因此隐藏具体内容。
-     * 导出入口只对本地自有引擎开放, 由页面侧判断。
-     */
-    fun exportConfigToClipboard(): Boolean {
-        val engine = _draftEngine.value ?: return false
-        return copySensitiveToClipboard(AiEngineConfigCodec.encode(engine))
-    }
-
-    /** 导出为导入深链(onebox://action/import_engine?config=...), 同样走敏感剪贴板(F12) */
-    fun exportImportLinkToClipboard(): Boolean {
-        val engine = _draftEngine.value ?: return false
-        return copySensitiveToClipboard(AiEngineConfigCodec.encodeAsImportLink(engine))
-    }
-
-    private fun copySensitiveToClipboard(content: String): Boolean {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            ?: return false
-        val clip = ClipData.newPlainText(CLIP_LABEL, content)
-        // 旧系统不认识这个 extra 会安全忽略
-        clip.description.extras = PersistableBundle().apply {
-            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
-        }
-        return runCatching { clipboard.setPrimaryClip(clip) }.isSuccess
-    }
 
     /** 该引擎是否已是当前对话引擎(同名即视为同一引擎, 与 AIEngineManager 的同名重绑语义一致) */
     fun isDraftCurrentDefault(): Boolean {

@@ -441,11 +441,26 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         return when (engine.requestProtocol) {
             AiRequestProtocol.ANTHROPIC_COMPATIBLE -> {
                 val anthropicRequest = convertToAnthropicRequest(chatCompletionRequest)
-                val apiKey = AiRequestUrlResolver.resolveApiKey(engine) ?: ""
-                if (streaming) {
-                    anthropicCompatibleService.messagesWithStreaming(url = url, apiKey = apiKey, request = anthropicRequest)
+                val apiKey = if (engine.authType == AuthType.API_KEY) {
+                    AiRequestUrlResolver.resolveApiKey(engine)
                 } else {
-                    anthropicCompatibleService.messagesNoStreaming(url = url, apiKey = apiKey, request = anthropicRequest)
+                    null
+                }
+                val authorization = AiRequestUrlResolver.resolveAuthorizationHeader(engine)
+                if (streaming) {
+                    anthropicCompatibleService.messagesWithStreaming(
+                        url = url,
+                        apiKey = apiKey,
+                        request = anthropicRequest,
+                        authorization = authorization,
+                    )
+                } else {
+                    anthropicCompatibleService.messagesNoStreaming(
+                        url = url,
+                        apiKey = apiKey,
+                        request = anthropicRequest,
+                        authorization = authorization,
+                    )
                 }
             }
             AiRequestProtocol.OPENAI_COMPATIBLE -> {

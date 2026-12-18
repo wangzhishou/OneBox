@@ -21,9 +21,11 @@ package com.wanbaohe.setting.ai.component
 
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.model.ai.AiEngine
+import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.ai.openai.OpenAIModelItem
 import com.shifenmiao.network.AiRequestUrlResolver
+import com.shifenmiao.network.api.AnthropicCompatibleService
 import com.shifenmiao.network.api.OpenAICompatibleService
 import com.shifenmiao.network.api.OpenAIWithApiKeyService
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -39,13 +41,31 @@ import javax.inject.Inject
 internal class AiEngineModelsFetcher @Inject constructor(
     private val openAICompatibleService: OpenAICompatibleService,
     private val openAIWithApiKeyService: OpenAIWithApiKeyService,
+    private val anthropicCompatibleService: AnthropicCompatibleService,
 ) {
 
     suspend fun fetch(engine: AiEngine): Result<List<OpenAIModelItem>> = runCatching {
         val url = buildModelsListUrl(engine)
-        val response = when (engine.authType) {
-            // 少数厂商（如 Anthropic 官方）要求 api-key 头而不是 Bearer
-            AuthType.API_KEY -> openAIWithApiKeyService.listModels(
+        val response = when {
+            engine.requestProtocol == AiRequestProtocol.ANTHROPIC_COMPATIBLE -> {
+                val token = engine.authorizationCode.takeIf { it.isNotBlank() }
+                val apiKey = token.takeIf { engine.authType == AuthType.API_KEY }
+                val authorization = token
+                    .takeIf { engine.authType == AuthType.BEARER }
+                    ?.let { "Bearer $it" }
+                anthropicCompatibleService.listModels(
+                    url = url,
+                    apiKey = apiKey,
+                    authorization = authorization,
+                )
+            }
+
+            engine.authType == AuthType.NONE -> openAICompatibleService.listModels(
+                url = url,
+                authorization = null,
+            )
+
+            engine.authType == AuthType.API_KEY -> openAIWithApiKeyService.listModels(
                 url = url,
                 apiKey = engine.authorizationCode,
             )

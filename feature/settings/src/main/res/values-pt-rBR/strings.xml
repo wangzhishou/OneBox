@@ -463,8 +463,6 @@
     <string name="ai_engine_discard_message_engine">A configuração atual do serviço de modelo ainda não foi salva. Deseja descartar essas alterações? Atenção: o status de validação do teste de conexão aprovado só entra em vigor após salvar; descartar as alterações não o manterá.</string>
     <string name="ai_engine_remote_models_found">%1$d modelos disponíveis encontrados</string>
     <string name="ai_engine_view_models">Ver</string>
-    <string name="ai_engine_export_menu_json">Copiar configuração (JSON)</string>
-    <string name="ai_engine_export_menu_link">Copiar link de importação</string>
     <string name="ai_engine_parameter_input_range_hint">Intervalo de valores: %1$s ~ %2$s</string>
     <string name="ai_engine_parameter_input_invalid">Insira um número válido</string>
     <string name="ai_engine_parameter_input_out_of_range">O valor deve estar entre %1$s e %2$s</string>
@@ -475,12 +473,6 @@
     <string name="ai_engine_set_default_confirm">Definir como mecanismo atual</string>
     <string name="ai_engine_set_default_later">Agora não</string>
     <string name="ai_engine_set_default_failed">Salvo, mas falha ao definir como mecanismo atual</string>
-    <string name="ai_engine_export_action">Exportar configuração</string>
-    <string name="ai_engine_export_success">Configuração copiada para a área de transferência (inclui Token de autenticação; mantenha em sigilo)</string>
-    <string name="ai_engine_export_failed">Falha na exportação. Tente novamente mais tarde.</string>
-    <string name="ai_engine_import_invalid">O conteúdo da área de transferência não é uma configuração de mecanismo válida</string>
-    <string name="ai_engine_import_success">\"%1$s\" importado. Verifique e salve.</string>
-    <string name="ai_engine_import_success_renamed">O identificador de serviço já está em uso e foi alterado automaticamente para \"%1$s\". Verifique e salve.</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Modelo de tradução aberto da Tencent para 102 idiomas. Funciona offline no tradutor após o download.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>

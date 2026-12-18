@@ -21,6 +21,7 @@ package com.wanbaohe.aiassistant.data
 
 import com.tencent.mmkv.MMKV
 import com.wanbaohe.aiassistant.model.DailyWhisper
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.Calendar
@@ -37,7 +39,8 @@ import javax.inject.Singleton
 
 /**
  * AI 每日物语本地历史仓库（MMKV + Kotlinx Serialization）。
- * 沿用原有 MMKV ID 保证历史数据平滑无损迁移；序列化与持久化统一在 IO 线程异步执行，避免阻塞主线程。
+ * 沿用原有 MMKV ID 保证历史数据平滑无损迁移；初始化、读取与持久化统一在单线程 IO 调度器上串行执行，
+ * 既避免阻塞主线程启动，又避免未加载完就读写导致空列表覆盖历史或重复生成。
  */
 @Singleton
 class DailyWhisperRepository @Inject constructor() {
@@ -55,8 +58,19 @@ class DailyWhisperRepository @Inject constructor() {
         MMKV.mmkvWithID(MMKV_ID)
     }
 
-    private val _history = MutableStateFlow(loadAllInternal())
+    private val initialLoadDone = CompletableDeferred<Unit>()
+    private val _history = MutableStateFlow<List<DailyWhisper>>(emptyList())
     val history: StateFlow<List<DailyWhisper>> = _history.asStateFlow()
+
+    init {
+        ioScope.launch {
+            try {
+                _history.value = loadAllInternal()
+            } finally {
+                initialLoadDone.complete(Unit)
+            }
+        }
+    }
 
     /** 避免高频创建 SimpleDateFormat，直接用 Calendar 格式化 yyyy-MM-dd */
     fun todayDateKey(): String {
@@ -70,61 +84,72 @@ class DailyWhisperRepository @Inject constructor() {
         )
     }
 
-    fun hasShownTipToday(): Boolean {
+    /**
+     * 原子检查并标记“今天已展示过悬浮气泡提示”：
+     * 仅在当天首次调用时返回 true 并写入当天日期，避免检查与写入分离导致的并发重复弹出。
+     */
+    suspend fun tryMarkTipShownToday(): Boolean = withContext(persistDispatcher) {
         val today = todayDateKey()
-        return runCatching { mmkv.decodeString(KEY_LAST_TIP_DATE) }.getOrNull() == today
-    }
-
-    fun markTipShownToday() {
-        val today = todayDateKey()
-        ioScope.launch {
+        val last = runCatching { mmkv.decodeString(KEY_LAST_TIP_DATE) }.getOrNull()
+        if (last == today) {
+            false
+        } else {
             runCatching { mmkv.encode(KEY_LAST_TIP_DATE, today) }
+            true
         }
     }
 
-    fun latestToday(): DailyWhisper? {
+    suspend fun latestToday(): DailyWhisper? = withContext(persistDispatcher) {
+        initialLoadDone.await()
         val today = todayDateKey()
-        return _history.value.firstOrNull { it.dateKey == today }
+        _history.value.firstOrNull { it.dateKey == today }
     }
 
-    fun recentContents(limit: Int = 8): List<String> {
-        return _history.value.take(limit).map { it.content }
+    suspend fun recentContents(limit: Int = 8): List<String> = withContext(persistDispatcher) {
+        initialLoadDone.await()
+        _history.value.take(limit).map { it.content }
     }
 
     fun save(whisper: DailyWhisper) {
-        val updated = buildList {
-            add(whisper)
-            addAll(_history.value.filterNot { it.id == whisper.id })
-        }.take(MAX_HISTORY_COUNT)
-        persist(updated)
+        mutateHistory { current ->
+            buildList {
+                add(whisper)
+                addAll(current.filterNot { it.id == whisper.id })
+            }.take(MAX_HISTORY_COUNT)
+        }
     }
 
     fun toggleFavorite(id: String) {
-        val updated = _history.value.map { item ->
-            if (item.id == id) item.copy(isFavorite = !item.isFavorite) else item
+        mutateHistory { current ->
+            current.map { item ->
+                if (item.id == id) item.copy(isFavorite = !item.isFavorite) else item
+            }
         }
-        persist(updated)
     }
 
     fun delete(id: String) {
-        val updated = _history.value.filterNot { it.id == id }
-        persist(updated)
+        mutateHistory { current ->
+            current.filterNot { it.id == id }
+        }
     }
 
     fun clearHistory(keepFavorites: Boolean = true) {
-        val updated = if (keepFavorites) {
-            _history.value.filter { it.isFavorite }
-        } else {
-            emptyList()
+        mutateHistory { current ->
+            if (keepFavorites) {
+                current.filter { it.isFavorite }
+            } else {
+                emptyList()
+            }
         }
-        persist(updated)
     }
 
-    private fun persist(list: List<DailyWhisper>) {
-        _history.value = list
+    private fun mutateHistory(transform: (List<DailyWhisper>) -> List<DailyWhisper>) {
         ioScope.launch {
+            initialLoadDone.await()
+            val updated = transform(_history.value)
+            _history.value = updated
             runCatching {
-                mmkv.encode(KEY_HISTORY_LIST, json.encodeToString(list))
+                mmkv.encode(KEY_HISTORY_LIST, json.encodeToString(updated))
             }
         }
     }

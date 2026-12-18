@@ -42,7 +42,6 @@ import kotlinx.coroutines.launch
 class AIAddEngineComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted("initialProtocol") initialProtocol: String,
-    @Assisted("importConfig") importConfig: String,
     @Assisted val onGoBack: () -> Unit,
     private val aiEngineCatalogManager: AIEngineCatalogManager,
     private val aiEngineManager: AIEngineManager,
@@ -85,8 +84,6 @@ class AIAddEngineComponent @AssistedInject internal constructor(
     private val _providerModelsError = MutableStateFlow<String?>(null)
     val providerModelsError: StateFlow<String?> = _providerModelsError.asStateFlow()
 
-    /** 深链 onebox://action/import_engine 带进来的配置, 由页面消费一次后清空 */
-    private var pendingImportConfig: String = importConfig
 
     fun updateDraft(transform: (AiEngine) -> AiEngine) {
         _draft.value = transform(_draft.value)
@@ -185,41 +182,6 @@ class AIAddEngineComponent @AssistedInject internal constructor(
         }.getOrDefault(false)
     }
 
-    fun takePendingImportConfig(): String {
-        return pendingImportConfig.also { pendingImportConfig = "" }
-    }
-
-    /**
-     * 解析配置文本并预填表单(剪贴板与深链共用)。
-     * 名称撞已有引擎时自动加 "-2"/"-3"… 后缀。
-     */
-    fun applyImportedConfig(raw: String, onComplete: (EngineImportResult) -> Unit) {
-        val decoded = AiEngineConfigCodec.decode(raw)
-        if (decoded == null) {
-            onComplete(EngineImportResult.Invalid)
-            return
-        }
-        componentScope.launch {
-            val resolvedName = resolveAvailableName(decoded.name)
-            _draft.value = decoded.copy(name = resolvedName)
-            onComplete(
-                EngineImportResult.Success(
-                    displayName = decoded.title.ifBlank { resolvedName },
-                    renamed = !resolvedName.equals(decoded.name, ignoreCase = true),
-                )
-            )
-        }
-    }
-
-    private suspend fun resolveAvailableName(rawName: String): String {
-        val base = rawName.trim().ifBlank { DEFAULT_IMPORTED_NAME }
-        if (aiEngineCatalogManager.getEngineByName(base) == null) return base
-        var suffix = 2
-        while (aiEngineCatalogManager.getEngineByName("$base-$suffix") != null) {
-            suffix++
-        }
-        return "$base-$suffix"
-    }
 
     private fun AiEngine.withInitialProtocol(initialProtocol: String): AiEngine {
         return when (AiRequestProtocol.fromValue(initialProtocol.takeIf { it.isNotBlank() })) {
@@ -244,7 +206,6 @@ class AIAddEngineComponent @AssistedInject internal constructor(
     }
 
     private companion object {
-        const val DEFAULT_IMPORTED_NAME = "imported-engine"
         const val MIN_TOKEN_LENGTH = 8
         const val ANTHROPIC_KEY_PREFIX = "sk-ant-"
     }
@@ -254,14 +215,7 @@ class AIAddEngineComponent @AssistedInject internal constructor(
         operator fun invoke(
             componentContext: ComponentContext,
             @Assisted("initialProtocol") initialProtocol: String,
-            @Assisted("importConfig") importConfig: String,
             onGoBack: () -> Unit,
         ): AIAddEngineComponent
     }
-}
-
-/** 配置导入结果: 空剪贴板与解析失败分开提示; Invalid 由页面提示"不是有效的引擎配置" */
-sealed interface EngineImportResult {
-    data object Invalid : EngineImportResult
-    data class Success(val displayName: String, val renamed: Boolean) : EngineImportResult
 }

@@ -463,8 +463,6 @@
     <string name="ai_engine_discard_message_engine">Die aktuelle Modellservice-Konfiguration wurde noch nicht gespeichert. Möchtest du diese Änderungen wirklich verwerfen? Hinweis: Der Verifizierungsstatus eines erfolgreichen Verbindungstests wird erst nach dem Speichern wirksam und geht beim Verwerfen verloren.</string>
     <string name="ai_engine_remote_models_found">%1$d verfügbare Modelle gefunden</string>
     <string name="ai_engine_view_models">Anzeigen</string>
-    <string name="ai_engine_export_menu_json">Konfiguration kopieren (JSON)</string>
-    <string name="ai_engine_export_menu_link">Import-Link kopieren</string>
     <string name="ai_engine_parameter_input_range_hint">Wertebereich: %1$s ~ %2$s</string>
     <string name="ai_engine_parameter_input_invalid">Bitte eine gültige Zahl eingeben</string>
     <string name="ai_engine_parameter_input_out_of_range">Der Wert muss zwischen %1$s und %2$s liegen</string>
@@ -475,12 +473,6 @@
     <string name="ai_engine_set_default_confirm">Als aktuelle Engine festlegen</string>
     <string name="ai_engine_set_default_later">Nicht jetzt</string>
     <string name="ai_engine_set_default_failed">Gespeichert, aber Festlegen als aktuelle Engine fehlgeschlagen</string>
-    <string name="ai_engine_export_action">Konfiguration exportieren</string>
-    <string name="ai_engine_export_success">Konfiguration in die Zwischenablage kopiert (enthält Authentifizierungs-Token, bitte vertraulich behandeln)</string>
-    <string name="ai_engine_export_failed">Export fehlgeschlagen, bitte später erneut versuchen</string>
-    <string name="ai_engine_import_invalid">Der Inhalt der Zwischenablage ist keine gültige Engine-Konfiguration</string>
-    <string name="ai_engine_import_success">„%1$s“ importiert, bitte prüfen und speichern</string>
-    <string name="ai_engine_import_success_renamed">Die Service-Kennung ist bereits belegt und wurde automatisch in „%1$s“ geändert. Bitte prüfen und speichern.</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Tencents offenes Übersetzungsmodell für 102 Sprachen. Nach dem Download offline im Übersetzer nutzbar.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>

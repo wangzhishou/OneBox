@@ -463,8 +463,6 @@
     <string name="ai_engine_discard_message_engine">Текущая конфигурация сервиса модели не сохранена. Вы уверены, что хотите отменить изменения? Внимание: статус проверки подключения действует только после сохранения; при отмене изменения не сохранятся.</string>
     <string name="ai_engine_remote_models_found">Найдено доступных моделей: %1$d</string>
     <string name="ai_engine_view_models">Просмотр</string>
-    <string name="ai_engine_export_menu_json">Копировать конфигурацию (JSON)</string>
-    <string name="ai_engine_export_menu_link">Копировать ссылку для импорта</string>
     <string name="ai_engine_parameter_input_range_hint">Диапазон значений: %1$s ~ %2$s</string>
     <string name="ai_engine_parameter_input_invalid">Введите корректное число</string>
     <string name="ai_engine_parameter_input_out_of_range">Значение должно быть от %1$s до %2$s</string>
@@ -475,12 +473,6 @@
     <string name="ai_engine_set_default_confirm">Сделать текущим движком</string>
     <string name="ai_engine_set_default_later">Не сейчас</string>
     <string name="ai_engine_set_default_failed">Сохранено, но не удалось сделать текущим движком</string>
-    <string name="ai_engine_export_action">Экспорт конфигурации</string>
-    <string name="ai_engine_export_success">Конфигурация скопирована в буфер обмена (включая токен авторизации, храните в тайне)</string>
-    <string name="ai_engine_export_failed">Ошибка экспорта. Повторите попытку позже</string>
-    <string name="ai_engine_import_invalid">Содержимое буфера обмена не является корректной конфигурацией движка</string>
-    <string name="ai_engine_import_success">Импортировано «%1$s». Проверьте и сохраните</string>
-    <string name="ai_engine_import_success_renamed">Идентификатор сервиса уже занят, автоматически изменён на «%1$s». Проверьте и сохраните</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Открытая модель перевода Tencent для 102 языков. После скачивания работает офлайн в переводчике.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>

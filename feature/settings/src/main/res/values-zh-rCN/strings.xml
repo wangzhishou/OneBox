@@ -297,8 +297,6 @@
     <string name="ai_engine_remote_models_empty">未获取到模型列表</string>
     <string name="ai_engine_remote_models_found">发现 %1$d 个可用模型</string>
     <string name="ai_engine_view_models">查看</string>
-    <string name="ai_engine_export_menu_json">复制配置(JSON)</string>
-    <string name="ai_engine_export_menu_link">复制导入链接</string>
     <string name="ai_engine_load_from_provider">拉取模型</string>
     <string name="ai_engine_file_upload_strategy_title">文件上传策略</string>
     <string name="ai_engine_file_upload_strategy_base64">Base64 直嵌</string>
@@ -321,12 +319,6 @@
     <string name="ai_engine_set_default_confirm">设为当前引擎</string>
     <string name="ai_engine_set_default_later">暂不</string>
     <string name="ai_engine_set_default_failed">已保存，但设为当前引擎失败</string>
-    <string name="ai_engine_export_action">导出配置</string>
-    <string name="ai_engine_export_success">配置已复制到剪贴板（含鉴权 Token，请注意保密）</string>
-    <string name="ai_engine_export_failed">导出失败，请稍后重试</string>
-    <string name="ai_engine_import_invalid">剪贴板内容不是有效的引擎配置</string>
-    <string name="ai_engine_import_success">已导入「%1$s」，请检查后保存</string>
-    <string name="ai_engine_import_success_renamed">服务标识已被占用，已自动改为「%1$s」，请检查后保存</string>
 
     <string name="tts_settings_engine_section">语音合成引擎</string>
     <string name="tts_settings_connection_section">直连配置</string>

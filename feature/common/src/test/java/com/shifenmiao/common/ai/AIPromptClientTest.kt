@@ -130,6 +130,7 @@ class AIPromptClientTest {
         assertEquals("anthropic", services.service)
         assertEquals("messagesNoStreaming", services.method)
         assertEquals("test-key", services.arguments[1])
+        assertEquals(null, services.arguments[4])
         val request = assertIs<AnthropicMessagesRequest>(services.arguments[3])
         assertEquals("saved-model", request.model)
         assertEquals("rules", request.system)
@@ -138,6 +139,124 @@ class AIPromptClientTest {
         assertTrue(request.maxTokens > 0)
         assertFalse(request.stream)
         waiting.cancelAndJoin()
+    }
+
+    @Test
+    fun anthropicHonorsBearerAndNoneAuthTypeOverrides() = runBlocking {
+        val bearerServices = RecordingServices()
+        val bearerWaiting = async(start = CoroutineStart.UNDISPATCHED) {
+            bearerServices.client.execute(
+                engine(AiRequestProtocol.ANTHROPIC_COMPATIBLE).copy(authType = AuthType.BEARER),
+                "position",
+                "rules",
+            )
+        }
+        assertEquals("anthropic", bearerServices.service)
+        assertEquals("messagesNoStreaming", bearerServices.method)
+        assertEquals(null, bearerServices.arguments[1])
+        assertEquals("Bearer test-key", bearerServices.arguments[4])
+        bearerWaiting.cancelAndJoin()
+
+        val noneServices = RecordingServices()
+        val noneWaiting = async(start = CoroutineStart.UNDISPATCHED) {
+            noneServices.client.execute(
+                engine(AiRequestProtocol.ANTHROPIC_COMPATIBLE).copy(authType = AuthType.NONE),
+                "position",
+                "rules",
+            )
+        }
+        assertEquals("anthropic", noneServices.service)
+        assertEquals("messagesNoStreaming", noneServices.method)
+        assertEquals(null, noneServices.arguments[1])
+        assertEquals(null, noneServices.arguments[4])
+        noneWaiting.cancelAndJoin()
+    }
+
+    @Test
+    fun streamingCallHonorsAnthropicAuthTypesAndProtocolPayload() {
+        for (authType in listOf(AuthType.API_KEY, AuthType.BEARER, AuthType.NONE)) {
+            val services = RecordingServices()
+            services.client.createStreamingCall(
+                engine(AiRequestProtocol.ANTHROPIC_COMPATIBLE).copy(authType = authType),
+                "position",
+                "rules",
+            )
+            assertEquals("anthropic", services.service)
+            assertEquals("messagesWithStreaming", services.method)
+            assertEquals(if (authType == AuthType.API_KEY) "test-key" else null, services.arguments[1])
+            assertEquals(if (authType == AuthType.BEARER) "Bearer test-key" else null, services.arguments[4])
+            val request = assertIs<AnthropicMessagesRequest>(services.arguments[3])
+            assertEquals("saved-model", request.model)
+            assertEquals("rules", request.system)
+            assertTrue(request.stream)
+        }
+    }
+
+    @Test
+    fun streamSseParserDecodesAnthropicThinkingTextUsageAndStop() {
+        val parser = AIPromptClient.StreamSseParser(AiRequestProtocol.ANTHROPIC_COMPATIBLE)
+        assertEquals(
+            null,
+            parser.parseLine("""data: {"type":"message_start","message":{"usage":{"input_tokens":12}}}"""),
+        )
+        val thinking = parser.parseLine(
+            """data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"step 1"}}""",
+        )
+        assertEquals("step 1", thinking?.reasoningDelta)
+        val text = parser.parseLine(
+            """data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"hello"}}""",
+        )
+        assertEquals("hello", text?.textDelta)
+        val delta = parser.parseLine(
+            """data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":8}}""",
+        )
+        assertTrue(delta?.isTerminal == true)
+        assertEquals(20, delta?.usage?.totalTokens)
+        val stop = parser.parseLine("""data: {"type":"message_stop"}""")
+        assertTrue(stop?.isTerminal == true)
+        assertTrue(stop?.isStreamEnd == true)
+        assertEquals(20, stop?.usage?.totalTokens)
+    }
+
+    @Test
+    fun consumeStreamReturnsImmediatelyOnTerminalFrameWithoutWaitingForEof() = runBlocking {
+        val cases = listOf(
+            AiRequestProtocol.OPENAI_COMPATIBLE to listOf(
+                """data: {"choices":[{"delta":{"content":"hi"}}]}""",
+                """data: {"choices":[{"delta":{},"finish_reason":"stop"}]}""",
+                """data: {"choices":[],"usage":{"prompt_tokens":3,"completion_tokens":2,"total_tokens":5}}""",
+                """data: [DONE]""",
+            ),
+            AiRequestProtocol.ANTHROPIC_COMPATIBLE to listOf(
+                """data: {"type":"message_start","message":{"usage":{"input_tokens":3}}}""",
+                """data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"hi"}}""",
+                """data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":2}}""",
+                """data: {"type":"message_stop"}""",
+            ),
+            AiRequestProtocol.RESPONSES_COMPATIBLE to listOf(
+                """data: {"type":"response.output_text.delta","delta":"hi"}""",
+                """data: {"type":"response.completed","response":{"usage":{"input_tokens":3,"output_tokens":2,"total_tokens":5}}}""",
+            ),
+        )
+        for ((protocol, lines) in cases) {
+            val output = java.io.PipedOutputStream()
+            val input = java.io.PipedInputStream(output)
+            try {
+                output.write((lines.joinToString("\n") + "\n").toByteArray())
+                output.flush()
+                // Intentionally keep `output` open (no EOF) to verify consumeStream breaks on stream-end.
+                val result = withTimeout(1_000) {
+                    AIPromptClient.StreamSseParser(protocol).consumeStream(input.bufferedReader())
+                }
+                assertEquals("hi", result.content)
+                assertEquals(5, result.totalTokens)
+                assertTrue(result.reachedTerminal)
+                assertEquals(null, result.errorMessage)
+            } finally {
+                output.close()
+                input.close()
+            }
+        }
     }
 
     @Test

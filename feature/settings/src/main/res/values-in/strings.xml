@@ -463,8 +463,6 @@
     <string name="ai_engine_discard_message_engine">Konfigurasi layanan model saat ini belum disimpan. Yakin ingin membuang perubahan ini? Catatan: status validasi dari tes koneksi yang berhasil hanya berlaku setelah disimpan; membuang perubahan tidak akan menyimpannya.</string>
     <string name="ai_engine_remote_models_found">Ditemukan %1$d model tersedia</string>
     <string name="ai_engine_view_models">Lihat</string>
-    <string name="ai_engine_export_menu_json">Salin konfigurasi (JSON)</string>
-    <string name="ai_engine_export_menu_link">Salin tautan impor</string>
     <string name="ai_engine_parameter_input_range_hint">Rentang nilai: %1$s ~ %2$s</string>
     <string name="ai_engine_parameter_input_invalid">Masukkan angka yang valid</string>
     <string name="ai_engine_parameter_input_out_of_range">Nilai harus antara %1$s dan %2$s</string>
@@ -475,12 +473,6 @@
     <string name="ai_engine_set_default_confirm">Jadikan mesin saat ini</string>
     <string name="ai_engine_set_default_later">Nanti saja</string>
     <string name="ai_engine_set_default_failed">Tersimpan, tetapi gagal menjadikannya mesin saat ini</string>
-    <string name="ai_engine_export_action">Ekspor konfigurasi</string>
-    <string name="ai_engine_export_success">Konfigurasi disalin ke papan klip (termasuk Token autentikasi, harap dijaga kerahasiaannya)</string>
-    <string name="ai_engine_export_failed">Ekspor gagal, coba lagi nanti</string>
-    <string name="ai_engine_import_invalid">Isi papan klip bukan konfigurasi mesin yang valid</string>
-    <string name="ai_engine_import_success">\"%1$s\" telah diimpor, periksa lalu simpan</string>
-    <string name="ai_engine_import_success_renamed">ID layanan sudah digunakan, otomatis diubah menjadi \"%1$s\", periksa lalu simpan</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Model terjemahan terbuka Tencent untuk 102 bahasa. Bekerja offline di penerjemah setelah diunduh.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>

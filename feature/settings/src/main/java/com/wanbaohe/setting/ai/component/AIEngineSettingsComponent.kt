@@ -54,7 +54,7 @@ class AIEngineSettingsComponent @AssistedInject internal constructor(
         .stateIn(componentScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     fun ensureCatalogRefreshed() {
-        aiEngineCatalogManager.refreshCatalog(forceUpdate = true)
+        aiEngineCatalogManager.refreshCatalog(forceUpdate = false)
     }
 
     fun createLocalEngineDraft(): AiEngine = aiEngineCatalogManager.createLocalEngineDraft()

@@ -20,8 +20,6 @@
 package com.shifenmiao.common.ai
 
 import com.shifenmiao.base.utils.ActionUtils
-import com.shifenmiao.model.ModelProvider.AppJson
-import kotlinx.serialization.decodeFromString
 import com.shifenmiao.common.manager.AIEngineManager
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.base.utils.StringUtils
@@ -33,15 +31,8 @@ import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.storage.TokenStorage
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiRequestProtocol
-import com.shifenmiao.model.ai.ChatCompletionChunk
-import com.shifenmiao.model.ai.ChatCompletionRequest
-import com.shifenmiao.model.ai.RequestMessage
-import com.shifenmiao.model.ai.RoleType
-import com.shifenmiao.model.ai.StreamOptions
 import com.shifenmiao.model.ai.Usage
 import com.shifenmiao.network.AiRequestUrlResolver
-import com.shifenmiao.network.api.OpenAICompatibleService
-import com.shifenmiao.network.api.OwnProxyAIService
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.t8rin.logger.makeLog
@@ -76,8 +67,6 @@ import java.util.UUID
 @Singleton
 class AIPromptExecutor @Inject constructor(
     private val aiEngineManager: AIEngineManager,
-    private val openAICompatibleService: OpenAICompatibleService,
-    private val ownProxyAIService: OwnProxyAIService,
     private val promptClient: AIPromptClient,
     private val editorUsage: EditorAiUsageRepository,
     private val editorHistory: EditorConversationRepository,
@@ -313,50 +302,18 @@ class AIPromptExecutor @Inject constructor(
         billingGate(engine, input, billing)?.let { return it }
 
         val attempt = editorCall?.let { EditorAttempt(it, engine) }
-        val messages = buildList {
-            if (systemPrompt.isNotBlank()) {
-                add(
-                    RequestMessage.createTextMessage(
-                        role = RoleType.SYSTEM.value,
-                        text = systemPrompt
-                    )
-                )
-            }
-            add(
-                RequestMessage.createTextMessage(
-                    role = RoleType.USER.value,
-                    text = input
-                )
-            )
-        }
-
-        val request = ChatCompletionRequest(
-            model = engine.model.name,
-            messages = messages,
-            stream = true,
-            streamOptions = editorCall?.let { StreamOptions(includeUsage = true) },
-        )
-
         return try {
             val isProxyRoute = AiRequestUrlResolver.shouldUseProxyRequest(engine)
             withContext(ioDispatcher) {
-                val url = AiRequestUrlResolver.resolveRequestUrl(engine)
-                val call = if (AiRequestUrlResolver.shouldUseDirectRequest(engine)) {
-                    val authorization = AiRequestUrlResolver.resolveAuthorizationHeader(engine)
-                    openAICompatibleService.chatWithStreaming(
-                        url = url,
-                        authorization = authorization,
-                        chatCompletionRequest = request
-                    )
-                } else {
-                    ownProxyAIService.chatWithStreaming(
-                        url = url,
-                        chatCompletionRequest = request
-                    )
-                }
+                val call = promptClient.createStreamingCall(
+                    engine = engine,
+                    input = input,
+                    systemPrompt = systemPrompt,
+                    includeUsage = editorCall != null,
+                )
+                val sseParser = AIPromptClient.StreamSseParser(engine.requestProtocol)
 
-                val content = StringBuilder()
-                val reasoning = StringBuilder()
+                var content = ""
                 var totalTokens = 0
                 var errorMessage: String? = null
                 var reachedTerminal = false
@@ -372,53 +329,20 @@ class AIPromptExecutor @Inject constructor(
                         if (body == null) {
                             errorMessage = "Empty response body"
                         } else {
-                            body.byteStream().bufferedReader().use { reader ->
-                                while (true) {
-                                    currentCoroutineContext().ensureActive()
-                                    val line = reader.readLine() ?: break
-                                    val trimmed = line.trim().trimStart('\uFEFF')
-                                    if (!trimmed.startsWith("data:")) continue
-                                    val payload = trimmed.substring("data:".length).trim()
-                                    if (payload.isEmpty()) continue
-                                    if (payload.equals("[DONE]", ignoreCase = true)) {
-                                        reachedTerminal = true
-                                        break
-                                    }
-                                    val chunk = try {
-                                        AppJson.decodeFromString<ChatCompletionChunk>(payload)
-                                    } catch (e: Exception) {
-                                        // 单行解析失败属厂商兼容问题,丢弃该行即可
-                                        makeLog { "AIPromptExecutor: drop malformed SSE line: ${e.message}" }
-                                        continue
-                                    }
-                                    chunk.usage?.takeIf { it.totalTokens > 0 }?.let { attempt?.usage = it }
-                                    if (chunk.errorCode != 0 || chunk.errorMsg.isNotBlank()) {
-                                        errorMessage =
-                                            chunk.errorMsg.ifBlank { "API error code: ${chunk.errorCode}" }
-                                        break
-                                    }
-                                    chunk.usage?.takeIf { it.totalTokens > 0 }
-                                        ?.let { totalTokens = it.totalTokens }
-                                    val choice = chunk.choices.firstOrNull()
-                                    if (chunk.isEnd || !choice?.finishReason.isNullOrBlank()) {
-                                        reachedTerminal = true
-                                    }
-                                    val reasoningDelta = choice?.delta?.reasoningContent?.takeIf { it.isNotEmpty() }
-                                        ?: choice?.message?.reasoningContent
-                                            ?.takeIf { choice.delta == null && it.isNotEmpty() }
-                                    if (!reasoningDelta.isNullOrEmpty()) {
-                                        reasoning.append(reasoningDelta)
-                                        onReasoningDelta(reasoning.toString())
-                                    }
-                                    val delta = choice?.delta?.content?.takeIf { it.isNotEmpty() }
-                                        ?: choice?.message?.content
-                                            ?.takeIf { choice.delta == null && it.isNotEmpty() }
-                                    if (!delta.isNullOrEmpty()) {
-                                        content.append(delta)
-                                        onDelta(content.toString())
-                                    }
-                                }
+                            val coroutineContext = currentCoroutineContext()
+                            val result = body.byteStream().bufferedReader().use { reader ->
+                                sseParser.consumeStream(
+                                    reader = reader,
+                                    onDelta = onDelta,
+                                    onReasoningDelta = onReasoningDelta,
+                                    onUsage = { attempt?.usage = it },
+                                    checkActive = { coroutineContext.ensureActive() },
+                                )
                             }
+                            content = result.content
+                            totalTokens = result.totalTokens
+                            reachedTerminal = result.reachedTerminal
+                            errorMessage = result.errorMessage
                         }
                     }
                 } finally {
@@ -441,9 +365,9 @@ class AIPromptExecutor @Inject constructor(
                         modelName = engine.model.name,
                     )
                 } else {
-                    attempt?.output = content.toString()
+                    attempt?.output = content
                     AIPromptResult(
-                        content = content.toString(),
+                        content = content,
                         isSuccess = true,
                         engineName = engine.name,
                         modelName = engine.model.name,

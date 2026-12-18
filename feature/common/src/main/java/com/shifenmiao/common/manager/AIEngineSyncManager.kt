@@ -45,18 +45,99 @@ class AIEngineSyncManager @Inject constructor(
     dispatchersHolder: DispatchersHolder,
 ) : DispatchersHolder by dispatchersHolder {
 
+    private data class RefreshCallbacks(
+        val onSuccess: () -> Unit,
+        val onFailure: (String) -> Unit,
+    )
+
+    private sealed interface RefreshOutcome {
+        data object Success : RefreshOutcome
+        data class Failure(val message: String) : RefreshOutcome
+    }
+
     private val managerScope = CoroutineScope(SupervisorJob() + ioDispatcher)
+    private val stateLock = Any()
+    private var isRunning = false
+    private var inFlightForceUpdate = false
+    private val activeWaiters = mutableListOf<RefreshCallbacks>()
+    private val pendingForceWaiters = mutableListOf<RefreshCallbacks>()
 
     fun refreshEnginesFromRemote(
         forceUpdate: Boolean = false,
         onSuccess: () -> Unit = {},
         onFailure: (String) -> Unit = {}
     ) {
+        val callbacks = RefreshCallbacks(onSuccess, onFailure)
+        val shouldStart = synchronized(stateLock) {
+            if (!isRunning) {
+                isRunning = true
+                inFlightForceUpdate = forceUpdate
+                activeWaiters.add(callbacks)
+                true
+            } else if (forceUpdate && !inFlightForceUpdate) {
+                makeLog { "AIEngineSyncManager: Refresh in progress, queueing force refresh" }
+                pendingForceWaiters.add(callbacks)
+                false
+            } else {
+                makeLog { "AIEngineSyncManager: Refresh already in progress, joining in-flight request" }
+                activeWaiters.add(callbacks)
+                false
+            }
+        }
+        if (!shouldStart) return
+
         managerScope.launch {
+            var currentForceUpdate = forceUpdate
+            try {
+                while (true) {
+                    val outcome = executeRefreshOnce(currentForceUpdate)
+                    val completedWaiters: List<RefreshCallbacks>
+                    val hasNextForceRefresh: Boolean
+                    synchronized(stateLock) {
+                        completedWaiters = activeWaiters.toList()
+                        activeWaiters.clear()
+                        if (pendingForceWaiters.isNotEmpty()) {
+                            activeWaiters.addAll(pendingForceWaiters)
+                            pendingForceWaiters.clear()
+                            inFlightForceUpdate = true
+                            currentForceUpdate = true
+                            hasNextForceRefresh = true
+                        } else {
+                            isRunning = false
+                            inFlightForceUpdate = false
+                            hasNextForceRefresh = false
+                        }
+                    }
+                    completedWaiters.forEach { waiter ->
+                        when (outcome) {
+                            RefreshOutcome.Success -> waiter.onSuccess()
+                            is RefreshOutcome.Failure -> waiter.onFailure(outcome.message)
+                        }
+                    }
+                    if (!hasNextForceRefresh) break
+                }
+            } catch (t: Throwable) {
+                val strandedWaiters = synchronized(stateLock) {
+                    val all = activeWaiters.toList() + pendingForceWaiters.toList()
+                    activeWaiters.clear()
+                    pendingForceWaiters.clear()
+                    isRunning = false
+                    inFlightForceUpdate = false
+                    all
+                }
+                val message = t.message ?: "Refresh cancelled"
+                strandedWaiters.forEach { it.onFailure(message) }
+                throw t
+            }
+        }
+    }
+
+    private suspend fun executeRefreshOnce(forceUpdate: Boolean): RefreshOutcome {
+        return try {
             val sevenDaysMillis = TimeUnit.DAYS.toMillis(7)
             if (!forceUpdate && !AiConfigVersionStorage.shouldUpdate(sevenDaysMillis)) {
                 makeLog { "AIEngineSyncManager: Refresh skipped, last update within 7 days" }
-                return@launch
+                return RefreshOutcome.Success
             }
 
             if (!forceUpdate && !RateLimiter.shouldProceed(
@@ -65,37 +146,35 @@ class AIEngineSyncManager @Inject constructor(
                 )
             ) {
                 makeLog { "AIEngineSyncManager: Refresh rate limited" }
-                return@launch
+                return RefreshOutcome.Success
             }
 
-            try {
-                val currentVersion = AiConfigVersionStorage.getConfigVersion()
-                val response = apiService.fetchAiConfig(currentVersion)
-                if (response.isSuccessful) {
-                    val configResponse = response.body()
-                    val configData = configResponse?.data
-                    if (configResponse != null && configResponse.code == 0 && configData != null) {
-                        if (configData.engines.isNotEmpty() || configData.models.isNotEmpty()) {
-                            performReplaceUpdate(configData)
-                            AiConfigVersionStorage.saveConfigVersion(configData.version)
-                            AiConfigVersionStorage.saveLastUpdateTime()
-                            makeLog { "AIEngineSyncManager: Config updated to version ${configData.version}" }
-                        }
-                        onSuccess()
-                    } else {
-                        val message = configResponse?.message ?: "Unknown error"
-                        makeLog { "AIEngineSyncManager: Refresh failed: $message" }
-                        onFailure(message)
+            val currentVersion = AiConfigVersionStorage.getConfigVersion()
+            val response = apiService.fetchAiConfig(currentVersion)
+            if (response.isSuccessful) {
+                val configResponse = response.body()
+                val configData = configResponse?.data
+                if (configResponse != null && configResponse.code == 0 && configData != null) {
+                    if (configData.engines.isNotEmpty() || configData.models.isNotEmpty()) {
+                        performReplaceUpdate(configData)
+                        AiConfigVersionStorage.saveConfigVersion(configData.version)
+                        AiConfigVersionStorage.saveLastUpdateTime()
+                        makeLog { "AIEngineSyncManager: Config updated to version ${configData.version}" }
                     }
+                    RefreshOutcome.Success
                 } else {
-                    val message = "HTTP ${response.code()}"
+                    val message = configResponse?.message ?: "Unknown error"
                     makeLog { "AIEngineSyncManager: Refresh failed: $message" }
-                    onFailure(message)
+                    RefreshOutcome.Failure(message)
                 }
-            } catch (e: Exception) {
-                makeLog { "AIEngineSyncManager: Refresh exception: $e" }
-                onFailure(e.message ?: "Unknown error")
+            } else {
+                val message = "HTTP ${response.code()}"
+                makeLog { "AIEngineSyncManager: Refresh failed: $message" }
+                RefreshOutcome.Failure(message)
             }
+        } catch (e: Exception) {
+            makeLog { "AIEngineSyncManager: Refresh exception: $e" }
+            RefreshOutcome.Failure(e.message ?: "Unknown error")
         }
     }
 

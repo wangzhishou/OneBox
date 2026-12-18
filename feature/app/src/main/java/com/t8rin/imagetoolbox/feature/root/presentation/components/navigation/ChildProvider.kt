@@ -1758,7 +1758,6 @@ private fun Screen.AISettings.Type?.toSettingsRoute(): SettingsRoute = when (thi
     Screen.AISettings.Type.WorkingModel -> SettingsRoute.AIWorkingModel
     is Screen.AISettings.Type.AddEngine -> SettingsRoute.AIAddEngine(
         initialProtocol = initialProtocol,
-        importConfig = importConfig,
     )
     Screen.AISettings.Type.Local -> SettingsRoute.AIServiceHub(AIServiceHubTab.Local)
     Screen.AISettings.Type.Multimodal -> SettingsRoute.AIServiceHub(AIServiceHubTab.Multimodal)

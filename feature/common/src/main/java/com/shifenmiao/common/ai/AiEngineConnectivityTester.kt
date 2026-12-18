@@ -273,18 +273,23 @@ object AiEngineConnectivityTester {
             .url(url)
             .addHeader("Content-Type", "application/json")
 
-        if (aiEngine.authorizationCode.isNotBlank()) {
+        if (isAnthropic) {
+            // 与 AnthropicCompatibleService 对齐, 缺这个头真实端点会 400/401
+            requestBuilder.addHeader("anthropic-version", "2023-06-01")
+        }
+
+        if (aiEngine.authType != AuthType.NONE && aiEngine.authorizationCode.isNotBlank()) {
             when {
-                aiEngine.requestProtocol == AiRequestProtocol.ANTHROPIC_COMPATIBLE -> {
+                aiEngine.authType == AuthType.BEARER -> {
+                    if (aiEngine.requestProtocol != AiRequestProtocol.OWN_PROXY) {
+                        requestBuilder.addHeader("Authorization", "Bearer ${aiEngine.authorizationCode}")
+                    }
+                }
+                isAnthropic -> {
                     requestBuilder.addHeader("x-api-key", aiEngine.authorizationCode)
-                    // 与 AnthropicCompatibleService 对齐, 缺这个头真实端点会 400/401
-                    requestBuilder.addHeader("anthropic-version", "2023-06-01")
                 }
                 aiEngine.authType == AuthType.API_KEY -> {
                     requestBuilder.addHeader("api-key", aiEngine.authorizationCode)
-                }
-                aiEngine.requestProtocol != AiRequestProtocol.OWN_PROXY -> {
-                    requestBuilder.addHeader("Authorization", "Bearer ${aiEngine.authorizationCode}")
                 }
             }
         }

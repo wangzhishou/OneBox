@@ -148,9 +148,12 @@ object AiRequestUrlResolver {
     }
 
     fun resolveAuthorizationHeader(engine: AiEngine): String? {
+        if (engine.authType != AuthType.BEARER) return null
         return when (engine.requestProtocol) {
             AiRequestProtocol.ANTHROPIC_COMPATIBLE -> {
-                null
+                engine.authorizationCode
+                    .takeIf { shouldUseDirectRequest(engine) && it.isNotBlank() }
+                    ?.let { "Bearer $it" }
             }
             // Jev: 直连时带用户官网 key; 代理路由不带(由 OkHttp AuthInterceptor 注入 App JWT)
             AiRequestProtocol.JEV -> {

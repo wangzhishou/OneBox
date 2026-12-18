@@ -46,7 +46,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +72,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import kotlin.math.roundToInt
 import com.wanbaohe.base.ui.ClearTextFieldTrailingIcon
 import com.wanbaohe.base.ui.PasswordTextField
@@ -95,7 +93,6 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -120,11 +117,16 @@ import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHeat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHighQuality
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDownload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 
 @Composable
 fun AIEngineSettingsDetailScreen(
@@ -149,9 +151,6 @@ fun AIEngineSettingsDetailScreen(
         }
     } == true
 
-    // 导出入口独立判定(F20): 目前与删除同为本地自有引擎, 拆开是为了后续可按协议收紧
-    // (导出 codec 已带 proxyUrl/proxyPath, Jev 导出再导入可以完整还原)
-    val canExportEngine = canDeleteEngine
 
     val coroutineScope = rememberCoroutineScope()
 
@@ -311,6 +310,7 @@ fun AIEngineSettingsDetailScreen(
             confirmButton = {
                 OnePrimaryButton(
                     text = stringResource(R.string.ai_engine_save_action),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
                     onClick = {
                         showModelValidationErrors = true
                         if (hasValidationErrors) {
@@ -340,6 +340,7 @@ fun AIEngineSettingsDetailScreen(
             dismissButton = {
                 OneSecondaryButton(
                     text = stringResource(CoreR.string.button_cancel),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     onClick = {
                         showModelValidationErrors = false
                         if (component.hasEditingModelChanged()) {
@@ -523,65 +524,10 @@ fun AIEngineSettingsDetailScreen(
             cancelEnabled = true,
             saveEnabled = draftEngine != null && !isSaving,
             saveText = stringResource(R.string.ai_engine_save_action),
-            extraActions = if (canExportEngine) {
-                {
-                    // 本地自有引擎支持导出配置到剪贴板(含 Token, 用于备份/分享);
-                    // 两种形态: JSON 原文 / 导入深链(onebox://action/import_engine?config=...)
-                    var showExportMenu by remember { mutableStateOf(false) }
-                    Box {
-                        GlassIconButton(
-                            onClick = { showExportMenu = true },
-                            showBackground = false,
-                        ) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-                                contentDescription = stringResource(R.string.ai_engine_export_action),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        EnhancedDropdownMenu(
-                            expanded = showExportMenu,
-                            onDismissRequest = { showExportMenu = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.ai_engine_export_menu_json)) },
-                                onClick = {
-                                    showExportMenu = false
-                                    val exported = component.exportConfigToClipboard()
-                                    coroutineScope.launch {
-                                        if (exported) {
-                                            AppToastHost.showToast(
-                                                getString(R.string.ai_engine_export_success)
-                                            )
-                                        } else {
-                                            AppToastHost.showFailureToast(
-                                                getString(R.string.ai_engine_export_failed)
-                                            )
-                                        }
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.ai_engine_export_menu_link)) },
-                                onClick = {
-                                    showExportMenu = false
-                                    val exported = component.exportImportLinkToClipboard()
-                                    coroutineScope.launch {
-                                        if (exported) {
-                                            AppToastHost.showToast(
-                                                getString(R.string.ai_engine_export_success)
-                                            )
-                                        } else {
-                                            AppToastHost.showFailureToast(
-                                                getString(R.string.ai_engine_export_failed)
-                                            )
-                                        }
-                                    }
-                                },
-                            )
-                        }
-                    }
-                }
+            primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
+            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+            dangerIcon = if (canDeleteEngine) {
+                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete
             } else {
                 null
             },
@@ -682,6 +628,7 @@ fun AIEngineSettingsDetailScreen(
             confirmButton = {
                 OnePrimaryButton(
                     text = stringResource(R.string.ai_engine_set_default_confirm),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                     onClick = {
                         if (!component.setDraftAsCurrentDefault()) {
                             coroutineScope.launch {
@@ -697,6 +644,7 @@ fun AIEngineSettingsDetailScreen(
             dismissButton = {
                 OneSecondaryButton(
                     text = stringResource(R.string.ai_engine_set_default_later),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     onClick = dismissAndExit,
                 )
             },
@@ -719,6 +667,7 @@ fun AIEngineSettingsDetailScreen(
                 OneBoxDangerButton(
                     text = stringResource(R.string.ai_engine_delete_action),
                     enabled = !isDeleting,
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                     onClick = {
                         component.deleteLocalModel(model) { success ->
                             coroutineScope.launch {
@@ -743,6 +692,7 @@ fun AIEngineSettingsDetailScreen(
             dismissButton = {
                 OneSecondaryButton(
                     text = stringResource(CoreR.string.button_cancel),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     onClick = { pendingDeleteModel = null },
                 )
             },
@@ -766,6 +716,7 @@ fun AIEngineSettingsDetailScreen(
                 OneBoxDangerButton(
                     text = stringResource(R.string.ai_engine_delete_action),
                     enabled = !isDeleting,
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                     onClick = {
                         component.deleteLocalEngine { success ->
                             coroutineScope.launch {
@@ -791,6 +742,7 @@ fun AIEngineSettingsDetailScreen(
             dismissButton = {
                 OneSecondaryButton(
                     text = stringResource(CoreR.string.button_cancel),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     onClick = { pendingDeleteEngine = false },
                 )
             },
@@ -1098,7 +1050,8 @@ private fun ModelSelectionSection(
                 )
                 OneSecondaryButton(
                     text = stringResource(R.string.ai_engine_view_models),
-                    onClick = onShowRemoteModels
+                    onClick = onShowRemoteModels,
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility,
                 )
             }
         }
@@ -1111,7 +1064,8 @@ private fun ModelSelectionSection(
             )
             OneSecondaryButton(
                 text = stringResource(R.string.ai_engine_add_model),
-                onClick = onAddModel
+                onClick = onAddModel,
+                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
             )
             if (canLoadRemote) {
                 OnePrimaryButton(
@@ -1443,7 +1397,8 @@ private fun ParameterCardContent(
                     onClick = {
                         onNavigateToCloudStorage()
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
                 )
             } else {
                 Text(
@@ -1506,7 +1461,8 @@ private fun ParameterCardContent(
                     onClick = {
                         onNavigateToCloudStorage()
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
                 )
             }
         }
@@ -1520,6 +1476,7 @@ private fun ParameterCardContent(
             onClick = onResetRemoteModelOverrides,
             enabled = engine.model.hasLocalOverrides,
             modifier = Modifier.fillMaxWidth(),
+            leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
         )
         Text(
             text = stringResource(R.string.ai_engine_model_restore_defaults_desc),
@@ -1728,12 +1685,14 @@ private fun ParameterValueInputDialog(
         confirmButton = {
             OnePrimaryButton(
                 text = stringResource(CoreR.string.button_confirm),
+                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                 onClick = ::submit,
             )
         },
         dismissButton = {
             OneSecondaryButton(
                 text = stringResource(CoreR.string.button_cancel),
+                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 onClick = onDismiss,
             )
         },
