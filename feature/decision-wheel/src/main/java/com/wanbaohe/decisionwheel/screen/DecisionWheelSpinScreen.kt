@@ -97,6 +97,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChangeCircle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.wanbaohe.com.color.ColorGenerator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
@@ -623,6 +624,7 @@ private fun ResultDialog(
 
                     OneSecondaryButton(
                         text = stringResource(R.string.close),
+                        leadingIcon = Icons.Outlined.LineClose,
                         onClick = onDismiss,
                     )
 

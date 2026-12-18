@@ -48,7 +48,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -56,6 +55,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,7 +71,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -88,6 +87,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAssistant
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExitToApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
@@ -102,7 +103,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
-import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -257,7 +257,7 @@ fun DecisionWheelEditorScreen(
                     .fillMaxWidth()
                     .weight(1f),
                 contentPadding = PaddingValues(bottom = OneBoxDesignSystem.itemSpacing),
-                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)
+                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
             ) {
                 itemsIndexed(
                     items = uiState.options,
@@ -284,7 +284,12 @@ fun DecisionWheelEditorScreen(
                         },
                         onMoveUp = { component.moveOption(index, index - 1) },
                         onMoveDown = { component.moveOption(index, index + 1) },
-                        onRestore = { component.setOptionEnabled(option.id, true) }
+                        onRestore = { component.setOptionEnabled(option.id, true) },
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                        ),
                     )
                 }
             }
@@ -345,6 +350,7 @@ fun DecisionWheelEditorScreen(
         confirmButton = {
             OneBoxDangerButton(
                 text = stringResource(R.string.discard_action),
+                leadingIcon = Icons.Outlined.LineExitToApp,
                 onClick = {
                     showDiscardConfirm = false
                     component.goBack()
@@ -354,6 +360,7 @@ fun DecisionWheelEditorScreen(
         dismissButton = {
             OneSecondaryButton(
                 text = stringResource(R.string.cancel),
+                leadingIcon = Icons.Outlined.LineClose,
                 onClick = { showDiscardConfirm = false },
             )
         }
@@ -473,7 +480,8 @@ private fun OptionEditRow(
     onDelete: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
-    onRestore: () -> Unit
+    onRestore: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val nameState = rememberTextFieldState(initialText = option.name)
     LaunchedEffect(option.id) {
@@ -491,27 +499,22 @@ private fun OptionEditRow(
             }
     }
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = OneBoxDesignSystem.listRowShape,
-        style = OneBoxDesignSystem.sectionGlassStyle,
-        borderWidth = 0.dp,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+        OneBoxOutlinedTextField(
+            state = nameState,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.option_name)) },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = FontWeight.Medium,
+            ),
+            leadingIcon = {
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(28.dp)
                         .clip(CircleShape)
                         .background(option.color)
                         .clickable(role = Role.Button, onClick = onColorClick),
@@ -521,53 +524,15 @@ private fun OptionEditRow(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     )
                 }
-
-                GlassSurface(
-                    modifier = Modifier.weight(1f),
-                    shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
-                    style = GlassStyle.Thin,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    borderWidth = 0.dp,
-                ) {
-                    BasicTextField(
-                        state = nameState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
-                        decorator = { innerTextField ->
-                            Box(contentAlignment = Alignment.CenterStart) {
-                                if (nameState.text.isEmpty()) {
-                                    Text(
-                                        text = stringResource(R.string.option_name),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                innerTextField()
-                            }
-                        }
-                    )
-                }
-
-                CompactIconAction(
+            },
+            trailingIcon = {
+                IconButton(
                     onClick = onDelete,
                     enabled = canDelete,
-                    containerColor = if (canDelete) {
-                        MaterialTheme.colorScheme.errorContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
+                    modifier = Modifier.alpha(if (canDelete) 1f else DisabledAlpha),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
@@ -580,111 +545,84 @@ private fun OptionEditRow(
                         modifier = Modifier.size(18.dp),
                     )
                 }
+            },
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.option_weight),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            WeightStepper(
+                weight = option.weight,
+                onChange = onWeightChange
+            )
+
+            if (sharePercent != null) {
+                Text(
+                    text = "$sharePercent%",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.option_weight),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                WeightStepper(
-                    weight = option.weight,
-                    onChange = onWeightChange
-                )
-
-                if (sharePercent != null) {
+            if (!option.enabled) {
+                GlassTextButton(
+                    onClick = onRestore,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    modifier = Modifier.height(30.dp)
+                ) {
                     Text(
-                        text = "$sharePercent%",
+                        text = stringResource(R.string.option_removed_badge),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
+            }
 
-                if (!option.enabled) {
-                    GlassTextButton(
-                        onClick = onRestore,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        modifier = Modifier.height(30.dp)
+            Spacer(modifier = Modifier.weight(1f))
+
+            GlassSurface(
+                shape = OneBoxDesignSystem.pillShape,
+                style = GlassStyle.Thin,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                borderWidth = 0.dp,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
+                ) {
+                    PillMiniIconButton(
+                        onClick = onMoveUp,
+                        enabled = canMoveUp,
                     ) {
-                        Text(
-                            text = stringResource(R.string.option_removed_badge),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer
+                        Icon(
+                            imageVector = Icons.Outlined.LineKeyboardArrowUp,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    PillMiniIconButton(
+                        onClick = onMoveDown,
+                        enabled = canMoveDown,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                GlassSurface(
-                    shape = OneBoxDesignSystem.pillShape,
-                    style = GlassStyle.Thin,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    borderWidth = 0.dp,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
-                    ) {
-                        PillMiniIconButton(
-                            onClick = onMoveUp,
-                            enabled = canMoveUp,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.LineKeyboardArrowUp,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                        PillMiniIconButton(
-                            onClick = onMoveDown,
-                            enabled = canMoveDown,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.LineKeyboardArrowDown,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                    }
-                }
             }
-        }
-    }
-}
-
-@Composable
-private fun CompactIconAction(
-    onClick: () -> Unit,
-    enabled: Boolean,
-    containerColor: Color,
-    content: @Composable () -> Unit,
-) {
-    GlassSurface(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .size(36.dp)
-            .alpha(if (enabled) 1f else DisabledAlpha),
-        shape = CircleShape,
-        style = GlassStyle.Thin,
-        color = containerColor,
-        borderWidth = 0.dp,
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            content()
         }
     }
 }
@@ -841,6 +779,7 @@ private fun AddOptionDialog(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OneSecondaryButton(
                     text = stringResource(R.string.add_and_continue),
+                    leadingIcon = Icons.Outlined.Add,
                     onClick = {
                         val raw = nameState.text.toString()
                         if (raw.isNotBlank()) {
@@ -852,6 +791,7 @@ private fun AddOptionDialog(
                 )
                 OnePrimaryButton(
                     text = stringResource(R.string.add),
+                    leadingIcon = Icons.Outlined.Check,
                     onClick = {
                         val raw = nameState.text.toString()
                         if (raw.isNotBlank()) onAdd(raw)
@@ -863,6 +803,7 @@ private fun AddOptionDialog(
         dismissButton = {
             OneSecondaryButton(
                 text = stringResource(R.string.cancel),
+                leadingIcon = Icons.Outlined.LineClose,
                 onClick = onDismiss,
             )
         }
@@ -923,6 +864,7 @@ private fun OptionColorDialog(
         confirmButton = {
             OneSecondaryButton(
                 text = stringResource(R.string.close),
+                leadingIcon = Icons.Outlined.LineClose,
                 onClick = onDismiss,
             )
         }
@@ -1030,11 +972,22 @@ private fun AiCreateDialog(
                 enabled = !generating && promptState.text.isNotBlank(),
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                leadingIcon = {
+                    OneBoxButtonIcon(
+                        imageVector = if (suggestions.isEmpty()) {
+                            Icons.Outlined.LineAutoFix
+                        } else {
+                            Icons.Outlined.Add
+                        },
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                },
             )
         },
         dismissButton = {
             OneSecondaryButton(
                 text = stringResource(R.string.cancel),
+                leadingIcon = Icons.Outlined.LineClose,
                 onClick = onDismiss,
             )
         }

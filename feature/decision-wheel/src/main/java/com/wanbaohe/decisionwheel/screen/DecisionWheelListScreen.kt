@@ -63,6 +63,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -144,6 +145,7 @@ fun DecisionWheelListScreen(
             confirmButton = {
                 OneBoxDangerButton(
                     text = stringResource(R.string.delete),
+                    leadingIcon = Icons.Outlined.Delete,
                     onClick = {
                         router.deleteWheel(wheel.id)
                         pendingDelete = null
@@ -153,6 +155,7 @@ fun DecisionWheelListScreen(
             dismissButton = {
                 OneSecondaryButton(
                     text = stringResource(R.string.cancel),
+                    leadingIcon = Icons.Outlined.LineClose,
                     onClick = { pendingDelete = null },
                 )
             }
