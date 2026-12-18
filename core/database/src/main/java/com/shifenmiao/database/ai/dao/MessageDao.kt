@@ -121,7 +121,30 @@ interface MessageDao {
     @Query("SELECT * FROM message WHERE conversation_id = :conversationId ORDER BY created_at DESC")
     fun getMessagesFlow(conversationId: String): Flow<List<MessageEntity>>
 
-    @Query("SELECT * FROM message WHERE conversation_id = :conversationId ORDER BY created_at DESC LIMIT :limit")
+    @Query(
+        """
+        SELECT * FROM message
+        WHERE conversation_id = :conversationId
+          AND (
+            expired = 0
+            OR completion_id IN (
+              SELECT completion_id FROM message
+              WHERE conversation_id = :conversationId
+                AND role = 'assistant'
+                AND (
+                  finish_reason LIKE 'error:%'
+                  OR (TRIM(answer) LIKE 'HTTP %' AND INSTR(answer, char(10) || 'URL:') > 0)
+                  OR TRIM(answer) LIKE 'IO error while%'
+                  OR TRIM(answer) LIKE 'Failed to extract error details%'
+                  OR TRIM(answer) LIKE 'Connection interrupted before the response completed.%'
+                  OR TRIM(answer) LIKE '连接中断，回答未完成。%'
+                )
+            )
+          )
+        ORDER BY created_at DESC
+        LIMIT :limit
+        """
+    )
     fun getMessagesFlowPaged(conversationId: String, limit: Int = 50): Flow<List<MessageEntity>>
 
     @Query("SELECT * FROM message WHERE conversation_id = :conversationId ORDER BY created_at DESC")
@@ -140,9 +163,6 @@ interface MessageDao {
 
     @Query("SELECT * FROM message WHERE question LIKE :searchString OR answer LIKE :searchString ORDER BY created_at DESC")
     fun searchQuestionOrAnswer(searchString: String): Flow<List<MessageEntity>>
-
-    @Query("UPDATE message SET expired = :expired WHERE completion_id = :completionId")
-    suspend fun updateMessageEntityExpiredByCompletionId(completionId: String, expired: Boolean = true): Int
 
     /**
      * 流式草稿增量落库：只更新已生成正文，不动其余列。

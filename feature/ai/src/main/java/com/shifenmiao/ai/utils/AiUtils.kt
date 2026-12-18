@@ -79,13 +79,12 @@ object AiUtils {
     fun isPrompt(conversation: Conversation) = conversation.entryType == AIConversationEntryType.PROMPT
 
     /**
-     * 不需要代理的情况 和 付费模型
+     * 仅走我方代理且非免费标记的模型才需要扣积分；
+     * 端侧本地引擎与 BYOK 直连引擎永远不扣积分。
      */
     fun isNotFree(conversation: Conversation): Boolean {
-        // 端侧本地引擎永远不扣积分(本地模型记录为了展示"免费"角标会标 free=true,
-        // 不能让它漏进扣费判定)
         if (conversation.engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE) return false
-        return canProxy(conversation) || conversation.engine.model.free
+        return canProxy(conversation) && !conversation.engine.model.free
     }
 
     /**

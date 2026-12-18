@@ -294,7 +294,7 @@ sealed class MessageUiModel(open val id: String) {
         ): List<MessageUiModel> {
             val normalizedMessage = message.normalizedFor(conversation.isDuel, user = true)
             val idPrefix = "${effectiveCompletionId}_${RoleType.USER.value}"
-            if (!conversation.isDuel && message.question.isNotBlank()) {
+            if (!conversation.isDuel && (message.question.isNotBlank() || message.attachmentsJson.isNotBlank())) {
                 val attachments = if (message.attachmentsJson.isBlank()) {
                     null
                 } else {

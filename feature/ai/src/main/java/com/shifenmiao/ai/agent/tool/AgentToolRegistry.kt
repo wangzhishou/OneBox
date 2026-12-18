@@ -36,6 +36,7 @@ import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.ai.agent.callback.ToolCallback
 import com.shifenmiao.ai.agent.tool.expression.AgentToolExpressionValidationResult
 import com.shifenmiao.ai.agent.tool.expression.AgentToolExpressionValidator
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -404,6 +405,8 @@ class AgentToolRegistry @Inject constructor(
                 maybeInjectDeepLinks(tool, executed),
                 toolName = toolName
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AgentToolResult(
                 content = "Tool execution failed: ${e.message ?: "Unknown error"}",
@@ -455,6 +458,8 @@ class AgentToolRegistry @Inject constructor(
                 maybeInjectDeepLinks(tool, executed),
                 toolName = toolName
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             AgentToolResult(
                 content = "Tool execution failed: ${e.message ?: "Unknown error"}",

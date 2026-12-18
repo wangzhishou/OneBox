@@ -109,10 +109,11 @@ object ContextWindowManager {
         if (budget <= 0) {
             "ContextWindowManager: budget <= 0 (window=$contextWindowTokens, reserve=$outputReserve)"
                 .makeLog("ContextWindow")
-            // 至少保留最后一条；此处无 segment 概念，droppedSegmentCount 置 0 不插占位
+            // 至少保留最后一个语义段（确保 Responses 独立工具输出链不被拆散）；此处 droppedSegmentCount 置 0 不插占位
+            val lastSegmentMessages = segmentMessages(messages).lastOrNull()?.messages ?: messages.takeLast(1)
             return FitResult(
-                kept = messages.takeLast(1),
-                evicted = messages.dropLast(1),
+                kept = lastSegmentMessages,
+                evicted = messages.dropLast(lastSegmentMessages.size),
                 droppedSegmentCount = 0,
             )
         }
@@ -124,12 +125,12 @@ object ContextWindowManager {
         if (systemTokens >= budget) {
             "ContextWindowManager: system prompt alone ($systemTokens) exceeds budget ($budget)"
                 .makeLog("ContextWindow")
-            // system prompt 本身就超标，只保留 system + 最后一条消息
-            val lastMsg = conversationMessages.lastOrNull()
+            // system prompt 本身就超标，只保留 system + 最后一个语义段（确保本轮工具输出链不被拆散）
+            val lastSegment = segmentMessages(conversationMessages).lastOrNull()
                 ?: return FitResult(systemMessages, emptyList(), 0)
             return FitResult(
-                kept = systemMessages + lastMsg,
-                evicted = conversationMessages.dropLast(1),
+                kept = systemMessages + lastSegment.messages,
+                evicted = conversationMessages.dropLast(lastSegment.messages.size),
                 droppedSegmentCount = 0,
             )
         }
@@ -143,12 +144,18 @@ object ContextWindowManager {
         val selectedSegments = mutableListOf<MessageSegment>()
         var usedTokens = 0
 
-        // 最后一个 segment（当前用户问题）必须保留
+        // 最后一个 segment（当前用户问题或本轮工具结果链）必须保留；
+        // 若本身是工具输出链且超出预算，则按比例截断内容但保留所有 toolCallId。
         if (segments.isNotEmpty()) {
             val lastSegment = segments.last()
             val lastTokens = TokenEstimator.estimateMessages(lastSegment.messages)
-            selectedSegments.add(0, lastSegment)
-            usedTokens += lastTokens
+            val fittedLast = if (lastTokens > remainingBudget && lastSegment is MessageSegment.ToolCallChain) {
+                truncateToolResults(lastSegment, remainingBudget, allowOverBudget = true) ?: lastSegment
+            } else {
+                lastSegment
+            }
+            selectedSegments.add(0, fittedLast)
+            usedTokens += TokenEstimator.estimateMessages(fittedLast.messages)
         }
 
         // 从倒数第二个 segment 开始向前填充
@@ -192,6 +199,7 @@ object ContextWindowManager {
      *
      * 分组规则：
      * - assistant(tool_calls) + 后续连续的 tool(result) → 一个 ToolCallChain segment
+     * - 连续的独立 tool(result)（如 Responses API 使用 previousResponseId 仅发送本轮工具输出时）→ 一个 ToolCallChain segment
      * - 其他消息各自独立为 SingleMessage segment
      */
     private fun segmentMessages(messages: List<LlmMessage>): List<MessageSegment> {
@@ -224,6 +232,17 @@ object ContextWindowManager {
 
                 segments.add(MessageSegment.ToolCallChain(chainMessages))
                 i = j
+            } else if (msg.role == "tool") {
+                // Responses API 使用 previousResponseId 时请求仅含本轮 tool results（无前置 assistant tool_calls），
+                // 将连续独立 tool 输出合并为一个原子段，避免超预算时被逐条裁掉。
+                val chainMessages = mutableListOf(msg)
+                var j = i + 1
+                while (j < messages.size && messages[j].role == "tool") {
+                    chainMessages.add(messages[j])
+                    j++
+                }
+                segments.add(MessageSegment.ToolCallChain(chainMessages))
+                i = j
             } else {
                 segments.add(MessageSegment.SingleMessage(msg))
                 i++
@@ -236,11 +255,14 @@ object ContextWindowManager {
     /**
      * 对工具调用链中的 tool result 内容进行截断，尝试适配剩余预算。
      *
-     * @return 截断后的 segment，如果截断后仍超出预算则返回 null
+     * @param allowOverBudget 为 true 时（用于必须保留的最后一段工具输出），即使受最小字符数下限影响
+     *                        仍略超预算，也返回截断后的结果而非丢弃，确保所有 toolCallId 完整保留。
+     * @return 截断后的 segment，如果截断后仍超出预算且不允许超标则返回 null
      */
     private fun truncateToolResults(
         segment: MessageSegment,
-        tokenBudget: Int
+        tokenBudget: Int,
+        allowOverBudget: Boolean = false,
     ): MessageSegment? {
         if (segment !is MessageSegment.ToolCallChain) return null
 
@@ -253,7 +275,7 @@ object ContextWindowManager {
                 val text = msg.textContent()
                 if (text.length > MIN_TOOL_RESULT_CHARS) {
                     // 按字符比例截断，但委托给 ToolResultTruncator 的内容感知截断
-                    val ratio = tokenBudget.toFloat() / originalTokens
+                    val ratio = (tokenBudget.toFloat() / originalTokens).coerceAtLeast(0f)
                     val targetChars = maxOf(
                         MIN_TOOL_RESULT_CHARS,
                         (text.length * ratio).toInt()
@@ -276,7 +298,7 @@ object ContextWindowManager {
         }
 
         val truncatedTokens = TokenEstimator.estimateMessages(truncatedMessages)
-        return if (truncatedTokens <= tokenBudget) {
+        return if (truncatedTokens <= tokenBudget || allowOverBudget) {
             MessageSegment.ToolCallChain(truncatedMessages)
         } else {
             null // 即使截断也放不下

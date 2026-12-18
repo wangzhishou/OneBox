@@ -410,8 +410,18 @@ open class AIChatBaseComponent @AssistedInject internal constructor(
         lastUserMessagePreview = ""
     )
 
+    /**
+     * 切换/新建会话前中止正在进行的流式回合，避免旧流事件串入新会话。
+     * 子类可覆写以同步更新代际号、看门狗与 Agent shutdown 状态。
+     */
+    protected open fun stopActiveTurnForConversationSwitch() {
+        fetchJob?.cancel()
+        fetchJob = null
+    }
+
     fun changeConversationId(newId: String) {
         componentScope.launch {
+            stopActiveTurnForConversationSwitch()
             if (messages.isEmpty()) {
                 ActionUtils.showToast(applicationContext.getString(R.string.already_new_chat))
             }

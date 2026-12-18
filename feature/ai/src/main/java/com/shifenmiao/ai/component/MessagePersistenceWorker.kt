@@ -184,7 +184,7 @@ class MessagePersistenceWorker(
                 "expected=$expectedCompletionId".makeLog("MessagePersistenceWorker")
             return@withContext null
         }
-        if (question.question.isBlank()) return@withContext null
+        if (question.question.isBlank() && question.attachmentsJson.isBlank()) return@withContext null
 
         val answer = sharedState.answerMessageEntity.value
         val now = Date()
@@ -485,14 +485,13 @@ class MessagePersistenceWorker(
      * 语义分类 / HTTP 状态码写进 `finish_reason`（`error:<status>:<code>`），
      * 供重启后重新渲染错误卡片；原始 URL / 响应体只进 logcat。
      *
-     * @param skipPoints  true 时跳过积分扣减(用于内容风控拒绝且本轮零产出等
-     *                    未产生任何有效内容的场景); 默认 false 保持既有行为。
+     * @param skipPoints  默认 true，失败轮次不扣积分且不按全量历史本地估算 token。
      */
     suspend fun renderErrorUIForChat(
         error: AiChatError,
         questionMessageEntityList: List<MessageEntity>? = null,
         reasoningTime: Long = 0L,
-        skipPoints: Boolean = false,
+        skipPoints: Boolean = true,
         draft: StreamDraft? = null,
     ) {
         // 终态已到：封住本回合还在排队的草稿写入，错误消息随后复用同一组 id 落库。
@@ -510,8 +509,6 @@ class MessagePersistenceWorker(
         streamContentProcessor.updatePlaceHolderMessage()
 
         questionMessageEntityList?.let { list ->
-            // 仅在无累积服务器 usage 时才使用本地估算，避免覆写已累积的真实数据
-            calculateUsageIfNull(null, list)
             val currentTime = Date()
             val insertCompletionId = sharedState.questionMessageEntity.value.completionId
             sharedState.setQuestionMessage(sharedState.questionMessageEntity.value.copy(
@@ -552,7 +549,7 @@ class MessagePersistenceWorker(
                 messageIncrement = messagePairCountIncrement(sharedState.answerMessageEntity.value.id),
                 timestamp = currentTime.time
             )
-            if (!skipPoints) {
+            if (!skipPoints && sharedState.answerMessageEntity.value.totalTokens > 0) {
                 consumePoints(sharedState.answerMessageEntity.value)
             }
         }

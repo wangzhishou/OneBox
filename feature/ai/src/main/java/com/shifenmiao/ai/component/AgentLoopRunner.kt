@@ -591,17 +591,22 @@ class AgentLoopRunner(
             // 流中途异常时 afterLlmTurn 不触发,由 execute() 的异常出口走 onLoopError.
             var turnUsage: Usage? = null
             var streamAborted = false
+            var turnErrored = false
             streamCollector.collectStream(
                 followUpFlow.onEach { event ->
                     when (event) {
                         is LlmStreamEvent.UsageUpdated -> turnUsage = event.usage
                         is LlmStreamEvent.StreamAborted -> streamAborted = true
+                        is LlmStreamEvent.Error -> turnErrored = true
                         else -> Unit
                     }
                 },
                 questionMessages,
                 watchdogReason,
             )
+            if (turnErrored) {
+                return false
+            }
             if (!streamAborted) {
                 agentLoopInterceptors.forEachInterceptor { it.afterLlmTurn(turnContext, turnUsage) }
                 break

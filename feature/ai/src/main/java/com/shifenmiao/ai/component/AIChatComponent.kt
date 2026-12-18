@@ -412,8 +412,19 @@ open class AIChatComponent @AssistedInject internal constructor(
      * （template 仅作填充词，置空避免发送时重复拼接）。
      * 不传系统 prompt：Agent 工作模式根据输入文案自行发现并使用工具。
      */
+    override fun stopActiveTurnForConversationSwitch() {
+        chatGeneration.incrementAndGet()
+        streamContentProcessor.stopStreamWatchdog()
+        streamTimeoutByWatchdog = false
+        agentLoopOrchestrator.beginShutdown()
+        fetchJob?.cancel()
+        fetchJob = null
+        _chatUIState.value = _chatUIState.value.copy(chatActive = false)
+    }
+
     fun startGuidedConversation(guide: Conversation) {
         componentScope.launch {
+            stopActiveTurnForConversationSwitch()
             val fillIn = guide.template?.trim().orEmpty()
             clearMessages()
             // 引导会话也是全新会话：与 changeConversationId 共用同一套重置，
@@ -598,6 +609,8 @@ open class AIChatComponent @AssistedInject internal constructor(
         attachments: List<AttachedMedia> = emptyList(),
         enableReasoning: Boolean? = null,
         systemPromptOverride: String? = null,
+        excludeCompletionId: String? = null,
+        onValidatedBeforeStart: (suspend () -> Unit)? = null,
         onNext: () -> Unit = {}
     ) {
         if (!_conversation.value.engine.hasAvailableChatRoute()) {
@@ -616,7 +629,11 @@ open class AIChatComponent @AssistedInject internal constructor(
                 ?: (_conversation.value.engine.model.canReasoning && AIChatStorage.isEnableReasoning.value)
             val mutableMessageContent = templateContent.trim() + messageContent.trim()
             questionMessageEntityList.clear()
-            questionMessageEntityList = prepareQuestionMessages(mutableMessageContent, attachments)
+            questionMessageEntityList = prepareQuestionMessages(
+                messageContent = mutableMessageContent,
+                attachments = attachments,
+                excludeCompletionId = excludeCompletionId
+            )
             if (!validateUserCanChat(questionMessageEntityList)) {
                 return@launch
             }
@@ -624,6 +641,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                 .lastOrNull { it.role == RoleType.USER.value }
                 ?.copy()
                 ?: return@launch
+            onValidatedBeforeStart?.invoke()
             onNext()
             prepareUIForChat(currentQuestionEntity)
             try {
@@ -679,10 +697,18 @@ open class AIChatComponent @AssistedInject internal constructor(
         }
     }
 
-    private fun prepareQuestionMessages(messageContent: String, attachments: List<AttachedMedia> = emptyList()): MutableList<MessageEntity> {
+    private fun prepareQuestionMessages(
+        messageContent: String,
+        attachments: List<AttachedMedia> = emptyList(),
+        excludeCompletionId: String? = null
+    ): MutableList<MessageEntity> {
         val questionMessageEntityList = mutableListOf<MessageEntity>()
+        val historySnapshot = synchronized(messages) { messages.toList() }
         questionMessageEntityList.addAll(
-            messages.reversed().filter { it.isValidHistoryContextMessage() }
+            historySnapshot.reversed().filter {
+                it.isValidHistoryContextMessage() &&
+                    (excludeCompletionId == null || it.completionId != excludeCompletionId)
+            }
         )
         val entity = MessageEntity(
             completionId = "${Date().time}${System.nanoTime()}${(1000..9999).random()}",
@@ -728,7 +754,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         error: AiChatError,
         questionMessageEntityList: List<MessageEntity>? = null,
         draft: MessagePersistenceWorker.StreamDraft? = null,
-        skipPoints: Boolean = false
+        skipPoints: Boolean = true
     ) {
         messagePersistenceWorker.renderErrorUIForChat(
             error = error,
@@ -908,11 +934,13 @@ open class AIChatComponent @AssistedInject internal constructor(
 
             streamContentProcessor.startStreamWatchdog(reason = "executeStreamingChat")
             var firstTurnAborted = false
+            var firstTurnErrored = false
             try {
                 resultFlow.onEach { streamEvent ->
                     when (streamEvent) {
                         is LlmStreamEvent.UsageUpdated -> firstTurnUsage = streamEvent.usage
                         is LlmStreamEvent.StreamAborted -> firstTurnAborted = true
+                        is LlmStreamEvent.Error -> firstTurnErrored = true
                         else -> Unit
                     }
                 }.collect { streamEvent: LlmStreamEvent ->
@@ -939,6 +967,11 @@ open class AIChatComponent @AssistedInject internal constructor(
             // 中途异常已由上面 catch 走 onLoopError, 不会执行到这里.
             agentLoopInterceptors.forEachInterceptor { it.afterLlmTurn(firstTurnContext, firstTurnUsage) }
 
+            if (firstTurnErrored || _chatUIState.value.pageState == PageState.ERROR) {
+                // 已由 handleLlmEvent(Error) 落错误卡：阻断后续工具循环与完成覆盖
+                return
+            }
+
             if (firstTurnAborted) {
                 // 首轮流异常中断(未收到协议结束标记连接即关闭): 已流出的内容不完整,
                 // 直接走错误 UI, 不进入 Agent Loop / 完成持久化路径(避免为失败轮次扣积分)。
@@ -961,6 +994,9 @@ open class AIChatComponent @AssistedInject internal constructor(
                     tools = tools,
                     chatMode = chatMode,
                 )
+                if (_chatUIState.value.pageState == PageState.ERROR) {
+                    return
+                }
                 // Agent Loop 完成后持久化消息（包含工具调用链 JSON）。
                 // 触顶暂停时 paused=true：内容照常落库，评价/标题等终态副作用延后到续跑结束。
                 messagePersistenceWorker.calculateUsageIfNull(null, questionMessageEntityList)
@@ -1057,13 +1093,6 @@ open class AIChatComponent @AssistedInject internal constructor(
 
         when (streamEvent) {
             is LlmStreamEvent.Error -> {
-                // 内容风控拒绝且本轮零产出(无累积 usage、无可见内容)时不扣积分;
-                // Agent 跑到一半被拒的场景仍有累积 usage, 按既有错误路径正常计费。
-                val nothingProduced = _answerMessageEntity.value.totalTokens == 0 &&
-                    _answerMessageEntity.value.answer.isBlank() &&
-                    _answerMessageEntity.value.reasoningContent.isBlank()
-                val skipPoints = streamEvent.errorCode == AiUtils.ERROR_CODE_CONTENT_FILTER &&
-                    nothingProduced
                 renderErrorUIForChat(
                     AiChatErrorFactory.fromStreamError(
                         errorCode = streamEvent.errorCode,
@@ -1072,7 +1101,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                     ),
                     questionMessageEntityList,
                     draft = draft,
-                    skipPoints = skipPoints
+                    skipPoints = true
                 )
             }
 
@@ -1391,13 +1420,16 @@ open class AIChatComponent @AssistedInject internal constructor(
     }
 
     fun retryChat() {
-        if (_questionMessageEntity.value.question.isNotEmpty()) {
+        val currentQuestion = _questionMessageEntity.value
+        if (currentQuestion.question.isNotEmpty() || currentQuestion.attachmentsJson.isNotBlank()) {
             componentScope.launch(ioDispatcher) {
                 val attachments = attachmentUploadCoordinator.resolveAttachmentsFromJson(
-                    _questionMessageEntity.value.attachmentsJson
+                    currentQuestion.attachmentsJson
                 )
                 startChatWithStreaming(
-                    messageContent = _questionMessageEntity.value.question,
+                    messageContent = currentQuestion.question,
+                    // question 已在首轮发送时包含模板文本，重试不再重复拼接 template
+                    templateContent = "",
                     attachments = attachments
                 ) {}
             }
@@ -1405,24 +1437,35 @@ open class AIChatComponent @AssistedInject internal constructor(
     }
 
     fun reGenerateMessage(completionId: String) {
-        componentScope.launch(Dispatchers.IO) {
-            if (completionId.isNotEmpty()) {
-                val rowId = messageDao.updateMessageEntityExpiredByCompletionId(
-                    completionId,
-                    true
-                )
-                if (rowId > 0) {
-                    messages.removeAll {
-                        it.completionId == completionId
-                    }
-                    messageDao.queryQuestionAndAnswerByCompletionId(completionId)
-                        .let {
-                            _questionMessageEntity.value = it.first()
-                            _answerMessageEntity.value = it.last()
-                            retryChat()
-                        }
-                }
+        if (completionId.isBlank()) return
+        componentScope.launch(ioDispatcher) {
+            val existing = messageDao.queryQuestionAndAnswerByCompletionId(completionId)
+            val existingQuestion = existing.firstOrNull { it.role == RoleType.USER.value }
+                ?: existing.firstOrNull()
+                ?: return@launch
+            if (existingQuestion.question.isBlank() && existingQuestion.attachmentsJson.isBlank()) {
+                return@launch
             }
+            val attachments = attachmentUploadCoordinator.resolveAttachmentsFromJson(
+                existingQuestion.attachmentsJson
+            )
+            // 先完成附件解析和路由/内容/核验/积分预检，全部通过后再物理删除旧 Q&A，
+            // 避免预检失败时旧回答永久丢失且没有新回答。
+            startChatWithStreaming(
+                messageContent = existingQuestion.question,
+                templateContent = "",
+                attachments = attachments,
+                excludeCompletionId = completionId,
+                onValidatedBeforeStart = {
+                    val deleted = messageDao.deleteMessagesByCompletionId(completionId)
+                    if (deleted > 0) {
+                        synchronized(messages) {
+                            messages.removeAll { it.completionId == completionId }
+                        }
+                        streamContentProcessor.invalidateMessageCache()
+                    }
+                }
+            ) {}
         }
     }
 

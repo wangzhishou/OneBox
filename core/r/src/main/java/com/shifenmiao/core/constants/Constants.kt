@@ -52,11 +52,6 @@ object Constants {
     const val TYPE_DELAY = 16L
 
     /**
-     * SSE 流式 chunk 发射间隔：callbackFlow 每发送一个 chunk 后 delay 30ms，
-     * 降低下游消费频率，避免 chunk 在 buffer 中堆积后一次性涌出造成 UI 卡顿。
-     */
-    const val CALLBACK_TRY_SEND_DELAY = 30L
-    /**
      * 打字机效果基础批处理大小
      */
     const val AI_BASE_BATCH_SIZE = 20

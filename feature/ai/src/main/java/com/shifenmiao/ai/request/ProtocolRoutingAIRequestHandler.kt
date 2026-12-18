@@ -80,12 +80,12 @@ import com.shifenmiao.network.api.AnthropicCompatibleService
 import com.shifenmiao.network.api.OpenAICompatibleService
 import com.shifenmiao.network.api.OpenAIWithApiKeyService
 import com.shifenmiao.network.api.OwnProxyAIService
-import com.shifenmiao.core.constants.Constants
 import com.t8rin.logger.makeLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ClosedSendChannelException
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
@@ -172,6 +172,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         var responseBody: ResponseBody? = null
         var sawFinish = false
         var sawDone = false
+        var sawError = false
         var finishReason: String? = null
         var chunkCount = 0
         var emittedResponseId: String? = null
@@ -182,16 +183,21 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             null
         }
 
+        var channelClosed = false
         try {
             val response = call.execute()
             if (!response.isSuccessful) {
-                trySend(AiUtils.extractDetailedErrorInfo(response).toErrorEvent())
+                if (isActive) {
+                    sendEvent(AiUtils.extractDetailedErrorInfo(response).toErrorEvent())
+                }
                 close()
                 return@callbackFlow
             }
             responseBody = response.body()
             if (responseBody == null) {
-                trySend(LlmStreamEvent.Error(errorMessage = "Empty response body"))
+                if (isActive) {
+                    sendEvent(LlmStreamEvent.Error(errorMessage = "Empty response body"))
+                }
                 close()
                 return@callbackFlow
             }
@@ -202,7 +208,8 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                             reader.readLine() ?: break
                         } catch (e: IOException) {
                             if (!isActive) break
-                            trySend(AiUtils.handleStreamingError(e, "IO error while reading stream").toErrorEvent())
+                            sawError = true
+                            sendEvent(AiUtils.handleStreamingError(e, "IO error while reading stream").toErrorEvent())
                             break
                         }
                         val chunk = AiUtils.processStreamLineByProtocol(
@@ -223,21 +230,22 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                         }
                         // [DONE] / message_stop / usage-only 等协议级最后一帧(isEnd 但无 finishReason);
                         // finish_reason 帧不算最后一帧 —— 它后面通常还有一帧 usage, 必须继续读。
-                        if (chunk.isEnd && !hasFinish) sawDone = true
-                        var closed = false
+                        // 流内错误帧(errorCode != 0)绝不能标记 sawDone，避免退出后补发 Completed。
+                        if (chunk.errorCode == 0 && chunk.isEnd && !hasFinish) sawDone = true
+                        if (chunk.errorCode != 0) sawError = true
                         for (event in mapChatChunkToEvents(chunk, emittedResponseId)) {
                             // Completed 不在此处透传, 延迟到流末尾统一发出:
                             // finish 帧之后还有 usage 帧, 先发 Completed 会让消费方
                             // 把随后的 UsageUpdated 当作"流后事件"丢弃, token 统计失真。
                             if (event is LlmStreamEvent.Completed) continue
                             if (event is LlmStreamEvent.ResponseStarted) emittedResponseId = event.responseId
-                            val sendResult = trySend(event)
-                            if (sendResult.isClosed) {
-                                closed = true
+                            if (event is LlmStreamEvent.Error) sawError = true
+                            if (!sendEvent(event)) {
+                                channelClosed = true
                                 break
                             }
                         }
-                        if (closed || chunk.errorCode != 0) break
+                        if (channelClosed || sawError) break
                         if (sawDone) {
                             if (BuildConfig.DEBUG) {
                                 "Stream end marker received, breaking read loop (chunkCount=$chunkCount)"
@@ -245,33 +253,34 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                             }
                             break
                         }
-                        delay(Constants.CALLBACK_TRY_SEND_DELAY)
                     }
                 }
                 if (BuildConfig.DEBUG) {
                     "Stream read loop exited: chunkCount=$chunkCount sawFinish=$sawFinish " +
-                        "sawDone=$sawDone isActive=$isActive"
+                        "sawDone=$sawDone sawError=$sawError isActive=$isActive"
                         .makeLog("ProtocolRoutingAIRequestHandler")
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
                 if (isActive) {
-                    trySend(AiUtils.handleStreamingError(e, "IO error while reading stream").toErrorEvent())
+                    sawError = true
+                    sendEvent(AiUtils.handleStreamingError(e, "IO error while reading stream").toErrorEvent())
                 }
             } catch (e: Exception) {
                 if (isActive) {
-                    trySend(AiUtils.handleStreamingError(e, "Error processing stream data").toErrorEvent())
+                    sawError = true
+                    sendEvent(AiUtils.handleStreamingError(e, "Error processing stream data").toErrorEvent())
                 }
             }
 
-            if (isActive) {
+            if (isActive && !channelClosed && !sawError) {
                 if (sawFinish || sawDone) {
                     if (BuildConfig.DEBUG) {
                         "Stream completed, emitting deferred Completed (chunkCount=$chunkCount)"
                             .makeLog("ProtocolRoutingAIRequestHandler")
                     }
-                    trySend(
+                    sendEvent(
                         LlmStreamEvent.Completed(
                             responseId = emittedResponseId,
                             finishReason = finishReason
@@ -283,13 +292,15 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                     // 会把残缺内容当完整回答持久化/计费。发 StreamAborted 由上层决定重试或报错。
                     "Stream closed without end marker, emitting StreamAborted (chunkCount=$chunkCount)"
                         .makeLog("ProtocolRoutingAIRequestHandler")
-                    trySend(LlmStreamEvent.StreamAborted(responseId = emittedResponseId))
+                    sendEvent(LlmStreamEvent.StreamAborted(responseId = emittedResponseId))
                 }
             }
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
-            trySend(AiUtils.handleStreamingError(t, "Error executing request").toErrorEvent())
+            if (isActive) {
+                sendEvent(AiUtils.handleStreamingError(t, "Error executing request").toErrorEvent())
+            }
         }
         close()
         awaitClose {
@@ -348,39 +359,59 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         val toolStates = mutableMapOf<Int, ResponseToolState>()
         val contentStates = mutableMapOf<ResponseContentKey, StringBuilder>()
 
+        var channelClosed = false
         try {
             val response = call.execute()
             if (!response.isSuccessful) {
                 val chunk = AiUtils.extractDetailedErrorInfo(response)
-                trySend(
-                    LlmStreamEvent.Error(
-                        errorCode = chunk.errorCode,
-                        errorCodeName = chunk.errorCodeName,
-                        errorMessage = chunk.errorMsg,
+                if (isActive) {
+                    sendEvent(
+                        LlmStreamEvent.Error(
+                            errorCode = chunk.errorCode,
+                            errorCodeName = chunk.errorCodeName,
+                            errorMessage = chunk.errorMsg,
+                        )
                     )
-                )
+                }
                 close()
                 return@callbackFlow
             }
             responseBody = response.body()
             if (responseBody == null) {
-                trySend(LlmStreamEvent.Error(errorMessage = "Empty response body"))
+                if (isActive) {
+                    sendEvent(LlmStreamEvent.Error(errorMessage = "Empty response body"))
+                }
                 close()
                 return@callbackFlow
             }
 
             var currentEvent: String? = null
             val dataBuffer = StringBuilder()
-            fun flushEvent() {
+            var sawCompleted = false
+            var sawError = false
+            var emittedResponseId: String? = null
+            suspend fun flushEvent() {
                 if (dataBuffer.isEmpty()) return
                 val payload = dataBuffer.toString().trim()
                 dataBuffer.clear()
-                parseResponsesSsePayload(payload, currentEvent, toolStates, contentStates).forEach { trySend(it) }
+                val events = parseResponsesSsePayload(payload, currentEvent, toolStates, contentStates)
+                for (event in events) {
+                    when (event) {
+                        is LlmStreamEvent.ResponseStarted -> emittedResponseId = event.responseId
+                        is LlmStreamEvent.Completed -> sawCompleted = true
+                        is LlmStreamEvent.Error -> sawError = true
+                        else -> Unit
+                    }
+                    if (!sendEvent(event)) {
+                        channelClosed = true
+                        break
+                    }
+                }
                 currentEvent = null
             }
 
             responseBody.byteStream().bufferedReader().use { reader ->
-                while (isActive) {
+                while (isActive && !channelClosed && !sawError) {
                     val line = reader.readLine() ?: break
                     when {
                         line.startsWith("event:") -> currentEvent = line.removePrefix("event:").trim()
@@ -388,12 +419,21 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                         line.isBlank() -> flushEvent()
                     }
                 }
-                flushEvent()
+                if (!channelClosed && !sawError) {
+                    flushEvent()
+                }
+            }
+            if (isActive && !channelClosed && !sawCompleted && !sawError) {
+                "Responses stream closed without completion event, emitting StreamAborted"
+                    .makeLog("ProtocolRoutingAIRequestHandler")
+                sendEvent(LlmStreamEvent.StreamAborted(responseId = emittedResponseId))
             }
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
-            trySend(LlmStreamEvent.Error(errorMessage = t.message ?: "Responses stream failed"))
+            if (isActive) {
+                sendEvent(LlmStreamEvent.Error(errorMessage = t.message ?: "Responses stream failed"))
+            }
         }
         close()
         awaitClose {
@@ -401,6 +441,22 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             runCatching { responseBody?.close() }
         }
     }.buffer(STREAM_BUFFER_CAPACITY).flowOn(Dispatchers.IO)
+
+    /**
+     * 向 callbackFlow 投递事件：缓冲未满时走非挂起 trySend，缓冲满时退化为挂起 send，
+     * 确保增量、错误及终态事件（Completed / StreamAborted / Error）都不会因缓冲满而静默丢失。
+     */
+    private suspend fun ProducerScope<LlmStreamEvent>.sendEvent(event: LlmStreamEvent): Boolean {
+        val result = trySend(event)
+        if (result.isSuccess) return true
+        if (result.isClosed) return false
+        return try {
+            send(event)
+            true
+        } catch (_: ClosedSendChannelException) {
+            false
+        }
+    }
 
     private fun handleResponsesNonStreamOperation(
         conversation: Conversation,

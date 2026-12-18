@@ -128,12 +128,14 @@ fun UserMessageBlock(
             if (userBlock.attachments.isNullOrEmpty().not()) {
                 UserAttachmentsContent(userBlock.attachments)
             }
-            Text(
-                modifier = Modifier
-                    .padding(12.dp),
-                text = userBlock.text,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
+            if (userBlock.text.isNotBlank()) {
+                Text(
+                    modifier = Modifier
+                        .padding(12.dp),
+                    text = userBlock.text,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
     }
 
