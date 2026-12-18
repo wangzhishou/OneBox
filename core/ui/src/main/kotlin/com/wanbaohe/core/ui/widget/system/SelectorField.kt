@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 
 /**
@@ -63,6 +64,7 @@ fun <T> SelectorField(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    style: GlassStyle = OneBoxDesignSystem.rowGlassStyle,
     menuFooter: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -89,7 +91,7 @@ fun <T> SelectorField(
                 modifier = Modifier
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = false)
                     .fillMaxWidth(),
-                style = OneBoxDesignSystem.rowGlassStyle,
+                style = style,
                 shape = OneBoxDesignSystem.listRowShape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,

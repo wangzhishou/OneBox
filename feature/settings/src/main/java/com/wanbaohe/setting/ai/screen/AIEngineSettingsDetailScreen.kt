@@ -97,15 +97,17 @@ import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.core.ui.widget.system.SelectorField
@@ -401,16 +403,16 @@ fun AIEngineSettingsDetailScreen(
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = AppTheme.dimens.pageHorizontal)
-                    // 底栏是滚动区的兄弟节点，贴在下面。非聊天协议不渲染 ParameterCard，
-                    // 最后一张卡会顶到 Cancelar / Guardar 上，留出底栏高度。
+                    // 底栏是滚动区的兄弟节点，贴在下面。非聊天协议不渲染 ParameterSection，
+                    // 最后一个分组会顶到 Cancelar / Guardar 上，留出底栏高度。
                     .padding(bottom = 72.dp),
-                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
+                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.sectionSpacing),
             ) {
                 Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
 
                 // 服务商基本信息: 只留显示名。服务标识是内部键、基本无需改动,
                 // 原来收在「更多选项」里反而多一层误导性的可操作感, 整块去掉
-                EngineBasicInfoCard(
+                EngineBasicInfoSection(
                     engine = engine,
                     onTitleChange = component::updateTitle,
                 )
@@ -420,7 +422,7 @@ fun AIEngineSettingsDetailScreen(
                 val capabilities = AiEngineConfig.getCapabilities()
                 if (!isLocalOnDevice && (capabilities.canEditToken || RemoteConfigStorage.getRemoteConfig().canSetAiToken == true)) {
                     val canEditApiSettings = capabilities.canEditUrl || engine.apiCanSet || LoginUtils.isAdmin()
-                    ServerConnectivityCard(
+                    ServerConnectivitySection(
                         engine = engine,
                         canEditApiSettings = canEditApiSettings,
                         onProtocolChange = component::updateRequestProtocol,
@@ -458,7 +460,7 @@ fun AIEngineSettingsDetailScreen(
                     )
                 }
 
-                ModelSelectionCard(
+                ModelSelectionSection(
                     engine = engine,
                     models = modelsByProvider[engine.name.lowercase()].orEmpty(),
                     remoteModelsAvailable = remoteModels.size,
@@ -475,7 +477,7 @@ fun AIEngineSettingsDetailScreen(
                 )
 
                 if (!engine.requestProtocol.isNonChat && !isLocalOnDevice) {
-                    ParameterCard(
+                    ParameterSection(
                         engine = engine,
                         cloudConnections = component.cloudConnections,
                         onTemperatureChange = component::updateTemperature,
@@ -838,7 +840,7 @@ fun AIEngineSettingsDetailScreen(
 }
 
 @Composable
-private fun EngineBasicInfoCard(
+private fun EngineBasicInfoSection(
     engine: AiEngine,
     onTitleChange: (String) -> Unit,
 ) {
@@ -846,27 +848,25 @@ private fun EngineBasicInfoCard(
         value = engine.title,
         onValueChange = onTitleChange,
     )
-    SettingCard {
-        OneBoxOutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            state = titleState,
-            label = { Text(stringResource(R.string.ai_engine_title_label)) },
-            trailingIcon = {
-                ClearTextFieldTrailingIcon(
-                    value = titleState.text.toString(),
-                    onClear = { titleState.clearText() },
-                )
-            },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            supportingText = {
-                Text(stringResource(R.string.ai_engine_title_hint))
-            },
-        )
-    }
+    OneBoxOutlinedTextField(
+        modifier = Modifier.fillMaxWidth(),
+        state = titleState,
+        label = { Text(stringResource(R.string.ai_engine_title_label)) },
+        trailingIcon = {
+            ClearTextFieldTrailingIcon(
+                value = titleState.text.toString(),
+                onClear = { titleState.clearText() },
+            )
+        },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        supportingText = {
+            Text(stringResource(R.string.ai_engine_title_hint))
+        },
+    )
 }
 
 @Composable
-private fun ServerConnectivityCard(
+private fun ServerConnectivitySection(
     engine: AiEngine,
     canEditApiSettings: Boolean,
     onProtocolChange: (AiRequestProtocol) -> Unit,
@@ -876,7 +876,10 @@ private fun ServerConnectivityCard(
     onTokenChange: (String) -> Unit,
     onTestClick: () -> Unit,
 ) {
-    SettingCard {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+    ) {
         var urlHasBeenFocused by remember { mutableStateOf(false) }
         var pathHasBeenFocused by remember { mutableStateOf(false) }
         val isJev = engine.requestProtocol.isNonChat
@@ -907,6 +910,7 @@ private fun ServerConnectivityCard(
                 options = selectableProtocols,
                 optionLabel = { protocolLabel(it) },
                 onSelect = onProtocolChange,
+                style = GlassStyle.Medium,
             )
 
             // 鉴权方式与协议同为二选一, 用同一种选择器: 当前值直接显示, 不藏在折叠里
@@ -916,6 +920,7 @@ private fun ServerConnectivityCard(
                 options = AuthType.entries,
                 optionLabel = { authTypeLabel(it) },
                 onSelect = onAuthTypeChange,
+                style = GlassStyle.Medium,
             )
         }
 
@@ -1021,25 +1026,31 @@ private fun ServerConnectivityCard(
                 engine.requestProtocol == AiRequestProtocol.OWN_PROXY ||
                 engine.authorizationCode.isNotBlank()
 
-        OnePrimaryButton(
-            text = stringResource(CoreR.string.test_connection),
-            onClick = onTestClick,
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            enabled = canTest,
-            leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLink,
-        )
-        if (!canTest) {
-            Text(
-                text = stringResource(R.string.ai_engine_test_button_disabled_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+        ) {
+            OnePrimaryButton(
+                text = stringResource(CoreR.string.test_connection),
+                onClick = onTestClick,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = canTest,
+                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLink,
             )
+            if (!canTest) {
+                Text(
+                    text = stringResource(R.string.ai_engine_test_button_disabled_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ModelSelectionCard(
+private fun ModelSelectionSection(
     engine: AiEngine,
     models: List<AiModel>,
     remoteModelsAvailable: Int = 0,
@@ -1062,7 +1073,14 @@ private fun ModelSelectionCard(
             (AiEngineConfig.getCapabilities().canLoadRemoteModels ||
             loginState.vipLevel == 10) &&
             (engine.requestUrl.isNotBlank() || StringUtils.hasHttpScheme(engine.requestPath))
-    SettingCard {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+    ) {
+        OneBoxSectionHeader(
+            title = stringResource(R.string.ai_engine_model_label),
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
         // 测通后自动拉到的服务商模型: 行内提示, 点了「查看」才弹选择器, 不打断用户
         if (remoteModelsAvailable > 0) {
             Row(
@@ -1083,20 +1101,19 @@ private fun ModelSelectionCard(
                     onClick = onShowRemoteModels
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
         }
         if (models.isEmpty()) {
             Text(
                 text = stringResource(R.string.ai_engine_model_no_items),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
             OneSecondaryButton(
                 text = stringResource(R.string.ai_engine_add_model),
                 onClick = onAddModel
             )
             if (canLoadRemote) {
-                Spacer(modifier = Modifier.height(8.dp))
                 OnePrimaryButton(
                     text = stringResource(R.string.ai_engine_load_from_provider),
                     onClick = onLoadRemoteModels,
@@ -1136,7 +1153,8 @@ private fun ModelSelectionCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .then(if (selectedModel.canEdit) Modifier.heightIn(min = 48.dp) else Modifier)
+                    .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -1210,7 +1228,7 @@ private fun sliderPositionToMaxTokens(position: Float): Int {
 }
 
 @Composable
-private fun ParameterCard(
+private fun ParameterSection(
     engine: AiEngine,
     cloudConnections: List<com.wanbaohe.cloud.storage.model.CloudStorageConnection>,
     onTemperatureChange: (Float) -> Unit,
@@ -1231,14 +1249,27 @@ private fun ParameterCard(
     onResetRemoteModelOverrides: () -> Unit,
     onNavigateToCloudStorage: () -> Unit = {},
 ) {
-    // 与「请求协议」同款折叠头, 默认收起
-    SettingCard {
-        var expanded by rememberSaveable { mutableStateOf(false) }
-        CollapsibleSectionHeader(
-            title = stringResource(R.string.ai_engine_parameters_title),
-            expanded = expanded,
-            onToggle = { expanded = !expanded },
-        )
+    // 去掉最外层大卡片：折叠头用单层独立圆角玻璃行，展开后子项直接平铺，消除卡片套卡片
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+    ) {
+        GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = OneBoxDesignSystem.listRowShape,
+            style = GlassStyle.Medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            borderWidth = 0.dp,
+        ) {
+            Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                CollapsibleSectionHeader(
+                    title = stringResource(R.string.ai_engine_parameters_title),
+                    expanded = expanded,
+                    onToggle = { expanded = !expanded },
+                )
+            }
+        }
         AnimatedVisibility(visible = expanded) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),

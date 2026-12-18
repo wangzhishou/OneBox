@@ -186,7 +186,7 @@ internal fun SelectGridCard(
         onClick = onClick,
         modifier = modifier,
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        style = if (isSelected) GlassStyle.Regular else GlassStyle.Thin,
+        style = if (isSelected) GlassStyle.Thick else GlassStyle.Medium,
         color = if (isSelected) {
             MaterialTheme.colorScheme.primaryContainer
         } else {
