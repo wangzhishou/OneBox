@@ -41,6 +41,7 @@ fun BottomSaveCancelBar(
     dangerEnabled: Boolean = true,
     primaryIcon: ImageVector? = null,
     secondaryIcon: ImageVector? = null,
+    dangerIcon: ImageVector? = null,
     /** BaseScreen 里使用时传 false，避免和内容区的导航栏内边距叠加 */
     applyNavigationBarsPadding: Boolean = true,
 ) {
@@ -60,6 +61,7 @@ fun BottomSaveCancelBar(
         dangerEnabled = dangerEnabled,
         primaryIcon = primaryIcon,
         secondaryIcon = secondaryIcon,
+        dangerIcon = dangerIcon,
         applyNavigationBarsPadding = applyNavigationBarsPadding,
     )
 }

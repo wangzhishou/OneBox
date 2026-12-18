@@ -60,7 +60,10 @@ import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.ai.openai.OpenAIModelItem
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineReplay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.wanbaohe.base.ui.ClearTextFieldTrailingIcon
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -73,7 +76,6 @@ import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.settings.R
 import com.shifenmiao.core.R as CoreR
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 /**
  * 双向同步到外部状态（如 Decompose StateFlow 草稿）的 [TextFieldState]。
@@ -340,6 +342,7 @@ internal fun ProviderModelsPickerDialog(
                         OneSecondaryButton(
                             text = stringResource(R.string.ai_engine_remote_models_retry),
                             onClick = onRefresh,
+                            leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineReplay,
                         )
                     }
 
@@ -415,6 +418,7 @@ internal fun ProviderModelsPickerDialog(
             OneSecondaryButton(
                 text = stringResource(CoreR.string.button_cancel),
                 onClick = onDismiss,
+                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
             )
         },
     )
