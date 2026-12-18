@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">تحديث سجل بالخزنة: %1$s</string>
     <string name="password_vault_audit_deleted">حذف سجل من الخزنة: %1$s</string>
     <string name="password_vault_audit_import_otp">استيراد %1$d حسابات 2FA</string>
+    <string name="password_vault_csv_import_entry_title">استيراد كلمات مرور المتصفح (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">يدعم ملفات CSV من Apple Passwords / Safari وChrome وEdge وFirefox وBrave وغيرها (بما في ذلك رموز 2FA).</string>
+    <string name="password_vault_csv_pick_file">اختيار ملف CSV</string>
+    <string name="password_vault_csv_import_title">استيراد كلمات المرور</string>
+    <string name="password_vault_csv_import_summary">تم العثور على %1$d، محدد %2$d</string>
+    <string name="password_vault_csv_select_all">تحديد الكل</string>
+    <string name="password_vault_csv_deselect_all">إلغاء التحديد</string>
+    <string name="password_vault_csv_import_n">استيراد %1$d كلمة مرور</string>
+    <string name="password_vault_csv_read_failed">تعذرت قراءة الملف المحدد</string>
+    <string name="password_vault_csv_parse_failed">تنسيق CSV لكلمات المرور غير معروف</string>
+    <string name="password_vault_csv_empty">لم يتم العثور على كلمات مرور صالحة في الملف</string>
+    <string name="password_vault_csv_import_done">تم استيراد %1$d كلمة مرور (تم تخطي %2$d)</string>
+    <string name="password_vault_audit_import_csv">تم استيراد %1$d كلمة مرور من CSV</string>
+    <string name="password_vault_empty_import_csv">الاستيراد من المتصفح (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">التطبيق مفتوح المصدر بالكامل وقابل للتدقيق، وتُحفظ جميع كلمات المرور مشفّرة على جهازك فقط.</string>
+    <string name="password_vault_tab_settings">الإعدادات</string>
+    <string name="password_vault_csv_too_large">يتجاوز ملف CSV حد 10 ميجابايت</string>
+    <string name="password_vault_csv_import_failed">فشل استيراد كلمات المرور. يُرجى فتح الخزينة والمحاولة مجددًا.</string>
 </resources>

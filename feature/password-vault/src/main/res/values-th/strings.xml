@@ -197,4 +197,22 @@
     <string name="password_vault_audit_updated">อัปเดตรายการตู้นิรภัย: %1$s</string>
     <string name="password_vault_audit_deleted">ลบรายการตู้นิรภัย: %1$s</string>
     <string name="password_vault_audit_import_otp">นำเข้าบัญชี 2FA จำนวน %1$d บัญชี</string>
+    <string name="password_vault_csv_import_entry_title">นำเข้ารหัสผ่านจากเบราว์เซอร์ (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">รองรับไฟล์ CSV จาก Apple Passwords / Safari, Chrome, Edge, Firefox, Brave ฯลฯ (รวมรหัส 2FA)</string>
+    <string name="password_vault_csv_pick_file">เลือกไฟล์ CSV</string>
+    <string name="password_vault_csv_import_title">นำเข้ารหัสผ่าน</string>
+    <string name="password_vault_csv_import_summary">พบ %1$d รายการ เลือกแล้ว %2$d รายการ</string>
+    <string name="password_vault_csv_select_all">เลือกทั้งหมด</string>
+    <string name="password_vault_csv_deselect_all">ยกเลิกทั้งหมด</string>
+    <string name="password_vault_csv_import_n">นำเข้า %1$d รายการ</string>
+    <string name="password_vault_csv_read_failed">ไม่สามารถอ่านไฟล์ที่เลือกได้</string>
+    <string name="password_vault_csv_parse_failed">ไม่รู้จักรูปแบบไฟล์ CSV รหัสผ่านนี้</string>
+    <string name="password_vault_csv_empty">ไม่พบรหัสผ่านที่ใช้งานได้ในไฟล์ CSV นี้</string>
+    <string name="password_vault_csv_import_done">นำเข้าแล้ว %1$d รายการ (ข้าม %2$d รายการ)</string>
+    <string name="password_vault_audit_import_csv">นำเข้ารหัสผ่าน %1$d รายการจาก CSV</string>
+    <string name="password_vault_empty_import_csv">นำเข้าจากเบราว์เซอร์ (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">โปรเจกต์โอเพนซอร์สตรวจสอบได้อย่างโปร่งใส รหัสผ่านทั้งหมดเข้ารหัสเก็บไว้ในเครื่องของคุณเท่านั้น</string>
+    <string name="password_vault_tab_settings">การตั้งค่า</string>
+    <string name="password_vault_csv_too_large">ไฟล์ CSV มีขนาดเกินขีดจำกัด 10 MB</string>
+    <string name="password_vault_csv_import_failed">นำเข้าไม่สำเร็จ กรุณาปลดล็อกตู้เซฟแล้วลองใหม่</string>
 </resources>

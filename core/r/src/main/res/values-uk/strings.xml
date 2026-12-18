@@ -2478,4 +2478,7 @@
     <string name="editor_open_sample">Відкрити приклад</string>
     <string name="markdown_editor_hub_subtitle">Створіть порожній документ або відкрийте локальний файл Markdown</string>
     <string name="code_editor_hub_subtitle">Створіть порожній файл або відкрийте локальні файли коду та конфігурації</string>
+    <string name="open_source_trust_tip_title">Відкритий код · Локальне шифрування</string>
+    <string name="open_source_trust_tip_desc">Проєкт повністю відкритий для аудиту. Конфіденційні дані зберігаються зашифрованими лише на пристрої.</string>
+    <string name="open_source_trust_tip_github_action">Переглянути код на GitHub</string>
 </resources>

@@ -2584,4 +2584,7 @@
     <string name="editor_open_sample">Buksan ang halimbawa</string>
     <string name="markdown_editor_hub_subtitle">Gumawa ng blangkong dokumento o magbukas ng lokal na Markdown file</string>
     <string name="code_editor_hub_subtitle">Gumawa ng blangkong file o magbukas ng lokal na code at config file</string>
+    <string name="open_source_trust_tip_title">Open-Source at Lokal na Naka-encrypt</string>
+    <string name="open_source_trust_tip_desc">Ganap na open-source at masusuri ng publiko. Naka-encrypt lang sa iyong device ang sensitibong data.</string>
+    <string name="open_source_trust_tip_github_action">Tingnan ang source sa GitHub</string>
 </resources>

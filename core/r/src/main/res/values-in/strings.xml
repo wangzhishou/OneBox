@@ -2573,4 +2573,7 @@
     <string name="editor_open_sample">Buka contoh</string>
     <string name="markdown_editor_hub_subtitle">Buat dokumen kosong atau buka file Markdown lokal</string>
     <string name="code_editor_hub_subtitle">Buat file kosong atau buka file kode dan konfigurasi lokal</string>
+    <string name="open_source_trust_tip_title">Sumber Terbuka &amp; Enkripsi Lokal</string>
+    <string name="open_source_trust_tip_desc">Sepenuhnya sumber terbuka dan dapat diaudit. Data sensitif disimpan terenkripsi hanya di perangkat Anda.</string>
+    <string name="open_source_trust_tip_github_action">Lihat kode di GitHub</string>
 </resources>

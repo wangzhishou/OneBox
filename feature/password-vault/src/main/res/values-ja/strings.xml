@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">パスワード項目を更新: %1$s</string>
     <string name="password_vault_audit_deleted">パスワード項目を削除: %1$s</string>
     <string name="password_vault_audit_import_otp">%1$d 件の 2FA アカウントをインポート</string>
+    <string name="password_vault_csv_import_entry_title">ブラウザのパスワードをインポート (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Apple パスワード / Safari、Chrome、Edge、Firefox、Brave などの CSV に対応（2FA コード含む）。</string>
+    <string name="password_vault_csv_pick_file">CSV ファイルを選択</string>
+    <string name="password_vault_csv_import_title">パスワードを一括インポート</string>
+    <string name="password_vault_csv_import_summary">%1$d 件を検出、%2$d 件を選択中</string>
+    <string name="password_vault_csv_select_all">すべて選択</string>
+    <string name="password_vault_csv_deselect_all">選択解除</string>
+    <string name="password_vault_csv_import_n">%1$d 件をインポート</string>
+    <string name="password_vault_csv_read_failed">ファイルの読み込みに失敗しました</string>
+    <string name="password_vault_csv_parse_failed">パスワード CSV の形式を認識できません</string>
+    <string name="password_vault_csv_empty">有効なパスワードが見つかりませんでした</string>
+    <string name="password_vault_csv_import_done">%1$d 件をインポートしました（%2$d 件スキップ）</string>
+    <string name="password_vault_audit_import_csv">CSV から %1$d 件のパスワードをインポート</string>
+    <string name="password_vault_empty_import_csv">ブラウザからインポート (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">完全オープンソースで監査可能です。パスワードは端末内に暗号化保存されます。</string>
+    <string name="password_vault_tab_settings">設定</string>
+    <string name="password_vault_csv_too_large">CSV ファイルが 10 MB の上限を超えています</string>
+    <string name="password_vault_csv_import_failed">インポートに失敗しました。ロック解除後に再試行してください</string>
 </resources>

@@ -2576,4 +2576,7 @@
     <string name="editor_open_sample">開啟範例文件</string>
     <string name="markdown_editor_hub_subtitle">建立空白文件，或開啟本機 Markdown 檔案</string>
     <string name="code_editor_hub_subtitle">建立空白檔案，或開啟本機程式碼與設定檔</string>
+    <string name="open_source_trust_tip_title">開源透明 · 本地加密</string>
+    <string name="open_source_trust_tip_desc">本專案完全開源，程式碼公開可稽核，敏感資料僅加密儲存在本機，請放心使用。</string>
+    <string name="open_source_trust_tip_github_action">在 GitHub 檢視原始碼</string>
 </resources>

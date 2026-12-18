@@ -2584,4 +2584,7 @@
     <string name="editor_open_sample">Ouvrir l\'exemple</string>
     <string name="markdown_editor_hub_subtitle">Créer un document vierge ou ouvrir un fichier Markdown local</string>
     <string name="code_editor_hub_subtitle">Créer un fichier vierge ou ouvrir des fichiers locaux de code et de configuration</string>
+    <string name="open_source_trust_tip_title">Open source et chiffré en local</string>
+    <string name="open_source_trust_tip_desc">Entièrement open source et auditable. Vos données sensibles restent chiffrées sur votre appareil.</string>
+    <string name="open_source_trust_tip_github_action">Voir le code sur GitHub</string>
 </resources>

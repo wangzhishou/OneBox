@@ -222,4 +222,22 @@
     <string name="password_vault_audit_updated">更新密码本条目：%1$s</string>
     <string name="password_vault_audit_deleted">删除密码本条目：%1$s</string>
     <string name="password_vault_audit_import_otp">批量导入 %1$d 个 2FA 账号</string>
+    <string name="password_vault_csv_import_entry_title">导入浏览器密码（CSV）</string>
+    <string name="password_vault_csv_import_entry_desc">支持 Apple 密码 / Safari、Chrome、Edge、Firefox、Brave 等导出的 CSV 文件（含 2FA 验证码）。</string>
+    <string name="password_vault_csv_pick_file">选择 CSV 文件</string>
+    <string name="password_vault_csv_import_title">批量导入密码</string>
+    <string name="password_vault_csv_import_summary">识别到 %1$d 条密码，已选择 %2$d 条</string>
+    <string name="password_vault_csv_select_all">全选</string>
+    <string name="password_vault_csv_deselect_all">取消全选</string>
+    <string name="password_vault_csv_import_n">导入 %1$d 条密码</string>
+    <string name="password_vault_csv_read_failed">读取所选文件失败</string>
+    <string name="password_vault_csv_parse_failed">未能识别该密码 CSV 格式</string>
+    <string name="password_vault_csv_empty">CSV 中未找到有效的密码条目</string>
+    <string name="password_vault_csv_import_done">已导入 %1$d 条密码，跳过 %2$d 条</string>
+    <string name="password_vault_audit_import_csv">从 CSV 批量导入 %1$d 条密码</string>
+    <string name="password_vault_empty_import_csv">从浏览器导入（CSV）</string>
+    <string name="password_vault_open_source_tip_desc">本项目完全开源，代码公开可审计，所有密码仅加密保存在本机，请放心使用。</string>
+    <string name="password_vault_tab_settings">设置</string>
+    <string name="password_vault_csv_too_large">CSV 文件超过 10 MB 限制，请拆分后导入</string>
+    <string name="password_vault_csv_import_failed">导入密码失败，请确认保险箱已解锁后重试</string>
 </resources>

@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Entri brankas diperbarui: %1$s</string>
     <string name="password_vault_audit_deleted">Entri brankas dihapus: %1$s</string>
     <string name="password_vault_audit_import_otp">Mengimpor %1$d akun 2FA</string>
+    <string name="password_vault_csv_import_entry_title">Impor Kata Sandi Browser (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Mendukung ekspor CSV dari Apple Passwords / Safari, Chrome, Edge, Firefox, Brave, dll. (termasuk kode 2FA).</string>
+    <string name="password_vault_csv_pick_file">Pilih File CSV</string>
+    <string name="password_vault_csv_import_title">Impor Kata Sandi</string>
+    <string name="password_vault_csv_import_summary">%1$d kata sandi ditemukan, %2$d dipilih</string>
+    <string name="password_vault_csv_select_all">Pilih Semua</string>
+    <string name="password_vault_csv_deselect_all">Batal Pilih</string>
+    <string name="password_vault_csv_import_n">Impor %1$d Kata Sandi</string>
+    <string name="password_vault_csv_read_failed">Gagal membaca file yang dipilih</string>
+    <string name="password_vault_csv_parse_failed">Format CSV kata sandi tidak dikenali</string>
+    <string name="password_vault_csv_empty">Tidak ada kata sandi valid di file CSV ini</string>
+    <string name="password_vault_csv_import_done">%1$d kata sandi diimpor (%2$d dilewati)</string>
+    <string name="password_vault_audit_import_csv">%1$d kata sandi diimpor dari CSV</string>
+    <string name="password_vault_empty_import_csv">Impor dari Browser (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Sepenuhnya sumber terbuka dan dapat diaudit. Semua sandi disimpan terenkripsi hanya di perangkat Anda.</string>
+    <string name="password_vault_tab_settings">Pengaturan</string>
+    <string name="password_vault_csv_too_large">File CSV melebihi batas 10 MB</string>
+    <string name="password_vault_csv_import_failed">Gagal mengimpor sandi. Buka kunci brankas lalu coba lagi.</string>
 </resources>

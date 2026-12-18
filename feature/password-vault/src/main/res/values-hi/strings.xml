@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">वॉल्ट प्रविष्टि अपडेट हुई: %1$s</string>
     <string name="password_vault_audit_deleted">वॉल्ट प्रविष्टि हटाई गई: %1$s</string>
     <string name="password_vault_audit_import_otp">%1$d 2FA खाते आयात किए गए</string>
+    <string name="password_vault_csv_import_entry_title">ब्राउज़र पासवर्ड आयात करें (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Apple Passwords / Safari, Chrome, Edge, Firefox, Brave आदि की CSV फ़ाइलों का समर्थन करता है (2FA कोड सहित)।</string>
+    <string name="password_vault_csv_pick_file">CSV फ़ाइल चुनें</string>
+    <string name="password_vault_csv_import_title">पासवर्ड आयात करें</string>
+    <string name="password_vault_csv_import_summary">%1$d पासवर्ड मिले, %2$d चयनित</string>
+    <string name="password_vault_csv_select_all">सभी चुनें</string>
+    <string name="password_vault_csv_deselect_all">चयन हटाएं</string>
+    <string name="password_vault_csv_import_n">%1$d पासवर्ड आयात करें</string>
+    <string name="password_vault_csv_read_failed">चयनित फ़ाइल पढ़ने में विफल</string>
+    <string name="password_vault_csv_parse_failed">अमान्य पासवर्ड CSV प्रारूप</string>
+    <string name="password_vault_csv_empty">इस CSV में कोई मान्य पासवर्ड नहीं मिला</string>
+    <string name="password_vault_csv_import_done">%1$d पासवर्ड आयात किए गए (%2$d छोड़े गए)</string>
+    <string name="password_vault_audit_import_csv">CSV से %1$d पासवर्ड आयात किए गए</string>
+    <string name="password_vault_empty_import_csv">ब्राउज़र से आयात करें (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">यह ऐप पूरी तरह ओपन-सोर्स और ऑडिट योग्य है। सभी पासवर्ड केवल आपके डिवाइस पर एन्क्रिप्ट रहते हैं।</string>
+    <string name="password_vault_tab_settings">सेटिंग्स</string>
+    <string name="password_vault_csv_too_large">CSV फ़ाइल 10 MB की सीमा से अधिक है</string>
+    <string name="password_vault_csv_import_failed">आयात विफल रहा। कृपया वॉल्ट अनलॉक करके पुनः प्रयास करें।</string>
 </resources>

@@ -35,10 +35,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -65,10 +67,16 @@ fun OtpMigrationImportSheet(
     onDismiss: () -> Unit,
 ) {
     val visible = candidates.isNotEmpty()
-    // 隐藏退场动画期间保留最后一份非空候选列表，避免内容高度塌陷导致底部弹窗锚点错乱或闪烁“0 个账号”
+    // 隐藏退场动画期间保留最后一份非空候选列表，退场完成后及时清空以防 Base32 密钥滞留内存
     var displayCandidates by remember { mutableStateOf(candidates) }
     if (candidates.isNotEmpty()) {
         displayCandidates = candidates
+    }
+    LaunchedEffect(visible) {
+        if (!visible && displayCandidates.isNotEmpty()) {
+            delay(350L)
+            displayCandidates = emptyList()
+        }
     }
     val selectedCount = displayCandidates.count { it.selected }
 

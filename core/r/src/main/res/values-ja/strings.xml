@@ -2576,4 +2576,7 @@
     <string name="editor_open_sample">サンプルを開く</string>
     <string name="markdown_editor_hub_subtitle">新規ドキュメントを作成するか、ローカルの Markdown ファイルを開きます</string>
     <string name="code_editor_hub_subtitle">新規ファイルを作成するか、ローカルのコードや設定ファイルを開きます</string>
+    <string name="open_source_trust_tip_title">オープンソース・ローカル暗号化</string>
+    <string name="open_source_trust_tip_desc">完全オープンソースで監査可能です。機密データは端末内に暗号化保存されます。</string>
+    <string name="open_source_trust_tip_github_action">GitHub でソースを見る</string>
 </resources>

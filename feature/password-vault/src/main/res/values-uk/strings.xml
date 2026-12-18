@@ -197,4 +197,22 @@
     <string name="password_vault_audit_updated">Оновлено запис сховища: %1$s</string>
     <string name="password_vault_audit_deleted">Видалено запис сховища: %1$s</string>
     <string name="password_vault_audit_import_otp">Імпортовано акаунтів 2FA: %1$d</string>
+    <string name="password_vault_csv_import_entry_title">Імпорт паролів із браузера (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Підтримує CSV з Apple Паролі / Safari, Chrome, Edge, Firefox, Brave та ін. (включно з кодами 2FA).</string>
+    <string name="password_vault_csv_pick_file">Вибрати файл CSV</string>
+    <string name="password_vault_csv_import_title">Імпорт паролів</string>
+    <string name="password_vault_csv_import_summary">Знайдено %1$d, вибрано %2$d</string>
+    <string name="password_vault_csv_select_all">Вибрати всі</string>
+    <string name="password_vault_csv_deselect_all">Зняти вибір</string>
+    <string name="password_vault_csv_import_n">Імпортувати %1$d</string>
+    <string name="password_vault_csv_read_failed">Не вдалося прочитати вибраний файл</string>
+    <string name="password_vault_csv_parse_failed">Невідомий формат CSV із паролями</string>
+    <string name="password_vault_csv_empty">У CSV не знайдено дійсних паролів</string>
+    <string name="password_vault_csv_import_done">Імпортовано %1$d паролів (пропущено %2$d)</string>
+    <string name="password_vault_audit_import_csv">Імпортовано %1$d паролів із CSV</string>
+    <string name="password_vault_empty_import_csv">Імпорт із браузера (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Проєкт повністю відкритий для аудиту. Усі паролі зберігаються зашифрованими лише на вашому пристрої.</string>
+    <string name="password_vault_tab_settings">Налаштування</string>
+    <string name="password_vault_csv_too_large">CSV-файл перевищує ліміт 10 МБ</string>
+    <string name="password_vault_csv_import_failed">Не вдалося імпортувати паролі. Розблокуйте сховище та спробуйте ще раз.</string>
 </resources>

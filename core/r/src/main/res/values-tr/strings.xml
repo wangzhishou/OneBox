@@ -2584,4 +2584,7 @@
     <string name="editor_open_sample">Örneği aç</string>
     <string name="markdown_editor_hub_subtitle">Boş bir belge oluşturun veya yerel bir Markdown dosyası açın</string>
     <string name="code_editor_hub_subtitle">Boş bir dosya oluşturun veya yerel kod ve yapılandırma dosyalarını açın</string>
+    <string name="open_source_trust_tip_title">Açık kaynak ve yerel şifreleme</string>
+    <string name="open_source_trust_tip_desc">Tamamen açık kaynaklı ve denetlenebilir. Hassas veriler yalnızca cihazınızda şifreli saklanır.</string>
+    <string name="open_source_trust_tip_github_action">GitHub\'da kaynak kodu gör</string>
 </resources>

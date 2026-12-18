@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Entrada actualizada: %1$s</string>
     <string name="password_vault_audit_deleted">Entrada eliminada: %1$s</string>
     <string name="password_vault_audit_import_otp">%1$d cuentas 2FA importadas</string>
+    <string name="password_vault_csv_import_entry_title">Importar contraseñas de navegador (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Compatible con CSV de Contraseñas de Apple / Safari, Chrome, Edge, Firefox, Brave y más (incl. códigos 2FA).</string>
+    <string name="password_vault_csv_pick_file">Elegir archivo CSV</string>
+    <string name="password_vault_csv_import_title">Importar contraseñas</string>
+    <string name="password_vault_csv_import_summary">%1$d contraseñas encontradas, %2$d seleccionadas</string>
+    <string name="password_vault_csv_select_all">Seleccionar todo</string>
+    <string name="password_vault_csv_deselect_all">Deseleccionar todo</string>
+    <string name="password_vault_csv_import_n">Importar %1$d contraseñas</string>
+    <string name="password_vault_csv_read_failed">No se pudo leer el archivo seleccionado</string>
+    <string name="password_vault_csv_parse_failed">Formato CSV de contraseñas no reconocido</string>
+    <string name="password_vault_csv_empty">No se encontraron contraseñas válidas en el CSV</string>
+    <string name="password_vault_csv_import_done">%1$d contraseñas importadas (%2$d omitidas)</string>
+    <string name="password_vault_audit_import_csv">%1$d contraseñas importadas desde CSV</string>
+    <string name="password_vault_empty_import_csv">Importar del navegador (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Totalmente de código abierto y auditable. Tus contraseñas se guardan cifradas solo en tu dispositivo.</string>
+    <string name="password_vault_tab_settings">Ajustes</string>
+    <string name="password_vault_csv_too_large">El archivo CSV supera el límite de 10 MB</string>
+    <string name="password_vault_csv_import_failed">Error al importar. Desbloquea la bóveda e inténtalo de nuevo.</string>
 </resources>

@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Kasa kaydı güncellendi: %1$s</string>
     <string name="password_vault_audit_deleted">Kasa kaydı silindi: %1$s</string>
     <string name="password_vault_audit_import_otp">%1$d 2FA hesabı aktarıldı</string>
+    <string name="password_vault_csv_import_entry_title">Tarayıcı Parolalarını İçe Aktar (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Apple Parolalar / Safari, Chrome, Edge, Firefox, Brave vb. CSV dosyalarını destekler (2FA kodları dahil).</string>
+    <string name="password_vault_csv_pick_file">CSV Dosyası Seç</string>
+    <string name="password_vault_csv_import_title">Parolaları İçe Aktar</string>
+    <string name="password_vault_csv_import_summary">%1$d parola bulundu, %2$d seçildi</string>
+    <string name="password_vault_csv_select_all">Tümünü Seç</string>
+    <string name="password_vault_csv_deselect_all">Seçimi Kaldır</string>
+    <string name="password_vault_csv_import_n">%1$d Parolayı İçe Aktar</string>
+    <string name="password_vault_csv_read_failed">Seçilen dosya okunamadı</string>
+    <string name="password_vault_csv_parse_failed">Tanınmayan parola CSV biçimi</string>
+    <string name="password_vault_csv_empty">Bu CSV dosyasında geçerli parola bulunamadı</string>
+    <string name="password_vault_csv_import_done">%1$d parola içe aktarıldı (%2$d atlandı)</string>
+    <string name="password_vault_audit_import_csv">CSV dosyasından %1$d parola içe aktarıldı</string>
+    <string name="password_vault_empty_import_csv">Tarayıcıdan içe aktar (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Tamamen açık kaynaklı ve denetlenebilir. Tüm şifreleriniz yalnızca cihazınızda şifreli saklanır.</string>
+    <string name="password_vault_tab_settings">Ayarlar</string>
+    <string name="password_vault_csv_too_large">CSV dosyası 10 MB sınırını aşıyor</string>
+    <string name="password_vault_csv_import_failed">İçe aktarma başarısız oldu. Kasayı açıp tekrar deneyin.</string>
 </resources>

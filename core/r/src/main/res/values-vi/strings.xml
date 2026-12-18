@@ -2571,4 +2571,7 @@
     <string name="editor_open_sample">Mở tệp mẫu</string>
     <string name="markdown_editor_hub_subtitle">Tạo tài liệu trống hoặc mở tệp Markdown cục bộ</string>
     <string name="code_editor_hub_subtitle">Tạo tệp trống hoặc mở tệp mã nguồn và cấu hình cục bộ</string>
+    <string name="open_source_trust_tip_title">Mã nguồn mở · Mã hóa cục bộ</string>
+    <string name="open_source_trust_tip_desc">Hoàn toàn mã nguồn mở và minh bạch để kiểm tra. Dữ liệu nhạy cảm chỉ được mã hóa lưu trên thiết bị.</string>
+    <string name="open_source_trust_tip_github_action">Xem mã nguồn trên GitHub</string>
 </resources>

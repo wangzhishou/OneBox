@@ -2584,4 +2584,7 @@
     <string name="editor_open_sample">Abrir ejemplo</string>
     <string name="markdown_editor_hub_subtitle">Crea un documento en blanco o abre un archivo Markdown local</string>
     <string name="code_editor_hub_subtitle">Crea un archivo en blanco o abre archivos locales de código y configuración</string>
+    <string name="open_source_trust_tip_title">Código abierto y cifrado local</string>
+    <string name="open_source_trust_tip_desc">Totalmente de código abierto y auditable. Los datos sensibles se guardan cifrados solo en tu dispositivo.</string>
+    <string name="open_source_trust_tip_github_action">Ver código en GitHub</string>
 </resources>

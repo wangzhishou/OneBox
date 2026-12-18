@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Đã cập nhật mục két mật khẩu: %1$s</string>
     <string name="password_vault_audit_deleted">Đã xóa mục két mật khẩu: %1$s</string>
     <string name="password_vault_audit_import_otp">Đã nhập %1$d tài khoản 2FA</string>
+    <string name="password_vault_csv_import_entry_title">Nhập mật khẩu trình duyệt (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Hỗ trợ tệp CSV từ Apple Passwords / Safari, Chrome, Edge, Firefox, Brave, v.v. (bao gồm mã 2FA).</string>
+    <string name="password_vault_csv_pick_file">Chọn tệp CSV</string>
+    <string name="password_vault_csv_import_title">Nhập mật khẩu</string>
+    <string name="password_vault_csv_import_summary">Tìm thấy %1$d mật khẩu, đã chọn %2$d</string>
+    <string name="password_vault_csv_select_all">Chọn tất cả</string>
+    <string name="password_vault_csv_deselect_all">Bỏ chọn tất cả</string>
+    <string name="password_vault_csv_import_n">Nhập %1$d mật khẩu</string>
+    <string name="password_vault_csv_read_failed">Không thể đọc tệp đã chọn</string>
+    <string name="password_vault_csv_parse_failed">Không nhận dạng được định dạng CSV mật khẩu</string>
+    <string name="password_vault_csv_empty">Không tìm thấy mật khẩu hợp lệ trong tệp CSV này</string>
+    <string name="password_vault_csv_import_done">Đã nhập %1$d mật khẩu (bỏ qua %2$d)</string>
+    <string name="password_vault_audit_import_csv">Đã nhập %1$d mật khẩu từ CSV</string>
+    <string name="password_vault_empty_import_csv">Nhập từ trình duyệt (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Hoàn toàn mã nguồn mở và minh bạch để kiểm tra. Mọi mật khẩu chỉ được mã hóa lưu trên thiết bị.</string>
+    <string name="password_vault_tab_settings">Cài đặt</string>
+    <string name="password_vault_csv_too_large">Tệp CSV vượt quá giới hạn 10 MB</string>
+    <string name="password_vault_csv_import_failed">Nhập mật khẩu thất bại. Hãy mở khóa két và thử lại.</string>
 </resources>

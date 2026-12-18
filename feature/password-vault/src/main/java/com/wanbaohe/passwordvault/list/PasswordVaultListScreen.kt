@@ -32,11 +32,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
@@ -55,23 +58,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
+import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccountBalance
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmail
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFingerprint
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImportExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePasswordVault
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifi
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.rememberBarcodeScanner
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
@@ -81,18 +89,21 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSearchTextField
-import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
+import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
+import com.wanbaohe.core.ui.widget.system.OpenSourceTrustTip
 import com.wanbaohe.passwordvault.R
 import com.wanbaohe.passwordvault.components.AddOtpSheet
 import com.wanbaohe.passwordvault.components.OtpListCard
 import com.wanbaohe.passwordvault.components.OtpMigrationImportSheet
+import com.wanbaohe.passwordvault.components.PasswordCsvImportSheet
 import com.wanbaohe.passwordvault.components.TwoFactorBadge
 import com.wanbaohe.passwordvault.components.VaultMasterPasswordDialog
-import com.wanbaohe.passwordvault.components.VaultSettingsSheet
+import com.wanbaohe.passwordvault.components.VaultSettingsTabContent
 import com.wanbaohe.passwordvault.list.screenLogic.PasswordVaultListComponent
 import com.wanbaohe.passwordvault.model.PasswordVaultListEvent
 import com.wanbaohe.passwordvault.model.VaultEntry
@@ -114,6 +125,12 @@ fun PasswordVaultListScreen(
     val qrImagePicker = rememberImagePicker { uri: Uri ->
         component.decodeQrFromGalleryUri(uri)
     }
+    val csvFilePicker = rememberFilePicker(
+        mimeType = MimeType.All,
+        onSuccess = { uri: Uri ->
+            component.importPasswordsFromCsvUri(uri)
+        },
+    )
 
     val startCameraScan = {
         component.suppressNextAutoLockOnce()
@@ -122,6 +139,10 @@ fun PasswordVaultListScreen(
     val startGalleryPick = {
         component.suppressNextAutoLockOnce()
         qrImagePicker.pickImage()
+    }
+    val startCsvImport = {
+        component.suppressNextAutoLockOnce()
+        csvFilePicker.pickFile()
     }
 
     // 单个共享 200ms 计时器驱动全部 2FA 动态码卡片，避免每卡起独立协程
@@ -137,8 +158,11 @@ fun PasswordVaultListScreen(
 
     BaseScreen(
         title = stringResource(
-            if (uiState.activeTab == VaultListTab.TOTP) R.string.password_vault_tab_2fa
-            else R.string.password_vault_title
+            when (uiState.activeTab) {
+                VaultListTab.ALL -> R.string.password_vault_title
+                VaultListTab.TOTP -> R.string.password_vault_tab_2fa
+                VaultListTab.SETTINGS -> R.string.password_vault_settings_title
+            }
         ),
         onGoBack = component.onGoBack,
         actions = {
@@ -152,22 +176,25 @@ fun PasswordVaultListScreen(
                     )
                 }
             }
-            GlassIconButton(
-                onClick = { component.handleEvent(PasswordVaultListEvent.OpenSettingsSheet) }
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
-                    contentDescription = stringResource(R.string.password_vault_settings_title),
-                )
+            if (uiState.activeTab != VaultListTab.SETTINGS) {
+                GlassIconButton(
+                    onClick = { component.handleEvent(PasswordVaultListEvent.CreateEntry) }
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                        contentDescription = stringResource(R.string.password_vault_add_entry),
+                    )
+                }
             }
-            GlassIconButton(
-                onClick = { component.handleEvent(PasswordVaultListEvent.CreateEntry) }
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-                    contentDescription = stringResource(R.string.password_vault_add_entry),
-                )
-            }
+        },
+        bottomBar = {
+            PasswordVaultBottomBar(
+                activeTab = uiState.activeTab,
+                showBar = !(uiState.requireUnlockOnEnter && !uiState.isUnlocked),
+                onSwitch = { tab ->
+                    component.handleEvent(PasswordVaultListEvent.SwitchTab(tab))
+                },
+            )
         },
     ) {
         if (uiState.requireUnlockOnEnter && !uiState.isUnlocked) {
@@ -180,34 +207,11 @@ fun PasswordVaultListScreen(
                     .padding(OneBoxDesignSystem.screenPadding),
             )
         } else {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .imePadding()
                     .padding(horizontal = OneBoxDesignSystem.screenPadding),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                GlassSegmentedButtonRow(
-                    options = listOf(VaultListTab.ALL, VaultListTab.TOTP),
-                    selectedOption = uiState.activeTab,
-                    onOptionSelected = { tab ->
-                        component.handleEvent(PasswordVaultListEvent.SwitchTab(tab))
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { tab ->
-                        Text(
-                            text = stringResource(
-                                when (tab) {
-                                    VaultListTab.ALL -> R.string.password_vault_tab_all
-                                    VaultListTab.TOTP -> R.string.password_vault_tab_2fa
-                                }
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                        )
-                    },
-                )
-
                 when (uiState.activeTab) {
                     VaultListTab.ALL -> AllEntriesTabContent(
                         entries = uiState.entries,
@@ -219,6 +223,7 @@ fun PasswordVaultListScreen(
                         onClearFilters = { component.handleEvent(PasswordVaultListEvent.ClearFilters) },
                         onOpenEntry = { component.handleEvent(PasswordVaultListEvent.OpenEntry(it)) },
                         onCreateEntry = { component.handleEvent(PasswordVaultListEvent.CreateEntry) },
+                        onImportCsv = startCsvImport,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -237,6 +242,36 @@ fun PasswordVaultListScreen(
                         onScanCamera = startCameraScan,
                         onPickGalleryQr = startGalleryPick,
                         onOpenAddSheet = { component.handleEvent(PasswordVaultListEvent.OpenAddOtpSheet) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    VaultListTab.SETTINGS -> VaultSettingsTabContent(
+                        isUnlocked = uiState.isUnlocked,
+                        requireUnlockOnEnter = uiState.requireUnlockOnEnter,
+                        autoLockTimeoutSeconds = uiState.autoLockTimeoutSeconds,
+                        usesIndependentMasterPassword = uiState.usesIndependentMasterPassword,
+                        hasBiometricSlot = uiState.hasBiometricSlot,
+                        isBiometricSupported = uiState.isBiometricSupported,
+                        onSetRequireUnlockOnEnter = {
+                            component.handleEvent(PasswordVaultListEvent.SetRequireUnlockOnEnter(it))
+                        },
+                        onSetAutoLockTimeoutSeconds = {
+                            component.handleEvent(PasswordVaultListEvent.SetAutoLockTimeoutSeconds(it))
+                        },
+                        onToggleBiometric = { enable ->
+                            if (enable) {
+                                component.promptEnrollBiometric(activity)
+                            } else {
+                                component.handleEvent(PasswordVaultListEvent.DisableBiometric)
+                            }
+                        },
+                        onRequestUnlockFirst = {
+                            component.handleEvent(PasswordVaultListEvent.RequestUnlock)
+                        },
+                        onImportCsv = startCsvImport,
+                        onUpgradeIndependentPassword = component::upgradeToIndependentPassword,
+                        onChangeIndependentPassword = component::changeIndependentPassword,
+                        onRevertToGlobalAuthCode = component::revertToGlobalAuthCode,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -264,35 +299,13 @@ fun PasswordVaultListScreen(
         onDismiss = { component.handleEvent(PasswordVaultListEvent.DismissMigrationImport) },
     )
 
-    VaultSettingsSheet(
-        visible = uiState.showSettingsSheet,
-        isUnlocked = uiState.isUnlocked,
-        requireUnlockOnEnter = uiState.requireUnlockOnEnter,
-        autoLockTimeoutSeconds = uiState.autoLockTimeoutSeconds,
-        usesIndependentMasterPassword = uiState.usesIndependentMasterPassword,
-        hasBiometricSlot = uiState.hasBiometricSlot,
-        isBiometricSupported = uiState.isBiometricSupported,
-        onDismiss = { component.handleEvent(PasswordVaultListEvent.DismissSettingsSheet) },
-        onSetRequireUnlockOnEnter = {
-            component.handleEvent(PasswordVaultListEvent.SetRequireUnlockOnEnter(it))
-        },
-        onSetAutoLockTimeoutSeconds = {
-            component.handleEvent(PasswordVaultListEvent.SetAutoLockTimeoutSeconds(it))
-        },
-        onToggleBiometric = { enable ->
-            if (enable) {
-                component.promptEnrollBiometric(activity)
-            } else {
-                component.handleEvent(PasswordVaultListEvent.DisableBiometric)
-            }
-        },
-        onRequestUnlockFirst = {
-            component.handleEvent(PasswordVaultListEvent.DismissSettingsSheet)
-            component.handleEvent(PasswordVaultListEvent.RequestUnlock)
-        },
-        onUpgradeIndependentPassword = component::upgradeToIndependentPassword,
-        onChangeIndependentPassword = component::changeIndependentPassword,
-        onRevertToGlobalAuthCode = component::revertToGlobalAuthCode,
+    PasswordCsvImportSheet(
+        candidates = uiState.passwordImportCandidates,
+        selectedIndices = uiState.selectedPasswordImportIndices,
+        onToggle = { component.handleEvent(PasswordVaultListEvent.TogglePasswordImportCandidate(it)) },
+        onSetAll = { component.handleEvent(PasswordVaultListEvent.SetAllPasswordImportCandidates(it)) },
+        onConfirm = { component.handleEvent(PasswordVaultListEvent.ConfirmPasswordImport) },
+        onDismiss = { component.handleEvent(PasswordVaultListEvent.DismissPasswordImport) },
     )
 
     if (uiState.showMasterPasswordUnlockDialog) {
@@ -307,6 +320,44 @@ fun PasswordVaultListScreen(
 }
 
 @Composable
+private fun PasswordVaultBottomBar(
+    activeTab: VaultListTab,
+    showBar: Boolean,
+    onSwitch: (VaultListTab) -> Unit,
+) {
+    val tabs = listOf(
+        VaultListTab.ALL to BottomNavItem(
+            id = VaultListTab.ALL.name,
+            label = stringResource(R.string.password_vault_tab_all),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePasswordVault,
+            contentDescription = stringResource(R.string.password_vault_tab_all),
+        ),
+        VaultListTab.TOTP to BottomNavItem(
+            id = VaultListTab.TOTP.name,
+            label = stringResource(R.string.password_vault_tab_2fa),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey,
+            contentDescription = stringResource(R.string.password_vault_tab_2fa),
+        ),
+        VaultListTab.SETTINGS to BottomNavItem(
+            id = VaultListTab.SETTINGS.name,
+            label = stringResource(R.string.password_vault_tab_settings),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
+            contentDescription = stringResource(R.string.password_vault_tab_settings),
+        ),
+    )
+
+    BottomNavigationBar(
+        items = tabs.map { it.second },
+        selectedItemId = activeTab.name,
+        onItemClick = { clicked ->
+            tabs.firstOrNull { it.second.id == clicked.id }?.first?.let(onSwitch)
+        },
+        modifier = Modifier.fillMaxWidth(),
+        showBar = showBar,
+    )
+}
+
+@Composable
 private fun AllEntriesTabContent(
     entries: List<VaultEntry>,
     categories: List<com.wanbaohe.passwordvault.model.PasswordVaultCategoryUi>,
@@ -317,11 +368,13 @@ private fun AllEntriesTabContent(
     onClearFilters: () -> Unit,
     onOpenEntry: (String) -> Unit,
     onCreateEntry: () -> Unit,
+    onImportCsv: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (entries.isEmpty() && query.isEmpty() && selectedCategoryId == null) {
         EmptyPlaceholder(
             onCreate = onCreateEntry,
+            onImportCsv = onImportCsv,
             modifier = modifier,
         )
     } else {
@@ -741,28 +794,43 @@ private fun CategoryAvatar(
 @Composable
 private fun EmptyPlaceholder(
     onCreate: () -> Unit,
+    onImportCsv: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier,
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 320.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey,
-                contentDescription = null,
+            Box(
                 modifier = Modifier
-                    .padding(bottom = OneBoxDesignSystem.blockSpacing)
-                    .size(56.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey,
+                    contentDescription = null,
+                    modifier = Modifier.size(38.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.password_vault_empty_title),
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(R.string.password_vault_empty_desc),
@@ -770,14 +838,46 @@ private fun EmptyPlaceholder(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            EnhancedButton(
-                onClick = onCreate,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.padding(top = OneBoxDesignSystem.blockSpacing),
+            Column(
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = 264.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add, contentDescription = null)
-                Text(stringResource(R.string.password_vault_add_first_entry))
+                GlassButton(
+                    onClick = onCreate,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.password_vault_add_first_entry))
+                }
+                GlassButton(
+                    onClick = onImportCsv,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImportExport,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.password_vault_empty_import_csv))
+                }
             }
+            Spacer(modifier = Modifier.height(12.dp))
+            OpenSourceTrustTip(
+                description = stringResource(R.string.password_vault_open_source_tip_desc),
+            )
         }
     }
 }

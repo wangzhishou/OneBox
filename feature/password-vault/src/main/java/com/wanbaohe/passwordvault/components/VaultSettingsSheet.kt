@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddToHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFingerprint
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImportExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
@@ -66,42 +67,43 @@ import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.createScreenShortcut
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
+import com.wanbaohe.core.ui.widget.system.OpenSourceTrustTip
 import com.wanbaohe.passwordvault.R
 import com.wanbaohe.passwordvault.crypto.VaultSessionManager
 import kotlinx.coroutines.launch
 
 /**
- * 密码保险箱安全设置底部面板（全面落实方案 A）：
+ * 密码保险箱安全设置独立 Tab 页面：
  * - 进入即要求解锁（隐私优先开关）；
  * - 退后台自动锁定超时（立即 / 30 秒 / 1 分钟 / 5 分钟 / 永不）；
  * - 可选指纹 / 面容生物识别解锁（Android Keystore Slot 2）；
  * - 主密钥策略：默认复用全局授权码（Argon2id + DEK），可选升级/修改/回切独立高强度主口令；
- * - 一键钉选「2FA 验证码」桌面快捷方式。
+ * - 浏览器密码 CSV 批量导入；
+ * - 一键钉选「2FA 验证码」桌面快捷方式；
+ * - 开源透明与本地加密提示（可跳转 GitHub）。
  */
 @Composable
-fun VaultSettingsSheet(
-    visible: Boolean,
+fun VaultSettingsTabContent(
     isUnlocked: Boolean,
     requireUnlockOnEnter: Boolean,
     autoLockTimeoutSeconds: Int,
     usesIndependentMasterPassword: Boolean,
     hasBiometricSlot: Boolean,
     isBiometricSupported: Boolean,
-    onDismiss: () -> Unit,
     onSetRequireUnlockOnEnter: (Boolean) -> Unit,
     onSetAutoLockTimeoutSeconds: (Int) -> Unit,
     onToggleBiometric: (Boolean) -> Unit,
     onRequestUnlockFirst: () -> Unit,
+    onImportCsv: () -> Unit,
     onUpgradeIndependentPassword: suspend (String) -> Result<Unit>,
     onChangeIndependentPassword: suspend (oldPwd: String, newPwd: String) -> Result<Unit>,
     onRevertToGlobalAuthCode: suspend (globalCode: String) -> Result<Unit>,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -117,19 +119,13 @@ fun VaultSettingsSheet(
         -1 to R.string.password_vault_autolock_never,
     )
 
-    EnhancedModalBottomSheet(
-        visible = visible,
-        onDismiss = { if (!it) onDismiss() },
-        title = stringResource(R.string.password_vault_settings_title),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = OneBoxDesignSystem.screenPadding)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
             // 1. 进入即要求解锁开关
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -318,7 +314,53 @@ fun VaultSettingsSheet(
                 }
             }
 
-            // 5. 独立「2FA 验证码」桌面快捷方式
+            // 5. 导入浏览器密码（Apple / Chrome / Edge / Firefox 等 CSV）
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImportExport,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.password_vault_csv_import_entry_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.password_vault_csv_import_entry_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    GlassButton(
+                        onClick = onImportCsv,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImportExport,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.password_vault_csv_pick_file))
+                    }
+                }
+            }
+
+            // 6. 独立「2FA 验证码」桌面快捷方式
             GlassButton(
                 onClick = {
                     scope.launch {
@@ -346,7 +388,11 @@ fun VaultSettingsSheet(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.password_vault_pin_2fa_shortcut))
             }
-        }
+
+            // 7. 开源透明与本地加密提示
+            OpenSourceTrustTip(
+                description = stringResource(R.string.password_vault_open_source_tip_desc),
+            )
     }
 
     if (showUpgradeDialog) {

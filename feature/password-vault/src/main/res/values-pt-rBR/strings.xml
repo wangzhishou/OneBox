@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Item atualizado no cofre: %1$s</string>
     <string name="password_vault_audit_deleted">Item excluído do cofre: %1$s</string>
     <string name="password_vault_audit_import_otp">%1$d contas 2FA importadas</string>
+    <string name="password_vault_csv_import_entry_title">Importar senhas do navegador (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Suporta CSV de Senhas da Apple / Safari, Chrome, Edge, Firefox, Brave e outros (incluindo códigos 2FA).</string>
+    <string name="password_vault_csv_pick_file">Escolher arquivo CSV</string>
+    <string name="password_vault_csv_import_title">Importar senhas</string>
+    <string name="password_vault_csv_import_summary">%1$d senhas encontradas, %2$d selecionadas</string>
+    <string name="password_vault_csv_select_all">Selecionar tudo</string>
+    <string name="password_vault_csv_deselect_all">Desmarcar tudo</string>
+    <string name="password_vault_csv_import_n">Importar %1$d senhas</string>
+    <string name="password_vault_csv_read_failed">Falha ao ler o arquivo selecionado</string>
+    <string name="password_vault_csv_parse_failed">Formato CSV de senhas não reconhecido</string>
+    <string name="password_vault_csv_empty">Nenhuma senha válida encontrada neste CSV</string>
+    <string name="password_vault_csv_import_done">%1$d senhas importadas (%2$d ignoradas)</string>
+    <string name="password_vault_audit_import_csv">%1$d senhas importadas de CSV</string>
+    <string name="password_vault_empty_import_csv">Importar do navegador (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Totalmente open source e auditável. Suas senhas ficam criptografadas apenas no seu dispositivo.</string>
+    <string name="password_vault_tab_settings">Configurações</string>
+    <string name="password_vault_csv_too_large">O arquivo CSV excede o limite de 10 MB</string>
+    <string name="password_vault_csv_import_failed">Falha ao importar. Desbloqueie o cofre e tente novamente.</string>
 </resources>

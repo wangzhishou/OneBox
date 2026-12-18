@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Tresoreintrag aktualisiert: %1$s</string>
     <string name="password_vault_audit_deleted">Tresoreintrag gelöscht: %1$s</string>
     <string name="password_vault_audit_import_otp">%1$d 2FA-Konten importiert</string>
+    <string name="password_vault_csv_import_entry_title">Browser-Passwörter importieren (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Unterstützt CSV-Exporte aus Apple Passwörter / Safari, Chrome, Edge, Firefox, Brave u. a. (inkl. 2FA-Codes).</string>
+    <string name="password_vault_csv_pick_file">CSV-Datei auswählen</string>
+    <string name="password_vault_csv_import_title">Passwörter importieren</string>
+    <string name="password_vault_csv_import_summary">%1$d Passwörter gefunden, %2$d ausgewählt</string>
+    <string name="password_vault_csv_select_all">Alle auswählen</string>
+    <string name="password_vault_csv_deselect_all">Auswahl aufheben</string>
+    <string name="password_vault_csv_import_n">%1$d Passwörter importieren</string>
+    <string name="password_vault_csv_read_failed">Datei konnte nicht gelesen werden</string>
+    <string name="password_vault_csv_parse_failed">Unbekanntes Passwort-CSV-Format</string>
+    <string name="password_vault_csv_empty">Keine gültigen Passwörter in dieser CSV gefunden</string>
+    <string name="password_vault_csv_import_done">%1$d Passwörter importiert (%2$d übersprungen)</string>
+    <string name="password_vault_audit_import_csv">%1$d Passwörter aus CSV importiert</string>
+    <string name="password_vault_empty_import_csv">Aus Browser importieren (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Vollständig Open Source und öffentlich prüfbar. Alle Passwörter bleiben verschlüsselt auf Ihrem Gerät.</string>
+    <string name="password_vault_tab_settings">Einstellungen</string>
+    <string name="password_vault_csv_too_large">CSV-Datei überschreitet das 10-MB-Limit</string>
+    <string name="password_vault_csv_import_failed">Import fehlgeschlagen. Bitte entsperren und erneut versuchen.</string>
 </resources>

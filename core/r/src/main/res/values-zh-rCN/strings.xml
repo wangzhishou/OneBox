@@ -2738,4 +2738,7 @@
     <string name="editor_open_sample">打开示例文档</string>
     <string name="markdown_editor_hub_subtitle">新建空白文档，或打开本地 Markdown 文件</string>
     <string name="code_editor_hub_subtitle">新建空白文件，或打开本地代码与配置文件</string>
+    <string name="open_source_trust_tip_title">开源透明 · 本地加密</string>
+    <string name="open_source_trust_tip_desc">本项目完全开源，代码公开可审计，敏感数据仅加密保存在本机，请放心使用。</string>
+    <string name="open_source_trust_tip_github_action">在 GitHub 查看源码</string>
 </resources>

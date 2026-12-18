@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Entrée mise à jour : %1$s</string>
     <string name="password_vault_audit_deleted">Entrée supprimée : %1$s</string>
     <string name="password_vault_audit_import_otp">%1$d comptes 2FA importés</string>
+    <string name="password_vault_csv_import_entry_title">Importer des mots de passe (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Prend en charge les exports CSV d’Apple Mots de passe / Safari, Chrome, Edge, Firefox, Brave, etc. (codes 2FA inclus).</string>
+    <string name="password_vault_csv_pick_file">Choisir un fichier CSV</string>
+    <string name="password_vault_csv_import_title">Importer des mots de passe</string>
+    <string name="password_vault_csv_import_summary">%1$d mots de passe trouvés, %2$d sélectionnés</string>
+    <string name="password_vault_csv_select_all">Tout sélectionner</string>
+    <string name="password_vault_csv_deselect_all">Tout désélectionner</string>
+    <string name="password_vault_csv_import_n">Importer %1$d mots de passe</string>
+    <string name="password_vault_csv_read_failed">Impossible de lire le fichier sélectionné</string>
+    <string name="password_vault_csv_parse_failed">Format CSV de mots de passe non reconnu</string>
+    <string name="password_vault_csv_empty">Aucun mot de passe valide trouvé dans ce CSV</string>
+    <string name="password_vault_csv_import_done">%1$d mots de passe importés (%2$d ignorés)</string>
+    <string name="password_vault_audit_import_csv">%1$d mots de passe importés depuis CSV</string>
+    <string name="password_vault_empty_import_csv">Importer du navigateur (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Entièrement open source et auditable. Tous vos mots de passe restent chiffrés sur votre appareil.</string>
+    <string name="password_vault_tab_settings">Paramètres</string>
+    <string name="password_vault_csv_too_large">Le fichier CSV dépasse la limite de 10 Mo</string>
+    <string name="password_vault_csv_import_failed">Échec de l\'importation. Déverrouillez le coffre et réessayez.</string>
 </resources>

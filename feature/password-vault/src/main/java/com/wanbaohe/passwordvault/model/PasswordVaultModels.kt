@@ -23,6 +23,7 @@
 package com.wanbaohe.passwordvault.model
 
 import androidx.compose.runtime.Immutable
+import com.wanbaohe.passwordvault.importexport.PasswordImportCandidate
 import com.wanbaohe.passwordvault.otp.OtpImportCandidate
 import com.wanbaohe.passwordvault.otp.VaultOtpConfig
 import kotlinx.serialization.Serializable
@@ -30,6 +31,7 @@ import kotlinx.serialization.Serializable
 enum class VaultListTab {
     ALL,
     TOTP,
+    SETTINGS,
 }
 
 @Immutable
@@ -88,8 +90,10 @@ data class PasswordVaultListUiState(
     val unlockMismatchWithGlobalAuthCode: Boolean = false,
     val showMasterPasswordUnlockDialog: Boolean = false,
     val showAddOtpSheet: Boolean = false,
-    val showSettingsSheet: Boolean = false,
     val migrationCandidates: List<OtpImportCandidate> = emptyList(),
+    val passwordImportCandidates: List<PasswordImportCandidate> = emptyList(),
+    val selectedPasswordImportIndices: Set<Int> = emptySet(),
+    val passwordImportParseSkippedCount: Int = 0,
     val errorMessage: String? = null,
 )
 
@@ -106,8 +110,6 @@ sealed interface PasswordVaultListEvent {
     data class IncrementHotp(val entryId: String) : PasswordVaultListEvent
     data object OpenAddOtpSheet : PasswordVaultListEvent
     data object DismissAddOtpSheet : PasswordVaultListEvent
-    data object OpenSettingsSheet : PasswordVaultListEvent
-    data object DismissSettingsSheet : PasswordVaultListEvent
     data object DismissMasterPasswordDialog : PasswordVaultListEvent
     data class HandleScannedOtpPayload(val raw: String) : PasswordVaultListEvent
     data class SaveSingleOtp(
@@ -118,6 +120,10 @@ sealed interface PasswordVaultListEvent {
     data class ToggleMigrationCandidate(val index: Int) : PasswordVaultListEvent
     data object ConfirmMigrationImport : PasswordVaultListEvent
     data object DismissMigrationImport : PasswordVaultListEvent
+    data class TogglePasswordImportCandidate(val index: Int) : PasswordVaultListEvent
+    data class SetAllPasswordImportCandidates(val selected: Boolean) : PasswordVaultListEvent
+    data object ConfirmPasswordImport : PasswordVaultListEvent
+    data object DismissPasswordImport : PasswordVaultListEvent
     data class SetRequireUnlockOnEnter(val enabled: Boolean) : PasswordVaultListEvent
     data class SetAutoLockTimeoutSeconds(val seconds: Int) : PasswordVaultListEvent
     data object DisableBiometric : PasswordVaultListEvent

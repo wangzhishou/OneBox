@@ -2772,4 +2772,7 @@
     <string name="editor_open_sample">Open sample</string>
     <string name="markdown_editor_hub_subtitle">Create a blank document or open a local Markdown file</string>
     <string name="code_editor_hub_subtitle">Create a blank file or open local code and config files</string>
+    <string name="open_source_trust_tip_title">Open-Source &amp; Locally Encrypted</string>
+    <string name="open_source_trust_tip_desc">Fully open-source and publicly auditable. Sensitive data stays encrypted on your device.</string>
+    <string name="open_source_trust_tip_github_action">View source on GitHub</string>
 </resources>

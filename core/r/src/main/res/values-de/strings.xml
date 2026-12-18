@@ -2584,4 +2584,7 @@
     <string name="editor_open_sample">Beispiel öffnen</string>
     <string name="markdown_editor_hub_subtitle">Leeres Dokument erstellen oder lokale Markdown-Datei öffnen</string>
     <string name="code_editor_hub_subtitle">Leere Datei erstellen oder lokale Code- und Konfigurationsdateien öffnen</string>
+    <string name="open_source_trust_tip_title">Open Source &amp; lokal verschlüsselt</string>
+    <string name="open_source_trust_tip_desc">Vollständig Open Source und öffentlich prüfbar. Sensible Daten bleiben verschlüsselt auf Ihrem Gerät.</string>
+    <string name="open_source_trust_tip_github_action">Quellcode auf GitHub ansehen</string>
 </resources>

@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Na-update ang entry sa vault: %1$s</string>
     <string name="password_vault_audit_deleted">Nabura ang entry sa vault: %1$s</string>
     <string name="password_vault_audit_import_otp">Nag-import ng %1$d 2FA account</string>
+    <string name="password_vault_csv_import_entry_title">Mag-import ng Mga Password ng Browser (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Sinusuportahan ang mga CSV mula sa Apple Passwords / Safari, Chrome, Edge, Firefox, Brave, at iba pa (kasama ang 2FA).</string>
+    <string name="password_vault_csv_pick_file">Pumili ng CSV File</string>
+    <string name="password_vault_csv_import_title">Mag-import ng Mga Password</string>
+    <string name="password_vault_csv_import_summary">Nakakita ng %1$d, napili ang %2$d</string>
+    <string name="password_vault_csv_select_all">Piliin Lahat</string>
+    <string name="password_vault_csv_deselect_all">Alisin Lahat</string>
+    <string name="password_vault_csv_import_n">I-import ang %1$d Password</string>
+    <string name="password_vault_csv_read_failed">Nabigong basahin ang napiling file</string>
+    <string name="password_vault_csv_parse_failed">Hindi nakikilalang format ng password CSV</string>
+    <string name="password_vault_csv_empty">Walang nakitang valid na password sa CSV na ito</string>
+    <string name="password_vault_csv_import_done">Na-import ang %1$d password (%2$d nilaktawan)</string>
+    <string name="password_vault_audit_import_csv">Nag-import ng %1$d password mula sa CSV</string>
+    <string name="password_vault_empty_import_csv">I-import mula sa Browser (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Ganap na open-source at masusuri ng publiko. Naka-encrypt lang sa iyong device ang lahat ng password.</string>
+    <string name="password_vault_tab_settings">Mga Setting</string>
+    <string name="password_vault_csv_too_large">Lumampas sa 10 MB na limitasyon ang CSV file</string>
+    <string name="password_vault_csv_import_failed">Nabigo ang pag-import. I-unlock ang vault at subukan muli.</string>
 </resources>

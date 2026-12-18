@@ -2573,4 +2573,7 @@
     <string name="editor_open_sample">샘플 열기</string>
     <string name="markdown_editor_hub_subtitle">새 문서를 만들거나 로컬 Markdown 파일을 엽니다</string>
     <string name="code_editor_hub_subtitle">새 파일을 만들거나 로컬 코드 및 설정 파일을 엽니다</string>
+    <string name="open_source_trust_tip_title">오픈소스 · 로컬 암호화</string>
+    <string name="open_source_trust_tip_desc">완전 오픈소스로 투명하게 감사할 수 있으며, 민감한 데이터는 기기에 암호화 저장됩니다.</string>
+    <string name="open_source_trust_tip_github_action">GitHub에서 소스 보기</string>
 </resources>

@@ -2478,4 +2478,7 @@
     <string name="editor_open_sample">Apri esempio</string>
     <string name="markdown_editor_hub_subtitle">Crea un documento vuoto o apri un file Markdown locale</string>
     <string name="code_editor_hub_subtitle">Crea un file vuoto o apri file locali di codice e configurazione</string>
+    <string name="open_source_trust_tip_title">Open source e crittografia locale</string>
+    <string name="open_source_trust_tip_desc">Completamente open source e verificabile. I dati sensibili restano crittografati sul tuo dispositivo.</string>
+    <string name="open_source_trust_tip_github_action">Vedi il codice su GitHub</string>
 </resources>

@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">Обновлена запись в хранилище: %1$s</string>
     <string name="password_vault_audit_deleted">Удалена запись из хранилища: %1$s</string>
     <string name="password_vault_audit_import_otp">Импортировано аккаунтов 2FA: %1$d</string>
+    <string name="password_vault_csv_import_entry_title">Импорт паролей из браузера (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Поддерживает CSV из Apple Пароли / Safari, Chrome, Edge, Firefox, Brave и др. (включая коды 2FA).</string>
+    <string name="password_vault_csv_pick_file">Выбрать файл CSV</string>
+    <string name="password_vault_csv_import_title">Импорт паролей</string>
+    <string name="password_vault_csv_import_summary">Найдено %1$d, выбрано %2$d</string>
+    <string name="password_vault_csv_select_all">Выбрать все</string>
+    <string name="password_vault_csv_deselect_all">Снять выбор</string>
+    <string name="password_vault_csv_import_n">Импортировать %1$d</string>
+    <string name="password_vault_csv_read_failed">Не удалось прочитать выбранный файл</string>
+    <string name="password_vault_csv_parse_failed">Неизвестный формат CSV с паролями</string>
+    <string name="password_vault_csv_empty">В файле CSV не найдено действительных паролей</string>
+    <string name="password_vault_csv_import_done">Импортировано %1$d паролей (пропущено %2$d)</string>
+    <string name="password_vault_audit_import_csv">Импортировано %1$d паролей из CSV</string>
+    <string name="password_vault_empty_import_csv">Импорт из браузера (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">Проект полностью открыт для аудита. Все пароли хранятся в зашифрованном виде только на устройстве.</string>
+    <string name="password_vault_tab_settings">Настройки</string>
+    <string name="password_vault_csv_too_large">CSV-файл превышает ограничение в 10 МБ</string>
+    <string name="password_vault_csv_import_failed">Не удалось импортировать пароли. Разблокируйте хранилище и повторите.</string>
 </resources>

@@ -2523,4 +2523,7 @@
     <string name="editor_open_sample">Otwórz przykład</string>
     <string name="markdown_editor_hub_subtitle">Utwórz pusty dokument lub otwórz lokalny plik Markdown</string>
     <string name="code_editor_hub_subtitle">Utwórz pusty plik lub otwórz lokalne pliki kodu i konfiguracji</string>
+    <string name="open_source_trust_tip_title">Open source i szyfrowanie lokalne</string>
+    <string name="open_source_trust_tip_desc">W pełni open source z jawnym kodem. Wrażliwe dane są szyfrowane wyłącznie na Twoim urządzeniu.</string>
+    <string name="open_source_trust_tip_github_action">Zobacz kod na GitHubie</string>
 </resources>

@@ -2646,4 +2646,7 @@
     <string name="editor_open_sample">فتح مستند تجريبي</string>
     <string name="markdown_editor_hub_subtitle">أنشئ مستندًا فارغًا أو افتح ملف Markdown محليًا</string>
     <string name="code_editor_hub_subtitle">أنشئ ملفًا فارغًا أو افتح ملفات الشفرة والإعدادات المحلية</string>
+    <string name="open_source_trust_tip_title">مفتوح المصدر ومشفّر محليًا</string>
+    <string name="open_source_trust_tip_desc">التطبيق مفتوح المصدر بالكامل وقابل للتدقيق، وتُحفظ البيانات الحساسة مشفّرة على جهازك فقط.</string>
+    <string name="open_source_trust_tip_github_action">عرض الكود على GitHub</string>
 </resources>

@@ -31,6 +31,9 @@ import com.shifenmiao.database.passwordvault.repo.PasswordVaultRepository
 import com.wanbaohe.passwordvault.R
 import com.wanbaohe.passwordvault.crypto.VaultCrypto
 import com.wanbaohe.passwordvault.crypto.VaultSessionManager
+import com.wanbaohe.passwordvault.importexport.ParsedPasswordItem
+import com.wanbaohe.passwordvault.importexport.PasswordImportCandidate
+import com.wanbaohe.passwordvault.importexport.PasswordImportResult
 import com.wanbaohe.passwordvault.model.PasswordVaultCategoryUi
 import com.wanbaohe.passwordvault.model.SecretField
 import com.wanbaohe.passwordvault.model.VaultEntry
@@ -63,6 +66,8 @@ interface PasswordVaultService {
     suspend fun incrementHotpCounter(entryId: String): VaultEntry?
     suspend fun prepareOtpImportCandidates(configs: List<VaultOtpConfig>): List<OtpImportCandidate>
     suspend fun importOtpConfigs(configs: List<VaultOtpConfig>, categoryId: String? = null): OtpImportResult
+    suspend fun preparePasswordImportCandidates(items: List<ParsedPasswordItem>): List<PasswordImportCandidate>
+    suspend fun importPasswordEntries(items: List<ParsedPasswordItem>, categoryId: String? = null): PasswordImportResult
 
     fun observeCategories(): Flow<List<PasswordVaultCategoryUi>>
     suspend fun getAllCategories(): List<PasswordVaultCategoryUi>
@@ -333,6 +338,137 @@ class PasswordVaultServiceImpl @Inject constructor(
             importedCount = newEntities.size,
             skippedDuplicateCount = skipped,
         )
+    }
+
+    override suspend fun preparePasswordImportCandidates(
+        items: List<ParsedPasswordItem>,
+    ): List<PasswordImportCandidate> = withContext(Dispatchers.Default) {
+        val existingKeys = repository.getAll().map { entity ->
+            dedupKeyForPassword(
+                urlHost = entity.urlHost,
+                title = entity.title,
+                account = entity.account,
+            )
+        }.toSet()
+        val seenInBatch = mutableSetOf<String>()
+        items.map { item ->
+            val key = dedupKeyForPassword(
+                urlHost = extractHost(item.url),
+                title = item.title,
+                account = item.account,
+            )
+            val duplicate = key in existingKeys || !seenInBatch.add(key)
+            PasswordImportCandidate(
+                item = item,
+                isDuplicate = duplicate,
+                selected = !duplicate,
+            )
+        }
+    }
+
+    override suspend fun importPasswordEntries(
+        items: List<ParsedPasswordItem>,
+        categoryId: String?,
+    ): PasswordImportResult {
+        if (items.isEmpty()) return PasswordImportResult(0, 0)
+        ensureDefaultCategories()
+        val resolvedCategoryId = categoryId?.takeIf { it.isNotBlank() }
+            ?: DEFAULT_CATEGORY_LOGIN
+        val fallbackTitle = context.getString(R.string.password_vault_entry_password)
+
+        val now = System.currentTimeMillis()
+        var skipped = 0
+        val newEntities = withContext(Dispatchers.Default) {
+            val existingKeys = repository.getAll().map { entity ->
+                dedupKeyForPassword(
+                    urlHost = entity.urlHost,
+                    title = entity.title,
+                    account = entity.account,
+                )
+            }.toMutableSet()
+
+            sessionManager.withDek { dek ->
+                items.mapIndexedNotNull { index, item ->
+                    val normalizedUrl = item.url.trim()
+                    val normalizedOtp = item.otp?.let {
+                        it.copy(
+                            secretBase32 = it.normalizedSecret,
+                            issuer = it.issuer.trim(),
+                            label = it.label.trim(),
+                        )
+                    }
+                    if (item.password.isEmpty() && normalizedOtp == null) {
+                        skipped++
+                        return@mapIndexedNotNull null
+                    }
+                    val title = item.title.trim().ifBlank { fallbackTitle }
+                    val account = item.account.trim().takeIf { it.isNotBlank() }
+                    val urlHost = extractHost(normalizedUrl)
+                    val dedupKey = dedupKeyForPassword(
+                        urlHost = urlHost,
+                        title = title,
+                        account = account,
+                    )
+                    if (!existingKeys.add(dedupKey)) {
+                        skipped++
+                        return@mapIndexedNotNull null
+                    }
+                    val entryId = UUID.randomUUID().toString()
+                    val payload = VaultPayload(
+                        password = item.password,
+                        url = normalizedUrl,
+                        note = item.note.trim(),
+                        otp = normalizedOtp,
+                    )
+                    val encrypted = VaultCrypto.encryptPayloadV2(
+                        plaintext = json.encodeToString(payload),
+                        dek = dek,
+                        entryId = entryId,
+                    )
+                    PasswordVaultEntryEntity(
+                        id = entryId,
+                        title = title,
+                        categoryId = resolvedCategoryId,
+                        account = account,
+                        encryptedPayload = encrypted,
+                        salt = ByteArray(0),
+                        createdAt = now + index,
+                        updatedAt = now + index,
+                        hasTotp = normalizedOtp != null,
+                        totpIssuer = normalizedOtp?.issuer?.takeIf { it.isNotBlank() },
+                        urlHost = urlHost,
+                        iconKey = null,
+                        expiresAt = null,
+                        payloadVersion = PasswordVaultEntryEntity.PAYLOAD_VERSION_V2,
+                    )
+                }
+            } ?: error("vault_not_unlocked")
+        }
+
+        if (newEntities.isNotEmpty()) {
+            repository.saveAll(newEntities)
+            recordSafeAuditLog(
+                entryId = "*",
+                actionType = "IMPORT_CSV",
+                title = context.getString(R.string.password_vault_audit_import_csv, newEntities.size),
+                tab = "all",
+            )
+        }
+        return PasswordImportResult(
+            importedCount = newEntities.size,
+            skippedDuplicateCount = skipped,
+        )
+    }
+
+    private fun dedupKeyForPassword(
+        urlHost: String?,
+        title: String,
+        account: String?,
+    ): String {
+        val site = urlHost?.trim()?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotBlank() }
+            ?: title.trim().lowercase()
+        val user = account?.trim()?.lowercase().orEmpty()
+        return "$site|$user"
     }
 
     // ── Category ─────────────────────────────────────────

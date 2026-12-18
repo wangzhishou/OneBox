@@ -197,4 +197,22 @@
     <string name="password_vault_audit_updated">Zaktualizowano wpis w sejfie: %1$s</string>
     <string name="password_vault_audit_deleted">Usunięto wpis z sejfu: %1$s</string>
     <string name="password_vault_audit_import_otp">Zaimportowano %1$d kont 2FA</string>
+    <string name="password_vault_csv_import_entry_title">Importuj hasła z przeglądarki (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Obsługuje pliki CSV z Hasła Apple / Safari, Chrome, Edge, Firefox, Brave i innych (w tym kody 2FA).</string>
+    <string name="password_vault_csv_pick_file">Wybierz plik CSV</string>
+    <string name="password_vault_csv_import_title">Importuj hasła</string>
+    <string name="password_vault_csv_import_summary">Znaleziono %1$d haseł, zaznaczono %2$d</string>
+    <string name="password_vault_csv_select_all">Zaznacz wszystko</string>
+    <string name="password_vault_csv_deselect_all">Odznacz wszystko</string>
+    <string name="password_vault_csv_import_n">Importuj %1$d haseł</string>
+    <string name="password_vault_csv_read_failed">Nie udało się odczytać wybranego pliku</string>
+    <string name="password_vault_csv_parse_failed">Nierozpoznany format pliku CSV z hasłami</string>
+    <string name="password_vault_csv_empty">Nie znaleziono prawidłowych haseł w tym pliku CSV</string>
+    <string name="password_vault_csv_import_done">Zaimportowano %1$d haseł (pominięto %2$d)</string>
+    <string name="password_vault_audit_import_csv">Zaimportowano %1$d haseł z CSV</string>
+    <string name="password_vault_empty_import_csv">Importuj z przeglądarki (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">W pełni open source z jawnym kodem. Wszystkie hasła są szyfrowane wyłącznie na Twoim urządzeniu.</string>
+    <string name="password_vault_tab_settings">Ustawienia</string>
+    <string name="password_vault_csv_too_large">Plik CSV przekracza limit 10 MB</string>
+    <string name="password_vault_csv_import_failed">Import nie powiódł się. Odblokuj sejf i spróbuj ponownie.</string>
 </resources>

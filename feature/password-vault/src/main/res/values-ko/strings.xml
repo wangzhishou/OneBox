@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">금고 항목 수정: %1$s</string>
     <string name="password_vault_audit_deleted">금고 항목 삭제: %1$s</string>
     <string name="password_vault_audit_import_otp">2FA 계정 %1$d개 가져오기</string>
+    <string name="password_vault_csv_import_entry_title">브라우저 비밀번호 가져오기 (CSV)</string>
+    <string name="password_vault_csv_import_entry_desc">Apple 암호 / Safari, Chrome, Edge, Firefox, Brave 등의 CSV 파일 지원(2FA 코드 포함).</string>
+    <string name="password_vault_csv_pick_file">CSV 파일 선택</string>
+    <string name="password_vault_csv_import_title">비밀번호 일괄 가져오기</string>
+    <string name="password_vault_csv_import_summary">%1$d개 발견, %2$d개 선택됨</string>
+    <string name="password_vault_csv_select_all">전체 선택</string>
+    <string name="password_vault_csv_deselect_all">선택 해제</string>
+    <string name="password_vault_csv_import_n">%1$d개 가져오기</string>
+    <string name="password_vault_csv_read_failed">선택한 파일을 읽지 못했습니다</string>
+    <string name="password_vault_csv_parse_failed">비밀번호 CSV 형식을 인식할 수 없습니다</string>
+    <string name="password_vault_csv_empty">CSV에서 유효한 비밀번호를 찾을 수 없습니다</string>
+    <string name="password_vault_csv_import_done">%1$d개 가져옴 (%2$d개 건너뜀)</string>
+    <string name="password_vault_audit_import_csv">CSV에서 비밀번호 %1$d개 가져오기</string>
+    <string name="password_vault_empty_import_csv">브라우저에서 가져오기 (CSV)</string>
+    <string name="password_vault_open_source_tip_desc">완전 오픈소스로 투명하게 감사할 수 있으며, 모든 비밀번호는 기기에 암호화 저장됩니다.</string>
+    <string name="password_vault_tab_settings">설정</string>
+    <string name="password_vault_csv_too_large">CSV 파일이 10 MB 제한을 초과했습니다</string>
+    <string name="password_vault_csv_import_failed">가져오기에 실패했습니다. 잠금을 해제한 후 다시 시도하세요</string>
 </resources>

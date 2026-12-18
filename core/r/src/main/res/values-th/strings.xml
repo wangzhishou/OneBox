@@ -2478,4 +2478,7 @@
     <string name="editor_open_sample">เปิดตัวอย่าง</string>
     <string name="markdown_editor_hub_subtitle">สร้างเอกสารเปล่า หรือเปิดไฟล์ Markdown ในเครื่อง</string>
     <string name="code_editor_hub_subtitle">สร้างไฟล์เปล่า หรือเปิดไฟล์โค้ดและการตั้งค่าในเครื่อง</string>
+    <string name="open_source_trust_tip_title">โอเพนซอร์ส · เข้ารหัสในเครื่อง</string>
+    <string name="open_source_trust_tip_desc">โปรเจกต์โอเพนซอร์สตรวจสอบได้อย่างโปร่งใส ข้อมูลสำคัญทั้งหมดเข้ารหัสเก็บไว้ในเครื่องของคุณเท่านั้น</string>
+    <string name="open_source_trust_tip_github_action">ดูซอร์สโค้ดบน GitHub</string>
 </resources>

@@ -216,4 +216,22 @@
     <string name="password_vault_audit_updated">更新密碼本項目：%1$s</string>
     <string name="password_vault_audit_deleted">刪除密碼本項目：%1$s</string>
     <string name="password_vault_audit_import_otp">批次匯入 %1$d 個 2FA 帳號</string>
+    <string name="password_vault_csv_import_entry_title">匯入瀏覽器密碼（CSV）</string>
+    <string name="password_vault_csv_import_entry_desc">支援 Apple 密碼 / Safari、Chrome、Edge、Firefox、Brave 等匯出的 CSV 檔案（含 2FA 驗證碼）。</string>
+    <string name="password_vault_csv_pick_file">選擇 CSV 檔案</string>
+    <string name="password_vault_csv_import_title">批次匯入密碼</string>
+    <string name="password_vault_csv_import_summary">辨識到 %1$d 筆密碼，已選擇 %2$d 筆</string>
+    <string name="password_vault_csv_select_all">全選</string>
+    <string name="password_vault_csv_deselect_all">取消全選</string>
+    <string name="password_vault_csv_import_n">匯入 %1$d 筆密碼</string>
+    <string name="password_vault_csv_read_failed">讀取所選檔案失敗</string>
+    <string name="password_vault_csv_parse_failed">無法辨識此密碼 CSV 格式</string>
+    <string name="password_vault_csv_empty">CSV 中找不到有效的密碼項目</string>
+    <string name="password_vault_csv_import_done">已匯入 %1$d 筆密碼，略過 %2$d 筆</string>
+    <string name="password_vault_audit_import_csv">從 CSV 批次匯入 %1$d 筆密碼</string>
+    <string name="password_vault_empty_import_csv">從瀏覽器匯入（CSV）</string>
+    <string name="password_vault_open_source_tip_desc">本專案完全開源，程式碼公開可稽核，所有密碼僅加密儲存在本機，請放心使用。</string>
+    <string name="password_vault_tab_settings">設定</string>
+    <string name="password_vault_csv_too_large">CSV 檔案超過 10 MB 限制，請拆分後匯入</string>
+    <string name="password_vault_csv_import_failed">匯入密碼失敗，請確認保險箱已解鎖後重試</string>
 </resources>

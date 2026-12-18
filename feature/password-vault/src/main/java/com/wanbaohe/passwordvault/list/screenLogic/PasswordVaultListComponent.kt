@@ -37,6 +37,7 @@ import com.wanbaohe.passwordvault.crypto.VaultCrypto
 import com.wanbaohe.passwordvault.crypto.VaultSessionManager
 import com.wanbaohe.passwordvault.model.PasswordVaultCategoryUi
 import com.wanbaohe.passwordvault.model.PasswordVaultListEvent
+import com.wanbaohe.passwordvault.importexport.BrowserPasswordCsvParser
 import com.wanbaohe.passwordvault.model.PasswordVaultListUiState
 import com.wanbaohe.passwordvault.model.VaultEntry
 import com.wanbaohe.passwordvault.model.VaultListTab
@@ -44,6 +45,9 @@ import com.wanbaohe.passwordvault.otp.GalleryQrDecoder
 import com.wanbaohe.passwordvault.otp.GoogleAuthMigrationParser
 import com.wanbaohe.passwordvault.otp.OtpAuthUriParser
 import com.wanbaohe.passwordvault.otp.VaultOtpConfig
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.wanbaohe.passwordvault.security.VaultClipboardHelper
 import com.wanbaohe.passwordvault.service.PasswordVaultService
 import dagger.assisted.Assisted
@@ -86,6 +90,9 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
 
     private var deferredActionAfterUnlock: (() -> Unit)? = null
     private var pendingIncomingOtpUri: String? = pendingOtpUri?.takeIf { it.isNotBlank() }
+    private var isImportingPasswords: Boolean = false
+    private var csvImportRequestId: Long = 0L
+    private var otpImportRequestId: Long = 0L
 
     init {
         observeSession()
@@ -159,14 +166,6 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
                 _uiState.update { it.copy(showAddOtpSheet = false) }
             }
 
-            PasswordVaultListEvent.OpenSettingsSheet -> {
-                _uiState.update { it.copy(showSettingsSheet = true) }
-            }
-
-            PasswordVaultListEvent.DismissSettingsSheet -> {
-                _uiState.update { it.copy(showSettingsSheet = false) }
-            }
-
             PasswordVaultListEvent.DismissMasterPasswordDialog -> {
                 deferredActionAfterUnlock = null
                 _uiState.update { it.copy(showMasterPasswordUnlockDialog = false) }
@@ -192,7 +191,47 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
             PasswordVaultListEvent.ConfirmMigrationImport -> confirmMigrationImport()
 
             PasswordVaultListEvent.DismissMigrationImport -> {
+                otpImportRequestId++
                 _uiState.update { it.copy(migrationCandidates = emptyList()) }
+            }
+
+            is PasswordVaultListEvent.TogglePasswordImportCandidate -> {
+                _uiState.update { state ->
+                    val candidate = state.passwordImportCandidates.getOrNull(event.index)
+                        ?: return@update state
+                    if (candidate.isDuplicate) return@update state
+                    val next = if (event.index in state.selectedPasswordImportIndices) {
+                        state.selectedPasswordImportIndices - event.index
+                    } else {
+                        state.selectedPasswordImportIndices + event.index
+                    }
+                    state.copy(selectedPasswordImportIndices = next)
+                }
+            }
+
+            is PasswordVaultListEvent.SetAllPasswordImportCandidates -> {
+                _uiState.update { state ->
+                    val next = if (event.selected) {
+                        state.passwordImportCandidates.indices
+                            .filterTo(mutableSetOf()) { !state.passwordImportCandidates[it].isDuplicate }
+                    } else {
+                        emptySet()
+                    }
+                    state.copy(selectedPasswordImportIndices = next)
+                }
+            }
+
+            PasswordVaultListEvent.ConfirmPasswordImport -> confirmPasswordImport()
+
+            PasswordVaultListEvent.DismissPasswordImport -> {
+                csvImportRequestId++
+                _uiState.update {
+                    it.copy(
+                        passwordImportCandidates = emptyList(),
+                        selectedPasswordImportIndices = emptySet(),
+                        passwordImportParseSkippedCount = 0,
+                    )
+                }
             }
 
             is PasswordVaultListEvent.SetRequireUnlockOnEnter -> {
@@ -233,6 +272,96 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
                         Toast.LENGTH_SHORT,
                     ).show()
                 }
+        }
+    }
+
+    fun importPasswordsFromCsvUri(uri: Uri) {
+        val requestId = ++csvImportRequestId
+        componentScope.launch {
+            val readResult = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        val out = ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        var total = 0
+                        val limit = MAX_CSV_IMPORT_BYTES + 1
+                        while (total < limit) {
+                            val read = input.read(buffer, 0, minOf(buffer.size, limit - total))
+                            if (read <= 0) break
+                            total += read
+                            if (total > MAX_CSV_IMPORT_BYTES) {
+                                return@use CsvReadResult.TooLarge
+                            }
+                            out.write(buffer, 0, read)
+                        }
+                        val text = out.toString(Charsets.UTF_8.name())
+                        if (text.isBlank()) CsvReadResult.Failed else CsvReadResult.Success(text)
+                    } ?: CsvReadResult.Failed
+                }.getOrElse { CsvReadResult.Failed }
+            }
+            if (requestId != csvImportRequestId) return@launch
+            val rawText = when (readResult) {
+                CsvReadResult.TooLarge -> {
+                    Toast.makeText(
+                        context,
+                        R.string.password_vault_csv_too_large,
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    return@launch
+                }
+                CsvReadResult.Failed -> {
+                    Toast.makeText(
+                        context,
+                        R.string.password_vault_csv_read_failed,
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    return@launch
+                }
+                is CsvReadResult.Success -> readResult.text
+            }
+            val fallbackTitle = context.getString(R.string.password_vault_entry_password)
+            val parseResult = withContext(Dispatchers.Default) {
+                BrowserPasswordCsvParser.parse(rawText, fallbackTitle = fallbackTitle)
+            }
+            if (requestId != csvImportRequestId) return@launch
+            parseResult.onFailure {
+                Toast.makeText(
+                    context,
+                    R.string.password_vault_csv_parse_failed,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }.onSuccess { parsed ->
+                if (parsed.items.isEmpty()) {
+                    Toast.makeText(
+                        context,
+                        R.string.password_vault_csv_empty,
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    return@onSuccess
+                }
+                requireUnlockedThen {
+                    componentScope.launch {
+                        if (requestId != csvImportRequestId || !sessionManager.isUnlocked.value) {
+                            return@launch
+                        }
+                        val candidates = service.preparePasswordImportCandidates(parsed.items)
+                        if (requestId != csvImportRequestId || !sessionManager.isUnlocked.value) {
+                            return@launch
+                        }
+                        val initialSelected = candidates.indices
+                            .filterTo(mutableSetOf()) {
+                                !candidates[it].isDuplicate && candidates[it].selected
+                            }
+                        _uiState.update {
+                            it.copy(
+                                passwordImportCandidates = candidates,
+                                selectedPasswordImportIndices = initialSelected,
+                                passwordImportParseSkippedCount = parsed.skippedRowCount,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -340,6 +469,7 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
     // ── Private helpers ─────────────────────────────────
 
     private fun observeSession() {
+        var lastUnlocked = sessionManager.isUnlocked.value
         combine(
             sessionManager.isUnlocked,
             sessionManager.isUnlocking,
@@ -358,6 +488,11 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
             )
         }
             .onEach { snap ->
+                if (!snap.isUnlocked && lastUnlocked) {
+                    csvImportRequestId++
+                    otpImportRequestId++
+                }
+                lastUnlocked = snap.isUnlocked
                 _uiState.update { state ->
                     state.copy(
                         isUnlocked = snap.isUnlocked,
@@ -366,6 +501,10 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
                         autoLockTimeoutSeconds = snap.autoLockTimeoutSeconds,
                         usesIndependentMasterPassword = snap.usesIndependent,
                         hasBiometricSlot = snap.hasBiometricSlot,
+                        migrationCandidates = if (snap.isUnlocked) state.migrationCandidates else emptyList(),
+                        passwordImportCandidates = if (snap.isUnlocked) state.passwordImportCandidates else emptyList(),
+                        selectedPasswordImportIndices = if (snap.isUnlocked) state.selectedPasswordImportIndices else emptySet(),
+                        passwordImportParseSkippedCount = if (snap.isUnlocked) state.passwordImportParseSkippedCount else 0,
                     )
                 }
                 if (snap.isUnlocked) {
@@ -478,10 +617,17 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
         val trimmed = raw.trim()
         when {
             GoogleAuthMigrationParser.isMigrationUri(trimmed) -> {
+                val requestId = ++otpImportRequestId
                 GoogleAuthMigrationParser.parse(trimmed)
                     .onSuccess { configs ->
                         componentScope.launch {
+                            if (requestId != otpImportRequestId || !sessionManager.isUnlocked.value) {
+                                return@launch
+                            }
                             val candidates = service.prepareOtpImportCandidates(configs)
+                            if (requestId != otpImportRequestId || !sessionManager.isUnlocked.value) {
+                                return@launch
+                            }
                             _uiState.update {
                                 it.copy(
                                     activeTab = VaultListTab.TOTP,
@@ -588,6 +734,72 @@ class PasswordVaultListComponent @AssistedInject internal constructor(
             ).show()
             _uiState.update { it.copy(activeTab = VaultListTab.TOTP) }
         }
+    }
+
+    private fun confirmPasswordImport() {
+        if (isImportingPasswords) return
+        val state = _uiState.value
+        val allCandidates = state.passwordImportCandidates
+        val selectedIndices = state.selectedPasswordImportIndices
+        val selected = allCandidates.mapIndexedNotNull { idx, candidate ->
+            if (idx in selectedIndices) candidate.item else null
+        }
+        if (selected.isEmpty()) return
+        if (!sessionManager.isUnlocked.value) {
+            Toast.makeText(
+                context,
+                R.string.password_vault_error_not_unlocked,
+                Toast.LENGTH_SHORT,
+            ).show()
+            requestUnlock()
+            return
+        }
+        val unselectedCount = allCandidates.size - selected.size
+        val parseSkippedCount = state.passwordImportParseSkippedCount
+        isImportingPasswords = true
+        componentScope.launch {
+            try {
+                val importResult = runCatching { service.importPasswordEntries(selected) }
+                importResult.onSuccess { result ->
+                    _uiState.update {
+                        it.copy(
+                            activeTab = VaultListTab.ALL,
+                            passwordImportCandidates = emptyList(),
+                            selectedPasswordImportIndices = emptySet(),
+                            passwordImportParseSkippedCount = 0,
+                        )
+                    }
+                    Toast.makeText(
+                        context,
+                        context.getString(
+                            R.string.password_vault_csv_import_done,
+                            result.importedCount,
+                            unselectedCount + result.skippedDuplicateCount + parseSkippedCount,
+                        ),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }.onFailure { error ->
+                    val msgRes = if (error.message == "vault_not_unlocked") {
+                        R.string.password_vault_error_not_unlocked
+                    } else {
+                        R.string.password_vault_csv_import_failed
+                    }
+                    Toast.makeText(context, msgRes, Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                isImportingPasswords = false
+            }
+        }
+    }
+
+    private sealed interface CsvReadResult {
+        data class Success(val text: String) : CsvReadResult
+        data object TooLarge : CsvReadResult
+        data object Failed : CsvReadResult
+    }
+
+    companion object {
+        private const val MAX_CSV_IMPORT_BYTES = 10 * 1024 * 1024
     }
 
     private data class SessionSnapshot(
