@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Schnell</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Länge %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Endlosjagd</string>
+    <string name="snake_arena_hint">Ziehe zum Lenken. Friss kleinere Schlangen und meide größere. Doppeltippen zum Beschleunigen.</string>
 </resources>

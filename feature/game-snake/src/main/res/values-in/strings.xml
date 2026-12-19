@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Cepat</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Panjang %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Santap Tanpa Batas</string>
+    <string name="snake_arena_hint">Seret untuk berbelok. Makan ular yang lebih kecil dan hindari yang lebih besar. Ketuk dua kali untuk melaju.</string>
 </resources>

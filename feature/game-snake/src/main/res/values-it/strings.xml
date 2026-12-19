@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normale</string>
     <string name="snake_speed_fast">Veloce</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Lunghezza %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Banchetto infinito</string>
+    <string name="snake_arena_hint">Trascina per sterzare. Mangia i serpenti più piccoli ed evita quelli grandi. Tocca due volte per accelerare.</string>
 </resources>

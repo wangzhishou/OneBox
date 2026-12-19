@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">보통</string>
     <string name="snake_speed_fast">빠르게</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · 길이 %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">무한 포식</string>
+    <string name="snake_arena_hint">드래그해서 방향을 바꾸세요. 작은 뱀을 먹고 큰 뱀을 피하세요. 두 번 탭하면 가속합니다.</string>
 </resources>

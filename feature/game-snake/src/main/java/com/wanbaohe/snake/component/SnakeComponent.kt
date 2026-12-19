@@ -35,12 +35,53 @@ class SnakeComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
     dispatchersHolder: DispatchersHolder,
+    internal val audio: com.shifenmiao.base.audio.NetworkAudioPlayer,
     private val gameRewardSession: GameRewardSessionManager,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     val engineController = EngineController(GAME_ID)
 
     private val mkv by lazy { MMKV.mmkvWithID(MMKV_ID) }
+    internal val infinite = MutableStateFlow(true)
+    internal var arena = newArena()
+    internal var arenaBest = mkv.decodeInt("arenaBest", 0)
+
+    private fun newArena(): Arena {
+        val config = RemoteConfigStorage.getRemoteConfig().gamePointsConfig
+        return Arena(
+            (config?.snakeArenaTargetLength ?: 300).coerceAtLeast(15),
+            (config?.snakeArenaRewardPoints ?: SNAKE_DEFAULT_MILESTONE_REWARD_POINTS).coerceAtLeast(0),
+        )
+    }
+
+    internal fun restartArena() {
+        arena = newArena()
+        ensureRewardSession()
+    }
+
+    internal fun switchGame() {
+        if (!infinite.value && uiState.value.phase == SnakePhase.Playing) pause()
+        infinite.value = !infinite.value
+        ensureRewardSession()
+    }
+
+    internal fun finishArena() {
+        if (arena.score > arenaBest) {
+            arenaBest = arena.score
+            mkv.encode("arenaBest", arenaBest)
+        }
+    }
+
+    internal fun checkGoal() {
+        val run = arena
+        if (run.reached || run.hero.length < run.goal) return
+        run.reached = true
+        val config = RemoteConfigStorage.getRemoteConfig().gamePointsConfig
+        val points = minOf(run.points, config?.snakeArenaRewardPoints ?: SNAKE_DEFAULT_MILESTONE_REWARD_POINTS)
+        onMilestoneReward(points, run)
+    }
+
+    private var classicRun = 0L
     private var reviveInFlight = false
     private var lastViewAspect = 9f / 16f
 
@@ -84,9 +125,9 @@ class SnakeComponent @AssistedInject internal constructor(
         ensureRewardSession()
     }
 
-    private fun ensureRewardSession() {
+    private fun ensureRewardSession(source: String = if (infinite.value) ARENA_SOURCE else REWARD_SOURCE) {
         componentScope.launch {
-            gameRewardSession.ensureStarted(source = REWARD_SOURCE, bindingKey = REWARD_SOURCE)
+            gameRewardSession.ensureStarted(source = source, bindingKey = source)
         }
     }
 
@@ -124,12 +165,7 @@ class SnakeComponent @AssistedInject internal constructor(
             val reachedMilestoneNow = !current.milestoneClaimedInRun &&
                 (length >= SNAKE_MILESTONE_TARGET_LENGTH || phase == SnakePhase.Victory)
             val claimedInRun = current.milestoneClaimedInRun || reachedMilestoneNow
-            val earnedNow = if (reachedMilestoneNow) {
-                shouldClaimMilestone = true
-                rewardPoints > 0 && gameRewardSession.peekTicket(REWARD_SOURCE)?.source == REWARD_SOURCE
-            } else {
-                current.justEarnedMilestoneReward
-            }
+            shouldClaimMilestone = reachedMilestoneNow
 
             val next = current.copy(
                 score = score,
@@ -150,7 +186,6 @@ class SnakeComponent @AssistedInject internal constructor(
                 awaitingInitialStart = awaitingInitialStart,
                 milestoneRewardPoints = rewardPoints,
                 milestoneClaimedInRun = claimedInRun,
-                justEarnedMilestoneReward = earnedNow,
                 isNewBestScore = current.isNewBestScore || brokeRecordNow,
                 maxRevives = if (enteredGameOver) GamePointsManager.snakeMaxRevives() else current.maxRevives,
                 reviveCost = if (enteredGameOver) GamePointsManager.costFor(GamePointsAction.SNAKE_REVIVE) else current.reviveCost,
@@ -175,14 +210,16 @@ class SnakeComponent @AssistedInject internal constructor(
     }
 
     private fun resolveRewardPoints(): Int =
-        RemoteConfigStorage.getRemoteConfig().boardGameWinRewardPoints
+        RemoteConfigStorage.getRemoteConfig().gamePointsConfig?.snakeClassicRewardPoints?.coerceAtLeast(0)
             ?: SNAKE_DEFAULT_MILESTONE_REWARD_POINTS
 
-    private fun onMilestoneReward(points: Int) {
+    private fun onMilestoneReward(points: Int, run: Arena? = null) {
         GamePointsManager.flushPending()
         if (points > 0) {
             val state = _uiState.value
-            val proofPayload = buildString {
+            val proofPayload = if (run != null) {
+                "snake|mode=arena|score=${run.score}|length=${run.hero.length}|foods=${run.foods}|elapsed=${(run.elapsed*10).toInt()}"
+            } else buildString {
                 append("snake|")
                 append("mode=").append(state.mode.name.lowercase()).append('|')
                 append("score=").append(state.score).append('|')
@@ -190,15 +227,20 @@ class SnakeComponent @AssistedInject internal constructor(
                 append("foods=").append(state.foodsEaten).append('|')
                 append("elapsed=").append((state.elapsedSeconds * 10f).toInt())
             }
+            val source = if (run == null) REWARD_SOURCE else ARENA_SOURCE
+            val runId = classicRun
             gameRewardSession.claim(
-                source = REWARD_SOURCE,
-                bindingKey = REWARD_SOURCE,
+                source = source,
+                bindingKey = source,
                 points = points,
                 desc = "贪吃蛇达成长度里程碑奖励",
                 proofPayload = proofPayload,
                 showToast = true,
                 onSuccess = {
-                    ensureRewardSession()
+                    if (run == null && classicRun == runId) {
+                        _uiState.updateAndGet { it.copy(justEarnedMilestoneReward = true) }
+                    }
+                    ensureRewardSession(source)
                 },
             )
         }
@@ -303,6 +345,7 @@ class SnakeComponent @AssistedInject internal constructor(
     }
 
     private fun resetRunTracking() {
+        classicRun++
         reviveInFlight = false
         _uiState.updateAndGet {
             it.copy(
@@ -348,6 +391,7 @@ class SnakeComponent @AssistedInject internal constructor(
 
     private companion object {
         const val GAME_ID = "snake"
+        const val ARENA_SOURCE = "snake_arena_game"
         const val REWARD_SOURCE = "snake_game"
         const val MMKV_ID = "snake"
         const val KEY_BEST_SCORE_CLASSIC = "best_score_classic"

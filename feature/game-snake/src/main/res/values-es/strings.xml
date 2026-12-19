@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Rápido</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Largo %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Festín infinito</string>
+    <string name="snake_arena_hint">Arrastra para girar. Come serpientes pequeñas y evita las grandes. Toca dos veces para acelerar.</string>
 </resources>

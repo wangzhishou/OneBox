@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Hızlı</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Uzunluk %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Sonsuz av</string>
+    <string name="snake_arena_hint">Yön vermek için sürükle. Küçük yılanları ye, büyüklerden kaç. Hızlanmak için iki kez dokun.</string>
 </resources>

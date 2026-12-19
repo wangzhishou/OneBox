@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Mabilis</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Haba %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Walang Hanggang Kainan</string>
+    <string name="snake_arena_hint">I-drag para lumiko. Kainin ang mas maliliit na ahas at iwasan ang mas malalaki. Mag-double tap para bumilis.</string>
 </resources>

@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Chuẩn</string>
     <string name="snake_speed_fast">Nhanh</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Dài %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Săn mồi vô tận</string>
+    <string name="snake_arena_hint">Kéo để đổi hướng. Ăn rắn nhỏ hơn và tránh rắn lớn hơn. Chạm hai lần để tăng tốc.</string>
 </resources>

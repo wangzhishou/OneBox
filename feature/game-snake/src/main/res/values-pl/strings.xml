@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normalnie</string>
     <string name="snake_speed_fast">Szybko</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Dł. %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Wieczna uczta</string>
+    <string name="snake_arena_hint">Przeciągnij, aby skręcić. Zjadaj mniejsze węże i unikaj większych. Stuknij dwa razy, aby przyspieszyć.</string>
 </resources>

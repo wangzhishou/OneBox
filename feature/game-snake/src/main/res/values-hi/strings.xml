@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">सामान्य</string>
     <string name="snake_speed_fast">तेज़</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · लंबाई %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">अनंत दावत</string>
+    <string name="snake_arena_hint">मुड़ने के लिए खींचें। छोटे साँपों को खाएँ और बड़े साँपों से बचें। तेज़ी के लिए दो बार टैप करें।</string>
 </resources>

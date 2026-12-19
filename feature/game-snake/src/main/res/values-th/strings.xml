@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">ปกติ</string>
     <string name="snake_speed_fast">เร็ว</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · ยาว %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">กลืนไม่สิ้นสุด</string>
+    <string name="snake_arena_hint">ลากเพื่อเลี้ยว กินงูตัวเล็กและหลบงูตัวใหญ่ แตะสองครั้งเพื่อเร่งความเร็ว</string>
 </resources>

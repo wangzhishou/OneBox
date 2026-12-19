@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Rápido</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Tam. %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Banquete infinito</string>
+    <string name="snake_arena_hint">Arraste para virar. Coma cobras menores e evite as maiores. Toque duas vezes para acelerar.</string>
 </resources>

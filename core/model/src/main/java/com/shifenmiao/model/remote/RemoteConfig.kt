@@ -710,6 +710,10 @@ data class GamePointsConfig(
     val survive30sRevivePoints: Int? = null,
     /** 坚持30秒展示复活入口的最短坚持秒数（默认 10）。 */
     val survive30sReviveMinSeconds: Int? = null,
+    /** 每局达标奖励，默认 1 分，非正数关闭。 */
+    val snakeClassicRewardPoints: Int? = null,
+    val snakeArenaRewardPoints: Int? = null,
+    val snakeArenaTargetLength: Int? = null,
 ) : Parcelable
 
 /**

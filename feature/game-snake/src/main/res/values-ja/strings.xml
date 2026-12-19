@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">標準</string>
     <string name="snake_speed_fast">高速</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · 長さ %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">無限捕食</string>
+    <string name="snake_arena_hint">画面をドラッグして移動。小さいヘビを食べ、大きいヘビを避けよう。ダブルタップで加速。</string>
 </resources>

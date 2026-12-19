@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">標準</string>
     <string name="snake_speed_fast">極速</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · 長度 %3$d</string>
+    <string name="snake_classic_game">經典貪吃蛇</string>
+    <string name="snake_arena">無限吞噬</string>
+    <string name="snake_arena_hint">在任意位置拖曳轉向，點兩下加速。用蛇頭吞掉小蛇，避開大蛇。</string>
 </resources>

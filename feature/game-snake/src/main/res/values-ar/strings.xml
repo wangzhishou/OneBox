@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">عادي</string>
     <string name="snake_speed_fast">سريع</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · الطول %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">التهام بلا حدود</string>
+    <string name="snake_arena_hint">اسحب للتوجيه. التهم الثعابين الأصغر وتجنب الأكبر. انقر مرتين للتسريع.</string>
 </resources>

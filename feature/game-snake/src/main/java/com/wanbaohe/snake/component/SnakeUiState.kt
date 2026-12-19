@@ -10,7 +10,7 @@ import androidx.compose.runtime.Immutable
 
 const val SNAKE_INITIAL_LENGTH = 4
 const val SNAKE_MILESTONE_TARGET_LENGTH = 35
-const val SNAKE_DEFAULT_MILESTONE_REWARD_POINTS = 100
+const val SNAKE_DEFAULT_MILESTONE_REWARD_POINTS = 1
 
 enum class SnakePhase {
     Ready,

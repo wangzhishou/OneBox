@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Fast</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Length %3$d</string>
+    <string name="snake_classic_game">Classic Snake</string>
+    <string name="snake_arena">Endless Feast</string>
+    <string name="snake_arena_hint">Drag anywhere to steer. Eat smaller snakes and avoid larger ones. Double-tap to boost.</string>
 </resources>

@@ -124,6 +124,11 @@ private data class SnakeChromeState(
 
 @Composable
 fun SnakeScreen(component: SnakeComponent) {
+    val infinite by component.infinite.collectAsState()
+    if (infinite) {
+        ArenaScreen(component)
+        return
+    }
     val chromeFlow = remember(component) {
         component.uiState
             .map {
@@ -136,6 +141,7 @@ fun SnakeScreen(component: SnakeComponent) {
             .distinctUntilChanged()
     }
     val chrome by chromeFlow.collectAsState(initial = SnakeChromeState())
+    ClassicAudio(component, chrome.phase, chrome.soundMuted)
     var isResultPanelVisible by remember { mutableStateOf(true) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val colorScheme = MaterialTheme.colorScheme
@@ -325,6 +331,7 @@ fun SnakeScreen(component: SnakeComponent) {
                     onSelectSpeed = component::selectSpeed,
                     onToggleSound = component::toggleSoundMuted,
                     onToggleDpad = component::toggleShowDpad,
+                    switchGame = component::switchGame,
                     onShowStage = { isResultPanelVisible = false },
                 )
             }
@@ -388,6 +395,7 @@ private fun SnakeOverlayContainer(
     onSelectSpeed: (SnakeSpeed) -> Unit,
     onToggleSound: () -> Unit,
     onToggleDpad: () -> Unit,
+    switchGame: () -> Unit,
     onShowStage: () -> Unit,
 ) {
     val state by uiState.collectAsState()
@@ -403,6 +411,7 @@ private fun SnakeOverlayContainer(
         onSelectSpeed = onSelectSpeed,
         onToggleSound = onToggleSound,
         onToggleDpad = onToggleDpad,
+        switchGame = switchGame,
         onShowStage = onShowStage,
     )
 }
@@ -1012,7 +1021,7 @@ private fun StatTile(
 }
 
 @Composable
-private fun SnakeDialog(
+internal fun SnakeDialog(
     title: String,
     primaryLabel: String,
     primaryIcon: ImageVector,
@@ -1102,6 +1111,7 @@ private fun SnakeOverlay(
     onSelectSpeed: (SnakeSpeed) -> Unit,
     onToggleSound: () -> Unit,
     onToggleDpad: () -> Unit,
+    switchGame: () -> Unit,
     onShowStage: () -> Unit,
 ) {
     val isTerminal = state.phase == SnakePhase.GameOver || state.phase == SnakePhase.Victory
@@ -1181,6 +1191,7 @@ private fun SnakeOverlay(
             }
         },
     ) {
+        GameSwitch(false, switchGame)
         if (isTerminal) {
             ResultStatsRow(state = state)
             if (state.justEarnedMilestoneReward && state.milestoneRewardPoints > 0) {

@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Normal</string>
     <string name="snake_speed_fast">Rapide</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Taille %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Festin infini</string>
+    <string name="snake_arena_hint">Glissez pour tourner. Avalez les petits serpents et évitez les grands. Touchez deux fois pour accélérer.</string>
 </resources>

@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Звичайно</string>
     <string name="snake_speed_fast">Швидко</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Довжина %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Нескінченне полювання</string>
+    <string name="snake_arena_hint">Ведіть пальцем для повороту. Їжте менших змій та оминайте більших. Подвійний дотик прискорює.</string>
 </resources>

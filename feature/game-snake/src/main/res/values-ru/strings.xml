@@ -45,4 +45,7 @@
     <string name="snake_speed_normal">Обычно</string>
     <string name="snake_speed_fast">Быстро</string>
     <string name="snake_mode_speed_length_meta">%1$s · %2$s · Длина %3$d</string>
+    <string name="snake_classic_game">@string/snake_mode_classic</string>
+    <string name="snake_arena">Бесконечная охота</string>
+    <string name="snake_arena_hint">Ведите пальцем для поворота. Ешьте маленьких змей и избегайте крупных. Двойное касание ускоряет.</string>
 </resources>
