@@ -21,4 +21,6 @@
     <string name="weiqi_next">Ruch</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Numery ruchów</string>
+    <string name="weiqi_new_game">Nowa partia</string>
+    <string name="weiqi_mode">Tryb gry</string>
 </resources>

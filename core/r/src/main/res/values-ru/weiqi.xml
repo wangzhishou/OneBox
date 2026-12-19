@@ -21,4 +21,6 @@
     <string name="weiqi_next">Ход</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Номера ходов</string>
+    <string name="weiqi_new_game">Новая партия</string>
+    <string name="weiqi_mode">Режим игры</string>
 </resources>

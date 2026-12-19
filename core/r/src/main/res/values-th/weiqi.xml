@@ -21,4 +21,6 @@
     <string name="weiqi_next">ตาถัดไป</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">แสดงลำดับตาเดิน</string>
+    <string name="weiqi_new_game">เกมใหม่</string>
+    <string name="weiqi_mode">โหมดเกม</string>
 </resources>

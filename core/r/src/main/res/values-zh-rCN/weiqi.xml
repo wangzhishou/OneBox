@@ -21,4 +21,6 @@
     <string name="weiqi_next">下一手</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">显示手数</string>
+    <string name="weiqi_new_game">新对局</string>
+    <string name="weiqi_mode">对弈模式</string>
 </resources>

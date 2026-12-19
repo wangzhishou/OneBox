@@ -21,4 +21,6 @@
     <string name="weiqi_next">Хід</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Номери ходів</string>
+    <string name="weiqi_new_game">Нова партія</string>
+    <string name="weiqi_mode">Режим гри</string>
 </resources>

@@ -21,4 +21,6 @@
     <string name="weiqi_next">الدور التالي</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">أرقام النقلات</string>
+    <string name="weiqi_new_game">لعبة جديدة</string>
+    <string name="weiqi_mode">وضع اللعب</string>
 </resources>

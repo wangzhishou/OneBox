@@ -21,4 +21,6 @@
     <string name="weiqi_next">Vez de jogar</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Números dos lances</string>
+    <string name="weiqi_new_game">Nova partida</string>
+    <string name="weiqi_mode">Modo de jogo</string>
 </resources>

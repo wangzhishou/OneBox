@@ -26,14 +26,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.*
 import com.wanbaohe.boardgame.R as B
 import com.wanbaohe.boardgame.export.*
 import com.wanbaohe.boardgame.ui.BoardGamePillButton
@@ -42,6 +47,8 @@ import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.*
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.weiqi.domain.*
 import com.wanbaohe.weiqi.router.Tab
 import com.wanbaohe.weiqi.router.WeiqiRouterComponent
@@ -69,33 +76,42 @@ internal fun WeiqiDialogs(c: WeiqiRouterComponent, panel: Panel?, show: (Panel?)
             ) {
                 when (panel) {
                     Panel.NEW -> {
-                        MenuOption(R.string.new_add) { c.prepare(); show(Panel.OPTIONS) }
-                        MenuOption(B.string.boardgame_setup_action) { c.prepare(); c.edit(c.startingPosition); dismiss() }
-                        MenuOption(R.string.weiqi_sgf) { show(Panel.IMPORT) }
-                        MenuOption(B.string.boardgame_tab_library) { c.select(Tab.HISTORY); dismiss() }
+                        SheetTitle(R.string.weiqi_new_game)
+                        MenuOption(Icons.Outlined.LineAddCircleOutline, R.string.weiqi_new_game) { c.prepare(); show(Panel.OPTIONS) }
+                        MenuOption(Icons.Outlined.LineGridOn, B.string.boardgame_setup_action) { c.prepare(); c.edit(c.startingPosition); dismiss() }
+                        MenuOption(Icons.Outlined.LineUploadFile, R.string.weiqi_sgf) { show(Panel.IMPORT) }
+                        MenuOption(Icons.Outlined.LineFolder, B.string.boardgame_tab_library) { c.select(Tab.HISTORY); dismiss() }
                     }
                     Panel.OPTIONS -> {
+                        SheetTitle(R.string.weiqi_new_game)
                         GameOptions(c)
+                        Spacer(Modifier.height(4.dp))
                         BoardGamePillButton(stringResource(B.string.boardgame_start_play), { c.start(); dismiss() },
                             Modifier.fillMaxWidth(), primary = true)
                     }
-                    Panel.MORE -> if (match == null) {
-                        MenuOption(B.string.boardgame_tab_settings) { c.select(Tab.SETTINGS); dismiss() }
-                    } else {
-                        val review = c.tab == Tab.ANALYSIS
-                        val position = if (review) match.frames[c.ply] else match.position
-                        MenuOption(if (review) B.string.boardgame_analysis_back_to_game else B.string.boardgame_library_open_analysis) {
-                            c.select(if (review) Tab.PLAY else Tab.ANALYSIS)
-                            dismiss()
-                        }
-                        MenuOption(B.string.boardgame_export) { show(Panel.EXPORT) }
-                        MenuOption(R.string.weiqi_flip) { c.flipped = !c.flipped; dismiss() }
-                        if (review) MenuOption(B.string.boardgame_practice_from_here) { c.prepare(position); dismiss() }
-                        MenuOption(B.string.boardgame_setup_action) { c.edit(position); dismiss() }
-                        MenuOption(B.string.boardgame_same_position) { c.prepare(match.frames.first()); dismiss() }
-                        MenuOption(B.string.boardgame_rename_game) { show(Panel.RENAME) }
-                        if (!review && match.playing && !match.computerTurn) {
-                            MenuOption(B.string.boardgame_resign_result) { show(Panel.RESIGN) }
+                    Panel.MORE -> {
+                        SheetTitle(B.string.boardgame_more)
+                        if (match == null) {
+                            MenuOption(Icons.Outlined.LineSettings, B.string.boardgame_tab_settings) { c.select(Tab.SETTINGS); dismiss() }
+                        } else {
+                            val review = c.tab == Tab.ANALYSIS
+                            val position = if (review) match.frames[c.ply] else match.position
+                            MenuOption(
+                                if (review) Icons.Outlined.LineSportsEsports else Icons.Outlined.LineAnalytics,
+                                if (review) B.string.boardgame_analysis_back_to_game else B.string.boardgame_library_open_analysis,
+                            ) {
+                                c.select(if (review) Tab.PLAY else Tab.ANALYSIS)
+                                dismiss()
+                            }
+                            MenuOption(Icons.Outlined.LineDownload, B.string.boardgame_export) { show(Panel.EXPORT) }
+                            MenuOption(Icons.Outlined.LineFlip, R.string.weiqi_flip) { c.flipped = !c.flipped; dismiss() }
+                            if (review) MenuOption(Icons.Outlined.LinePlay, B.string.boardgame_practice_from_here) { c.prepare(position); dismiss() }
+                            MenuOption(Icons.Outlined.LineGridOn, B.string.boardgame_setup_action) { c.edit(position); dismiss() }
+                            MenuOption(Icons.Outlined.LineUndo, B.string.boardgame_same_position) { c.prepare(match.frames.first()); dismiss() }
+                            MenuOption(Icons.Outlined.LineSingleEdit, B.string.boardgame_rename_game) { show(Panel.RENAME) }
+                            if (!review && match.playing && !match.computerTurn) {
+                                MenuOption(Icons.Outlined.LineFlag, B.string.boardgame_resign_result, destructive = true) { show(Panel.RESIGN) }
+                            }
                         }
                     }
                     Panel.EXPORT -> if (match != null) ExportActions(c, match, show)
@@ -106,8 +122,41 @@ internal fun WeiqiDialogs(c: WeiqiRouterComponent, panel: Panel?, show: (Panel?)
 }
 
 @Composable
-private fun MenuOption(label: Int, action: () -> Unit) {
-    GlassTonalButton(onClick = action, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+private fun SheetTitle(label: Int) {
+    Text(
+        text = stringResource(label),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun MenuOption(icon: ImageVector, label: Int, destructive: Boolean = false, action: () -> Unit) {
+    MenuOption(icon, stringResource(label), destructive, action)
+}
+
+@Composable
+private fun MenuOption(icon: ImageVector, label: String, destructive: Boolean = false, action: () -> Unit) {
+    val container = if (destructive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainer
+    val content = if (destructive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
+    GlassSurface(
+        onClick = action,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+        style = GlassStyle.Medium,
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        color = container,
+        contentColor = content,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = content)
+            Text(text = label, style = MaterialTheme.typography.bodyLarge, color = content)
+        }
+    }
 }
 
 @Composable
@@ -215,15 +264,15 @@ private fun ExportActions(c: WeiqiRouterComponent, match: Match, show: (Panel?) 
             show(null)
         }
     }
-    Text(stringResource(B.string.boardgame_export_dialog_title), style = MaterialTheme.typography.titleMedium)
-    MenuOption(B.string.boardgame_export_generate_image) { show(Panel.IMAGE) }
-    if (match.cursor > 0) MenuOption(B.string.boardgame_export_gif) { show(Panel.GIF) }
-    GlassTonalButton(onClick = { save.launch("weiqi-" + match.id + ".sgf") }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(B.string.boardgame_export_save) + " · SGF")
+    SheetTitle(B.string.boardgame_export_dialog_title)
+    MenuOption(Icons.Outlined.LineImage, B.string.boardgame_export_generate_image) { show(Panel.IMAGE) }
+    if (match.cursor > 0) MenuOption(Icons.Outlined.LineGifTools, B.string.boardgame_export_gif) { show(Panel.GIF) }
+    MenuOption(Icons.Outlined.LineSave, stringResource(B.string.boardgame_export_save) + " · SGF") {
+        save.launch("weiqi-" + match.id + ".sgf")
     }
-    GlassTonalButton(onClick = {
+    MenuOption(Icons.Outlined.LineCopy, stringResource(B.string.boardgame_copy_notation) + " · SGF") {
         Clipboard.copy(text = Sgf.write(match), message = B.string.boardgame_copied)
-    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(B.string.boardgame_copy_notation) + " · SGF") }
+    }
 }
 
 @Composable
@@ -243,7 +292,7 @@ private fun ReplayExport(c: WeiqiRouterComponent, match: Match, image: Boolean, 
             BoardReplayMove(index, before, after, label, label, if (before.turn == BLACK) black else white)
         }
         BoardReplaySnapshot(
-            title, match.frames[if (image) focus else 0], moves, if (image) 0 else focus,
+            title, match.frames[if (image) focus else 0], moves, focus,
             if (image && focus != match.cursor) "" else result,
         )
     }

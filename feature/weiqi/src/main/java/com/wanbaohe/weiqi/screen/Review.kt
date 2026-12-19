@@ -22,6 +22,7 @@ package com.wanbaohe.weiqi.screen
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -30,17 +31,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.line.*
 import com.wanbaohe.boardgame.R as B
 import com.wanbaohe.boardgame.model.*
 import com.wanbaohe.boardgame.ui.*
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.weiqi.data.Summary
 import com.wanbaohe.weiqi.domain.*
 import com.wanbaohe.weiqi.router.WeiqiRouterComponent
@@ -53,7 +55,7 @@ private fun EmptyBoardPage(label: Int, show: (Panel) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
-        BoardGamePillButton(stringResource(R.string.new_add), { show(Panel.NEW) }, primary = true)
+        BoardGamePillButton(stringResource(R.string.weiqi_new_game), { show(Panel.NEW) }, primary = true)
         BoardGamePillButton(stringResource(R.string.weiqi_sgf), { show(Panel.IMPORT) })
     }
 }
@@ -94,20 +96,37 @@ internal fun AnalysisScreen(component: WeiqiRouterComponent, show: (Panel) -> Un
     }
     Stage(
         header = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 GlassIconButton(onClick = { immersive?.toggle() }) {
-                    IconLabel(Icons.Outlined.Fullscreen, B.string.boardgame_fullscreen)
+                    IconLabel(Icons.Outlined.LineFullscreen, B.string.boardgame_fullscreen)
                 }
                 Text(
-                    ply.toString() + " / " + match.cursor + "  " + resultLabel(match.result),
-                    Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                    text = ply.toString() + " / " + match.cursor + "  " + resultLabel(match.result),
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                GlassIconButton(onClick = { showNumbers = !showNumbers }) {
-                    androidx.compose.material3.Icon(
-                        Icons.Outlined.LineNumbers,
-                        stringResource(R.string.weiqi_move_numbers),
-                        tint = if (showNumbers) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
-                    )
+                GlassIconButton(
+                    onClick = { showNumbers = !showNumbers },
+                    style = if (showNumbers) GlassStyle.Medium else GlassStyle.Regular,
+                    colors = if (showNumbers) {
+                        IconButtonDefaults.iconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    } else {
+                        IconButtonDefaults.iconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                ) {
+                    IconLabel(Icons.Outlined.LineNumbers, R.string.weiqi_move_numbers)
                 }
                 GlassIconButton(onClick = { auto = false; show(Panel.EXPORT) }) {
                     IconLabel(Icons.Outlined.LineDownload, B.string.boardgame_export)

@@ -21,4 +21,6 @@
     <string name="weiqi_next">Giliran</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Nomor langkah</string>
+    <string name="weiqi_new_game">Permainan baru</string>
+    <string name="weiqi_mode">Mode permainan</string>
 </resources>

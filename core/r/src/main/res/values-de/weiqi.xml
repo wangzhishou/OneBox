@@ -21,4 +21,6 @@
     <string name="weiqi_next">Am Zug</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Zugnummern</string>
+    <string name="weiqi_new_game">Neue Partie</string>
+    <string name="weiqi_mode">Spielmodus</string>
 </resources>

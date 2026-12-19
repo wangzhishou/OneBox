@@ -21,4 +21,6 @@
     <string name="weiqi_next">Sıradaki</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Hamle numaraları</string>
+    <string name="weiqi_new_game">Yeni oyun</string>
+    <string name="weiqi_mode">Oyun modu</string>
 </resources>

@@ -21,4 +21,6 @@
     <string name="weiqi_next">Susunod</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Numero ng galaw</string>
+    <string name="weiqi_new_game">Bagong laro</string>
+    <string name="weiqi_mode">Mode ng laro</string>
 </resources>

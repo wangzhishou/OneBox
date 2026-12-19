@@ -21,4 +21,6 @@
     <string name="weiqi_next">Turno</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Números de jugada</string>
+    <string name="weiqi_new_game">Nueva partida</string>
+    <string name="weiqi_mode">Modo de juego</string>
 </resources>

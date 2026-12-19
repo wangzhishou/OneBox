@@ -21,4 +21,6 @@
     <string name="weiqi_next">अगली बारी</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">चाल संख्या</string>
+    <string name="weiqi_new_game">नया खेल</string>
+    <string name="weiqi_mode">खेल मोड</string>
 </resources>

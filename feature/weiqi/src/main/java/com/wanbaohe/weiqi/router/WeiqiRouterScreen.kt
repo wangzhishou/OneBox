@@ -62,13 +62,13 @@ fun WeiqiRouterScreen(component: WeiqiRouterComponent) {
                     if (component.tab == Tab.PLAY && component.game != null) {
                         GlassIconButton(onClick = { component.configure(component.settings.copy(sound = !component.settings.sound)) }) {
                             Icon(
-                                if (component.settings.sound) Icons.Outlined.LineMusicNote else Icons.Outlined.LinePauseBars,
+                                if (component.settings.sound) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
                                 stringResource(B.string.boardgame_settings_sound_title),
                             )
                         }
                     }
                     GlassIconButton(onClick = { panel = Panel.NEW }, enabled = !component.busy) {
-                        Icon(Icons.Outlined.LineAddCircleOutline, stringResource(R.string.new_add))
+                        Icon(Icons.Outlined.LineAddCircleOutline, stringResource(R.string.weiqi_new_game))
                     }
                 }
             }

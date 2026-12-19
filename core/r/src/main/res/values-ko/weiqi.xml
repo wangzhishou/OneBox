@@ -21,4 +21,6 @@
     <string name="weiqi_next">다음 차례</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">수순 표시</string>
+    <string name="weiqi_new_game">새 대국</string>
+    <string name="weiqi_mode">대국 모드</string>
 </resources>

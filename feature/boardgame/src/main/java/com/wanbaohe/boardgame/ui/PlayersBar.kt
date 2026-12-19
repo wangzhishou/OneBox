@@ -20,6 +20,7 @@
 package com.wanbaohe.boardgame.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -157,6 +157,7 @@ private fun PlayerBarItem(
                         .size(7.dp)
                         .clip(CircleShape)
                         .background(data.indicatorColor)
+                        .border(0.75.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(

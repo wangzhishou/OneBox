@@ -21,4 +21,6 @@
     <string name="weiqi_next">Au trait</string>
     <string name="weiqi_point">%1$s · %2$s</string>
     <string name="weiqi_move_numbers">Numéros des coups</string>
+    <string name="weiqi_new_game">Nouvelle partie</string>
+    <string name="weiqi_mode">Mode de jeu</string>
 </resources>

@@ -19,6 +19,7 @@
 
 package com.wanbaohe.weiqi.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -27,21 +28,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.line.*
 import com.wanbaohe.boardgame.R as B
 import com.wanbaohe.boardgame.model.BoardGameAction
 import com.wanbaohe.boardgame.model.BoardGameSideOption
 import com.wanbaohe.boardgame.ui.*
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.weiqi.domain.*
 import com.wanbaohe.weiqi.router.WeiqiRouterComponent
 
@@ -52,7 +57,7 @@ internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (P
     val pending = component.preview
     ActionBar(
         listOf(
-            BoardGameAction(Icons.Outlined.Fullscreen, stringResource(B.string.boardgame_fullscreen),
+            BoardGameAction(Icons.Outlined.LineFullscreen, stringResource(B.string.boardgame_fullscreen),
                 immersive != null, immersive?.isImmersive == true) { immersive?.toggle() },
             BoardGameAction(
                 if (pending == null) Icons.Outlined.LineFrontHand else Icons.Outlined.LineCheckCircleOutline,
@@ -71,51 +76,42 @@ internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (P
 
 @Composable
 internal fun Preparation(component: WeiqiRouterComponent, show: (Panel) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        val settings = component.settings
-        SizeOptions(component)
-        ActionBar(
-            listOf(
-                BoardGameAction(Icons.Outlined.LineGridOn, stringResource(B.string.boardgame_setup_action)) {
-                    component.edit(component.startingPosition)
-                },
-                BoardGameAction(Icons.Outlined.LineUploadFile, stringResource(B.string.boardgame_import_dialog_title)) {
-                    show(Panel.IMPORT)
-                },
-                BoardGameAction(Icons.Outlined.LineTune, stringResource(
-                    if (settings.mode == Mode.LOCAL) B.string.boardgame_mode_local else B.string.boardgame_mode_ai,
-                )) { show(Panel.OPTIONS) },
-                BoardGameAction(Icons.Outlined.LineMore, stringResource(B.string.boardgame_more)) { show(Panel.NEW) },
-            ),
-            Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun SizeOptions(component: WeiqiRouterComponent) {
     val settings = component.settings
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        boardSizes.forEach { size ->
-            GlassFilterChip(
-                selected = settings.size == size,
-                onClick = { component.configure(settings.copy(size = size)) },
-                label = { Text(size.toString() + " × " + size) },
-            )
-        }
-    }
+    val nextSize = boardSizes[(boardSizes.indexOf(settings.size) + 1) % boardSizes.size]
+    ActionBar(
+        listOf(
+            BoardGameAction(Icons.Outlined.LineGrid4x4, "${settings.size} × ${settings.size}") {
+                component.configure(settings.copy(size = nextSize))
+            },
+            BoardGameAction(Icons.Outlined.LineGridOn, stringResource(B.string.boardgame_setup_action)) {
+                component.edit(component.startingPosition)
+            },
+            BoardGameAction(Icons.Outlined.LineUploadFile, stringResource(B.string.boardgame_import_dialog_title)) {
+                show(Panel.IMPORT)
+            },
+            BoardGameAction(Icons.Outlined.LineTune, stringResource(
+                if (settings.mode == Mode.LOCAL) B.string.boardgame_mode_local else B.string.boardgame_mode_ai,
+            )) { show(Panel.OPTIONS) },
+            BoardGameAction(Icons.Outlined.LineMore, stringResource(B.string.boardgame_more)) { show(Panel.NEW) },
+        ),
+        Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
 internal fun SettingsScreen(component: WeiqiRouterComponent) {
     val settings = component.settings
+    val cardShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
+            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        GlassSurface(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(AppTheme.dimens.cardContentPadding)) {
+        GlassSurface(Modifier.fillMaxWidth(), style = GlassStyle.Medium, shape = cardShape) {
+            Column(
+                Modifier.padding(AppTheme.dimens.cardContentPadding),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 ChoiceRow(
                     stringResource(R.string.weiqi_input), listOf(null) + Input.entries, settings.input,
                     { stringResource(when (it) {
@@ -125,15 +121,30 @@ internal fun SettingsScreen(component: WeiqiRouterComponent) {
                         Input.DRAG -> R.string.weiqi_drag
                     }) },
                 ) { component.configure(settings.copy(input = it)) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(B.string.boardgame_settings_sound_title), Modifier.weight(1f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
+                        .clickable(role = Role.Switch) { component.configure(settings.copy(sound = !settings.sound)) }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(B.string.boardgame_settings_sound_title),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                     GlassSwitch(settings.sound, { component.configure(settings.copy(sound = it)) })
                 }
             }
         }
-        GlassSurface(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(AppTheme.dimens.cardContentPadding)) {
-                Text(stringResource(R.string.new_add), style = MaterialTheme.typography.titleMedium)
+        GlassSurface(Modifier.fillMaxWidth(), style = GlassStyle.Medium, shape = cardShape) {
+            Column(
+                Modifier.padding(AppTheme.dimens.cardContentPadding),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(stringResource(R.string.weiqi_new_game), style = MaterialTheme.typography.titleMedium)
                 GameOptions(component)
             }
         }
@@ -143,37 +154,44 @@ internal fun SettingsScreen(component: WeiqiRouterComponent) {
 @Composable
 internal fun GameOptions(component: WeiqiRouterComponent) {
     val s = component.settings
-    ChoiceRow(
-        stringResource(R.string.weiqi_size), boardSizes, s.size, { it.toString() + " × " + it },
-    ) { component.configure(s.copy(size = it)) }
-    ChoiceRow(
-        stringResource(B.string.boardgame_tab_play), Mode.entries, s.mode,
-        { mode ->
-            if (mode == Mode.LOCAL) stringResource(B.string.boardgame_mode_local)
-            else stringResource(B.string.boardgame_player_you) + " · " + colorName(requireNotNull(mode.ai).opponent())
-        },
-    ) { component.configure(s.copy(mode = it)) }
-    if (s.mode != Mode.LOCAL) {
-        Text(stringResource(R.string.weiqi_ai), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ChoiceRow(
+            stringResource(R.string.weiqi_size), boardSizes, s.size, { it.toString() + " × " + it },
+        ) { component.configure(s.copy(size = it)) }
+        ChoiceRow(
+            stringResource(R.string.weiqi_mode), Mode.entries, s.mode,
+            { mode ->
+                if (mode == Mode.LOCAL) stringResource(B.string.boardgame_mode_local)
+                else stringResource(B.string.boardgame_player_you) + " · " + colorName(requireNotNull(mode.ai).opponent())
+            },
+        ) { component.configure(s.copy(mode = it)) }
+        if (s.mode != Mode.LOCAL) {
+            Text(
+                stringResource(R.string.weiqi_ai),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        ChoiceRow(
+            stringResource(R.string.weiqi_handicap), listOf(0) + (2..9), s.handicap, { it.toString() },
+        ) { component.configure(s.copy(handicap = it, komi = if (it > 0) .5 else 7.5)) }
+        ChoiceRow(
+            stringResource(R.string.weiqi_komi), (listOf(0.0, .5, 5.5, 6.5, 7.5) + s.komi).distinct(),
+            s.komi, { it.toString() },
+        ) { component.configure(s.copy(komi = it)) }
     }
-    ChoiceRow(
-        stringResource(R.string.weiqi_handicap), listOf(0) + (2..9), s.handicap, { it.toString() },
-    ) { component.configure(s.copy(handicap = it, komi = if (it > 0) .5 else 7.5)) }
-    ChoiceRow(
-        stringResource(R.string.weiqi_komi), (listOf(0.0, .5, 5.5, 6.5, 7.5) + s.komi).distinct(),
-        s.komi, { it.toString() },
-    ) { component.configure(s.copy(komi = it)) }
 }
 
 @Composable
 private fun <T> ChoiceRow(
     title: String, values: List<T>, selected: T, name: @Composable (T) -> String, choose: (T) -> Unit,
 ) {
-    Text(title, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleSmall)
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        values.forEach { value ->
-            GlassFilterChip(selected == value, { choose(value) }, label = { Text(name(value)) })
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            values.forEach { value ->
+                GlassFilterChip(selected == value, { choose(value) }, label = { Text(name(value)) })
+            }
         }
     }
 }
