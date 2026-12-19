@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -194,9 +195,17 @@ internal fun <Position> BoardGifCaptureHost(
                                 .padding(horizontal = 14.dp, vertical = 8.dp),
                         ) {
                             Text(
-                                text = frame.move?.let {
-                                    stringResource(R.string.boardgame_export_move_label, it.ply, it.moverLabel, it.notation)
-                                } ?: stringResource(R.string.boardgame_export_initial_position),
+                                text = when {
+                                    frame.move != null -> stringResource(
+                                        R.string.boardgame_export_move_label,
+                                        frame.move.ply,
+                                        frame.move.moverLabel,
+                                        frame.move.notation,
+                                    )
+                                    plan.isStatic && frame.ply > 0 -> stringResource(R.string.boardgame_export_position) +
+                                        " · " + pluralStringResource(R.plurals.boardgame_ply_count, frame.ply, frame.ply)
+                                    else -> stringResource(R.string.boardgame_export_initial_position)
+                                },
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Medium,

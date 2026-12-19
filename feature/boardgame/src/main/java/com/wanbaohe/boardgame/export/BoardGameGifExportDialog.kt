@@ -311,7 +311,9 @@ fun <Position> BoardGameGifExportDialog(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = stringResource(R.string.boardgame_export_gif),
+                    text = stringResource(
+                        if (plan.isStatic) R.string.boardgame_export_generate_image else R.string.boardgame_export_gif
+                    ),
                     modifier = Modifier.padding(horizontal = 56.dp),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -389,7 +391,9 @@ fun <Position> BoardGameGifExportDialog(
             ) {
                 if (generating) {
                     BoardGifExportSection(
-                        title = stringResource(R.string.boardgame_export_gif),
+                        title = stringResource(
+                            if (plan.isStatic) R.string.boardgame_export_generate_image else R.string.boardgame_export_gif
+                        ),
                         icon = Icons.Outlined.LinePlay,
                     ) {
                         GlassLinearProgressIndicator(
@@ -452,7 +456,9 @@ fun <Position> BoardGameGifExportDialog(
                     }
                 } else if (!generating) {
                     if (plan.isStatic) {
-                        Text(stringResource(R.string.boardgame_export_empty_hint))
+                        if (plan.snapshot.currentPly == 0) {
+                            Text(stringResource(R.string.boardgame_export_empty_hint))
+                        }
                     } else {
                         BoardGifExportSection(
                             title = stringResource(R.string.boardgame_export_range_title),
