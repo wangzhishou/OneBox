@@ -141,6 +141,7 @@
     <string name="xiangqi_settings_tts_current_voice">현재 음성</string>
     <string name="xiangqi_settings_tts_provider_mimo">샤오미 MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">OpenAI 호환</string>
+    <string name="xiangqi_settings_tts_provider_system">시스템 음성</string>
     <string name="xiangqi_settings_generate">생성</string>
     <string name="xiangqi_settings_generate_loading">생성 중…</string>
     <string name="xiangqi_settings_regenerate">다시 생성</string>

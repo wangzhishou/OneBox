@@ -2587,4 +2587,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">本機模型載入失敗</string>
     <string name="ai_local_llm_error_context_too_long">對話內容超出本機模型上下文上限</string>
     <string name="ai_local_llm_error_generation_cancelled">本機生成已取消</string>
+    <string name="voice_studio_title">語音工坊</string>
+    <string name="voice_studio_tab_stt">語音轉文字</string>
+    <string name="voice_studio_tab_tts">文字轉語音</string>
+    <string name="voice_studio_record">開始錄音</string>
+    <string name="voice_studio_import">匯入音訊 · 最長 10 分鐘</string>
+    <string name="voice_studio_download">下載轉錄模型以匯入音訊</string>
+    <string name="voice_studio_cloud">雲端</string>
+    <string name="voice_studio_cloud_notice">錄音會上傳至雲端，依最終辨識文字扣除積分。</string>
+    <string name="voice_studio_mic">請允許使用麥克風再錄音</string>
+    <string name="voice_studio_unavailable">此裝置無法使用</string>
+    <string name="voice_studio_recognition_failed">無法辨識，請檢查音訊後重試</string>
+    <string name="voice_studio_file_error">請選擇支援的音訊格式，最長 10 分鐘、最大 256 MB，並檢查可用空間。</string>
+    <string name="voice_studio_too_long">文字過長，請分段合成</string>
+    <string name="voice_studio_synthesize">合成並播放</string>
+    <string name="voice_studio_voice">音色</string>
+    <string name="voice_studio_preview">你好，歡迎使用語音工坊。</string>
+    <string name="voice_studio_proxy">雲端合成依文字量扣除積分，使用快取免費。</string>
+    <string name="voice_studio_subtitle">語音轉文字 · 文字轉語音</string>
+    <string name="voice_studio_speed">語速</string>
+    <string name="voice_studio_listen">試聽</string>
 </resources>

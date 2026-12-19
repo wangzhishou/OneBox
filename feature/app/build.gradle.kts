@@ -98,6 +98,7 @@ dependencies {
     implementation(projects.feature.fileViewer)
     implementation(projects.feature.mediaPlayer)
     implementation(projects.feature.videoTools)
+    implementation(projects.feature.voiceStudio)
     implementation(projects.core.video)
     implementation(projects.libs.markdown)
     implementation(projects.feature.cloudStorage)

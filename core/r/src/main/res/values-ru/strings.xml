@@ -2629,4 +2629,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Не удалось загрузить локальную модель</string>
     <string name="ai_local_llm_error_context_too_long">Диалог превысил лимит контекста локальной модели</string>
     <string name="ai_local_llm_error_generation_cancelled">Локальная генерация отменена</string>
+    <string name="voice_studio_title">Студия речи</string>
+    <string name="voice_studio_tab_stt">Речь в текст</string>
+    <string name="voice_studio_tab_tts">Текст в речь</string>
+    <string name="voice_studio_record">Начать запись</string>
+    <string name="voice_studio_import">Импорт аудио · до 10 мин</string>
+    <string name="voice_studio_download">Скачать модель распознавания для импорта аудио</string>
+    <string name="voice_studio_cloud">Облако</string>
+    <string name="voice_studio_cloud_notice">Аудио отправляется в облако. Баллы списываются по объёму итогового текста.</string>
+    <string name="voice_studio_mic">Разрешите доступ к микрофону для записи.</string>
+    <string name="voice_studio_unavailable">Недоступно на этом устройстве</string>
+    <string name="voice_studio_recognition_failed">Речь не распознана. Проверьте аудио и повторите.</string>
+    <string name="voice_studio_file_error">Выберите аудио поддерживаемого формата до 10 мин и 256 МБ. Проверьте свободное место.</string>
+    <string name="voice_studio_too_long">Слишком длинный текст. Разделите его на части.</string>
+    <string name="voice_studio_synthesize">Озвучить и воспроизвести</string>
+    <string name="voice_studio_voice">Голос</string>
+    <string name="voice_studio_preview">Добро пожаловать в студию речи.</string>
+    <string name="voice_studio_proxy">Облачный синтез расходует баллы по длине текста. Аудио из кеша бесплатно.</string>
+    <string name="voice_studio_subtitle">Речь в текст · Текст в речь</string>
+    <string name="voice_studio_speed">Темп речи</string>
+    <string name="voice_studio_listen">Прослушать</string>
 </resources>

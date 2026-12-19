@@ -1502,6 +1502,17 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.VoiceStudio -> NavigationChild.VoiceStudio(
+            voiceStudioComponent = lifeFactories.get().voiceStudioComponentFactory(
+                componentContext = componentContext,
+                initialTab = config.initialTab,
+                initialText = config.initialText,
+                initialUri = config.initialUri,
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
+            )
+        )
+
         Screen.ThemeSettings -> NavigationChild.SettingsRouter(
             lifeFactories.get().settingRouterComponentFactory(
                 componentContext = componentContext,

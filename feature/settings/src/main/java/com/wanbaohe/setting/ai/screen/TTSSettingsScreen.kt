@@ -58,11 +58,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.audio.NetworkAudioPlayer
-import com.shifenmiao.base.utils.ActionUtils
+import com.wanbaohe.common.speech.SpeechAccess
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.model.tts.TTSConfig
 import com.shifenmiao.model.tts.TTSProviderDescriptor
 import com.shifenmiao.model.tts.TTSProviderType
+import com.wanbaohe.model.speech.SpeechEngineSource
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.tts.service.TTSService
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
@@ -177,30 +178,16 @@ internal fun TTSSettingsContent(
         coroutineScope.launch {
             isPreviewing = true
             runCatching {
-                val file = withContext(Dispatchers.IO) {
-                    ttsService.synthesizeWithConfig(
-                        config = draftConfig,
-                        text = getString(R.string.tts_settings_preview_text),
-                        tag = "tts-test",
-                        forceRefresh = true,
-                    ).getOrThrow()
-                }
+                val file = SpeechAccess.synthesize(
+                    ttsService, draftConfig, getString(R.string.tts_settings_preview_text), "tts-test",
+                ) ?: return@runCatching
                 networkAudioPlayer.playLocalFile(file)
-            }.onSuccess {
                 refreshCacheSize()
                 AppToastHost.showToast(getString(R.string.tts_settings_preview_success))
             }.onFailure {
-                AppToastHost.showFailureToast(it)
+                AppToastHost.showToast(com.shifenmiao.core.R.string.created_by_ai_failed)
             }
             isPreviewing = false
-        }
-    }
-
-    fun previewCurrentVoice() {
-        if (ttsService.isProxyRoute(draftConfig)) {
-            ActionUtils.showLogin(source = "tts_preview", onSuccess = ::runPreview)
-        } else {
-            runPreview()
         }
     }
 
@@ -216,104 +203,116 @@ internal fun TTSSettingsContent(
                 descriptors = providerDescriptors,
                 selected = providerType,
                 onSelect = { selectedType ->
+                    if (selectedType == providerType) return@ProviderSelector
                     providerType = selectedType
-                    val defaults = ttsService.createDefaultConfig(selectedType)
+                    val defaults = if (config.providerType == selectedType) config
+                        else ttsService.createDefaultConfig(selectedType)
+                    baseUrlState.setTextAndPlaceCursorAtEnd(defaults.baseUrl)
+                    apiTokenState.setTextAndPlaceCursorAtEnd(defaults.apiToken)
+                    speedState.setTextAndPlaceCursorAtEnd(defaults.defaultSpeed.toString())
                     modelState.setTextAndPlaceCursorAtEnd(defaults.model)
                     voiceState.setTextAndPlaceCursorAtEnd(defaults.defaultVoice)
                 },
             )
         }
 
-        SettingsSection(title = stringResource(R.string.tts_settings_connection_section)) {
-            GlassOutlinedTextField(
-                state = baseUrlState,
-                label = { Text(stringResource(R.string.tts_settings_api_url_label)) },
-                placeholder = {
-                    Text(
-                        text = stringResource(providerType.endpointPlaceholderRes()),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                supportingText = {
-                    Text(stringResource(R.string.tts_settings_api_url_hint))
-                },
-                modifier = Modifier.fillMaxWidth(),
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-            GlassOutlinedTextField(
-                state = apiTokenState,
-                label = { Text(stringResource(R.string.tts_settings_api_token_label)) },
-                placeholder = { Text(stringResource(R.string.tts_settings_api_token_placeholder)) },
-                trailingIcon = {
-                    GlassIconButton(
-                        onClick = { isApiTokenVisible = !isApiTokenVisible },
-                        showBackground = false,
-                    ) {
-                        Icon(
-                            imageVector = if (isApiTokenVisible) {
-                                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility
-                            } else {
-                                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibilityOff
-                            },
-                            contentDescription = stringResource(
-                                if (isApiTokenVisible) {
-                                    R.string.tts_settings_hide_token
-                                } else {
-                                    R.string.tts_settings_show_token
-                                }
-                            ),
+        val isCloudProvider = providerDescriptor == null ||
+            providerDescriptor.source == SpeechEngineSource.CLOUD_DIRECT ||
+            providerDescriptor.source == SpeechEngineSource.CLOUD_PROXY
+        if (isCloudProvider) {
+            SettingsSection(title = stringResource(R.string.tts_settings_connection_section)) {
+                GlassOutlinedTextField(
+                    state = baseUrlState,
+                    label = { Text(stringResource(R.string.tts_settings_api_url_label)) },
+                    placeholder = {
+                        Text(
+                            text = stringResource(providerType.endpointPlaceholderRes()),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                    }
-                },
-                outputTransformation = if (isApiTokenVisible) {
-                    null
-                } else {
-                    OutputTransformation {
-                        val len = length
-                        if (len > 0) replace(0, len, "\u2022".repeat(len))
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-            if (ttsService.isProxyRoute(draftConfig)) {
-                Text(
-                    text = stringResource(R.string.tts_settings_proxy_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    },
+                    supportingText = {
+                        Text(stringResource(R.string.tts_settings_api_url_hint))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
+                GlassOutlinedTextField(
+                    state = apiTokenState,
+                    label = { Text(stringResource(R.string.tts_settings_api_token_label)) },
+                    placeholder = { Text(stringResource(R.string.tts_settings_api_token_placeholder)) },
+                    trailingIcon = {
+                        GlassIconButton(
+                            onClick = { isApiTokenVisible = !isApiTokenVisible },
+                            showBackground = false,
+                        ) {
+                            Icon(
+                                imageVector = if (isApiTokenVisible) {
+                                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility
+                                } else {
+                                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibilityOff
+                                },
+                                contentDescription = stringResource(
+                                    if (isApiTokenVisible) {
+                                        R.string.tts_settings_hide_token
+                                    } else {
+                                        R.string.tts_settings_show_token
+                                    }
+                                ),
+                            )
+                        }
+                    },
+                    outputTransformation = if (isApiTokenVisible) {
+                        null
+                    } else {
+                        OutputTransformation {
+                            val len = length
+                            if (len > 0) replace(0, len, "\u2022".repeat(len))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                )
+                if (ttsService.isProxyRoute(draftConfig)) {
+                    Text(
+                        text = stringResource(com.shifenmiao.core.R.string.voice_studio_proxy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
         SettingsSection(title = stringResource(R.string.tts_settings_model_section)) {
-            GlassOutlinedTextField(
-                state = modelState,
-                label = { Text(stringResource(R.string.tts_settings_model_label)) },
-                placeholder = {
-                    Text(
-                        text = providerDescriptor?.defaultModel.orEmpty(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-            GlassOutlinedTextField(
-                state = voiceState,
-                label = { Text(stringResource(R.string.tts_settings_voice_label)) },
-                placeholder = {
-                    Text(
-                        text = providerDescriptor?.defaultVoice.orEmpty(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-            val supportedVoices = providerDescriptor?.supportedVoices.orEmpty()
+            if (isCloudProvider) {
+                GlassOutlinedTextField(
+                    state = modelState,
+                    label = { Text(stringResource(R.string.tts_settings_model_label)) },
+                    placeholder = {
+                        Text(
+                            text = providerDescriptor?.defaultModel.orEmpty(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                )
+                GlassOutlinedTextField(
+                    state = voiceState,
+                    label = { Text(stringResource(R.string.tts_settings_voice_label)) },
+                    placeholder = {
+                        Text(
+                            text = providerDescriptor?.defaultVoice.orEmpty(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                )
+            }
+            val supportedVoices = providerDescriptor?.supportedVoices.orEmpty().takeIf { isCloudProvider }.orEmpty()
             if (supportedVoices.isNotEmpty()) {
                 VoicePresetPicker(
                     voices = supportedVoices,
@@ -321,7 +320,7 @@ internal fun TTSSettingsContent(
                     onSelect = { voiceState.setTextAndPlaceCursorAtEnd(it) },
                     action = {
                         PreviewActionButton(
-                            onClick = ::previewCurrentVoice,
+                            onClick = ::runPreview,
                             enabled = !isActionRunning,
                             isPreviewing = isPreviewing,
                         )
@@ -333,19 +332,21 @@ internal fun TTSSettingsContent(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     PreviewActionButton(
-                        onClick = ::previewCurrentVoice,
+                        onClick = ::runPreview,
                         enabled = !isActionRunning,
                         isPreviewing = isPreviewing,
                     )
                 }
             }
-            GlassOutlinedTextField(
-                state = speedState,
-                label = { Text(stringResource(R.string.tts_settings_speed_label)) },
-                placeholder = { Text("1.0") },
-                modifier = Modifier.fillMaxWidth(),
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
+            if (providerType != TTSProviderType.MIMO) {
+                GlassOutlinedTextField(
+                    state = speedState,
+                    label = { Text(stringResource(R.string.tts_settings_speed_label)) },
+                    placeholder = { Text("1.0") },
+                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                )
+            }
         }
 
         Row(
@@ -653,10 +654,12 @@ private fun SettingsSection(
 private fun TTSProviderType.endpointPlaceholderRes(): Int = when (this) {
     TTSProviderType.MIMO -> R.string.tts_settings_mimo_endpoint_placeholder
     TTSProviderType.OPENAI_COMPATIBLE -> R.string.tts_settings_openai_endpoint_placeholder
+    TTSProviderType.SYSTEM -> R.string.tts_settings_openai_endpoint_placeholder
 }
 
 private fun TTSProviderType.labelRes(): Int = when (this) {
     TTSProviderType.MIMO -> R.string.tts_settings_provider_mimo
     TTSProviderType.OPENAI_COMPATIBLE -> R.string.tts_settings_provider_openai
+    TTSProviderType.SYSTEM -> R.string.tts_settings_provider_system
 }
 

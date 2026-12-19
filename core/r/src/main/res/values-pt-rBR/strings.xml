@@ -2595,4 +2595,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Falha ao carregar o modelo local</string>
     <string name="ai_local_llm_error_context_too_long">A conversa excedeu o limite de contexto do modelo local</string>
     <string name="ai_local_llm_error_generation_cancelled">Geração local cancelada</string>
+    <string name="voice_studio_title">Estúdio de voz</string>
+    <string name="voice_studio_tab_stt">Voz para texto</string>
+    <string name="voice_studio_tab_tts">Texto para voz</string>
+    <string name="voice_studio_record">Iniciar gravação</string>
+    <string name="voice_studio_import">Importar áudio · até 10 min</string>
+    <string name="voice_studio_download">Baixe o modelo de transcrição para importar áudio</string>
+    <string name="voice_studio_cloud">Nuvem</string>
+    <string name="voice_studio_cloud_notice">O áudio é enviado à nuvem. Os pontos são descontados conforme o tamanho da transcrição final.</string>
+    <string name="voice_studio_mic">Permita o acesso ao microfone para gravar.</string>
+    <string name="voice_studio_unavailable">Indisponível neste dispositivo</string>
+    <string name="voice_studio_recognition_failed">Não foi possível transcrever. Confira o áudio e tente de novo.</string>
+    <string name="voice_studio_file_error">Selecione um áudio compatível de até 10 min e 256 MB. Confira o espaço livre.</string>
+    <string name="voice_studio_too_long">Texto longo demais. Divida-o em partes.</string>
+    <string name="voice_studio_synthesize">Gerar e reproduzir</string>
+    <string name="voice_studio_voice">Voz</string>
+    <string name="voice_studio_preview">Boas-vindas ao estúdio de voz.</string>
+    <string name="voice_studio_proxy">A síntese na nuvem consome pontos conforme o tamanho do texto. O áudio em cache é grátis.</string>
+    <string name="voice_studio_subtitle">Voz para texto · Texto para voz</string>
+    <string name="voice_studio_speed">Velocidade da fala</string>
+    <string name="voice_studio_listen">Ouvir</string>
 </resources>

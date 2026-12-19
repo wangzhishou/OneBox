@@ -33,9 +33,19 @@ data class TTSConfig(
     val hasDirectConfig: Boolean
         get() = baseUrl.isNotBlank() && apiToken.isNotBlank()
 
-    fun isValid(): Boolean = hasDirectConfig || proxyUrl.isNotBlank()
+    fun isValid(): Boolean = when (providerType) {
+        TTSProviderType.SYSTEM -> true
 
-    fun useProxy(): Boolean = !hasDirectConfig && proxyUrl.isNotBlank()
+        TTSProviderType.OPENAI_COMPATIBLE,
+        TTSProviderType.MIMO -> hasDirectConfig || proxyUrl.isNotBlank()
+    }
+
+    fun useProxy(): Boolean = when (providerType) {
+        TTSProviderType.SYSTEM -> false
+
+        TTSProviderType.OPENAI_COMPATIBLE,
+        TTSProviderType.MIMO -> !hasDirectConfig && proxyUrl.isNotBlank()
+    }
 
     fun resolveBaseUrl(): String =
         if (baseUrl.isNotBlank()) baseUrl else proxyUrl

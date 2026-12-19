@@ -276,7 +276,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">إظهار الرمز</string>
     <string name="tts_settings_hide_token">إخفاء الرمز</string>
-    <string name="tts_settings_proxy_hint">سيُستخدم الخادم الوسيط عند عدم إعداد اتصال مباشر.</string>
     <string name="tts_settings_model_label">النموذج</string>
     <string name="tts_settings_voice_label">الصوت الافتراضي</string>
     <string name="tts_settings_speed_label">السرعة الافتراضية</string>
@@ -301,6 +300,7 @@
     <string name="tts_settings_cache_size_loading">جارٍ العد…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">متوافق مع OpenAI</string>
+    <string name="tts_settings_provider_system">System TTS</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="image_settings_configs_section">مزوّدو الصور</string>
     <string name="image_settings_detail_section">إعداد المزوّد</string>
@@ -492,4 +492,5 @@
     <string name="local_models_role_cutout">قص</string>
     <string name="ai_service_hub_byok_free_hint">مجاني بمفتاح API الخاص بك</string>
     <string name="ai_service_hub_local_free_hint">النماذج المحلية المحمّلة مجانية</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

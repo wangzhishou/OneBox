@@ -2582,4 +2582,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Không thể tải mô hình cục bộ</string>
     <string name="ai_local_llm_error_context_too_long">Cuộc trò chuyện vượt quá giới hạn ngữ cảnh của mô hình cục bộ</string>
     <string name="ai_local_llm_error_generation_cancelled">Đã hủy tạo nội dung cục bộ</string>
+    <string name="voice_studio_title">Phòng thu giọng nói</string>
+    <string name="voice_studio_tab_stt">Giọng nói thành chữ</string>
+    <string name="voice_studio_tab_tts">Chữ thành giọng nói</string>
+    <string name="voice_studio_record">Bắt đầu ghi âm</string>
+    <string name="voice_studio_import">Nhập âm thanh · tối đa 10 phút</string>
+    <string name="voice_studio_download">Tải mô hình nhận dạng để nhập âm thanh</string>
+    <string name="voice_studio_cloud">Đám mây</string>
+    <string name="voice_studio_cloud_notice">Âm thanh được gửi lên đám mây. Điểm được trừ theo độ dài bản chép lời cuối cùng.</string>
+    <string name="voice_studio_mic">Cho phép dùng micrô để ghi âm.</string>
+    <string name="voice_studio_unavailable">Không có trên thiết bị này</string>
+    <string name="voice_studio_recognition_failed">Không nhận dạng được. Hãy kiểm tra âm thanh rồi thử lại.</string>
+    <string name="voice_studio_file_error">Chọn tệp âm thanh được hỗ trợ tối đa 10 phút và 256 MB. Kiểm tra dung lượng trống.</string>
+    <string name="voice_studio_too_long">Văn bản quá dài. Hãy chia thành các đoạn ngắn.</string>
+    <string name="voice_studio_synthesize">Tạo và phát</string>
+    <string name="voice_studio_voice">Giọng đọc</string>
+    <string name="voice_studio_preview">Chào mừng bạn đến với phòng thu giọng nói.</string>
+    <string name="voice_studio_proxy">Tổng hợp trên đám mây trừ điểm theo độ dài văn bản. Âm thanh trong bộ nhớ đệm được miễn phí.</string>
+    <string name="voice_studio_subtitle">Giọng nói thành chữ · Chữ thành giọng nói</string>
+    <string name="voice_studio_speed">Tốc độ đọc</string>
+    <string name="voice_studio_listen">Nghe thử</string>
 </resources>

@@ -158,6 +158,7 @@
     <string name="xiangqi_settings_tts_current_voice">Giọng nói hiện tại</string>
     <string name="xiangqi_settings_tts_provider_mimo">Xiaomi MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">Tương thích OpenAI</string>
+    <string name="xiangqi_settings_tts_provider_system">System TTS</string>
     <string name="xiangqi_settings_generate">Tạo</string>
     <string name="xiangqi_settings_generate_loading">Đang tạo…</string>
     <string name="xiangqi_settings_regenerate">Tạo lại</string>

@@ -25,6 +25,8 @@ import com.shifenmiao.model.tts.TTSProviderDescriptor
 import com.shifenmiao.model.tts.TTSProviderType
 import com.shifenmiao.model.tts.TTSSpeechRequest
 import com.shifenmiao.network.api.TTSSpeechApi
+import com.wanbaohe.model.speech.SpeechEngineSource
+import com.wanbaohe.model.speech.SpeechEngineStatus
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,7 +44,17 @@ class OpenAITTSProvider @Inject constructor(
             "ash", "ballad", "coral", "sage", "verse",
         ),
         isSelectable = FlavorType.fromName() == FlavorType.GOOGLE,
+        source = SpeechEngineSource.CLOUD_DIRECT,
+        supportsOffline = false,
+        outputExtension = "mp3",
     )
+
+    override suspend fun checkStatus(config: TTSConfig): SpeechEngineStatus =
+        if (config.hasDirectConfig || (config.proxyUrl.isNotBlank() && config.proxyToken.isNotBlank())) {
+            SpeechEngineStatus.Ready
+        } else {
+            SpeechEngineStatus.NeedsApiConfig
+        }
 
     override suspend fun synthesize(config: TTSConfig, request: TTSSpeechRequest): Result<ByteArray> {
         return runCatching {
@@ -58,6 +70,9 @@ class OpenAITTSProvider @Inject constructor(
                 request,
             )
             response.bytes()
+        }.recoverCatching { error ->
+            val response = (error as? retrofit2.HttpException)?.response() ?: throw error
+            throw com.wanbaohe.network.GatewayHttpException(com.wanbaohe.network.HttpErrorBodyParser.parse(response))
         }
     }
 

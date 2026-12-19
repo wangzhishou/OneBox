@@ -1398,6 +1398,32 @@ object AppNavigationRegistry {
                     )
                 }
             ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.VoiceStudio().routeKey,
+                canonicalName = "screen.${Screen.VoiceStudio().routeKey}",
+                title = resolveText(com.shifenmiao.core.R.string.voice_studio_title, "语音工坊"),
+                description = resolveText(
+                    com.shifenmiao.core.R.string.voice_studio_subtitle,
+                    "双向语音转文字与文字转语音，支持系统内置与端侧模型"
+                ),
+                aliases = listOf(
+                    "voice_studio", "voice-studio", "voicestudio",
+                    "stt", "tts", "speech_to_text", "text_to_speech",
+                    "语音工坊", "语音转文字", "文字转语音", "语音合成", "语音识别"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    AppNavigationTargetType.SCREEN,
+                    Screen.VoiceStudio().routeKey,
+                ),
+                screenBuilder = { params ->
+                    Screen.VoiceStudio(
+                        initialTab = params["tab"]?.trim()?.takeIf { it.isNotEmpty() },
+                        initialText = (params["text"] ?: params["q"]).orEmpty(),
+                        initialUri = params.mediaUri(),
+                    )
+                }
+            ),
             // 色彩工具：调色板排第一，深链可带 tab 参数直达
             // onebox://screen/ColorTools?tab=palette|info|mixing|shading|histogram
             // onebox://screen/ColorTools?palette_id=<ColorPalette.id> 直达并选中某组调色板

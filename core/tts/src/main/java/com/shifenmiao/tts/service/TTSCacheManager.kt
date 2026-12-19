@@ -33,18 +33,18 @@ interface TTSCacheManager {
      * 根据哈希获取缓存文件。
      * @return 文件存在且大小大于 0 时返回，否则 null
      */
-    fun getCacheFile(hash: String): File?
+    fun getCacheFile(hash: String, extension: String = "mp3"): File?
 
     /**
      * 将字节数据保存到缓存。
      * @return 保存后的文件
      */
-    fun saveToCache(hash: String, bytes: ByteArray): File
+    fun saveToCache(hash: String, bytes: ByteArray, extension: String = "mp3"): File
 
     /**
      * 删除指定哈希对应的缓存文件。
      */
-    fun deleteCache(hash: String): Boolean
+    fun deleteCache(hash: String, extension: String = "mp3"): Boolean
 
     /**
      * 清除所有缓存文件。

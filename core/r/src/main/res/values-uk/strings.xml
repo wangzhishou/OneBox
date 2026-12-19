@@ -2486,4 +2486,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Не вдалося завантажити локальну модель</string>
     <string name="ai_local_llm_error_context_too_long">Діалог перевищив ліміт контексту локальної моделі</string>
     <string name="ai_local_llm_error_generation_cancelled">Локальну генерацію скасовано</string>
+    <string name="voice_studio_title">Студія мовлення</string>
+    <string name="voice_studio_tab_stt">Мовлення в текст</string>
+    <string name="voice_studio_tab_tts">Текст у мовлення</string>
+    <string name="voice_studio_record">Почати запис</string>
+    <string name="voice_studio_import">Імпорт аудіо · до 10 хв</string>
+    <string name="voice_studio_download">Завантажити модель розпізнавання для імпорту аудіо</string>
+    <string name="voice_studio_cloud">Хмара</string>
+    <string name="voice_studio_cloud_notice">Аудіо надсилається в хмару. Бали списуються за обсягом кінцевого тексту.</string>
+    <string name="voice_studio_mic">Надайте доступ до мікрофона для запису.</string>
+    <string name="voice_studio_unavailable">Недоступно на цьому пристрої</string>
+    <string name="voice_studio_recognition_failed">Не вдалося розпізнати. Перевірте аудіо та повторіть.</string>
+    <string name="voice_studio_file_error">Виберіть аудіо підтримуваного формату до 10 хв і 256 МБ. Перевірте вільне місце.</string>
+    <string name="voice_studio_too_long">Текст задовгий. Розділіть його на частини.</string>
+    <string name="voice_studio_synthesize">Озвучити й відтворити</string>
+    <string name="voice_studio_voice">Голос</string>
+    <string name="voice_studio_preview">Вітаємо у студії мовлення.</string>
+    <string name="voice_studio_proxy">Хмарний синтез витрачає бали за довжиною тексту. Аудіо з кешу безкоштовне.</string>
+    <string name="voice_studio_subtitle">Мовлення в текст · Текст у мовлення</string>
+    <string name="voice_studio_speed">Швидкість мовлення</string>
+    <string name="voice_studio_listen">Прослухати</string>
 </resources>

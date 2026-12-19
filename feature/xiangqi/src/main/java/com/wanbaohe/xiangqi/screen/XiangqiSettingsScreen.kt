@@ -761,6 +761,7 @@ private fun sourceSubtitle(
 private fun com.shifenmiao.model.tts.TTSProviderType.labelResId(): Int = when (this) {
     com.shifenmiao.model.tts.TTSProviderType.MIMO -> R.string.xiangqi_settings_tts_provider_mimo
     com.shifenmiao.model.tts.TTSProviderType.OPENAI_COMPATIBLE -> R.string.xiangqi_settings_tts_provider_openai
+    com.shifenmiao.model.tts.TTSProviderType.SYSTEM -> R.string.xiangqi_settings_tts_provider_system
 }
 
 @Composable

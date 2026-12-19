@@ -20,6 +20,8 @@
 package com.shifenmiao.tts.service
 
 import android.util.Base64
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.tts.TTSConfig
 import com.shifenmiao.model.tts.TTSProviderDescriptor
@@ -29,6 +31,8 @@ import com.shifenmiao.model.tts.mimo.MimoAudioConfig
 import com.shifenmiao.model.tts.mimo.MimoMessage
 import com.shifenmiao.model.tts.mimo.MimoTTSRequest
 import com.shifenmiao.network.api.MimoTTSApi
+import com.wanbaohe.model.speech.SpeechEngineSource
+import com.wanbaohe.model.speech.SpeechEngineStatus
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
@@ -47,7 +51,17 @@ class MimoTTSProvider @Inject constructor(
             "mimo_default", "冰糖", "茉莉", "苏打", "白桦",
             "Mia", "Chloe", "Milo", "Dean",
         ),
+        source = SpeechEngineSource.CLOUD_PROXY,
+        supportsOffline = false,
+        outputExtension = "wav",
     )
+
+    override suspend fun checkStatus(config: TTSConfig): SpeechEngineStatus =
+        if (config.hasDirectConfig || UrlConstants.RELEASE_URL.isNotBlank()) {
+            SpeechEngineStatus.Ready
+        } else {
+            SpeechEngineStatus.NeedsApiConfig
+        }
 
     override suspend fun synthesize(config: TTSConfig, request: TTSSpeechRequest): Result<ByteArray> {
         return runCatching {
@@ -67,7 +81,7 @@ class MimoTTSProvider @Inject constructor(
                 directApi.synthesize(url, config.apiToken, mimoRequest)
             }
             if (!response.isSuccessful) {
-                throw IllegalStateException("MiMo API error: ${response.code()} ${response.errorBody()?.string()}")
+                throw GatewayHttpException(HttpErrorBodyParser.parse(response))
             }
 
             val body = response.body()

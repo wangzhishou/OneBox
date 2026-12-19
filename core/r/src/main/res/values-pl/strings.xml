@@ -2531,4 +2531,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Nie udało się załadować modelu lokalnego</string>
     <string name="ai_local_llm_error_context_too_long">Rozmowa przekroczyła limit kontekstu modelu lokalnego</string>
     <string name="ai_local_llm_error_generation_cancelled">Anulowano lokalne generowanie</string>
+    <string name="voice_studio_title">Studio mowy</string>
+    <string name="voice_studio_tab_stt">Mowa na tekst</string>
+    <string name="voice_studio_tab_tts">Tekst na mowę</string>
+    <string name="voice_studio_record">Rozpocznij nagrywanie</string>
+    <string name="voice_studio_import">Importuj audio · do 10 min</string>
+    <string name="voice_studio_download">Pobierz model transkrypcji, aby importować audio</string>
+    <string name="voice_studio_cloud">Chmura</string>
+    <string name="voice_studio_cloud_notice">Dźwięk jest wysyłany do chmury. Liczba pobranych punktów zależy od długości transkrypcji.</string>
+    <string name="voice_studio_mic">Zezwól na dostęp do mikrofonu, aby nagrywać.</string>
+    <string name="voice_studio_unavailable">Niedostępne na tym urządzeniu</string>
+    <string name="voice_studio_recognition_failed">Nie rozpoznano mowy. Sprawdź audio i spróbuj ponownie.</string>
+    <string name="voice_studio_file_error">Wybierz obsługiwany plik audio do 10 min i 256 MB. Sprawdź wolne miejsce.</string>
+    <string name="voice_studio_too_long">Tekst jest za długi. Podziel go na części.</string>
+    <string name="voice_studio_synthesize">Generuj i odtwórz</string>
+    <string name="voice_studio_voice">Głos</string>
+    <string name="voice_studio_preview">Witamy w studiu mowy.</string>
+    <string name="voice_studio_proxy">Koszt syntezy w chmurze zależy od długości tekstu. Nagrania z pamięci podręcznej są bezpłatne.</string>
+    <string name="voice_studio_subtitle">Mowa na tekst · Tekst na mowę</string>
+    <string name="voice_studio_speed">Tempo mowy</string>
+    <string name="voice_studio_listen">Odsłuchaj</string>
 </resources>

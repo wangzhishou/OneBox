@@ -331,7 +331,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">Show Token</string>
     <string name="tts_settings_hide_token">Hide Token</string>
-    <string name="tts_settings_proxy_hint">The proxy server will be used when no direct connection is configured.</string>
     <string name="tts_settings_model_label">Model</string>
     <string name="tts_settings_voice_label">Default Voice</string>
     <string name="tts_settings_speed_label">Default Speed</string>
@@ -356,6 +355,7 @@
     <string name="tts_settings_cache_size_loading">Counting…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI-Compatible</string>
+    <string name="tts_settings_provider_system">System TTS</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
 
     <string name="image_settings_configs_section">Image Providers</string>
@@ -539,4 +539,5 @@
     <string name="local_models_role_cutout">Cutout</string>
     <string name="ai_service_hub_byok_free_hint">Free with your own API key</string>
     <string name="ai_service_hub_local_free_hint">Downloaded local models are free</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

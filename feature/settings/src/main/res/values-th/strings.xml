@@ -282,7 +282,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">แสดง Token</string>
     <string name="tts_settings_hide_token">ซ่อน Token</string>
-    <string name="tts_settings_proxy_hint">หากไม่ได้ตั้งค่าการเชื่อมต่อโดยตรง จะใช้เซิร์ฟเวอร์พร็อกซี</string>
     <string name="tts_settings_model_label">โมเดล</string>
     <string name="tts_settings_voice_label">เสียงเริ่มต้น</string>
     <string name="tts_settings_speed_label">ความเร็วเสียงเริ่มต้น</string>
@@ -307,6 +306,7 @@
     <string name="tts_settings_cache_size_loading">กำลังคำนวณ…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI ที่เข้ากันได้</string>
+    <string name="tts_settings_provider_system">System TTS</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="image_settings_configs_section">บริการรูปภาพ</string>
     <string name="image_settings_detail_section">การกำหนดค่าบริการ</string>
@@ -480,4 +480,5 @@
     <string name="local_models_role_cutout">ตัดพื้นหลัง</string>
     <string name="ai_service_hub_byok_free_hint">ใช้ API Key ของคุณเองฟรี</string>
     <string name="ai_service_hub_local_free_hint">ใช้โมเดลในเครื่องฟรีหลังดาวน์โหลด</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

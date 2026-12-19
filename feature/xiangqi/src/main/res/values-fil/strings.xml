@@ -141,6 +141,7 @@
     <string name="xiangqi_settings_tts_current_voice">Kasalukuyang boses</string>
     <string name="xiangqi_settings_tts_provider_mimo">Xiaomi MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">OpenAI-compatible</string>
+    <string name="xiangqi_settings_tts_provider_system">System TTS</string>
     <string name="xiangqi_settings_generate">Bumuo</string>
     <string name="xiangqi_settings_generate_loading">Ginagawa…</string>
     <string name="xiangqi_settings_regenerate">I-regenerate</string>

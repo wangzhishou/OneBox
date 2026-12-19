@@ -379,6 +379,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.VideoPlayer -> "VideoPlayer"
     is Screen.AudioPlayer -> "AudioPlayer"
     is Screen.VideoTools -> "VideoTools"
+    is Screen.VoiceStudio -> "VoiceStudio"
     is Screen.CreateAIAgent -> "CreateAIAgent"
     is Screen.CreateAIChatPrompt -> "CreateAIChatPrompt"
     is Screen.Minesweeper -> "Minesweeper"
@@ -572,6 +573,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.VideoPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     is Screen.AudioPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
     is Screen.VideoTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
+    is Screen.VoiceStudio -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq
     else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsNotFixed
 }
 
@@ -743,6 +745,12 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     uri = (screenParams.url ?: queryParams["uri"])?.takeIf { it.isNotBlank() }?.let(Uri::parse),
                     initialTab = queryParams["tab"]?.trim()?.takeIf { it.isNotEmpty() },
                 )
+                // 语音工坊：onebox://screen/VoiceStudio?tab=stt|tts&text=<text>&uri=<uri>
+                "VoiceStudio", "voice_studio", "voice-studio" -> return Screen.VoiceStudio(
+                    initialTab = queryParams["tab"]?.trim()?.takeIf { it.isNotEmpty() },
+                    initialText = URLDecoder.decode(queryParams["text"] ?: queryParams["q"] ?: "", StandardCharsets.UTF_8.toString()),
+                    initialUri = (screenParams.url ?: queryParams["uri"])?.takeIf { it.isNotBlank() }?.let(Uri::parse),
+                )
                 // 压缩包浏览需要具体文件：onebox://screen/ZipBrowser?url=<zip uri>
                 "ZipBrowser" -> {
                     val zipUri = screenParams.url?.takeIf { it.isNotBlank() }?.let(Uri::parse)
@@ -903,6 +911,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.VideoPlayer(),
                     Screen.AudioPlayer(),
                     Screen.VideoTools(),
+                    Screen.VoiceStudio(),
                 ),
                 title = R.string.tools,
                 selectedIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Toolbox,

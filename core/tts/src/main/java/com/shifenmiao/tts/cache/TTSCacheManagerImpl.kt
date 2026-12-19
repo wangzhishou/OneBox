@@ -34,25 +34,43 @@ class TTSCacheManagerImpl @Inject constructor(
     private val cacheDir: File
         get() = storageRegistry.dir(StorageDirectory.TTS_CACHE)
 
-    override fun getCacheFile(hash: String): File? {
-        val file = storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.mp3")
+    override fun getCacheFile(hash: String, extension: String): File? {
+        val ext = normalizeExtension(extension)
+        val candidate = storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.$ext")
+            ?: if (ext != "mp3") {
+                storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.mp3")
+            } else {
+                null
+            }
             ?: return null
-        return if (file.exists() && file.length() > 0) file else null
+        return if (candidate.exists() && candidate.length() > 0) candidate else null
     }
 
-    override fun saveToCache(hash: String, bytes: ByteArray): File {
-        val dir = cacheDir
-        val file = File(dir, "$hash.mp3")
+    override fun saveToCache(hash: String, bytes: ByteArray, extension: String): File {
+        val ext = normalizeExtension(extension)
+        val file = File(cacheDir, "$hash.$ext")
         file.writeBytes(bytes)
         return file
     }
 
-    override fun deleteCache(hash: String): Boolean {
-        val targetDeleted = File(cacheDir, "$hash.mp3").delete()
-        val legacyFile = storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.mp3")
-        val legacyDeleted = if (legacyFile != null) legacyFile.delete() else false
-        return targetDeleted || legacyDeleted
+    override fun deleteCache(hash: String, extension: String): Boolean {
+        val ext = normalizeExtension(extension)
+        var deleted = File(cacheDir, "$hash.$ext").delete()
+        storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.$ext")?.let {
+            if (it.delete()) deleted = true
+        }
+        // 清理历史默认 mp3 扩展名缓存
+        if (ext != "mp3") {
+            if (File(cacheDir, "$hash.mp3").delete()) deleted = true
+            storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.mp3")?.let {
+                if (it.delete()) deleted = true
+            }
+        }
+        return deleted
     }
+
+    private fun normalizeExtension(extension: String): String =
+        extension.trim().lowercase().removePrefix(".").ifBlank { "mp3" }
 
     override fun clearAllCache() {
         cacheDir.listFiles()?.forEach { it.delete() }

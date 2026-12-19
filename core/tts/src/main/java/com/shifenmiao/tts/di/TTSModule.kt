@@ -30,6 +30,7 @@ import com.shifenmiao.tts.service.TTSCacheManager
 import com.shifenmiao.tts.service.TTSProvider
 import com.shifenmiao.tts.service.TTSService
 import com.shifenmiao.tts.service.TTSServiceImpl
+import com.wanbaohe.tts.service.SystemTTSProvider
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -61,6 +62,10 @@ abstract class TTSModule {
     @Binds
     @IntoSet
     abstract fun bindOpenAITTSProvider(provider: OpenAITTSProvider): TTSProvider
+
+    @Binds
+    @IntoSet
+    abstract fun bindSystemTTSProvider(provider: SystemTTSProvider): TTSProvider
 
     companion object {
         // TTSSpeechApi 已迁移 kotlinx.serialization(阶段①):OpenAICompatibleRetrofit 仍属

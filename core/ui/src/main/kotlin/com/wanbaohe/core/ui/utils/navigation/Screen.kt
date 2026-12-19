@@ -1673,6 +1673,19 @@ sealed class Screen(
         subtitle = com.shifenmiao.core.R.string.video_tools_subtitle,
     )
 
+    /** 语音工坊：双向语音转文字（STT）与文字转语音（TTS） */
+    @Serializable
+    @SerialName("VoiceStudio")
+    data class VoiceStudio(
+        val initialTab: String? = null,
+        val initialText: String = "",
+        val initialUri: Uri? = null,
+    ) : Screen(
+        id = 1134,
+        title = com.shifenmiao.core.R.string.voice_studio_title,
+        subtitle = com.shifenmiao.core.R.string.voice_studio_subtitle,
+    )
+
     @Serializable
     @SerialName("Altitude")
     data object Altitude : Screen(

@@ -2595,4 +2595,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Nabigong i-load ang lokal na modelo</string>
     <string name="ai_local_llm_error_context_too_long">Lumampas ang usapan sa limitasyon ng konteksto ng lokal na modelo</string>
     <string name="ai_local_llm_error_generation_cancelled">Nakansela ang lokal na pagbuo</string>
+    <string name="voice_studio_title">Studio ng boses</string>
+    <string name="voice_studio_tab_stt">Boses sa teksto</string>
+    <string name="voice_studio_tab_tts">Teksto sa boses</string>
+    <string name="voice_studio_record">Simulan ang pag-record</string>
+    <string name="voice_studio_import">Mag-import ng audio · hanggang 10 min</string>
+    <string name="voice_studio_download">I-download ang modelo ng transkripsyon para mag-import ng audio</string>
+    <string name="voice_studio_cloud">Cloud</string>
+    <string name="voice_studio_cloud_notice">Ipapadala ang audio sa cloud. Ibabawas ang mga puntos batay sa haba ng huling transkripsyon.</string>
+    <string name="voice_studio_mic">Payagan ang mikropono para makapag-record.</string>
+    <string name="voice_studio_unavailable">Hindi available sa device na ito</string>
+    <string name="voice_studio_recognition_failed">Hindi nakilala ang boses. Suriin ang audio at subukang muli.</string>
+    <string name="voice_studio_file_error">Pumili ng suportadong audio na hanggang 10 min at 256 MB. Tingnan ang libreng espasyo.</string>
+    <string name="voice_studio_too_long">Masyadong mahaba ang teksto. Hatiin ito sa maiikling bahagi.</string>
+    <string name="voice_studio_synthesize">Bumuo at i-play</string>
+    <string name="voice_studio_voice">Boses</string>
+    <string name="voice_studio_preview">Maligayang pagdating sa studio ng boses.</string>
+    <string name="voice_studio_proxy">Gumagamit ng puntos ang cloud batay sa haba ng teksto. Libre ang naka-cache na audio.</string>
+    <string name="voice_studio_subtitle">Boses sa teksto · Teksto sa boses</string>
+    <string name="voice_studio_speed">Bilis ng pagsasalita</string>
+    <string name="voice_studio_listen">Pakinggan</string>
 </resources>

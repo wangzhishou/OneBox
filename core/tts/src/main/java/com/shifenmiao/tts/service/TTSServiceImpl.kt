@@ -28,6 +28,8 @@ import com.shifenmiao.tts.repository.TTSAudioRepository
 import com.shifenmiao.tts.repository.TTSConfigRepository
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
+import com.wanbaohe.model.speech.SpeechEngineStatus
+import com.wanbaohe.model.speech.SpeechVoiceOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -66,6 +68,7 @@ class TTSServiceImpl @Inject constructor(
         speed: Double?,
         tag: String,
         forceRefresh: Boolean,
+        beforeProxyRequest: suspend () -> Unit,
     ): Result<File> = synthesizeInternal(
         config = config,
         text = text,
@@ -73,6 +76,7 @@ class TTSServiceImpl @Inject constructor(
         speed = speed,
         tag = tag,
         forceRefresh = forceRefresh,
+        beforeProxyRequest = beforeProxyRequest,
     )
 
     override suspend fun regenerate(
@@ -96,6 +100,7 @@ class TTSServiceImpl @Inject constructor(
         speed: Double?,
         tag: String,
         forceRefresh: Boolean,
+        beforeProxyRequest: suspend () -> Unit = {},
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
             storageRegistry.prepare(StorageDirectory.TTS_CACHE)
@@ -108,13 +113,16 @@ class TTSServiceImpl @Inject constructor(
                 config = config,
             )
 
+            val provider = providerRegistry.get(config.providerType)
+            val extension = provider.descriptor.outputExtension
+
             if (forceRefresh) {
-                cacheManager.deleteCache(hash)
+                cacheManager.deleteCache(hash, extension)
                 audioRepository.deleteAudio(hash)
             }
 
             if (!forceRefresh) {
-                cacheManager.getCacheFile(hash)?.let { cachedFile ->
+                cacheManager.getCacheFile(hash, extension)?.let { cachedFile ->
                     audioRepository.getAudioByHash(hash)?.let { return@runCatching cachedFile }
                 }
             }
@@ -125,11 +133,13 @@ class TTSServiceImpl @Inject constructor(
                 voice = resolvedVoice,
                 speed = resolvedSpeed,
             )
-            val bytes = providerRegistry.get(config.providerType)
+            if (provider.isProxyRoute(config)) beforeProxyRequest()
+            val bytes = provider
                 .synthesize(config, request)
                 .getOrThrow()
 
-            val file = cacheManager.saveToCache(hash, bytes)
+            require(bytes.isNotEmpty())
+            val file = cacheManager.saveToCache(hash, bytes, extension)
 
             val entry = TTSAudioEntry(
                 id = hash,
@@ -156,6 +166,12 @@ class TTSServiceImpl @Inject constructor(
     override fun isProxyRoute(config: TTSConfig): Boolean =
         providerRegistry.get(config.providerType).isProxyRoute(config)
 
+    override suspend fun checkProviderStatus(config: TTSConfig): SpeechEngineStatus =
+        providerRegistry.get(config.providerType).checkStatus(config)
+
+    override suspend fun listVoices(config: TTSConfig): List<SpeechVoiceOption> =
+        providerRegistry.get(config.providerType).listVoices(config)
+
     override fun getAudiosByTag(tag: String): Flow<List<TTSAudioEntry>> {
         return audioRepository.getAudiosByTag(tag)
     }
@@ -166,14 +182,22 @@ class TTSServiceImpl @Inject constructor(
 
     override suspend fun deleteAudio(id: String): Boolean {
         storageRegistry.prepare(StorageDirectory.TTS_CACHE)
-        cacheManager.deleteCache(id)
+        cacheManager.deleteCache(id, extension = "mp3")
+        cacheManager.deleteCache(id, extension = "wav")
         return audioRepository.deleteAudio(id)
     }
 
     override suspend fun deleteAudiosByTag(tag: String): Int {
         storageRegistry.prepare(StorageDirectory.TTS_CACHE)
         val audios = audioRepository.getAudiosByTagList(tag)
-        audios.forEach { cacheManager.deleteCache(it.id) }
+        audios.forEach {
+            val ext = if (providerRegistry.contains(it.providerType)) {
+                providerRegistry.get(it.providerType).descriptor.outputExtension
+            } else {
+                "mp3"
+            }
+            cacheManager.deleteCache(it.id, ext)
+        }
         return audioRepository.deleteAudiosByTag(tag)
     }
 

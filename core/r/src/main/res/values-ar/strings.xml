@@ -2657,4 +2657,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">تعذر تحميل النموذج المحلي</string>
     <string name="ai_local_llm_error_context_too_long">تجاوزت المحادثة حد سياق النموذج المحلي</string>
     <string name="ai_local_llm_error_generation_cancelled">تم إلغاء التوليد المحلي</string>
+    <string name="voice_studio_title">استوديو الصوت</string>
+    <string name="voice_studio_tab_stt">الصوت إلى نص</string>
+    <string name="voice_studio_tab_tts">النص إلى صوت</string>
+    <string name="voice_studio_record">بدء التسجيل</string>
+    <string name="voice_studio_import">استيراد صوت · حتى 10 دقائق</string>
+    <string name="voice_studio_download">نزّل نموذج التفريغ لاستيراد الصوت</string>
+    <string name="voice_studio_cloud">السحابة</string>
+    <string name="voice_studio_cloud_notice">يُرسل الصوت إلى السحابة وتُخصم النقاط حسب طول النص النهائي.</string>
+    <string name="voice_studio_mic">اسمح باستخدام الميكروفون للتسجيل.</string>
+    <string name="voice_studio_unavailable">غير متاح على هذا الجهاز</string>
+    <string name="voice_studio_recognition_failed">تعذر التفريغ. تحقّق من الصوت وأعد المحاولة.</string>
+    <string name="voice_studio_file_error">اختر ملف صوت مدعومًا لا يتجاوز 10 دقائق و256 ميغابايت وتحقّق من المساحة المتاحة.</string>
+    <string name="voice_studio_too_long">النص طويل جدًا. قسّمه إلى أجزاء أقصر.</string>
+    <string name="voice_studio_synthesize">إنشاء وتشغيل</string>
+    <string name="voice_studio_voice">الصوت</string>
+    <string name="voice_studio_preview">مرحبًا بك في استوديو الصوت.</string>
+    <string name="voice_studio_proxy">يستهلك توليد الصوت السحابي نقاطًا حسب طول النص. الصوت المخزّن مؤقتًا مجاني.</string>
+    <string name="voice_studio_subtitle">الصوت إلى نص · النص إلى صوت</string>
+    <string name="voice_studio_speed">سرعة الكلام</string>
+    <string name="voice_studio_listen">استماع</string>
 </resources>

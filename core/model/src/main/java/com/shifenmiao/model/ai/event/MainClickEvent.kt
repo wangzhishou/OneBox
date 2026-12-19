@@ -44,5 +44,6 @@ enum class MainClickEventFrom(val value: String) {
     ID_PHOTO("IdPhoto"),
     AI_AGENT_CREATE("AiAgentCreate"),
     AI_PROMPT_CREATE("AiPromptCreate"),
+    VOICE_STUDIO("VoiceStudio"),
     DECISION_WHEEL("DecisionWheel"),
 }

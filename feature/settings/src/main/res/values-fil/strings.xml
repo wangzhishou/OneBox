@@ -257,7 +257,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">Ipakita ang Token</string>
     <string name="tts_settings_hide_token">Itago ang Token</string>
-    <string name="tts_settings_proxy_hint">Gagamitin ang proxy server kapag walang naka-configure na direktang koneksyon.</string>
     <string name="tts_settings_model_label">Modelo</string>
     <string name="tts_settings_voice_label">Default na Boses</string>
     <string name="tts_settings_speed_label">Default na Bilis</string>
@@ -282,6 +281,7 @@
     <string name="tts_settings_cache_size_loading">Nagbibilang…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI-Compatible</string>
+    <string name="tts_settings_provider_system">System TTS</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="auth_code_settings_title">Proteksyon ng Password</string>
     <string name="auth_code_settings_subtitle">I-verify ang iyong pagkakakilanlan bago ang sensitibong operasyon</string>
@@ -494,4 +494,5 @@
     <string name="local_models_role_cutout">Cutout</string>
     <string name="ai_service_hub_byok_free_hint">Libre gamit ang sariling API key</string>
     <string name="ai_service_hub_local_free_hint">Libre ang mga na-download na lokal na modelo</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

@@ -2584,4 +2584,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Gagal memuat model lokal</string>
     <string name="ai_local_llm_error_context_too_long">Percakapan melebihi batas konteks model lokal</string>
     <string name="ai_local_llm_error_generation_cancelled">Pembuatan lokal dibatalkan</string>
+    <string name="voice_studio_title">Studio suara</string>
+    <string name="voice_studio_tab_stt">Suara ke teks</string>
+    <string name="voice_studio_tab_tts">Teks ke suara</string>
+    <string name="voice_studio_record">Mulai merekam</string>
+    <string name="voice_studio_import">Impor audio · maks. 10 menit</string>
+    <string name="voice_studio_download">Unduh model transkripsi untuk mengimpor audio</string>
+    <string name="voice_studio_cloud">Cloud</string>
+    <string name="voice_studio_cloud_notice">Audio dikirim ke cloud. Poin dipotong sesuai panjang transkrip akhir.</string>
+    <string name="voice_studio_mic">Izinkan akses mikrofon untuk merekam.</string>
+    <string name="voice_studio_unavailable">Tidak tersedia di perangkat ini</string>
+    <string name="voice_studio_recognition_failed">Transkripsi gagal. Periksa audio dan coba lagi.</string>
+    <string name="voice_studio_file_error">Pilih audio yang didukung hingga 10 menit dan 256 MB. Periksa ruang kosong.</string>
+    <string name="voice_studio_too_long">Teks terlalu panjang. Bagi menjadi beberapa bagian.</string>
+    <string name="voice_studio_synthesize">Buat dan putar</string>
+    <string name="voice_studio_voice">Suara</string>
+    <string name="voice_studio_preview">Selamat datang di studio suara.</string>
+    <string name="voice_studio_proxy">Sintesis cloud memakai poin sesuai panjang teks. Audio dalam cache gratis.</string>
+    <string name="voice_studio_subtitle">Suara ke teks · Teks ke suara</string>
+    <string name="voice_studio_speed">Kecepatan bicara</string>
+    <string name="voice_studio_listen">Dengarkan</string>
 </resources>

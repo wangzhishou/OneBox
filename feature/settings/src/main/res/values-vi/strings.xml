@@ -280,7 +280,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">Hiện Token</string>
     <string name="tts_settings_hide_token">Ẩn Token</string>
-    <string name="tts_settings_proxy_hint">Sẽ sử dụng máy chủ proxy khi chưa cấu hình kết nối trực tiếp</string>
     <string name="tts_settings_model_label">Mô hình</string>
     <string name="tts_settings_voice_label">Giọng mặc định</string>
     <string name="tts_settings_speed_label">Tốc độ mặc định</string>
@@ -305,6 +304,7 @@
     <string name="tts_settings_cache_size_loading">Đang thống kê…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">Tương thích OpenAI</string>
+    <string name="tts_settings_provider_system">System TTS</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="image_settings_configs_section">Dịch vụ hình ảnh</string>
     <string name="image_settings_detail_section">Cấu hình dịch vụ</string>
@@ -492,4 +492,5 @@
     <string name="local_models_role_cutout">Tách nền</string>
     <string name="ai_service_hub_byok_free_hint">Miễn phí với khóa API của riêng bạn</string>
     <string name="ai_service_hub_local_free_hint">Mô hình cục bộ đã tải đều miễn phí</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

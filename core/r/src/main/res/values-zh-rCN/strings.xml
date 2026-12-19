@@ -2570,6 +2570,8 @@
 
     <!-- Video Tools -->
     <string name="video_tools_title">视频处理</string>
+    <string name="voice_studio_title">语音工坊</string>
+    <string name="voice_studio_subtitle">语音转文字 · 文字转语音</string>
     <string name="video_tools_subtitle">本地压缩、裁剪旋转与音频提取</string>
     <string name="video_tools_action_compress">压缩视频</string>
     <string name="video_tools_action_trim">裁剪旋转</string>
@@ -2744,4 +2746,22 @@
     <string name="ai_local_llm_error_runtime_load_failed">本地模型加载失败</string>
     <string name="ai_local_llm_error_context_too_long">对话内容超出本地模型上下文限制</string>
     <string name="ai_local_llm_error_generation_cancelled">本地生成已取消</string>
+    <string name="voice_studio_tab_stt">语音转文字</string>
+    <string name="voice_studio_tab_tts">文字转语音</string>
+    <string name="voice_studio_record">开始录音</string>
+    <string name="voice_studio_import">导入音频 · 最长 10 分钟</string>
+    <string name="voice_studio_download">下载转写模型以导入音频</string>
+    <string name="voice_studio_cloud">云端</string>
+    <string name="voice_studio_cloud_notice">录音将上传至云端，按最终识别文字扣除积分。</string>
+    <string name="voice_studio_mic">请允许麦克风权限后再录音</string>
+    <string name="voice_studio_unavailable">当前设备不可用</string>
+    <string name="voice_studio_recognition_failed">未能识别，请检查音频后重试</string>
+    <string name="voice_studio_file_error">请选择支持的音频格式，最长 10 分钟、最大 256 MB，并检查可用空间。</string>
+    <string name="voice_studio_too_long">文字过长，请分段合成</string>
+    <string name="voice_studio_synthesize">合成并播放</string>
+    <string name="voice_studio_voice">音色</string>
+    <string name="voice_studio_preview">你好，欢迎使用语音工坊。</string>
+    <string name="voice_studio_proxy">云端合成按文字量扣除积分，缓存命中免费。</string>
+    <string name="voice_studio_speed">语速</string>
+    <string name="voice_studio_listen">试听</string>
 </resources>

@@ -257,7 +257,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">トークンを表示</string>
     <string name="tts_settings_hide_token">トークンを非表示</string>
-    <string name="tts_settings_proxy_hint">直接接続が設定されていない場合、プロキシサーバーが使用されます。</string>
     <string name="tts_settings_model_label">モデル</string>
     <string name="tts_settings_voice_label">デフォルトの音声</string>
     <string name="tts_settings_speed_label">デフォルトの速度</string>
@@ -282,6 +281,7 @@
     <string name="tts_settings_cache_size_loading">計算中…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI互換</string>
+    <string name="tts_settings_provider_system">システム音声</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="auth_code_settings_title">パスワード保護</string>
     <string name="auth_code_settings_subtitle">重要な操作の前に本人確認を行います</string>
@@ -495,4 +495,5 @@
     <string name="local_models_role_cutout">切り抜き</string>
     <string name="ai_service_hub_byok_free_hint">自分の API キーで無料利用</string>
     <string name="ai_service_hub_local_free_hint">ローカルモデルはダウンロード後無料</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

@@ -40,6 +40,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 
@@ -55,6 +56,7 @@ import kotlinx.coroutines.withContext
 @Singleton
 class LiteRtLocalAsrService @Inject constructor(
     private val runtime: LocalLlmRuntime,
+    private val whisper: WhisperTranscriber,
     private val modelRegistry: LocalLlmModelRegistry,
     private val sessionManager: LocalLlmSessionManager,
 ) : LocalAsrService {
@@ -78,6 +80,10 @@ class LiteRtLocalAsrService @Inject constructor(
         val targetModel = resolveModelName(modelName)
         val rawSpec = modelRegistry.resolve(targetModel)
             ?: return LocalAsrPrepareResult.Failure(LocalAsrError.ModelFileMissing)
+        if (targetModel == LocalAsrModel.LEGACY_MODEL_NAME) {
+            // 独立编码器与解码器在转写时按文件加载，生命周期不跨会话。
+            return LocalAsrPrepareResult.Success(targetModel)
+        }
         val spec = if (rawSpec.supportsAudio) rawSpec else rawSpec.copy(supportsAudio = true)
         return when (val result = sessionManager.prepare(spec)) {
             is LocalLlmPrepareResult.Success -> LocalAsrPrepareResult.Success(result.loadedModelId)
@@ -105,6 +111,28 @@ class LiteRtLocalAsrService @Inject constructor(
             val rawSpec = modelRegistry.resolve(targetModel)
             if (rawSpec == null) {
                 emit(LocalAsrEvent.Failed(LocalAsrError.ModelFileMissing))
+                return@flow
+            }
+            if (targetModel == LocalAsrModel.LEGACY_MODEL_NAME) {
+                val transcript = StringBuilder()
+                var failed = false
+                whisper.segments(rawSpec.modelPath, request) { sessionId in cancelledSessions }
+                    .catch { error ->
+                        if (error is CancellationException) throw error
+                        failed = true
+                        android.util.Log.w("WhisperTiny", "Transcription failed", error)
+                    }
+                    .collect { segment ->
+                        val delta = if (transcript.isEmpty()) segment else "\n$segment"
+                        transcript.append(delta)
+                        emit(LocalAsrEvent.Delta(delta))
+                    }
+                if (failed) {
+                    emit(LocalAsrEvent.Failed(LocalAsrError.RuntimeLoadFailed))
+                    return@flow
+                }
+                if (sessionId in cancelledSessions) emit(LocalAsrEvent.Failed(LocalAsrError.Cancelled))
+                else emit(LocalAsrEvent.Completed(transcript.toString(), "stop"))
                 return@flow
             }
             val spec = if (rawSpec.supportsAudio) rawSpec else rawSpec.copy(supportsAudio = true)

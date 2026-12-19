@@ -257,7 +257,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">टोकन दिखाएं</string>
     <string name="tts_settings_hide_token">टोकन छिपाएं</string>
-    <string name="tts_settings_proxy_hint">जब कोई सीधा कनेक्शन कॉन्फ़िगर नहीं किया गया हो तो प्रॉक्सी सर्वर का उपयोग किया जाएगा।</string>
     <string name="tts_settings_model_label">मॉडल</string>
     <string name="tts_settings_voice_label">डिफ़ॉल्ट आवाज़</string>
     <string name="tts_settings_speed_label">डिफ़ॉल्ट गति</string>
@@ -282,6 +281,7 @@
     <string name="tts_settings_cache_size_loading">गिना जा रहा है…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI-संगत</string>
+    <string name="tts_settings_provider_system">System TTS</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="auth_code_settings_title">पासवर्ड सुरक्षा</string>
     <string name="auth_code_settings_subtitle">संवेदनशील कार्यों से पहले अपनी पहचान सत्यापित करें</string>
@@ -494,4 +494,5 @@
     <string name="local_models_role_cutout">कटआउट</string>
     <string name="ai_service_hub_byok_free_hint">अपनी API कुंजी के साथ मुफ़्त</string>
     <string name="ai_service_hub_local_free_hint">डाउनलोड किए गए लोकल मॉडल मुफ़्त हैं</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

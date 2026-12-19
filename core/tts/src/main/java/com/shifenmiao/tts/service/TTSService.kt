@@ -23,6 +23,8 @@ import com.shifenmiao.model.tts.TTSAudioEntry
 import com.shifenmiao.model.tts.TTSConfig
 import com.shifenmiao.model.tts.TTSProviderDescriptor
 import com.shifenmiao.model.tts.TTSProviderType
+import com.wanbaohe.model.speech.SpeechEngineStatus
+import com.wanbaohe.model.speech.SpeechVoiceOption
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 
@@ -65,6 +67,7 @@ interface TTSService {
         speed: Double? = null,
         tag: String = "",
         forceRefresh: Boolean = false,
+        beforeProxyRequest: suspend () -> Unit,
     ): Result<File>
 
     /**
@@ -81,8 +84,14 @@ interface TTSService {
 
     fun createDefaultConfig(providerType: TTSProviderType): TTSConfig
 
-    /** 自有 token 直连返回 false；只有经过应用代理时才需要登录与积分。 */
+    /** 自有 token 直连或离线引擎返回 false；只有经过应用代理时才需要登录与积分。 */
     fun isProxyRoute(config: TTSConfig = getConfig()): Boolean
+
+    /** 检查当前选中引擎及配置的可用状态。 */
+    suspend fun checkProviderStatus(config: TTSConfig = getConfig()): SpeechEngineStatus
+
+    /** 动态查询当前引擎可用音色列表。 */
+    suspend fun listVoices(config: TTSConfig = getConfig()): List<SpeechVoiceOption>
 
     /**
      * 根据 tag 获取已生成的音频（按创建时间降序）。

@@ -157,6 +157,7 @@
     <string name="xiangqi_settings_tts_current_voice">当前音色</string>
     <string name="xiangqi_settings_tts_provider_mimo">小米 MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">OpenAI 兼容</string>
+    <string name="xiangqi_settings_tts_provider_system">系统语音</string>
     <string name="xiangqi_settings_generate">生成</string>
     <string name="xiangqi_settings_generate_loading">生成中…</string>
     <string name="xiangqi_settings_regenerate">重生成</string>

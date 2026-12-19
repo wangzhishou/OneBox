@@ -2486,4 +2486,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Impossibile caricare il modello locale</string>
     <string name="ai_local_llm_error_context_too_long">La conversazione supera il limite di contesto del modello locale</string>
     <string name="ai_local_llm_error_generation_cancelled">Generazione locale annullata</string>
+    <string name="voice_studio_title">Studio vocale</string>
+    <string name="voice_studio_tab_stt">Da voce a testo</string>
+    <string name="voice_studio_tab_tts">Da testo a voce</string>
+    <string name="voice_studio_record">Avvia registrazione</string>
+    <string name="voice_studio_import">Importa audio · max 10 min</string>
+    <string name="voice_studio_download">Scarica il modello di trascrizione per importare audio</string>
+    <string name="voice_studio_cloud">Cloud</string>
+    <string name="voice_studio_cloud_notice">L’audio viene inviato al cloud. I punti sono scalati in base alla lunghezza della trascrizione finale.</string>
+    <string name="voice_studio_mic">Consenti l’accesso al microfono per registrare.</string>
+    <string name="voice_studio_unavailable">Non disponibile su questo dispositivo</string>
+    <string name="voice_studio_recognition_failed">Trascrizione non riuscita. Controlla l’audio e riprova.</string>
+    <string name="voice_studio_file_error">Scegli un audio supportato di massimo 10 min e 256 MB. Verifica lo spazio libero.</string>
+    <string name="voice_studio_too_long">Testo troppo lungo. Dividilo in sezioni.</string>
+    <string name="voice_studio_synthesize">Genera e riproduci</string>
+    <string name="voice_studio_voice">Voce</string>
+    <string name="voice_studio_preview">Benvenuto nello studio vocale.</string>
+    <string name="voice_studio_proxy">La sintesi cloud consuma punti in base alla lunghezza del testo. L’audio in cache è gratuito.</string>
+    <string name="voice_studio_subtitle">Da voce a testo · Da testo a voce</string>
+    <string name="voice_studio_speed">Velocità di lettura</string>
+    <string name="voice_studio_listen">Ascolta</string>
 </resources>

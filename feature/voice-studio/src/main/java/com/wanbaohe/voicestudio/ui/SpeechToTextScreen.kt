@@ -1,0 +1,150 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.wanbaohe.voicestudio.ui
+
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.model.speech.SpeechEngineStatus
+import com.wanbaohe.model.speech.SttProviderType
+import com.wanbaohe.voicestudio.component.VoiceStudioComponent
+import com.wanbaohe.voicestudio.component.VoiceStudioTab
+import com.wanbaohe.voicestudio.component.VoiceStudioUiState
+
+@Composable
+internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStudioUiState) {
+    val context = LocalContext.current
+    val recognition = component.recognition
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (it) recognition.start() else AppToastHost.showToast(R.string.voice_studio_mic)
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(recognition::importAudio)
+    }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) {
+        if (it != null) component.deliver(false, it)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.sttProviders.forEach { provider ->
+            GlassFilterChip(
+                selected = provider.providerType == state.selectedSttProvider,
+                onClick = { recognition.select(provider.providerType) },
+                enabled = !state.isRecognizing,
+                label = { Text(stringResource(if (provider.providerType == SttProviderType.CLOUD)
+                    R.string.voice_studio_cloud else R.string.ai_input_system)) },
+            )
+        }
+    }
+    if (state.selectedSttProvider == SttProviderType.CLOUD)
+        Text(stringResource(R.string.voice_studio_cloud_notice), style = MaterialTheme.typography.bodySmall)
+    if (state.sttStatus is SpeechEngineStatus.Unavailable) {
+        Text(stringResource(R.string.ai_input_voice_unavailable))
+        GlassTonalButton(onClick = {
+            runCatching { context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        }) { Text(stringResource(R.string.settings)) }
+    }
+    GlassButton(
+        modifier = Modifier.fillMaxWidth(),
+        enabled = state.isRecognizing || state.sttStatus == SpeechEngineStatus.Ready,
+        onClick = {
+            when {
+                state.isRecognizing -> recognition.finish()
+                ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                    PackageManager.PERMISSION_GRANTED -> recognition.start()
+                else -> permission.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        },
+    ) {
+        Icon(Icons.Outlined.LineMic, null, Modifier.size(22.dp))
+        Text(stringResource(when {
+            state.importing -> R.string.cancel
+            state.isRecognizing -> R.string.ai_duel_stop
+            else -> R.string.voice_studio_record
+        }))
+    }
+    if (state.isRecognizing) {
+        if (state.importing && state.importProgress == 100) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else LinearProgressIndicator(
+            progress = { if (state.importing) state.importProgress / 100f else state.rmsLevel },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.sttPartialText.isNotBlank()) Text(state.sttPartialText)
+    } else when (state.fileStatus) {
+        SpeechEngineStatus.Ready -> GlassTonalButton(
+            onClick = { picker.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.voice_studio_import)) }
+        is SpeechEngineStatus.ModelMissing -> GlassTonalButton(
+            onClick = component::openModels, modifier = Modifier.fillMaxWidth(),
+        ) {
+            val size = state.fileStatus.sizeHintBytes?.let { Formatter.formatShortFileSize(context, it) }
+            Text(listOfNotNull(stringResource(R.string.voice_studio_download), size).joinToString(" · "))
+        }
+        else -> Unit
+    }
+    StudioError(state.sttError)
+    GlassOutlinedTextField(
+        value = state.sttFinalText, onValueChange = recognition::edit,
+        label = { Text(stringResource(R.string.voice_studio_tab_stt)) },
+        minLines = 6, maxLines = 14, modifier = Modifier.fillMaxWidth(),
+    )
+    val text = state.sttFinalText
+    if (text.isNotBlank() && !state.isRecognizing) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassTonalButton(onClick = {
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, text))
+                AppToastHost.showToast(R.string.ai_chat_error_copied)
+            }) { Text(stringResource(R.string.copy)) }
+            GlassTonalButton(onClick = { save.launch("OneBox.txt") }) { Text(stringResource(R.string.save_file)) }
+            GlassTonalButton(onClick = { component.deliver(false) }) { Text(stringResource(R.string.video_tools_share)) }
+            GlassTonalButton(onClick = { recognition.edit("") }) { Text(stringResource(R.string.clear)) }
+        }
+        GlassButton(onClick = {
+            component.updateDraft(text)
+            component.selectTab(VoiceStudioTab.TTS)
+        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.voice_studio_tab_tts)) }
+    }
+}

@@ -272,7 +272,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">顯示 Token</string>
     <string name="tts_settings_hide_token">隱藏 Token</string>
-    <string name="tts_settings_proxy_hint">未設定直連時將使用代理伺服器</string>
     <string name="tts_settings_model_label">模型</string>
     <string name="tts_settings_voice_label">預設音色</string>
     <string name="tts_settings_speed_label">預設語速</string>
@@ -297,6 +296,7 @@
     <string name="tts_settings_cache_size_loading">正在統計…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI 相容</string>
+    <string name="tts_settings_provider_system">系統語音</string>
     <string name="tts_settings_provider_mimo">小米 MiMo</string>
     <string name="image_settings_configs_section">圖片服務</string>
     <string name="image_settings_detail_section">服務設定</string>
@@ -494,4 +494,5 @@
     <string name="local_models_role_cutout">去背</string>
     <string name="ai_service_hub_byok_free_hint">自帶 API Key 免費使用</string>
     <string name="ai_service_hub_local_free_hint">本地模型下載後免費使用</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

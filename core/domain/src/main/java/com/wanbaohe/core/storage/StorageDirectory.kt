@@ -172,6 +172,10 @@ enum class StorageDirectory(
     ),
 
     // ── Tier 3: 可随时回收缓存与临时目录 (cacheDir) ─────────────────────────
+    SPEECH_TEMP(
+        tier = StorageTier.CACHE,
+        relativePath = "speech_temp",
+    ),
     TTS_CACHE(
         tier = StorageTier.CACHE,
         relativePath = "tts",

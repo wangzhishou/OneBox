@@ -2595,4 +2595,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">Lokales Modell konnte nicht geladen werden</string>
     <string name="ai_local_llm_error_context_too_long">Gespräch überschreitet das Kontextlimit des lokalen Modells</string>
     <string name="ai_local_llm_error_generation_cancelled">Lokale Generierung abgebrochen</string>
+    <string name="voice_studio_title">Sprachstudio</string>
+    <string name="voice_studio_tab_stt">Sprache zu Text</string>
+    <string name="voice_studio_tab_tts">Text zu Sprache</string>
+    <string name="voice_studio_record">Aufnahme starten</string>
+    <string name="voice_studio_import">Audio importieren · bis 10 Min.</string>
+    <string name="voice_studio_download">Zum Importieren das Transkriptionsmodell laden</string>
+    <string name="voice_studio_cloud">Cloud</string>
+    <string name="voice_studio_cloud_notice">Audio wird in die Cloud übertragen. Punkte werden nach Länge des fertigen Transkripts abgezogen.</string>
+    <string name="voice_studio_mic">Zum Aufnehmen Mikrofonzugriff erlauben.</string>
+    <string name="voice_studio_unavailable">Auf diesem Gerät nicht verfügbar</string>
+    <string name="voice_studio_recognition_failed">Keine Transkription. Audio prüfen und erneut versuchen.</string>
+    <string name="voice_studio_file_error">Unterstützte Audiodatei bis 10 Min. und 256 MB wählen und freien Speicher prüfen.</string>
+    <string name="voice_studio_too_long">Text zu lang. Bitte in Abschnitte aufteilen.</string>
+    <string name="voice_studio_synthesize">Erstellen und abspielen</string>
+    <string name="voice_studio_voice">Stimme</string>
+    <string name="voice_studio_preview">Willkommen im Sprachstudio.</string>
+    <string name="voice_studio_proxy">Cloud-Synthese kostet je nach Textlänge Punkte. Audio aus dem Cache ist kostenlos.</string>
+    <string name="voice_studio_subtitle">Sprache zu Text · Text zu Sprache</string>
+    <string name="voice_studio_speed">Sprechtempo</string>
+    <string name="voice_studio_listen">Anhören</string>
 </resources>

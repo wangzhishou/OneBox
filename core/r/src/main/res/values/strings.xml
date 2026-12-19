@@ -2606,6 +2606,8 @@
 
     <!-- Video Tools -->
     <string name="video_tools_title">Video Tools</string>
+    <string name="voice_studio_title">Voice Studio</string>
+    <string name="voice_studio_subtitle">Speech to text · Text to speech</string>
     <string name="video_tools_subtitle">Compress, trim, rotate, and extract audio locally</string>
     <string name="video_tools_action_compress">Compress video</string>
     <string name="video_tools_action_trim">Trim &amp; rotate</string>
@@ -2780,4 +2782,22 @@
     <string name="ai_local_llm_error_runtime_load_failed">Failed to load the local model runtime</string>
     <string name="ai_local_llm_error_context_too_long">Conversation exceeded the local model context limit</string>
     <string name="ai_local_llm_error_generation_cancelled">Local generation cancelled</string>
+    <string name="voice_studio_tab_stt">Speech to text</string>
+    <string name="voice_studio_tab_tts">Text to speech</string>
+    <string name="voice_studio_record">Start recording</string>
+    <string name="voice_studio_import">Import audio · up to 10 min</string>
+    <string name="voice_studio_download">Download the transcription model to import audio</string>
+    <string name="voice_studio_cloud">Cloud</string>
+    <string name="voice_studio_cloud_notice">Audio is sent to the cloud. Points are charged based on the final transcript.</string>
+    <string name="voice_studio_mic">Allow microphone access to record.</string>
+    <string name="voice_studio_unavailable">Unavailable on this device</string>
+    <string name="voice_studio_recognition_failed">No transcript. Check the audio and try again.</string>
+    <string name="voice_studio_file_error">Use a supported audio file up to 10 min and 256 MB. Check available storage.</string>
+    <string name="voice_studio_too_long">Text too long. Split it into shorter sections.</string>
+    <string name="voice_studio_synthesize">Generate and play</string>
+    <string name="voice_studio_voice">Voice</string>
+    <string name="voice_studio_preview">Welcome to Voice Studio.</string>
+    <string name="voice_studio_proxy">Cloud synthesis uses points based on text length. Cached audio is free.</string>
+    <string name="voice_studio_speed">Speech rate</string>
+    <string name="voice_studio_listen">Listen</string>
 </resources>

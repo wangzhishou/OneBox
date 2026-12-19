@@ -33,6 +33,7 @@ import com.shifenmiao.model.ai.AiModel
 import com.shifenmiao.model.ai.AiProvider
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AuthType
+import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
 import com.wanbaohe.common.localmodel.LocalModelDeletionCoordinator
@@ -117,6 +118,13 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     // Gemma 优先使用 GPU；Qwen3-0.6B 在部分 Adreno 设备会回退 CPU。
     val recommendedModels: List<RecommendedLocalModel> = listOf(
         RecommendedLocalModel(
+            displayNameRes = R.string.local_model_whisper_name,
+            descriptionRes = com.shifenmiao.core.R.string.voice_studio_tab_stt,
+            fileName = LocalAsrModel.LEGACY_FILE_NAME,
+            url = LocalAsrModel.legacyDefaultDownloadUrl,
+            sizeLabel = "~42 MB",
+        ),
+        RecommendedLocalModel(
             displayNameRes = R.string.local_model_gemma3_name,
             descriptionRes = R.string.local_model_gemma3_desc,
             fileName = "gemma3-1b-it-int4.litertlm",
@@ -144,7 +152,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             url = cutoutModel.downloadUrl,
             sizeLabel = "~84MB",
         ),
-    )
+    ).filter { it.role != LocalModelRole.ASR || OnDeviceAiCapabilities.fromFlavor().isLocalAsrSupported }
 
     private val _downloadedModels = MutableStateFlow<List<LocalModelFile>>(emptyList())
     val downloadedModels: StateFlow<List<LocalModelFile>> = _downloadedModels.asStateFlow()

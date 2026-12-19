@@ -141,6 +141,7 @@
     <string name="xiangqi_settings_tts_current_voice">Geçerli ses</string>
     <string name="xiangqi_settings_tts_provider_mimo">Xiaomi MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">OpenAI uyumlu</string>
+    <string name="xiangqi_settings_tts_provider_system">System TTS</string>
     <string name="xiangqi_settings_generate">Oluştur</string>
     <string name="xiangqi_settings_generate_loading">Oluşturuluyor…</string>
     <string name="xiangqi_settings_regenerate">Yeniden Oluştur</string>

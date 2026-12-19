@@ -139,6 +139,7 @@
     <string name="xiangqi_settings_tts_current_voice">Поточний тембр</string>
     <string name="xiangqi_settings_tts_provider_mimo">Xiaomi MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">Сумісний з OpenAI</string>
+    <string name="xiangqi_settings_tts_provider_system">System TTS</string>
     <string name="xiangqi_settings_generate">Створити</string>
     <string name="xiangqi_settings_generate_loading">Створення…</string>
     <string name="xiangqi_settings_regenerate">Створити повторно</string>

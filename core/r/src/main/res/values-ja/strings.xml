@@ -2584,4 +2584,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">ローカルモデルの読み込みに失敗しました</string>
     <string name="ai_local_llm_error_context_too_long">会話がローカルモデルのコンテキスト上限を超えました</string>
     <string name="ai_local_llm_error_generation_cancelled">ローカル生成をキャンセルしました</string>
+    <string name="voice_studio_title">音声スタジオ</string>
+    <string name="voice_studio_tab_stt">文字起こし</string>
+    <string name="voice_studio_tab_tts">読み上げ</string>
+    <string name="voice_studio_record">録音開始</string>
+    <string name="voice_studio_import">音声を読み込む（最長10分）</string>
+    <string name="voice_studio_download">音声の読み込み用に文字起こしモデルをダウンロード</string>
+    <string name="voice_studio_cloud">クラウド</string>
+    <string name="voice_studio_cloud_notice">音声をクラウドに送信し、確定した文字量に応じてポイントを消費します。</string>
+    <string name="voice_studio_mic">録音するにはマイクの使用を許可してください。</string>
+    <string name="voice_studio_unavailable">この端末では利用できません</string>
+    <string name="voice_studio_recognition_failed">認識できませんでした。音声を確認して再試行してください。</string>
+    <string name="voice_studio_file_error">対応する音声ファイル（10分、256 MB以内）を選び、空き容量を確認してください。</string>
+    <string name="voice_studio_too_long">テキストが長すぎます。分割してください。</string>
+    <string name="voice_studio_synthesize">合成して再生</string>
+    <string name="voice_studio_voice">声の種類</string>
+    <string name="voice_studio_preview">音声スタジオへようこそ。</string>
+    <string name="voice_studio_proxy">クラウド合成は文字量に応じてポイントを消費します。キャッシュの利用は無料です。</string>
+    <string name="voice_studio_subtitle">文字起こし · 読み上げ</string>
+    <string name="voice_studio_speed">読み上げ速度</string>
+    <string name="voice_studio_listen">試聴</string>
 </resources>

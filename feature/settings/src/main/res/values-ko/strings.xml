@@ -257,7 +257,6 @@
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">토큰 표시</string>
     <string name="tts_settings_hide_token">토큰 숨기기</string>
-    <string name="tts_settings_proxy_hint">직접 연결이 구성되지 않은 경우 프록시 서버가 사용됩니다.</string>
     <string name="tts_settings_model_label">모델</string>
     <string name="tts_settings_voice_label">기본 음성</string>
     <string name="tts_settings_speed_label">기본 속도</string>
@@ -282,6 +281,7 @@
     <string name="tts_settings_cache_size_loading">계산 중…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI 호환</string>
+    <string name="tts_settings_provider_system">시스템 음성</string>
     <string name="tts_settings_provider_mimo">샤오미 MiMo</string>
     <string name="auth_code_settings_title">비밀번호 보호</string>
     <string name="auth_code_settings_subtitle">민감한 작업 전에 본인 확인</string>
@@ -494,4 +494,5 @@
     <string name="local_models_role_cutout">누끼</string>
     <string name="ai_service_hub_byok_free_hint">내 API 키로 무료 사용</string>
     <string name="ai_service_hub_local_free_hint">로컬 모델 다운로드 후 무료 사용</string>
+    <string name="local_model_whisper_name">Whisper Tiny</string>
 </resources>

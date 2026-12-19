@@ -2595,4 +2595,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">No se pudo cargar el modelo local</string>
     <string name="ai_local_llm_error_context_too_long">La conversación superó el límite de contexto del modelo local</string>
     <string name="ai_local_llm_error_generation_cancelled">Generación local cancelada</string>
+    <string name="voice_studio_title">Estudio de voz</string>
+    <string name="voice_studio_tab_stt">Voz a texto</string>
+    <string name="voice_studio_tab_tts">Texto a voz</string>
+    <string name="voice_studio_record">Iniciar grabación</string>
+    <string name="voice_studio_import">Importar audio · hasta 10 min</string>
+    <string name="voice_studio_download">Descarga el modelo de transcripción para importar audio</string>
+    <string name="voice_studio_cloud">Nube</string>
+    <string name="voice_studio_cloud_notice">El audio se envía a la nube. Se descuentan puntos según la extensión de la transcripción final.</string>
+    <string name="voice_studio_mic">Permite el acceso al micrófono para grabar.</string>
+    <string name="voice_studio_unavailable">No disponible en este dispositivo</string>
+    <string name="voice_studio_recognition_failed">No se pudo transcribir. Revisa el audio e inténtalo de nuevo.</string>
+    <string name="voice_studio_file_error">Elige un audio compatible de hasta 10 min y 256 MB y comprueba el espacio libre.</string>
+    <string name="voice_studio_too_long">Texto demasiado largo. Divídelo en partes.</string>
+    <string name="voice_studio_synthesize">Generar y reproducir</string>
+    <string name="voice_studio_voice">Voz</string>
+    <string name="voice_studio_preview">Te damos la bienvenida al estudio de voz.</string>
+    <string name="voice_studio_proxy">La síntesis en la nube consume puntos según la extensión del texto. El audio en caché es gratis.</string>
+    <string name="voice_studio_subtitle">Voz a texto · Texto a voz</string>
+    <string name="voice_studio_speed">Velocidad de voz</string>
+    <string name="voice_studio_listen">Escuchar</string>
 </resources>

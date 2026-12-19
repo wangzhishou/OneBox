@@ -49,6 +49,7 @@ class WavAudioExtractor @Inject constructor(
         fadeOutMs: Long,
         isCancelled: () -> Boolean,
         onProgress: (Int) -> Unit,
+        speechLimitMs: Long? = null,
     ): Long {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
@@ -78,6 +79,10 @@ class WavAudioExtractor @Inject constructor(
                 trackFormat.getLong(MediaFormat.KEY_DURATION)
             } else {
                 0L
+            }
+            val speech = speechLimitMs?.let { limit ->
+                require(trackDurationUs <= limit * 1000L)
+                SpeechPcm(limit)
             }
             val startUs = trimStartMs.coerceAtLeast(0L) * 1000L
             val endUs = trimEndMs?.let { it * 1000L } ?: trackDurationUs.takeIf { it > 0L } ?: Long.MAX_VALUE
@@ -192,8 +197,9 @@ class WavAudioExtractor @Inject constructor(
                                         fadeOutUs = fadeOutMs * 1000L,
                                     )
                                 }
-                                raf.write(pcm16Chunk)
-                                totalPcmBytes += pcm16Chunk.size
+                                val output = speech?.convert(pcm16Chunk, sampleRate, channelCount) ?: pcm16Chunk
+                                raf.write(output)
+                                totalPcmBytes += output.size
                             }
                             if (endUs != Long.MAX_VALUE) {
                                 val pct = (((ptsUs - startUs).coerceAtLeast(0L) * 100L) / effectiveDurationUs)
@@ -212,6 +218,11 @@ class WavAudioExtractor @Inject constructor(
                 }
             }
 
+            if (speech != null) {
+                require(totalPcmBytes > 0)
+                sampleRate = 16_000
+                channelCount = 1
+            }
             // 回填标准 RIFF/WAV 头
             writeWavHeader(
                 raf = raf,

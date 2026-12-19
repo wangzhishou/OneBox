@@ -582,6 +582,7 @@ private fun ProtectedUserDataCard(totalBytes: Long) {
 
 @Composable
 internal fun directoryLabel(directory: StorageDirectory): String = when (directory) {
+    StorageDirectory.SPEECH_TEMP -> stringResource(R.string.voice_studio_title)
     StorageDirectory.TTS_CACHE -> stringResource(R.string.clear_space_dir_tts_cache)
     StorageDirectory.IMAGE_CACHE -> stringResource(R.string.clear_space_dir_image_cache)
     StorageDirectory.LOGS -> stringResource(R.string.clear_space_dir_logs)

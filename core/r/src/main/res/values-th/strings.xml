@@ -2486,4 +2486,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">ไม่สามารถโหลดโมเดลในเครื่องได้</string>
     <string name="ai_local_llm_error_context_too_long">บทสนทนาเกินขีดจำกัดบริบทของโมเดลในเครื่อง</string>
     <string name="ai_local_llm_error_generation_cancelled">ยกเลิกการสร้างข้อความในเครื่องแล้ว</string>
+    <string name="voice_studio_title">สตูดิโอเสียง</string>
+    <string name="voice_studio_tab_stt">เสียงเป็นข้อความ</string>
+    <string name="voice_studio_tab_tts">ข้อความเป็นเสียง</string>
+    <string name="voice_studio_record">เริ่มบันทึก</string>
+    <string name="voice_studio_import">นำเข้าเสียง · สูงสุด 10 นาที</string>
+    <string name="voice_studio_download">ดาวน์โหลดโมเดลถอดเสียงเพื่อนำเข้าเสียง</string>
+    <string name="voice_studio_cloud">คลาวด์</string>
+    <string name="voice_studio_cloud_notice">ระบบจะส่งเสียงไปยังคลาวด์และหักคะแนนตามความยาวของข้อความที่ถอดได้</string>
+    <string name="voice_studio_mic">อนุญาตให้ใช้ไมโครโฟนเพื่อบันทึกเสียง</string>
+    <string name="voice_studio_unavailable">อุปกรณ์นี้ไม่รองรับ</string>
+    <string name="voice_studio_recognition_failed">ถอดเสียงไม่ได้ โปรดตรวจสอบเสียงแล้วลองอีกครั้ง</string>
+    <string name="voice_studio_file_error">เลือกไฟล์เสียงที่รองรับ ไม่เกิน 10 นาทีและ 256 MB แล้วตรวจสอบพื้นที่ว่าง</string>
+    <string name="voice_studio_too_long">ข้อความยาวเกินไป โปรดแบ่งเป็นส่วนสั้น ๆ</string>
+    <string name="voice_studio_synthesize">สร้างและเล่น</string>
+    <string name="voice_studio_voice">เสียงพูด</string>
+    <string name="voice_studio_preview">ยินดีต้อนรับสู่สตูดิโอเสียง</string>
+    <string name="voice_studio_proxy">การสร้างเสียงบนคลาวด์ใช้คะแนนตามความยาวข้อความ เสียงในแคชใช้ได้ฟรี</string>
+    <string name="voice_studio_subtitle">เสียงเป็นข้อความ · ข้อความเป็นเสียง</string>
+    <string name="voice_studio_speed">ความเร็วเสียงพูด</string>
+    <string name="voice_studio_listen">ฟังตัวอย่าง</string>
 </resources>

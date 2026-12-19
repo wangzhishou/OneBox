@@ -19,10 +19,15 @@
 
 package com.shifenmiao.model.tts
 
+import com.wanbaohe.model.speech.SpeechEngineSource
+
 data class TTSProviderDescriptor(
     val type: TTSProviderType,
     val defaultModel: String,
     val defaultVoice: String,
     val supportedVoices: List<String> = emptyList(),
     val isSelectable: Boolean = true,
+    val source: SpeechEngineSource = SpeechEngineSource.CLOUD_PROXY,
+    val supportsOffline: Boolean = false,
+    val outputExtension: String = "mp3",
 )

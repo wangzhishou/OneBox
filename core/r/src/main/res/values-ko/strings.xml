@@ -2584,4 +2584,24 @@
     <string name="ai_local_llm_error_runtime_load_failed">로컬 모델을 불러오지 못했습니다</string>
     <string name="ai_local_llm_error_context_too_long">대화가 로컬 모델 컨텍스트 한도를 초과했습니다</string>
     <string name="ai_local_llm_error_generation_cancelled">로컬 생성이 취소되었습니다</string>
+    <string name="voice_studio_title">음성 스튜디오</string>
+    <string name="voice_studio_tab_stt">음성을 텍스트로</string>
+    <string name="voice_studio_tab_tts">텍스트를 음성으로</string>
+    <string name="voice_studio_record">녹음 시작</string>
+    <string name="voice_studio_import">오디오 가져오기 · 최대 10분</string>
+    <string name="voice_studio_download">오디오를 가져오려면 음성 인식 모델 다운로드</string>
+    <string name="voice_studio_cloud">클라우드</string>
+    <string name="voice_studio_cloud_notice">녹음을 클라우드로 전송하고 최종 인식된 텍스트 양에 따라 포인트를 차감합니다.</string>
+    <string name="voice_studio_mic">녹음하려면 마이크 사용을 허용하세요.</string>
+    <string name="voice_studio_unavailable">이 기기에서 사용할 수 없음</string>
+    <string name="voice_studio_recognition_failed">인식하지 못했습니다. 오디오를 확인하고 다시 시도하세요.</string>
+    <string name="voice_studio_file_error">지원되는 오디오 파일(최대 10분, 256 MB)을 선택하고 저장 공간을 확인하세요.</string>
+    <string name="voice_studio_too_long">텍스트가 너무 깁니다. 나눠서 합성하세요.</string>
+    <string name="voice_studio_synthesize">합성 및 재생</string>
+    <string name="voice_studio_voice">목소리</string>
+    <string name="voice_studio_preview">음성 스튜디오에 오신 것을 환영합니다.</string>
+    <string name="voice_studio_proxy">클라우드 합성은 텍스트 양에 따라 포인트를 사용합니다. 캐시된 오디오는 무료입니다.</string>
+    <string name="voice_studio_subtitle">음성을 텍스트로 · 텍스트를 음성으로</string>
+    <string name="voice_studio_speed">말하기 속도</string>
+    <string name="voice_studio_listen">미리 듣기</string>
 </resources>
