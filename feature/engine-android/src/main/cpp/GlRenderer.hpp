@@ -16,6 +16,7 @@ public:
     void resize(int width, int height);
     void destroy();
     void clear(const Camera2D& camera) override;
+    void drawDice3D(const Dice3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -31,6 +32,9 @@ private:
     Target createTarget(int width, int height);
     void destroyTarget(Target& target);
     void ensureBloomTargets();
+    bool ensureDice3DResources();
+    void ensureSceneDepth();
+    void destroyDice3DResources();
     void drawInstances(const std::vector<SdfInstance>& instances);
     void drawFullscreen(GLuint program, GLint textureUniformLocation, GLuint texture);
     void setTarget(const Target& target);
@@ -40,6 +44,10 @@ private:
     Target scene_;
     Target bloomA_;
     Target bloomB_;
+    GLuint sceneDepthRb_ = 0;
+    int sceneDepthWidth_ = 0;
+    int sceneDepthHeight_ = 0;
+
     GLuint sdfProgram_ = 0;
     GLuint thresholdProgram_ = 0;
     GLuint blurProgram_ = 0;
@@ -60,6 +68,35 @@ private:
     GLuint instanceBuffer_ = 0;
     std::size_t instanceBufferCapacity_ = 0;
     std::vector<float> instanceData_;
+
+    // Lazy-initialized 3D Dice rendering resources
+    bool dice3DInitialized_ = false;
+    GLuint diceFloorProgram_ = 0;
+    GLuint diceMeshProgram_ = 0;
+    GLuint diceFloorVao_ = 0;
+    GLuint diceFloorVbo_ = 0;
+    GLuint diceVao_ = 0;
+    GLuint diceVbo_ = 0;
+    GLuint diceIbo_ = 0;
+    GLsizei diceIndexCount_ = 0;
+
+    GLint floorViewProjLoc_ = -1;
+    GLint floorTableColorLoc_ = -1;
+    GLint floorAccentColorLoc_ = -1;
+    GLint floorIsDarkLoc_ = -1;
+    GLint floorDiceCountLoc_ = -1;
+    GLint floorDiceInfoLoc_ = -1;
+
+    GLint diceViewProjLoc_ = -1;
+    GLint diceModelLoc_ = -1;
+    GLint diceCameraPosLoc_ = -1;
+    GLint diceBodyColorLoc_ = -1;
+    GLint dicePipColorLoc_ = -1;
+    GLint diceRedPipColorLoc_ = -1;
+    GLint diceTableColorLoc_ = -1;
+    GLint diceIsDarkLoc_ = -1;
+    GLint diceHighlightBoostLoc_ = -1;
+
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

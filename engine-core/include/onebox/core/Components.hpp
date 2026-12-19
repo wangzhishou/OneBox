@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 
+#include "onebox/math/Math3D.hpp"
 #include "onebox/math/Vec2.hpp"
 
 namespace onebox {
@@ -71,6 +72,28 @@ struct Camera2D {
     bool additiveBlending = true;
     bool alignWorldToTop = false;
     bool fillViewport = false;
+};
+
+struct Dice3DInstance {
+    Vec3 position{0.0F, 0.55F, 0.0F};
+    Quat orientation{};
+    float scale = 1.1F;
+    std::array<float, 4> bodyColor{0.97F, 0.96F, 0.93F, 1.0F};
+    std::array<float, 4> pipColor{0.13F, 0.15F, 0.20F, 1.0F};
+    std::array<float, 4> redPipColor{0.84F, 0.20F, 0.22F, 1.0F};
+    float highlightBoost = 0.0F;
+};
+
+struct Dice3DScene {
+    static constexpr std::size_t kMaxDice = 6;
+    Vec3 cameraPos{0.0F, 11.2F, 4.8F};
+    Vec3 cameraTarget{0.0F, 0.0F, 0.35F};
+    float fovDegrees = 38.0F;
+    std::array<float, 4> tableColor{0.95F, 0.95F, 0.97F, 1.0F};
+    std::array<float, 4> accentColor{0.35F, 0.48F, 0.85F, 1.0F};
+    float isDarkTheme = 0.0F;
+    std::uint32_t diceCount = 0;
+    std::array<Dice3DInstance, kMaxDice> dice{};
 };
 
 }  // namespace onebox

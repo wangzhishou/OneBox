@@ -19,22 +19,23 @@
 
 package com.wanbaohe.diceroller.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,31 +44,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.diceroller.R
 import com.wanbaohe.diceroller.component.RollRecord
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
+private val historyTimeFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
 
 /**
- * 投掷历史 BottomSheet
- *
- * - 列出历史记录（最新在前），显示时间、骰子类型及总点数
- * - 底部提供"清空"按钮，带二次确认对话框
- *
- * @param records    历史记录列表
- * @param onDismiss  关闭回调
- * @param onClear    清空确认后回调
+ * 投掷历史 BottomSheet（遵循统一 EnhancedSheetHeader + Glass 扁平化规范）
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiceHistorySheet(
     records: List<RollRecord>,
@@ -78,76 +75,68 @@ fun DiceHistorySheet(
     val showClearDialog = remember { mutableStateOf(false) }
 
     EnhancedModalBottomSheet(
-        onDismiss = {
-            onDismiss()
-        },
         visible = state,
-        dragHandle = {
-            // ── 标题行 ──────────────────────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.dice_roller_history),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                // 清空按钮
-                AnimatedVisibility(visible = records.isNotEmpty()) {
-                    TextButton(onClick = { showClearDialog.value = true }) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        Text(
-                            text = stringResource(R.string.dice_roller_clear_history),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.padding(start = 4.dp)
-                        )
-                    }
+        onDismiss = { onDismiss() },
+        title = stringResource(R.string.dice_roller_history),
+        startContent = {
+            if (records.isNotEmpty()) {
+                GlassIconButton(
+                    onClick = { showClearDialog.value = true },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                    glassBorderWidth = 0.dp,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineDeleteOutline,
+                        contentDescription = stringResource(R.string.dice_roller_clear_history),
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
-        }
-    ) {
-        Column(modifier = Modifier.navigationBarsPadding()) {
-
-            // ── 记录列表 ────────────────────────────────────────────────────
+        },
+        sheetContent = {
             if (records.isEmpty()) {
-                Spacer(Modifier.height(32.dp))
-                Text(
-                    text = stringResource(R.string.dice_roller_history_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                Box(
                     modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = 32.dp)
-                )
+                        .fillMaxWidth()
+                        .heightIn(min = 160.dp)
+                        .navigationBarsPadding()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.dice_roller_history_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f, fill = false),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = 16.dp, vertical = 8.dp
+                        .navigationBarsPadding(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 4.dp,
+                        bottom = 16.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    itemsIndexed(records, key = { _, r -> r.id }) { _, record ->
+                    items(
+                        items = records,
+                        key = { it.id },
+                        contentType = { "dice_history_record" },
+                    ) { record ->
                         HistoryRecordItem(record = record)
                     }
                 }
             }
-        }
-    }
+        },
+    )
 
-    // 清空历史确认（确认后同时关闭历史弹层）
     ClearHistoryConfirmDialog(
         showDialog = showClearDialog,
         onConfirm = {
@@ -161,64 +150,96 @@ fun DiceHistorySheet(
     )
 }
 
-// ─── 单条历史记录 Item ─────────────────────────────────────────────────────────
-
-private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-private val dateFmt = SimpleDateFormat("MM-dd", Locale.getDefault())
-
 @Composable
 private fun HistoryRecordItem(record: RollRecord) {
-    GlassCard(
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        ),
-        style = GlassStyle.Regular,
-        borderWidth = 0.dp,
+    val formattedTime = remember(record.timestamp) {
+        historyTimeFormatter.format(Instant.ofEpochMilli(record.timestamp))
+    }
+    val typeLabel = record.dice.firstOrNull()?.type?.label ?: "D6"
+
+    GlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        style = GlassStyle.Thin,
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        modifier = Modifier.fillMaxWidth()
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        borderWidth = 0.dp,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            // 骰子类型 + 每颗结果
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val typeLabel = record.dice.firstOrNull()?.type?.label ?: "D6"
-                val countLabel = "${record.dice.size}×$typeLabel"
-                Text(
-                    text = countLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = record.dice.joinToString("  ") { it.value.toString() },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = "${record.dice.size}×$typeLabel",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = formattedTime,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    record.dice.forEach { die ->
+                        val isHighlight = die.value == 1 || die.value == 4
+                        GlassSurface(
+                            style = GlassStyle.Thin,
+                            shape = CircleShape,
+                            color = if (isHighlight) {
+                                MaterialTheme.colorScheme.errorContainer
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            },
+                            borderWidth = 0.dp,
+                        ) {
+                            Text(
+                                text = die.value.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isHighlight) {
+                                    MaterialTheme.colorScheme.onErrorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                },
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                }
             }
 
-            // 时间 + 总点数
             Column(
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = "${stringResource(R.string.dice_roller_total)}: ${record.total}",
-                    style = MaterialTheme.typography.titleSmall,
+                    text = record.total.toString(),
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "${dateFmt.format(Date(record.timestamp))} ${timeFmt.format(Date(record.timestamp))}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    text = stringResource(R.string.dice_roller_total),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
     }
 }
-

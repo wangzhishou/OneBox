@@ -24,6 +24,7 @@ class RenderBackend {
 public:
     virtual ~RenderBackend() = default;
     virtual void clear(const Camera2D& camera) = 0;
+    virtual void drawDice3D(const Dice3DScene& scene) { (void)scene; }
     virtual void drawSdfBatch(const std::vector<SdfInstance>& instances) = 0;
     virtual void drawParticles(const std::vector<SdfInstance>& instances) = 0;
     virtual void postProcess(bool bloomEnabled) = 0;
@@ -36,6 +37,11 @@ public:
 };
 
 class ClearPass final : public RenderPass {
+public:
+    void execute(const Registry& registry, RenderBackend& backend) override;
+};
+
+class Dice3DPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
 };

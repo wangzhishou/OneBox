@@ -75,7 +75,6 @@ void main() {
     float emission = hasAccent ? (1.0 + vEmissive * 0.25) : (0.8 + vEmissive * 1.5);
     vec3 light = clamp(vColor.rgb * emission, 0.0, 1.0);
     if (hasAccent && vShape >= 0.5 && vSphericalShading <= 0.0) {
-        // 卡片式柔和纵深微光与极细内描边，兼顾浅色与深色背景的块面边界清晰度
         float verticalGrad = mix(1.028, 0.972, clamp(vLocal.y + 0.5, 0.0, 1.0));
         light = clamp(light * verticalGrad, 0.0, 1.0);
         float rimBand = smoothstep(-0.18, -0.02, distanceField);
@@ -180,6 +179,295 @@ void main() {
 }
 )";
 
+// ─── 3D Dice Studio Tabletop + Analytical Soft Shadows ────────────────────────
+
+constexpr const char* kDiceFloorVertex = R"(#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+uniform mat4 uViewProj;
+out vec3 vWorldPos;
+void main() {
+    vWorldPos = aPos;
+    gl_Position = uViewProj * vec4(aPos, 1.0);
+}
+)";
+
+constexpr const char* kDiceFloorFragment = R"(#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+uniform vec4 uTableColor;
+uniform vec4 uAccentColor;
+uniform float uIsDark;
+uniform int uDiceCount;
+uniform vec4 uDiceInfo[6];
+out vec4 fragColor;
+
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+void main() {
+    vec2 xz = vWorldPos.xz;
+    // Studio overhead radial spotlight centered slightly above middle
+    float radialDist = length((xz - vec2(0.0, 0.15)) * vec2(0.24, 0.18));
+    float spot = exp(-radialDist * radialDist * 1.15);
+    vec3 base = uTableColor.rgb;
+    vec3 lit = mix(base * (uIsDark > 0.5 ? 0.72 : 0.90), base * (uIsDark > 0.5 ? 1.38 : 1.05), spot);
+    // Subtle accent halo in the center of the studio stage
+    float halo = exp(-radialDist * radialDist * 2.4);
+    lit = mix(lit, uAccentColor.rgb, halo * (uIsDark > 0.5 ? 0.11 : 0.055));
+
+    // Fine matte studio tabletop grain
+    float grain = (hash21(floor(xz * 26.0)) - 0.5) * (uIsDark > 0.5 ? 0.018 : 0.012);
+    lit += vec3(grain);
+
+    // Subtle circular arena ring sized cleanly for portrait viewports
+    float ringDist = abs(length(xz - vec2(0.0, 0.05)) - 1.55);
+    float ringMask = 1.0 - smoothstep(0.0, 0.045, ringDist);
+    lit = mix(lit, uAccentColor.rgb, ringMask * (uIsDark > 0.5 ? 0.10 : 0.055));
+
+    // Analytical contact AO + directional soft shadow for each die
+    float shadowAcc = 0.0;
+    for (int i = 0; i < 6; ++i) {
+        if (i >= uDiceCount) break;
+        vec4 info = uDiceInfo[i];
+        float scale = info.w;
+        float heightAbove = max(0.0, info.y - scale * 0.5);
+
+        // Tight contact occlusion directly underneath the die
+        float dContact = length(xz - info.xz);
+        float contactRadius = scale * 0.68;
+        float contact = (1.0 - smoothstep(contactRadius * 0.25, contactRadius, dContact))
+            * exp(-heightAbove * 2.1) * 0.72;
+
+        // Soft directional cast shadow (key light from upper-left-front)
+        vec2 castCenter = info.xz + vec2(0.26, 0.38) * info.y;
+        float dCast = length(xz - castCenter);
+        float castRadius = scale * (0.64 + heightAbove * 0.18);
+        float castShadow = (1.0 - smoothstep(castRadius * 0.15, castRadius * 1.15, dCast))
+            * (0.58 / (1.0 + heightAbove * 0.52));
+
+        shadowAcc = max(shadowAcc, max(contact, castShadow));
+    }
+
+    float shadowStrength = uIsDark > 0.5 ? 0.68 : 0.34;
+    vec3 shadowTint = uIsDark > 0.5 ? vec3(0.01, 0.015, 0.03) : mix(uAccentColor.rgb * 0.28, vec3(0.08, 0.10, 0.16), 0.7);
+    vec3 finalColor = mix(lit, shadowTint, clamp(shadowAcc * shadowStrength, 0.0, 0.78));
+    fragColor = vec4(clamp(finalColor, 0.0, 1.0), 1.0);
+}
+)";
+
+// ─── 3D Beveled D6 Mesh + Analytical Concave Pips ────────────────────────────
+
+constexpr const char* kDiceMeshVertex = R"(#version 300 es
+precision highp float;
+layout(location=0) in vec3 aLocalPos;
+layout(location=1) in vec3 aLocalNormal;
+uniform mat4 uViewProj;
+uniform mat4 uModel;
+out vec3 vLocalPos;
+out vec3 vLocalNormal;
+out vec3 vWorldPos;
+out vec3 vWorldNormal;
+void main() {
+    vec4 worldPos = uModel * vec4(aLocalPos, 1.0);
+    vLocalPos = aLocalPos;
+    vLocalNormal = aLocalNormal;
+    vWorldPos = worldPos.xyz;
+    vWorldNormal = normalize(mat3(uModel) * aLocalNormal);
+    gl_Position = uViewProj * worldPos;
+}
+)";
+
+constexpr const char* kDiceMeshFragment = R"(#version 300 es
+precision highp float;
+in vec3 vLocalPos;
+in vec3 vLocalNormal;
+in vec3 vWorldPos;
+in vec3 vWorldNormal;
+uniform mat4 uModel;
+uniform vec3 uCameraPos;
+uniform vec4 uBodyColor;
+uniform vec4 uPipColor;
+uniform vec4 uRedPipColor;
+uniform vec4 uTableColor;
+uniform float uIsDark;
+uniform float uHighlightBoost;
+out vec4 fragColor;
+
+void evalPip(vec2 uv, vec2 center, float radius, inout float minDist, inout vec2 nearestDelta) {
+    vec2 d = uv - center;
+    float dist = length(d) - radius;
+    if (dist < minDist) {
+        minDist = dist;
+        nearestDelta = d;
+    }
+}
+
+void main() {
+    vec3 nLocal = normalize(vLocalNormal);
+    vec3 absN = abs(nLocal);
+
+    // Identify dominant face and tangent basis for analytical recessed pips
+    vec2 uv = vec2(0.0);
+    vec3 tangent = vec3(1.0, 0.0, 0.0);
+    vec3 bitangent = vec3(0.0, 0.0, 1.0);
+    int faceId = 0; // 1:+Y, 6:-Y, 2:+Z, 5:-Z, 3:+X, 4:-X
+    float flatness = 0.0;
+
+    if (absN.y >= absN.x && absN.y >= absN.z) {
+        flatness = absN.y;
+        if (nLocal.y > 0.0) {
+            faceId = 1;
+            uv = vec2(vLocalPos.x, -vLocalPos.z);
+            tangent = vec3(1.0, 0.0, 0.0);
+            bitangent = vec3(0.0, 0.0, -1.0);
+        } else {
+            faceId = 6;
+            uv = vec2(vLocalPos.x, vLocalPos.z);
+            tangent = vec3(1.0, 0.0, 0.0);
+            bitangent = vec3(0.0, 0.0, 1.0);
+        }
+    } else if (absN.z >= absN.x) {
+        flatness = absN.z;
+        if (nLocal.z > 0.0) {
+            faceId = 2;
+            uv = vec2(vLocalPos.x, vLocalPos.y);
+            tangent = vec3(1.0, 0.0, 0.0);
+            bitangent = vec3(0.0, 1.0, 0.0);
+        } else {
+            faceId = 5;
+            uv = vec2(-vLocalPos.x, vLocalPos.y);
+            tangent = vec3(-1.0, 0.0, 0.0);
+            bitangent = vec3(0.0, 1.0, 0.0);
+        }
+    } else {
+        flatness = absN.x;
+        if (nLocal.x > 0.0) {
+            faceId = 3;
+            uv = vec2(-vLocalPos.z, vLocalPos.y);
+            tangent = vec3(0.0, 0.0, -1.0);
+            bitangent = vec3(0.0, 1.0, 0.0);
+        } else {
+            faceId = 4;
+            uv = vec2(vLocalPos.z, vLocalPos.y);
+            tangent = vec3(0.0, 0.0, 1.0);
+            bitangent = vec3(0.0, 1.0, 0.0);
+        }
+    }
+
+    float minDist = 1.0;
+    vec2 nearestDelta = vec2(0.0);
+    float pipRadius = 0.078;
+    bool useRed = false;
+
+    if (flatness > 0.82) {
+        if (faceId == 1) {
+            pipRadius = 0.122;
+            useRed = true;
+            evalPip(uv, vec2(0.0, 0.0), pipRadius, minDist, nearestDelta);
+        } else if (faceId == 2) {
+            pipRadius = 0.082;
+            evalPip(uv, vec2(-0.195, -0.195), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.195, 0.195), pipRadius, minDist, nearestDelta);
+        } else if (faceId == 3) {
+            pipRadius = 0.078;
+            evalPip(uv, vec2(-0.21, -0.21), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.0, 0.0), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.21, 0.21), pipRadius, minDist, nearestDelta);
+        } else if (faceId == 4) {
+            pipRadius = 0.082;
+            useRed = true;
+            evalPip(uv, vec2(-0.195, -0.195), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.195, -0.195), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(-0.195, 0.195), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.195, 0.195), pipRadius, minDist, nearestDelta);
+        } else if (faceId == 5) {
+            pipRadius = 0.076;
+            evalPip(uv, vec2(-0.205, -0.205), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.205, -0.205), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.0, 0.0), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(-0.205, 0.205), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.205, 0.205), pipRadius, minDist, nearestDelta);
+        } else if (faceId == 6) {
+            pipRadius = 0.072;
+            evalPip(uv, vec2(-0.195, -0.22), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(-0.195, 0.0), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(-0.195, 0.22), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.195, -0.22), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.195, 0.0), pipRadius, minDist, nearestDelta);
+            evalPip(uv, vec2(0.195, 0.22), pipRadius, minDist, nearestDelta);
+        }
+    }
+
+    float aa = max(fwidth(minDist), 0.004);
+    float pipMask = 1.0 - smoothstep(-aa, aa, minDist);
+
+    // Perturb local normal inside each pip to simulate a carved spherical dimple
+    vec3 shadedLocalNormal = nLocal;
+    float pipAo = 1.0;
+    if (pipMask > 0.001) {
+        vec2 normDelta = nearestDelta / max(pipRadius, 0.001);
+        float r2 = clamp(dot(normDelta, normDelta), 0.0, 1.0);
+        // Concave bowl normal tilts opposite to radial offset
+        vec3 dimpleN = normalize(nLocal - (tangent * normDelta.x + bitangent * normDelta.y) * 0.78);
+        shadedLocalNormal = normalize(mix(nLocal, dimpleN, pipMask));
+        pipAo = mix(1.0, 0.76 + 0.24 * r2, pipMask);
+    }
+
+    // Transform perturbed normal back to world space
+    vec3 worldN = normalize(mat3(uModel) * shadedLocalNormal);
+    vec3 V = normalize(uCameraPos - vWorldPos);
+
+    // Albedo: warm ivory/resin body + crisp recessed pip pigment
+    vec3 pipAlbedo = useRed ? uRedPipColor.rgb : uPipColor.rgb;
+    vec3 albedo = mix(uBodyColor.rgb, pipAlbedo, pipMask) * pipAo;
+
+    // Subtle edge bevel highlight contrast (slightly brighter sheen on rounded corners)
+    float bevelFactor = 1.0 - smoothstep(0.84, 0.99, flatness);
+
+    // 3-point studio lighting
+    vec3 keyDir = normalize(vec3(-0.32, 1.0, -0.45));
+    vec3 fillDir = normalize(vec3(0.68, 0.42, 0.58));
+    vec3 rimDir = normalize(vec3(0.12, 0.35, -0.92));
+
+    float keyDiff = max(dot(worldN, keyDir), 0.0);
+    float fillDiff = max(dot(worldN, fillDir), 0.0);
+    float rimDiff = max(dot(worldN, rimDir), 0.0);
+
+    // Hemisphere ambient: studio sky above + soft tabletop bounce below
+    float hemi = worldN.y * 0.5 + 0.5;
+    vec3 skyAmb = uIsDark > 0.5 ? vec3(0.36, 0.40, 0.48) : vec3(0.56, 0.58, 0.62);
+    vec3 groundAmb = mix(uTableColor.rgb, vec3(0.24, 0.26, 0.30), 0.35) * (uIsDark > 0.5 ? 0.55 : 0.78);
+    vec3 ambient = mix(groundAmb, skyAmb, hemi);
+
+    // Glossy clearcoat specular (stronger on smooth body & rounded bevels, matte inside pips)
+    vec3 halfKey = normalize(keyDir + V);
+    vec3 halfFill = normalize(fillDir + V);
+    float specMask = mix(1.0, 0.25, pipMask);
+    float specSharp = pow(max(dot(worldN, halfKey), 0.0), 72.0) * (0.48 + bevelFactor * 0.25);
+    float specBroad = pow(max(dot(worldN, halfKey), 0.0), 16.0) * 0.12;
+    float specFill = pow(max(dot(worldN, halfFill), 0.0), 32.0) * 0.14;
+    float fresnel = pow(1.0 - max(dot(worldN, V), 0.0), 3.2) * (0.14 + bevelFactor * 0.10);
+
+    vec3 lighting = ambient * 0.62
+        + vec3(1.0, 0.985, 0.96) * keyDiff * 0.66
+        + vec3(0.86, 0.92, 1.0) * fillDiff * 0.24
+        + vec3(0.95, 0.97, 1.0) * rimDiff * 0.10;
+
+    vec3 color = albedo * lighting
+        + vec3(1.0, 0.99, 0.97) * (specSharp + specBroad + specFill) * specMask
+        + vec3(1.0) * fresnel * (uIsDark > 0.5 ? 0.85 : 0.55);
+
+    // Subtle lift when newly settled
+    color += albedo * uHighlightBoost * 0.12;
+
+    fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+}
+)";
+
 GLuint compileShader(GLenum type, const char* source) {
     const GLuint shader = glCreateShader(type);
     glShaderSource(shader, 1, &source, nullptr);
@@ -216,6 +504,74 @@ GLuint createProgram(const char* vertexSource, const char* fragmentSource) {
     __android_log_write(ANDROID_LOG_ERROR, "OneBoxEngine", log.data());
     glDeleteProgram(program);
     return 0;
+}
+
+void buildRoundedCubeMesh(std::vector<float>& vertices, std::vector<std::uint16_t>& indices) {
+    vertices.clear();
+    indices.clear();
+    // 13 non-uniform stops per axis: dense in the bevel zone (0.39..0.50) for smooth rounded edges
+    constexpr std::array<float, 13> stops{
+        -0.50F, -0.478F, -0.442F, -0.39F, -0.26F, -0.13F, 0.0F,
+         0.13F,  0.26F,   0.39F,   0.442F, 0.478F, 0.50F,
+    };
+    constexpr float cornerRadius = 0.11F;
+    constexpr float inner = 0.50F - cornerRadius;
+    constexpr std::size_t gridN = stops.size();
+
+    struct FaceDef {
+        Vec3 normal;
+        Vec3 right;
+        Vec3 up;
+    };
+    constexpr std::array<FaceDef, 6> faces{{
+        {{ 0.0F,  1.0F,  0.0F}, { 1.0F, 0.0F,  0.0F}, {0.0F, 0.0F, -1.0F}}, // +Y (1)
+        {{ 0.0F, -1.0F,  0.0F}, { 1.0F, 0.0F,  0.0F}, {0.0F, 0.0F,  1.0F}}, // -Y (6)
+        {{ 0.0F,  0.0F,  1.0F}, { 1.0F, 0.0F,  0.0F}, {0.0F, 1.0F,  0.0F}}, // +Z (2)
+        {{ 0.0F,  0.0F, -1.0F}, {-1.0F, 0.0F,  0.0F}, {0.0F, 1.0F,  0.0F}}, // -Z (5)
+        {{ 1.0F,  0.0F,  0.0F}, { 0.0F, 0.0F, -1.0F}, {0.0F, 1.0F,  0.0F}}, // +X (3)
+        {{-1.0F,  0.0F,  0.0F}, { 0.0F, 0.0F,  1.0F}, {0.0F, 1.0F,  0.0F}}, // -X (4)
+    }};
+
+    vertices.reserve(6 * gridN * gridN * 6);
+    indices.reserve(6 * (gridN - 1) * (gridN - 1) * 6);
+
+    for (const auto& face : faces) {
+        const auto baseVertex = static_cast<std::uint16_t>(vertices.size() / 6);
+        for (std::size_t iy = 0; iy < gridN; ++iy) {
+            const float v = stops[iy];
+            for (std::size_t ix = 0; ix < gridN; ++ix) {
+                const float u = stops[ix];
+                const Vec3 q = face.normal * 0.50F + face.right * u + face.up * v;
+                const Vec3 c{
+                    std::clamp(q.x, -inner, inner),
+                    std::clamp(q.y, -inner, inner),
+                    std::clamp(q.z, -inner, inner),
+                };
+                const Vec3 n = (q - c).normalized();
+                const Vec3 p = c + n * cornerRadius;
+                vertices.push_back(p.x);
+                vertices.push_back(p.y);
+                vertices.push_back(p.z);
+                vertices.push_back(n.x);
+                vertices.push_back(n.y);
+                vertices.push_back(n.z);
+            }
+        }
+        for (std::size_t iy = 0; iy + 1 < gridN; ++iy) {
+            for (std::size_t ix = 0; ix + 1 < gridN; ++ix) {
+                const auto v00 = static_cast<std::uint16_t>(baseVertex + iy * gridN + ix);
+                const auto v10 = static_cast<std::uint16_t>(v00 + 1U);
+                const auto v01 = static_cast<std::uint16_t>(v00 + gridN);
+                const auto v11 = static_cast<std::uint16_t>(v01 + 1U);
+                indices.push_back(v00);
+                indices.push_back(v10);
+                indices.push_back(v11);
+                indices.push_back(v00);
+                indices.push_back(v11);
+                indices.push_back(v01);
+            }
+        }
+    }
 }
 
 }  // namespace
@@ -308,12 +664,126 @@ void GlRenderer::ensureBloomTargets() {
     }
 }
 
+void GlRenderer::ensureSceneDepth() {
+    if (scene_.framebuffer == 0) return;
+    if (sceneDepthRb_ != 0 && sceneDepthWidth_ == width_ && sceneDepthHeight_ == height_) return;
+    if (sceneDepthRb_ != 0) {
+        glDeleteRenderbuffers(1, &sceneDepthRb_);
+        sceneDepthRb_ = 0;
+    }
+    glGenRenderbuffers(1, &sceneDepthRb_);
+    glBindRenderbuffer(GL_RENDERBUFFER, sceneDepthRb_);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, width_, height_);
+    glBindFramebuffer(GL_FRAMEBUFFER, scene_.framebuffer);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, sceneDepthRb_);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+    sceneDepthWidth_ = width_;
+    sceneDepthHeight_ = height_;
+}
+
+bool GlRenderer::ensureDice3DResources() {
+    if (dice3DInitialized_) return diceMeshProgram_ != 0 && diceFloorProgram_ != 0;
+    dice3DInitialized_ = true;
+
+    diceFloorProgram_ = createProgram(kDiceFloorVertex, kDiceFloorFragment);
+    diceMeshProgram_ = createProgram(kDiceMeshVertex, kDiceMeshFragment);
+    if (diceFloorProgram_ == 0 || diceMeshProgram_ == 0) return false;
+
+    floorViewProjLoc_ = glGetUniformLocation(diceFloorProgram_, "uViewProj");
+    floorTableColorLoc_ = glGetUniformLocation(diceFloorProgram_, "uTableColor");
+    floorAccentColorLoc_ = glGetUniformLocation(diceFloorProgram_, "uAccentColor");
+    floorIsDarkLoc_ = glGetUniformLocation(diceFloorProgram_, "uIsDark");
+    floorDiceCountLoc_ = glGetUniformLocation(diceFloorProgram_, "uDiceCount");
+    floorDiceInfoLoc_ = glGetUniformLocation(diceFloorProgram_, "uDiceInfo");
+
+    diceViewProjLoc_ = glGetUniformLocation(diceMeshProgram_, "uViewProj");
+    diceModelLoc_ = glGetUniformLocation(diceMeshProgram_, "uModel");
+    diceCameraPosLoc_ = glGetUniformLocation(diceMeshProgram_, "uCameraPos");
+    diceBodyColorLoc_ = glGetUniformLocation(diceMeshProgram_, "uBodyColor");
+    dicePipColorLoc_ = glGetUniformLocation(diceMeshProgram_, "uPipColor");
+    diceRedPipColorLoc_ = glGetUniformLocation(diceMeshProgram_, "uRedPipColor");
+    diceTableColorLoc_ = glGetUniformLocation(diceMeshProgram_, "uTableColor");
+    diceIsDarkLoc_ = glGetUniformLocation(diceMeshProgram_, "uIsDark");
+    diceHighlightBoostLoc_ = glGetUniformLocation(diceMeshProgram_, "uHighlightBoost");
+
+    // Tabletop quad on Y = 0
+    constexpr std::array<float, 18> floorVerts{
+        -24.0F, 0.0F, -32.0F,
+        -24.0F, 0.0F,  32.0F,
+         24.0F, 0.0F,  32.0F,
+        -24.0F, 0.0F, -32.0F,
+         24.0F, 0.0F,  32.0F,
+         24.0F, 0.0F, -32.0F,
+    };
+    glGenVertexArrays(1, &diceFloorVao_);
+    glBindVertexArray(diceFloorVao_);
+    glGenBuffers(1, &diceFloorVbo_);
+    glBindBuffer(GL_ARRAY_BUFFER, diceFloorVbo_);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(floorVerts), floorVerts.data(), GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
+
+    // Beveled D6 mesh
+    std::vector<float> vertices;
+    std::vector<std::uint16_t> indices;
+    buildRoundedCubeMesh(vertices, indices);
+    diceIndexCount_ = static_cast<GLsizei>(indices.size());
+
+    glGenVertexArrays(1, &diceVao_);
+    glBindVertexArray(diceVao_);
+    glGenBuffers(1, &diceVbo_);
+    glBindBuffer(GL_ARRAY_BUFFER, diceVbo_);
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        static_cast<GLsizeiptr>(vertices.size() * sizeof(float)),
+        vertices.data(),
+        GL_STATIC_DRAW
+    );
+    glGenBuffers(1, &diceIbo_);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, diceIbo_);
+    glBufferData(
+        GL_ELEMENT_ARRAY_BUFFER,
+        static_cast<GLsizeiptr>(indices.size() * sizeof(std::uint16_t)),
+        indices.data(),
+        GL_STATIC_DRAW
+    );
+    constexpr GLsizei stride = 6 * sizeof(float);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, nullptr);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(3 * sizeof(float)));
+    glBindVertexArray(0);
+    return true;
+}
+
+void GlRenderer::destroyDice3DResources() {
+    if (sceneDepthRb_ != 0) glDeleteRenderbuffers(1, &sceneDepthRb_);
+    if (diceFloorProgram_ != 0) glDeleteProgram(diceFloorProgram_);
+    if (diceMeshProgram_ != 0) glDeleteProgram(diceMeshProgram_);
+    if (diceFloorVbo_ != 0) glDeleteBuffers(1, &diceFloorVbo_);
+    if (diceFloorVao_ != 0) glDeleteVertexArrays(1, &diceFloorVao_);
+    if (diceVbo_ != 0) glDeleteBuffers(1, &diceVbo_);
+    if (diceIbo_ != 0) glDeleteBuffers(1, &diceIbo_);
+    if (diceVao_ != 0) glDeleteVertexArrays(1, &diceVao_);
+    sceneDepthRb_ = 0;
+    sceneDepthWidth_ = sceneDepthHeight_ = 0;
+    diceFloorProgram_ = diceMeshProgram_ = 0;
+    diceFloorVbo_ = diceFloorVao_ = diceVbo_ = diceIbo_ = diceVao_ = 0;
+    diceIndexCount_ = 0;
+    dice3DInitialized_ = false;
+}
+
 void GlRenderer::resize(int width, int height) {
     width = std::max(1, width);
     height = std::max(1, height);
     if (width == width_ && height == height_) return;
     width_ = width;
     height_ = height;
+    if (sceneDepthRb_ != 0) {
+        glDeleteRenderbuffers(1, &sceneDepthRb_);
+        sceneDepthRb_ = 0;
+        sceneDepthWidth_ = sceneDepthHeight_ = 0;
+    }
     destroyTarget(scene_);
     destroyTarget(bloomA_);
     destroyTarget(bloomB_);
@@ -321,6 +791,7 @@ void GlRenderer::resize(int width, int height) {
 }
 
 void GlRenderer::destroy() {
+    destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
     destroyTarget(bloomB_);
@@ -355,6 +826,77 @@ void GlRenderer::clear(const Camera2D& camera) {
     } else {
         glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     }
+}
+
+void GlRenderer::drawDice3D(const Dice3DScene& scene) {
+    if (!ensureDice3DResources()) return;
+    ensureSceneDepth();
+
+    glBindFramebuffer(GL_FRAMEBUFFER, scene_.framebuffer);
+    glViewport(0, 0, width_, height_);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_TRUE);
+    glClear(GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_BLEND);
+
+    const float aspect = static_cast<float>(width_) / static_cast<float>(std::max(1, height_));
+    constexpr float kDegToRad = 3.14159265F / 180.0F;
+    const Mat4 proj = Mat4::perspective(scene.fovDegrees * kDegToRad, aspect, 0.2F, 80.0F);
+    const Mat4 view = Mat4::lookAt(scene.cameraPos, scene.cameraTarget, {0.0F, 1.0F, 0.0F});
+    const Mat4 viewProj = proj * view;
+
+    const std::uint32_t count = std::min<std::uint32_t>(scene.diceCount, Dice3DScene::kMaxDice);
+
+    // 1. Studio tabletop + analytical soft shadows
+    std::array<float, Dice3DScene::kMaxDice * 4> diceInfo{};
+    for (std::uint32_t i = 0; i < count; ++i) {
+        const auto& d = scene.dice[i];
+        diceInfo[i * 4 + 0] = d.position.x;
+        diceInfo[i * 4 + 1] = d.position.y;
+        diceInfo[i * 4 + 2] = d.position.z;
+        diceInfo[i * 4 + 3] = d.scale;
+    }
+
+    glDisable(GL_CULL_FACE);
+    glUseProgram(diceFloorProgram_);
+    glUniformMatrix4fv(floorViewProjLoc_, 1, GL_FALSE, viewProj.m.data());
+    glUniform4fv(floorTableColorLoc_, 1, scene.tableColor.data());
+    glUniform4fv(floorAccentColorLoc_, 1, scene.accentColor.data());
+    glUniform1f(floorIsDarkLoc_, scene.isDarkTheme);
+    glUniform1i(floorDiceCountLoc_, static_cast<GLint>(count));
+    glUniform4fv(floorDiceInfoLoc_, static_cast<GLsizei>(Dice3DScene::kMaxDice), diceInfo.data());
+    glBindVertexArray(diceFloorVao_);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    // 2. Beveled 3D D6 dice
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+    glFrontFace(GL_CCW);
+    glUseProgram(diceMeshProgram_);
+    glUniformMatrix4fv(diceViewProjLoc_, 1, GL_FALSE, viewProj.m.data());
+    glUniform3f(diceCameraPosLoc_, scene.cameraPos.x, scene.cameraPos.y, scene.cameraPos.z);
+    glUniform4fv(diceTableColorLoc_, 1, scene.tableColor.data());
+    glUniform1f(diceIsDarkLoc_, scene.isDarkTheme);
+    glBindVertexArray(diceVao_);
+
+    for (std::uint32_t i = 0; i < count; ++i) {
+        const auto& d = scene.dice[i];
+        const Mat4 model = Mat4::fromTRS(d.position, d.orientation, d.scale);
+        glUniformMatrix4fv(diceModelLoc_, 1, GL_FALSE, model.m.data());
+        glUniform4fv(diceBodyColorLoc_, 1, d.bodyColor.data());
+        glUniform4fv(dicePipColorLoc_, 1, d.pipColor.data());
+        glUniform4fv(diceRedPipColorLoc_, 1, d.redPipColor.data());
+        glUniform1f(diceHighlightBoostLoc_, d.highlightBoost);
+        glDrawElements(GL_TRIANGLES, diceIndexCount_, GL_UNSIGNED_SHORT, nullptr);
+    }
+
+    // Restore 2D state
+    glBindVertexArray(0);
+    glDisable(GL_CULL_FACE);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {

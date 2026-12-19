@@ -35,6 +35,7 @@ dependencies {
     api(projects.core.theme)
     api(projects.core.storage)
     api(projects.feature.common)
+    implementation(projects.feature.engineAndroid)
 
     // MMKV (按 ABI)
     "arm64Api"(libs.com.tencent.mmkv)

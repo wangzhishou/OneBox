@@ -106,6 +106,7 @@ private:
         }
         RenderGraph graph;
         graph.addPass(std::make_unique<ClearPass>());
+        graph.addPass(std::make_unique<Dice3DPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * You should have received a copy of the Apache License
+ * You should have received a copy of the Apache License,
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
@@ -24,38 +24,53 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import androidx.compose.runtime.Immutable
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.diceroller.data.DiceHistoryStorage
+import com.wanbaohe.engine.android.EngineController
+import com.wanbaohe.engine.android.EngineSnapshot
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.sqrt
 
 /** 摇晃检测的合力加速度阈值（m/s²），值越小越灵敏 */
-private const val SHAKE_THRESHOLD = 15f
+private const val SHAKE_THRESHOLD = 15.5f
 
 /** 摇晃防抖冷却时间（ms），避免一次摇晃触发多次 */
-private const val SHAKE_COOLDOWN_MS = 900L
+private const val SHAKE_COOLDOWN_MS = 850L
 
-/** 骰子翻滚动效持续时间（ms），与 UI 层动画保持一致 */
-private const val ROLL_ANIM_MS = 800L
+private const val CMD_DICE_SET_COUNT = 256
+private const val CMD_DICE_ROLL = 257
+private const val CMD_DICE_THEME = 258
+private const val CMD_DICE_VIEWPORT = 259
+
+@Immutable
+data class DiceThemeColors(
+    val tableColor: Int,
+    val accentColor: Int,
+    val bodyColor: Int,
+    val pipColor: Int,
+    val redPipColor: Int,
+    val isDark: Boolean,
+)
 
 /**
- * 投骰子业务逻辑组件
+ * 投骰子业务逻辑组件（一期：原生 3D D6 刚体物理引擎驱动）
  *
  * 职责：
- * 1. 维护 [DiceRollerUiState] 并通过 [uiState] 暴露给 Compose
- * 2. 注册加速度传感器，检测摇晃并触发 [roll]
- * 3. 将投掷结果写入 MMKV 历史
- * 4. 提供 UI 交互方法（[roll]、[setDiceType]、[setDiceCount]、[clearHistory]）
+ * 1. 持有 [EngineController]（`"dice"` 原生插件）并同步数量、主题色与物理抛掷指令
+ * 2. 注册加速度传感器，摇晃手机时将真实加速度矢量作为 3D 冲量注入物理引擎
+ * 3. 接收 C++ 物理引擎停稳后的真实点数快照，写入 MMKV 历史并更新 [uiState]
  */
 class DiceRollerComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -64,14 +79,21 @@ class DiceRollerComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
+    val engineController = EngineController("dice")
+
+    private val initialCount = DiceHistoryStorage.loadDiceCount()
+        .coerceIn(1, DiceRollerUiState.MAX_DICE)
+
     private val _uiState = MutableStateFlow(
         DiceRollerUiState(
-            diceType = DiceHistoryStorage.loadDiceType(),
-            diceCount = DiceHistoryStorage.loadDiceCount(),
-            history = DiceHistoryStorage.loadHistory()
+            diceType = DiceType.D6,
+            diceCount = initialCount,
+            history = DiceHistoryStorage.loadHistory(),
         )
     )
     val uiState = _uiState.asStateFlow()
+
+    private var lastRecordedGeneration = 0
 
     // ─── 传感器 ──────────────────────────────────────────────────────────────
 
@@ -89,64 +111,122 @@ class DiceRollerComponent @AssistedInject internal constructor(
             val x = event.values[0]
             val y = event.values[1]
             val z = event.values[2]
-            // 合力（去掉重力影响近似处理）
-            val force = Math.sqrt((x * x + y * y + z * z).toDouble()).toFloat()
+            val force = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
             val now = System.currentTimeMillis()
             if (force > SHAKE_THRESHOLD && now - lastShakeMs > SHAKE_COOLDOWN_MS) {
                 lastShakeMs = now
-                roll()
-            }
-        }
-    }
-
-    init {
-        accelerometer?.let {
-            sensorManager.registerListener(
-                shakeListener, it, SensorManager.SENSOR_DELAY_GAME
-            )
-        }
-        // 组件销毁时注销传感器，防止内存泄漏
-        componentContext.lifecycle.doOnDestroy {
-            sensorManager.unregisterListener(shakeListener)
-        }
-    }
-
-    // ─── 公开交互接口 ─────────────────────────────────────────────────────────
-
-    /** 投掷骰子：生成随机点数，触发动效，并写入历史 */
-    fun roll() {
-        if (_uiState.value.isRolling) return
-        componentScope.launch {
-            // 1. 标记动效开始
-            _uiState.update { it.copy(isRolling = true) }
-            // 2. 等待动效结束后再更新点数，让动效中保持旧值显示
-            delay(ROLL_ANIM_MS)
-            val type = _uiState.value.diceType
-            val count = _uiState.value.diceCount
-            val results = List(count) { DiceResult(type, type.roll()) }
-            val record = RollRecord(dice = results)
-            DiceHistoryStorage.appendRecord(record)
-            _uiState.update { state ->
-                state.copy(
-                    isRolling = false,
-                    currentRoll = results,
-                    history = DiceHistoryStorage.loadHistory()
+                rollWithImpulse(
+                    vx = (-x * 0.65f).coerceIn(-9f, 9f),
+                    vy = (force * 0.48f).coerceIn(5.5f, 10.5f),
+                    vz = (y * 0.45f).coerceIn(-8f, 8f),
                 )
             }
         }
     }
 
-    /** 切换骰子类型，自动持久化 */
-    fun setDiceType(type: DiceType) {
-        DiceHistoryStorage.saveDiceType(type)
-        _uiState.update { it.copy(diceType = type) }
+    init {
+        dispatchCount(initialCount)
+        accelerometer?.let {
+            sensorManager.registerListener(
+                shakeListener, it, SensorManager.SENSOR_DELAY_GAME
+            )
+        }
+        componentContext.lifecycle.doOnDestroy {
+            sensorManager.unregisterListener(shakeListener)
+            engineController.close()
+        }
     }
 
-    /** 调整骰子数量（1-[DiceRollerUiState.MAX_DICE]），自动持久化 */
+    // ─── 引擎桥接 ─────────────────────────────────────────────────────────────
+
+    fun setPaused(paused: Boolean) {
+        engineController.setPaused(paused)
+    }
+
+    fun updateViewport(width: Int, height: Int) {
+        if (width <= 0 || height <= 0) return
+        val aspect = width.toFloat() / height.toFloat()
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putFloat(aspect)
+        }.array()
+        engineController.dispatch(CMD_DICE_VIEWPORT, payload)
+    }
+
+    fun updateTheme(theme: DiceThemeColors) {
+        val payload = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(theme.tableColor)
+            putInt(theme.accentColor)
+            putInt(theme.bodyColor)
+            putInt(theme.pipColor)
+            putInt(theme.redPipColor)
+            putFloat(if (theme.isDark) 1f else 0f)
+        }.array()
+        engineController.dispatch(CMD_DICE_THEME, payload)
+    }
+
+    fun updateSnapshot(snapshot: EngineSnapshot) {
+        val generation = snapshot.integers[0]
+        val isRolling = snapshot.integers[1] != 0
+        val count = snapshot.integers[2].coerceIn(1, DiceRollerUiState.MAX_DICE)
+
+        if (generation > lastRecordedGeneration && !isRolling) {
+            lastRecordedGeneration = generation
+            val results = List(count) { idx ->
+                val value = snapshot.integers[4 + idx].coerceIn(1, 6)
+                DiceResult(DiceType.D6, value)
+            }
+            DiceHistoryStorage.appendRecord(RollRecord(dice = results))
+            _uiState.update { state ->
+                state.copy(
+                    isRolling = false,
+                    currentRoll = results,
+                    history = DiceHistoryStorage.loadHistory(),
+                )
+            }
+            return
+        }
+
+        if (_uiState.value.isRolling != isRolling) {
+            _uiState.update { it.copy(isRolling = isRolling) }
+        }
+    }
+
+    // ─── 公开交互接口 ─────────────────────────────────────────────────────────
+
+    /** 按钮触发标准 3D 抛掷 */
+    fun roll() {
+        engineController.dispatch(CMD_DICE_ROLL)
+    }
+
+    /** 带真实 3D 加速度冲量的抛掷 */
+    private fun rollWithImpulse(vx: Float, vy: Float, vz: Float) {
+        val payload = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putFloat(vx)
+            putFloat(vy)
+            putFloat(vz)
+        }.array()
+        engineController.dispatch(CMD_DICE_ROLL, payload)
+    }
+
+    /** 切换骰子类型（一期默认 D6，保留接口兼容二期扩展） */
+    fun setDiceType(type: DiceType) {
+        DiceHistoryStorage.saveDiceType(DiceType.D6)
+        _uiState.update { it.copy(diceType = DiceType.D6) }
+    }
+
+    /** 调整骰子数量（1-[DiceRollerUiState.MAX_DICE]），自动持久化并同步 3D 舞台 */
     fun setDiceCount(count: Int) {
         val clamped = count.coerceIn(1, DiceRollerUiState.MAX_DICE)
         DiceHistoryStorage.saveDiceCount(clamped)
-        _uiState.update { it.copy(diceCount = clamped) }
+        dispatchCount(clamped)
+        _uiState.update { it.copy(diceCount = clamped, currentRoll = emptyList()) }
+    }
+
+    private fun dispatchCount(count: Int) {
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(count)
+        }.array()
+        engineController.dispatch(CMD_DICE_SET_COUNT, payload)
     }
 
     /** 展开/收起历史面板 */
@@ -168,4 +248,3 @@ class DiceRollerComponent @AssistedInject internal constructor(
         ): DiceRollerComponent
     }
 }
-

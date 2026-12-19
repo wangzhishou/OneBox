@@ -29,6 +29,12 @@ void ClearPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.clear(cameras.front());
 }
 
+void Dice3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Dice3DScene>();
+    if (scenes.empty()) return;
+    backend.drawDice3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();
