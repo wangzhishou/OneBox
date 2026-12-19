@@ -11,7 +11,6 @@
     <string name="weiqi_captures">提 %1$d 子</string>
     <string name="weiqi_input">落子方式</string>
     <string name="weiqi_tap">直接落子</string>
-    <string name="weiqi_confirm">点击确认</string>
     <string name="weiqi_drag">拖动定位</string>
     <string name="weiqi_illegal">禁着点、重复局面或摆棋无效</string>
     <string name="weiqi_invalid">SGF 棋谱无效或暂不支持</string>

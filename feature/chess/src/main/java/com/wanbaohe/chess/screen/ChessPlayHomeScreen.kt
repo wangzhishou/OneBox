@@ -101,7 +101,7 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
             emphasizeVs = true,
         )
         val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
-        Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             Box(contentAlignment = Alignment.Center) {
                 ChessBoard(state.boardState, null, emptySet(), { _, _ -> }, bottomSide = state.bottomSide())
                 if (component.isRestoringRecentGame) {

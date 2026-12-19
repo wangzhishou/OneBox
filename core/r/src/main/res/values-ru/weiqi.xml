@@ -11,7 +11,6 @@
     <string name="weiqi_captures">Взято %1$d</string>
     <string name="weiqi_input">Постановка камня</string>
     <string name="weiqi_tap">Касание</string>
-    <string name="weiqi_confirm">Двойное касание</string>
     <string name="weiqi_drag">Перетаскивание</string>
     <string name="weiqi_illegal">Недопустимый ход или позиция</string>
     <string name="weiqi_invalid">Неверный или неподдерживаемый SGF</string>

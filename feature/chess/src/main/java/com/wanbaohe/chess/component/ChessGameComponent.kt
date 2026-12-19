@@ -374,6 +374,13 @@ class ChessGameComponent @AssistedInject constructor(
         next.pendingMove?.let(::commitHumanMove)
     }
 
+    fun dragTargets(from: BoardPoint): Set<BoardPoint> {
+        if (!canPlayHumanMove()) return emptySet()
+        return GameReducer.reduce(
+            uiState.boardState, uiState.legalMoves, InteractionState(), GameAction.TapCell(from),
+        ).candidateTargets
+    }
+
     fun onPieceDrop(from: BoardPoint, to: BoardPoint) {
         if (from == to || !canPlayHumanMove()) return
         val matches = uiState.legalMoves.filter { it.from == from && it.to == to }

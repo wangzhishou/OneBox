@@ -62,7 +62,7 @@ fun handicapPosition(size: Int, handicap: Int): Position {
 }
 
 enum class Mode(val ai: Char?) { LOCAL(null), HUMAN_BLACK(WHITE), HUMAN_WHITE(BLACK), AI_VS_AI(null) }
-enum class Input { TAP, CONFIRM, DRAG }
+enum class Input { TAP, DRAG }
 enum class Engine { LOCAL, KATAGO }
 enum class Difficulty(val visits: Int, val maxTimeMs: Int) {
     EASY(16, 1500), NORMAL(64, 4000), HARD(192, 10000),

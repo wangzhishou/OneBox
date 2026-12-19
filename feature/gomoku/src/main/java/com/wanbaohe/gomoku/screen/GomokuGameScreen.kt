@@ -244,7 +244,7 @@ private fun GameContent(
                 state, onPickAi, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 onShowOrigin = if (state.origin != null) onShowOrigin else null,
             )
-            Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Box(contentAlignment = Alignment.Center) {
                     GomokuBoard(state.boardState, state.interaction.selectedPoint, state.interaction.candidateTargets,
                         component::onCellTap, bottomSide = state.humanOrBottomSide(), lastMove = lastMove)

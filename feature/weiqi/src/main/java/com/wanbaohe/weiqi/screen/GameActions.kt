@@ -54,7 +54,6 @@ import com.wanbaohe.weiqi.router.WeiqiRouterComponent
 internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (Panel) -> Unit) {
     val immersive = LocalBoardGameImmersiveModeState.current
     val enabled = !component.busy
-    val pending = component.preview
     val selfPlay = match.mode == Mode.AI_VS_AI && match.playing
     val paused = component.selfPlayPaused
     val canUndo = match.historyTarget(-1) != null
@@ -71,10 +70,10 @@ internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (P
                 enabled, selected = !paused,
             ) { component.toggleSelfPlay() }
             else BoardGameAction(
-                if (pending == null) Icons.Outlined.LineFrontHand else Icons.Outlined.LineCheckCircleOutline,
-                stringResource(if (pending == null) R.string.weiqi_pass else B.string.boardgame_confirm),
-                enabled && match.playing && !match.computerTurn, selected = pending != null,
-            ) { component.tap(pending ?: PASS) },
+                Icons.Outlined.LineFrontHand,
+                stringResource(R.string.weiqi_pass),
+                enabled && match.playing && !match.computerTurn,
+            ) { component.tap(PASS) },
             BoardGameAction(Icons.Outlined.LineUndo, undoLabel, enabled && canUndo) { component.undoRedo(-1) },
             if (selfPlay) BoardGameAction(Icons.Outlined.LineChevronRight, stringResource(R.string.weiqi_next),
                 enabled && paused) { component.stepSelfPlay() }
@@ -129,11 +128,9 @@ internal fun SettingsScreen(component: WeiqiRouterComponent) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ChoiceRow(
-                    stringResource(R.string.weiqi_input), listOf(null) + Input.entries, settings.input,
+                    stringResource(R.string.weiqi_input), Input.entries, settings.input,
                     { stringResource(when (it) {
-                        null -> R.string.ai_tools_mode_auto
                         Input.TAP -> R.string.weiqi_tap
-                        Input.CONFIRM -> R.string.weiqi_confirm
                         Input.DRAG -> R.string.weiqi_drag
                     }) },
                 ) { component.configure(settings.copy(input = it)) }

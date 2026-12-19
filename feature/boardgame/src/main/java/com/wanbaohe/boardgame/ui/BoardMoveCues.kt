@@ -19,69 +19,71 @@
 
 package com.wanbaohe.boardgame.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 
-/**
- * 三款棋共用的走子提示节拍。
- *
- * [hint] 候选落点的闪烁(0 暗 → 1 亮),[glow] 刚走过那步外圈的呼吸。
- * 这两个值只能在绘制阶段读(Canvas 的 lambda 里),这样只会重画提示层。
- */
-class BoardCueMotion internal constructor(
-    private val hintState: State<Float>,
-    private val glowState: State<Float>,
-) {
-    val hint: Float get() = hintState.value
-    val glow: Float get() = glowState.value
+/** 拖动开始时只查询一次合法走法。摆棋没有走法限制。 */
+class BoardDrag<P> private constructor(val from: P, val targets: Set<P>) {
+    companion object {
+        fun <P> start(from: P, legalTargets: ((P) -> Set<P>)?): BoardDrag<P>? {
+            val targets = legalTargets?.invoke(from)
+            if (targets != null && targets.isEmpty()) return null
+            return BoardDrag(from, targets.orEmpty())
+        }
+    }
+}
+
+/** 只在操作变化时播放一次，进度在提示层绘制时读取。 */
+class BoardCueMotion internal constructor(private val progress: () -> Float) {
+    val turn: Float get() = progress()
+    val hint: Float get() = 1f - kotlin.math.abs(2f * turn - 1f)
+    val glow: Float get() = 1f - turn
 }
 
 @Composable
-fun rememberBoardCueMotion(): BoardCueMotion {
-    val transition = rememberInfiniteTransition(label = "boardCue")
-    val hint = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "hintBlink",
-    )
-    val glow = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "moveGlow",
-    )
-    return remember(hint, glow) { BoardCueMotion(hint, glow) }
+fun rememberBoardCueMotion(move: Any?, selection: Any?): BoardCueMotion {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(move, selection) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(620))
+    }
+    return remember { BoardCueMotion { progress.value } }
+}
+
+/** 双弧为选中，四段短弧为可吃。线条收在格内，边路也能看全。 */
+fun DrawScope.drawBoardFocus(center: Offset, radius: Float, color: Color, turn: Float, capture: Boolean = false) {
+    val width = minOf(2.6.dp.toPx(), radius * .16f)
+    val r = radius - width / 2
+    val bounds = Size(2*r, 2*r)
+    val origin = center - Offset(r, r)
+    val stroke = Stroke(width, cap = StrokeCap.Round)
+    val sweep = if (capture) 48f else 135f
+    repeat(if (capture) 4 else 2) {
+        val angle = if (capture) 21f + 90f * it else 22.5f + 180f * it - 110f * (1f - turn)
+        drawArc(color, angle, sweep, false, origin, bounds, style = stroke)
+    }
 }
 
 /**
- * 候选落点:实心点用容器色,外圈用对应的 on 色,缓慢闪。
- * 透明度停在一半左右,颜色在,但不压过棋子。
+ * 候选落点:实心点用容器色,外圈用对应的 on 色,短暂脉动。
  */
 fun DrawScope.drawPulsingDot(
     center: Offset,
     baseRadius: Float,
     color: Color,
     hint: Float,
-    minAlpha: Float = 0.39f,
-    maxAlpha: Float = 0.5f,
+    minAlpha: Float = 0.74f,
+    maxAlpha: Float = 1f,
     edgeColor: Color = Color.Unspecified,
     edgeWidth: Float = 0f,
 ) {
@@ -95,7 +97,7 @@ fun DrawScope.drawPulsingDot(
     )
     if (edgeColor != Color.Unspecified && edgeWidth > 0f) {
         drawCircle(
-            color = edgeColor.copy(alpha = 0.35f + 0.15f * phase),
+            color = edgeColor.copy(alpha = 0.75f + 0.25f * phase),
             radius = radius,
             center = center,
             style = Stroke(width = edgeWidth),
@@ -117,9 +119,9 @@ fun DrawScope.drawMoveHalo(
 ) {
     val phase = glow.coerceIn(0f, 1f)
     val stroke = if (strong) strokeWidth else strokeWidth * 0.8f
-    val gap = stroke * 0.45f
+    val gap = stroke * (0.15f + phase * 1.4f)
     drawCircle(
-        color = color.copy(alpha = if (strong) 0.32f + 0.18f * phase else 0.18f + 0.1f * phase),
+        color = color.copy(alpha = if (strong) 0.72f + 0.28f * phase else 0.42f + 0.18f * phase),
         radius = radius + gap + stroke / 2f,
         center = center,
         style = Stroke(width = stroke),

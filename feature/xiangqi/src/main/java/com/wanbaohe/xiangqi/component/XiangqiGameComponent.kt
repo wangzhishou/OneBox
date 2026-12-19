@@ -356,6 +356,13 @@ class XiangqiGameComponent @AssistedInject constructor(
         next.pendingMove?.let { commitHumanMove(boardBefore, it) }
     }
 
+    fun dragTargets(from: BoardPoint): Set<BoardPoint> {
+        if (!canPlayHumanMove()) return emptySet()
+        return GameReducer.reduce(
+            uiState.boardState, uiState.legalMoves, InteractionState(), GameAction.TapCell(from),
+        ).candidateTargets
+    }
+
     fun onPieceDrop(from: BoardPoint, to: BoardPoint) {
         if (from == to || !canPlayHumanMove()) return
         val boardBefore = uiState.boardState

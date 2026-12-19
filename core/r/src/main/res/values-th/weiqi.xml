@@ -11,7 +11,6 @@
     <string name="weiqi_captures">จับได้ %1$d</string>
     <string name="weiqi_input">วิธีวางหมาก</string>
     <string name="weiqi_tap">แตะ</string>
-    <string name="weiqi_confirm">แตะสองครั้ง</string>
     <string name="weiqi_drag">ลาก</string>
     <string name="weiqi_illegal">ตาเดินหรือตำแหน่งไม่ถูกต้อง</string>
     <string name="weiqi_invalid">SGF ไม่ถูกต้องหรือไม่รองรับ</string>

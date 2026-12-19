@@ -11,7 +11,6 @@
     <string name="weiqi_captures">Nahuli %1$d</string>
     <string name="weiqi_input">Paglalagay</string>
     <string name="weiqi_tap">I-tap</string>
-    <string name="weiqi_confirm">I-tap nang dalawa</string>
     <string name="weiqi_drag">I-drag</string>
     <string name="weiqi_illegal">Di-wastong tira o posisyon</string>
     <string name="weiqi_invalid">Di-wasto o di-suportadong SGF</string>

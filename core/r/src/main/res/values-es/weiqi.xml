@@ -11,7 +11,6 @@
     <string name="weiqi_captures">Capturas %1$d</string>
     <string name="weiqi_input">Colocación</string>
     <string name="weiqi_tap">Tocar</string>
-    <string name="weiqi_confirm">Tocar dos veces</string>
     <string name="weiqi_drag">Arrastrar</string>
     <string name="weiqi_illegal">Jugada o posición no válida</string>
     <string name="weiqi_invalid">SGF no válido o no compatible</string>

@@ -43,14 +43,12 @@ data class Preferences(
     val size: Int = 9,
     val handicap: Int = 0,
     val komi: Double = 7.5,
-    val input: Input? = null,
+    val input: Input = Input.TAP,
     val sound: Boolean = true,
     val mode: Mode = Mode.HUMAN_BLACK,
     val engine: Engine = Engine.LOCAL,
     val difficulty: Difficulty = Difficulty.NORMAL,
-) {
-    fun placement(size: Int) = input ?: if (size == 19) Input.CONFIRM else Input.TAP
-}
+)
 
 data class Summary(
     val id: String, val title: String, val size: Int, val mode: Mode, val ply: Int,
@@ -76,7 +74,8 @@ class WeiqiService @Inject constructor(
         Preferences(
             prefs.getInt("size", 9), handicap,
             komi.takeIf(Rules::validKomi) ?: if (handicap > 0) 0.5 else 7.5,
-            prefs.getString("input", null)?.let(Input::valueOf), prefs.getBoolean("sound", true),
+            if (prefs.getString("input", null) == Input.DRAG.name) Input.DRAG else Input.TAP,
+            prefs.getBoolean("sound", true),
             Mode.valueOf(prefs.getString("mode", null) ?: Mode.HUMAN_BLACK.name),
             Engine.valueOf(prefs.getString("engine", null) ?: Engine.LOCAL.name),
             Difficulty.valueOf(prefs.getString("difficulty", null) ?: Difficulty.NORMAL.name),
@@ -85,7 +84,7 @@ class WeiqiService @Inject constructor(
 
     suspend fun configure(settings: Preferences) = withContext(Dispatchers.IO) {
         prefs.edit().putInt("size", settings.size).putInt("handicap", settings.handicap)
-            .putFloat("komi", settings.komi.toFloat()).putString("input", settings.input?.name)
+            .putFloat("komi", settings.komi.toFloat()).putString("input", settings.input.name)
             .putBoolean("sound", settings.sound).putString("mode", settings.mode.name)
             .putString("engine", settings.engine.name).putString("difficulty", settings.difficulty.name).apply()
     }

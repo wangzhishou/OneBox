@@ -11,7 +11,6 @@
     <string name="weiqi_captures">Jeńcy %1$d</string>
     <string name="weiqi_input">Stawianie</string>
     <string name="weiqi_tap">Dotknięcie</string>
-    <string name="weiqi_confirm">Dwa dotknięcia</string>
     <string name="weiqi_drag">Przeciąganie</string>
     <string name="weiqi_illegal">Niedozwolony ruch lub pozycja</string>
     <string name="weiqi_invalid">Nieprawidłowy lub nieobsługiwany SGF</string>

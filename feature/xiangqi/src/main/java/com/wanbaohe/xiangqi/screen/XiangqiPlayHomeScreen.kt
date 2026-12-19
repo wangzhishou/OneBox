@@ -106,7 +106,7 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         )
         val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             val aspect = xiangqiBoardAspectRatio(maxWidth.value, maxHeight.value)
             Box(contentAlignment = Alignment.Center) {
                 XiangqiBoard(

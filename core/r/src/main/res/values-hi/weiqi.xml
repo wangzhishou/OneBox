@@ -11,7 +11,6 @@
     <string name="weiqi_captures">पकड़े गए %1$d</string>
     <string name="weiqi_input">चाल का तरीका</string>
     <string name="weiqi_tap">टैप</string>
-    <string name="weiqi_confirm">दो बार टैप</string>
     <string name="weiqi_drag">खींचें</string>
     <string name="weiqi_illegal">अमान्य चाल या स्थिति</string>
     <string name="weiqi_invalid">SGF अमान्य या असमर्थित है</string>

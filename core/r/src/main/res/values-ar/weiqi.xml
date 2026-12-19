@@ -11,7 +11,6 @@
     <string name="weiqi_captures">الأسرى %1$d</string>
     <string name="weiqi_input">وضع الأحجار</string>
     <string name="weiqi_tap">نقرة</string>
-    <string name="weiqi_confirm">نقرتان</string>
     <string name="weiqi_drag">سحب</string>
     <string name="weiqi_illegal">نقلة أو وضع غير صالح</string>
     <string name="weiqi_invalid">ملف SGF غير صالح أو غير مدعوم</string>

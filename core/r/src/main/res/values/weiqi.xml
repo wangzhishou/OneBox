@@ -11,7 +11,6 @@
     <string name="weiqi_captures">Captured %1$d</string>
     <string name="weiqi_input">Placement</string>
     <string name="weiqi_tap">Tap</string>
-    <string name="weiqi_confirm">Tap twice</string>
     <string name="weiqi_drag">Drag</string>
     <string name="weiqi_illegal">Illegal move or position</string>
     <string name="weiqi_invalid">Invalid or unsupported SGF</string>

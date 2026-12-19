@@ -48,10 +48,10 @@ internal fun Stage(
     board: @Composable BoxScope.() -> Unit,
 ) {
     BoxWithConstraints(
-        Modifier.fillMaxSize().padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
+        Modifier.fillMaxSize().padding(vertical = 8.dp),
     ) {
         if (maxWidth > maxHeight && maxWidth >= 520.dp) {
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxSize().padding(horizontal = AppTheme.dimens.pageHorizontal), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center, content = board)
                 Column(
                     Modifier.widthIn(max = 380.dp).fillMaxWidth(.44f).align(Alignment.CenterVertically)
@@ -61,9 +61,9 @@ internal fun Stage(
             }
         } else {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                header()
+                Column(Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal)) { header() }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center, content = board)
-                controls()
+                Column(Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal)) { controls() }
             }
         }
     }
@@ -140,7 +140,6 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
     val score = remember(match) {
         if (match != null && match.counting) match.score() else null
     }
-    val input = component.settings.placement(position.size)
     val canTouch = match != null && match.result.isEmpty() && !component.busy && !match.computerTurn
     val black = colorName(BLACK)
     val white = colorName(WHITE)
@@ -167,8 +166,8 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
                 onPoint = if (canTouch) component::tap else null,
                 flipped = component.flipped,
                 last = position.last?.takeIf { it >= 0 && !counting },
-                preview = component.preview, turn = position.turn.takeUnless { counting },
-                drag = !counting && input == Input.DRAG,
+                turn = position.turn.takeUnless { counting },
+                drag = !counting && component.settings.input == Input.DRAG,
                 dead = match?.dead.orEmpty(), territory = score?.territory,
                 pointLabel = { point ->
                     position.coordinate(point) + when (position.stones[point]) {

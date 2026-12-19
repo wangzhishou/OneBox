@@ -11,7 +11,6 @@
     <string name="weiqi_captures">Gefangen %1$d</string>
     <string name="weiqi_input">Steine setzen</string>
     <string name="weiqi_tap">Tippen</string>
-    <string name="weiqi_confirm">Zweimal tippen</string>
     <string name="weiqi_drag">Ziehen</string>
     <string name="weiqi_illegal">Ungültiger Zug oder Stellung</string>
     <string name="weiqi_invalid">Ungültige oder nicht unterstützte SGF-Datei</string>

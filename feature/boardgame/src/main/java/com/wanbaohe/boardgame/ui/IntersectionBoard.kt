@@ -54,12 +54,12 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import kotlin.math.roundToInt
 
-private const val STONE_RATIO = 0.88f
+private const val STONE_RATIO = 0.93f
 
 /** 逻辑坐标按行排列，绘制、触摸和键盘操作使用同一映射。 */
 private class Grid(val lines: Int, width: Float, val flipped: Boolean, margin: Float) {
     val padding = boardPaddingForPieces(
-        minOf(20 * margin, width * 0.055f), width, width,
+        width / (2 * lines), width, width,
         lines - 1f, lines - 1f, STONE_RATIO, margin,
     )
     val gap = (width - padding * 2) / (lines - 1)
@@ -130,7 +130,6 @@ fun IntersectionBoard(
     selected: Int? = null,
     candidates: Set<Int> = emptySet(),
     winning: List<Int> = emptyList(),
-    preview: Int? = null,
     turn: Char? = null,
     drag: Boolean = false,
     dead: Set<Int> = emptySet(),
@@ -179,7 +178,12 @@ fun IntersectionBoard(
                 true
             }.focusable()
             .pointerInput(grid, stones, drag) {
-                if (!drag) detectTapGestures { offset ->
+                if (!drag) detectTapGestures(
+                    onPress = { offset ->
+                        finger = grid.hit(offset)
+                        try { tryAwaitRelease() } finally { finger = null }
+                    },
+                ) { offset ->
                     showFocus = false
                     grid.hit(offset)?.let { focus = it; callback?.invoke(it) }
                 } else awaitEachGesture {
@@ -208,6 +212,7 @@ fun IntersectionBoard(
             ) else Modifier)
         GlassSurface(
             modifier = Modifier.fillMaxSize(),
+            shape = BoardShape,
             style = if (forExport) GlassStyle.None else GlassStyle.Medium,
             color = if (forExport) scheme.surfaceContainer else Color.Unspecified,
         ) {
@@ -250,7 +255,7 @@ fun IntersectionBoard(
                     }
                     if (selected != null) drawCircle(scheme.primary, radius * 1.12f, center(selected), style = Stroke(stroke * 2))
                     if (last != null && last in stones.indices && last !in dead && last !in moveNumbers) {
-                        drawCircle(if (stones[last] == 'B') Color.White else Color.Black, radius * .20f, center(last))
+                        drawCircle(if (stones[last] == 'B') Color.White else Color.Black, radius * .28f, center(last))
                     }
                     if (winning.isNotEmpty()) {
                         drawLine(scheme.error, center(winning.first()), center(winning.last()), 3.dp.toPx(), StrokeCap.Round)
@@ -260,7 +265,7 @@ fun IntersectionBoard(
                 }
             }
             if (!forExport && (last != null || candidates.isNotEmpty())) {
-                val motion = rememberBoardCueMotion()
+                val motion = rememberBoardCueMotion(last, selected)
                 Canvas(Modifier.fillMaxSize().graphicsLayer()) {
                     last?.takeIf { it in stones.indices }?.let {
                         drawMoveHalo(grid.center(it), grid.radius, scheme.onPrimaryContainer, motion.glow, 1.15.dp.toPx(), true)
@@ -273,14 +278,14 @@ fun IntersectionBoard(
             }
             if (!forExport && onPoint != null) {
                 Canvas(Modifier.fillMaxSize().graphicsLayer()) {
-                    val p = finger ?: preview ?: if (showFocus) focus else return@Canvas
+                    val p = finger ?: if (showFocus) focus else return@Canvas
                     val at = grid.center(p)
                     if (turn != null && stones[p] == '.') stone(discs, turn == 'B', at, false, .65f)
                     if (finger != null) {
                         drawLine(scheme.primary, Offset(grid.padding, at.y), Offset(grid.end, at.y), 1.dp.toPx())
                         drawLine(scheme.primary, Offset(at.x, grid.padding), Offset(at.x, grid.end), 1.dp.toPx())
                     }
-                    drawCircle(scheme.primary, grid.radius * 1.08f, at, style = Stroke(1.5.dp.toPx()))
+                    drawBoardFocus(at, grid.gap * .5f, scheme.primary, 1f)
                 }
             }
         }

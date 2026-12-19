@@ -11,7 +11,6 @@
     <string name="weiqi_captures">アゲハマ %1$d</string>
     <string name="weiqi_input">着手方法</string>
     <string name="weiqi_tap">タップ</string>
-    <string name="weiqi_confirm">再タップで確定</string>
     <string name="weiqi_drag">ドラッグ</string>
     <string name="weiqi_illegal">禁手または無効な局面です</string>
     <string name="weiqi_invalid">無効または未対応のSGF棋譜です</string>

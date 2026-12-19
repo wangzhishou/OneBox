@@ -99,7 +99,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
             emphasizeVs = true,
             onShowOrigin = if (state.origin != null) ({ showOrigin = true }) else null,
         )
-        Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             Box(contentAlignment = Alignment.Center) {
                 GomokuBoard(state.boardState, null, emptySet(), { _, _ -> }, bottomSide = state.humanOrBottomSide())
                 if (component.isRestoringRecentGame) {

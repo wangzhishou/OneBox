@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -58,7 +58,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.boardgame.ui.BoardCueMotion
+import com.wanbaohe.boardgame.ui.BoardDrag
+import com.wanbaohe.boardgame.ui.BoardShape
+import com.wanbaohe.boardgame.ui.drawBoardFocus
 import com.wanbaohe.boardgame.ui.drawMoveHalo
 import com.wanbaohe.boardgame.ui.drawPulsingDot
 import com.wanbaohe.boardgame.ui.rememberBoardCueMotion
@@ -83,8 +85,8 @@ fun XiangqiBoard(
     onPieceDrop: ((BoardPoint, BoardPoint) -> Unit)? = null,
     boardAspectRatio: Float = 9f / 10f,
     forExport: Boolean = false,
+    dragTargets: ((BoardPoint) -> Set<BoardPoint>)? = null,
 ) {
-    val motion = rememberBoardCueMotion()
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio(boardAspectRatio)
@@ -103,12 +105,13 @@ fun XiangqiBoard(
             boardHeightPx = boardMaxHeight.toFloat(),
             marginPx = with(density) { 1.dp.toPx() },
         )
-        var dragFrom by remember { mutableStateOf<BoardPoint?>(null) }
-        var dragPosition by remember { mutableStateOf<Offset?>(null) }
+        var drag by remember(boardState, bottomSide, paddingPx) { mutableStateOf<BoardDrag<BoardPoint>?>(null) }
+        var dragPosition by remember(boardState, bottomSide, paddingPx) { mutableStateOf<Offset?>(null) }
         val dropPiece by rememberUpdatedState(onPieceDrop)
         
         GlassSurface(
-            modifier = Modifier.fillMaxSize().pointerInput(boardState, bottomSide, onPieceDrop != null) {
+            shape = BoardShape,
+            modifier = Modifier.fillMaxSize().pointerInput(boardState, bottomSide, paddingPx, onPieceDrop != null) {
                 if (onPieceDrop == null || size.width == 0 || size.height == 0) return@pointerInput
                 fun pointAt(offset: Offset): BoardPoint? {
                     val file = ((offset.x - paddingPx) / ((size.width - paddingPx * 2) / 8f)).roundToInt()
@@ -118,29 +121,30 @@ fun XiangqiBoard(
                 }
                 detectDragGestures(
                     onDragStart = { offset ->
-                        dragFrom = pointAt(offset)?.takeIf { boardState.pieceAt(it) != null }
-                        dragPosition = offset.takeIf { dragFrom != null }
+                        drag = pointAt(offset)?.takeIf { boardState.pieceAt(it) != null }
+                            ?.let { BoardDrag.start(it, dragTargets) }
+                        dragPosition = offset.takeIf { drag != null }
                     },
                     onDrag = { change, amount ->
-                        if (dragFrom != null) {
+                        if (drag != null) {
                             change.consume()
                             dragPosition = dragPosition?.plus(amount)
                         }
                     },
                     onDragEnd = {
-                        val from = dragFrom
+                        val from = drag?.from
                         val to = dragPosition?.let(::pointAt)
-                        dragFrom = null
+                        drag = null
                         dragPosition = null
                         if (from != null && to != null) dropPiece?.invoke(from, to)
                     },
-                    onDragCancel = { dragFrom = null; dragPosition = null },
+                    onDragCancel = { drag = null; dragPosition = null },
                 )
             },
             style = if (forExport) GlassStyle.None else GlassStyle.Medium,
             color = if (forExport) Color(0xFFF3E8CE) else Color.Unspecified,
         ) {
-                val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (forExport) 0.65f else 0.2f)
+                val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (forExport) 0.65f else 0.3f)
                 val strokeWidth = if (forExport) {
                     with(androidx.compose.ui.platform.LocalDensity.current) { 1.dp.toPx() }
                 } else 2f
@@ -267,23 +271,11 @@ fun XiangqiBoard(
                 val boardHeightPx = boardMaxHeight - paddingPx * 2
                 val hGapPx = boardHeightPx / 9f
                 val vGapPx = boardWidthPx / 8f
-                if (!forExport && (candidateTargets.isNotEmpty() || lastMove != null)) {
-                    XiangqiCueLayer(
-                        candidateTargets = candidateTargets,
-                        lastMove = lastMove,
-                        bottomSide = bottomSide,
-                        paddingPx = paddingPx,
-                        vGapPx = vGapPx,
-                        hGapPx = hGapPx,
-                        motion = motion,
-                    )
-                }
-                
                 for (displayRank in 0 until BoardPoint.RANK_COUNT) {
                     for (displayFile in 0 until BoardPoint.FILE_COUNT) {
                         val point = displayPointToBoardPoint(displayFile, displayRank, bottomSide)
                         val piece = boardState.pieceAt(point)
-                        val isSelected = point == selectedPoint
+                        val isSelected = drag == null && point == selectedPoint
                         val isCandidate = point in candidateTargets
                         val isLastMoveFrom = point == lastMove?.first
                         val isLastMoveTo = point == lastMove?.second
@@ -294,7 +286,7 @@ fun XiangqiBoard(
                         // Clickable area (centered on intersection)
                         Box(
                             modifier = Modifier
-                                .offset { IntOffset((paddingPx + displayFile * vGapPx - vGapPx / 2).roundToInt(), (paddingPx + displayRank * hGapPx - hGapPx / 2).roundToInt()) }
+                                .absoluteOffset { IntOffset((paddingPx + displayFile * vGapPx - vGapPx / 2).roundToInt(), (paddingPx + displayRank * hGapPx - hGapPx / 2).roundToInt()) }
                                 .size(with(androidx.compose.ui.platform.LocalDensity.current) { vGapPx.toDp() }, with(androidx.compose.ui.platform.LocalDensity.current) { hGapPx.toDp() })
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
@@ -327,10 +319,10 @@ fun XiangqiBoard(
                         }
 
                         // The Piece itself
-                        if (piece != null && point != dragFrom) {
+                        if (piece != null && point != drag?.from) {
                             Box(
                                 modifier = Modifier
-                                    .offset { IntOffset((paddingPx + displayFile * vGapPx - diameter / 2).roundToInt(), (paddingPx + displayRank * hGapPx - diameter / 2).roundToInt()) }
+                                    .absoluteOffset { IntOffset((paddingPx + displayFile * vGapPx - diameter / 2).roundToInt(), (paddingPx + displayRank * hGapPx - diameter / 2).roundToInt()) }
                                     .size(pieceSize)
                             ) {
                                 PieceDisc(
@@ -342,13 +334,27 @@ fun XiangqiBoard(
                         }
                     }
                 }
-                val draggedPiece = dragFrom?.let(boardState::pieceAt)
+                val activePoint = drag?.from ?: selectedPoint
+                val targets = drag?.targets ?: candidateTargets
+                if (!forExport && (activePoint != null || targets.isNotEmpty() || lastMove != null)) {
+                    XiangqiCueLayer(
+                        boardState = boardState,
+                        candidateTargets = targets,
+                        lastMove = lastMove,
+                        bottomSide = bottomSide,
+                        paddingPx = paddingPx,
+                        vGapPx = vGapPx,
+                        hGapPx = hGapPx,
+                        selectedPoint = activePoint,
+                    )
+                }
+                val draggedPiece = drag?.from?.let(boardState::pieceAt)
                 val position = dragPosition
                 if (draggedPiece != null && position != null) {
                     val diameter = xiangqiPieceDiameter(vGapPx, hGapPx)
                     Box(
                         modifier = Modifier
-                            .offset { IntOffset((position.x - diameter / 2).roundToInt(), (position.y - diameter / 2).roundToInt()) }
+                            .absoluteOffset { IntOffset((position.x - diameter / 2).roundToInt(), (position.y - diameter / 2).roundToInt()) }
                             .size(with(androidx.compose.ui.platform.LocalDensity.current) { diameter.toDp() }),
                     ) {
                         PieceDisc(draggedPiece, true)
@@ -383,16 +389,20 @@ fun XiangqiBoard(
 
 @Composable
 private fun XiangqiCueLayer(
+    boardState: BoardState,
     candidateTargets: Set<BoardPoint>,
     lastMove: Pair<BoardPoint, BoardPoint>?,
     bottomSide: Side,
     paddingPx: Float,
     vGapPx: Float,
     hGapPx: Float,
-    motion: BoardCueMotion,
+    selectedPoint: BoardPoint?,
 ) {
+    val motion = rememberBoardCueMotion(lastMove, selectedPoint)
     val dotColor = MaterialTheme.colorScheme.tertiaryContainer
     val dotEdge = MaterialTheme.colorScheme.onTertiaryContainer
+    val captureColor = MaterialTheme.colorScheme.error
+    val focusColor = MaterialTheme.colorScheme.primary
     val haloColor = MaterialTheme.colorScheme.onPrimaryContainer
     Canvas(Modifier.fillMaxSize()) {
         val radius = xiangqiPieceDiameter(vGapPx, hGapPx) / 2f
@@ -400,10 +410,14 @@ private fun XiangqiCueLayer(
             val (file, rank) = boardPointToDisplay(point, bottomSide)
             return Offset(paddingPx + file * vGapPx, paddingPx + rank * hGapPx)
         }
+        selectedPoint?.let { drawBoardFocus(centerOf(it), radius, focusColor, motion.turn) }
         if (candidateTargets.isNotEmpty()) {
             val hint = motion.hint
             candidateTargets.forEach { point ->
-                if (point == lastMove?.first || point == lastMove?.second) return@forEach
+                if (boardState.pieceAt(point) != null) {
+                    drawBoardFocus(centerOf(point), radius, captureColor, motion.turn, capture = true)
+                    return@forEach
+                }
                 drawPulsingDot(
                     center = centerOf(point),
                     baseRadius = radius * 0.42f,
@@ -417,8 +431,8 @@ private fun XiangqiCueLayer(
         val move = lastMove ?: return@Canvas
         val glow = motion.glow
         val stroke = 1.15.dp.toPx()
-        drawMoveHalo(centerOf(move.first), radius, haloColor, glow, stroke, strong = false)
-        drawMoveHalo(centerOf(move.second), radius, haloColor, glow, stroke, strong = true)
+        if (move.first !in candidateTargets) drawMoveHalo(centerOf(move.first), radius, haloColor, glow, stroke, strong = false)
+        if (move.second != selectedPoint && move.second !in candidateTargets) drawMoveHalo(centerOf(move.second), radius, haloColor, glow, stroke, strong = true)
     }
 }
 
@@ -458,7 +472,7 @@ internal fun PieceDisc(
 ) {
     val isRed = piece.side == Side.RED
     val text = pieceLabel(piece)
-    
+
     val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer
     val secondaryColor = MaterialTheme.colorScheme.error
     val pieceColor = if (isRed) secondaryColor else MaterialTheme.colorScheme.onSurface
@@ -490,7 +504,7 @@ internal fun PieceDisc(
             text = text,
             color = pieceColor,
             fontWeight = FontWeight.Bold,
-            fontSize = minOf(20f, maxWidth.value * 0.6f).sp,
+            fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth * .54f).toSp() },
         )
     }
 

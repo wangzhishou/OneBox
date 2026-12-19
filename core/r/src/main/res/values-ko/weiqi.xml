@@ -11,7 +11,6 @@
     <string name="weiqi_captures">따낸 돌 %1$d개</string>
     <string name="weiqi_input">착수 방법</string>
     <string name="weiqi_tap">한 번 누르기</string>
-    <string name="weiqi_confirm">두 번 눌러 확정</string>
     <string name="weiqi_drag">드래그</string>
     <string name="weiqi_illegal">금수이거나 잘못된 배치입니다</string>
     <string name="weiqi_invalid">잘못되었거나 지원하지 않는 SGF 기보입니다</string>

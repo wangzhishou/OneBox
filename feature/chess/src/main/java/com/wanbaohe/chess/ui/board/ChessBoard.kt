@@ -53,11 +53,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.boardgame.ui.BoardCueMotion
+import com.wanbaohe.boardgame.ui.BoardDrag
+import com.wanbaohe.boardgame.ui.BoardShape
+import com.wanbaohe.boardgame.ui.drawBoardFocus
 import com.wanbaohe.boardgame.ui.drawPulsingDot
 import com.wanbaohe.boardgame.ui.rememberBoardCueMotion
 import com.wanbaohe.chess.domain.GameArbiter
@@ -113,6 +114,7 @@ fun ChessBoard(
     lastMove: Pair<BoardPoint, BoardPoint>? = null,
     onPieceDrop: ((BoardPoint, BoardPoint) -> Unit)? = null,
     forExport: Boolean = false,
+    dragTargets: ((BoardPoint) -> Set<BoardPoint>)? = null,
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     BoxWithConstraints(
@@ -122,18 +124,22 @@ fun ChessBoard(
         val boardSize = minOf(maxWidth, maxHeight).coerceAtLeast(1.dp)
         BoxWithConstraints(Modifier.size(boardSize)) {
         // 外圈留白放坐标标注;内层是真正的 8×8 棋盘
-        val padding = minOf(22.dp, boardSize / 12)
+        val padding = minOf(12.dp, boardSize / 16)
         val paddingPx = with(androidx.compose.ui.platform.LocalDensity.current) { padding.toPx() }
         // 格宽在外层作用域先算好:内层 Box lambda 里拿不到 constraints
         val cellPx = (constraints.maxWidth - paddingPx * 2) / BoardPoint.FILE_COUNT
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val cell = with(density) { cellPx.toDp() }
+        val labelSize = with(density) { (padding * .77f).toSp() }
         val inCheckPoint = remember(boardState) {
             if (GameArbiter.isInCheck(boardState, boardState.sideToMove)) {
                 GameArbiter.findKing(boardState, boardState.sideToMove)
             } else null
         }
-        val motion = rememberBoardCueMotion()
 
+        var drag by remember(boardState, bottomSide, cellPx) { mutableStateOf<BoardDrag<BoardPoint>?>(null) }
         GlassSurface(
+            shape = BoardShape,
             modifier = Modifier.fillMaxSize(),
             style = if (forExport) GlassStyle.None else GlassStyle.Medium,
             color = if (forExport) Color(0xFFF3E8CE) else Color.Unspecified,
@@ -157,9 +163,9 @@ fun ChessBoard(
                             size = androidx.compose.ui.geometry.Size(cellPx, cellPx),
                         )
                         // 高亮层独立叠加，避免 lastMove 分支短路吞掉被将军王格高亮
-                        if (forExport && (point == lastMove?.first || point == lastMove?.second)) {
+                        if (point == lastMove?.first || point == lastMove?.second) {
                             drawRect(
-                                color = lastMoveColor.copy(alpha = 0.35f),
+                                color = lastMoveColor.copy(alpha = if (point == lastMove.second) .34f else .17f),
                                 topLeft = Offset(x, y),
                                 size = Size(cellPx, cellPx),
                             )
@@ -196,16 +202,18 @@ fun ChessBoard(
                     }
                 }
             }
-            if (!forExport && (candidateTargets.isNotEmpty() || lastMove != null || (inCheckPoint != null && checkNotice.isNotBlank()))) {
+            val activePoint = drag?.from ?: selectedPoint
+            val targets = drag?.targets ?: candidateTargets
+            if (!forExport && (activePoint != null || targets.isNotEmpty() || lastMove != null || (inCheckPoint != null && checkNotice.isNotBlank()))) {
                 ChessCueLayer(
                     boardState = boardState,
-                    candidateTargets = candidateTargets,
+                    candidateTargets = targets,
                     lastMove = lastMove,
                     inCheckPoint = inCheckPoint.takeIf { checkNotice.isNotBlank() },
                     bottomSide = bottomSide,
                     paddingPx = paddingPx,
                     cellPx = cellPx,
-                    motion = motion,
+                    selectedPoint = activePoint,
                 )
             }
 
@@ -213,32 +221,14 @@ fun ChessBoard(
             for (i in 0 until BoardPoint.FILE_COUNT) {
                 val fileLabel = "${'a' + displayPointToBoardPoint(i, 0, bottomSide).file}"
                 val rankLabel = "${displayPointToBoardPoint(0, i, bottomSide).rank + 1}"
-                Text(
-                    text = fileLabel,
-                    fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .absoluteOffset {
-                            IntOffset(
-                                (paddingPx + i * cellPx + cellPx / 2).roundToInt() - 4.dp.roundToPx(),
-                                (paddingPx + 8 * cellPx + 2.dp.toPx()).roundToInt(),
-                            )
-                        },
-                )
-                Text(
-                    text = rankLabel,
-                    fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .absoluteOffset {
-                            IntOffset(
-                                (paddingPx / 2 - 4.dp.toPx()).roundToInt(),
-                                (paddingPx + i * cellPx + cellPx / 2 - 6.dp.toPx()).roundToInt(),
-                            )
-                        },
-                )
+                Box(Modifier.absoluteOffset(x = padding + cell * i, y = boardSize - padding)
+                    .size(cell, padding), contentAlignment = Alignment.Center) {
+                    Text(fileLabel, fontSize = labelSize, lineHeight = labelSize)
+                }
+                Box(Modifier.absoluteOffset(y = padding + cell * i)
+                    .size(padding, cell), contentAlignment = Alignment.Center) {
+                    Text(rankLabel, fontSize = labelSize, lineHeight = labelSize)
+                }
             }
 
             // 棋子与点击层
@@ -249,7 +239,7 @@ fun ChessBoard(
                         val piece = boardState.pieceAt(point)
                         var dragOffset by remember(boardState, point) { mutableStateOf(Offset.Zero) }
                         var dragStart by remember(boardState, point) { mutableStateOf(Offset.Zero) }
-                        var dragging by remember(boardState, point) { mutableStateOf(false) }
+                        val dragging = drag?.from == point
 
                         Box(
                             modifier = Modifier
@@ -267,22 +257,25 @@ fun ChessBoard(
                                     ) {
                                         detectDragGestures(
                                             onDragStart = {
+                                                val start = BoardDrag.start(point, dragTargets) ?: return@detectDragGestures
                                                 dragStart = it
                                                 dragOffset = Offset.Zero
-                                                dragging = true
+                                                drag = start
                                             },
-                                            onDragCancel = { dragOffset = Offset.Zero; dragging = false },
+                                            onDragCancel = { dragOffset = Offset.Zero; drag = null },
                                             onDragEnd = {
+                                                if (drag?.from != point) return@detectDragGestures
                                                 val position = dragStart + dragOffset
                                                 val targetFile = displayFile + kotlin.math.floor(position.x / cellPx).toInt()
                                                 val targetRank = displayRank + kotlin.math.floor(position.y / cellPx).toInt()
                                                 if (targetFile in 0..7 && targetRank in 0..7) {
-                                                    onPieceDrop?.invoke(point, displayPointToBoardPoint(targetFile, targetRank, bottomSide))
+                                                    onPieceDrop.invoke(point, displayPointToBoardPoint(targetFile, targetRank, bottomSide))
                                                 }
                                                 dragOffset = Offset.Zero
-                                                dragging = false
+                                                drag = null
                                             },
                                         ) { change, amount ->
+                                            if (drag?.from != point) return@detectDragGestures
                                             change.consume()
                                             dragOffset += amount
                                         }
@@ -298,7 +291,7 @@ fun ChessBoard(
                             if (piece != null) {
                                 Text(
                                     text = piece.glyph(),
-                                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (cellPx * 0.72f).toSp() },
+                                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (cellPx * 0.84f).toSp() },
                                     color = PIECE_INK,
                                     modifier = Modifier.graphicsLayer {
                                         translationX = dragOffset.x
@@ -316,7 +309,6 @@ fun ChessBoard(
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .padding(top = 1.dp)
                             .clip(ThemeCorners(999.dp))
                             .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.96f))
                             .border(
@@ -324,15 +316,15 @@ fun ChessBoard(
                                 color = MaterialTheme.colorScheme.error.copy(alpha = 0.65f),
                                 shape = ThemeCorners(999.dp),
                             )
-                            .padding(horizontal = 10.dp, vertical = 1.dp),
+                            .padding(horizontal = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = checkNotice,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
+                            fontSize = labelSize,
+                            lineHeight = labelSize, maxLines = 1,
                         )
                     }
                 }
@@ -350,10 +342,11 @@ private fun ChessCueLayer(
     bottomSide: Side,
     paddingPx: Float,
     cellPx: Float,
-    motion: BoardCueMotion,
+    selectedPoint: BoardPoint?,
 ) {
-    val dotColor = MaterialTheme.colorScheme.tertiaryContainer
-    val dotEdge = MaterialTheme.colorScheme.onTertiaryContainer
+    val motion = rememberBoardCueMotion(lastMove, selectedPoint)
+    val dotColor = Color.White
+    val dotEdge = CANDIDATE_INK
     Canvas(Modifier.fillMaxSize()) {
         if (inCheckPoint != null) {
             val displayFile = if (bottomSide == Side.WHITE) inCheckPoint.file else BoardPoint.FILE_COUNT - 1 - inCheckPoint.file
@@ -378,7 +371,7 @@ private fun ChessCueLayer(
                     val point = displayPointToBoardPoint(displayFile, displayRank, bottomSide)
                     if (point != move.first && point != move.second) continue
                     val topLeft = Offset(paddingPx + displayFile * cellPx, paddingPx + displayRank * cellPx)
-                    val alpha = if (point == move.second) 0.28f + 0.16f * glow else 0.16f + 0.1f * glow
+                    val alpha = if (point == move.second) 0.74f + 0.26f * glow else 0.38f + 0.18f * glow
                     drawRect(
                         color = LAST_MOVE_TINT.copy(alpha = alpha),
                         topLeft = Offset(topLeft.x + inset, topLeft.y + inset),
@@ -387,6 +380,12 @@ private fun ChessCueLayer(
                     )
                 }
             }
+        }
+        selectedPoint?.let {
+            val file = if (bottomSide == Side.WHITE) it.file else 7 - it.file
+            val rank = if (bottomSide == Side.WHITE) 7 - it.rank else it.rank
+            val at = Offset(paddingPx + (file + .5f) * cellPx, paddingPx + (rank + .5f) * cellPx)
+            drawBoardFocus(at, cellPx * .48f, SELECTED_TINT, motion.turn)
         }
         if (candidateTargets.isEmpty()) return@Canvas
         val hint = motion.hint
@@ -408,18 +407,7 @@ private fun ChessCueLayer(
                         edgeWidth = 1.5.dp.toPx(),
                     )
                 } else {
-                    val phase = hint.coerceIn(0f, 1f)
-                    drawCircle(
-                        color = dotColor.copy(alpha = 0.28f + 0.2f * phase),
-                        radius = cellPx * 0.36f,
-                        center = center,
-                    )
-                    drawCircle(
-                        color = dotEdge.copy(alpha = 0.35f + 0.15f * phase),
-                        radius = cellPx * 0.4f,
-                        center = center,
-                        style = Stroke(width = cellPx * 0.045f),
-                    )
+                    drawBoardFocus(center, cellPx * .48f, CHECK_TINT, motion.turn, capture = true)
                 }
             }
         }

@@ -413,7 +413,7 @@ private fun XiangqiGameContent(
                         state = state,
                         bottomSide = bottomSide,
                         lastMove = lastMove,
-                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
                     )
                 }
                 if (showErrorCard || showDebugPanel || localSwapPly != null || fallbackPly != null) {
@@ -467,6 +467,7 @@ private fun GameBoardArea(
                 bottomSide = bottomSide,
                 riverNotice = if (state.status == GameStatus.CHECK) stringResource(R.string.xiangqi_check) else "",
                 lastMove = lastMove,
+                dragTargets = component::dragTargets,
                 onPieceDrop = component::onPieceDrop,
                 boardAspectRatio = boardAspectRatio,
             )

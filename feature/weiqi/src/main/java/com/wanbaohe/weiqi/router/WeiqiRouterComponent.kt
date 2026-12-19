@@ -79,8 +79,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
         private set
     var ready by mutableStateOf(false)
         private set
-    var preview by mutableStateOf<Int?>(null)
-        private set
     var showResult by mutableStateOf(false)
     var flipped by mutableStateOf(false)
     var soundEvent by mutableStateOf(0)
@@ -163,7 +161,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
     fun select(target: Tab) {
         if (busy || setup != null) return
         aiJob?.cancel()
-        preview = null
         if (target == Tab.ANALYSIS && tab != target) ply = game?.cursor ?: 0
         tab = target
         if (target == Tab.ANALYSIS && game == null) {
@@ -176,7 +173,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
     fun back() {
         when {
             setup != null -> edit(null)
-            preview != null -> preview = null
             tab != Tab.PLAY -> select(Tab.PLAY)
             else -> onGoBack()
         }
@@ -185,7 +181,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
     fun configure(next: Preferences) {
         if (busy || !ready) return
         if (settings.size != next.size || settings.handicap != next.handicap) practice = null
-        preview = null
         settings = next
         componentScope.launch {
             preferenceWrites.withLock {
@@ -199,7 +194,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
         selfPlayPaused = match.mode == Mode.AI_VS_AI && match.cursor < match.frames.lastIndex
         engineFallback = false
         ply = match.cursor
-        preview = null
         practice = null
         setup = null
         flipped = match.mode == Mode.HUMAN_WHITE
@@ -216,7 +210,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
         aiSaveFailed = false
         engineFallback = false
         setup = null
-        preview = null
         flipped = false
         tab = Tab.PLAY
         if (board != null) {
@@ -242,7 +235,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
     fun edit(board: Position?) {
         if (busy) return
         aiJob?.cancel()
-        preview = null
         setup = board
         if (board == null) requestOpponent()
     }
@@ -266,15 +258,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
             if (next !== current) update(next)
             return
         }
-        if (point != PASS && current.position.stones[point] != EMPTY) {
-            preview = null
-            return
-        }
-        if (point != PASS && settings.placement(current.position.size) == Input.CONFIRM && preview != point) {
-            preview = point
-            return
-        }
-        preview = null
+        if (point != PASS && current.position.stones[point] != EMPTY) return
         submit(current, point)
     }
 
@@ -294,7 +278,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
         } else next
         service.save(committed, if (moved) committed.cursor else null)
         game = committed
-        preview = null
         showResult = committed.result.isNotEmpty()
         if (moved && committed.position.last != PASS && settings.sound) soundEvent++
         // 人工数子不可作为奖励依据。只有本局的远端引擎明确认输才进入奖励流程。

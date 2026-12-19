@@ -297,7 +297,7 @@ private fun ChessGameContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ChessPlayersRow(state, onPickAiFor, onShowOrigin, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
-                Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Box(contentAlignment = Alignment.Center) {
                         ChessBoard(
                             boardState = state.boardState,
@@ -307,6 +307,7 @@ private fun ChessGameContent(
                             bottomSide = state.bottomSide(),
                             checkNotice = if (state.status == GameStatus.CHECK) stringResource(R.string.chess_check) else "",
                             lastMove = lastMove,
+                            dragTargets = component::dragTargets,
                             onPieceDrop = component::onPieceDrop,
                         )
                         if (!state.isLoaded) CircularProgressIndicator()

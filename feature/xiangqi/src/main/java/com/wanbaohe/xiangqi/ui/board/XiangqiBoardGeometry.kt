@@ -22,7 +22,7 @@ package com.wanbaohe.xiangqi.ui.board
 import com.wanbaohe.boardgame.ui.boardPaddingForPieces
 
 /** 棋子直径与格距的比例,直径取两个方向格距里小的那个。 */
-private const val PIECE_TO_GAP_RATIO = 0.85f
+private const val PIECE_TO_GAP_RATIO = 0.89f
 
 /** 棋盘网格:9 路 × 10 线。 */
 private const val FILE_GAP_COUNT = 8f
