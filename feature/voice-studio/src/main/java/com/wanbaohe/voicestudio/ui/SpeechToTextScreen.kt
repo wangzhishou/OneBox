@@ -21,7 +21,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.provider.Settings
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,11 +37,20 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
@@ -89,7 +100,7 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
     }
     GlassButton(
         modifier = Modifier.fillMaxWidth(),
-        enabled = state.isRecognizing || state.sttStatus == SpeechEngineStatus.Ready,
+        enabled = !state.finishing && (state.isRecognizing || state.sttStatus == SpeechEngineStatus.Ready),
         onClick = {
             when {
                 state.isRecognizing -> recognition.finish()
@@ -107,11 +118,14 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
         }))
     }
     if (state.isRecognizing) {
-        if (state.importing && state.importProgress == 100) LinearProgressIndicator(Modifier.fillMaxWidth())
-        else LinearProgressIndicator(
-            progress = { if (state.importing) state.importProgress / 100f else state.rmsLevel },
+        state.recordingSince?.let {
+            RecordingTimer(it, if (state.selectedSttProvider == SttProviderType.CLOUD) CLOUD_LIMIT_MS else null)
+        }
+        if (state.finishing || (state.importing && state.importProgress == 100)) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else if (state.importing) LinearProgressIndicator(
+            progress = { state.importProgress / 100f },
             modifier = Modifier.fillMaxWidth(),
-        )
+        ) else MicLevelIndicator(recognition.rmsLevel)
         if (state.sttPartialText.isNotBlank()) Text(state.sttPartialText)
     } else when (state.fileStatus) {
         SpeechEngineStatus.Ready -> GlassTonalButton(
@@ -143,8 +157,42 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
             GlassTonalButton(onClick = { recognition.edit("") }) { Text(stringResource(R.string.clear)) }
         }
         GlassButton(onClick = {
-            component.updateDraft(text)
+            component.sendToSynthesis(text)
             component.selectTab(VoiceStudioTab.TTS)
         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.voice_studio_tab_tts)) }
     }
 }
+
+/** 独立订阅音量流, 避免高频 RMS 触发整页重组 */
+@Composable
+private fun MicLevelIndicator(rmsLevel: StateFlow<Float>) {
+    val level by rmsLevel.collectAsStateWithLifecycle()
+    LinearProgressIndicator(
+        progress = { level },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** 录音计时: 单独组合项按秒刷新, 不带动整页重组; 有上限时显示「已录 / 上限」 */
+@Composable
+private fun RecordingTimer(since: Long, limitMs: Long?) {
+    var elapsed by remember(since) { mutableLongStateOf(0L) }
+    LaunchedEffect(since) {
+        while (true) {
+            elapsed = SystemClock.elapsedRealtime() - since
+            delay(1000 - elapsed % 1000)
+        }
+    }
+    val shown = limitMs?.let { elapsed.coerceAtMost(it) } ?: elapsed
+    val near = limitMs != null && limitMs - elapsed <= 10_000
+    Text(
+        listOfNotNull(DateUtils.formatElapsedTime(shown / 1000), limitMs?.let { DateUtils.formatElapsedTime(it / 1000) })
+            .joinToString(" / "),
+        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.titleMedium,
+        color = if (near) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+/** 云端录音上限, 与 VoiceRecognizer.MAX_DURATION_MS / 网关 voiceSelfMaxSeconds 一致 */
+private const val CLOUD_LIMIT_MS = 60_000L

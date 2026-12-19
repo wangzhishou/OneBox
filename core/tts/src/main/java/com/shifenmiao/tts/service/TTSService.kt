@@ -137,4 +137,9 @@ interface TTSService {
      * 获取缓存总大小（字节）。
      */
     suspend fun getCacheSize(): Long
+
+    companion object {
+        /** 试听/测试音频的业务标签: 缓存被正式合成命中时会归入正式业务 */
+        const val PREVIEW_TAG = "tts-test"
+    }
 }

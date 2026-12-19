@@ -556,7 +556,7 @@ class GomokuRouterComponent @AssistedInject constructor(
 
     fun previewTTSConfig() {
         runSettingsAction(SettingsAction.PreviewTTSConfig) {
-            ttsService.synthesize(text = AppContext.getString(R.string.gomoku_tts_test_text), tag = "tts-test")
+            ttsService.synthesize(text = AppContext.getString(R.string.gomoku_tts_test_text), tag = TTSService.PREVIEW_TAG)
                 .onSuccess { file -> soundPlayer.playLocalFile(file) }
         }
     }

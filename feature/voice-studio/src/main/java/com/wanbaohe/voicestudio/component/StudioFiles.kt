@@ -85,8 +85,18 @@ class StudioFiles @Inject constructor(
         val send = withContext(Dispatchers.IO) {
             Intent(Intent.ACTION_SEND).apply {
                 if (path == null) {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, text)
+                    val bytes = text.toByteArray()
+                    if (bytes.size > MAX_SHARE_TEXT_BYTES) {
+                        val dir = storage.prepare(StorageDirectory.SPEECH_TEMP)
+                        val file = File(dir, "share-text.txt")
+                        file.writeBytes(bytes)
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file))
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    } else {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
                 } else {
                     val file = File(path)
                     require(file.isFile)
@@ -101,5 +111,6 @@ class StudioFiles @Inject constructor(
 
     companion object {
         const val MAX_MS = 10 * 60_000L
+        private const val MAX_SHARE_TEXT_BYTES = 100_000
     }
 }

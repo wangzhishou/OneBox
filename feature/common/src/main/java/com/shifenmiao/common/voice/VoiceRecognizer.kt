@@ -68,6 +68,13 @@ class VoiceRecognizer @Inject constructor(
     private var client: AsrStreamClient? = null
     private var recorder: PcmAudioRecorder? = null
     private var timeoutJob: Job? = null
+    private var scope: CoroutineScope? = null
+
+    @Volatile
+    private var finishing = false
+
+    /** 当前会话的状态写入口(见 [sessionPublisher]), 结束超时兜底复用以拿到同一份已定稿累计 */
+    private var sessionPublish: (AsrState) -> Unit = {}
 
     /** [prepare] 时定下的引擎, [start] 复用: 避免两次读取之间远程配置热切换导致 URL 与客户端不匹配 */
     @Volatile
@@ -108,15 +115,17 @@ class VoiceRecognizer @Inject constructor(
     /** 开始识别。防重入:先 cancel 掉上一轮。60s 上限到点自动 finish。 */
     fun start(url: String, appId: String, scope: CoroutineScope) {
         cancel()
+        this.scope = scope
         val session = sessionSeq.incrementAndGet()
-        val publish: (AsrState) -> Unit = { next -> if (sessionSeq.get() == session) _state.value = next }
+        val publish = sessionPublisher(session)
+        sessionPublish = publish
         _state.value = AsrState.Listening("")
         val newClient: AsrStreamClient = if (pendingEngine == VoiceInputEngine.SELF) {
             FunAsrClient(publish = publish).also { funAsr ->
                 funAsr.connect(wsUrl = url, token = resolveAuthToken())
             }
         } else {
-            IFlytekAsrClient(appId = appId, state = _state).also { iflytek ->
+            IFlytekAsrClient(appId = appId, publish = publish).also { iflytek ->
                 iflytek.connect(url)
             }
         }
@@ -139,19 +148,32 @@ class VoiceRecognizer @Inject constructor(
         }
     }
 
-    /** 用户主动说完:停录音、发结束帧,最终结果仍经 [state] 回调 */
+    /**
+     * 用户主动说完:停录音、发结束帧,最终结果仍经 [state] 回调。
+     * 连接保留到终态后由 [cancel] 统一关闭; 服务端迟迟不回终态时 [FINISH_TIMEOUT_MS] 后用已定稿内容收尾。
+     */
     fun finish() {
         timeoutJob?.cancel()
         timeoutJob = null
         recorder?.stop()
         recorder = null
-        client?.stop()
-        client = null
+        val active = client ?: return
+        if (finishing) return
+        finishing = true
+        active.stop()
+        val session = sessionSeq.get()
+        timeoutJob = scope?.launch {
+            delay(FINISH_TIMEOUT_MS)
+            val current = _state.value
+            if (sessionSeq.get() != session || current is AsrState.Finished || current is AsrState.Error) return@launch
+            sessionPublish(AsrState.Finished((current as? AsrState.Listening)?.partialText.orEmpty()))
+        }
     }
 
     /** 放弃:立即断开并复位状态(同时作废当前会话, 丢弃迟到的回调) */
     fun cancel() {
         sessionSeq.incrementAndGet()
+        finishing = false
         timeoutJob?.cancel()
         timeoutJob = null
         recorder?.stop()
@@ -160,6 +182,35 @@ class VoiceRecognizer @Inject constructor(
         client = null
         _rms.value = 0f
         _state.value = AsrState.Idle
+    }
+
+    /**
+     * 绑定会话的状态写入口: 迟到回调被丢弃; 在生产侧同步累计已定稿分段,
+     * 给 Listening/SegmentFinal 带上 committed、给 Finished 带上 fullText(避免 StateFlow 合并丢段)。
+     * 讯飞不发 SegmentFinal, committed 恒空, fullText 即其全文。
+     */
+    private fun sessionPublisher(session: Int): (AsrState) -> Unit {
+        val buffer = StringBuilder()
+        return publish@{ next ->
+            var cancelTimeout = false
+            synchronized(buffer) {
+                if (sessionSeq.get() != session) return@publish
+                val current = _state.value
+                if (current is AsrState.Finished || current is AsrState.Error) return@publish
+                val mapped = when (next) {
+                    is AsrState.Listening -> next.copy(committed = buffer.toString())
+                    is AsrState.SegmentFinal -> next.copy(committed = buffer.append(next.text).toString())
+                    is AsrState.Finished -> next.copy(fullText = buffer.toString() + next.text)
+                    else -> next
+                }
+                _state.value = mapped
+                cancelTimeout = mapped is AsrState.Finished || mapped is AsrState.Error
+            }
+            if (cancelTimeout) {
+                timeoutJob?.cancel()
+                timeoutJob = null
+            }
+        }
     }
 
     /** 自建识别地址: 由业务 baseUrl 推导 wss, 走网关反代(识别端口与内网都不出网关) */
@@ -179,6 +230,9 @@ class VoiceRecognizer @Inject constructor(
 
         /** 单次识别上限 60s */
         private const val MAX_DURATION_MS = 60_000L
+
+        /** 结束帧发出后等待终态的上限(自建引擎自身 4s 兜底优先) */
+        private const val FINISH_TIMEOUT_MS = 8_000L
 
         /** 自建语音识别反代端点(Go 网关) */
         private const val SELF_ASR_PATH = "/api/voice/asr/ws"

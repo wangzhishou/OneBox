@@ -179,7 +179,7 @@ internal fun TTSSettingsContent(
             isPreviewing = true
             runCatching {
                 val file = SpeechAccess.synthesize(
-                    ttsService, draftConfig, getString(R.string.tts_settings_preview_text), "tts-test",
+                    ttsService, draftConfig, getString(R.string.tts_settings_preview_text), TTSService.PREVIEW_TAG,
                 ) ?: return@runCatching
                 networkAudioPlayer.playLocalFile(file)
                 refreshCacheSize()

@@ -60,7 +60,8 @@ fun VoiceStudioScreen(component: VoiceStudioComponent) {
         onGoBack = component.onGoBack,
         showNavigationBarsPadding = false,
         actions = {
-            GlassIconButton(onClick = component::openSettings) {
+            // 顶部设置只对应 TTS 设置, 识别页不展示, 避免误导
+            if (state.activeTab == VoiceStudioTab.TTS) GlassIconButton(onClick = component::openSettings) {
                 Icon(Icons.Outlined.LineSettings, stringResource(R.string.profile_item_tts_settings))
             }
         },

@@ -84,37 +84,20 @@ class CloudSttProvider @Inject constructor(
                 return@callbackFlow
             }
             val (url, appId) = prepared
-            val confirmed = StringBuilder()
 
             currentId = sessionId
             voiceRecognizer.start(url = url, appId = appId, scope = this)
+            // 已定稿分段由 VoiceRecognizer 在生产侧累计(committed / fullText):
+            // 自建引擎 Finished.text 只是尾段, 讯飞 Finished.text 已是全文, 两者 fullText 语义一致。
             val stateJob = launch {
                 voiceRecognizer.state.collect { state ->
                     when (state) {
                         AsrState.Idle -> Unit
-                        is AsrState.Listening -> {
-                            val combined = if (confirmed.isEmpty()) {
-                                state.partialText
-                            } else {
-                                "$confirmed${state.partialText}"
-                            }
-                            trySend(SttEvent.Partial(combined))
-                        }
-
-                        is AsrState.SegmentFinal -> {
-                            if (state.text.isNotBlank()) {
-                                confirmed.append(state.text)
-                                trySend(SttEvent.Partial(confirmed.toString()))
-                            }
-                        }
+                        is AsrState.Listening -> trySend(SttEvent.Partial(state.committed + state.partialText))
+                        is AsrState.SegmentFinal -> trySend(SttEvent.Partial(state.committed))
 
                         is AsrState.Finished -> {
-                            val result = if (state.text.isNotBlank()) {
-                                state.text
-                            } else {
-                                confirmed.toString()
-                            }
-                            trySend(SttEvent.Final(result))
+                            trySend(SttEvent.Final(state.fullText))
                             close()
                         }
 

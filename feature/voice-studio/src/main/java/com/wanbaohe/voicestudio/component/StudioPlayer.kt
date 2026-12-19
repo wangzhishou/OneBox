@@ -34,49 +34,61 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-data class Playback(val playing: Boolean = false, val position: Long = 0, val duration: Long = 0)
+data class Playback(val playing: Boolean = false, val position: Long = 0, val duration: Long = 0, val path: String? = null)
 
 class StudioPlayer @Inject constructor(@ApplicationContext private val context: Context) {
     val state = MutableStateFlow(Playback())
     private var player: ExoPlayer? = null
     private var ticker: Job? = null
+    private var onErrorCallback: (() -> Unit)? = null
+    private var activeScope: CoroutineScope? = null
+
+    /** 当前装载的音频(正式作品或试听) */
+    var path: String? = null
+        private set
 
     fun play(scope: CoroutineScope, path: String, onError: () -> Unit, autoPlay: Boolean = true) {
-        release()
-        val engine = ExoPlayer.Builder(context).build()
-        player = engine
-        engine.setAudioAttributes(AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
-        engine.setHandleAudioBecomingNoisy(true)
-        engine.addListener(object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (engine !== player) return
-                ticker?.cancel()
-                refresh()
-                if (isPlaying) ticker = scope.launch {
-                    while (isActive) {
-                        delay(300)
-                        refresh()
+        ticker?.cancel()
+        this.path = path
+        this.onErrorCallback = onError
+        this.activeScope = scope
+        val engine = player ?: ExoPlayer.Builder(context).build().also { created ->
+            created.setAudioAttributes(AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
+            created.setHandleAudioBecomingNoisy(true)
+            created.addListener(object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (created !== player) return
+                    ticker?.cancel()
+                    refresh()
+                    if (isPlaying) ticker = activeScope?.launch {
+                        while (isActive) {
+                            delay(300)
+                            refresh()
+                        }
                     }
                 }
-            }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (engine === player) refresh()
-            }
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (created === player) refresh()
+                }
 
-            override fun onPlayerError(error: PlaybackException) {
-                if (engine !== player) return
-                release()
-                onError()
-            }
-        })
+                override fun onPlayerError(error: PlaybackException) {
+                    if (created !== player) return
+                    val callback = onErrorCallback
+                    release()
+                    callback?.invoke()
+                }
+            })
+            player = created
+        }
         engine.setMediaItem(MediaItem.fromUri(Uri.fromFile(File(path))))
         engine.prepare()
-        if (autoPlay) engine.play()
+        if (autoPlay) engine.play() else engine.pause()
+        refresh()
     }
 
     private fun refresh() {
-        player?.let { state.value = Playback(it.isPlaying, it.currentPosition, it.duration.coerceAtLeast(0)) }
+        player?.let { state.value = Playback(it.isPlaying, it.currentPosition, it.duration.coerceAtLeast(0), path) }
     }
 
     fun prepareIfNeeded(scope: CoroutineScope, path: String, onError: () -> Unit) {
@@ -101,6 +113,9 @@ class StudioPlayer @Inject constructor(@ApplicationContext private val context: 
         ticker?.cancel()
         val old = player
         player = null
+        path = null
+        onErrorCallback = null
+        activeScope = null
         old?.release()
         state.value = Playback()
     }

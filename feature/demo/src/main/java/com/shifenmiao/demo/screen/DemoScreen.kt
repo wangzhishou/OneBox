@@ -756,6 +756,10 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie,
     ) { Screen.VideoTools() },
     DemoNavigationEntry(
+        getString(R.string.voice_studio_title),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,
+    ) { Screen.VoiceStudio() },
+    DemoNavigationEntry(
         getString(R.string.noise_meter),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,
     ) { Screen.NoiseMeter },

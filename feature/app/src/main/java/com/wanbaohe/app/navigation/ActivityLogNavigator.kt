@@ -80,6 +80,7 @@ object ActivityLogNavigator {
             ActivityCategory.BLESSING_WALL -> resolveBlessingWall(payload)
             ActivityCategory.ICHING -> resolveIChing(payload)
             ActivityCategory.VIDEO_TOOLS -> resolveVideoTools(payload)
+            ActivityCategory.AUDIO_EDIT -> resolveByScreenRoute(entry) ?: Screen.VoiceStudio()
             ActivityCategory.PASSWORD_VAULT -> resolvePasswordVault(payload)
             else -> resolveByScreenRoute(entry)
         }

@@ -613,7 +613,7 @@ class ChessRouterComponent @AssistedInject constructor(
 
     fun previewTTSConfig() {
         runSettingsAction(SettingsAction.PreviewTTSConfig) {
-            ttsService.synthesize(text = AppContext.getString(R.string.chess_tts_test_text), tag = "tts-test")
+            ttsService.synthesize(text = AppContext.getString(R.string.chess_tts_test_text), tag = TTSService.PREVIEW_TAG)
                 .onSuccess { file -> soundPlayer.playLocalFile(file) }
         }
     }

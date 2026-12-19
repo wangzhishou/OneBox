@@ -27,7 +27,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -42,17 +41,23 @@ import java.util.concurrent.atomic.AtomicInteger
 sealed interface AsrState {
     data object Idle : AsrState
 
-    /** 当前这一段的中间结果(边说边出字) */
-    data class Listening(val partialText: String) : AsrState
+    /**
+     * 当前这一段的中间结果(边说边出字)。
+     * [committed] 为本会话此前已定稿的各段(由 VoiceRecognizer 在生产侧累计, 不受 StateFlow 合并影响)。
+     */
+    data class Listening(val partialText: String, val committed: String = "") : AsrState
 
     /**
      * 检测到停顿时该段的定稿文本(自建引擎: 该段已用 SenseVoice 重跑)。
      * UI 收到后应立刻回填输入框,**但面板继续收音**;[seq] 保证连续两段文本相同时也能各回填一次。
      */
-    data class SegmentFinal(val text: String, val seq: Int) : AsrState
+    data class SegmentFinal(val text: String, val seq: Int, val committed: String = "") : AsrState
 
-    /** 用户主动说完: 回填并在尾段处理后关闭面板 */
-    data class Finished(val text: String) : AsrState
+    /**
+     * 用户主动说完: 回填并在尾段处理后关闭面板。
+     * [text] 只是尾段(自建引擎)或全文(讯飞); [fullText] 恒为本会话完整定稿文本, 需要全文的调用方(工坊/计费)用它。
+     */
+    data class Finished(val text: String, val fullText: String = text) : AsrState
 
     data class Error(val message: String) : AsrState
 }
@@ -66,7 +71,7 @@ sealed interface AsrState {
  */
 class IFlytekAsrClient(
     private val appId: String,
-    private val state: MutableStateFlow<AsrState>,
+    private val publish: (AsrState) -> Unit,
 ) : AsrStreamClient {
 
     private val httpClient = OkHttpClient.Builder()
@@ -88,6 +93,10 @@ class IFlytekAsrClient(
     @Volatile
     private var cancelled = false
 
+    /** 已产出最终结果: 之后的中间结果/连接失败不再上报 */
+    @Volatile
+    private var finished = false
+
     fun connect(wsUrl: String) {
         val request = Request.Builder().url(wsUrl).build()
         webSocket = httpClient.newWebSocket(request, object : WebSocketListener() {
@@ -104,8 +113,8 @@ class IFlytekAsrClient(
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (!cancelled && state.value !is AsrState.Finished) {
-                    state.value = AsrState.Error(t.message ?: "WebSocket failure")
+                if (!cancelled && !finished) {
+                    publish(AsrState.Error(t.message ?: "WebSocket failure"))
                 }
             }
         })
@@ -206,7 +215,7 @@ class IFlytekAsrClient(
                 val message = header.str("message") ?: "asr error"
                 // 联调定位:logcat 过滤 IFlytekAsr 可看到讯飞错误码与 sid(提工单用)
                 android.util.Log.e("IFlytekAsr", "asr error code=$code message=$message sid=$sid")
-                state.value = AsrState.Error("$code: $message")
+                publish(AsrState.Error("$code: $message"))
                 return
             }
             ((root["payload"] as? JsonObject)
@@ -227,7 +236,7 @@ class IFlytekAsrClient(
             // 兜底:服务端若按纯文本返回(未带 JSON 结构),整片按追加处理
             synchronized(segments) { segments.add(decoded) }
             val full = synchronized(segments) { segments.joinToString("") }
-            if (state.value !is AsrState.Finished) state.value = AsrState.Listening(full)
+            if (!finished) publish(AsrState.Listening(full))
             return
         }
         val obj = AppJson.parseToJsonElement(decoded) as? JsonObject ?: return
@@ -263,16 +272,20 @@ class IFlytekAsrClient(
         }
         val full = synchronized(segments) { segments.joinToString("") }
         if ((obj["ls"] as? JsonPrimitive)?.contentOrNull.equals("true", ignoreCase = true)) {
-            state.value = AsrState.Finished(full)
-        } else if (state.value !is AsrState.Finished) {
-            state.value = AsrState.Listening(full)
+            finishWith(full)
+        } else if (!finished) {
+            publish(AsrState.Listening(full))
         }
     }
 
+    private fun finishWith(text: String) {
+        if (finished) return
+        finished = true
+        publish(AsrState.Finished(text))
+    }
+
     private fun finishWithSegments() {
-        if (state.value !is AsrState.Finished) {
-            state.value = AsrState.Finished(synchronized(segments) { segments.joinToString("") })
-        }
+        finishWith(synchronized(segments) { segments.joinToString("") })
         runCatching { webSocket?.close(1000, "done") }
     }
 

@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,6 +43,10 @@ class StudioRecognition(
     private val state: MutableStateFlow<VoiceStudioUiState>,
     private var pending: Uri?,
 ) {
+    private val _rmsLevel = MutableStateFlow(0f)
+    /** 高频录音音量独立流, 避免带动整页 Compose 重组 */
+    val rmsLevel = _rmsLevel.asStateFlow()
+
     private var listening = false
     private var task: Job? = null
     private var checking: Job? = null
@@ -97,8 +102,9 @@ class StudioRecognition(
         if (state.value.isRecognizing) return
         val id = UUID.randomUUID().toString()
         active = provider to id
+        _rmsLevel.value = 0f
         state.update { it.copy(isRecognizing = true, importing = uri != null, importProgress = 0,
-            rmsLevel = 0f, sttPartialText = "", sttError = null) }
+            sttPartialText = "", sttError = null) }
         task = scope.launch {
             try {
                 val proxy = service.isProxyRoute(provider)
@@ -127,15 +133,18 @@ class StudioRecognition(
         service.recognize(provider, id, input).collect { event ->
             if (active?.second != id) return@collect
             when (event) {
-                SttEvent.Ready -> listening = true
-                is SttEvent.Rms -> state.update { it.copy(rmsLevel = event.level) }
+                SttEvent.Ready -> {
+                    listening = true
+                    if (input is SttInputSource.Microphone)
+                        state.update { it.copy(recordingSince = android.os.SystemClock.elapsedRealtime()) }
+                }
+                is SttEvent.Rms -> _rmsLevel.value = event.level
                 is SttEvent.Partial -> state.update { it.copy(sttPartialText = event.text) }
                 is SttEvent.Error -> state.update { it.copy(sttError = R.string.voice_studio_recognition_failed) }
                 is SttEvent.Final -> {
                     if (event.text.isNotBlank()) {
                         if (proxy) SpeechAccess.charge(SpeechAccess.cost(event.text))
-                        state.update { old -> old.copy(sttFinalText = listOf(old.sttFinalText, event.text)
-                            .filter(String::isNotBlank).joinToString("\n"), sttPartialText = "") }
+                        state.update { old -> old.copy(sttFinalText = merge(old.sttFinalText, event.text), sttPartialText = "") }
                     } else state.update { it.copy(sttError = R.string.voice_studio_recognition_failed) }
                 }
             }
@@ -145,14 +154,24 @@ class StudioRecognition(
     fun finish() {
         val (provider, id) = active ?: return
         if (state.value.importing || !listening) cancel()
-        else scope.launch { service.finish(provider, id) }
+        else if (!state.value.finishing) {
+            state.update { it.copy(finishing = true, recordingSince = null) }
+            scope.launch { service.finish(provider, id) }
+        }
     }
 
+    /** 任务结束(成功/失败/取消)都把未定稿的已识别内容并入结果, 不随状态复位丢失 */
     private fun reset() {
         active = null
         listening = false
-        state.update { it.copy(isRecognizing = false, importing = false, rmsLevel = 0f, sttPartialText = "") }
+        _rmsLevel.value = 0f
+        state.update { old ->
+            old.copy(isRecognizing = false, importing = false, finishing = false, recordingSince = null,
+                sttPartialText = "", sttFinalText = merge(old.sttFinalText, old.sttPartialText))
+        }
     }
+
+    private fun merge(old: String, new: String) = listOf(old, new).filter(String::isNotBlank).joinToString("\n")
 
     fun cancel() {
         checking?.cancel()

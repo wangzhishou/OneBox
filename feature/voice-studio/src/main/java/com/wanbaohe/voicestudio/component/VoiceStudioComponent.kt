@@ -68,7 +68,12 @@ class VoiceStudioComponent @AssistedInject constructor(
     } ?: TTSProviderType.SYSTEM
     private val state = MutableStateFlow(
         VoiceStudioUiState(
-            activeTab = if (initialUri != null) VoiceStudioTab.STT else VoiceStudioTab.fromKey(initialTab),
+            activeTab = when {
+                initialUri != null -> VoiceStudioTab.STT
+                // 只带文字、未指定 Tab 的外部入口: 文字写入的是合成草稿, 直接进合成页
+                initialTab.isNullOrBlank() && initialText.isNotBlank() -> VoiceStudioTab.TTS
+                else -> VoiceStudioTab.fromKey(initialTab)
+            },
             draft = initialText,
             ttsProviders = choices,
             selectedTtsProvider = initialType,
@@ -80,6 +85,28 @@ class VoiceStudioComponent @AssistedInject constructor(
     val history = ttsService.getAudiosByTag(TAG)
     private var synthesis: Job? = null
     private var refresh: Job? = null
+
+    init {
+        restoreDrafts()
+    }
+
+    /** 进程被回收后恢复上次离开时的转写结果与合成草稿(只填空位, 不覆盖外部传入或已输入的内容) */
+    private fun restoreDrafts() = componentScope.launch {
+        val (stt, tts) = withContext(Dispatchers.IO) {
+            prefs.getString(KEY_STT_DRAFT, null).orEmpty() to prefs.getString(KEY_TTS_DRAFT, null).orEmpty()
+        }
+        state.update {
+            it.copy(
+                sttFinalText = it.sttFinalText.ifBlank { stt },
+                draft = it.draft.ifBlank { tts },
+            )
+        }
+    }
+
+    private fun saveDrafts() {
+        val current = state.value
+        prefs.edit().putString(KEY_STT_DRAFT, current.sttFinalText).putString(KEY_TTS_DRAFT, current.draft).apply()
+    }
 
     fun resume() {
         recognition.refresh()
@@ -142,6 +169,12 @@ class VoiceStudioComponent @AssistedInject constructor(
         state.update { it.copy(draft = text) }
     }
 
+    /** 识别结果送去合成: 已有不同草稿时追加到末尾, 不覆盖用户已写的内容 */
+    fun sendToSynthesis(text: String) {
+        val draft = state.value.draft
+        updateDraft(if (draft.isBlank() || draft.contains(text)) draft.ifBlank { text } else "${draft.trimEnd()}\n$text")
+    }
+
     fun selectVoice(id: String) {
         invalidate()
         val type = state.value.selectedTtsProvider
@@ -172,11 +205,15 @@ class VoiceStudioComponent @AssistedInject constructor(
         val request = config(current.selectedTtsProvider).copy(
             defaultVoice = current.selectedVoiceId, defaultSpeed = current.speed,
         )
-        invalidate()
-        state.update { it.copy(isSynthesizing = true) }
+        // 试听不动正式作品: 只停掉当前播放, 保留上次合成结果的播放/保存/分享入口
+        if (preview == null) invalidate() else {
+            synthesis?.cancel()
+            player.release()
+        }
+        state.update { it.copy(isSynthesizing = true, ttsError = null) }
         synthesis = componentScope.launch {
             try {
-                val file = SpeechAccess.synthesize(ttsService, request, text, if (preview == null) TAG else "tts-test")
+                val file = SpeechAccess.synthesize(ttsService, request, text, if (preview == null) TAG else TTSService.PREVIEW_TAG)
                 ensureActive()
                 if (file != null) showAudio(file, preview == null)
             } catch (e: CancellationException) {
@@ -192,18 +229,23 @@ class VoiceStudioComponent @AssistedInject constructor(
 
     private suspend fun showAudio(file: File, exportable: Boolean) {
         val size = withContext(Dispatchers.IO) { file.length() }
-        if (size == 0L) return playbackFailed()
+        if (size == 0L) return if (exportable) playbackFailed() else previewFailed()
         if (exportable) state.update { it.copy(synthesizedAudioPath = file.path, audioSize = size) }
-        player.play(componentScope, file.path, ::playbackFailed)
+        player.play(componentScope, file.path, if (exportable) ::playbackFailed else ::previewFailed)
     }
 
     private fun playbackFailed() {
         state.update { it.copy(synthesizedAudioPath = null, ttsError = R.string.attachment_read_failed) }
     }
 
+    private fun previewFailed() {
+        state.update { it.copy(ttsError = R.string.attachment_read_failed) }
+    }
+
     fun togglePlayback() {
         val path = state.value.synthesizedAudioPath ?: return
-        if (!player.toggle()) player.play(componentScope, path, ::playbackFailed)
+        // 播放器里可能是试听音频, 此时切回正式作品
+        if (player.path != path || !player.toggle()) player.play(componentScope, path, ::playbackFailed)
     }
 
     fun restore(entry: TTSAudioEntry) {
@@ -244,9 +286,14 @@ class VoiceStudioComponent @AssistedInject constructor(
         refresh?.cancel()
         synthesis?.cancel()
         state.update { it.copy(isSynthesizing = false) }
+        saveDrafts()
     }
 
-    private companion object { const val TAG = "voice-studio" }
+    private companion object {
+        const val TAG = "voice-studio"
+        const val KEY_STT_DRAFT = "draft_stt"
+        const val KEY_TTS_DRAFT = "draft_tts"
+    }
 
     @AssistedFactory
     fun interface Factory {

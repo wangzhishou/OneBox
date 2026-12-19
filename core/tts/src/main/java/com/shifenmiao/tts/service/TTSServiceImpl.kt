@@ -30,11 +30,13 @@ import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SpeechVoiceOption
+import com.wanbaohe.tts.service.SystemTTSProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -122,8 +124,15 @@ class TTSServiceImpl @Inject constructor(
             }
 
             if (!forceRefresh) {
-                cacheManager.getCacheFile(hash, extension)?.let { cachedFile ->
-                    audioRepository.getAudioByHash(hash)?.let { return@runCatching cachedFile }
+                cacheManager.getCacheFile(hash, extension)?.takeIf { it.length() > 0L }?.let { cachedFile ->
+                    audioRepository.getAudioByHash(hash)?.let { cached ->
+                        // 试听产生的缓存被正式合成命中时归入正式业务, 否则这次作品在历史里找不到;
+                        // 其它业务的记录不抢占(正式作品与缓存解耦需要独立作品表)
+                        if (cached.tag == TTSService.PREVIEW_TAG && tag != TTSService.PREVIEW_TAG) {
+                            audioRepository.saveAudio(cached.copy(tag = tag, createdAt = System.currentTimeMillis()))
+                        }
+                        return@runCatching cachedFile
+                    }
                 }
             }
 
@@ -238,6 +247,11 @@ class TTSServiceImpl @Inject constructor(
             append(config.model)
             append('|')
             append(config.resolveBaseUrl().trim())
+            // 系统默认音色按当前语言实时解析, 语言变了不能复用旧语言的音频
+            if (config.providerType == TTSProviderType.SYSTEM && voice == SystemTTSProvider.DEFAULT_VOICE) {
+                append('|')
+                append(Locale.getDefault().toLanguageTag())
+            }
         }
         return MessageDigest.getInstance("SHA-256")
             .digest(content.toByteArray())

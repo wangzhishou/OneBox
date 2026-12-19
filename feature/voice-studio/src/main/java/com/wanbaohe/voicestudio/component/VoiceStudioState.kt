@@ -43,7 +43,10 @@ data class VoiceStudioUiState(
     val selectedSttProvider: SttProviderType = SttProviderType.SYSTEM,
     val sttStatus: SpeechEngineStatus? = null,
     val isRecognizing: Boolean = false,
-    val rmsLevel: Float = 0f,
+    /** 已请求结束录音, 正在等待最终结果 */
+    val finishing: Boolean = false,
+    /** 麦克风录音开始时刻(elapsedRealtime), 用于录音计时 */
+    val recordingSince: Long? = null,
     val sttPartialText: String = "",
     val sttFinalText: String = "",
     val sttError: Int? = null,

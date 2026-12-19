@@ -53,6 +53,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SpeechVoiceOption
+import com.wanbaohe.voicestudio.component.Playback
 import com.wanbaohe.voicestudio.component.VoiceStudioComponent
 import com.wanbaohe.voicestudio.component.VoiceStudioUiState
 import java.util.Locale
@@ -113,7 +114,9 @@ internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStu
 
 @Composable
 private fun AudioResult(component: VoiceStudioComponent, path: String, size: Long) {
-    val playback by component.player.state.collectAsStateWithLifecycle()
+    val latest by component.player.state.collectAsStateWithLifecycle()
+    // 试听占用播放器时, 作品条不显示试听的进度
+    val playback = latest.takeIf { it.path == path } ?: Playback()
     val extension = path.substringAfterLast('.')
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(
         if (extension == "wav") "audio/wav" else "audio/mpeg",
@@ -160,11 +163,22 @@ private fun VoicePicker(component: VoiceStudioComponent, state: VoiceStudioUiSta
         var filter by remember { mutableStateOf("") }
         GlassOutlinedTextField(filter, { filter = it }, Modifier.fillMaxWidth().padding(16.dp),
             label = { Text(stringResource(R.string.search)) }, singleLine = true)
-        val voices = remember(state.ttsVoices, filter) {
-            state.ttsVoices.filter {
-                val locale = Locale.forLanguageTag(it.languageTag)
-                "${locale.displayName} ${it.languageTag} ${it.displayName} ${it.id}".contains(filter.trim(), true)
-            }.sortedByDescending { Locale.forLanguageTag(it.languageTag).language == Locale.getDefault().language }
+        val indexedVoices = remember(state.ttsVoices) {
+            val defaultLang = Locale.getDefault().language
+            state.ttsVoices.map { voice ->
+                val locale = Locale.forLanguageTag(voice.languageTag)
+                val displayName = locale.displayName
+                Triple(
+                    voice,
+                    "$displayName ${voice.languageTag} ${voice.displayName} ${voice.id}".lowercase(Locale.ROOT),
+                    locale.language == defaultLang,
+                )
+            }.sortedByDescending { it.third }
+        }
+        val voices = remember(indexedVoices, filter) {
+            val query = filter.trim().lowercase(Locale.ROOT)
+            if (query.isEmpty()) indexedVoices.map { it.first }
+            else indexedVoices.filter { it.second.contains(query) }.map { it.first }
         }
         LazyColumn(Modifier.heightIn(max = 420.dp).padding(horizontal = 16.dp)) {
             if (voices.isEmpty()) item { Text(stringResource(R.string.load_empty_toast)) }
