@@ -156,6 +156,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeightResize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeiqi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZip
 import com.t8rin.imagetoolbox.core.resources.icons.EditAlt
@@ -412,6 +413,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.CloudStorage -> "CloudStorage"
     is Screen.XiangqiRouter -> "XiangqiRouter"
     is Screen.GomokuRouter -> "GomokuRouter"
+    is Screen.WeiqiRouter -> "WeiqiRouter"
     is Screen.ChessRouter -> "ChessRouter"
     is Screen.BackupCenter -> "Backup_Center"
     Main -> ""
@@ -534,6 +536,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.Game2048 -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGame2048
     is Screen.XiangqiRouter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineXiangqi
     is Screen.GomokuRouter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGomoku
+    is Screen.WeiqiRouter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWeiqi
     is Screen.ChessRouter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChess
     is Screen.Survive30s -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSurvive30s
     is Screen.Pinball -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePinball
@@ -886,6 +889,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.MeasurementTools,
                     Screen.XiangqiRouter(),
                     Screen.GomokuRouter(),
+                    Screen.WeiqiRouter(),
                     Screen.ChessRouter(),
                     Screen.PasswordVault(),
                     Screen.Authenticator2FA,

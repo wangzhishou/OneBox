@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.router
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -73,22 +74,22 @@ fun GomokuRouterScreen(component: GomokuRouterComponent) {
     val tabs = listOf(
         BoardGameTab(
             id = GomokuRouterComponent.Tab.Play.name,
-            label = stringResource(R.string.gomoku_tab_play),
+            label = stringResource(BoardGameR.string.boardgame_tab_play),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSportsEsports,
         ),
         BoardGameTab(
             id = GomokuRouterComponent.Tab.Analyze.name,
-            label = stringResource(R.string.gomoku_tab_analyze),
+            label = stringResource(BoardGameR.string.boardgame_tab_analyze),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAnalytics,
         ),
         BoardGameTab(
             id = GomokuRouterComponent.Tab.Library.name,
-            label = stringResource(R.string.gomoku_tab_library),
+            label = stringResource(BoardGameR.string.boardgame_tab_library),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
         ),
         BoardGameTab(
             id = GomokuRouterComponent.Tab.Settings.name,
-            label = stringResource(R.string.gomoku_tab_settings),
+            label = stringResource(BoardGameR.string.boardgame_tab_settings),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
         ),
     )
@@ -153,7 +154,7 @@ fun GomokuRouterScreen(component: GomokuRouterComponent) {
 
                 GomokuRouterComponent.Child.AnalysisHome -> GomokuEmptyQuickPanel(
                     component = component.libraryComponent,
-                    headline = stringResource(R.string.gomoku_empty_analyze_title),
+                    headline = stringResource(BoardGameR.string.boardgame_empty_analyze_title),
                     subline = stringResource(R.string.gomoku_empty_analyze_message),
                     modifier = contentModifier,
                 )

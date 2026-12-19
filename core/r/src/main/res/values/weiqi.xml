@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Go</string>
+    <string name="weiqi_description">Play Go on 9, 13 or 19 lines, review games and exchange SGF records.</string>
+    <string name="weiqi_size">Board size</string>
+    <string name="weiqi_komi">Komi</string>
+    <string name="weiqi_handicap">Handicap</string>
+    <string name="weiqi_pass">Pass</string>
+    <string name="weiqi_count">Score</string>
+    <string name="weiqi_dead">Tap a group to mark dead stones. Agree on the result or resume play.</string>
+    <string name="weiqi_captures">Captured %1$d</string>
+    <string name="weiqi_input">Placement</string>
+    <string name="weiqi_tap">Tap</string>
+    <string name="weiqi_confirm">Tap twice</string>
+    <string name="weiqi_drag">Drag</string>
+    <string name="weiqi_illegal">Illegal move or position</string>
+    <string name="weiqi_invalid">Invalid or unsupported SGF</string>
+    <string name="weiqi_ai">Offline AI · Beginner</string>
+    <string name="weiqi_sgf">Import SGF main line</string>
+    <string name="weiqi_flip">Flip board</string>
+    <string name="weiqi_next">Next to play</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Move numbers</string>
+</resources>

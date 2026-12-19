@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -47,7 +48,7 @@ internal fun GomokuOriginDialog(origin: GameOrigin, onOpenSource: () -> Unit, on
         text = {
             Column {
                 Text(origin.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.gomoku_setup_source_ply, origin.ply))
+                Text(stringResource(BoardGameR.string.boardgame_setup_source_ply, origin.ply))
                 Box(Modifier.heightIn(max = 300.dp), contentAlignment = Alignment.Center) {
                     GomokuBoard(FenCodec.parse(origin.fen), null, emptySet(), { _, _ -> })
                 }
@@ -58,6 +59,6 @@ internal fun GomokuOriginDialog(origin: GameOrigin, onOpenSource: () -> Unit, on
                 Text(stringResource(R.string.gomoku_setup_open_source), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, colors = accentTextButtonColors()) { Text(stringResource(R.string.gomoku_close)) } },
+        dismissButton = { TextButton(onClick = onDismiss, colors = accentTextButtonColors()) { Text(stringResource(BoardGameR.string.boardgame_close)) } },
     )
 }

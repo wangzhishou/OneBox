@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">囲碁</string>
+    <string name="weiqi_description">9路・13路・19路で対局し、棋譜を再生・SGF形式で入出力できます。</string>
+    <string name="weiqi_size">盤のサイズ</string>
+    <string name="weiqi_komi">コミ</string>
+    <string name="weiqi_handicap">置き石</string>
+    <string name="weiqi_pass">パス</string>
+    <string name="weiqi_count">終局計算</string>
+    <string name="weiqi_dead">死に石をタップして双方で確認します。異議があれば対局を再開できます。</string>
+    <string name="weiqi_captures">アゲハマ %1$d</string>
+    <string name="weiqi_input">着手方法</string>
+    <string name="weiqi_tap">タップ</string>
+    <string name="weiqi_confirm">再タップで確定</string>
+    <string name="weiqi_drag">ドラッグ</string>
+    <string name="weiqi_illegal">禁手または無効な局面です</string>
+    <string name="weiqi_invalid">無効または未対応のSGF棋譜です</string>
+    <string name="weiqi_ai">オフラインAI・入門</string>
+    <string name="weiqi_sgf">SGFの本譜を読み込む</string>
+    <string name="weiqi_flip">盤を反転</string>
+    <string name="weiqi_next">次の手番</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">手数を表示</string>
+</resources>

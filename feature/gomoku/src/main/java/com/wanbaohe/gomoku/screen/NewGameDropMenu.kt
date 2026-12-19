@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.storage.RemoteConfigStorage
@@ -91,10 +92,10 @@ fun NewGameDropMenu(
     val aiChatTitle = stringResource(com.shifenmiao.core.R.string.ai_chat_title)
     val aiCreateFallback = stringResource(com.shifenmiao.core.R.string.ai_chat_quick_start_20)
 
-    val localTitle = stringResource(R.string.gomoku_mode_local)
-    val aiTitle = stringResource(R.string.gomoku_mode_ai)
+    val localTitle = stringResource(BoardGameR.string.boardgame_mode_local)
+    val aiTitle = stringResource(BoardGameR.string.boardgame_mode_ai)
     val aiVsAiTitle = stringResource(R.string.gomoku_mode_ai_vs_ai)
-    val importedGameTitle = stringResource(R.string.gomoku_imported_game_title)
+    val importedGameTitle = stringResource(BoardGameR.string.boardgame_imported_game_title)
     val importedFenTitle = stringResource(R.string.gomoku_imported_fen_title)
 
     Box(modifier = modifier) {
@@ -273,7 +274,7 @@ fun NewGameDropMenu(
 
     if (importFen) {
         GomokuImportDialog(
-            title = stringResource(R.string.gomoku_import_dialog_title),
+            title = stringResource(BoardGameR.string.boardgame_import_dialog_title),
             hint = stringResource(R.string.gomoku_import_hint_fen),
             onDismiss = { importFen = false },
             onConfirm = { text ->
@@ -285,7 +286,7 @@ fun NewGameDropMenu(
 
     if (importJson) {
         GomokuImportDialog(
-            title = stringResource(R.string.gomoku_import_dialog_title),
+            title = stringResource(BoardGameR.string.boardgame_import_dialog_title),
             hint = stringResource(R.string.gomoku_import_hint_json),
             onDismiss = { importJson = false },
             onConfirm = { text ->

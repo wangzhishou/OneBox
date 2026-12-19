@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Ґо</string>
+    <string name="weiqi_description">Грайте на 9, 13 чи 19 лініях, переглядайте партії й обмінюйтеся файлами SGF.</string>
+    <string name="weiqi_size">Розмір дошки</string>
+    <string name="weiqi_komi">Комі</string>
+    <string name="weiqi_handicap">Фора</string>
+    <string name="weiqi_pass">Пас</string>
+    <string name="weiqi_count">Підрахунок</string>
+    <string name="weiqi_dead">Позначте мертві групи. Підтвердьте результат удвох або продовжте гру.</string>
+    <string name="weiqi_captures">Взято %1$d</string>
+    <string name="weiqi_input">Розміщення</string>
+    <string name="weiqi_tap">Дотик</string>
+    <string name="weiqi_confirm">Два дотики</string>
+    <string name="weiqi_drag">Перетягування</string>
+    <string name="weiqi_illegal">Неприпустимий хід або позиція</string>
+    <string name="weiqi_invalid">Хибний або непідтримуваний SGF</string>
+    <string name="weiqi_ai">ШІ офлайн · Початківець</string>
+    <string name="weiqi_sgf">Імпорт головної лінії SGF</string>
+    <string name="weiqi_flip">Повернути дошку</string>
+    <string name="weiqi_next">Хід</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Номери ходів</string>
+</resources>

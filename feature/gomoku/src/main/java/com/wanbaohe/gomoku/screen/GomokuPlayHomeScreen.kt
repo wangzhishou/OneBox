@@ -108,7 +108,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
                     BoardCover {
                         BoardGamePillButton(
                             label = stringResource(
-                                if (state.isUpdating) R.string.gomoku_starting else R.string.gomoku_start_play,
+                                if (state.isUpdating) R.string.gomoku_starting else BoardGameR.string.boardgame_start_play,
                             ),
                             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
                             onClick = component::startPreparation,
@@ -131,7 +131,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
         ) {
             val barEnabled = state.isLoaded && !state.isUpdating
             BoardGamePillButton(
-                label = stringResource(R.string.gomoku_setup_action),
+                label = stringResource(BoardGameR.string.boardgame_setup_action),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                 onClick = component::beginPreparationSetup,
                 enabled = barEnabled,
@@ -196,7 +196,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
     if (importFen) {
         val importedFenTitle = stringResource(R.string.gomoku_imported_fen_title)
         GomokuImportDialog(
-            title = stringResource(R.string.gomoku_import_dialog_title),
+            title = stringResource(BoardGameR.string.boardgame_import_dialog_title),
             hint = stringResource(R.string.gomoku_import_hint_fen),
             onDismiss = { importFen = false },
             onConfirm = { text ->

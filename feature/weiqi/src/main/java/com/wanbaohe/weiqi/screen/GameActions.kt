@@ -1,0 +1,231 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+ */
+
+package com.wanbaohe.weiqi.screen
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
+import com.t8rin.imagetoolbox.core.resources.icons.line.*
+import com.wanbaohe.boardgame.R as B
+import com.wanbaohe.boardgame.model.BoardGameAction
+import com.wanbaohe.boardgame.model.BoardGameSideOption
+import com.wanbaohe.boardgame.ui.*
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.weiqi.domain.*
+import com.wanbaohe.weiqi.router.WeiqiRouterComponent
+
+@Composable
+internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (Panel) -> Unit) {
+    val immersive = LocalBoardGameImmersiveModeState.current
+    val enabled = !component.busy
+    val pending = component.preview
+    ActionBar(
+        listOf(
+            BoardGameAction(Icons.Outlined.Fullscreen, stringResource(B.string.boardgame_fullscreen),
+                immersive != null, immersive?.isImmersive == true) { immersive?.toggle() },
+            BoardGameAction(
+                if (pending == null) Icons.Outlined.LineFrontHand else Icons.Outlined.LineCheckCircleOutline,
+                stringResource(if (pending == null) R.string.weiqi_pass else B.string.boardgame_confirm),
+                enabled && match.playing && !match.computerTurn, selected = pending != null,
+            ) { component.tap(pending ?: PASS) },
+            BoardGameAction(Icons.Outlined.LineUndo, stringResource(B.string.boardgame_undo),
+                enabled && match.historyTarget(-1) != null) { component.undoRedo(-1) },
+            BoardGameAction(Icons.Outlined.LineRedo, stringResource(B.string.boardgame_redo),
+                enabled && match.historyTarget(1) != null) { component.undoRedo(1) },
+            BoardGameAction(Icons.Outlined.LineMore, stringResource(B.string.boardgame_more), enabled) { show(Panel.MORE) },
+        ),
+        Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+internal fun Preparation(component: WeiqiRouterComponent, show: (Panel) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val settings = component.settings
+        SizeOptions(component)
+        ActionBar(
+            listOf(
+                BoardGameAction(Icons.Outlined.LineGridOn, stringResource(B.string.boardgame_setup_action)) {
+                    component.edit(component.startingPosition)
+                },
+                BoardGameAction(Icons.Outlined.LineUploadFile, stringResource(B.string.boardgame_import_dialog_title)) {
+                    show(Panel.IMPORT)
+                },
+                BoardGameAction(Icons.Outlined.LineTune, stringResource(
+                    if (settings.mode == Mode.LOCAL) B.string.boardgame_mode_local else B.string.boardgame_mode_ai,
+                )) { show(Panel.OPTIONS) },
+                BoardGameAction(Icons.Outlined.LineMore, stringResource(B.string.boardgame_more)) { show(Panel.NEW) },
+            ),
+            Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun SizeOptions(component: WeiqiRouterComponent) {
+    val settings = component.settings
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        boardSizes.forEach { size ->
+            GlassFilterChip(
+                selected = settings.size == size,
+                onClick = { component.configure(settings.copy(size = size)) },
+                label = { Text(size.toString() + " × " + size) },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SettingsScreen(component: WeiqiRouterComponent) {
+    val settings = component.settings
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GlassSurface(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(AppTheme.dimens.cardContentPadding)) {
+                ChoiceRow(
+                    stringResource(R.string.weiqi_input), listOf(null) + Input.entries, settings.input,
+                    { stringResource(when (it) {
+                        null -> R.string.ai_tools_mode_auto
+                        Input.TAP -> R.string.weiqi_tap
+                        Input.CONFIRM -> R.string.weiqi_confirm
+                        Input.DRAG -> R.string.weiqi_drag
+                    }) },
+                ) { component.configure(settings.copy(input = it)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(B.string.boardgame_settings_sound_title), Modifier.weight(1f))
+                    GlassSwitch(settings.sound, { component.configure(settings.copy(sound = it)) })
+                }
+            }
+        }
+        GlassSurface(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(AppTheme.dimens.cardContentPadding)) {
+                Text(stringResource(R.string.new_add), style = MaterialTheme.typography.titleMedium)
+                GameOptions(component)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun GameOptions(component: WeiqiRouterComponent) {
+    val s = component.settings
+    ChoiceRow(
+        stringResource(R.string.weiqi_size), boardSizes, s.size, { it.toString() + " × " + it },
+    ) { component.configure(s.copy(size = it)) }
+    ChoiceRow(
+        stringResource(B.string.boardgame_tab_play), Mode.entries, s.mode,
+        { mode ->
+            if (mode == Mode.LOCAL) stringResource(B.string.boardgame_mode_local)
+            else stringResource(B.string.boardgame_player_you) + " · " + colorName(requireNotNull(mode.ai).opponent())
+        },
+    ) { component.configure(s.copy(mode = it)) }
+    if (s.mode != Mode.LOCAL) {
+        Text(stringResource(R.string.weiqi_ai), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    ChoiceRow(
+        stringResource(R.string.weiqi_handicap), listOf(0) + (2..9), s.handicap, { it.toString() },
+    ) { component.configure(s.copy(handicap = it, komi = if (it > 0) .5 else 7.5)) }
+    ChoiceRow(
+        stringResource(R.string.weiqi_komi), (listOf(0.0, .5, 5.5, 6.5, 7.5) + s.komi).distinct(),
+        s.komi, { it.toString() },
+    ) { component.configure(s.copy(komi = it)) }
+}
+
+@Composable
+private fun <T> ChoiceRow(
+    title: String, values: List<T>, selected: T, name: @Composable (T) -> String, choose: (T) -> Unit,
+) {
+    Text(title, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleSmall)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        values.forEach { value ->
+            GlassFilterChip(selected == value, { choose(value) }, label = { Text(name(value)) })
+        }
+    }
+}
+
+@Composable
+internal fun SetupScreen(component: WeiqiRouterComponent, draft: Position) {
+    var tool by remember { mutableStateOf(BLACK) }
+    Stage(
+        header = {
+            BoardGameSetupHeader(
+                title = stringResource(R.string.weiqi_next),
+                sides = listOf(BLACK, WHITE).map { color ->
+                    BoardGameSideOption(
+                        colorName(color), if (color == BLACK) Color.Black else Color.White,
+                        draft.turn == color,
+                    ) { component.edit(draft.copy(turn = color)) }
+                },
+            )
+        },
+        controls = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(BLACK, WHITE, EMPTY).forEach { color ->
+                        val label = when (color) {
+                            BLACK -> B.string.boardgame_setup_place_black
+                            WHITE -> B.string.boardgame_setup_place_white
+                            else -> B.string.boardgame_setup_erase
+                        }
+                        BoardGamePaletteItem(color == tool, { tool = color }, Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (color != EMPTY) {
+                                    Box(Modifier.size(22.dp)) { StoneDisc(color == BLACK) }
+                                    Spacer(Modifier.width(4.dp))
+                                }
+                                Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BoardGamePillButton(stringResource(B.string.boardgame_setup_clear), { component.edit(Position(draft.size)) },
+                        Modifier.weight(1f), compact = true)
+                    BoardGamePillButton(stringResource(B.string.boardgame_setup_apply), component::applySetup,
+                        Modifier.weight(1f), primary = true, compact = true)
+                }
+            }
+        },
+    ) {
+        IntersectionBoard(
+            draft.size, draft.stones, { point ->
+                component.edit(draft.edit(point, if (draft.stones[point] == tool) EMPTY else tool))
+            }, flipped = component.flipped, pointLabel = draft::coordinate,
+        )
+    }
+}

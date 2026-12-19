@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
-import com.wanbaohe.gomoku.R
 
 @Composable
 fun GomokuImportDialog(
@@ -56,12 +56,12 @@ fun GomokuImportDialog(
         },
         confirmButton = {
             GlassTonalButton(onClick = { onConfirm(text) }) {
-                Text(stringResource(R.string.gomoku_confirm))
+                Text(stringResource(BoardGameR.string.boardgame_confirm))
             }
         },
         dismissButton = {
             GlassTonalButton(onClick = onDismiss) {
-                Text(stringResource(R.string.gomoku_cancel))
+                Text(stringResource(BoardGameR.string.boardgame_cancel))
             }
         },
     )

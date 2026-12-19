@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -128,7 +129,7 @@ fun GomokuSettingsScreen(
     ) {
         // 声音:总开关 + 三个试听
         SettingsSection(
-            title = stringResource(R.string.gomoku_settings_sound_title),
+            title = stringResource(BoardGameR.string.boardgame_settings_sound_title),
             subtitle = stringResource(R.string.gomoku_settings_sound_subtitle),
             icon = { Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote, contentDescription = null) },
         ) {

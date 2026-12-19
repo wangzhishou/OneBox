@@ -135,6 +135,7 @@ dependencies {
     implementation(projects.feature.gameSnake)
     implementation(projects.feature.xiangqi)
     implementation(projects.feature.gomoku)
+    implementation(projects.feature.weiqi)
     implementation(projects.feature.chess)
     implementation(projects.feature.teleprompter)
     implementation(projects.feature.aiDetect)

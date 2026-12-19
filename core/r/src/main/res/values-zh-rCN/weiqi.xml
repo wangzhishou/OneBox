@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">围棋</string>
+    <string name="weiqi_description">支持 9、13、19 路对弈、复盘与 SGF 棋谱导入导出。</string>
+    <string name="weiqi_size">棋盘大小</string>
+    <string name="weiqi_komi">贴目</string>
+    <string name="weiqi_handicap">让子</string>
+    <string name="weiqi_pass">停一手</string>
+    <string name="weiqi_count">数子</string>
+    <string name="weiqi_dead">点选整块死子，双方确认后结算。有争议可继续对局。</string>
+    <string name="weiqi_captures">提 %1$d 子</string>
+    <string name="weiqi_input">落子方式</string>
+    <string name="weiqi_tap">直接落子</string>
+    <string name="weiqi_confirm">点击确认</string>
+    <string name="weiqi_drag">拖动定位</string>
+    <string name="weiqi_illegal">禁着点、重复局面或摆棋无效</string>
+    <string name="weiqi_invalid">SGF 棋谱无效或暂不支持</string>
+    <string name="weiqi_ai">离线 AI · 入门</string>
+    <string name="weiqi_sgf">导入 SGF 主线</string>
+    <string name="weiqi_flip">翻转棋盘</string>
+    <string name="weiqi_next">下一手</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">显示手数</string>
+</resources>

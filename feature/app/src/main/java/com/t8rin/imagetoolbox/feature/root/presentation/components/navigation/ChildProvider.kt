@@ -508,6 +508,14 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.WeiqiRouter -> NavigationChild.Weiqi(
+            lifeFactories.get().weiqiRouterComponentFactory(
+                componentContext = componentContext,
+                route = config,
+                onGoBack = ::navigateBack,
+            )
+        )
+
         is Screen.GomokuRouter -> NavigationChild.Gomoku(
             lifeFactories.get().gomokuRouterComponentFactory(
                 componentContext = componentContext,

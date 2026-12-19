@@ -41,6 +41,7 @@ import com.shifenmiao.database.item.entity.ItemWithRelation
 import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.Source
+import com.wanbaohe.database.weiqi.WeiqiCatalog
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -189,7 +190,12 @@ interface ItemEntityDao {
             emptyList()
         }
         // id 倒序，优先保留最新一行（通常也是资源 / agent link 完整的那行）。
-        val existing = bySyncKey ?: sameKey.firstOrNull()
+        val existing = bySyncKey ?: sameKey.firstOrNull() ?: if (
+            item.source == Source.REMOTE && item.listType == 1 && item.miniProgramId == WeiqiCatalog.SCREEN
+        ) {
+            findItemIdByMiniProgramId(item.listType, item.miniProgramId)
+                ?.let { getItemEntityById(it) }?.takeIf { it.source == Source.SYSTEM }
+        } else null
         if (existing == null) {
             return insertItem(item.copy(id = 0)).toInt()
         }

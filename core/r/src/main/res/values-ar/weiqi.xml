@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">غو</string>
+    <string name="weiqi_description">العب على 9 أو 13 أو 19 خطًا وراجع المباريات وتبادل ملفات SGF.</string>
+    <string name="weiqi_size">حجم اللوحة</string>
+    <string name="weiqi_komi">كومي</string>
+    <string name="weiqi_handicap">أحجار الأفضلية</string>
+    <string name="weiqi_pass">تمرير</string>
+    <string name="weiqi_count">العد</string>
+    <string name="weiqi_dead">المس المجموعات الميتة. أكدا النتيجة معًا أو تابعا اللعب.</string>
+    <string name="weiqi_captures">الأسرى %1$d</string>
+    <string name="weiqi_input">وضع الأحجار</string>
+    <string name="weiqi_tap">نقرة</string>
+    <string name="weiqi_confirm">نقرتان</string>
+    <string name="weiqi_drag">سحب</string>
+    <string name="weiqi_illegal">نقلة أو وضع غير صالح</string>
+    <string name="weiqi_invalid">ملف SGF غير صالح أو غير مدعوم</string>
+    <string name="weiqi_ai">ذكاء محلي · مبتدئ</string>
+    <string name="weiqi_sgf">استيراد المسار الرئيسي لملف SGF</string>
+    <string name="weiqi_flip">تدوير اللوحة</string>
+    <string name="weiqi_next">الدور التالي</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">أرقام النقلات</string>
+</resources>

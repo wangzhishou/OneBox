@@ -65,6 +65,7 @@ object ActivityLogNavigator {
             ActivityCategory.RECORD_CENTER -> Screen.RecordCenter()
             ActivityCategory.TODO -> Screen.MarkTodoRouter()
             ActivityCategory.XIANGQI -> resolveXiangqi(payload)
+            ActivityCategory.WEIQI -> Screen.WeiqiRouter(payload?.optString("gameId").orEmpty())
             ActivityCategory.TELEPROMPTER -> resolveTeleprompter(payload)
             ActivityCategory.HABIT -> resolveHabit(payload)
             ActivityCategory.HOUSEHOLD -> Screen.HouseholdItems()

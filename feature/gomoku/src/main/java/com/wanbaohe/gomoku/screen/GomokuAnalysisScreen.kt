@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -95,8 +96,8 @@ fun GomokuAnalysisScreen(
     var exportDialog by remember { mutableStateOf(false) }
     var gifSnapshot by remember(component.gameId) { mutableStateOf<BoardReplaySnapshot<GomokuGifPosition>?>(null) }
     val gifTitle = state.title.ifBlank { stringResource(R.string.gomoku_export_header) }
-    val blackLabel = stringResource(R.string.gomoku_side_black)
-    val whiteLabel = stringResource(R.string.gomoku_side_white)
+    val blackLabel = stringResource(BoardGameR.string.boardgame_side_black)
+    val whiteLabel = stringResource(BoardGameR.string.boardgame_side_white)
     var showOrigin by remember { mutableStateOf(false) }
     val exportLabels = TextExportLabels(
         header = stringResource(R.string.gomoku_export_header),
@@ -315,7 +316,7 @@ private fun AnalysisPanelHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = pluralStringResource(R.plurals.gomoku_ply_count, moveCount, moveCount),
+                text = pluralStringResource(BoardGameR.plurals.boardgame_ply_count, moveCount, moveCount),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.widthIn(max = 72.dp),
@@ -337,9 +338,9 @@ private fun AnalysisPanelHeader(
                 )
             }
             AnalysisActionsMenu(
-                returnLabel = stringResource(R.string.gomoku_analysis_back_to_game),
-                practiceLabel = stringResource(R.string.gomoku_practice_from_here),
-                exportLabel = stringResource(R.string.gomoku_export),
+                returnLabel = stringResource(BoardGameR.string.boardgame_analysis_back_to_game),
+                practiceLabel = stringResource(BoardGameR.string.boardgame_practice_from_here),
+                exportLabel = stringResource(BoardGameR.string.boardgame_export),
                 onReturnToGame = onReturnToGame,
                 onPractice = onPractice,
                 onExport = onExport,
@@ -446,7 +447,7 @@ private fun ReplayControls(
         GlassTonalIconButton(onClick = onStart) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSkipPrevious,
-                contentDescription = stringResource(R.string.gomoku_replay_to_start),
+                contentDescription = stringResource(BoardGameR.string.boardgame_replay_to_start),
                 // 该图标路径几乎铺满 24 视口（y 1.3-22.7），与 chevron/播放三角并排时
                 // 显得大一圈。**在调用处**缩放而不是改图标本身：LineSkipPrevious/Next
                 // 是全局共享图标，还被 core/ui 的图标选择器（ImageVectorMap）列出，
@@ -458,7 +459,7 @@ private fun ReplayControls(
         GlassTonalIconButton(onClick = onPrev) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
-                contentDescription = stringResource(R.string.gomoku_replay_prev),
+                contentDescription = stringResource(BoardGameR.string.boardgame_replay_prev),
             )
         }
         GlassTonalIconButton(
@@ -470,7 +471,7 @@ private fun ReplayControls(
                 // 再套一个圆形图标会变成"圆套圆"
                 imageVector = if (isAutoPlaying) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePauseBars else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
                 contentDescription = stringResource(
-                    if (isAutoPlaying) R.string.gomoku_replay_pause else R.string.gomoku_replay_auto_play,
+                    if (isAutoPlaying) BoardGameR.string.boardgame_replay_pause else BoardGameR.string.boardgame_replay_auto_play,
                 ),
                 modifier = Modifier.size(28.dp),
             )
@@ -478,13 +479,13 @@ private fun ReplayControls(
         GlassTonalIconButton(onClick = onNext) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
-                contentDescription = stringResource(R.string.gomoku_replay_next),
+                contentDescription = stringResource(BoardGameR.string.boardgame_replay_next),
             )
         }
         GlassTonalIconButton(onClick = onEnd) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSkipNext,
-                contentDescription = stringResource(R.string.gomoku_replay_to_end),
+                contentDescription = stringResource(BoardGameR.string.boardgame_replay_to_end),
                 modifier = Modifier.scale(SKIP_ICON_SCALE),
             )
         }

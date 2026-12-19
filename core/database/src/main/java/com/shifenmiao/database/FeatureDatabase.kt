@@ -57,6 +57,9 @@ import com.shifenmiao.database.docconvert.dao.DocConvertTaskDao
 import com.shifenmiao.database.docconvert.entity.DocConvertTaskEntity
 import com.shifenmiao.database.gomoku.dao.GomokuAiTaskDao
 import com.shifenmiao.database.gomoku.dao.GomokuGameDao
+import com.wanbaohe.database.weiqi.WeiqiDao
+import com.wanbaohe.database.weiqi.WeiqiGame
+import com.wanbaohe.database.weiqi.WeiqiPly
 import com.shifenmiao.database.gomoku.dao.GomokuPlyDao
 import com.shifenmiao.database.gomoku.entity.GomokuAiTaskEntity
 import com.shifenmiao.database.gomoku.entity.GomokuGameEntity
@@ -159,6 +162,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
         XiangqiGameEntity::class,
         XiangqiPlyEntity::class,
         XiangqiAiTaskEntity::class,
+        WeiqiGame::class,
+        WeiqiPly::class,
         GomokuGameEntity::class,
         GomokuPlyEntity::class,
         GomokuAiTaskEntity::class,
@@ -184,7 +189,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
         PeriodRecordEntity::class,
         NoiseMeterRecordEntity::class,
     ],
-    version = Release154Migrations.VERSION,
+    version = Release155Migrations.VERSION,
     exportSchema = true
 )
 @TypeConverters(MarkTodoTypeConverters::class)
@@ -243,6 +248,7 @@ abstract class FeatureDatabase : RoomDatabase() {
 
     abstract fun xiangqiAiTaskDao(): XiangqiAiTaskDao
 
+    abstract fun weiqiDao(): WeiqiDao
     abstract fun gomokuGameDao(): GomokuGameDao
 
     abstract fun gomokuPlyDao(): GomokuPlyDao
@@ -457,6 +463,7 @@ abstract class FeatureDatabase : RoomDatabase() {
                         *Release152Migrations.feature,
                         *Release153Migrations.feature,
                         *Release154Migrations.feature,
+                        *Release155Migrations.feature,
                     )
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {

@@ -19,9 +19,9 @@
 
 package com.wanbaohe.gomoku.presentation
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.wanbaohe.gomoku.R
 import com.wanbaohe.gomoku.domain.GameResultCode
 import com.wanbaohe.gomoku.domain.GameResultResolver
 import com.wanbaohe.gomoku.domain.model.GameStatus
@@ -40,9 +40,9 @@ fun localizedGameResultText(status: GameStatus): String =
 /** 见 [localizedGameResultText] 的 [GameStatus] 重载；此处直接消费持久化的结果码。 */
 @Composable
 fun localizedGameResultText(resultCode: String): String = when (resultCode) {
-    GameResultCode.BLACK -> stringResource(R.string.gomoku_game_over_black)
-    GameResultCode.WHITE -> stringResource(R.string.gomoku_game_over_white)
-    GameResultCode.DRAW -> stringResource(R.string.gomoku_game_over_draw)
-    GameResultCode.RESIGNED -> stringResource(R.string.gomoku_resign_result)
+    GameResultCode.BLACK -> stringResource(BoardGameR.string.boardgame_game_over_black)
+    GameResultCode.WHITE -> stringResource(BoardGameR.string.boardgame_game_over_white)
+    GameResultCode.DRAW -> stringResource(BoardGameR.string.boardgame_game_over_draw)
+    GameResultCode.RESIGNED -> stringResource(BoardGameR.string.boardgame_resign_result)
     else -> ""
 }

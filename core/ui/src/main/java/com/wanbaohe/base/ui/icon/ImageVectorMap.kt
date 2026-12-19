@@ -138,6 +138,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeightResize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeiqi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZip
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
@@ -737,6 +738,7 @@ object IconRegistry {
         "Teleprompter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTeleprompter },
         "XiangqiRouter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineXiangqi },
         "GomokuRouter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGomoku },
+        "WeiqiRouter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWeiqi },
         "ChessRouter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChess },
         "LifeTime" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLifetime },
         "CreateAIAgent" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAgent },

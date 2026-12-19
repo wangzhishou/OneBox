@@ -156,7 +156,7 @@ fun GomokuGameScreen(component: GomokuGameComponent, modifier: Modifier = Modifi
             onShareImage = ::shareScreenshot, isSharingImage = isCapturing)
     }
     if (component.showResignConfirm) {
-        ConfirmDialog(R.string.gomoku_resign_confirm_title, R.string.gomoku_resign_confirm_message,
+        ConfirmDialog(BoardGameR.string.boardgame_resign_confirm_title, BoardGameR.string.boardgame_resign_confirm_message,
             component::resign, { component.showResignConfirm = false }, danger = true)
     }
     if (component.showRestartConfirm) {
@@ -172,12 +172,12 @@ fun GomokuGameScreen(component: GomokuGameComponent, modifier: Modifier = Modifi
         EnhancedAlertDialog(
             visible = true,
             onDismissRequest = { component.showRenameDialog = false },
-            title = { Text(stringResource(R.string.gomoku_rename_game)) },
+            title = { Text(stringResource(BoardGameR.string.boardgame_rename_game)) },
             text = { GlassOutlinedTextField(value = title, onValueChange = { title = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.gomoku_rename_hint)) }, singleLine = true) },
+                placeholder = { Text(stringResource(BoardGameR.string.boardgame_rename_hint)) }, singleLine = true) },
             confirmButton = { TextButton(onClick = { component.renameGame(title) }, enabled = title.isNotBlank(), colors = accentTextButtonColors()) {
-                Text(stringResource(R.string.gomoku_confirm)) } },
-            dismissButton = { TextButton(onClick = { component.showRenameDialog = false }, colors = accentTextButtonColors()) { Text(stringResource(R.string.gomoku_cancel)) } },
+                Text(stringResource(BoardGameR.string.boardgame_confirm)) } },
+            dismissButton = { TextButton(onClick = { component.showRenameDialog = false }, colors = accentTextButtonColors()) { Text(stringResource(BoardGameR.string.boardgame_cancel)) } },
         )
     }
     pickingSide?.let { side ->
@@ -213,9 +213,9 @@ private fun ConfirmDialog(
             TextButton(
                 onClick = onConfirm,
                 colors = if (danger) dangerTextButtonColors() else accentTextButtonColors(),
-            ) { Text(stringResource(R.string.gomoku_confirm)) }
+            ) { Text(stringResource(BoardGameR.string.boardgame_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, colors = accentTextButtonColors()) { Text(stringResource(R.string.gomoku_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss, colors = accentTextButtonColors()) { Text(stringResource(BoardGameR.string.boardgame_cancel)) } },
     )
 }
 
@@ -252,22 +252,22 @@ private fun GameContent(
                     if (state.isLoaded && (state.status == GameStatus.NOT_STARTED || state.status == GameStatus.PAUSED)) {
                         BoardStartOverlay(
                             stringResource(if (state.isUpdating) R.string.gomoku_starting
-                                else if (state.status == GameStatus.PAUSED) R.string.gomoku_resume_action else R.string.gomoku_start_play),
+                                else if (state.status == GameStatus.PAUSED) BoardGameR.string.boardgame_resume_action else BoardGameR.string.boardgame_start_play),
                             component::start,
                         )
                     }
                     if (resultText.isNotBlank() && component.showGameOverOverlay) {
                         BoardGameOverOverlay(
                             resultTitle = resultText,
-                            restartLabel = stringResource(R.string.gomoku_same_position),
-                            reviewLabel = stringResource(R.string.gomoku_game_over_review),
-                            backLabel = stringResource(R.string.gomoku_game_over_back),
+                            restartLabel = stringResource(BoardGameR.string.boardgame_same_position),
+                            reviewLabel = stringResource(BoardGameR.string.boardgame_game_over_review),
+                            backLabel = stringResource(BoardGameR.string.boardgame_game_over_back),
                             onRestart = component::restart,
                             onReview = component::openAnalysis,
                             onBack = component.onGoBack,
                             emphasizeResult = state.status != GameStatus.DRAW,
                             resultColor = gameOverTitleColor(state.status, state.winnerSide),
-                            dismissLabel = stringResource(R.string.gomoku_close),
+                            dismissLabel = stringResource(BoardGameR.string.boardgame_close),
                             onDismiss = { component.showGameOverOverlay = false },
                         )
                     }
@@ -293,7 +293,7 @@ private fun GameContent(
                                 Text(
                                     stringResource(when (state.errorMessage) {
                                         "AI_OPPONENT_UNAVAILABLE" -> R.string.gomoku_ai_opponent_unavailable
-                                        "GAME_MISSING" -> R.string.gomoku_game_missing
+                                        "GAME_MISSING" -> BoardGameR.string.boardgame_game_missing
                                         else -> R.string.gomoku_ai_failed
                                     }),
                                     maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -312,7 +312,7 @@ private fun GameContent(
                                         }
                                     }
                                     TextButton(onClick = component::dismissError, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                                        Text(stringResource(R.string.gomoku_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(stringResource(BoardGameR.string.boardgame_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -352,17 +352,17 @@ internal fun GomokuPlayersRow(
     onShowOrigin: (() -> Unit)? = null,
 ) {
     val login = LocalLoginState.current
-    val humanName = BaseUtils.getDisplayName(login.nickname, login.username).ifBlank { stringResource(R.string.gomoku_player_you) }
+    val humanName = BaseUtils.getDisplayName(login.nickname, login.username).ifBlank { stringResource(BoardGameR.string.boardgame_player_you) }
     val rightSide = state.humanOrBottomSide()
     PlayersBar(
         top = gomokuPlayerData(state, rightSide.opposite(), humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor),
         bottom = gomokuPlayerData(state, rightSide, humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor),
-        vsLabel = stringResource(R.string.gomoku_vs_short),
+        vsLabel = stringResource(BoardGameR.string.boardgame_vs_short),
         turnLabel = stringResource(R.string.gomoku_turn_badge),
         modifier = modifier,
         emphasizeVs = emphasizeVs,
         onVsClick = onShowOrigin,
-        vsActionLabel = stringResource(if (onShowOrigin != null) R.string.gomoku_setup_source else R.string.gomoku_vs_short),
+        vsActionLabel = stringResource(if (onShowOrigin != null) R.string.gomoku_setup_source else BoardGameR.string.boardgame_vs_short),
     )
 }
 
@@ -372,17 +372,17 @@ private fun gomokuPlayerData(
     humanIsLoggedIn: Boolean, onPickAi: (Side) -> Unit,
 ): PlayerBarData {
     val type = state.playerTypeFor(side)
-    val sideName = stringResource(if (side == Side.BLACK) R.string.gomoku_side_black else R.string.gomoku_side_white)
+    val sideName = stringResource(if (side == Side.BLACK) BoardGameR.string.boardgame_side_black else BoardGameR.string.boardgame_side_white)
     val active = state.isLoaded && state.status == GameStatus.PLAYING && state.boardState.sideToMove == side
     val namedHuman = type == PlayerType.HUMAN && state.mode in setOf(GameMode.HUMAN_VS_LLM, GameMode.ONLINE_PVP)
     val name = when (type) {
         PlayerType.LLM -> (if (side == Side.BLACK) state.blackAiServiceName else state.whiteAiServiceName)
-            .ifBlank { stringResource(R.string.gomoku_player_ai) }
+            .ifBlank { stringResource(BoardGameR.string.boardgame_player_ai) }
         PlayerType.REMOTE -> state.onlineOpponentName.ifBlank { stringResource(R.string.gomoku_player_remote) }
         PlayerType.HUMAN -> if (namedHuman) humanName else sideName
     }
     val detail = when {
-        active && type == PlayerType.LLM && state.isAiThinking -> stringResource(R.string.gomoku_thinking)
+        active && type == PlayerType.LLM && state.isAiThinking -> stringResource(BoardGameR.string.boardgame_thinking)
         active && type == PlayerType.HUMAN -> stringResource(R.string.gomoku_turn_badge)
         type == PlayerType.LLM -> if (side == Side.BLACK) state.blackAiModelName else state.whiteAiModelName
         else -> ""
@@ -425,14 +425,14 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
             BoardGameAction(
                 icon = if (immersive?.isImmersive == true) Icons.Outlined.FullscreenExit
                     else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Fullscreen,
-                contentDescription = stringResource(R.string.gomoku_fullscreen),
+                contentDescription = stringResource(BoardGameR.string.boardgame_fullscreen),
                 enabled = immersive != null,
                 selected = immersive?.isImmersive == true,
                 onClick = { immersive?.toggle() },
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
-                contentDescription = stringResource(R.string.gomoku_setup_action),
+                contentDescription = stringResource(BoardGameR.string.boardgame_setup_action),
                 enabled = component.canSetup,
                 onClick = component::beginSetup,
             ),
@@ -440,14 +440,14 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
                 contentDescription = component.undoPointsCost.let { cost ->
                     if (cost > 0) stringResource(CoreR.string.game_undo_with_points, cost)
-                    else stringResource(R.string.gomoku_undo)
+                    else stringResource(BoardGameR.string.boardgame_undo)
                 },
                 enabled = component.canUndo,
                 onClick = component::undo,
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRedo,
-                contentDescription = stringResource(R.string.gomoku_redo),
+                contentDescription = stringResource(BoardGameR.string.boardgame_redo),
                 enabled = component.canRedo,
                 onClick = component::redo,
             ),
@@ -469,11 +469,11 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
                 modifier = Modifier.matchParentSize(),
                 expandUp = true,
             ) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_library_open_analysis), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_library_open_analysis), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     onClick = { more = false; component.openAnalysis() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_export), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_export), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     onClick = { more = false; onExport() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_same_position), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_same_position), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     onClick = { more = false; component.showRestartConfirm = true })
                 if (state.mode != GameMode.ONLINE_PVP) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_empty_game), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -483,10 +483,10 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
                     DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_setup_source), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         onClick = { more = false; onShowOrigin() })
                 }
-                DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_rename_game), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_rename_game), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     onClick = { more = false; component.showRenameDialog = true })
                 if (state.status == GameStatus.PLAYING && state.mode != GameMode.LLM_VS_LLM) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_resign_confirm_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_resign_confirm_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         onClick = { more = false; component.showResignConfirm = true })
                 }
             }

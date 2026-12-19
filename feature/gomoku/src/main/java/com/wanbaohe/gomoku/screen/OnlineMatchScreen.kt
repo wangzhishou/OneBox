@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import android.content.Context
 import android.content.Intent
@@ -165,7 +166,7 @@ private fun MatchContent(
     var hasAutoJoinedTargetRoom by remember(targetRoomId) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val remotePlayerName = stringResource(R.string.gomoku_player_remote)
-    val playerFallbackName = stringResource(R.string.gomoku_player_you)
+    val playerFallbackName = stringResource(BoardGameR.string.boardgame_player_you)
     val createFailedText = stringResource(R.string.gomoku_create_room_failed)
     val joinFailedText = stringResource(R.string.gomoku_join_room_failed)
     val fetchFailedText = stringResource(R.string.gomoku_fetch_rooms_failed)
@@ -501,7 +502,7 @@ private fun CreateRoomPanel(
                     modifier = Modifier.fillMaxWidth(),
                     colors = accentOutlinedButtonColors(),
                 ) {
-                    Text(stringResource(R.string.gomoku_cancel))
+                    Text(stringResource(BoardGameR.string.boardgame_cancel))
                 }
             }
 

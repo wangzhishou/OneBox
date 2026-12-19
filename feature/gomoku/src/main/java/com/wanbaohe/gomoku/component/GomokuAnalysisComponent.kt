@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.component
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +40,6 @@ import com.wanbaohe.gomoku.application.dto.GameDetail
 import com.wanbaohe.gomoku.application.dto.GamePreparation
 import com.wanbaohe.gomoku.application.dto.prepareFrom
 import com.wanbaohe.gomoku.domain.model.GameOrigin
-import com.wanbaohe.gomoku.R
 import com.wanbaohe.gomoku.application.port.outbound.AudioSettings
 import com.wanbaohe.gomoku.application.port.outbound.SoundPlayer
 import com.wanbaohe.gomoku.application.usecase.AudioFeedbackUseCase
@@ -286,7 +286,7 @@ class GomokuAnalysisComponent @AssistedInject constructor(
         if (!isVisible || practiceJob?.isActive == true) return
         val detail = loadedDetail
         if (detail == null || !uiState.isLoaded) {
-            ActionUtils.showToast(R.string.gomoku_game_missing)
+            ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
             return
         }
         if (detail.mode == GameMode.ONLINE_PVP) return
@@ -301,14 +301,14 @@ class GomokuAnalysisComponent @AssistedInject constructor(
                 currentCoroutineContext().ensureActive()
                 if (!isVisible || lifecycle.state < Lifecycle.State.STARTED) return@launch
                 if (latest == null) {
-                    ActionUtils.showToast(R.string.gomoku_game_missing)
+                    ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
                     return@launch
                 }
                 if (latest.mode == GameMode.ONLINE_PVP) return@launch
                 val source = if (latest.status == GameStatus.PLAYING) manageGame.pause(gameId) else latest
                 currentCoroutineContext().ensureActive()
                 if (!isVisible || lifecycle.state < Lifecycle.State.STARTED) return@launch
-                if (source == null) ActionUtils.showToast(R.string.gomoku_game_missing)
+                if (source == null) ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
                 else onPrepareGame(preparation)
             } finally {
                 if (practiceJob === currentJob) practiceJob = null
@@ -321,7 +321,7 @@ class GomokuAnalysisComponent @AssistedInject constructor(
     fun openSourceGame() {
         val origin = uiState.origin ?: return
         componentScope.launch {
-            if (gameQuery.getById(origin.gameId) == null) ActionUtils.showToast(R.string.gomoku_game_missing)
+            if (gameQuery.getById(origin.gameId) == null) ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
             else onNavigate(Screen.GomokuRouter(Screen.GomokuRouter.Type.Game(origin.gameId)))
         }
     }

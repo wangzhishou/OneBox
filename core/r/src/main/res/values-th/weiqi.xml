@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">หมากล้อม</string>
+    <string name="weiqi_description">เล่นบนกระดาน 9, 13 หรือ 19 เส้น ทบทวนเกมและแลกเปลี่ยนไฟล์ SGF</string>
+    <string name="weiqi_size">ขนาดกระดาน</string>
+    <string name="weiqi_komi">โคมิ</string>
+    <string name="weiqi_handicap">แต้มต่อ</string>
+    <string name="weiqi_pass">ผ่าน</string>
+    <string name="weiqi_count">นับแต้ม</string>
+    <string name="weiqi_dead">แตะกลุ่มหมากตาย ยืนยันผลร่วมกันหรือเล่นต่อ</string>
+    <string name="weiqi_captures">จับได้ %1$d</string>
+    <string name="weiqi_input">วิธีวางหมาก</string>
+    <string name="weiqi_tap">แตะ</string>
+    <string name="weiqi_confirm">แตะสองครั้ง</string>
+    <string name="weiqi_drag">ลาก</string>
+    <string name="weiqi_illegal">ตาเดินหรือตำแหน่งไม่ถูกต้อง</string>
+    <string name="weiqi_invalid">SGF ไม่ถูกต้องหรือไม่รองรับ</string>
+    <string name="weiqi_ai">AI ออฟไลน์ · เริ่มต้น</string>
+    <string name="weiqi_sgf">นำเข้าลำดับหลัก SGF</string>
+    <string name="weiqi_flip">หมุนกระดาน</string>
+    <string name="weiqi_next">ตาถัดไป</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">แสดงลำดับตาเดิน</string>
+</resources>

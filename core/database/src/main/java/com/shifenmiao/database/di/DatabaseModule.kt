@@ -469,6 +469,9 @@ object DatabaseModule {
     }
 
     @Provides
+    fun provideWeiqiDao(database: FeatureDatabase): com.wanbaohe.database.weiqi.WeiqiDao = database.weiqiDao()
+
+    @Provides
     fun provideGomokuGameDao(database: FeatureDatabase): GomokuGameDao {
         return database.gomokuGameDao()
     }

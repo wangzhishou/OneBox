@@ -2000,6 +2000,17 @@ sealed class Screen(
     }
 
     @Serializable
+    @SerialName("WeiqiRouter")
+    data class WeiqiRouter(
+        val gameId: String = "",
+        val analysis: Boolean = false,
+    ) : Screen(
+        id = 1133,
+        title = com.shifenmiao.core.R.string.weiqi_title,
+        subtitle = com.shifenmiao.core.R.string.weiqi_description,
+    )
+
+    @Serializable
     @SerialName("GomokuRouter")
     data class GomokuRouter(
         val type: Type? = null

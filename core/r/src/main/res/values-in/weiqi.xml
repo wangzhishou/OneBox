@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Go</string>
+    <string name="weiqi_description">Main di 9, 13, atau 19 garis, tinjau permainan dan tukar berkas SGF.</string>
+    <string name="weiqi_size">Ukuran papan</string>
+    <string name="weiqi_komi">Komi</string>
+    <string name="weiqi_handicap">Handikap</string>
+    <string name="weiqi_pass">Lewati</string>
+    <string name="weiqi_count">Hitung</string>
+    <string name="weiqi_dead">Ketuk kelompok mati. Sepakati hasil atau lanjutkan permainan.</string>
+    <string name="weiqi_captures">Ditangkap %1$d</string>
+    <string name="weiqi_input">Peletakan</string>
+    <string name="weiqi_tap">Ketuk</string>
+    <string name="weiqi_confirm">Ketuk dua kali</string>
+    <string name="weiqi_drag">Seret</string>
+    <string name="weiqi_illegal">Langkah atau posisi tidak sah</string>
+    <string name="weiqi_invalid">SGF tidak valid atau tidak didukung</string>
+    <string name="weiqi_ai">AI luring · Pemula</string>
+    <string name="weiqi_sgf">Impor jalur utama SGF</string>
+    <string name="weiqi_flip">Putar papan</string>
+    <string name="weiqi_next">Giliran</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Nomor langkah</string>
+</resources>

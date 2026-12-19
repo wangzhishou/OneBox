@@ -75,6 +75,7 @@ enum class ActivityCategory {
 
     /** 象棋对局（创建/删除/认输/重命名） */
     XIANGQI,
+    WEIQI,
 
     /** 提词器文稿（创建/更新/删除） */
     TELEPROMPTER,

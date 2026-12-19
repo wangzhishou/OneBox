@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.component
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -101,9 +102,9 @@ class GomokuLibraryComponent @AssistedInject constructor(
     ) {
         componentScope.launch {
             val sideName = if (mySide == Side.BLACK) {
-                AppContext.getString(R.string.gomoku_side_black)
+                AppContext.getString(BoardGameR.string.boardgame_side_black)
             } else {
-                AppContext.getString(R.string.gomoku_side_white)
+                AppContext.getString(BoardGameR.string.boardgame_side_white)
             }
             val title = "$sideName vs $opponentName"
             val gameId = createGame.createOnline(
@@ -128,7 +129,7 @@ class GomokuLibraryComponent @AssistedInject constructor(
 
     fun openSourceGame(gameId: String) {
         componentScope.launch {
-            if (gameQuery.getById(gameId) == null) ActionUtils.showToast(R.string.gomoku_game_missing)
+            if (gameQuery.getById(gameId) == null) ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
             else navigateToGame(gameId)
         }
     }

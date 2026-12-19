@@ -161,7 +161,8 @@ private class TonalCardCycle(
             palette(0, primaryContainer, onPrimaryContainer),
             palette(1, secondaryContainer, onSecondaryContainer),
             palette(2, tertiaryContainer, onTertiaryContainer),
-            palette(3, surfaceContainerHighest, onSurfaceVariant),
+            // 中性卡的标题和图标比正文更醒目，自定义第四色仍优先使用自己的前景色。
+            palette(3, surfaceContainerHighest, onSurfaceVariant.blend(onSurface, 0.5f)),
         )
     }
 
@@ -214,7 +215,7 @@ private fun uniformCardContentColor(color: Color): Color {
 
 object TonalCardPaletteDefaults {
     val containerStyle = GlassStyle.Thin
-    val accentStyle = GlassStyle.Medium
+    val accentStyle = GlassStyle.Thick
     val contentSpacing = 8.dp
 
     val shape: Shape

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Go</string>
+    <string name="weiqi_description">Maglaro sa 9, 13 o 19 na linya, balikan ang laro at magpalitan ng SGF file.</string>
+    <string name="weiqi_size">Laki ng tabla</string>
+    <string name="weiqi_komi">Komi</string>
+    <string name="weiqi_handicap">Handicap</string>
+    <string name="weiqi_pass">Palampasin</string>
+    <string name="weiqi_count">Bilangin</string>
+    <string name="weiqi_dead">I-tap ang patay na grupo. Magkasamang kumpirmahin o magpatuloy.</string>
+    <string name="weiqi_captures">Nahuli %1$d</string>
+    <string name="weiqi_input">Paglalagay</string>
+    <string name="weiqi_tap">I-tap</string>
+    <string name="weiqi_confirm">I-tap nang dalawa</string>
+    <string name="weiqi_drag">I-drag</string>
+    <string name="weiqi_illegal">Di-wastong tira o posisyon</string>
+    <string name="weiqi_invalid">Di-wasto o di-suportadong SGF</string>
+    <string name="weiqi_ai">Offline na AI · Baguhan</string>
+    <string name="weiqi_sgf">I-import ang pangunahing linya ng SGF</string>
+    <string name="weiqi_flip">Iikot ang tabla</string>
+    <string name="weiqi_next">Susunod</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Numero ng galaw</string>
+</resources>

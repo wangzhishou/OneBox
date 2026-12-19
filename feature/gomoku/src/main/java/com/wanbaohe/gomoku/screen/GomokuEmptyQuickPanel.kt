@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,10 +74,10 @@ fun GomokuEmptyQuickPanel(
     subline: String,
     modifier: Modifier = Modifier,
 ) {
-    val localTitle = stringResource(R.string.gomoku_mode_local)
-    val aiTitle = stringResource(R.string.gomoku_mode_ai)
+    val localTitle = stringResource(BoardGameR.string.boardgame_mode_local)
+    val aiTitle = stringResource(BoardGameR.string.boardgame_mode_ai)
     val aiVsAiTitle = stringResource(R.string.gomoku_mode_ai_vs_ai)
-    val importedGameTitle = stringResource(R.string.gomoku_imported_game_title)
+    val importedGameTitle = stringResource(BoardGameR.string.boardgame_imported_game_title)
     val importedFenTitle = stringResource(R.string.gomoku_imported_fen_title)
 
     var importFen by remember { mutableStateOf(false) }
@@ -163,7 +164,7 @@ fun GomokuEmptyQuickPanel(
 
     if (importFen) {
         GomokuImportDialog(
-            title = stringResource(R.string.gomoku_import_dialog_title),
+            title = stringResource(BoardGameR.string.boardgame_import_dialog_title),
             hint = stringResource(R.string.gomoku_import_hint_fen),
             onDismiss = { importFen = false },
             onConfirm = { text ->
@@ -175,7 +176,7 @@ fun GomokuEmptyQuickPanel(
     }
     if (importJson) {
         GomokuImportDialog(
-            title = stringResource(R.string.gomoku_import_dialog_title),
+            title = stringResource(BoardGameR.string.boardgame_import_dialog_title),
             hint = stringResource(R.string.gomoku_import_hint_json),
             onDismiss = { importJson = false },
             onConfirm = { text ->

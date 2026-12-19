@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Go</string>
+    <string name="weiqi_description">Jogue em 9, 13 ou 19 linhas, reveja partidas e troque arquivos SGF.</string>
+    <string name="weiqi_size">Tamanho do tabuleiro</string>
+    <string name="weiqi_komi">Komi</string>
+    <string name="weiqi_handicap">Handicap</string>
+    <string name="weiqi_pass">Passar</string>
+    <string name="weiqi_count">Contar</string>
+    <string name="weiqi_dead">Toque nos grupos mortos. Confirmem o resultado ou retomem a partida.</string>
+    <string name="weiqi_captures">Capturas %1$d</string>
+    <string name="weiqi_input">Colocação</string>
+    <string name="weiqi_tap">Toque</string>
+    <string name="weiqi_confirm">Toque duplo</string>
+    <string name="weiqi_drag">Arrastar</string>
+    <string name="weiqi_illegal">Jogada ou posição inválida</string>
+    <string name="weiqi_invalid">SGF inválido ou incompatível</string>
+    <string name="weiqi_ai">IA offline · Iniciante</string>
+    <string name="weiqi_sgf">Importar linha principal SGF</string>
+    <string name="weiqi_flip">Girar tabuleiro</string>
+    <string name="weiqi_next">Vez de jogar</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Números dos lances</string>
+</resources>

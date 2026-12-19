@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.router.screenLogic
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.doOnDestroy
@@ -300,9 +301,9 @@ class GomokuRouterComponent @AssistedInject constructor(
                         ) {
                             val title = resolved.title.ifBlank { AppContext.getString(when {
                                 resolved.origin != null -> R.string.gomoku_setup_practice
-                                resolved.setup.mode == GameMode.LOCAL_PVP -> R.string.gomoku_mode_local
+                                resolved.setup.mode == GameMode.LOCAL_PVP -> BoardGameR.string.boardgame_mode_local
                                 resolved.setup.mode == GameMode.LLM_VS_LLM -> R.string.gomoku_mode_ai_vs_ai
-                                else -> R.string.gomoku_mode_ai
+                                else -> BoardGameR.string.boardgame_mode_ai
                             }) }
                             val gameId = createGame.createPrepared(resolved.copy(title = title))
                             openGame(gameId, startImmediately = true)

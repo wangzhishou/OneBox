@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Go</string>
+    <string name="weiqi_description">9, 13 veya 19 çizgide oynayın, oyunları inceleyin ve SGF dosyalarını paylaşın.</string>
+    <string name="weiqi_size">Tahta boyutu</string>
+    <string name="weiqi_komi">Komi</string>
+    <string name="weiqi_handicap">Handikap</string>
+    <string name="weiqi_pass">Pas</string>
+    <string name="weiqi_count">Sayım</string>
+    <string name="weiqi_dead">Ölü gruplara dokunun. Sonucu birlikte onaylayın veya oyuna dönün.</string>
+    <string name="weiqi_captures">Alınan %1$d</string>
+    <string name="weiqi_input">Taş koyma</string>
+    <string name="weiqi_tap">Dokun</string>
+    <string name="weiqi_confirm">Çift dokun</string>
+    <string name="weiqi_drag">Sürükle</string>
+    <string name="weiqi_illegal">Geçersiz hamle veya konum</string>
+    <string name="weiqi_invalid">Geçersiz veya desteklenmeyen SGF</string>
+    <string name="weiqi_ai">Çevrimdışı YZ · Başlangıç</string>
+    <string name="weiqi_sgf">SGF ana dizisini içe aktar</string>
+    <string name="weiqi_flip">Tahtayı döndür</string>
+    <string name="weiqi_next">Sıradaki</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Hamle numaraları</string>
+</resources>

@@ -457,6 +457,21 @@ object AppNavigationRegistry {
             ),
             AppNavigationTarget(
                 targetType = AppNavigationTargetType.SCREEN,
+                routeKey = "weiqi_router",
+                canonicalName = "screen.weiqi_router",
+                title = "围棋",
+                description = "打开围棋对局或棋谱复盘",
+                aliases = listOf("围棋", "圍棋", "weiqi", "Go", "Baduk", "囲碁", "바둑"),
+                deeplink = buildStructuredDeeplink(AppNavigationTargetType.SCREEN, "weiqi_router"),
+                screenBuilder = { params ->
+                    Screen.WeiqiRouter(
+                        gameId = params["game_id"].orEmpty(),
+                        analysis = params["type"].equals("analysis", ignoreCase = true),
+                    )
+                }
+            ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
                 routeKey = "gomoku_router",
                 canonicalName = "screen.gomoku_router",
                 title = "五子棋",

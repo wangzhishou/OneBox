@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Го</string>
+    <string name="weiqi_description">Играйте на досках 9, 13 и 19 линий, разбирайте партии и обменивайтесь файлами SGF.</string>
+    <string name="weiqi_size">Размер доски</string>
+    <string name="weiqi_komi">Коми</string>
+    <string name="weiqi_handicap">Фора</string>
+    <string name="weiqi_pass">Пас</string>
+    <string name="weiqi_count">Подсчёт</string>
+    <string name="weiqi_dead">Отметьте мёртвые группы. Подтвердите итог вдвоём или продолжайте игру.</string>
+    <string name="weiqi_captures">Взято %1$d</string>
+    <string name="weiqi_input">Постановка камня</string>
+    <string name="weiqi_tap">Касание</string>
+    <string name="weiqi_confirm">Двойное касание</string>
+    <string name="weiqi_drag">Перетаскивание</string>
+    <string name="weiqi_illegal">Недопустимый ход или позиция</string>
+    <string name="weiqi_invalid">Неверный или неподдерживаемый SGF</string>
+    <string name="weiqi_ai">ИИ офлайн · Начальный</string>
+    <string name="weiqi_sgf">Импорт основной линии SGF</string>
+    <string name="weiqi_flip">Повернуть доску</string>
+    <string name="weiqi_next">Ход</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Номера ходов</string>
+</resources>

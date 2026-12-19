@@ -71,7 +71,7 @@ import com.wanbaohe.gomoku.domain.SetupTool
 import com.wanbaohe.gomoku.domain.model.BoardPoint
 import com.wanbaohe.gomoku.domain.model.Side
 import com.wanbaohe.gomoku.ui.board.GomokuBoard
-import com.wanbaohe.gomoku.ui.board.StoneDisc
+import com.wanbaohe.boardgame.ui.StoneDisc
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenWith
@@ -100,10 +100,10 @@ fun GomokuSetupScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BoardGameSetupHeader(
-            title = stringResource(R.string.gomoku_setup_title),
+            title = stringResource(BoardGameR.string.boardgame_setup_title),
             sides = Side.entries.map { side ->
                 BoardGameSideOption(
-                    label = stringResource(if (side == Side.BLACK) R.string.gomoku_setup_black_next else R.string.gomoku_setup_white_next),
+                    label = stringResource(if (side == Side.BLACK) BoardGameR.string.boardgame_setup_black_next else BoardGameR.string.boardgame_setup_white_next),
                     indicatorColor = if (side == Side.BLACK) Color.Black else Color.White,
                     selected = draft.boardState.sideToMove == side,
                     onClick = { onDraftChange(draft.setSideToMove(side)) },
@@ -143,9 +143,9 @@ fun GomokuSetupScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(Modifier.size(28.dp)) { StoneDisc(side) }
+                                Box(Modifier.size(28.dp)) { StoneDisc(side == Side.BLACK) }
                                 Text(
-                                    stringResource(if (side == Side.BLACK) R.string.gomoku_setup_place_black else R.string.gomoku_setup_place_white),
+                                    stringResource(if (side == Side.BLACK) BoardGameR.string.boardgame_setup_place_black else BoardGameR.string.boardgame_setup_place_white),
                                     modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.labelLarge,
                                 )
@@ -174,20 +174,20 @@ fun GomokuSetupScreen(
                 ),
                 BoardGameAction(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteOutline,
-                    contentDescription = stringResource(R.string.gomoku_setup_erase),
+                    contentDescription = stringResource(BoardGameR.string.boardgame_setup_erase),
                     enabled = !busy,
                     selected = draft.tool == SetupTool.ERASE,
                     onClick = { onDraftChange(draft.selectTool(SetupTool.ERASE)) },
                 ),
                 BoardGameAction(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                    contentDescription = stringResource(R.string.gomoku_undo),
+                    contentDescription = stringResource(BoardGameR.string.boardgame_undo),
                     enabled = !busy && draft.undoBoards.isNotEmpty(),
                     onClick = { onDraftChange(draft.undo()) },
                 ),
                 BoardGameAction(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRedo,
-                    contentDescription = stringResource(R.string.gomoku_redo),
+                    contentDescription = stringResource(BoardGameR.string.boardgame_redo),
                     enabled = !busy && draft.redoBoards.isNotEmpty(),
                     onClick = { onDraftChange(draft.redo()) },
                 ),
@@ -209,7 +209,7 @@ fun GomokuSetupScreen(
                     modifier = Modifier.matchParentSize(),
                     expandUp = true,
                 ) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_setup_clear), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_setup_clear), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         enabled = !busy,
                         onClick = { more = false; onDraftChange(draft.clear()) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_setup_reset), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -217,13 +217,13 @@ fun GomokuSetupScreen(
                         onClick = { more = false; onDraftChange(draft.reset()) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_export_fen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         enabled = !busy,
-                        onClick = { more = false; Clipboard.copy(FenCodec.encode(draft.boardState), R.string.gomoku_copied) })
+                        onClick = { more = false; Clipboard.copy(FenCodec.encode(draft.boardState), BoardGameR.string.boardgame_copied) })
                     if (immersive != null) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_fullscreen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_fullscreen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             enabled = !busy,
                             onClick = { more = false; immersive.toggle() })
                     }
-                    DropdownMenuItem(text = { Text(stringResource(R.string.gomoku_cancel), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    DropdownMenuItem(text = { Text(stringResource(BoardGameR.string.boardgame_cancel), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         enabled = !busy,
                         onClick = { more = false; onCancel() })
                 }
@@ -244,6 +244,6 @@ internal fun setupIssueText(issue: SetupPositionIssue): String = when (issue) {
     SetupPositionIssue.FullBoard -> stringResource(R.string.gomoku_setup_full_board)
     is SetupPositionIssue.AlreadyWon -> stringResource(
         R.string.gomoku_setup_already_won,
-        stringResource(if (issue.side == Side.BLACK) R.string.gomoku_side_black else R.string.gomoku_side_white),
+        stringResource(if (issue.side == Side.BLACK) BoardGameR.string.boardgame_side_black else BoardGameR.string.boardgame_side_white),
     )
 }

@@ -65,6 +65,7 @@ import com.wanbaohe.iching.component.IChingHistoryComponent
 import com.wanbaohe.game2048.component.Game2048Component
 import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
+import com.wanbaohe.weiqi.router.WeiqiRouterComponent
 import com.wanbaohe.chess.router.screenLogic.ChessRouterComponent
 import com.wanbaohe.idphoto.presentation.screenLogic.IdPhotoComponent
 import com.wanbaohe.markdown.edit.component.MarkdownEditorComponent
@@ -116,6 +117,7 @@ class LifeNavigationFactories @Inject constructor(
     val game2048ComponentFactory: Game2048Component.Factory,
     val xiangqiRouterComponentFactory: XiangqiRouterComponent.Factory,
     val gomokuRouterComponentFactory: GomokuRouterComponent.Factory,
+    val weiqiRouterComponentFactory: WeiqiRouterComponent.Factory,
     val chessRouterComponentFactory: ChessRouterComponent.Factory,
     val deadPixelTestComponentFactory: DeadPixelTestComponent.Factory,
     val minesweeperComponentFactory: com.wanbaohe.minesweeper.component.MinesweeperComponent.Factory,

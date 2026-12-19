@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">गो</string>
+    <string name="weiqi_description">9, 13 या 19 लाइनों पर खेलें, बाज़ी दोबारा देखें और SGF फ़ाइलें साझा करें।</string>
+    <string name="weiqi_size">बोर्ड का आकार</string>
+    <string name="weiqi_komi">कोमी</string>
+    <string name="weiqi_handicap">बढ़त</string>
+    <string name="weiqi_pass">पास</string>
+    <string name="weiqi_count">गिनती</string>
+    <string name="weiqi_dead">मृत समूहों को छुएँ। दोनों परिणाम की पुष्टि करें या खेल जारी रखें।</string>
+    <string name="weiqi_captures">पकड़े गए %1$d</string>
+    <string name="weiqi_input">चाल का तरीका</string>
+    <string name="weiqi_tap">टैप</string>
+    <string name="weiqi_confirm">दो बार टैप</string>
+    <string name="weiqi_drag">खींचें</string>
+    <string name="weiqi_illegal">अमान्य चाल या स्थिति</string>
+    <string name="weiqi_invalid">SGF अमान्य या असमर्थित है</string>
+    <string name="weiqi_ai">ऑफ़लाइन AI · शुरुआती</string>
+    <string name="weiqi_sgf">SGF की मुख्य चालें आयात करें</string>
+    <string name="weiqi_flip">बोर्ड घुमाएँ</string>
+    <string name="weiqi_next">अगली बारी</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">चाल संख्या</string>
+</resources>

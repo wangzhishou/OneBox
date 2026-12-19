@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -87,7 +88,7 @@ private fun GomokuLibraryContent(
     if (component.games.isEmpty()) {
         GomokuEmptyQuickPanel(
             component = component,
-            headline = stringResource(R.string.gomoku_empty_library_title),
+            headline = stringResource(BoardGameR.string.boardgame_empty_library_title),
             subline = stringResource(R.string.gomoku_empty_library_message),
             modifier = modifier.fillMaxSize(),
         )
@@ -95,14 +96,14 @@ private fun GomokuLibraryContent(
     }
 
     val labels = GameCardLabels(
-        renameTitle = stringResource(R.string.gomoku_rename_game),
-        renameHint = stringResource(R.string.gomoku_rename_hint),
-        deleteConfirmTitle = stringResource(R.string.gomoku_delete_confirm_title),
-        deleteConfirmMessage = stringResource(R.string.gomoku_delete_confirm_message),
-        confirm = stringResource(R.string.gomoku_confirm),
-        cancel = stringResource(R.string.gomoku_cancel),
-        renameContentDescription = stringResource(R.string.gomoku_rename_game),
-        deleteContentDescription = stringResource(R.string.gomoku_delete_game),
+        renameTitle = stringResource(BoardGameR.string.boardgame_rename_game),
+        renameHint = stringResource(BoardGameR.string.boardgame_rename_hint),
+        deleteConfirmTitle = stringResource(BoardGameR.string.boardgame_delete_confirm_title),
+        deleteConfirmMessage = stringResource(BoardGameR.string.boardgame_delete_confirm_message),
+        confirm = stringResource(BoardGameR.string.boardgame_confirm),
+        cancel = stringResource(BoardGameR.string.boardgame_cancel),
+        renameContentDescription = stringResource(BoardGameR.string.boardgame_rename_game),
+        deleteContentDescription = stringResource(BoardGameR.string.boardgame_delete_game),
     )
 
     LazyColumn(
@@ -142,27 +143,27 @@ private fun GomokuLibraryContent(
 private fun GomokuGameSummary.toCardData(): GameCardData {
     val isLocal = mode == GameMode.LOCAL_PVP
     val modeText = when (mode) {
-        GameMode.LOCAL_PVP -> stringResource(R.string.gomoku_mode_local)
+        GameMode.LOCAL_PVP -> stringResource(BoardGameR.string.boardgame_mode_local)
         GameMode.ONLINE_PVP -> stringResource(R.string.gomoku_mode_online)
         GameMode.LLM_VS_LLM -> stringResource(R.string.gomoku_mode_ai_vs_ai)
-        GameMode.HUMAN_VS_LLM -> stringResource(R.string.gomoku_mode_ai)
+        GameMode.HUMAN_VS_LLM -> stringResource(BoardGameR.string.boardgame_mode_ai)
     }
 
     val blackName = when {
         blackPlayerType == PlayerType.LLM -> blackAiConfig?.displayNames()?.let {
             listOf(it.first, it.second).filter(String::isNotBlank).joinToString(" · ")
-        }?.takeIf(String::isNotBlank) ?: stringResource(R.string.gomoku_player_ai)
+        }?.takeIf(String::isNotBlank) ?: stringResource(BoardGameR.string.boardgame_player_ai)
         blackPlayerType == PlayerType.REMOTE -> stringResource(R.string.gomoku_player_remote)
-        isLocal -> stringResource(R.string.gomoku_player_local_black)
-        else -> stringResource(R.string.gomoku_player_you)
+        isLocal -> stringResource(BoardGameR.string.boardgame_player_local_black)
+        else -> stringResource(BoardGameR.string.boardgame_player_you)
     }
     val whiteName = when {
         whitePlayerType == PlayerType.LLM -> whiteAiConfig?.displayNames()?.let {
             listOf(it.first, it.second).filter(String::isNotBlank).joinToString(" · ")
-        }?.takeIf(String::isNotBlank) ?: stringResource(R.string.gomoku_player_ai)
+        }?.takeIf(String::isNotBlank) ?: stringResource(BoardGameR.string.boardgame_player_ai)
         whitePlayerType == PlayerType.REMOTE -> stringResource(R.string.gomoku_player_remote)
-        isLocal -> stringResource(R.string.gomoku_player_local_white)
-        else -> stringResource(R.string.gomoku_player_you)
+        isLocal -> stringResource(BoardGameR.string.boardgame_player_local_white)
+        else -> stringResource(BoardGameR.string.boardgame_player_you)
     }
 
     return GameCardData(
@@ -170,32 +171,32 @@ private fun GomokuGameSummary.toCardData(): GameCardData {
         statusText = when (status) {
             GameStatus.NOT_STARTED -> stringResource(R.string.gomoku_library_status_not_started)
             GameStatus.PAUSED -> stringResource(R.string.gomoku_library_status_paused)
-            GameStatus.PLAYING -> stringResource(R.string.gomoku_library_status_in_progress)
-            else -> stringResource(R.string.gomoku_library_status_game_over)
+            GameStatus.PLAYING -> stringResource(BoardGameR.string.boardgame_library_status_in_progress)
+            else -> stringResource(BoardGameR.string.boardgame_library_status_game_over)
         },
         modeBadge = modeText,
         updatedAt = updatedAt,
         firstPlayer = GameCardPlayer(
-            badge = stringResource(R.string.gomoku_side_black),
+            badge = stringResource(BoardGameR.string.boardgame_side_black),
             name = blackName,
             badgeColor = MaterialTheme.colorScheme.onSurface,
             badgeBackground = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
             badgeBorder = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
         ),
         secondPlayer = GameCardPlayer(
-            badge = stringResource(R.string.gomoku_side_white),
+            badge = stringResource(BoardGameR.string.boardgame_side_white),
             name = whiteName,
             badgeColor = MaterialTheme.colorScheme.onPrimaryContainer,
             badgeBackground = MaterialTheme.colorScheme.primaryContainer,
             badgeBorder = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f),
         ),
-        vsLabel = stringResource(R.string.gomoku_vs_short),
-        plyCountText = pluralStringResource(R.plurals.gomoku_ply_count, plyCount, plyCount),
+        vsLabel = stringResource(BoardGameR.string.boardgame_vs_short),
+        plyCountText = pluralStringResource(BoardGameR.plurals.boardgame_ply_count, plyCount, plyCount),
         resultText = localizedGameResultText(resultText),
         // 进行中的局卡片点击就是进回放,"查看回放"在这里语义重叠,用「复盘」区分
         actionLabel = stringResource(
             if (status.isFinished()) {
-                R.string.gomoku_library_open_analysis
+                BoardGameR.string.boardgame_library_open_analysis
             } else {
                 R.string.gomoku_library_review
             },

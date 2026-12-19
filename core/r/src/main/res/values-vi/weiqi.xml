@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Cờ vây</string>
+    <string name="weiqi_description">Chơi bàn 9, 13 hoặc 19 đường, xem lại ván đấu và trao đổi tệp SGF.</string>
+    <string name="weiqi_size">Cỡ bàn cờ</string>
+    <string name="weiqi_komi">Điểm bù</string>
+    <string name="weiqi_handicap">Chấp quân</string>
+    <string name="weiqi_pass">Bỏ lượt</string>
+    <string name="weiqi_count">Tính điểm</string>
+    <string name="weiqi_dead">Chạm vào nhóm quân chết. Hai bên xác nhận kết quả hoặc chơi tiếp.</string>
+    <string name="weiqi_captures">Đã bắt %1$d</string>
+    <string name="weiqi_input">Cách đặt quân</string>
+    <string name="weiqi_tap">Chạm</string>
+    <string name="weiqi_confirm">Chạm hai lần</string>
+    <string name="weiqi_drag">Kéo</string>
+    <string name="weiqi_illegal">Nước đi hoặc thế cờ không hợp lệ</string>
+    <string name="weiqi_invalid">SGF không hợp lệ hoặc không hỗ trợ</string>
+    <string name="weiqi_ai">AI ngoại tuyến · Nhập môn</string>
+    <string name="weiqi_sgf">Nhập dòng chính SGF</string>
+    <string name="weiqi_flip">Xoay bàn cờ</string>
+    <string name="weiqi_next">Lượt tiếp</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Số thứ tự nước đi</string>
+</resources>

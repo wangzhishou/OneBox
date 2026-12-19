@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.component
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -358,7 +359,7 @@ class GomokuGameComponent @AssistedInject constructor(
             val source = setupSourceDetail
             if (source == null || gameQuery.getById(gameId) == null) {
                 uiState = uiState.copy(isUpdating = false)
-                ActionUtils.showToast(R.string.gomoku_game_missing)
+                ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
                 return@launch
             }
             if (source.status == GameStatus.NOT_STARTED && source.startedAt == 0L && source.currentPly == 0) {
@@ -580,7 +581,7 @@ class GomokuGameComponent @AssistedInject constructor(
     else if (uiState.currentPly < uiState.history.size) 1 else 0
 
     private fun finishHistoryChange(detail: GameDetail?) {
-        if (detail != null) applyPosition(detail) else ActionUtils.showToast(R.string.gomoku_game_missing)
+        if (detail != null) applyPosition(detail) else ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
         suppressAiRequests = !isVisible || isNavigatingAway
         uiState = uiState.copy(isUpdating = false, errorMessage = "")
         requestAiMove()
@@ -822,7 +823,7 @@ class GomokuGameComponent @AssistedInject constructor(
     fun openSourceGame() {
         val origin = uiState.origin ?: return
         componentScope.launch {
-            if (gameQuery.getById(origin.gameId) == null) ActionUtils.showToast(R.string.gomoku_game_missing)
+            if (gameQuery.getById(origin.gameId) == null) ActionUtils.showToast(BoardGameR.string.boardgame_game_missing)
             else onNavigate(Screen.GomokuRouter(Screen.GomokuRouter.Type.Game(origin.gameId)))
         }
     }

@@ -45,6 +45,7 @@ val Screen.locksPortraitOnCompact: Boolean
         is Screen.CameraWatermark,
         is Screen.XiangqiRouter,
         is Screen.GomokuRouter,
+        is Screen.WeiqiRouter,
         is Screen.ChessRouter,
         Screen.Pinball,
         Screen.Snake,

@@ -92,6 +92,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTeleprompter
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeiqi
 import com.wanbaohe.core.ui.utils.content_pickers.FileType
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -800,6 +801,10 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
     DemoNavigationEntry(getString(DemoR.string.demo_xiangqi_entry_title),
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCasino,
     ) { Screen.XiangqiRouter() },
+    DemoNavigationEntry(
+        getString(R.string.weiqi_title),
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWeiqi,
+    ) { Screen.WeiqiRouter() },
     DemoNavigationEntry("提词器", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTeleprompter) { Screen.Teleprompter() },
     DemoNavigationEntry(getString(R.string.ai_detect_title), com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineManageSearch) { Screen.AiDetect() },
     DemoNavigationEntry("创建智能体", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic) { Screen.CreateAIAgent() },

@@ -249,7 +249,9 @@ import com.wanbaohe.game2048.component.Game2048Component
 import com.wanbaohe.game2048.screen.Game2048Screen
 import com.wanbaohe.xiangqi.router.XiangqiRouterScreen
 import com.wanbaohe.gomoku.router.GomokuRouterScreen
+import com.wanbaohe.weiqi.router.WeiqiRouterScreen
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
+import com.wanbaohe.weiqi.router.WeiqiRouterComponent
 import com.wanbaohe.chess.router.ChessRouterScreen
 import com.wanbaohe.chess.router.screenLogic.ChessRouterComponent
 import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
@@ -401,6 +403,11 @@ sealed interface NavigationChild {
     class Xiangqi(private val component: XiangqiRouterComponent) : NavigationChild {
         @Composable
         override fun Content() = XiangqiRouterScreen(component)
+    }
+
+    class Weiqi(private val component: WeiqiRouterComponent) : NavigationChild {
+        @Composable
+        override fun Content() = WeiqiRouterScreen(component)
     }
 
     class Gomoku(private val component: GomokuRouterComponent) : NavigationChild {

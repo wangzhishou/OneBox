@@ -19,6 +19,7 @@
 
 package com.wanbaohe.gomoku.screen
 
+import com.wanbaohe.boardgame.R as BoardGameR
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ fun ExportDialog(
         visible = true,
         modifier = modifier,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.gomoku_export_dialog_title)) },
+        title = { Text(stringResource(BoardGameR.string.boardgame_export_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -96,7 +97,7 @@ fun ExportDialog(
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             } else {
-                                Text(stringResource(R.string.gomoku_share_image))
+                                Text(stringResource(BoardGameR.string.boardgame_share_image))
                             }
                         }
                     }
@@ -118,12 +119,12 @@ fun ExportDialog(
                             onClick = {
                                 Clipboard.copy(
                                     text = exportContent,
-                                    message = R.string.gomoku_copied,
+                                    message = BoardGameR.string.boardgame_copied,
                                 )
                             },
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text(stringResource(R.string.gomoku_copy_notation))
+                            Text(stringResource(BoardGameR.string.boardgame_copy_notation))
                         }
                         GlassTonalButton(
                             onClick = { context.shareText(exportContent) },
@@ -137,7 +138,7 @@ fun ExportDialog(
         },
         confirmButton = {
             GlassTonalButton(onClick = onDismiss) {
-                Text(stringResource(R.string.gomoku_close))
+                Text(stringResource(BoardGameR.string.boardgame_close))
             }
         },
     )

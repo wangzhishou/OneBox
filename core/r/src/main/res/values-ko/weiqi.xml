@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">바둑</string>
+    <string name="weiqi_description">9줄, 13줄, 19줄 대국과 복기, SGF 기보 가져오기 및 내보내기를 지원합니다.</string>
+    <string name="weiqi_size">바둑판 크기</string>
+    <string name="weiqi_komi">덤</string>
+    <string name="weiqi_handicap">접바둑</string>
+    <string name="weiqi_pass">한 수 쉼</string>
+    <string name="weiqi_count">계가</string>
+    <string name="weiqi_dead">사석을 눌러 표시한 뒤 양쪽이 확인합니다. 이견이 있으면 대국을 계속하세요.</string>
+    <string name="weiqi_captures">따낸 돌 %1$d개</string>
+    <string name="weiqi_input">착수 방법</string>
+    <string name="weiqi_tap">한 번 누르기</string>
+    <string name="weiqi_confirm">두 번 눌러 확정</string>
+    <string name="weiqi_drag">드래그</string>
+    <string name="weiqi_illegal">금수이거나 잘못된 배치입니다</string>
+    <string name="weiqi_invalid">잘못되었거나 지원하지 않는 SGF 기보입니다</string>
+    <string name="weiqi_ai">오프라인 AI · 초급</string>
+    <string name="weiqi_sgf">SGF 본보 가져오기</string>
+    <string name="weiqi_flip">바둑판 돌리기</string>
+    <string name="weiqi_next">다음 차례</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">수순 표시</string>
+</resources>

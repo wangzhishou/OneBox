@@ -20,6 +20,7 @@
 package com.shifenmiao.database
 
 import com.shifenmiao.database.ai.EditorAiUsage
+import com.wanbaohe.database.weiqi.WeiqiCatalog
 import com.shifenmiao.database.ai.EditorAiUsageDao
 
 import android.content.Context
@@ -391,6 +392,7 @@ abstract class AppDatabase : RoomDatabase() {
                                                 }
                                             }
                                         }
+                                    ensureWeiqiEntry(db)
                                 } catch (e: Exception) {
                                     if (db.isOpen) {
                                         db.close()
@@ -404,6 +406,7 @@ abstract class AppDatabase : RoomDatabase() {
                             super.onOpen(db)
                             CoroutineScope(Dispatchers.IO).launch {
                                 try {
+                                    ensureWeiqiEntry(db)
                                     val dbVersion = SYSTEM_PRESET_VERSION.toString()
                                     val lastVersion = AppSharedStorage.loadSystemPresetVersion()
                                     if (lastVersion != dbVersion) {
@@ -431,6 +434,11 @@ abstract class AppDatabase : RoomDatabase() {
                                     Log.e("AppDatabase", "Error ensuring bundled skills", e)
                                 }
                             }
+                        }
+
+                        private fun ensureWeiqiEntry(db: SupportSQLiteDatabase) {
+                            runCatching { WeiqiCatalog.ensure(db, context) }
+                                .onFailure { Log.e("AppDatabase", "Unable to add the offline Go entry", it) }
                         }
 
                         private fun ensureBundledSkills(db: SupportSQLiteDatabase, ctx: Context) {

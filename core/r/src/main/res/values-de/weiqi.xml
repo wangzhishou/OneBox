@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weiqi_title">Go</string>
+    <string name="weiqi_description">Auf 9, 13 oder 19 Linien spielen, Partien nachspielen und SGF importieren und exportieren.</string>
+    <string name="weiqi_size">Brettgröße</string>
+    <string name="weiqi_komi">Komi</string>
+    <string name="weiqi_handicap">Vorgabe</string>
+    <string name="weiqi_pass">Passen</string>
+    <string name="weiqi_count">Zählen</string>
+    <string name="weiqi_dead">Tote Gruppen antippen. Gemeinsam bestätigen oder weiterspielen.</string>
+    <string name="weiqi_captures">Gefangen %1$d</string>
+    <string name="weiqi_input">Steine setzen</string>
+    <string name="weiqi_tap">Tippen</string>
+    <string name="weiqi_confirm">Zweimal tippen</string>
+    <string name="weiqi_drag">Ziehen</string>
+    <string name="weiqi_illegal">Ungültiger Zug oder Stellung</string>
+    <string name="weiqi_invalid">Ungültige oder nicht unterstützte SGF-Datei</string>
+    <string name="weiqi_ai">Offline-KI · Einstieg</string>
+    <string name="weiqi_sgf">SGF-Hauptvariante laden</string>
+    <string name="weiqi_flip">Brett drehen</string>
+    <string name="weiqi_next">Am Zug</string>
+    <string name="weiqi_point">%1$s · %2$s</string>
+    <string name="weiqi_move_numbers">Zugnummern</string>
+</resources>

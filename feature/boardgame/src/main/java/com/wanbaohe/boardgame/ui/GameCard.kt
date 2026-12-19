@@ -57,6 +57,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -86,6 +87,8 @@ fun GameCard(
     modifier: Modifier = Modifier,
     sourceLabel: String = "",
     onShowSource: (() -> Unit)? = null,
+    onShare: (() -> Unit)? = null,
+    shareContentDescription: String = "",
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -215,6 +218,16 @@ fun GameCard(
                             tint = subtleTint,
                             modifier = Modifier.size(18.dp),
                         )
+                    }
+                    if (onShare != null) {
+                        IconButton(onClick = onShare) {
+                            Icon(
+                                Icons.Outlined.LineShare,
+                                contentDescription = shareContentDescription,
+                                tint = subtleTint,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
 
