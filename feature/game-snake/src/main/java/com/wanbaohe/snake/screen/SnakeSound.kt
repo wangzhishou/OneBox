@@ -1,5 +1,6 @@
 package com.wanbaohe.snake.screen
 
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -14,14 +15,22 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 private const val BASE = "https://images.oneboxable.com/audio/survive30s"
+private const val FOOD_SOUND_MIN_INTERVAL_MS = 95L
 
 internal class SnakeSound(private val player: NetworkAudioPlayer, private val scope: CoroutineScope) {
     var muted = true
     var voice: TextToSpeech? = null
     var ready = false
     var announcement = ""
+    private var lastFoodSoundMs = 0L
+
     fun play(name: String) {
         if (muted) return
+        if (name == "near_miss") {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastFoodSoundMs < FOOD_SOUND_MIN_INTERVAL_MS) return
+            lastFoodSoundMs = now
+        }
         if (name == "win" && ready) voice?.speak(announcement, TextToSpeech.QUEUE_FLUSH, null, "goal")
         scope.launch { player.playEffect("$BASE/$name.ogg") }
     }
@@ -35,10 +44,7 @@ internal fun rememberSound(component: SnakeComponent, playing: Boolean, muted: B
     val context = LocalContext.current
     sound.announcement = stringResource(R.string.snake_milestone_reached_short)
     sound.muted = muted
-    DisposableEffect(sound, muted) {
-        if (!muted) {
-            sound.voice = TextToSpeech(context.applicationContext) { sound.ready = it == TextToSpeech.SUCCESS }
-        }
+    DisposableEffect(sound) {
         onDispose {
             sound.voice?.shutdown()
             sound.voice = null
@@ -48,8 +54,16 @@ internal fun rememberSound(component: SnakeComponent, playing: Boolean, muted: B
         }
     }
     LaunchedEffect(muted) {
-        if (!muted) listOf("near_miss", "shield_gain", "game_over", "win", "phase_change").forEach {
-            player.warmUp("$BASE/$it.ogg")
+        if (!muted) {
+            if (sound.voice == null) {
+                sound.voice = TextToSpeech(context.applicationContext) { sound.ready = it == TextToSpeech.SUCCESS }
+            }
+            listOf("near_miss", "shield_gain", "game_over", "win", "phase_change").forEach {
+                player.warmUp("$BASE/$it.ogg")
+            }
+        } else {
+            player.stopEffect()
+            player.stopBackground()
         }
     }
     LaunchedEffect(playing, muted) {
