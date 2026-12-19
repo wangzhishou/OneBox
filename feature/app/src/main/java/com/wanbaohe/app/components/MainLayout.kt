@@ -33,10 +33,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.modifier.onGloballyPositionedDebounced
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.RobotController
+import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.navigation.Screen
 
 @Composable
@@ -47,6 +49,8 @@ fun MainLayout(
     content: @Composable (ColumnScope.() -> Unit),
 ) {
     val localDensity = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val robotEndMargin = AppTheme.dimens.pageHorizontal
     val statusBarTopPx = with(localDensity) {
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding().toPx()
     }
@@ -65,6 +69,8 @@ fun MainLayout(
                     localDensity = localDensity,
                     collapsedFraction = topAppBarState.collapsedFraction,
                     topOffsetPx = statusBarTopPx,
+                    layoutDirection = layoutDirection,
+                    endMargin = robotEndMargin,
                     appComponent = appComponent,
                     screenName = Screen.NewApp().simpleName,
                     currentScreen = Screen.NewApp().simpleName

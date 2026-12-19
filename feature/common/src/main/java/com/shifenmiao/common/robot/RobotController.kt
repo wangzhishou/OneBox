@@ -24,8 +24,12 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.logic.AppComponent
+import com.wanbaohe.common.robot.ASSISTANT_VISUAL_BOTTOM_FRACTION
+import com.wanbaohe.common.robot.ASSISTANT_VISUAL_HEAD_TOP_FRACTION
 import com.wanbaohe.core.ui.utils.navigation.Screen
 
 object RobotController {
@@ -36,8 +40,8 @@ object RobotController {
     private var searchAnchorLeftPx = Float.NaN
     private var searchAnchorRightPx = Float.NaN
 
-    /** 机器人可点击区域与搜索按钮之间的间距，避免挡住搜索。 */
-    private val searchButtonGap = 16.dp
+    /** 机器人容器与搜索按钮之间的水平间距，使其落在左侧标题与右上角操作按钮之间的视觉重心。 */
+    private val searchButtonGap = 20.dp
 
     fun updateSearchAnchor(leftPx: Float, rightPx: Float) {
         searchAnchorLeftPx = leftPx
@@ -50,13 +54,18 @@ object RobotController {
     }
 
     /**
-     * Updates the robot's position based on the app bar coordinates
+     * Updates the robot's position based on the app bar coordinates.
+     *
+     * 在首页大标题栏（LargeTopAppBar）下，机器人停靠在搜索按钮朝标题一侧（LTR 在搜索按钮左侧、
+     * RTL 在右侧），纵向居中于展开态标题栏内容区，自然衔接左上标题与右上按钮之间的留白区域。
      */
     fun updateRobotPosition(
         coordinates: LayoutCoordinates,
         localDensity: Density,
         collapsedFraction: Float,
         topOffsetPx: Float = 0f,
+        layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+        endMargin: Dp = 16.dp,
         appComponent: AppComponent,
         screenName: String = "",
         currentScreen: String = ""
@@ -80,36 +89,37 @@ object RobotController {
             val screenWidth = rootCoordinates.size.width.toFloat()
             val screenHeight = rootCoordinates.size.height.toFloat()
 
-            // We approximate the app bar *visual* height during collapse/expand.
-            // If the current measured height is larger than the expanded default,
-            // we prefer the measured height as expandedHeightPx.
+            // coordinates.size.height 已包含状态栏 inset（topOffsetPx），剥离后得到纯 AppBar 内容高度
             val measuredAppBarHeightPx = coordinates.size.height.toFloat()
-            val collapsedHeightPx = if (currentScreen == Screen.NewApp().simpleName) {
+            val isLargeAppBar = currentScreen == Screen.NewApp().simpleName
+            val collapsedHeightPx = if (isLargeAppBar) {
                 TopAppBarDefaults.LargeAppBarCollapsedHeight.toPx()
             } else {
-                // In this material3 version regular TopAppBar uses a single height.
-                // Use expandedHeight as a stable approximation for collapsed height.
                 TopAppBarDefaults.TopAppBarExpandedHeight.toPx()
             }
-            val expandedDefaultPx = if (currentScreen == Screen.NewApp().simpleName) {
+            val expandedDefaultPx = if (isLargeAppBar) {
                 TopAppBarDefaults.LargeAppBarExpandedHeight.toPx()
             } else {
                 TopAppBarDefaults.TopAppBarExpandedHeight.toPx()
             }
-            val expandedHeightPx = maxOf(measuredAppBarHeightPx, expandedDefaultPx)
-
-            val currentAppBarHeightPx = expandedHeightPx +
-                    (collapsedHeightPx - expandedHeightPx) * collapsedFraction.coerceIn(0f, 1f)
+            val measuredContentHeightPx = (measuredAppBarHeightPx - topOffsetPx).coerceAtLeast(collapsedHeightPx)
+            val expandedContentHeightPx = maxOf(measuredContentHeightPx, expandedDefaultPx)
+            val currentContentHeightPx = expandedContentHeightPx +
+                (collapsedHeightPx - expandedContentHeightPx) * collapsedFraction.coerceIn(0f, 1f)
 
             val appBarTop = positionInRoot.y
+            val appBarLeft = positionInRoot.x
             val appBarRight = positionInRoot.x + coordinates.size.width
 
             // FloatingRobot 容器已与气泡解耦，真实布局宽高均为 robotState.size
             val robotBodySize = appComponent.robotState.value.size.toPx()
 
-            // AppBar 视觉垂直中心
-            val appBarCenterY = appBarTop + currentAppBarHeightPx / 2f
-            val targetTopLeftY = appBarCenterY - robotBodySize / 2f + topOffsetPx
+            // 视觉中心对齐纯 AppBar 内容区的垂直中线（微偏下 12dp 贴近标题基线），
+            // 与状态栏高度解耦，确保助手落在标题与右上按钮之间的视觉重心
+            val contentTop = appBarTop + topOffsetPx
+            val targetCenterY = contentTop + currentContentHeightPx / 2f + 12.dp.toPx()
+            val visualCenterFraction = (ASSISTANT_VISUAL_HEAD_TOP_FRACTION + ASSISTANT_VISUAL_BOTTOM_FRACTION) / 2f
+            val targetTopLeftY = targetCenterY - robotBodySize * visualCenterFraction
 
             // 与 FloatingRobotDragController 使用完全一致的宽高映射区间
             val minX = -robotBodySize / 2f
@@ -123,10 +133,9 @@ object RobotController {
             val finalY = targetTopLeftY.coerceIn(minY, maxY)
             val percentY = ((finalY - minY) / yRange).coerceIn(0f, 1f)
 
-            // X 跟搜索按钮走，贴在搜索按钮朝标题的一侧并留出间距
+            // X 优先紧贴搜索按钮朝标题的一侧并留出间距；无搜索按钮（如横屏）时停靠尾侧边距
             val anchorLeft = searchAnchorLeftPx
             val anchorRight = searchAnchorRightPx
-            val appBarLeft = positionInRoot.x
             val targetTopLeftX = if (
                 !anchorLeft.isNaN() &&
                 !anchorRight.isNaN() &&
@@ -143,7 +152,12 @@ object RobotController {
                     anchorRight + gapPx
                 }
             } else {
-                (appBarRight - 80.dp.toPx()) - robotBodySize
+                val endMarginPx = endMargin.toPx()
+                if (layoutDirection == LayoutDirection.Rtl) {
+                    appBarLeft + endMarginPx
+                } else {
+                    appBarRight - endMarginPx - robotBodySize
+                }
             }
 
             val finalX = targetTopLeftX.coerceIn(minX, maxX)

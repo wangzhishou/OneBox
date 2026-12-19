@@ -19,7 +19,6 @@
 
 package com.wanbaohe.common.robot
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -31,7 +30,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,7 +52,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -141,18 +141,23 @@ fun AdaptiveSpeechBubble(
     isStreaming: Boolean,
     arrowOnBottom: Boolean = true,
     arrowCenterXFraction: Float = 0.5f,
+    showArrow: Boolean = true,
     maxWidth: Dp = 248.dp,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val arrowSize = 8.dp
-    val shape = remember(arrowOnBottom, arrowCenterXFraction) {
-        DirectionalSpeechBubbleShape(
-            arrowSize = arrowSize,
-            cornerRadius = 14.dp,
-            arrowOnBottom = arrowOnBottom,
-            arrowCenterXFraction = arrowCenterXFraction,
-        )
+    val shape: Shape = remember(showArrow, arrowOnBottom, arrowCenterXFraction) {
+        if (showArrow) {
+            DirectionalSpeechBubbleShape(
+                arrowSize = arrowSize,
+                cornerRadius = 14.dp,
+                arrowOnBottom = arrowOnBottom,
+                arrowCenterXFraction = arrowCenterXFraction,
+            )
+        } else {
+            RoundedCornerShape(14.dp)
+        }
     }
 
     // 非流式使用打字机；流式使用 60ms 轻量节流，零高频重组闪烁
@@ -162,8 +167,8 @@ fun AdaptiveSpeechBubble(
         rememberTypewriterText(text)
     }
 
-    val topPad = if (arrowOnBottom) 9.dp else 9.dp + arrowSize
-    val bottomPad = if (arrowOnBottom) 9.dp + arrowSize else 9.dp
+    val topPad = if (!showArrow || arrowOnBottom) 9.dp else 9.dp + arrowSize
+    val bottomPad = if (!showArrow || !arrowOnBottom) 9.dp else 9.dp + arrowSize
 
     Box(
         modifier = modifier
@@ -257,7 +262,9 @@ const val ASSISTANT_VISUAL_BOTTOM_FRACTION = 0.90f
 
 /**
  * 应用内独立浮层气泡锚定容器：
- * 与机器人碰撞框彻底解耦，允许头顶气泡向上探入系统状态栏留白区域（负向安全区），仅在触及屏幕物理顶边时才向下翻转。
+ * - 机器人位于屏幕中下方（头顶上方越过顶栏操作区仍有空间）时，带尖角贴合头顶上方；
+ * - 机器人位于首页标题栏或靠近屏幕顶部时，不强行顶到顶部遮挡搜索/抽屉按钮或状态栏，
+ *   直接作为无尖角圆角毛玻璃卡片叠放在机器人上层居中显示。
  */
 @Composable
 fun AnchoredSpeechBubbleOverlay(
@@ -275,11 +282,10 @@ fun AnchoredSpeechBubbleOverlay(
     if (containerSize.width <= 0 || containerSize.height <= 0 || anchorSize.width <= 0) return
 
     val density = LocalDensity.current
-    val view = LocalView.current
-    val edgeMarginPx = with(density) { 12.dp.toPx() }
-    val topScreenMarginPx = with(density) { 4.dp.toPx() }
+    val edgeMarginPx = with(density) { 16.dp.toPx() }
+    val safeTopMarginPx = safeTopPx + with(density) { 4.dp.toPx() }
+    val topBarClearanceY = safeTopPx + with(density) { TopAppBarDefaults.LargeAppBarCollapsedHeight.toPx() }
     val verticalGapPx = with(density) { 2.dp.toPx() }
-    val arrowSafeInsetPx = with(density) { 18.dp.toPx() }
     var bubbleSize by remember { mutableStateOf(IntSize.Zero) }
 
     val estimatedW = if (bubbleSize.width > 0) bubbleSize.width.toFloat() else with(density) { 180.dp.toPx() }
@@ -287,7 +293,7 @@ fun AnchoredSpeechBubbleOverlay(
 
     val anchorCenterX = anchorTopLeft.x + anchorSize.width / 2f
     val maxBubbleX = (containerSize.width - estimatedW - edgeMarginPx).coerceAtLeast(edgeMarginPx)
-    var bubbleX = (anchorCenterX - estimatedW / 2f).coerceIn(edgeMarginPx, maxBubbleX)
+    val bubbleX = (anchorCenterX - estimatedW / 2f).coerceIn(edgeMarginPx, maxBubbleX)
 
     val headTopFraction = if (isStreaming) {
         ASSISTANT_STREAMING_HEAD_TOP_FRACTION
@@ -295,43 +301,16 @@ fun AnchoredSpeechBubbleOverlay(
         ASSISTANT_VISUAL_HEAD_TOP_FRACTION
     }
     val visualHeadTopY = anchorTopLeft.y + anchorSize.height * headTopFraction
-    val visualBottomY = anchorTopLeft.y + anchorSize.height * ASSISTANT_VISUAL_BOTTOM_FRACTION
+    val visualCenterY = anchorTopLeft.y + anchorSize.height * ((ASSISTANT_VISUAL_HEAD_TOP_FRACTION + ASSISTANT_VISUAL_BOTTOM_FRACTION) / 2f)
 
     val aboveY = visualHeadTopY - estimatedH - verticalGapPx
-    // 允许头顶气泡探入顶部状态栏区域（相对 safeTopPx 为负偏移），只有超出屏幕物理上边缘才翻转到下方
-    val arrowOnBottom = aboveY >= topScreenMarginPx
-    val maxBubbleY = (containerSize.height - safeBottomPx - estimatedH - 4f).coerceAtLeast(topScreenMarginPx)
-
-    var bubbleY = if (arrowOnBottom) {
-        aboveY.coerceIn(topScreenMarginPx, maxBubbleY)
+    // 若放在头顶上方会侵入顶栏按钮区（状态栏 + 64dp），直接叠在机器人上层居中，避免遮挡右上角操作按钮
+    val overlayOnRobot = aboveY < topBarClearanceY
+    val maxBubbleY = (containerSize.height - safeBottomPx - estimatedH - 4f).coerceAtLeast(safeTopMarginPx)
+    val bubbleY = if (overlayOnRobot) {
+        (visualCenterY - estimatedH / 2f).coerceIn(safeTopMarginPx, maxBubbleY)
     } else {
-        (visualBottomY + verticalGapPx).coerceIn(safeTopPx + 4f, maxBubbleY)
-    }
-
-    // 若头顶气泡探入状态栏时恰好与居中/侧边挖孔重叠，优先横向微移避开挖孔，其次贴合挖孔下沿
-    // getDisplayCutout()/getBoundingRects() 自 API 28 才有；minSdk 26/27 上直接调用会 NoSuchMethodError
-    if (arrowOnBottom && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        val cutoutRects = view.rootWindowInsets?.displayCutout?.boundingRects.orEmpty()
-        for (rect in cutoutRects) {
-            val overlapsVertically = bubbleY < rect.bottom + 2f && (bubbleY + estimatedH) > rect.top - 2f
-            val overlapsHorizontally = bubbleX < rect.right + 4f && (bubbleX + estimatedW) > rect.left - 4f
-            if (overlapsVertically && overlapsHorizontally) {
-                val shiftRightX = (rect.right + with(density) { 6.dp.toPx() }).coerceIn(edgeMarginPx, maxBubbleX)
-                val shiftLeftX = (rect.left - with(density) { 6.dp.toPx() } - estimatedW).coerceIn(edgeMarginPx, maxBubbleX)
-                val canShiftRight = shiftRightX >= rect.right + 2f &&
-                    anchorCenterX in (shiftRightX + arrowSafeInsetPx)..(shiftRightX + estimatedW - arrowSafeInsetPx)
-                val canShiftLeft = (shiftLeftX + estimatedW) <= rect.left - 2f &&
-                    anchorCenterX in (shiftLeftX + arrowSafeInsetPx)..(shiftLeftX + estimatedW - arrowSafeInsetPx)
-
-                when {
-                    canShiftRight -> bubbleX = shiftRightX
-                    canShiftLeft -> bubbleX = shiftLeftX
-                    rect.bottom + estimatedH <= anchorTopLeft.y + anchorSize.height * 0.24f -> {
-                        bubbleY = rect.bottom.toFloat().coerceIn(topScreenMarginPx, maxBubbleY)
-                    }
-                }
-            }
-        }
+        aboveY.coerceIn(safeTopMarginPx, maxBubbleY)
     }
 
     val arrowCenterXFraction = if (estimatedW > 0f) {
@@ -339,6 +318,7 @@ fun AnchoredSpeechBubbleOverlay(
     } else {
         0.5f
     }
+    val pivotY = if (overlayOnRobot) 0.5f else 1f
 
     Box(
         modifier = modifier.offset { IntOffset(bubbleX.roundToInt(), bubbleY.roundToInt()) },
@@ -347,20 +327,22 @@ fun AnchoredSpeechBubbleOverlay(
             visible = visible && text.isNotBlank(),
             enter = fadeIn(tween(180)) + scaleIn(
                 initialScale = 0.88f,
-                transformOrigin = TransformOrigin(arrowCenterXFraction, if (arrowOnBottom) 1f else 0f),
+                transformOrigin = TransformOrigin(arrowCenterXFraction, pivotY),
                 animationSpec = tween(200),
             ),
             exit = fadeOut(tween(140)) + scaleOut(
                 targetScale = 0.92f,
-                transformOrigin = TransformOrigin(arrowCenterXFraction, if (arrowOnBottom) 1f else 0f),
+                transformOrigin = TransformOrigin(arrowCenterXFraction, pivotY),
                 animationSpec = tween(140),
             ),
         ) {
             AdaptiveSpeechBubble(
                 text = text,
                 isStreaming = isStreaming,
-                arrowOnBottom = arrowOnBottom,
+                arrowOnBottom = true,
                 arrowCenterXFraction = arrowCenterXFraction,
+                showArrow = !overlayOnRobot,
+                maxWidth = if (overlayOnRobot) 220.dp else 248.dp,
                 onClick = onClick,
                 modifier = Modifier.onSizeChanged { bubbleSize = it },
             )
