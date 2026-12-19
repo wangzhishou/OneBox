@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">手数を表示</string>
     <string name="weiqi_new_game">新しい対局</string>
     <string name="weiqi_mode">対局モード</string>
+    <string name="weiqi_engine">AIエンジン</string>
+    <string name="weiqi_difficulty">AIの難易度</string>
+    <string name="weiqi_easy">簡単</string>
+    <string name="weiqi_normal">普通</string>
+    <string name="weiqi_hard">難しい</string>
+    <string name="weiqi_ai_vs_ai">AI 対 AI</string>
+    <string name="weiqi_local_fallback">KataGo を利用できません · ローカルにフォールバック</string>
 </resources>

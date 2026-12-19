@@ -147,4 +147,5 @@
         <item quantity="other">%1$d수</item>
     </plurals>
     <string name="boardgame_vs_short">VS</string>
+    <string name="boardgame_win_reward_desc_weiqi">바둑 AI 승리 보너스</string>
 </resources>

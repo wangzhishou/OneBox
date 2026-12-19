@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">顯示手數</string>
     <string name="weiqi_new_game">新對局</string>
     <string name="weiqi_mode">對弈模式</string>
+    <string name="weiqi_engine">AI 引擎</string>
+    <string name="weiqi_difficulty">AI 難度</string>
+    <string name="weiqi_easy">簡單</string>
+    <string name="weiqi_normal">中等</string>
+    <string name="weiqi_hard">困難</string>
+    <string name="weiqi_ai_vs_ai">AI 對戰</string>
+    <string name="weiqi_local_fallback">KataGo 無法使用 · 改用本機引擎</string>
 </resources>

@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Nomor langkah</string>
     <string name="weiqi_new_game">Permainan baru</string>
     <string name="weiqi_mode">Mode permainan</string>
+    <string name="weiqi_engine">Mesin AI</string>
+    <string name="weiqi_difficulty">Tingkat kesulitan AI</string>
+    <string name="weiqi_easy">Mudah</string>
+    <string name="weiqi_normal">Sedang</string>
+    <string name="weiqi_hard">Sulit</string>
+    <string name="weiqi_ai_vs_ai">AI vs AI</string>
+    <string name="weiqi_local_fallback">KataGo tidak tersedia · mesin lokal</string>
 </resources>

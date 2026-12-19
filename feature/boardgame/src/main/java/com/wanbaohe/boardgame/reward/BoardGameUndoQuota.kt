@@ -25,7 +25,7 @@ import com.wanbaohe.common.points.GamePointsAction
 import com.wanbaohe.common.points.GamePointsManager
 
 /**
- * 棋类人机对局悔棋额度管理（中国象棋 / 国际象棋 / 五子棋共用）。
+ * 棋类人机对局悔棋额度管理（中国象棋 / 国际象棋 / 五子棋 / 围棋共用）。
  *
  * 规则：
  * - 本地双人 PvP 与残局摆棋不受限制；
@@ -115,6 +115,7 @@ object BoardGameUndoQuota {
         BoardGameRewardType.XIANGQI -> GamePointsAction.XIANGQI_UNDO
         BoardGameRewardType.CHESS -> GamePointsAction.CHESS_UNDO
         BoardGameRewardType.GOMOKU -> GamePointsAction.GOMOKU_UNDO
+        BoardGameRewardType.WEIQI -> GamePointsAction.WEIQI_UNDO
     }
 
     private fun storageKey(gameType: BoardGameRewardType, gameId: String): String =

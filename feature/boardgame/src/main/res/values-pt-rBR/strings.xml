@@ -148,4 +148,5 @@
         <item quantity="other">%1$d lances</item>
     </plurals>
     <string name="boardgame_vs_short">VS</string>
+    <string name="boardgame_win_reward_desc_weiqi">Bônus por vencer a IA no Go</string>
 </resources>

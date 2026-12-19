@@ -61,8 +61,12 @@ fun handicapPosition(size: Int, handicap: Int): Position {
     return Position(size, board.concatToString(), WHITE)
 }
 
-enum class Mode(val ai: Char?) { LOCAL(null), HUMAN_BLACK(WHITE), HUMAN_WHITE(BLACK) }
+enum class Mode(val ai: Char?) { LOCAL(null), HUMAN_BLACK(WHITE), HUMAN_WHITE(BLACK), AI_VS_AI(null) }
 enum class Input { TAP, CONFIRM, DRAG }
+enum class Engine { LOCAL, KATAGO }
+enum class Difficulty(val visits: Int, val maxTimeMs: Int) {
+    EASY(16, 1500), NORMAL(64, 4000), HARD(192, 10000),
+}
 
 /** cursor 之后为可重做的分支。只有真正下出新的一手才截断它。 */
 data class Match(
@@ -76,10 +80,11 @@ data class Match(
     val counting: Boolean = false,
     val dead: Set<Int> = emptySet(),
     val result: String = "",
+    val rewardEligible: Boolean = false,
 ) {
     val position get() = frames[cursor]
     val playing get() = result.isEmpty() && !counting
-    val computerTurn get() = playing && position.turn == mode.ai
+    val computerTurn get() = playing && (mode == Mode.AI_VS_AI || position.turn == mode.ai)
 
     fun play(point: Int): Match? {
         if (!playing) return null
@@ -90,6 +95,7 @@ data class Match(
 
     fun historyTarget(direction: Int): Int? {
         if (!playing) return null
+        if (mode == Mode.AI_VS_AI) return (cursor + direction).takeIf { it in frames.indices }
         var target = cursor + direction
         while (target in frames.indices) {
             if (frames[target].turn != mode.ai || target == frames.lastIndex) return target

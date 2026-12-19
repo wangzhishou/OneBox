@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">수순 표시</string>
     <string name="weiqi_new_game">새 대국</string>
     <string name="weiqi_mode">대국 모드</string>
+    <string name="weiqi_engine">AI 엔진</string>
+    <string name="weiqi_difficulty">AI 난이도</string>
+    <string name="weiqi_easy">쉬움</string>
+    <string name="weiqi_normal">보통</string>
+    <string name="weiqi_hard">어려움</string>
+    <string name="weiqi_ai_vs_ai">AI 대 AI</string>
+    <string name="weiqi_local_fallback">KataGo 사용 불가 · 로컬 엔진으로 대체</string>
 </resources>

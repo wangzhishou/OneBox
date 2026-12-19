@@ -19,6 +19,7 @@
 
 package com.wanbaohe.database.weiqi
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Entity
@@ -46,6 +47,7 @@ data class WeiqiGame(
     val dead: String,
     val result: String,
     val updatedAt: Long,
+    @ColumnInfo(defaultValue = "0") val rewardEligible: Boolean = false,
 )
 
 @Entity(

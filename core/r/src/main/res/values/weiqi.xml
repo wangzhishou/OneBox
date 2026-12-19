@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Move numbers</string>
     <string name="weiqi_new_game">New game</string>
     <string name="weiqi_mode">Game mode</string>
+    <string name="weiqi_engine">AI engine</string>
+    <string name="weiqi_difficulty">AI difficulty</string>
+    <string name="weiqi_easy">Easy</string>
+    <string name="weiqi_normal">Medium</string>
+    <string name="weiqi_hard">Hard</string>
+    <string name="weiqi_ai_vs_ai">AI vs AI</string>
+    <string name="weiqi_local_fallback">KataGo unavailable · local fallback</string>
 </resources>

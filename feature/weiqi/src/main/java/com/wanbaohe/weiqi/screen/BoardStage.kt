@@ -77,7 +77,7 @@ internal fun colorName(color: Char) = stringResource(
 @Composable
 internal fun playerName(mode: Mode, side: Char) = stringResource(
     when {
-        side == mode.ai -> B.string.boardgame_player_ai
+        mode == Mode.AI_VS_AI || side == mode.ai -> B.string.boardgame_player_ai
         mode.ai != null -> B.string.boardgame_player_you
         side == BLACK -> B.string.boardgame_player_local_black
         else -> B.string.boardgame_player_local_white
@@ -103,6 +103,7 @@ private fun Players(
     mode: Mode,
     ply: Int,
     active: Boolean,
+    fallback: Boolean,
     onChange: (() -> Unit)?,
 ) {
     @Composable
@@ -110,7 +111,8 @@ private fun Players(
         val captures = if (side == BLACK) position.blackCaptures else position.whiteCaptures
         val detail = when {
             position.last == PASS && side != position.turn -> stringResource(R.string.weiqi_pass)
-            active && side == mode.ai && side == position.turn -> stringResource(B.string.boardgame_thinking)
+            active && (mode == Mode.AI_VS_AI || side == mode.ai) && side == position.turn -> stringResource(B.string.boardgame_thinking)
+            fallback && (mode == Mode.AI_VS_AI || side == mode.ai) -> stringResource(R.string.weiqi_local_fallback)
             else -> stringResource(R.string.weiqi_captures, captures)
         }
         return PlayerBarData(
@@ -144,7 +146,7 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
     val white = colorName(WHITE)
     Stage(
         header = {
-            Players(position, mode, match?.cursor ?: 0, match?.playing == true,
+            Players(position, mode, match?.cursor ?: 0, match?.playing == true, component.engineFallback,
                 if (match == null) ({ show(Panel.OPTIONS) }) else null)
         },
         controls = {

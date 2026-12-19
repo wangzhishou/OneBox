@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Номери ходів</string>
     <string name="weiqi_new_game">Нова партія</string>
     <string name="weiqi_mode">Режим гри</string>
+    <string name="weiqi_engine">Рушій ШІ</string>
+    <string name="weiqi_difficulty">Складність ШІ</string>
+    <string name="weiqi_easy">Легкий</string>
+    <string name="weiqi_normal">Середній</string>
+    <string name="weiqi_hard">Складний</string>
+    <string name="weiqi_ai_vs_ai">ШІ проти ШІ</string>
+    <string name="weiqi_local_fallback">KataGo недоступний · локальний рушій</string>
 </resources>

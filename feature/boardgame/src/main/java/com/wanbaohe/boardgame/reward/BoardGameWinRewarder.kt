@@ -52,6 +52,11 @@ enum class BoardGameRewardType(
         key = "gomoku",
         source = "gomoku_ai_win",
         rewardDescRes = R.string.boardgame_win_reward_desc_gomoku,
+    ),
+    WEIQI(
+        key = "weiqi",
+        source = "weiqi_ai_win",
+        rewardDescRes = R.string.boardgame_win_reward_desc_weiqi,
     );
 
     companion object {
@@ -60,7 +65,7 @@ enum class BoardGameRewardType(
 }
 
 /**
- * 棋类人机获胜积分发放器（中国象棋 / 国际象棋 / 五子棋共用）。
+ * 棋类人机获胜积分发放器（中国象棋 / 国际象棋 / 五子棋 / 围棋共用）。
  *
  * 规则：
  * 1. 仅限标准开局、非摆棋派生、全程使用专业棋类引擎（排除聊天大模型）的人机对局；允许正常悔棋；

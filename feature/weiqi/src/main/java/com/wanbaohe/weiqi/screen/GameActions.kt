@@ -161,16 +161,28 @@ internal fun GameOptions(component: WeiqiRouterComponent) {
         ChoiceRow(
             stringResource(R.string.weiqi_mode), Mode.entries, s.mode,
             { mode ->
-                if (mode == Mode.LOCAL) stringResource(B.string.boardgame_mode_local)
-                else stringResource(B.string.boardgame_player_you) + " · " + colorName(requireNotNull(mode.ai).opponent())
+                when (mode) {
+                    Mode.LOCAL -> stringResource(B.string.boardgame_mode_local)
+                    Mode.AI_VS_AI -> stringResource(R.string.weiqi_ai_vs_ai)
+                    else -> stringResource(B.string.boardgame_player_you) + " · " + colorName(requireNotNull(mode.ai).opponent())
+                }
             },
         ) { component.configure(s.copy(mode = it)) }
         if (s.mode != Mode.LOCAL) {
-            Text(
-                stringResource(R.string.weiqi_ai),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            ChoiceRow(
+                stringResource(R.string.weiqi_engine), Engine.entries, s.engine,
+                { if (it == Engine.LOCAL) stringResource(R.string.weiqi_ai) else "KataGo" },
+            ) { component.configure(s.copy(engine = it)) }
+            if (s.engine == Engine.KATAGO) {
+                ChoiceRow(
+                    stringResource(R.string.weiqi_difficulty), Difficulty.entries, s.difficulty,
+                    { stringResource(when (it) {
+                        Difficulty.EASY -> R.string.weiqi_easy
+                        Difficulty.NORMAL -> R.string.weiqi_normal
+                        Difficulty.HARD -> R.string.weiqi_hard
+                    }) },
+                ) { component.configure(s.copy(difficulty = it)) }
+            }
         }
         ChoiceRow(
             stringResource(R.string.weiqi_handicap), listOf(0) + (2..9), s.handicap, { it.toString() },

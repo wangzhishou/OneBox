@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Numéros des coups</string>
     <string name="weiqi_new_game">Nouvelle partie</string>
     <string name="weiqi_mode">Mode de jeu</string>
+    <string name="weiqi_engine">Moteur d’IA</string>
+    <string name="weiqi_difficulty">Difficulté de l’IA</string>
+    <string name="weiqi_easy">Facile</string>
+    <string name="weiqi_normal">Moyen</string>
+    <string name="weiqi_hard">Difficile</string>
+    <string name="weiqi_ai_vs_ai">IA contre IA</string>
+    <string name="weiqi_local_fallback">KataGo indisponible · moteur local</string>
 </resources>

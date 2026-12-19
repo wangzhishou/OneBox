@@ -128,4 +128,5 @@
         <item quantity="other">%1$d ตา</item>
     </plurals>
     <string name="boardgame_vs_short">VS</string>
+    <string name="boardgame_win_reward_desc_weiqi">รางวัลเอาชนะ AI โกะ</string>
 </resources>

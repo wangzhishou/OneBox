@@ -150,4 +150,5 @@
         <item quantity="other">%1$d хода</item>
     </plurals>
     <string name="boardgame_vs_short">Против</string>
+    <string name="boardgame_win_reward_desc_weiqi">Бонус за победу над ИИ в го</string>
 </resources>

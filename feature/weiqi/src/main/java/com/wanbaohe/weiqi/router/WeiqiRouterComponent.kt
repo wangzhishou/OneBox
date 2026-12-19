@@ -31,11 +31,17 @@ import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.boardgame.R as BoardR
 import com.wanbaohe.boardgame.export.BoardGameGifExporter
+import com.wanbaohe.boardgame.reward.BoardGameRewardType
+import com.wanbaohe.boardgame.reward.BoardGameUndoQuota
+import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
+import com.wanbaohe.common.points.GamePointsManager
+import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.weiqi.data.Preferences
 import com.wanbaohe.weiqi.data.Summary
 import com.wanbaohe.weiqi.data.WeiqiService
+import com.wanbaohe.weiqi.data.WeiqiOpponent
 import com.wanbaohe.weiqi.domain.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -49,6 +55,8 @@ class WeiqiRouterComponent @AssistedInject constructor(
     @Assisted private val route: Screen.WeiqiRouter,
     @Assisted private val onGoBack: () -> Unit,
     private val service: WeiqiService,
+    private val opponent: WeiqiOpponent,
+    private val rewardSession: GameRewardSessionManager,
     private val exporter: dagger.Lazy<BoardGameGifExporter>,
     dispatchers: DispatchersHolder,
 ) : BaseComponent(dispatchers, componentContext) {
@@ -79,6 +87,8 @@ class WeiqiRouterComponent @AssistedInject constructor(
     private var panelOpen = false
     var aiSaveFailed by mutableStateOf(false)
         private set
+    var engineFallback by mutableStateOf(false)
+        private set
     private var aiJob: Job? = null
     val history get() = service.history
     val gifExporter get() = exporter.get()
@@ -87,11 +97,14 @@ class WeiqiRouterComponent @AssistedInject constructor(
     init {
         lifecycle.doOnStart {
             active = true
+            BoardGameWinRewarder.flushPending(rewardSession)
+            ensureRewardSession(game)
             requestOpponent()
         }
         lifecycle.doOnStop {
             active = false
             aiJob?.cancel()
+            GamePointsManager.flushPending()
         }
         transact(BoardR.string.boardgame_game_missing) {
             try {
@@ -165,11 +178,20 @@ class WeiqiRouterComponent @AssistedInject constructor(
         if (settings.size != next.size || settings.handicap != next.handicap) practice = null
         preview = null
         settings = next
-        componentScope.launch { service.configure(next) }
+        componentScope.launch {
+            service.configure(next)
+            val current = game
+            if (next.engine != Engine.KATAGO && current?.rewardEligible == true) {
+                val updated = current.copy(rewardEligible = false)
+                service.save(updated)
+                if (game === current) game = updated
+            }
+        }
     }
 
     private fun display(match: Match, analysis: Boolean = false) {
         game = match
+        engineFallback = false
         ply = match.cursor
         preview = null
         practice = null
@@ -177,6 +199,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
         flipped = match.mode == Mode.HUMAN_WHITE
         showResult = match.result.isNotEmpty()
         tab = if (analysis) Tab.ANALYSIS else Tab.PLAY
+        ensureRewardSession(match)
     }
 
     fun prepare(board: Position? = null) {
@@ -185,6 +208,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
         val source = game
         game = null
         aiSaveFailed = false
+        engineFallback = false
         setup = null
         preview = null
         flipped = false
@@ -251,11 +275,15 @@ class WeiqiRouterComponent @AssistedInject constructor(
     }
 
     private fun update(next: Match, moved: Boolean = false) = transact {
-        service.save(next, if (moved) next.cursor else null)
-        game = next
+        val committed = if (next.rewardEligible && (engineFallback || settings.engine != Engine.KATAGO)) {
+            next.copy(rewardEligible = false)
+        } else next
+        service.save(committed, if (moved) committed.cursor else null)
+        game = committed
         preview = null
-        showResult = next.result.isNotEmpty()
-        if (moved && next.position.last != PASS && settings.sound) soundEvent++
+        showResult = committed.result.isNotEmpty()
+        if (moved && committed.position.last != PASS && settings.sound) soundEvent++
+        rewardHumanWin(committed)
     }
 
     fun retryOpponent() {
@@ -269,15 +297,27 @@ class WeiqiRouterComponent @AssistedInject constructor(
         aiJob?.cancel()
         aiJob = componentScope.launch {
             delay(360)
-            val move = withContext(Dispatchers.Default) { LocalOpponent.choose(current) }
-            if (game === current && !busy && active && !panelOpen && tab == Tab.PLAY && setup == null) submit(current, move)
+            val decision = opponent.choose(current, settings)
+            if (game === current && !busy && active && !panelOpen && tab == Tab.PLAY && setup == null) {
+                engineFallback = decision.fallback
+                submit(current, decision.point)
+            }
         }
     }
 
     fun undoRedo(direction: Int) {
         val match = game ?: return
         val target = match.historyTarget(direction) ?: return
-        update(match.seek(target))
+        if (direction >= 0) {
+            update(match.seek(target))
+            return
+        }
+        BoardGameUndoQuota.consumeUndo(
+            gameType = BoardGameRewardType.WEIQI,
+            gameId = match.id,
+            isHumanVsAi = match.mode == Mode.HUMAN_BLACK || match.mode == Mode.HUMAN_WHITE,
+            canProceed = { game === match && match.historyTarget(direction) == target && !busy },
+        ) { update(match.seek(target)) }
     }
 
     fun count(reset: Boolean = false, resume: Boolean = false) {
@@ -336,6 +376,42 @@ class WeiqiRouterComponent @AssistedInject constructor(
     fun export(match: Match, uri: Uri) = transact {
         service.writeSgf(match, uri)
         ActionUtils.showToast(R.string.save_success)
+    }
+
+    private fun ensureRewardSession(match: Match?) {
+        if (match == null || !match.playing || !match.rewardEligible) return
+        componentScope.launch {
+            BoardGameWinRewarder.ensureSession(
+                sessionManager = rewardSession,
+                gameType = BoardGameRewardType.WEIQI,
+                gameId = match.id,
+                isStandardOpening = true,
+                isProfessionalEngine = true,
+            )
+        }
+    }
+
+    private fun rewardHumanWin(match: Match) {
+        if (!match.rewardEligible || match.result.isEmpty()) return
+        val human = when (match.mode) {
+            Mode.HUMAN_BLACK -> BLACK
+            Mode.HUMAN_WHITE -> WHITE
+            else -> return
+        }
+        if (!match.result.startsWith(human)) return
+        val moves = (1..match.cursor).joinToString(",") { index ->
+            val point = match.frames[index].last ?: return@joinToString ""
+            if (point == PASS) "pass" else match.frames[index - 1].coordinate(point)
+        }
+        BoardGameWinRewarder.onHumanWin(
+            gameType = BoardGameRewardType.WEIQI,
+            gameId = match.id,
+            isStandardOpening = true,
+            isProfessionalEngine = true,
+            plyCount = match.cursor,
+            sessionManager = rewardSession,
+            moveSequence = moves,
+        )
     }
 
     @AssistedFactory

@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Zugnummern</string>
     <string name="weiqi_new_game">Neue Partie</string>
     <string name="weiqi_mode">Spielmodus</string>
+    <string name="weiqi_engine">KI-Engine</string>
+    <string name="weiqi_difficulty">KI-Schwierigkeit</string>
+    <string name="weiqi_easy">Leicht</string>
+    <string name="weiqi_normal">Mittel</string>
+    <string name="weiqi_hard">Schwer</string>
+    <string name="weiqi_ai_vs_ai">KI gegen KI</string>
+    <string name="weiqi_local_fallback">KataGo nicht verfügbar · lokale Engine</string>
 </resources>

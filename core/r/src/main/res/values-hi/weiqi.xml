@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">चाल संख्या</string>
     <string name="weiqi_new_game">नया खेल</string>
     <string name="weiqi_mode">खेल मोड</string>
+    <string name="weiqi_engine">एआई इंजन</string>
+    <string name="weiqi_difficulty">एआई कठिनाई</string>
+    <string name="weiqi_easy">आसान</string>
+    <string name="weiqi_normal">मध्यम</string>
+    <string name="weiqi_hard">कठिन</string>
+    <string name="weiqi_ai_vs_ai">एआई बनाम एआई</string>
+    <string name="weiqi_local_fallback">KataGo उपलब्ध नहीं · स्थानीय फ़ॉलबैक</string>
 </resources>

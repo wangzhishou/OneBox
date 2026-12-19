@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Números dos lances</string>
     <string name="weiqi_new_game">Nova partida</string>
     <string name="weiqi_mode">Modo de jogo</string>
+    <string name="weiqi_engine">Motor de IA</string>
+    <string name="weiqi_difficulty">Dificuldade da IA</string>
+    <string name="weiqi_easy">Fácil</string>
+    <string name="weiqi_normal">Médio</string>
+    <string name="weiqi_hard">Difícil</string>
+    <string name="weiqi_ai_vs_ai">IA contra IA</string>
+    <string name="weiqi_local_fallback">KataGo indisponível · motor local</string>
 </resources>

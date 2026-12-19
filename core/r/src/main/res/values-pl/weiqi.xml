@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Numery ruchów</string>
     <string name="weiqi_new_game">Nowa partia</string>
     <string name="weiqi_mode">Tryb gry</string>
+    <string name="weiqi_engine">Silnik AI</string>
+    <string name="weiqi_difficulty">Poziom trudności AI</string>
+    <string name="weiqi_easy">Łatwy</string>
+    <string name="weiqi_normal">Średni</string>
+    <string name="weiqi_hard">Trudny</string>
+    <string name="weiqi_ai_vs_ai">AI kontra AI</string>
+    <string name="weiqi_local_fallback">KataGo niedostępny · silnik lokalny</string>
 </resources>

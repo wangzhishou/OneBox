@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">แสดงลำดับตาเดิน</string>
     <string name="weiqi_new_game">เกมใหม่</string>
     <string name="weiqi_mode">โหมดเกม</string>
+    <string name="weiqi_engine">เอนจิน AI</string>
+    <string name="weiqi_difficulty">ระดับความยาก AI</string>
+    <string name="weiqi_easy">ง่าย</string>
+    <string name="weiqi_normal">ปานกลาง</string>
+    <string name="weiqi_hard">ยาก</string>
+    <string name="weiqi_ai_vs_ai">AI แข่งกับ AI</string>
+    <string name="weiqi_local_fallback">KataGo ไม่พร้อมใช้งาน · ใช้เอนจินในเครื่องแทน</string>
 </resources>

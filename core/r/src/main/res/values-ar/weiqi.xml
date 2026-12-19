@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">أرقام النقلات</string>
     <string name="weiqi_new_game">لعبة جديدة</string>
     <string name="weiqi_mode">وضع اللعب</string>
+    <string name="weiqi_engine">محرك الذكاء الاصطناعي</string>
+    <string name="weiqi_difficulty">مستوى صعوبة الذكاء الاصطناعي</string>
+    <string name="weiqi_easy">سهل</string>
+    <string name="weiqi_normal">متوسط</string>
+    <string name="weiqi_hard">صعب</string>
+    <string name="weiqi_ai_vs_ai">ذكاء اصطناعي ضد ذكاء اصطناعي</string>
+    <string name="weiqi_local_fallback">KataGo غير متاح · الرجوع إلى المحرك المحلي</string>
 </resources>

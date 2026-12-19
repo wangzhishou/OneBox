@@ -169,6 +169,9 @@ object UrlConstants {
     /** Rapfi 五子棋引擎走棋代理路径 */
     const val GOMOKU_ENGINE_PROXY_PATH = "gomoku/engine/bestmove"
 
+    const val WEIQI_ENGINE_PROXY_PATH = "weiqi/engine/bestmove"
+    const val WEIQI_ANALYSIS_PROXY_PATH = "weiqi/engine/analyze"
+
     /** TypeSafe (Jev) 官网直连地址与 System One 端点 */
     const val TYPESAFE_AI_BASE_URL = "https://api.typesafe.ai"
     const val JEV_SYSTEMONE_ENDPOINT = "v1/systemone"

@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Номера ходов</string>
     <string name="weiqi_new_game">Новая партия</string>
     <string name="weiqi_mode">Режим игры</string>
+    <string name="weiqi_engine">ИИ-движок</string>
+    <string name="weiqi_difficulty">Сложность ИИ</string>
+    <string name="weiqi_easy">Лёгкий</string>
+    <string name="weiqi_normal">Средний</string>
+    <string name="weiqi_hard">Сложный</string>
+    <string name="weiqi_ai_vs_ai">ИИ против ИИ</string>
+    <string name="weiqi_local_fallback">KataGo недоступен · локальный движок</string>
 </resources>

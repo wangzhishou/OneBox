@@ -42,6 +42,7 @@ enum class GamePointsAction(
     XIANGQI_UNDO("game_xiangqi_undo", "象棋悔棋"),
     CHESS_UNDO("game_chess_undo", "国际象棋悔棋"),
     GOMOKU_UNDO("game_gomoku_undo", "五子棋悔棋"),
+    WEIQI_UNDO("game_weiqi_undo", "围棋悔棋"),
     PINBALL_REVIVE("game_pinball_revive", "解压弹球原地续命"),
     SNAKE_REVIVE("game_snake_revive", "贪吃蛇原地复活"),
     SURVIVE30S_REVIVE("game_survive30s_revive", "坚持30秒原地复活"),
@@ -101,6 +102,7 @@ object GamePointsManager {
             GamePointsAction.XIANGQI_UNDO,
             GamePointsAction.CHESS_UNDO,
             GamePointsAction.GOMOKU_UNDO,
+            GamePointsAction.WEIQI_UNDO,
             -> cfg?.boardGameUndoPoints ?: DEFAULT_BOARD_GAME_UNDO_POINTS
 
             GamePointsAction.PINBALL_REVIVE ->

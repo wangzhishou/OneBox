@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Hamle numaraları</string>
     <string name="weiqi_new_game">Yeni oyun</string>
     <string name="weiqi_mode">Oyun modu</string>
+    <string name="weiqi_engine">Yapay zekâ motoru</string>
+    <string name="weiqi_difficulty">Yapay zekâ zorluğu</string>
+    <string name="weiqi_easy">Kolay</string>
+    <string name="weiqi_normal">Orta</string>
+    <string name="weiqi_hard">Zor</string>
+    <string name="weiqi_ai_vs_ai">Yapay zekâ - yapay zekâ</string>
+    <string name="weiqi_local_fallback">KataGo kullanılamıyor · yerel motora geçildi</string>
 </resources>

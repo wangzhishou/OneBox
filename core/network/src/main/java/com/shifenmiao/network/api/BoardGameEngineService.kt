@@ -21,15 +21,16 @@ package com.shifenmiao.network.api
 
 import com.shifenmiao.model.ai.BoardGameEngineRequest
 import com.shifenmiao.model.ai.BoardGameEngineResponse
+import com.shifenmiao.model.ai.WeiqiEngineRequest
+import com.shifenmiao.model.ai.WeiqiEngineResponse
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.Url
 
 /**
- * 服务端棋类引擎走棋（国际象棋 /gomoku 五子棋）。
- * 与 XiangqiEngineService 同模式:具体路径由调用方经 @Url 传入
- * （UrlConstants.CHESS_ENGINE_PROXY_PATH / GOMOKU_ENGINE_PROXY_PATH）。
+ * 服务端棋类引擎走棋（国际象棋 / 五子棋 / 围棋）。
+ * 具体路径由调用方经 @Url 传入，围棋使用独立的完整着手历史请求。
  */
 interface BoardGameEngineService {
 
@@ -38,4 +39,10 @@ interface BoardGameEngineService {
         @Url url: String,
         @Body body: BoardGameEngineRequest,
     ): Call<BoardGameEngineResponse>
+
+    @POST
+    fun weiqiBestMove(
+        @Url url: String,
+        @Body body: WeiqiEngineRequest,
+    ): Call<WeiqiEngineResponse>
 }

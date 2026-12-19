@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Numero ng galaw</string>
     <string name="weiqi_new_game">Bagong laro</string>
     <string name="weiqi_mode">Mode ng laro</string>
+    <string name="weiqi_engine">Engine ng AI</string>
+    <string name="weiqi_difficulty">Hirap ng AI</string>
+    <string name="weiqi_easy">Madali</string>
+    <string name="weiqi_normal">Katamtaman</string>
+    <string name="weiqi_hard">Mahirap</string>
+    <string name="weiqi_ai_vs_ai">AI laban sa AI</string>
+    <string name="weiqi_local_fallback">Hindi available ang KataGo · lokal na engine</string>
 </resources>

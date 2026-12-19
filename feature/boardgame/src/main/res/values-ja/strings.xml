@@ -147,4 +147,5 @@
         <item quantity="other">%1$d 手</item>
     </plurals>
     <string name="boardgame_vs_short">VS</string>
+    <string name="boardgame_win_reward_desc_weiqi">囲碁 AI勝利ボーナス</string>
 </resources>

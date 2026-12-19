@@ -23,4 +23,11 @@
     <string name="weiqi_move_numbers">Số thứ tự nước đi</string>
     <string name="weiqi_new_game">Ván mới</string>
     <string name="weiqi_mode">Chế độ chơi</string>
+    <string name="weiqi_engine">Công cụ AI</string>
+    <string name="weiqi_difficulty">Độ khó AI</string>
+    <string name="weiqi_easy">Dễ</string>
+    <string name="weiqi_normal">Trung bình</string>
+    <string name="weiqi_hard">Khó</string>
+    <string name="weiqi_ai_vs_ai">AI đấu với AI</string>
+    <string name="weiqi_local_fallback">KataGo không khả dụng · chuyển sang cục bộ</string>
 </resources>

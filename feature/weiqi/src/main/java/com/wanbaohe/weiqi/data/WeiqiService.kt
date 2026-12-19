@@ -46,6 +46,8 @@ data class Preferences(
     val input: Input? = null,
     val sound: Boolean = true,
     val mode: Mode = Mode.HUMAN_BLACK,
+    val engine: Engine = Engine.LOCAL,
+    val difficulty: Difficulty = Difficulty.NORMAL,
 ) {
     fun placement(size: Int) = input ?: if (size == 19) Input.CONFIRM else Input.TAP
 }
@@ -73,13 +75,16 @@ class WeiqiService @Inject constructor(
             prefs.getInt("size", 9), prefs.getInt("handicap", 0), prefs.getFloat("komi", 7.5f).toDouble(),
             prefs.getString("input", null)?.let(Input::valueOf), prefs.getBoolean("sound", true),
             Mode.valueOf(prefs.getString("mode", null) ?: Mode.HUMAN_BLACK.name),
+            Engine.valueOf(prefs.getString("engine", null) ?: Engine.LOCAL.name),
+            Difficulty.valueOf(prefs.getString("difficulty", null) ?: Difficulty.NORMAL.name),
         )
     }
 
     suspend fun configure(settings: Preferences) = withContext(Dispatchers.IO) {
         prefs.edit().putInt("size", settings.size).putInt("handicap", settings.handicap)
             .putFloat("komi", settings.komi.toFloat()).putString("input", settings.input?.name)
-            .putBoolean("sound", settings.sound).putString("mode", settings.mode.name).apply()
+            .putBoolean("sound", settings.sound).putString("mode", settings.mode.name)
+            .putString("engine", settings.engine.name).putString("difficulty", settings.difficulty.name).apply()
     }
 
     suspend fun recent(unfinished: Boolean = true) = dao.recent(unfinished)
@@ -96,14 +101,18 @@ class WeiqiService @Inject constructor(
         Match(
             row.id, row.title, Mode.valueOf(row.mode), row.komi, row.handicap, frames, row.currentPly,
             row.counting, row.dead.split(',').mapNotNull { it.toIntOrNull() }.toSet(), row.result,
+            row.rewardEligible,
         )
     }
 
     suspend fun create(settings: Preferences, board: Position): Match {
         require(Rules.validStart(board))
+        val standard = settings.handicap == 0 && settings.komi == 7.5 && board == Position(board.size)
         val match = Match(
             UUID.randomUUID().toString(), "", settings.mode, settings.komi,
             settings.handicap, listOf(board),
+            rewardEligible = standard && settings.engine == Engine.KATAGO &&
+                (settings.mode == Mode.HUMAN_BLACK || settings.mode == Mode.HUMAN_WHITE),
         )
         save(match)
         log(match.id, match.title, BoardR.string.boardgame_start_play)
@@ -115,7 +124,7 @@ class WeiqiService @Inject constructor(
         val row = WeiqiGame(
             match.id, match.title, match.mode.name, board.size, match.komi, match.handicap,
             board.stones, board.turn.toString(), match.cursor, match.counting, match.dead.joinToString(","),
-            match.result, System.currentTimeMillis(),
+            match.result, System.currentTimeMillis(), match.rewardEligible,
         )
         val changes = if (fromPly == null) emptyList() else (fromPly..match.cursor).map {
             WeiqiPly(match.id, it, requireNotNull(match.frames[it].last))
