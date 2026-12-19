@@ -207,7 +207,6 @@ private fun AddMenuGridItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 和发现页「最近」大卡同一套四色轮换: 只留色相, 浓淡交给 GlassStyle
     val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
     val interactionSource = remember { MutableInteractionSource() }
     Column(

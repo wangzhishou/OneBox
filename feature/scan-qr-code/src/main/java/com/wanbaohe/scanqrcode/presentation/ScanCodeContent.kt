@@ -396,9 +396,6 @@ private fun ScanHistoryDeleteButton(onClick: () -> Unit) {
     }
 }
 
-/**
- * 和首页功能卡片同一套四色轮换：只取主题色相，浓淡交给玻璃管线。
- */
 @Composable
 private fun ScanGlassActionButton(
     text: String,

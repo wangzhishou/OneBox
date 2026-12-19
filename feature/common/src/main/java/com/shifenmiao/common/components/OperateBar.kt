@@ -61,7 +61,6 @@ fun OperateBar(
     val resolvedTagTextColor = palette?.tagTextColor ?: tagTextColor
     val supportingContentColor =
         palette?.supportingContentColor ?: MaterialTheme.colorScheme.outline
-    val accentColor = palette?.accentColor ?: MaterialTheme.colorScheme.onPrimaryContainer
 
     val resolvedTagText = tagText?.takeIf { it.isNotBlank() }
         ?: BaseUtils.getNameByType(dataItem.listType)
@@ -97,7 +96,6 @@ fun OperateBar(
             Spacer(modifier = Modifier.width(8.dp))
             CommentCountChip(
                 count = resolvedCommentCount,
-                iconTint = supportingContentColor,
                 textColor = supportingContentColor,
                 contentDescription = commentDescription,
                 onClick = onCommentClick,
@@ -105,9 +103,6 @@ fun OperateBar(
         }
     }
 }
-
-/** 评论入口是卡片的次要信息: 比分类文字再淡一档, 图标也小一号。 */
-private const val COMMENT_CHROME_ALPHA = 0.7f
 
 private val CommentIconSize = 14.dp
 
@@ -120,7 +115,6 @@ private val CommentIconSize = 14.dp
 @Composable
 private fun CommentCountChip(
     count: Int?,
-    iconTint: Color,
     textColor: Color,
     contentDescription: String,
     onClick: (() -> Unit)?,
@@ -140,7 +134,7 @@ private fun CommentCountChip(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChatBubble,
             contentDescription = null,
             modifier = Modifier.size(CommentIconSize),
-            tint = iconTint.copy(alpha = COMMENT_CHROME_ALPHA),
+            tint = textColor,
         )
         if (count != null && count > 0) {
             Spacer(modifier = Modifier.width(4.dp))
@@ -149,7 +143,7 @@ private fun CommentCountChip(
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
                 ),
-                color = textColor.copy(alpha = COMMENT_CHROME_ALPHA),
+                color = textColor,
                 maxLines = 1,
             )
         }

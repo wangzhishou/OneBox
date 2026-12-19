@@ -46,6 +46,7 @@ import com.t8rin.dynamic.theme.rememberDynamicThemeState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.rememberAppColorTuple
 import com.shifenmiao.theme.AppAdaptiveProvider
+import com.wanbaohe.base.ui.card.ProvideTonalCardPalettes
 import com.wanbaohe.core.ui.widget.glass.MeshGradientBackground
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.CornerRadiusScale
@@ -104,8 +105,8 @@ fun ImageToolboxThemeSurface(
     content: @Composable BoxScope.() -> Unit
 ) {
     ImageToolboxTheme {
-        MeshGradientBackground {
-            content()
+        ProvideTonalCardPalettes {
+            MeshGradientBackground { content() }
         }
     }
 }
@@ -303,7 +304,7 @@ private const val GUARD_LIGHT_ON_SURFACE_MIN_TONE = 20f
 private const val GUARD_LIGHT_ON_SURFACE_VARIANT_MIN_TONE = 38f
 private const val GUARD_LIGHT_SURFACE_TONE_GAP = 16f
 private const val GUARD_ACHROMATIC_CHROMA = 8f
-private const val GUARD_CONTAINER_MAX_CHROMA = 34f
+internal const val GUARD_CONTAINER_MAX_CHROMA = 34f
 private const val GUARD_LIGHT_CONTAINER_MIN_TONE = 82f
 private const val GUARD_DARK_CONTAINER_MIN_TONE = 24f
 private const val GUARD_DARK_CONTAINER_MAX_TONE = 34f

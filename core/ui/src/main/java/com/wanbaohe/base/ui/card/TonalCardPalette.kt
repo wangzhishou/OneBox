@@ -21,9 +21,12 @@ package com.wanbaohe.base.ui.card
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,9 +38,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.dynamic.theme.ColorTuple
+import com.t8rin.dynamic.theme.LocalDynamicThemeState
+import com.t8rin.dynamic.theme.PaletteStyle
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.theme.GUARD_CONTAINER_MAX_CHROMA
+import com.wanbaohe.core.ui.theme.blend
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
-import kotlin.math.abs
 
 @Immutable
 enum class TonalCardVisualVariant {
@@ -61,15 +69,7 @@ data class TonalCardPalette(
     val accentColor: Color,
 )
 
-/** 卡片配色循环:次要色 → 第三色 → 主色 → 中性面板。 */
-private const val CARD_COLOR_CYCLE = 4
-
-/**
- * 亮/暗模式下所有卡片共用的 HCT 色阶参数（人眼感知等距）：
- * - 统一 Chroma 和 Tone，确保多彩卡片跨色相明度/鲜艳度齐平；
- * - 亮暗模式的内容色都走同一色阶，避免 M3（尤其 Spec2025）不同槽位文字一黑一彩或一鲜一灰；
- * - HCT Chroma 低于 [ACHROMATIC_CHROMA] 视为无彩色，灰主题与近白中性面自然保持纯灰。
- */
+/** 单独传色的控件沿用原有色阶，避免改变导航、分段按钮等控件的选中态。 */
 private const val LIGHT_CARD_CONTAINER_CHROMA = 30f
 private const val LIGHT_CARD_CONTAINER_TONE = 80f
 private const val LIGHT_CARD_CONTENT_CHROMA = 44f
@@ -79,7 +79,6 @@ private const val DARK_CARD_CONTAINER_TONE = 30f
 private const val DARK_CARD_CONTENT_CHROMA = 24f
 private const val DARK_CARD_CONTENT_TONE = 88f
 private const val ACHROMATIC_CHROMA = 8f
-private val HARMONIC_FOURTH_HUE_OFFSETS = floatArrayOf(-50f, 50f, 90f, -90f)
 
 private fun normalizeInHct(
     color: Color,
@@ -93,93 +92,100 @@ private fun normalizeInHct(
     return Color(ColorUtils.M3HCTToColor(hct[0], targetChroma, tone))
 }
 
-private fun uniformCardColorsFromHue(
-    hue: Float,
-    isAchromatic: Boolean,
-    isLight: Boolean,
-): Pair<Color, Color> {
-    val container = Color(
-        ColorUtils.M3HCTToColor(
-            hue,
-            if (isAchromatic) 0f else if (isLight) LIGHT_CARD_CONTAINER_CHROMA else DARK_CARD_CONTAINER_CHROMA,
-            if (isLight) LIGHT_CARD_CONTAINER_TONE else DARK_CARD_CONTAINER_TONE,
-        )
-    )
-    val content = Color(
-        ColorUtils.M3HCTToColor(
-            hue,
-            if (isAchromatic) 0f else if (isLight) LIGHT_CARD_CONTENT_CHROMA else DARK_CARD_CONTENT_CHROMA,
-            if (isLight) LIGHT_CARD_CONTENT_TONE else DARK_CARD_CONTENT_TONE,
-        )
-    )
-    return container to content
-}
+private data class CardColors(val container: Color, val content: Color)
 
-private fun uniformCardColors(
-    seed: Color,
-    isLight: Boolean,
-): Pair<Color, Color> {
+/** 保留原始种子的色相与低色度。背景色生成卡片时不经过全局中性色板的降彩。 */
+private fun Color.cardColors(isLight: Boolean): CardColors {
     val hct = FloatArray(3)
-    ColorUtils.colorToM3HCT(seed.toArgb(), hct)
-    return uniformCardColorsFromHue(
-        hue = hct[0],
-        isAchromatic = hct[1] < ACHROMATIC_CHROMA,
-        isLight = isLight,
+    ColorUtils.colorToM3HCT(toArgb(), hct)
+    // 中性灰在 HCT 下也可能带少量色度，黑白灰保持 RGB 等通道。
+    val chroma = if (red == green && green == blue) 0f else hct[1]
+    fun atTone(maxChroma: Float, tone: Float) =
+        Color(ColorUtils.M3HCTToColor(hct[0], chroma.coerceAtMost(maxChroma), tone))
+
+    return CardColors(
+        container = atTone(GUARD_CONTAINER_MAX_CHROMA, if (isLight) 90f else 30f),
+        content = atTone(LIGHT_CARD_CONTENT_CHROMA, if (isLight) 30f else 90f),
     )
 }
 
-/**
- * 计算第 4 槽卡片的配色：
- * - 背景容器本身有色（如锐紫四色全紫、云线浅紫底、自定义彩色第 4 色）→ 直接用它的色相；
- * - 纯灰/单色主题（主色本身无彩）→ 保持干净素灰；
- * - 有色主题但背景为中性灰（千色千面、品牌色、樱花粉等）→ 从主色色环旁挑选与前 3 槽最不撞色的
- *   和谐邻近色相，按同一 HCT 色阶生成第 4 张淡彩卡，避免网格里出现突兀灰洞。
- */
-private fun fourthSlotCardColors(
-    surfaceSeed: Color,
-    primaryContainer: Color,
-    secondaryContainer: Color,
-    tertiaryContainer: Color,
-    isLight: Boolean,
-): Pair<Color, Color> {
-    val surfaceHct = FloatArray(3)
-    ColorUtils.colorToM3HCT(surfaceSeed.toArgb(), surfaceHct)
-    if (surfaceHct[1] >= ACHROMATIC_CHROMA) {
-        return uniformCardColorsFromHue(surfaceHct[0], isAchromatic = false, isLight = isLight)
+private fun ColorTuple.cardColors(isLight: Boolean, adjustedScheme: ColorScheme?): List<CardColors?>? {
+    // 反色、色觉辅助或非默认对比度应沿用处理后的配色，单色主题仍共用主色容器。
+    if (adjustedScheme != null) {
+        if (primary != secondary || primary != tertiary || primary != surface) return null
+        val pair = CardColors(adjustedScheme.primaryContainer, adjustedScheme.onPrimaryContainer)
+        return List(4) { pair }
+    }
+    val first = primary.cardColors(isLight)
+    fun resolve(seed: Color?) = if (seed == primary) first else seed?.cardColors(isLight)
+    return listOf(first, resolve(secondary), resolve(tertiary), resolve(surface))
+}
+
+/** 顺序与主题编辑器一致。动态主题、缺省槽位和局部主题直接使用已生效的容器配对。 */
+private class TonalCardCycle(
+    val scheme: ColorScheme,
+    private val custom: List<CardColors?>? = null,
+) {
+    private val supporting = scheme.onSurfaceVariant.blend(scheme.outline, 0.24f)
+    private val supportingLuminance = supporting.luminance() + 0.05f
+
+    // 用实色容器校验小字。对比不足时保留正文色，避免浅化后分类和评论难以辨认。
+    private fun supportingColor(background: Color): Color {
+        val base = background.luminance() + 0.05f
+        val contrast = maxOf(base, supportingLuminance) / minOf(base, supportingLuminance)
+        return if (contrast >= 4.5f) supporting else scheme.onSurfaceVariant
     }
 
-    val primaryHct = FloatArray(3)
-    ColorUtils.colorToM3HCT(primaryContainer.toArgb(), primaryHct)
-    if (primaryHct[1] < ACHROMATIC_CHROMA) {
-        return uniformCardColorsFromHue(surfaceHct[0], isAchromatic = true, isLight = isLight)
+    private fun palette(index: Int, container: Color, content: Color): TonalCardPalette {
+        val pair = custom?.get(index)
+        val background = pair?.container ?: container
+        val foreground = pair?.content ?: content
+        val metadata = supportingColor(background)
+        return TonalCardPalette(
+            containerColor = background,
+            iconContentColor = foreground,
+            iconContainerColor = background,
+            actionContainerColor = scheme.surfaceContainer,
+            actionContentColor = foreground,
+            tagBackgroundColor = background,
+            tagTextColor = metadata,
+            titleColor = foreground,
+            descriptionColor = scheme.onSurfaceVariant,
+            supportingContentColor = metadata,
+            accentColor = foreground,
+        )
     }
 
-    val secondaryHct = FloatArray(3)
-    val tertiaryHct = FloatArray(3)
-    ColorUtils.colorToM3HCT(secondaryContainer.toArgb(), secondaryHct)
-    ColorUtils.colorToM3HCT(tertiaryContainer.toArgb(), tertiaryHct)
-    val usedHues = buildList(3) {
-        add(primaryHct[0])
-        if (secondaryHct[1] >= ACHROMATIC_CHROMA) add(secondaryHct[0])
-        if (tertiaryHct[1] >= ACHROMATIC_CHROMA) add(tertiaryHct[0])
+    private val palettes = with(scheme) {
+        arrayOf(
+            palette(0, primaryContainer, onPrimaryContainer),
+            palette(1, secondaryContainer, onSecondaryContainer),
+            palette(2, tertiaryContainer, onTertiaryContainer),
+            palette(3, surfaceContainerHighest, onSurfaceVariant),
+        )
     }
 
-    var bestHue = (primaryHct[0] + HARMONIC_FOURTH_HUE_OFFSETS[0] + 360f) % 360f
-    var bestMinDistance = -1f
-    for (offset in HARMONIC_FOURTH_HUE_OFFSETS) {
-        val candidate = (primaryHct[0] + offset + 360f) % 360f
-        var minDist = 360f
-        for (used in usedHues) {
-            val raw = abs(candidate - used)
-            val dist = if (raw > 180f) 360f - raw else raw
-            if (dist < minDist) minDist = dist
+    operator fun get(index: Int) = palettes[Math.floorMod(index, palettes.size)]
+}
+
+private val LocalTonalCardCycle = compositionLocalOf<TonalCardCycle?> { null }
+
+@Composable
+internal fun ProvideTonalCardPalettes(content: @Composable () -> Unit) {
+    val settings = LocalSettingsState.current
+    val scheme = MaterialTheme.colorScheme
+    // 与主题编辑器保持一致，单种子风格的其余三色由主题派生。
+    val custom = if (!settings.isDynamicColors && settings.themeStyle == PaletteStyle.TonalSpot) {
+        val seeds = LocalDynamicThemeState.current.colorTuple.value
+        val adjustedScheme = scheme.takeIf {
+            settings.isInvertThemeColors || settings.colorBlindType != null || settings.themeContrastLevel != 0.0
         }
-        if (minDist > bestMinDistance) {
-            bestMinDistance = minDist
-            bestHue = candidate
-        }
-    }
-    return uniformCardColorsFromHue(bestHue, isAchromatic = false, isLight = isLight)
+        // 主题过渡会逐帧产生新 scheme，原色到 HCT 的转换只在种子或日夜模式改变时执行。
+        val isLight = !settings.isNightMode
+        remember(seeds, isLight, adjustedScheme) { seeds.cardColors(isLight, adjustedScheme) }
+    } else null
+    val cycle = remember(scheme, custom) { TonalCardCycle(scheme, custom) }
+    CompositionLocalProvider(LocalTonalCardCycle provides cycle, content = content)
 }
 
 @Composable
@@ -217,7 +223,7 @@ object TonalCardPaletteDefaults {
     val contentPadding: Dp
         @Composable get() = AppTheme.dimens.cardContentPadding
 
-    /** 只保留 HCT 色相，色度与明度收到内容卡同一档。个人中心的统计卡、图标底都走这里。 */
+    /** 为单独传色的图标底座和选中态统一色阶。 */
     @Composable
     fun tonedContainer(color: Color): Color = uniformCardTint(color)
 
@@ -225,53 +231,13 @@ object TonalCardPaletteDefaults {
     @Composable
     fun tonedContent(color: Color): Color = uniformCardContentColor(color)
 
-    /** 横排和网格共用同一个四色顺序，由各自容器色经统一 HCT 色阶生成底色与内容色。 */
+    /** 列表只按位置读色，局部 MaterialTheme 和预览按自身配色回退。 */
     @Composable
     fun forIndex(index: Int): TonalCardPalette {
-        val colors = MaterialTheme.colorScheme
-        val isLight = colors.surface.luminance() > 0.5f
-        val colorIndex = Math.floorMod(index, CARD_COLOR_CYCLE)
-        val (containerColor, contentColor) = if (colorIndex == 3) {
-            val surfaceSeed = colors.surfaceContainer
-            val primary = colors.primaryContainer
-            val secondary = colors.secondaryContainer
-            val tertiary = colors.tertiaryContainer
-            remember(surfaceSeed, primary, secondary, tertiary, isLight) {
-                fourthSlotCardColors(
-                    surfaceSeed = surfaceSeed,
-                    primaryContainer = primary,
-                    secondaryContainer = secondary,
-                    tertiaryContainer = tertiary,
-                    isLight = isLight,
-                )
-            }
-        } else {
-            val seed = when (colorIndex) {
-                0 -> colors.secondaryContainer
-                1 -> colors.tertiaryContainer
-                else -> colors.primaryContainer
-            }
-            remember(seed, isLight) {
-                uniformCardColors(seed = seed, isLight = isLight)
-            }
-        }
-        val actionContainerColor = colors.surfaceContainer
-        return remember(actionContainerColor, containerColor, contentColor) {
-            TonalCardPalette(
-                containerColor = containerColor,
-                iconContentColor = contentColor,
-                iconContainerColor = containerColor,
-                actionContainerColor = actionContainerColor,
-                actionContentColor = contentColor,
-                tagBackgroundColor = containerColor,
-                // 卡内文字/元信息严格分三阶：标题 100%、简介 72%、底部标签与辅文图标 68%，避免抢标题焦点
-                tagTextColor = contentColor.copy(alpha = 0.68f),
-                titleColor = contentColor,
-                descriptionColor = contentColor.copy(alpha = 0.72f),
-                supportingContentColor = contentColor.copy(alpha = 0.68f),
-                accentColor = contentColor,
-            )
-        }
+        val scheme = MaterialTheme.colorScheme
+        val cycle = LocalTonalCardCycle.current
+        if (cycle != null && cycle.scheme === scheme) return cycle[index]
+        return remember(scheme) { TonalCardCycle(scheme) }[index]
     }
 
     /**

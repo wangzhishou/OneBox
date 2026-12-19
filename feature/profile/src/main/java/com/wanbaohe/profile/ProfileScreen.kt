@@ -467,8 +467,6 @@ private fun ProfileStatsRow(
         }
     }
 
-    // 和首页工具卡同一套四色：只留色相，明度与饱和度走统一色阶。
-    // 直接铺 tertiaryContainer 时，暗色主题会把这块紫托成高亮，比工具卡刺眼。
     val pointsPalette = TonalCardPaletteDefaults.forIndex(0)
     val filesPalette = TonalCardPaletteDefaults.forIndex(1)
 
