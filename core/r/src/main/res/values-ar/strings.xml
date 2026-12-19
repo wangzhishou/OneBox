@@ -1604,8 +1604,6 @@
     <string name="ai_chat_cancel_confirm_message">سيُحفظ المحتوى المُنشأ حتى الآن في سجل محادثاتك، ويمكنك الاطّلاع عليه في أي وقت.</string>
     <string name="ai_chat_cancel_confirm_stop">إيقاف الإجابة</string>
     <string name="ai_chat_cancel_confirm_cancel">إلغاء</string>
-    <string name="ai_chat_cancel_confirm_message_bg">سيُحفظ المحتوى المُنشأ حتى الآن في سجل محادثاتك، ويمكنك الاطّلاع عليه في أي وقت.\n\nيمكنك أيضًا مغادرة هذه الصفحة — سيواصل الذكاء الاصطناعي الإجابة في الخلفية.</string>
-    <string name="ai_chat_cancel_confirm_background">المتابعة في الخلفية</string>
     <string name="ai_chat_interrupted">[مقاطعة]</string>
     <string name="ai_chat_message_content_missing">محتوى الرسالة مفقود</string>
     <string name="ai_execution_paused_friendly_summary">نفّذ الذكاء الاصطناعي عدة جولات من استدعاءات الأدوات وقد يحتاج إلى خطوات إضافية لإكمال المهمة. تم حفظ المحتوى المُنشأ — يمكنك المتابعة أو الإيقاف.</string>
@@ -2649,4 +2647,14 @@
     <string name="open_source_trust_tip_title">مفتوح المصدر ومشفّر محليًا</string>
     <string name="open_source_trust_tip_desc">التطبيق مفتوح المصدر بالكامل وقابل للتدقيق، وتُحفظ البيانات الحساسة مشفّرة على جهازك فقط.</string>
     <string name="open_source_trust_tip_github_action">عرض الكود على GitHub</string>
+    <string name="ai_chat_engine_unavailable_switch_model">تبديل النموذج</string>
+    <string name="ai_chat_engine_unavailable_configure_token">تعيين رمز API</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">إعداد الاتصال</string>
+    <string name="ai_chat_error_action_verify">التحقق الآن</string>
+    <string name="ai_local_llm_error_model_missing">ملف النموذج المحلي مفقود</string>
+    <string name="ai_local_llm_error_unsupported_abi">معمارية الجهاز غير مدعومة لتشغيل النموذج المحلي</string>
+    <string name="ai_local_llm_error_not_enough_memory">الذاكرة غير كافية لتحميل النموذج المحلي</string>
+    <string name="ai_local_llm_error_runtime_load_failed">تعذر تحميل النموذج المحلي</string>
+    <string name="ai_local_llm_error_context_too_long">تجاوزت المحادثة حد سياق النموذج المحلي</string>
+    <string name="ai_local_llm_error_generation_cancelled">تم إلغاء التوليد المحلي</string>
 </resources>

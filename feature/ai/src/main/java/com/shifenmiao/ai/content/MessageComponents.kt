@@ -65,10 +65,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
-import com.shifenmiao.ai.error.AiChatError
 import com.shifenmiao.ai.model.MessageUiModel
 import com.shifenmiao.ai.ui.AIUsageBar
 import com.shifenmiao.base.provider.LocalDataDraftHelper
+import com.shifenmiao.base.utils.ActionUtils
 import com.wanbaohe.base.ui.AILoadingRow
 import com.shifenmiao.common.ai.report.AiContentReportDialog
 import com.shifenmiao.common.handle.LocalUrlNavigator
@@ -79,7 +79,10 @@ import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.ai.AttachmentPayloadDto
 import com.shifenmiao.model.image.ImageViewerInfo
 import com.shifenmiao.model.state.LocalChatUIState
+import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.model.webview.WebViewParams
+import com.shifenmiao.network.AiRequestUrlResolver
 import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -481,6 +484,7 @@ fun RobotMessageFooter(
                             baseUrl = UrlConstants.WEB_VIEW_BASE_URL,
                             htmlData = html,
                             enableSlowWholeDocumentDraw = true,
+                            ignoreSslError = false,
                             aIgcInfo = aIgc
                         )
                     )
@@ -806,8 +810,32 @@ fun ChatLoadingIndicator(
 fun ChatErrorMessage(
     appComponent: AppComponent,
     aiChatComponent: AIChatComponent,
-    error: AiChatError,
+    robotError: MessageUiModel.RobotError,
 ) {
+    val conversation by aiChatComponent.conversation.collectAsState()
+    val allEngines by aiChatComponent.allEngines.collectAsState()
+    val errorEngine = remember(
+        robotError.engineName,
+        robotError.requestProtocol,
+        allEngines,
+        conversation.engine,
+    ) {
+        if (robotError.engineName.isBlank()) {
+            conversation.engine
+        } else {
+            allEngines.firstOrNull { candidate ->
+                candidate.name.equals(robotError.engineName, ignoreCase = true) &&
+                    (robotError.requestProtocol.isBlank() ||
+                        candidate.requestProtocol.name.equals(robotError.requestProtocol, ignoreCase = true))
+            } ?: allEngines.firstOrNull { candidate ->
+                candidate.name.equals(robotError.engineName, ignoreCase = true)
+            } ?: conversation.engine
+        }
+    }
+    val isDirectRequest = AiRequestUrlResolver.shouldUseDirectRequest(errorEngine)
+    val retryTarget: () -> Unit = {
+        aiChatComponent.retryMessage(robotError.completionId)
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -818,12 +846,41 @@ fun ChatErrorMessage(
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         ChatErrorCard(
-            error = error,
-            onRetry = { aiChatComponent.retryChat() },
+            error = robotError.error,
+            onRetry = retryTarget,
             onGetPoints = {
                 appComponent.onNavigate(Screen.BuyCoffee())
             },
             onSwitchModel = { appComponent.showAIModelsModalSheet() },
+            onLogin = if (isDirectRequest) {
+                null
+            } else {
+                {
+                    ActionUtils.showLogin(source = "ChatErrorMessage", force = true) {
+                        retryTarget()
+                    }
+                }
+            },
+            onConfigureEngine = if (isDirectRequest) {
+                {
+                    appComponent.showAIChatSettings(
+                        Screen.AISettings.Type.EngineDetail(
+                            engineName = errorEngine.name,
+                            requestProtocol = errorEngine.requestProtocol.name,
+                        )
+                    )
+                }
+            } else {
+                null
+            },
+            onVerifyContact = {
+                AppEventBus.emit(
+                    VerifyContactEvent(
+                        source = "ChatErrorMessage",
+                        onSuccess = retryTarget,
+                    )
+                )
+            },
         )
     }
 }

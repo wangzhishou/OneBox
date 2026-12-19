@@ -1511,8 +1511,6 @@
     <string name="ai_chat_cancel_confirm_message">Ang nilalamang nabuo ay mai-save sa iyong kasaysayan ng chat. Maaari mo itong tingnan anumang oras.</string>
     <string name="ai_chat_cancel_confirm_stop">Itigil ang pagtugon</string>
     <string name="ai_chat_cancel_confirm_cancel">Kanselahin</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Ang nilalamang nabuo ay mai-save sa iyong kasaysayan ng chat. Maaari mo itong tingnan anumang oras.\n\nMaaari ka ring umalis sa pahinang ito — magpapatuloy ang AI sa pagtugon sa background.</string>
-    <string name="ai_chat_cancel_confirm_background">Magpatuloy sa background</string>
     <string name="ai_chat_interrupted">[Naantala]</string>
     <string name="ai_chat_message_content_missing">Hindi available ang nilalaman ng mensahe</string>
     <string name="ai_execution_paused_friendly_summary">Ang AI ay nagpatakbo ng maraming round ng tool calls at maaaring kailanganin ng karagdagang hakbang upang matapos. Ang nabuong nilalaman ay nai-save — maaari kang magpatuloy o huminto.</string>
@@ -2587,4 +2585,14 @@
     <string name="open_source_trust_tip_title">Open-Source at Lokal na Naka-encrypt</string>
     <string name="open_source_trust_tip_desc">Ganap na open-source at masusuri ng publiko. Naka-encrypt lang sa iyong device ang sensitibong data.</string>
     <string name="open_source_trust_tip_github_action">Tingnan ang source sa GitHub</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Palitan ang modelo</string>
+    <string name="ai_chat_engine_unavailable_configure_token">Itakda ang API token</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">I-configure ang koneksyon</string>
+    <string name="ai_chat_error_action_verify">I-verify ngayon</string>
+    <string name="ai_local_llm_error_model_missing">Nawawala ang file ng lokal na modelo</string>
+    <string name="ai_local_llm_error_unsupported_abi">Hindi sinusuportahan ng lokal na runtime ang arkitektura ng device</string>
+    <string name="ai_local_llm_error_not_enough_memory">Kulang ang memory upang mai-load ang lokal na modelo</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Nabigong i-load ang lokal na modelo</string>
+    <string name="ai_local_llm_error_context_too_long">Lumampas ang usapan sa limitasyon ng konteksto ng lokal na modelo</string>
+    <string name="ai_local_llm_error_generation_cancelled">Nakansela ang lokal na pagbuo</string>
 </resources>

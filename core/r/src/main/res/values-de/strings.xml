@@ -1511,8 +1511,6 @@
     <string name="ai_chat_cancel_confirm_message">Der bisher generierte Inhalt wird in Ihrem Chatverlauf gespeichert. Sie können ihn jederzeit ansehen.</string>
     <string name="ai_chat_cancel_confirm_stop">Antwort stoppen</string>
     <string name="ai_chat_cancel_confirm_cancel">Abbrechen</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Der bisher generierte Inhalt wird in Ihrem Chatverlauf gespeichert. Sie können ihn jederzeit ansehen.\n\nSie können diese Seite auch verlassen – die KI antwortet im Hintergrund weiter.</string>
-    <string name="ai_chat_cancel_confirm_background">Im Hintergrund fortsetzen</string>
     <string name="ai_chat_interrupted">[Unterbrochen]</string>
     <string name="ai_chat_message_content_missing">Nachrichteninhalt nicht verfügbar</string>
     <string name="ai_execution_paused_friendly_summary">Die KI hat mehrere Runden von Tool-Aufrufen ausgeführt und benötigt möglicherweise weitere Schritte, um abzuschließen. Der generierte Inhalt wurde gespeichert – Sie können fortfahren oder stoppen.</string>
@@ -2587,4 +2585,14 @@
     <string name="open_source_trust_tip_title">Open Source &amp; lokal verschlüsselt</string>
     <string name="open_source_trust_tip_desc">Vollständig Open Source und öffentlich prüfbar. Sensible Daten bleiben verschlüsselt auf Ihrem Gerät.</string>
     <string name="open_source_trust_tip_github_action">Quellcode auf GitHub ansehen</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Modell wechseln</string>
+    <string name="ai_chat_engine_unavailable_configure_token">API-Token festlegen</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">Verbindung konfigurieren</string>
+    <string name="ai_chat_error_action_verify">Jetzt verifizieren</string>
+    <string name="ai_local_llm_error_model_missing">Lokale Modelldatei fehlt</string>
+    <string name="ai_local_llm_error_unsupported_abi">Gerätearchitektur wird von der lokalen Laufzeit nicht unterstützt</string>
+    <string name="ai_local_llm_error_not_enough_memory">Nicht genügend Arbeitsspeicher zum Laden des lokalen Modells</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Lokales Modell konnte nicht geladen werden</string>
+    <string name="ai_local_llm_error_context_too_long">Gespräch überschreitet das Kontextlimit des lokalen Modells</string>
+    <string name="ai_local_llm_error_generation_cancelled">Lokale Generierung abgebrochen</string>
 </resources>

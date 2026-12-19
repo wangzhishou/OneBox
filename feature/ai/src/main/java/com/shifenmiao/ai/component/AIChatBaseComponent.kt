@@ -512,11 +512,14 @@ open class AIChatBaseComponent @AssistedInject internal constructor(
         exportHtml: (String, String) -> Unit,
     ) {
         componentScope.launch {
+            val activeMessages = synchronized(messages) {
+                messages.filterNot { it.expired }
+            }
             val exporter = HtmlExporter()
             exportHtml(
                 exporter.exportToHtml(
                     conversation.value,
-                    messages,
+                    activeMessages,
                     aiEngineCatalogManager,
                 ),
                 exporter.aIgcInfoString

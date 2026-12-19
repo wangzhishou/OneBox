@@ -1810,8 +1810,6 @@
     <string name="ai_chat_cancel_confirm_message">เนื้อหาที่สร้างขึ้นก่อนการหยุดจะถูกบันทึกไว้ในประวัติแชท คุณสามารถดูได้ทุกเมื่อในข้อความย้อนหลัง</string>
     <string name="ai_chat_cancel_confirm_stop">หยุดตอบกลับ</string>
     <string name="ai_chat_cancel_confirm_cancel">ยกเลิก</string>
-    <string name="ai_chat_cancel_confirm_message_bg">เนื้อหาที่สร้างขึ้นก่อนการหยุดจะถูกบันทึกไว้ในประวัติแชท คุณสามารถดูได้ทุกเมื่อในข้อความย้อนหลัง\n\nคุณยังสามารถออกจากหน้านี้ได้ AI จะตอบกลับต่อในเบื้องหลัง</string>
-    <string name="ai_chat_cancel_confirm_background">ดำเนินการต่อในเบื้องหลัง</string>
     <string name="ai_chat_interrupted">[ถูกหยุด]</string>
     <string name="ai_chat_message_content_missing">ไม่พบเนื้อหาข้อความ</string>
     <string name="ai_execution_paused_friendly_summary">AI ได้เรียกใช้เครื่องมือหลายรอบแล้ว อาจต้องใช้ขั้นตอนเพิ่มเติมเพื่อทำงานให้เสร็จ เนื้อหาที่สร้างขึ้นถูกบันทึกไว้แล้ว คุณสามารถเลือกดำเนินการต่อหรือสิ้นสุด</string>
@@ -2481,4 +2479,11 @@
     <string name="open_source_trust_tip_title">โอเพนซอร์ส · เข้ารหัสในเครื่อง</string>
     <string name="open_source_trust_tip_desc">โปรเจกต์โอเพนซอร์สตรวจสอบได้อย่างโปร่งใส ข้อมูลสำคัญทั้งหมดเข้ารหัสเก็บไว้ในเครื่องของคุณเท่านั้น</string>
     <string name="open_source_trust_tip_github_action">ดูซอร์สโค้ดบน GitHub</string>
+    <string name="ai_chat_error_action_verify">ยืนยันตอนนี้</string>
+    <string name="ai_local_llm_error_model_missing">ไม่พบไฟล์โมเดลในเครื่อง</string>
+    <string name="ai_local_llm_error_unsupported_abi">รันไทม์ในเครื่องไม่รองรับสถาปัตยกรรมของอุปกรณ์นี้</string>
+    <string name="ai_local_llm_error_not_enough_memory">หน่วยความจำไม่เพียงพอสำหรับโหลดโมเดลในเครื่อง</string>
+    <string name="ai_local_llm_error_runtime_load_failed">ไม่สามารถโหลดโมเดลในเครื่องได้</string>
+    <string name="ai_local_llm_error_context_too_long">บทสนทนาเกินขีดจำกัดบริบทของโมเดลในเครื่อง</string>
+    <string name="ai_local_llm_error_generation_cancelled">ยกเลิกการสร้างข้อความในเครื่องแล้ว</string>
 </resources>

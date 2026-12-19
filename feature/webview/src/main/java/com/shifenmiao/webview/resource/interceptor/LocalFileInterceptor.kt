@@ -80,7 +80,9 @@ class LocalFileInterceptor : WebResourceInterceptor {
             ctx.getExternalFilesDir(null)?.canonicalPath,
             ctx.externalCacheDir?.canonicalPath,
         )
-        allowed.any { canonical.startsWith(it) }
+        allowed.any { root ->
+            canonical == root || canonical.startsWith("$root${File.separator}")
+        }
     }.getOrDefault(false)
 
     companion object {

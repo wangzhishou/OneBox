@@ -99,6 +99,9 @@ fun ChatErrorCard(
     modifier: Modifier = Modifier,
     onGetPoints: (() -> Unit)? = null,
     onSwitchModel: (() -> Unit)? = null,
+    onLogin: (() -> Unit)? = null,
+    onConfigureEngine: (() -> Unit)? = null,
+    onVerifyContact: (() -> Unit)? = null,
 ) {
     val clipboard = LocalClipboardManager.current
     var showDetails by remember(error) { mutableStateOf(false) }
@@ -178,6 +181,48 @@ fun ChatErrorCard(
                     text = stringResource(R.string.ai_stream_answer_retry),
                     style = MaterialTheme.typography.labelMediumEmphasized,
                 )
+            }
+
+            if (error.kind == AiChatErrorKind.AUTH && onLogin != null) {
+                GlassTextButton(
+                    onClick = onLogin,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.heightIn(min = 36.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.login_button_text),
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+
+            if (error.kind == AiChatErrorKind.AUTH && onConfigureEngine != null) {
+                GlassTextButton(
+                    onClick = onConfigureEngine,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.heightIn(min = 36.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.ai_chat_engine_unavailable_configure_token),
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+
+            if (error.code == "CONTACT_VERIFICATION_REQUIRED" && onVerifyContact != null) {
+                GlassTextButton(
+                    onClick = onVerifyContact,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.heightIn(min = 36.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.ai_chat_error_action_verify),
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
 
             if (error.kind == AiChatErrorKind.POINTS && onGetPoints != null) {

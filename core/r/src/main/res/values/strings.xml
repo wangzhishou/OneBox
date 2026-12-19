@@ -1829,8 +1829,6 @@
     <string name="ai_chat_cancel_confirm_message">Content generated so far will be saved to your chat history. You can view it anytime.</string>
     <string name="ai_chat_cancel_confirm_stop">Stop responding</string>
     <string name="ai_chat_cancel_confirm_cancel">Cancel</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Content generated so far will be saved to your chat history. You can view it anytime.\n\nYou can also leave this page — AI will continue responding in the background.</string>
-    <string name="ai_chat_cancel_confirm_background">Continue in background</string>
     <string name="ai_chat_interrupted">[Interrupted]</string>
     <string name="ai_chat_message_content_missing">Message content unavailable</string>
 
@@ -2775,4 +2773,11 @@
     <string name="open_source_trust_tip_title">Open-Source &amp; Locally Encrypted</string>
     <string name="open_source_trust_tip_desc">Fully open-source and publicly auditable. Sensitive data stays encrypted on your device.</string>
     <string name="open_source_trust_tip_github_action">View source on GitHub</string>
+    <string name="ai_chat_error_action_verify">Verify now</string>
+    <string name="ai_local_llm_error_model_missing">Local model file is missing</string>
+    <string name="ai_local_llm_error_unsupported_abi">This device architecture is not supported by the local model runtime</string>
+    <string name="ai_local_llm_error_not_enough_memory">Not enough memory to load the local model</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Failed to load the local model runtime</string>
+    <string name="ai_local_llm_error_context_too_long">Conversation exceeded the local model context limit</string>
+    <string name="ai_local_llm_error_generation_cancelled">Local generation cancelled</string>
 </resources>

@@ -1692,8 +1692,6 @@
     <string name="ai_chat_cancel_confirm_message">Le contenu généré avant l\'interruption sera enregistré dans l\'historique de discussion, vous pourrez le consulter à tout moment dans les messages précédents.</string>
     <string name="ai_chat_cancel_confirm_stop">Arrêter la réponse</string>
     <string name="ai_chat_cancel_confirm_cancel">Annuler</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Le contenu généré après l\'interruption sera enregistré dans l\'historique de chat, vous pourrez le consulter à tout moment dans les messages précédents.\n\nVous pouvez aussi quitter la page, l\'IA continuera la réponse en arrière-plan.</string>
-    <string name="ai_chat_cancel_confirm_background">Continuer en arrière-plan</string>
     <string name="ai_chat_interrupted">[Interrompu]</string>
     <string name="ai_chat_message_content_missing">Contenu du message manquant</string>
     <string name="ai_execution_paused_friendly_summary">L\'IA a effectué plusieurs appels d\'outils et pourrait avoir besoin d\'étapes supplémentaires pour terminer la tâche. Le contenu généré a été enregistré, vous pouvez choisir de continuer ou d\'arrêter.</string>
@@ -2587,4 +2585,14 @@
     <string name="open_source_trust_tip_title">Open source et chiffré en local</string>
     <string name="open_source_trust_tip_desc">Entièrement open source et auditable. Vos données sensibles restent chiffrées sur votre appareil.</string>
     <string name="open_source_trust_tip_github_action">Voir le code sur GitHub</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Changer de modèle</string>
+    <string name="ai_chat_engine_unavailable_configure_token">Définir le jeton API</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">Configurer la connexion</string>
+    <string name="ai_chat_error_action_verify">Vérifier maintenant</string>
+    <string name="ai_local_llm_error_model_missing">Le fichier du modèle local est manquant</string>
+    <string name="ai_local_llm_error_unsupported_abi">L\'architecture de l\'appareil n\'est pas prise en charge par le moteur local</string>
+    <string name="ai_local_llm_error_not_enough_memory">Mémoire insuffisante pour charger le modèle local</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Échec du chargement du modèle local</string>
+    <string name="ai_local_llm_error_context_too_long">La conversation dépasse la limite de contexte du modèle local</string>
+    <string name="ai_local_llm_error_generation_cancelled">Génération locale annulée</string>
 </resources>

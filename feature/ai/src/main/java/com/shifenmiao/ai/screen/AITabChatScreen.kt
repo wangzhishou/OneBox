@@ -142,8 +142,6 @@ fun AITabChatScreen(
             visible = showCancelConfirm,
             onStop = { aiChatComponent.confirmCancelFetch() },
             onDismiss = { aiChatComponent.dismissCancelConfirm() },
-            messageResId = com.shifenmiao.core.R.string.ai_chat_cancel_confirm_message_bg,
-            dismissLabelResId = com.shifenmiao.core.R.string.ai_chat_cancel_confirm_background
         )
     }
 }

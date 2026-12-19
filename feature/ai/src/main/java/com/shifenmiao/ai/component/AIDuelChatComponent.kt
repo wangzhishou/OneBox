@@ -179,7 +179,11 @@ class AIDuelChatComponent @AssistedInject internal constructor(
     private val messageDao = appDatabase.messageDao()
     private val chatPromptDao = appDatabase.chatPromptDao()
     private val categoryDao = appDatabase.categoryDao()
-    private val defaultCategory = Category(id = 0, name = "全部", canEdit = false)
+    private val defaultCategory = Category(
+        id = 0,
+        name = applicationContext.getString(R.string.ai_filter_all),
+        canEdit = false
+    )
 
     private var _messageUiModels = MutableStateFlow<List<MessageUiModel>>(emptyList())
     val messageUiModels: StateFlow<List<MessageUiModel>> = _messageUiModels
@@ -858,7 +862,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             exportHtml(
                 exporter.exportToHtml(
                     conversation = _conversation.value,
-                    messages = synchronized(messages) { messages.toList() },
+                    messages = synchronized(messages) { messages.filter { !it.expired } },
                     aiEngineCatalogManager = aiEngineCatalogManager,
                 ),
                 exporter.aIgcInfoString

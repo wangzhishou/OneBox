@@ -1692,8 +1692,6 @@
     <string name="ai_chat_cancel_confirm_message">Nội dung đã tạo sau khi ngắt sẽ được lưu vào lịch sử trò chuyện, bạn có thể xem lại trong tin nhắn cũ bất cứ lúc nào.</string>
     <string name="ai_chat_cancel_confirm_stop">Dừng trả lời</string>
     <string name="ai_chat_cancel_confirm_cancel">Hủy</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Nội dung đã tạo sau khi ngắt sẽ được lưu vào lịch sử trò chuyện, bạn có thể xem lại bất cứ lúc nào trong tin nhắn cũ.\n\nBạn cũng có thể thoát khỏi trang, AI sẽ tiếp tục hoàn thành phản hồi ở chế độ nền.</string>
-    <string name="ai_chat_cancel_confirm_background">Tiếp tục ở nền</string>
     <string name="ai_chat_interrupted">[Đã ngắt]</string>
     <string name="ai_chat_message_content_missing">Thiếu nội dung tin nhắn</string>
     <string name="ai_execution_paused_friendly_summary">AI đã thực hiện nhiều lượt gọi công cụ, có thể cần thêm các bước để hoàn thành tác vụ. Nội dung đã tạo đã được lưu, bạn có thể chọn tiếp tục hoặc kết thúc.</string>
@@ -2574,4 +2572,14 @@
     <string name="open_source_trust_tip_title">Mã nguồn mở · Mã hóa cục bộ</string>
     <string name="open_source_trust_tip_desc">Hoàn toàn mã nguồn mở và minh bạch để kiểm tra. Dữ liệu nhạy cảm chỉ được mã hóa lưu trên thiết bị.</string>
     <string name="open_source_trust_tip_github_action">Xem mã nguồn trên GitHub</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Đổi mô hình</string>
+    <string name="ai_chat_engine_unavailable_configure_token">Đặt API token</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">Cấu hình kết nối</string>
+    <string name="ai_chat_error_action_verify">Xác minh ngay</string>
+    <string name="ai_local_llm_error_model_missing">Thiếu tệp mô hình cục bộ</string>
+    <string name="ai_local_llm_error_unsupported_abi">Kiến trúc thiết bị không được môi trường cục bộ hỗ trợ</string>
+    <string name="ai_local_llm_error_not_enough_memory">Không đủ bộ nhớ để tải mô hình cục bộ</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Không thể tải mô hình cục bộ</string>
+    <string name="ai_local_llm_error_context_too_long">Cuộc trò chuyện vượt quá giới hạn ngữ cảnh của mô hình cục bộ</string>
+    <string name="ai_local_llm_error_generation_cancelled">Đã hủy tạo nội dung cục bộ</string>
 </resources>

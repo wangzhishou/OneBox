@@ -118,8 +118,12 @@ fun AgentDetailScreen(
                         agentDetailComponent.dismissCancelConfirm()
                     }
                     chatUIState.chatActive -> {
-                        // 流式输出期间返回，先弹出挽留/停止确认弹窗
-                        agentDetailComponent.requestCancelFetch()
+                        // 流式输出期间返回：有已生成内容则弹确认弹窗，确认停止并落库后自动退出；
+                        // 尚未收到任何内容时立即取消并退出页面
+                        agentDetailComponent.requestCancelFetch(
+                            exitAfterCancel = true,
+                            onCancelledImmediately = { appComponent.onGoBack() },
+                        )
                     }
                     chatUIState.showHistory -> {
                         if (messageUiModels.isNotEmpty()) {
@@ -172,7 +176,7 @@ fun AgentDetailScreen(
         // 取消确认弹窗：AI 正在回复时用户点击返回或停止
         CancelFetchConfirmDialog(
             visible = showCancelConfirm,
-            onStop = { agentDetailComponent.confirmCancelFetch() },
+            onStop = { agentDetailComponent.confirmCancelFetch(onExitRequested = { appComponent.onGoBack() }) },
             onDismiss = { agentDetailComponent.dismissCancelConfirm() }
         )
     }

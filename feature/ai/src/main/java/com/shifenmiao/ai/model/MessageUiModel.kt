@@ -155,6 +155,9 @@ sealed class MessageUiModel(open val id: String) {
     data class RobotError(
         override val id: String,
         val error: AiChatError,
+        val completionId: String = "",
+        val engineName: String = "",
+        val requestProtocol: String = "",
     ) : MessageUiModel(id)
 
     data class RobotContainerFooter(
@@ -264,6 +267,9 @@ sealed class MessageUiModel(open val id: String) {
                                     message = normalizedMessage.answer,
                                     meta = normalizedMessage.finishReason,
                                 ),
+                                completionId = normalizedMessage.completionId,
+                                engineName = normalizedMessage.engine,
+                                requestProtocol = normalizedMessage.requestProtocol,
                             ),
                             RobotContainerHeader(
                                 id = "${idPrefix}_header",

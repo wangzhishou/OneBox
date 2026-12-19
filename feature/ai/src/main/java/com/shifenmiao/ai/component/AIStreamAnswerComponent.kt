@@ -247,7 +247,9 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
                 when (event) {
                     is LlmStreamEvent.Error -> {
                         _status.value = AIStreamAnswerStatus.ERROR
-                        _errorMessage.value = event.errorMessage.ifBlank { "Unknown error" }
+                        _errorMessage.value = event.errorMessage.ifBlank {
+                            AppContext.getContext().getString(R.string.ai_error_unknown)
+                        }
                     }
 
                     is LlmStreamEvent.TextDelta -> {
@@ -312,14 +314,14 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
                     chargeAnswerPoints(engine, lastUsageTotalTokens, answer)
                 } else {
                     _status.value = AIStreamAnswerStatus.ERROR
-                    _errorMessage.value = "Empty response"
+                    _errorMessage.value = AppContext.getContext().getString(R.string.ai_chat_empty_response_error)
                 }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             _status.value = AIStreamAnswerStatus.ERROR
-            _errorMessage.value = e.message ?: "Network error"
+            _errorMessage.value = e.message ?: AppContext.getContext().getString(R.string.ai_chat_error_desc_network)
         }
     }
 
@@ -346,13 +348,13 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
                 _status.value = AIStreamAnswerStatus.SUCCESS
             } else {
                 _status.value = AIStreamAnswerStatus.ERROR
-                _errorMessage.value = result.errorMessage ?: "Request failed"
+                _errorMessage.value = result.errorMessage ?: AppContext.getContext().getString(R.string.ai_error)
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             _status.value = AIStreamAnswerStatus.ERROR
-            _errorMessage.value = e.message ?: "Network error"
+            _errorMessage.value = e.message ?: AppContext.getContext().getString(R.string.ai_chat_error_desc_network)
         }
     }
 

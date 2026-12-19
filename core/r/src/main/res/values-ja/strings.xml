@@ -1512,8 +1512,6 @@
     <string name="ai_chat_cancel_confirm_message">生成された内容はチャット履歴に保存されます。いつでも確認できます。</string>
     <string name="ai_chat_cancel_confirm_stop">応答を停止</string>
     <string name="ai_chat_cancel_confirm_cancel">キャンセル</string>
-    <string name="ai_chat_cancel_confirm_message_bg">生成された内容はチャット履歴に保存されます。いつでも確認できます。\n\nこのページを離れても、AIはバックグラウンドで応答を続けます。</string>
-    <string name="ai_chat_cancel_confirm_background">バックグラウンドで続行</string>
     <string name="ai_chat_interrupted">[中断]</string>
     <string name="ai_chat_message_content_missing">メッセージの内容がありません</string>
     <string name="ai_execution_paused_friendly_summary">AIが複数回のツール呼び出しを実行しました。完了にはさらに手順が必要な場合があります。生成された内容は保存済みです。続行または停止できます。</string>
@@ -2579,4 +2577,11 @@
     <string name="open_source_trust_tip_title">オープンソース・ローカル暗号化</string>
     <string name="open_source_trust_tip_desc">完全オープンソースで監査可能です。機密データは端末内に暗号化保存されます。</string>
     <string name="open_source_trust_tip_github_action">GitHub でソースを見る</string>
+    <string name="ai_chat_error_action_verify">今すぐ認証</string>
+    <string name="ai_local_llm_error_model_missing">ローカルモデルファイルが見つかりません</string>
+    <string name="ai_local_llm_error_unsupported_abi">この端末のアーキテクチャはローカル実行に対応していません</string>
+    <string name="ai_local_llm_error_not_enough_memory">メモリ不足のためローカルモデルを読み込めません</string>
+    <string name="ai_local_llm_error_runtime_load_failed">ローカルモデルの読み込みに失敗しました</string>
+    <string name="ai_local_llm_error_context_too_long">会話がローカルモデルのコンテキスト上限を超えました</string>
+    <string name="ai_local_llm_error_generation_cancelled">ローカル生成をキャンセルしました</string>
 </resources>

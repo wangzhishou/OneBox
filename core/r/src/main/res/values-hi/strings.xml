@@ -1511,8 +1511,6 @@
     <string name="ai_chat_cancel_confirm_message">अब तक उत्पन्न सामग्री आपके चैट इतिहास में सहेजी जाएगी। आप इसे कभी भी देख सकते हैं।</string>
     <string name="ai_chat_cancel_confirm_stop">जवाब देना बंद करें</string>
     <string name="ai_chat_cancel_confirm_cancel">रद्द करें</string>
-    <string name="ai_chat_cancel_confirm_message_bg">अब तक उत्पन्न सामग्री आपके चैट इतिहास में सहेजी जाएगी। आप इसे कभी भी देख सकते हैं।\n\nआप इस पृष्ठ से भी जा सकते हैं — AI पृष्ठभूमि में जवाब देना जारी रखेगा।</string>
-    <string name="ai_chat_cancel_confirm_background">पृष्ठभूमि में जारी रखें</string>
     <string name="ai_chat_interrupted">[बाधित]</string>
     <string name="ai_chat_message_content_missing">संदेश की सामग्री उपलब्ध नहीं है</string>
     <string name="ai_execution_paused_friendly_summary">AI ने टूल कॉल के कई दौर चलाए हैं और समाप्त करने के लिए और अधिक चरणों की आवश्यकता हो सकती है। उत्पन्न सामग्री सहेजी गई है — आप जारी रख सकते हैं या रोक सकते हैं।</string>
@@ -2587,4 +2585,14 @@
     <string name="open_source_trust_tip_title">ओपन-सोर्स और स्थानीय एन्क्रिप्शन</string>
     <string name="open_source_trust_tip_desc">यह ऐप पूरी तरह ओपन-सोर्स और ऑडिट योग्य है। संवेदनशील डेटा केवल आपके डिवाइस पर एन्क्रिप्ट रहता है।</string>
     <string name="open_source_trust_tip_github_action">GitHub पर सोर्स कोड देखें</string>
+    <string name="ai_chat_engine_unavailable_switch_model">मॉडल बदलें</string>
+    <string name="ai_chat_engine_unavailable_configure_token">API टोकन सेट करें</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">कनेक्शन कॉन्फ़िगर करें</string>
+    <string name="ai_chat_error_action_verify">अभी सत्यापित करें</string>
+    <string name="ai_local_llm_error_model_missing">लोकल मॉडल फ़ाइल मौजूद नहीं है</string>
+    <string name="ai_local_llm_error_unsupported_abi">लोकल मॉडल रनटाइम इस डिवाइस आर्किटेक्चर का समर्थन नहीं करता</string>
+    <string name="ai_local_llm_error_not_enough_memory">लोकल मॉडल लोड करने के लिए पर्याप्त मेमोरी नहीं है</string>
+    <string name="ai_local_llm_error_runtime_load_failed">लोकल मॉडल लोड करने में विफल</string>
+    <string name="ai_local_llm_error_context_too_long">बातचीत लोकल मॉडल की संदर्भ सीमा से अधिक हो गई</string>
+    <string name="ai_local_llm_error_generation_cancelled">लोकल जनरेशन रद्द किया गया</string>
 </resources>

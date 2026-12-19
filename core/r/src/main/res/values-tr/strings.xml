@@ -1511,8 +1511,6 @@
     <string name="ai_chat_cancel_confirm_message">Şu ana kadar oluşturulan içerik sohbet geçmişinize kaydedilecektir. İstediğiniz zaman görüntüleyebilirsiniz.</string>
     <string name="ai_chat_cancel_confirm_stop">Yanıtlamayı durdur</string>
     <string name="ai_chat_cancel_confirm_cancel">İptal</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Şu ana kadar oluşturulan içerik sohbet geçmişinize kaydedilecektir. İstediğiniz zaman görüntüleyebilirsiniz.\n\nBu sayfadan da ayrılabilirsiniz — AI arka planda yanıtlamaya devam edecektir.</string>
-    <string name="ai_chat_cancel_confirm_background">Arka planda devam et</string>
     <string name="ai_chat_interrupted">[Kesildi]</string>
     <string name="ai_chat_message_content_missing">Mesaj içeriği kullanılamıyor</string>
     <string name="ai_execution_paused_friendly_summary">AI birden fazla araç çağrısı turu gerçekleştirdi ve bitirmek için daha fazla adıma ihtiyaç duyabilir. Oluşturulan içerik kaydedildi — devam edebilir veya durdurabilirsiniz.</string>
@@ -2587,4 +2585,14 @@
     <string name="open_source_trust_tip_title">Açık kaynak ve yerel şifreleme</string>
     <string name="open_source_trust_tip_desc">Tamamen açık kaynaklı ve denetlenebilir. Hassas veriler yalnızca cihazınızda şifreli saklanır.</string>
     <string name="open_source_trust_tip_github_action">GitHub\'da kaynak kodu gör</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Modeli değiştir</string>
+    <string name="ai_chat_engine_unavailable_configure_token">API belirteci ayarla</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">Bağlantıyı yapılandır</string>
+    <string name="ai_chat_error_action_verify">Şimdi doğrula</string>
+    <string name="ai_local_llm_error_model_missing">Yerel model dosyası eksik</string>
+    <string name="ai_local_llm_error_unsupported_abi">Cihaz mimarisi yerel çalışma zamanı tarafından desteklenmiyor</string>
+    <string name="ai_local_llm_error_not_enough_memory">Yerel modeli yüklemek için yeterli bellek yok</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Yerel model yüklenemedi</string>
+    <string name="ai_local_llm_error_context_too_long">Sohbet, yerel model bağlam sınırını aştı</string>
+    <string name="ai_local_llm_error_generation_cancelled">Yerel oluşturma iptal edildi</string>
 </resources>

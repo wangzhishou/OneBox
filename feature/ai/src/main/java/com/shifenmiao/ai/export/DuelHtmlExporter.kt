@@ -37,6 +37,7 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.markdown.OneBoxMarkdownHtml
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -203,7 +204,7 @@ class DuelHtmlExporter {
             )
         }
         val model = escapeHtml(modelTitle.ifBlank { "AI" })
-        val content = OneBoxMarkdownHtml.render(persona.trim())
+        val content = OneBoxMarkdownHtml.renderSafe(persona.trim())
         val isLong = persona.trim().length > 120
         val expandableClass = if (isLong) "prompt-text expandable" else "prompt-text"
         val expandBtn = if (isLong) {
@@ -231,14 +232,14 @@ class DuelHtmlExporter {
         aiEngineCatalogManager: AIEngineCatalogManager,
     ): String {
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-        val dateFormat = SimpleDateFormat("yyyy年M月d日", Locale.getDefault())
+        val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault())
         var lastDate: String? = null
 
         return buildString {
             messages.forEach { message ->
                 val dateStr = dateFormat.format(message.createdAt)
                 if (dateStr != lastDate) {
-                    append("""<div class="date-divider"><span>$dateStr</span></div>""")
+                    append("""<div class="date-divider"><span>${escapeHtml(dateStr)}</span></div>""")
                     lastDate = dateStr
                 }
                 append(createMessageHtml(message, config, aiEngineCatalogManager, timeFormat))
@@ -261,7 +262,7 @@ class DuelHtmlExporter {
                 ?.takeIf { it.isNotBlank() }
             ?: "AI"
         val content = if (isSpeakerA) message.question else message.answer
-        val contentHtml = OneBoxMarkdownHtml.render(content)
+        val contentHtml = OneBoxMarkdownHtml.renderSafe(content)
         val timeStr = escapeHtml(timeFormat.format(message.createdAt))
         val speakerClass = if (isSpeakerA) "speaker-a" else "speaker-b"
         val avatarText = escapeHtml(

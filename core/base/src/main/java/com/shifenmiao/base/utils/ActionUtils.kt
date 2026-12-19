@@ -130,26 +130,27 @@ object ActionUtils {
 
     fun showLogin(
         source: String = "unknown",
+        force: Boolean = false,
         onFailure: (String) -> Unit = {
             showToast(R.string.login_failed)
         },
         onSuccess: () -> Unit = {},
     ) {
-        if (TokenStorage.isLogin()) {
+        if (!force && TokenStorage.isLogin()) {
             onSuccess.invoke()
             return
-        } else {
-            AppEventBus.emit(
-                LoginEvent(
-                    source = source,
-                    onSuccess = {
-                        onSuccess.invoke()
-                    },
-                    onFailure = {
-                        onFailure.invoke(it.message())
-                    }
-                ))
         }
+        AppEventBus.emit(
+            LoginEvent(
+                source = source,
+                onSuccess = {
+                    onSuccess.invoke()
+                },
+                onFailure = {
+                    onFailure.invoke(it.message())
+                }
+            )
+        )
     }
 
     private fun showBindPhone(

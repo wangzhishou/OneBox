@@ -1511,8 +1511,6 @@
     <string name="ai_chat_cancel_confirm_message">지금까지 생성된 내용은 채팅 기록에 저장됩니다. 언제든지 볼 수 있습니다.</string>
     <string name="ai_chat_cancel_confirm_stop">응답 중지</string>
     <string name="ai_chat_cancel_confirm_cancel">취소</string>
-    <string name="ai_chat_cancel_confirm_message_bg">지금까지 생성된 내용은 채팅 기록에 저장됩니다. 언제든지 볼 수 있습니다.\n\n이 페이지를 떠나도 AI는 백그라운드에서 계속 응답합니다.</string>
-    <string name="ai_chat_cancel_confirm_background">백그라운드에서 계속</string>
     <string name="ai_chat_interrupted">[중단됨]</string>
     <string name="ai_chat_message_content_missing">메시지 내용 없음</string>
     <string name="ai_execution_paused_friendly_summary">AI가 여러 차례 도구 호출을 실행했으며 완료하려면 추가 단계가 필요할 수 있습니다. 생성된 내용이 저장되었습니다 — 계속하거나 중지할 수 있습니다.</string>
@@ -2576,4 +2574,14 @@
     <string name="open_source_trust_tip_title">오픈소스 · 로컬 암호화</string>
     <string name="open_source_trust_tip_desc">완전 오픈소스로 투명하게 감사할 수 있으며, 민감한 데이터는 기기에 암호화 저장됩니다.</string>
     <string name="open_source_trust_tip_github_action">GitHub에서 소스 보기</string>
+    <string name="ai_chat_engine_unavailable_switch_model">모델 전환</string>
+    <string name="ai_chat_engine_unavailable_configure_token">API 토큰 설정</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">연결 설정</string>
+    <string name="ai_chat_error_action_verify">지금 인증</string>
+    <string name="ai_local_llm_error_model_missing">로컬 모델 파일이 없습니다</string>
+    <string name="ai_local_llm_error_unsupported_abi">이 기기 아키텍처는 로컬 모델 런타임을 지원하지 않습니다</string>
+    <string name="ai_local_llm_error_not_enough_memory">로컬 모델을 불러올 메모리가 부족합니다</string>
+    <string name="ai_local_llm_error_runtime_load_failed">로컬 모델을 불러오지 못했습니다</string>
+    <string name="ai_local_llm_error_context_too_long">대화가 로컬 모델 컨텍스트 한도를 초과했습니다</string>
+    <string name="ai_local_llm_error_generation_cancelled">로컬 생성이 취소되었습니다</string>
 </resources>

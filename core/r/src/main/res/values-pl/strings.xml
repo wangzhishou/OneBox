@@ -1810,8 +1810,6 @@
     <string name="ai_chat_cancel_confirm_message">Wygenerowana treść zostanie zapisana w historii czatu po przerwaniu. Możesz ją w każdej chwili zobaczyć w historii wiadomości.</string>
     <string name="ai_chat_cancel_confirm_stop">Zatrzymaj odpowiedź</string>
     <string name="ai_chat_cancel_confirm_cancel">Anuluj</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Wygenerowana treść zostanie zapisana w historii czatu po przerwaniu. Możesz ją w każdej chwili zobaczyć w historii wiadomości.\n\nMożesz też opuścić stronę — AI będzie kontynuować odpowiedź w tle.</string>
-    <string name="ai_chat_cancel_confirm_background">Kontynuuj w tle</string>
     <string name="ai_chat_interrupted">[Przerwano]</string>
     <string name="ai_chat_message_content_missing">Brak treści wiadomości</string>
     <string name="ai_execution_paused_friendly_summary">AI wykonało wiele wywołań narzędzi i może potrzebować więcej kroków do ukończenia zadania. Wygenerowana treść została zapisana — możesz kontynuować lub zakończyć.</string>
@@ -2526,4 +2524,11 @@
     <string name="open_source_trust_tip_title">Open source i szyfrowanie lokalne</string>
     <string name="open_source_trust_tip_desc">W pełni open source z jawnym kodem. Wrażliwe dane są szyfrowane wyłącznie na Twoim urządzeniu.</string>
     <string name="open_source_trust_tip_github_action">Zobacz kod na GitHubie</string>
+    <string name="ai_chat_error_action_verify">Zweryfikuj teraz</string>
+    <string name="ai_local_llm_error_model_missing">Brak pliku modelu lokalnego</string>
+    <string name="ai_local_llm_error_unsupported_abi">Architektura urządzenia nie jest obsługiwana przez środowisko lokalne</string>
+    <string name="ai_local_llm_error_not_enough_memory">Za mało pamięci, aby załadować model lokalny</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Nie udało się załadować modelu lokalnego</string>
+    <string name="ai_local_llm_error_context_too_long">Rozmowa przekroczyła limit kontekstu modelu lokalnego</string>
+    <string name="ai_local_llm_error_generation_cancelled">Anulowano lokalne generowanie</string>
 </resources>

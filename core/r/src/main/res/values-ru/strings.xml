@@ -1511,8 +1511,6 @@
     <string name="ai_chat_cancel_confirm_message">Сгенерированный контент будет сохранен в историю чата. Вы можете просмотреть его в любое время.</string>
     <string name="ai_chat_cancel_confirm_stop">Остановить ответ</string>
     <string name="ai_chat_cancel_confirm_cancel">Отмена</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Сгенерированный контент будет сохранен в историю чата. Вы можете просмотреть его в любое время.\n\nВы также можете покинуть эту страницу — ИИ продолжит отвечать в фоновом режиме.</string>
-    <string name="ai_chat_cancel_confirm_background">Продолжить в фоне</string>
     <string name="ai_chat_interrupted">[Прервано]</string>
     <string name="ai_chat_message_content_missing">Содержимое сообщения недоступно</string>
     <string name="ai_execution_paused_friendly_summary">ИИ выполнил несколько раундов вызовов инструментов, и для завершения может потребоваться больше шагов. Сгенерированный контент сохранен — вы можете продолжить или остановиться.</string>
@@ -2621,4 +2619,14 @@
     <string name="open_source_trust_tip_title">Открытый код · Локальное шифрование</string>
     <string name="open_source_trust_tip_desc">Проект полностью открыт для аудита. Конфиденциальные данные хранятся зашифрованными только на устройстве.</string>
     <string name="open_source_trust_tip_github_action">Открыть код на GitHub</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Сменить модель</string>
+    <string name="ai_chat_engine_unavailable_configure_token">Указать API-токен</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">Настроить подключение</string>
+    <string name="ai_chat_error_action_verify">Подтвердить</string>
+    <string name="ai_local_llm_error_model_missing">Файл локальной модели отсутствует</string>
+    <string name="ai_local_llm_error_unsupported_abi">Архитектура устройства не поддерживается локальной средой</string>
+    <string name="ai_local_llm_error_not_enough_memory">Недостаточно памяти для загрузки локальной модели</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Не удалось загрузить локальную модель</string>
+    <string name="ai_local_llm_error_context_too_long">Диалог превысил лимит контекста локальной модели</string>
+    <string name="ai_local_llm_error_generation_cancelled">Локальная генерация отменена</string>
 </resources>

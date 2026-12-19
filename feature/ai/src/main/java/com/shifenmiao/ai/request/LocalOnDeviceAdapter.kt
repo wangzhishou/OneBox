@@ -19,6 +19,8 @@
 
 package com.shifenmiao.ai.request
 
+import com.shifenmiao.core.R
+import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.ai.unified.LlmStreamEvent
@@ -96,11 +98,11 @@ class LocalOnDeviceAdapter @Inject constructor(
 }
 
 private fun LocalLlmError.toMessage(): String = when (this) {
-    LocalLlmError.ModelFileMissing -> "Local model file is missing"
-    LocalLlmError.UnsupportedAbi -> "Device ABI not supported by local runtime"
-    LocalLlmError.NotEnoughMemory -> "Not enough memory to load local model"
-    LocalLlmError.RuntimeLoadFailed -> "Local runtime failed to load model"
-    LocalLlmError.ContextTooLong -> "Local model context window exceeded"
-    LocalLlmError.GenerationCancelled -> "Local generation cancelled"
+    LocalLlmError.ModelFileMissing -> AppContext.getString(R.string.ai_local_llm_error_model_missing)
+    LocalLlmError.UnsupportedAbi -> AppContext.getString(R.string.ai_local_llm_error_unsupported_abi)
+    LocalLlmError.NotEnoughMemory -> AppContext.getString(R.string.ai_local_llm_error_not_enough_memory)
+    LocalLlmError.RuntimeLoadFailed -> AppContext.getString(R.string.ai_local_llm_error_runtime_load_failed)
+    LocalLlmError.ContextTooLong -> AppContext.getString(R.string.ai_local_llm_error_context_too_long)
+    LocalLlmError.GenerationCancelled -> AppContext.getString(R.string.ai_local_llm_error_generation_cancelled)
     is LocalLlmError.Unknown -> message
 }

@@ -110,6 +110,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Date
 
 open class AIChatComponent @AssistedInject internal constructor(
@@ -216,6 +217,9 @@ open class AIChatComponent @AssistedInject internal constructor(
     /** 取消确认弹窗状态：仅在 chatActive 时触发，防止误操作中断已生成内容 */
     private val _showCancelConfirmDialog = MutableStateFlow(false)
     val showCancelConfirmDialog: StateFlow<Boolean> get() = _showCancelConfirmDialog
+
+    /** 记录取消确认是否由返回键触发，随组件生命周期保存，避免页面重组或配置变更丢失退出意图 */
+    private var pendingExitOnCancel: Boolean = false
 
     private val toolExecutionUiBridge: ToolExecutionUiBridge = AIChatToolUiCoordinator(
         state = agentToolCallState,
@@ -725,11 +729,20 @@ open class AIChatComponent @AssistedInject internal constructor(
     }
 
     private fun validateUserCanChat(questionMessageEntityList: List<MessageEntity>): Boolean {
-        // 自有代理引擎要求先完成联系方式验证(邮箱/手机), 未验证弹引导, 由服务端二期兜底
-        if (AiUtils.canProxy(_conversation.value) && TokenStorage.isLogin() && !TokenStorage.isVerified()) {
-            ActionUtils.showToast(R.string.verify_contact_ai_desc)
-            AppEventBus.emit(VerifyContactEvent(source = "AIChatComponent"))
-            return false
+        if (AiUtils.canProxy(_conversation.value)) {
+            // 统一内核门控（覆盖发送、重试、重生成、A2UI 提交、Agent 自动发送）：
+            // 未登录优先拉起登录，避免误弹「积分不足去充值」。
+            if (!TokenStorage.isLogin()) {
+                ActionUtils.showToast(R.string.login_first)
+                ActionUtils.showLogin(source = "AIChatComponent")
+                return false
+            }
+            // 自有代理引擎要求先完成联系方式验证(邮箱/手机), 未验证弹引导, 由服务端二期兜底
+            if (!TokenStorage.isVerified()) {
+                ActionUtils.showToast(R.string.verify_contact_ai_desc)
+                AppEventBus.emit(VerifyContactEvent(source = "AIChatComponent"))
+                return false
+            }
         }
         if (!AiUtils.canChat(_conversation.value, questionMessageEntityList)) {
             ActionUtils.showToast(R.string.no_points)
@@ -1249,25 +1262,42 @@ open class AIChatComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 请求取消：若当前正在流式输出，先弹确认弹窗；
-     * 若已有内容则提示用户"后台继续"或"停止回复"；
-     * 若无内容（刚发送还没收到响应）则直接取消。
+     * 请求取消：若当前正在流式输出且已有生成内容，先弹确认弹窗并返回 true；
+     * 若无内容（刚发送还没收到响应）则直接取消并返回 false（如传了 [onCancelledImmediately]，
+     * 会在取消与中断落库完成后回调）。
      */
-    fun requestCancelFetch() {
-        if (!_chatUIState.value.chatActive) return
+    fun requestCancelFetch(
+        exitAfterCancel: Boolean = false,
+        onCancelledImmediately: (() -> Unit)? = null,
+    ): Boolean {
+        if (!_chatUIState.value.chatActive) {
+            if (exitAfterCancel) onCancelledImmediately?.invoke()
+            return false
+        }
         // 已生成内容（answer 或 reasoning）时才弹确认弹窗；刚发请求尚无内容时直接取消
         val hasContent = _answerMessageEntity.value.answer.isNotBlank()
             || _answerMessageEntity.value.reasoningContent.isNotBlank()
-        if (hasContent) {
+        return if (hasContent) {
+            pendingExitOnCancel = exitAfterCancel
             _showCancelConfirmDialog.value = true
+            true
         } else {
-            confirmCancelFetch()
+            pendingExitOnCancel = exitAfterCancel
+            confirmCancelFetch(onExitRequested = onCancelledImmediately)
+            false
         }
     }
 
-    /** 取消确认弹窗中用户选择"停止回复" */
-    fun confirmCancelFetch() {
+    /**
+     * 取消确认弹窗中用户选择"停止回复"。
+     * 若本次取消来自返回退出，先等待中断持久化完成再回调 [onExitRequested]，
+     * 避免页面 onDestroy() -> clearMessages() 在落库前清空流式缓冲区导致尾部内容丢失。
+     */
+    fun confirmCancelFetch(onExitRequested: (() -> Unit)? = null) {
+        val shouldExit = pendingExitOnCancel
+        pendingExitOnCancel = false
         _showCancelConfirmDialog.value = false
+        val jobToAwait = fetchJob
         componentScope.launch {
             attachmentUploadCoordinator.clearPendingImageCaches()
 
@@ -1276,15 +1306,24 @@ open class AIChatComponent @AssistedInject internal constructor(
             streamTimeoutByWatchdog = false
             // P1 review M1: 先置 shutdown 标记再 cancel, 窗口内完成的工具结果只入 DB.
             agentLoopOrchestrator.beginShutdown()
-            fetchJob?.cancel()
+            jobToAwait?.cancel()
             _chatUIState.value = _chatUIState.value.copy(chatActive = false)
             // fetchJob 被 cancel 后会在 executeStreamingChat 的 catch 块中触发 persistInterruptedChat()，
             // 此处不重复调用，避免双重入库
+            if (shouldExit && onExitRequested != null) {
+                withTimeoutOrNull(2_000L) {
+                    jobToAwait?.join()
+                }
+                withContext(Dispatchers.Main) {
+                    onExitRequested()
+                }
+            }
         }
     }
 
-    /** 取消确认弹窗中用户选择"后台继续"（仅关闭弹窗，不中断流式） */
+    /** 取消确认弹窗中用户选择"继续生成"（仅关闭弹窗并清除待退出标记，不中断流式） */
     fun dismissCancelConfirm() {
+        pendingExitOnCancel = false
         _showCancelConfirmDialog.value = false
     }
 
@@ -1436,6 +1475,28 @@ open class AIChatComponent @AssistedInject internal constructor(
         }
     }
 
+    /**
+     * 按具体消息的 completionId 重试错误卡片：
+     * - 空 completionId 直接忽略，避免误重试当前问题；
+     * - 库中存在对应 Q&A 时直接复用查询结果重生成并替换旧错误记录；
+     * - 仅当库中未查到且 completionId 匹配当前问题时才退回 [retryChat]。
+     */
+    fun retryMessage(completionId: String) {
+        if (completionId.isBlank()) return
+        componentScope.launch(ioDispatcher) {
+            val existing = messageDao.queryQuestionAndAnswerByCompletionId(completionId)
+            val existingQuestion = existing.firstOrNull { it.role == RoleType.USER.value }
+                ?: existing.firstOrNull()
+            if (existingQuestion != null &&
+                (existingQuestion.question.isNotBlank() || existingQuestion.attachmentsJson.isNotBlank())
+            ) {
+                regenerateFromQuestion(completionId, existingQuestion)
+            } else if (_questionMessageEntity.value.completionId == completionId) {
+                retryChat()
+            }
+        }
+    }
+
     fun reGenerateMessage(completionId: String) {
         if (completionId.isBlank()) return
         componentScope.launch(ioDispatcher) {
@@ -1446,27 +1507,34 @@ open class AIChatComponent @AssistedInject internal constructor(
             if (existingQuestion.question.isBlank() && existingQuestion.attachmentsJson.isBlank()) {
                 return@launch
             }
-            val attachments = attachmentUploadCoordinator.resolveAttachmentsFromJson(
-                existingQuestion.attachmentsJson
-            )
-            // 先完成附件解析和路由/内容/核验/积分预检，全部通过后再物理删除旧 Q&A，
-            // 避免预检失败时旧回答永久丢失且没有新回答。
-            startChatWithStreaming(
-                messageContent = existingQuestion.question,
-                templateContent = "",
-                attachments = attachments,
-                excludeCompletionId = completionId,
-                onValidatedBeforeStart = {
-                    val deleted = messageDao.deleteMessagesByCompletionId(completionId)
-                    if (deleted > 0) {
-                        synchronized(messages) {
-                            messages.removeAll { it.completionId == completionId }
-                        }
-                        streamContentProcessor.invalidateMessageCache()
-                    }
-                }
-            ) {}
+            regenerateFromQuestion(completionId, existingQuestion)
         }
+    }
+
+    private suspend fun regenerateFromQuestion(
+        completionId: String,
+        existingQuestion: MessageEntity,
+    ) {
+        val attachments = attachmentUploadCoordinator.resolveAttachmentsFromJson(
+            existingQuestion.attachmentsJson
+        )
+        // 先完成附件解析和路由/内容/核验/积分预检，全部通过后再物理删除旧 Q&A，
+        // 避免预检失败时旧回答永久丢失且没有新回答。
+        startChatWithStreaming(
+            messageContent = existingQuestion.question,
+            templateContent = "",
+            attachments = attachments,
+            excludeCompletionId = completionId,
+            onValidatedBeforeStart = {
+                val deleted = messageDao.deleteMessagesByCompletionId(completionId)
+                if (deleted > 0) {
+                    synchronized(messages) {
+                        messages.removeAll { it.completionId == completionId }
+                    }
+                    streamContentProcessor.invalidateMessageCache()
+                }
+            }
+        ) {}
     }
 
     fun cancelCurrentTool() {

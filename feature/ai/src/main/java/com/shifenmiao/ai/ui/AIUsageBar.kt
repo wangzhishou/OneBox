@@ -147,7 +147,7 @@ fun AIUsageBar(
         )
         ActionButton(
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
-            contentDescription = stringResource(R.string.prompt_save),
+            contentDescription = stringResource(R.string.new_note),
             contentColor = contentColor,
             onClick = {
                 onNoteAdd()

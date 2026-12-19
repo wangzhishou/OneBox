@@ -1512,8 +1512,6 @@
     <string name="ai_chat_cancel_confirm_message">El contenido generado hasta ahora se guardará en tu historial de chat. Puedes verlo en cualquier momento.</string>
     <string name="ai_chat_cancel_confirm_stop">Dejar de responder</string>
     <string name="ai_chat_cancel_confirm_cancel">Cancelar</string>
-    <string name="ai_chat_cancel_confirm_message_bg">El contenido generado hasta ahora se guardará en tu historial de chat. Puedes verlo en cualquier momento.\n\nTambién puedes salir de esta página: la IA seguirá respondiendo en segundo plano.</string>
-    <string name="ai_chat_cancel_confirm_background">Continuar en segundo plano</string>
     <string name="ai_chat_interrupted">[Interrumpido]</string>
     <string name="ai_chat_message_content_missing">Contenido del mensaje no disponible</string>
     <string name="ai_execution_paused_friendly_summary">La IA ha ejecutado múltiples rondas de llamadas a herramientas y puede necesitar más pasos para terminar. El contenido generado se ha guardado: puedes continuar o detenerte.</string>
@@ -2587,4 +2585,14 @@
     <string name="open_source_trust_tip_title">Código abierto y cifrado local</string>
     <string name="open_source_trust_tip_desc">Totalmente de código abierto y auditable. Los datos sensibles se guardan cifrados solo en tu dispositivo.</string>
     <string name="open_source_trust_tip_github_action">Ver código en GitHub</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Cambiar modelo</string>
+    <string name="ai_chat_engine_unavailable_configure_token">Configurar token de API</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">Configurar conexión</string>
+    <string name="ai_chat_error_action_verify">Verificar ahora</string>
+    <string name="ai_local_llm_error_model_missing">Falta el archivo del modelo local</string>
+    <string name="ai_local_llm_error_unsupported_abi">La arquitectura del dispositivo no es compatible con el entorno local</string>
+    <string name="ai_local_llm_error_not_enough_memory">Memoria insuficiente para cargar el modelo local</string>
+    <string name="ai_local_llm_error_runtime_load_failed">No se pudo cargar el modelo local</string>
+    <string name="ai_local_llm_error_context_too_long">La conversación superó el límite de contexto del modelo local</string>
+    <string name="ai_local_llm_error_generation_cancelled">Generación local cancelada</string>
 </resources>

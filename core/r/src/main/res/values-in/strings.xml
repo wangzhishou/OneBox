@@ -1511,8 +1511,6 @@
     <string name="ai_chat_cancel_confirm_message">Konten yang dihasilkan sejauh ini akan disimpan ke riwayat obrolan Anda. Anda dapat melihatnya kapan saja.</string>
     <string name="ai_chat_cancel_confirm_stop">Berhenti merespons</string>
     <string name="ai_chat_cancel_confirm_cancel">Batal</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Konten yang dihasilkan sejauh ini akan disimpan ke riwayat obrolan Anda. Anda dapat melihatnya kapan saja.\n\nAnda juga dapat meninggalkan halaman ini — AI akan terus merespons di latar belakang.</string>
-    <string name="ai_chat_cancel_confirm_background">Lanjutkan di latar belakang</string>
     <string name="ai_chat_interrupted">[Terputus]</string>
     <string name="ai_chat_message_content_missing">Konten pesan tidak tersedia</string>
     <string name="ai_execution_paused_friendly_summary">AI telah menjalankan beberapa putaran panggilan alat dan mungkin memerlukan lebih banyak langkah untuk menyelesaikannya. Konten yang dihasilkan telah disimpan — Anda dapat melanjutkan atau berhenti.</string>
@@ -2576,4 +2574,14 @@
     <string name="open_source_trust_tip_title">Sumber Terbuka &amp; Enkripsi Lokal</string>
     <string name="open_source_trust_tip_desc">Sepenuhnya sumber terbuka dan dapat diaudit. Data sensitif disimpan terenkripsi hanya di perangkat Anda.</string>
     <string name="open_source_trust_tip_github_action">Lihat kode di GitHub</string>
+    <string name="ai_chat_engine_unavailable_switch_model">Ganti model</string>
+    <string name="ai_chat_engine_unavailable_configure_token">Atur token API</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">Konfigurasi koneksi</string>
+    <string name="ai_chat_error_action_verify">Verifikasi sekarang</string>
+    <string name="ai_local_llm_error_model_missing">File model lokal tidak ditemukan</string>
+    <string name="ai_local_llm_error_unsupported_abi">Arsitektur perangkat tidak didukung oleh runtime lokal</string>
+    <string name="ai_local_llm_error_not_enough_memory">Memori tidak cukup untuk memuat model lokal</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Gagal memuat model lokal</string>
+    <string name="ai_local_llm_error_context_too_long">Percakapan melebihi batas konteks model lokal</string>
+    <string name="ai_local_llm_error_generation_cancelled">Pembuatan lokal dibatalkan</string>
 </resources>

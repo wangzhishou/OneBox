@@ -1810,8 +1810,6 @@
     <string name="ai_chat_cancel_confirm_message">Il contenuto generato prima dell\'interruzione verrà salvato nella cronologia chat e potrai consultarlo in qualsiasi momento nei messaggi passati.</string>
     <string name="ai_chat_cancel_confirm_stop">Interrompi risposta</string>
     <string name="ai_chat_cancel_confirm_cancel">Annulla</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Il contenuto generato prima dell\'interruzione verrà salvato nella cronologia chat e potrai consultarlo in qualsiasi momento nei messaggi passati.\n\nPuoi anche uscire dalla pagina: l\'AI continuerà a completare la risposta in background.</string>
-    <string name="ai_chat_cancel_confirm_background">Continua in background</string>
     <string name="ai_chat_interrupted">[Interrotto]</string>
     <string name="ai_chat_message_content_missing">Contenuto del messaggio mancante</string>
     <string name="ai_execution_paused_friendly_summary">L\'AI ha eseguito più cicli di chiamate agli strumenti e potrebbe necessitare di ulteriori passaggi per completare l\'attività. Il contenuto generato è stato salvato: puoi scegliere se continuare o terminare.</string>
@@ -2481,4 +2479,11 @@
     <string name="open_source_trust_tip_title">Open source e crittografia locale</string>
     <string name="open_source_trust_tip_desc">Completamente open source e verificabile. I dati sensibili restano crittografati sul tuo dispositivo.</string>
     <string name="open_source_trust_tip_github_action">Vedi il codice su GitHub</string>
+    <string name="ai_chat_error_action_verify">Verifica ora</string>
+    <string name="ai_local_llm_error_model_missing">File del modello locale mancante</string>
+    <string name="ai_local_llm_error_unsupported_abi">Architettura del dispositivo non supportata dal runtime locale</string>
+    <string name="ai_local_llm_error_not_enough_memory">Memoria insufficiente per caricare il modello locale</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Impossibile caricare il modello locale</string>
+    <string name="ai_local_llm_error_context_too_long">La conversazione supera il limite di contesto del modello locale</string>
+    <string name="ai_local_llm_error_generation_cancelled">Generazione locale annullata</string>
 </resources>

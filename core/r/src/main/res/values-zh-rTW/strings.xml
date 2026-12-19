@@ -1675,8 +1675,6 @@
     <string name="ai_chat_cancel_confirm_message">中斷後已生成的內容會儲存到聊天記錄中，你可以隨時在歷史訊息中查看。</string>
     <string name="ai_chat_cancel_confirm_stop">停止回覆</string>
     <string name="ai_chat_cancel_confirm_cancel">取消</string>
-    <string name="ai_chat_cancel_confirm_message_bg">中斷後已生成的內容會儲存到聊天記錄中，你可以隨時在歷史訊息中查看。\n\n你也可以退出頁面，AI 會在背景繼續完成回覆。</string>
-    <string name="ai_chat_cancel_confirm_background">背景繼續</string>
     <string name="ai_chat_interrupted">[已中斷]</string>
     <string name="ai_chat_message_content_missing">訊息內容缺失</string>
     <string name="ai_execution_paused_friendly_summary">AI 已執行多輪工具呼叫，可能需要更多步驟來完成任務。已生成的內容已儲存，你可以選擇繼續或結束。</string>
@@ -2579,4 +2577,14 @@
     <string name="open_source_trust_tip_title">開源透明 · 本地加密</string>
     <string name="open_source_trust_tip_desc">本專案完全開源，程式碼公開可稽核，敏感資料僅加密儲存在本機，請放心使用。</string>
     <string name="open_source_trust_tip_github_action">在 GitHub 檢視原始碼</string>
+    <string name="ai_chat_engine_unavailable_switch_model">切換模型</string>
+    <string name="ai_chat_engine_unavailable_configure_token">設定 API Token</string>
+    <string name="ai_chat_engine_unavailable_configure_connection">設定連線</string>
+    <string name="ai_chat_error_action_verify">前往驗證</string>
+    <string name="ai_local_llm_error_model_missing">本機模型檔案遺失</string>
+    <string name="ai_local_llm_error_unsupported_abi">目前裝置架構暫不支援本機模型執行</string>
+    <string name="ai_local_llm_error_not_enough_memory">裝置記憶體不足，無法載入本機模型</string>
+    <string name="ai_local_llm_error_runtime_load_failed">本機模型載入失敗</string>
+    <string name="ai_local_llm_error_context_too_long">對話內容超出本機模型上下文上限</string>
+    <string name="ai_local_llm_error_generation_cancelled">本機生成已取消</string>
 </resources>

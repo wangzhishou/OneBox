@@ -206,8 +206,12 @@ fun AIChatScreen(
                     }
 
                     chatUIState.chatActive -> {
-                        // AI 正在回复时返回，弹取消确认弹窗
-                        aiChatComponent.requestCancelFetch()
+                        // AI 正在回复时返回：有已生成内容则弹确认弹窗，确认停止并落库后自动退出；
+                        // 尚未收到任何内容时立即取消并退出页面
+                        aiChatComponent.requestCancelFetch(
+                            exitAfterCancel = true,
+                            onCancelledImmediately = { appComponent.onGoBack() },
+                        )
                     }
 
                     else -> {
@@ -266,7 +270,7 @@ fun AIChatScreen(
         // 取消确认弹窗：AI 正在回复时用户点击取消或返回
         CancelFetchConfirmDialog(
             visible = showCancelConfirm,
-            onStop = { aiChatComponent.confirmCancelFetch() },
+            onStop = { aiChatComponent.confirmCancelFetch(onExitRequested = { appComponent.onGoBack() }) },
             onDismiss = { aiChatComponent.dismissCancelConfirm() }
         )
     }
@@ -580,7 +584,7 @@ fun ChatMessagesList(
                             ChatErrorMessage(
                                 appComponent = appComponent,
                                 aiChatComponent = aiChatComponent,
-                                error = errorItem.error,
+                                robotError = errorItem,
                             )
                         }
                     )
@@ -796,17 +800,12 @@ private fun MessageLimitNoticeCard() {
 
 /**
  * 取消确认弹窗：AI 正在回复时用户点击取消或返回时弹出。
- *
- * @param messageResId 弹窗消息资源 ID（区分是否支持后台继续）
- * @param dismissLabelResId dismiss 按钮文案资源 ID
  */
 @Composable
 internal fun CancelFetchConfirmDialog(
     visible: Boolean,
     onStop: () -> Unit,
     onDismiss: () -> Unit,
-    @androidx.annotation.StringRes messageResId: Int = R.string.ai_chat_cancel_confirm_message,
-    @androidx.annotation.StringRes dismissLabelResId: Int = R.string.ai_chat_cancel_confirm_cancel,
 ) {
     EnhancedAlertDialog(
         visible = visible,
@@ -816,7 +815,7 @@ internal fun CancelFetchConfirmDialog(
         },
         text = {
             Text(
-                text = stringResource(messageResId),
+                text = stringResource(R.string.ai_chat_cancel_confirm_message),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -835,7 +834,7 @@ internal fun CancelFetchConfirmDialog(
         },
         dismissButton = {
             OneSecondaryButton(
-                text = stringResource(dismissLabelResId),
+                text = stringResource(R.string.ai_chat_cancel_confirm_cancel),
                 onClick = onDismiss,
             )
         }

@@ -40,6 +40,7 @@ import com.wanbaohe.markdown.OneBoxMarkdownHtml
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URLEncoder
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -68,8 +69,7 @@ class HtmlExporter {
     var aIgcInfoString: String = ""
         private set
 
-    private var cachedColorScheme: ColorScheme? = null
-    private var cachedTailwindConfig: String? = null
+
 
     /**
      * 导出聊天记录为 HTML 字符串。
@@ -111,7 +111,6 @@ class HtmlExporter {
             }
             .orEmpty()
 
-        val tailwindConfig = buildTailwindConfig(colorScheme)
         val customCss = buildCustomCss(colorScheme, fontSizePx)
         val inlineScript = buildInlineScript()
         val darkModeClass = if (isDark) "dark" else ""
@@ -122,12 +121,11 @@ class HtmlExporter {
             ""
         } else {
             val contentNotice = escapeHtml(AppContext.getString(R.string.ai_content_notice_short))
-            """<div class="ai-notice-banner" role="note" aria-label="AI 生成内容声明">$contentNotice</div>"""
+            """<div class="ai-notice-banner" role="note" aria-label="$contentNotice">$contentNotice</div>"""
         }
         val headerHtml = buildHeaderHtml(conversation, colorScheme)
 
         template
-            .replace("{{TAILWIND_CONFIG}}", tailwindConfig)
             .replace("{{CUSTOM_CSS}}", customCss)
             .replace("{{DARK_MODE_CLASS}}", darkModeClass)
             .replace("{{TITLE}}", escapeHtml(conversation.title))
@@ -155,7 +153,7 @@ class HtmlExporter {
         aiEngineCatalogManager: AIEngineCatalogManager,
         conversation: Conversation,
     ): String {
-        val dateFormat = SimpleDateFormat("yyyy年M月d日", Locale.getDefault())
+        val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault())
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
         val sortedMessages = messages.sortedBy { it.createdAt }
 
@@ -186,7 +184,7 @@ class HtmlExporter {
 
     private fun createDateDividerHtml(dateStr: String): String {
         return """
-            <div class="date-divider"><span>$dateStr</span></div>
+            <div class="date-divider"><span>${escapeHtml(dateStr)}</span></div>
         """.trimIndent()
     }
 
@@ -194,12 +192,12 @@ class HtmlExporter {
         message: MessageEntity,
         timeFormat: SimpleDateFormat
     ): String {
-        val content = OneBoxMarkdownHtml.render(message.question)
+        val content = OneBoxMarkdownHtml.renderSafe(message.question)
         val attachmentsHtml = createAttachmentsHtml(message)
         val timeStr = timeFormat.format(message.createdAt)
 
         return """
-            <div class="msg-user" data-message-id="${message.completionId}">
+            <div class="msg-user" data-message-id="${escapeHtml(message.completionId)}">
                 <div>
                     <div class="bubble-user">
                         $attachmentsHtml
@@ -217,7 +215,7 @@ class HtmlExporter {
         timeFormat: SimpleDateFormat,
         conversation: Conversation,
     ): String {
-        val content = OneBoxMarkdownHtml.render(message.answer)
+        val content = OneBoxMarkdownHtml.renderSafe(message.answer)
         val reasoningHtml = createReasoningHtml(message)
         val modelTitle = aiEngineCatalogManager.getAiModelTitleByModel(message.model)
             .takeIf { it.isNotBlank() } ?: message.model
@@ -235,7 +233,7 @@ class HtmlExporter {
         val timeStr = timeFormat.format(message.createdAt)
 
         return """
-            <div class="msg-ai" data-message-id="${message.completionId}">
+            <div class="msg-ai" data-message-id="${escapeHtml(message.completionId)}">
                 <div class="ai-header">
                     <div class="ai-avatar" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -279,7 +277,7 @@ class HtmlExporter {
             val imgs = imageAttachments.mapNotNull { dto ->
                 val src = resolveAttachmentSrc(dto) ?: return@mapNotNull null
                 val alt = escapeHtml(dto.name)
-                """<img src="$src" alt="$alt" class="attachment-img" loading="lazy">"""
+                """<img src="${escapeHtml(src)}" alt="$alt" class="attachment-img" loading="lazy">"""
             }.joinToString("")
             if (imgs.isNotEmpty()) """<div class="attachments-grid">$imgs</div>""" else ""
         } else ""
@@ -303,14 +301,24 @@ class HtmlExporter {
     }
 
     private fun resolveAttachmentSrc(dto: AttachmentPayloadDto): String? {
-        return when {
-            !dto.url.isNullOrBlank() -> dto.url
-            !dto.localPath.isNullOrBlank() -> {
-                val encodedPath = URLEncoder.encode(dto.localPath, "UTF-8")
-                "https://appassets.androidplatform.net/local-file/$encodedPath"
+        val remoteUrl = dto.url?.trim()
+        if (!remoteUrl.isNullOrBlank()) {
+            return if (
+                remoteUrl.startsWith("https://", ignoreCase = true) ||
+                remoteUrl.startsWith("http://", ignoreCase = true) ||
+                remoteUrl.startsWith("data:image/", ignoreCase = true)
+            ) {
+                remoteUrl
+            } else {
+                null
             }
-            else -> null
         }
+        val localPath = dto.localPath
+        if (!localPath.isNullOrBlank()) {
+            val encodedPath = URLEncoder.encode(localPath, "UTF-8")
+            return "https://appassets.androidplatform.net/local-file/$encodedPath"
+        }
+        return null
     }
 
     private fun formatFileSize(size: Long): String {
@@ -328,7 +336,7 @@ class HtmlExporter {
         if (message.reasoningContent.isBlank()) return ""
         // 仅在 APP 中展开思考过程时，分享页才显示
         if (!AppSharedStorage.isExpandedReasoningChat.value) return ""
-        val formatted = OneBoxMarkdownHtml.render(message.reasoningContent)
+        val formatted = OneBoxMarkdownHtml.renderSafe(message.reasoningContent)
         val timeStr = if (message.reasoningTime > 0) " (${message.reasoningTime / 1000}s)" else ""
         return """
             <div class="reasoning-block">
@@ -400,7 +408,7 @@ class HtmlExporter {
 
     private fun buildPromptHtml(conversation: Conversation, colorScheme: ColorScheme): String {
         if (conversation.prompt.isBlank()) return ""
-        val formatted = OneBoxMarkdownHtml.render(conversation.prompt)
+        val formatted = OneBoxMarkdownHtml.renderSafe(conversation.prompt)
         return """
             <div class="prompt-block glass">
                 <div class="prompt-header">
@@ -652,6 +660,11 @@ footer { margin-top: 1.5rem; padding-bottom: 1rem; }
 .aigc-info td:last-child { color: $onSurfaceVariant; }
 .aigc-info tr:last-child td { border-bottom: none; }
 
+/* Utility helpers (replacing Tailwind CDN classes) */
+.pt-2 { padding-top: 0.5rem; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+
 /* Mobile responsive */
 @media (max-width: 640px) {
   .main-container { padding: 0.875rem 0.75rem 2rem; }
@@ -709,46 +722,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
         """.trimIndent()
-    }
-
-    // ===== Tailwind Config =====
-
-    private fun buildTailwindConfig(colorScheme: ColorScheme): String {
-        if (cachedColorScheme == colorScheme && cachedTailwindConfig != null) {
-            return cachedTailwindConfig!!
-        }
-        fun Int.toHexColor() = String.format(Locale.US, "#%06X", this and 0xFFFFFF)
-        val config = """
-tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'primary': '${colorScheme.primary.toArgb().toHexColor()}',
-        'on-primary': '${colorScheme.onPrimary.toArgb().toHexColor()}',
-        'primary-container': '${colorScheme.primaryContainer.toArgb().toHexColor()}',
-        'on-primary-container': '${colorScheme.onPrimaryContainer.toArgb().toHexColor()}',
-        'secondary': '${colorScheme.secondary.toArgb().toHexColor()}',
-        'on-secondary': '${colorScheme.onSecondary.toArgb().toHexColor()}',
-        'tertiary': '${colorScheme.tertiary.toArgb().toHexColor()}',
-        'surface': '${colorScheme.surface.toArgb().toHexColor()}',
-        'on-surface': '${colorScheme.onSurface.toArgb().toHexColor()}',
-        'on-surface-variant': '${colorScheme.onSurfaceVariant.toArgb().toHexColor()}',
-        'surface-variant': '${colorScheme.surfaceVariant.toArgb().toHexColor()}',
-        'surface-container': '${colorScheme.surfaceContainerLow.toArgb().toHexColor()}',
-        'surface-container-high': '${colorScheme.surfaceContainer.toArgb().toHexColor()}',
-        'surface-container-highest': '${colorScheme.surfaceContainer.toArgb().toHexColor()}',
-        'outline': '${colorScheme.outline.toArgb().toHexColor()}',
-        'outline-variant': '${colorScheme.outlineVariant.toArgb().toHexColor()}',
-        'background': '${colorScheme.background.toArgb().toHexColor()}',
-      }
-    }
-  }
-}
-        """.trimIndent()
-        cachedColorScheme = colorScheme
-        cachedTailwindConfig = config
-        return config
     }
 
     // ===== 工具函数 =====

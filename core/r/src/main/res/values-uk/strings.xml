@@ -1810,8 +1810,6 @@
     <string name="ai_chat_cancel_confirm_message">Після переривання згенерований вміст буде збережено в історії чату, ви можете переглянути його будь-коли.</string>
     <string name="ai_chat_cancel_confirm_stop">Зупинити відповідь</string>
     <string name="ai_chat_cancel_confirm_cancel">Скасувати</string>
-    <string name="ai_chat_cancel_confirm_message_bg">Після переривання згенерований вміст буде збережено в історії чату, ви можете переглянути його будь-коли.\n\nВи також можете вийти зі сторінки, і AI продовжить відповідь у фоновому режимі.</string>
-    <string name="ai_chat_cancel_confirm_background">Продовжити у фоні</string>
     <string name="ai_chat_interrupted">[Перервано]</string>
     <string name="ai_chat_message_content_missing">Вміст повідомлення відсутній</string>
     <string name="ai_execution_paused_friendly_summary">AI виконав кілька раундів викликів інструментів і може потребувати більше кроків для завершення завдання. Згенерований вміст збережено, ви можете продовжити або завершити.</string>
@@ -2481,4 +2479,11 @@
     <string name="open_source_trust_tip_title">Відкритий код · Локальне шифрування</string>
     <string name="open_source_trust_tip_desc">Проєкт повністю відкритий для аудиту. Конфіденційні дані зберігаються зашифрованими лише на пристрої.</string>
     <string name="open_source_trust_tip_github_action">Переглянути код на GitHub</string>
+    <string name="ai_chat_error_action_verify">Підтвердити зараз</string>
+    <string name="ai_local_llm_error_model_missing">Файл локальної моделі відсутній</string>
+    <string name="ai_local_llm_error_unsupported_abi">Архітектура пристрою не підтримується локальним середовищем</string>
+    <string name="ai_local_llm_error_not_enough_memory">Недостатньо пам\'яті для завантаження локальної моделі</string>
+    <string name="ai_local_llm_error_runtime_load_failed">Не вдалося завантажити локальну модель</string>
+    <string name="ai_local_llm_error_context_too_long">Діалог перевищив ліміт контексту локальної моделі</string>
+    <string name="ai_local_llm_error_generation_cancelled">Локальну генерацію скасовано</string>
 </resources>

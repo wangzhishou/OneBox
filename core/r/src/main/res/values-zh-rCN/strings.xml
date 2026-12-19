@@ -760,7 +760,7 @@
     <string name="robot_bubble_streaming">AI 回答中…</string>
     <string name="robot_bubble_completed">已完成</string>
     <string name="robot_sleep_indicator_letter">Z</string>
-    <string name="permission_title">权限申请提示</string>.
+    <string name="permission_title">权限申请提示</string>
     <string name="button_request_permission">去授权</string>
     <string name="profile_item_about_model">关于大模型</string>
     <string name="ai_model_description">在AI大模型蓬勃发展的时代，每一家的大模型都独具特色，各具风采。为了便利广大用户，我们汇集了多家顶尖模型的API接口，打造了一站式的使用体验。</string>
@@ -1964,13 +1964,9 @@
 
     <!-- AI Chat Cancel Confirmation -->
     <string name="ai_chat_cancel_confirm_title">AI 正在回复中</string>
-    <!-- AIChatScreen（独立页，退出即销毁）：不提及后台继续 -->
     <string name="ai_chat_cancel_confirm_message">中断后已生成的内容会保存到聊天记录中，你可以随时在历史消息中查看。</string>
     <string name="ai_chat_cancel_confirm_stop">停止回复</string>
     <string name="ai_chat_cancel_confirm_cancel">取消</string>
-    <!-- AITabChatScreen（Tab 页，组件存活）：可后台继续 -->
-    <string name="ai_chat_cancel_confirm_message_bg">中断后已生成的内容会保存到聊天记录中，你可以随时在历史消息中查看。\n\n你也可以退出页面，AI 会在后台继续完成回复。</string>
-    <string name="ai_chat_cancel_confirm_background">后台继续</string>
     <string name="ai_chat_interrupted">[已中断]</string>
     <string name="ai_chat_message_content_missing">消息内容缺失</string>
 
@@ -2741,4 +2737,11 @@
     <string name="open_source_trust_tip_title">开源透明 · 本地加密</string>
     <string name="open_source_trust_tip_desc">本项目完全开源，代码公开可审计，敏感数据仅加密保存在本机，请放心使用。</string>
     <string name="open_source_trust_tip_github_action">在 GitHub 查看源码</string>
+    <string name="ai_chat_error_action_verify">去验证</string>
+    <string name="ai_local_llm_error_model_missing">端侧模型文件缺失</string>
+    <string name="ai_local_llm_error_unsupported_abi">当前设备架构暂不支持本地模型运行</string>
+    <string name="ai_local_llm_error_not_enough_memory">设备内存不足，无法加载本地模型</string>
+    <string name="ai_local_llm_error_runtime_load_failed">本地模型加载失败</string>
+    <string name="ai_local_llm_error_context_too_long">对话内容超出本地模型上下文限制</string>
+    <string name="ai_local_llm_error_generation_cancelled">本地生成已取消</string>
 </resources>

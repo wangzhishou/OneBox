@@ -54,12 +54,17 @@ import com.shifenmiao.model.ai.unified.LlmBuiltinTool
 import com.shifenmiao.model.ai.unified.LlmMessage
 import com.shifenmiao.model.ai.unified.LlmTurnRequest
 import com.shifenmiao.model.ai.unified.toLlmMessage
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.ai.context.ContextWindowManager
 import com.shifenmiao.network.AiRequestUrlResolver
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
+import com.wanbaohe.network.HttpErrorBodyParser
+import com.wanbaohe.network.ParsedHttpError
 import com.t8rin.logger.makeLog
 import java.util.Date
 import kotlinx.serialization.Serializable
@@ -94,21 +99,21 @@ object AiUtils {
         conversation: Conversation,
         questionMessageEntityList: List<MessageEntity>
     ): Boolean {
-        return !canProxy(conversation) || (canProxy(conversation) && checkTokenIsNotOverload(
-            questionMessageEntityList
-        ))
+        return !canProxy(conversation) || checkTokenIsNotOverload(
+            conversation = conversation,
+            questionMessageEntityList = questionMessageEntityList
+        )
     }
 
-    private fun checkTokenIsNotOverload(questionMessageEntityList: List<MessageEntity>): Boolean {
+    private fun checkTokenIsNotOverload(
+        conversation: Conversation,
+        questionMessageEntityList: List<MessageEntity>
+    ): Boolean {
+        if (!TokenStorage.isLogin()) return false
         val inputText = concatenateQuestionsAndAnswers(questionMessageEntityList)
-        TokenStorage.getLoginInfo()?.let { login ->
-            val points = login.user.points ?: 0
-            if (points <= 0) return false
-            StringUtils.calculateTokens(inputText).let { tokens ->
-                return points >= BaseUtils.tokenToPoints(tokens) * 2
-            }
-        }
-        return false
+        val tokens = StringUtils.calculateTokens(inputText)
+        val estimatedPoints = BaseUtils.tokenToPoints(tokens, conversation.engine.model.basePoints) * 2
+        return TokenStorage.canConsumePoints(estimatedPoints.coerceAtLeast(1))
     }
 
     fun newQuestionMessageEntity(conversation: Conversation): MessageEntity {
@@ -673,8 +678,13 @@ object AiUtils {
                     errorBodyString.take(1000)
             }
 
-            // 服务端联系方式验证门控(二期)预埋: 未验证被拒时弹验证引导, 不渲染原始错误
-            if (errorBodyString.contains("ContactVerificationRequired")) {
+            val parsedGatewayError = HttpErrorBodyParser.parseRaw(
+                statusCode = statusCode,
+                raw = errorBodyString,
+            )
+
+            // 服务端联系方式验证门控: 按结构化错误码识别，避免错误体回显用户输入时误判
+            if (parsedGatewayError.isContactVerificationRequired) {
                 AppEventBus.emit(VerifyContactEvent(source = "AiUtils"))
                 val error = AiChatErrorFactory.contactVerificationRequired(
                     statusCode = statusCode,
@@ -684,6 +694,16 @@ object AiUtils {
                     errorCode = statusCode,
                     errorMsg = error.message,
                     errorCodeName = error.code.orEmpty(),
+                )
+            }
+
+            // 服务端 PointsGuard 积分不足兜底: 仅命中我方网关结构化错误码时触发充值引导
+            if (parsedGatewayError.code.equals(ParsedHttpError.CODE_POINTS_INSUFFICIENT, ignoreCase = true)) {
+                AppEventBus.emit(
+                    MainClickEvent(
+                        from = MainClickEventFrom.AI_START_CHAT,
+                        type = MainShowType.BUY_COFFEE,
+                    )
                 )
             }
 
@@ -747,17 +767,14 @@ object AiUtils {
                     val chunk = AppJson.decodeFromString<ChatCompletionChunk>(payload)
                     extractInStreamError(payload, chunk)?.let { return it }
                     val transformed = transformChatCompletion(chunk)
-                    // 某些 provider 在最后一帧只发 usage 或仅带 finish_reason，不再单独
-                    // 发 [DONE]。这里识别这两种"隐式结束"信号，主动置 isEnd=true，避免上层
-                    // 流被自然 close 但 onChatCompletionEnd 始终不被触发。
+                    // 某些 provider 在最后一帧仅带 finish_reason 不再单独发 [DONE]。
+                    // 注意不再将任意 usage-only 帧判为结束，避免中间统计帧提前截断流；
+                    // 尾帧 usage 若前面已见 finish_reason，EOF 时仍会由 sawFinish 正常触发 Completed。
                     val hasFinishReason = transformed.choices.any {
                         val fr = it.finishReason
                         !fr.isNullOrBlank() && fr != "null"
                     }
-                    val hasUsageOnly = transformed.choices.isEmpty()
-                            && transformed.usage != null
-                            && (transformed.usage?.totalTokens ?: 0) > 0
-                    if (hasFinishReason || hasUsageOnly) {
+                    if (hasFinishReason) {
                         transformed.isEnd = true
                     }
                     transformed

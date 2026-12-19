@@ -173,9 +173,13 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         var sawFinish = false
         var sawDone = false
         var sawError = false
+        var sawContent = false
+        var lastMeaningfulChunkWasUsageOnly = false
         var finishReason: String? = null
         var chunkCount = 0
         var emittedResponseId: String? = null
+        val supportsUsageOnlyEof = engine.requestProtocol == AiRequestProtocol.OPENAI_COMPATIBLE ||
+            engine.requestProtocol == AiRequestProtocol.OWN_PROXY
 
         val anthropicState = if (engine.requestProtocol == AiRequestProtocol.ANTHROPIC_COMPATIBLE) {
             AiUtils.createAnthropicStreamState()
@@ -228,22 +232,39 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                                 choice.finishReason?.takeIf { it.isNotBlank() && it != "null" }
                             } ?: finishReason
                         }
-                        // [DONE] / message_stop / usage-only 等协议级最后一帧(isEnd 但无 finishReason);
+                        // [DONE] / message_stop 等协议级最后一帧(isEnd 但无 finishReason);
                         // finish_reason 帧不算最后一帧 —— 它后面通常还有一帧 usage, 必须继续读。
                         // 流内错误帧(errorCode != 0)绝不能标记 sawDone，避免退出后补发 Completed。
                         if (chunk.errorCode == 0 && chunk.isEnd && !hasFinish) sawDone = true
                         if (chunk.errorCode != 0) sawError = true
+                        var chunkHasDelta = false
+                        var chunkHasUsage = false
                         for (event in mapChatChunkToEvents(chunk, emittedResponseId)) {
                             // Completed 不在此处透传, 延迟到流末尾统一发出:
                             // finish 帧之后还有 usage 帧, 先发 Completed 会让消费方
                             // 把随后的 UsageUpdated 当作"流后事件"丢弃, token 统计失真。
                             if (event is LlmStreamEvent.Completed) continue
-                            if (event is LlmStreamEvent.ResponseStarted) emittedResponseId = event.responseId
-                            if (event is LlmStreamEvent.Error) sawError = true
+                            when (event) {
+                                is LlmStreamEvent.ResponseStarted -> emittedResponseId = event.responseId
+                                is LlmStreamEvent.Error -> sawError = true
+                                is LlmStreamEvent.TextDelta,
+                                is LlmStreamEvent.ReasoningDelta,
+                                is LlmStreamEvent.ToolCallDeltaEvent -> {
+                                    sawContent = true
+                                    chunkHasDelta = true
+                                }
+                                is LlmStreamEvent.UsageUpdated -> chunkHasUsage = true
+                                else -> Unit
+                            }
                             if (!sendEvent(event)) {
                                 channelClosed = true
                                 break
                             }
+                        }
+                        if (chunkHasDelta) {
+                            lastMeaningfulChunkWasUsageOnly = false
+                        } else if (chunkHasUsage) {
+                            lastMeaningfulChunkWasUsageOnly = true
                         }
                         if (channelClosed || sawError) break
                         if (sawDone) {
@@ -257,7 +278,8 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                 }
                 if (BuildConfig.DEBUG) {
                     "Stream read loop exited: chunkCount=$chunkCount sawFinish=$sawFinish " +
-                        "sawDone=$sawDone sawError=$sawError isActive=$isActive"
+                        "sawDone=$sawDone lastMeaningfulChunkWasUsageOnly=$lastMeaningfulChunkWasUsageOnly " +
+                        "sawError=$sawError isActive=$isActive"
                         .makeLog("ProtocolRoutingAIRequestHandler")
                 }
             } catch (e: CancellationException) {
@@ -275,7 +297,9 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             }
 
             if (isActive && !channelClosed && !sawError) {
-                if (sawFinish || sawDone) {
+                // 兼容仅以尾帧 usage-only 结束、未发 finish_reason / [DONE] 的 OpenAI/代理供应商：
+                // 中途收到 usage 不提前结束流，后续若有正文会重置该标记；仅在正常 EOF 且最后一有效帧为 usage-only 时视作完成。
+                if (sawFinish || sawDone || (supportsUsageOnlyEof && sawContent && lastMeaningfulChunkWasUsageOnly)) {
                     if (BuildConfig.DEBUG) {
                         "Stream completed, emitting deferred Completed (chunkCount=$chunkCount)"
                             .makeLog("ProtocolRoutingAIRequestHandler")
@@ -493,55 +517,64 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
     ): Call<ResponseBody> {
         val engine = conversation.engine
         val url = AiRequestUrlResolver.resolveRequestUrl(engine)
+        val useDirect = AiRequestUrlResolver.shouldUseDirectRequest(engine)
 
         return when (engine.requestProtocol) {
             AiRequestProtocol.ANTHROPIC_COMPATIBLE -> {
                 val anthropicRequest = convertToAnthropicRequest(chatCompletionRequest)
-                val apiKey = if (engine.authType == AuthType.API_KEY) {
-                    AiRequestUrlResolver.resolveApiKey(engine)
+                if (!useDirect) {
+                    if (streaming) {
+                        ownProxyAIService.messagesWithStreaming(url = url, request = anthropicRequest)
+                    } else {
+                        ownProxyAIService.messagesNoStreaming(url = url, request = anthropicRequest)
+                    }
                 } else {
-                    null
-                }
-                val authorization = AiRequestUrlResolver.resolveAuthorizationHeader(engine)
-                if (streaming) {
-                    anthropicCompatibleService.messagesWithStreaming(
-                        url = url,
-                        apiKey = apiKey,
-                        request = anthropicRequest,
-                        authorization = authorization,
-                    )
-                } else {
-                    anthropicCompatibleService.messagesNoStreaming(
-                        url = url,
-                        apiKey = apiKey,
-                        request = anthropicRequest,
-                        authorization = authorization,
-                    )
+                    val apiKey = if (engine.authType == AuthType.API_KEY) {
+                        AiRequestUrlResolver.resolveApiKey(engine)
+                    } else {
+                        null
+                    }
+                    val authorization = AiRequestUrlResolver.resolveAuthorizationHeader(engine)
+                    if (streaming) {
+                        anthropicCompatibleService.messagesWithStreaming(
+                            url = url,
+                            apiKey = apiKey,
+                            request = anthropicRequest,
+                            authorization = authorization,
+                        )
+                    } else {
+                        anthropicCompatibleService.messagesNoStreaming(
+                            url = url,
+                            apiKey = apiKey,
+                            request = anthropicRequest,
+                            authorization = authorization,
+                        )
+                    }
                 }
             }
             AiRequestProtocol.OPENAI_COMPATIBLE -> {
-                when (engine.authType) {
-                    AuthType.API_KEY -> {
-                        val apiKey = AiRequestUrlResolver.resolveApiKey(engine) ?: ""
-                        if (streaming) {
-                            openAIWithApiKeyService.chatWithStreaming(url = url, apiKey = apiKey, chatCompletionRequest = chatCompletionRequest)
-                        } else {
-                            openAIWithApiKeyService.chatNoStreaming(url = url, apiKey = apiKey, chatCompletionRequest = chatCompletionRequest)
-                        }
+                if (!useDirect) {
+                    if (streaming) {
+                        ownProxyAIService.chatWithStreaming(url = url, chatCompletionRequest = chatCompletionRequest)
+                    } else {
+                        ownProxyAIService.chatNoStreaming(url = url, chatCompletionRequest = chatCompletionRequest)
                     }
-                    else -> {
-                        if (AiRequestUrlResolver.shouldUseDirectRequest(engine)) {
+                } else {
+                    when (engine.authType) {
+                        AuthType.API_KEY -> {
+                            val apiKey = AiRequestUrlResolver.resolveApiKey(engine) ?: ""
+                            if (streaming) {
+                                openAIWithApiKeyService.chatWithStreaming(url = url, apiKey = apiKey, chatCompletionRequest = chatCompletionRequest)
+                            } else {
+                                openAIWithApiKeyService.chatNoStreaming(url = url, apiKey = apiKey, chatCompletionRequest = chatCompletionRequest)
+                            }
+                        }
+                        else -> {
                             val authorization = AiRequestUrlResolver.resolveAuthorizationHeader(engine)
                             if (streaming) {
                                 openAICompatibleService.chatWithStreaming(url = url, authorization = authorization, chatCompletionRequest = chatCompletionRequest)
                             } else {
                                 openAICompatibleService.chatNoStreaming(url = url, authorization = authorization, chatCompletionRequest = chatCompletionRequest)
-                            }
-                        } else {
-                            if (streaming) {
-                                ownProxyAIService.chatWithStreaming(url = url, chatCompletionRequest = chatCompletionRequest)
-                            } else {
-                                ownProxyAIService.chatNoStreaming(url = url, chatCompletionRequest = chatCompletionRequest)
                             }
                         }
                     }
@@ -573,6 +606,13 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         val engine = conversation.engine
         val url = AiRequestUrlResolver.resolveRequestUrl(engine)
         val mappedRequest = mapToResponsesRequest(request)
+        if (!AiRequestUrlResolver.shouldUseDirectRequest(engine)) {
+            return if (streaming) {
+                ownProxyAIService.responsesWithStreaming(url = url, request = mappedRequest)
+            } else {
+                ownProxyAIService.responsesNoStreaming(url = url, request = mappedRequest)
+            }
+        }
         return when (engine.authType) {
             AuthType.API_KEY -> {
                 val apiKey = AiRequestUrlResolver.resolveApiKey(engine) ?: ""
