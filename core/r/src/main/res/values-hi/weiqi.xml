@@ -30,4 +30,13 @@
     <string name="weiqi_hard">कठिन</string>
     <string name="weiqi_ai_vs_ai">एआई बनाम एआई</string>
     <string name="weiqi_local_fallback">KataGo उपलब्ध नहीं · स्थानीय फ़ॉलबैक</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">क्लाउड विश्लेषण</string>
+    <string name="weiqi_analysis_failed">विश्लेषण उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="weiqi_dead_ai">AI चिह्न</string>
+    <string name="weiqi_analyze_point">अभी की स्थिति</string>
+    <string name="weiqi_analyze_all">पूरी बाज़ी</string>
+    <string name="weiqi_win_rate">जीत की संभावना</string>
+    <string name="weiqi_lead">बढ़त</string>
+    <string name="weiqi_loss">सबसे बड़ी गिरावट</string>
 </resources>

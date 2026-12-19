@@ -38,6 +38,7 @@ import com.wanbaohe.common.points.GamePointsManager
 import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.weiqi.data.OpponentDecision
 import com.wanbaohe.weiqi.data.Preferences
 import com.wanbaohe.weiqi.data.Summary
 import com.wanbaohe.weiqi.data.WeiqiService
@@ -47,6 +48,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 enum class Tab { PLAY, ANALYSIS, HISTORY, SETTINGS }
 
@@ -83,13 +86,19 @@ class WeiqiRouterComponent @AssistedInject constructor(
     var soundEvent by mutableStateOf(0)
         private set
 
-    private var active = false
+    internal var active by mutableStateOf(false)
+        private set
     private var panelOpen = false
     var aiSaveFailed by mutableStateOf(false)
         private set
     var engineFallback by mutableStateOf(false)
         private set
     private var aiJob: Job? = null
+    private val preferenceWrites = Mutex()
+    var selfPlayPaused by mutableStateOf(false)
+        private set
+    var selfPlayDelay by mutableStateOf(800L)
+        private set
     val history get() = service.history
     val gifExporter get() = exporter.get()
     val startingPosition get() = practice ?: handicapPosition(settings.size, settings.handicap)
@@ -179,18 +188,15 @@ class WeiqiRouterComponent @AssistedInject constructor(
         preview = null
         settings = next
         componentScope.launch {
-            service.configure(next)
-            val current = game
-            if (next.engine != Engine.KATAGO && current?.rewardEligible == true) {
-                val updated = current.copy(rewardEligible = false)
-                service.save(updated)
-                if (game === current) game = updated
+            preferenceWrites.withLock {
+                if (settings == next) service.configure(next)
             }
         }
     }
 
     private fun display(match: Match, analysis: Boolean = false) {
         game = match
+        selfPlayPaused = match.mode == Mode.AI_VS_AI && match.cursor < match.frames.lastIndex
         engineFallback = false
         ply = match.cursor
         preview = null
@@ -202,7 +208,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
         ensureRewardSession(match)
     }
 
-    fun prepare(board: Position? = null) {
+    fun prepare(board: Position? = null, asPractice: Boolean = false) {
         if (busy) return
         aiJob?.cancel()
         val source = game
@@ -216,17 +222,21 @@ class WeiqiRouterComponent @AssistedInject constructor(
         if (board != null) {
             val original = board == source?.frames?.first()
             configure(settings.copy(
-                size = board.size, mode = source?.mode ?: settings.mode, komi = source?.komi ?: settings.komi,
+                size = board.size, mode = source?.mode ?: settings.mode,
+                komi = source?.komi?.takeIf(Rules::validKomi) ?: settings.komi,
                 handicap = if (original) source.handicap else 0,
+                engine = source?.engine ?: settings.engine, difficulty = source?.difficulty ?: settings.difficulty,
             ))
         }
-        practice = board?.let { Position(it.size, it.stones, it.turn) }
+        practice = board?.let { Position(it.size, it.stones, it.turn) }?.takeIf {
+            asPractice || source?.practice == true || it != handicapPosition(settings.size, settings.handicap)
+        }
     }
 
     fun start() {
         if (game != null || !ready) return
         val initial = startingPosition
-        transact { display(service.create(settings, initial)) }
+        transact { display(service.create(settings, initial, practice = practice != null)) }
     }
 
     fun edit(board: Position?) {
@@ -243,7 +253,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
             ActionUtils.showToast(R.string.weiqi_illegal)
             return
         }
-        prepare(draft)
+        prepare(draft, asPractice = true)
         configure(settings.copy(handicap = 0))
         practice = Position(draft.size, draft.stones, draft.turn)
     }
@@ -274,8 +284,12 @@ class WeiqiRouterComponent @AssistedInject constructor(
         else update(next, moved = true)
     }
 
-    private fun update(next: Match, moved: Boolean = false) = transact {
-        val committed = if (next.rewardEligible && (engineFallback || settings.engine != Engine.KATAGO)) {
+    private fun update(
+        next: Match,
+        moved: Boolean = false,
+        engineResigned: Boolean = false,
+    ) = transact {
+        val committed = if (next.rewardEligible && (engineFallback || next.engine != Engine.KATAGO)) {
             next.copy(rewardEligible = false)
         } else next
         service.save(committed, if (moved) committed.cursor else null)
@@ -283,7 +297,8 @@ class WeiqiRouterComponent @AssistedInject constructor(
         preview = null
         showResult = committed.result.isNotEmpty()
         if (moved && committed.position.last != PASS && settings.sound) soundEvent++
-        rewardHumanWin(committed)
+        // 人工数子不可作为奖励依据。只有本局的远端引擎明确认输才进入奖励流程。
+        if (engineResigned) rewardHumanWin(committed)
     }
 
     fun retryOpponent() {
@@ -291,23 +306,60 @@ class WeiqiRouterComponent @AssistedInject constructor(
         requestOpponent()
     }
 
-    private fun requestOpponent() {
+    fun toggleSelfPlay() {
+        if (busy || game?.mode != Mode.AI_VS_AI) return
+        selfPlayPaused = !selfPlayPaused
+        if (selfPlayPaused) aiJob?.cancel() else requestOpponent()
+    }
+
+    fun changeSelfPlaySpeed() {
+        selfPlayDelay = when (selfPlayDelay) {
+            800L -> 400L
+            400L -> 1600L
+            else -> 800L
+        }
+    }
+
+    fun stepSelfPlay() {
+        if (game?.mode == Mode.AI_VS_AI && selfPlayPaused && aiJob?.isActive != true) {
+            requestOpponent(singleStep = true)
+        }
+    }
+
+    private fun requestOpponent(singleStep: Boolean = false) {
         val current = game ?: return
         if (!active || busy || panelOpen || aiSaveFailed || setup != null || tab != Tab.PLAY || !current.computerTurn) return
+        val selfPlay = current.mode == Mode.AI_VS_AI
+        if (selfPlay && selfPlayPaused && !singleStep) return
         aiJob?.cancel()
         aiJob = componentScope.launch {
-            delay(360)
-            val decision = opponent.choose(current, settings)
-            if (game === current && !busy && active && !panelOpen && tab == Tab.PLAY && setup == null) {
-                engineFallback = decision.fallback
-                submit(current, decision.point)
+            if (!singleStep) delay(if (selfPlay) selfPlayDelay else 360L)
+            if (selfPlay && current.cursor < current.frames.lastIndex) {
+                // 暂停后回看已有手数时，单步和继续均优先沿原谱前进。
+                update(current.seek(current.cursor + 1))
+                return@launch
+            }
+            val decision = opponent.choose(current)
+            ensureActive()
+            if (game !== current || busy || !active || panelOpen || tab != Tab.PLAY || setup != null) return@launch
+            when (decision) {
+                OpponentDecision.Resign -> update(current.resign(), engineResigned = true)
+                is OpponentDecision.Play -> {
+                    engineFallback = decision.fallback
+                    submit(current, decision.point)
+                }
             }
         }
     }
 
+    fun undoCost(match: Match) = BoardGameUndoQuota.nextUndoPointsCost(
+        BoardGameRewardType.WEIQI, match.id, isHumanVsAi = match.usesUndoQuota,
+    )
+
     fun undoRedo(direction: Int) {
         val match = game ?: return
         val target = match.historyTarget(direction) ?: return
+        if (match.mode == Mode.AI_VS_AI) selfPlayPaused = true
         if (direction >= 0) {
             update(match.seek(target))
             return
@@ -315,9 +367,26 @@ class WeiqiRouterComponent @AssistedInject constructor(
         BoardGameUndoQuota.consumeUndo(
             gameType = BoardGameRewardType.WEIQI,
             gameId = match.id,
-            isHumanVsAi = match.mode == Mode.HUMAN_BLACK || match.mode == Mode.HUMAN_WHITE,
+            isHumanVsAi = match.usesUndoQuota,
             canProceed = { game === match && match.historyTarget(direction) == target && !busy },
         ) { update(match.seek(target)) }
+    }
+
+    suspend fun analysis(match: Match, ply: Int, quick: Boolean = false) =
+        opponent.analyze(match, ply, quick)
+
+    fun suggestDead() {
+        val current = game?.takeIf { it.counting && it.engine == Engine.KATAGO } ?: return
+        transact {
+            val result = opponent.analyze(current, current.cursor)
+            if (result == null) {
+                ActionUtils.showToast(R.string.weiqi_analysis_failed)
+                return@transact
+            }
+            val next = current.copy(dead = result.suggestedDead(current.position))
+            service.save(next)
+            game = next
+        }
     }
 
     fun count(reset: Boolean = false, resume: Boolean = false) {
@@ -325,14 +394,14 @@ class WeiqiRouterComponent @AssistedInject constructor(
         val next = when {
             reset -> match.copy(dead = emptySet())
             resume -> match.copy(dead = emptySet(), counting = false)
-            else -> match.copy(counting = false, result = Rules.score(match.position, match.dead, match.komi).result)
+            else -> match.copy(counting = false, result = match.score().result, rewardEligible = false)
         }
         update(next)
     }
 
     fun resign() {
         val match = game?.takeIf { it.playing && !it.computerTurn } ?: return
-        update(match.copy(result = match.position.turn.opponent().toString() + "+R"))
+        update(match.resign())
     }
 
     fun seek(index: Int) {
@@ -343,15 +412,8 @@ class WeiqiRouterComponent @AssistedInject constructor(
         display(requireNotNull(service.load(id)), analysis)
     }
 
-    fun openForExport(id: String, onLoaded: () -> Unit) = transact(BoardR.string.boardgame_game_missing) {
-        val match = requireNotNull(service.load(id))
-        game = match
-        ply = match.cursor
-        preview = null
-        practice = null
-        setup = null
-        flipped = match.mode == Mode.HUMAN_WHITE
-        onLoaded()
+    fun openForExport(id: String, onLoaded: (Match) -> Unit) = transact(BoardR.string.boardgame_game_missing) {
+        onLoaded(requireNotNull(service.load(id)))
     }
 
     fun rename(id: String, title: String) = transact {
@@ -379,7 +441,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
     }
 
     private fun ensureRewardSession(match: Match?) {
-        if (match == null || !match.playing || !match.rewardEligible) return
+        if (match == null || !match.playing || match.engine != Engine.KATAGO || !match.rewardEligible) return
         componentScope.launch {
             BoardGameWinRewarder.ensureSession(
                 sessionManager = rewardSession,
@@ -398,7 +460,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
             Mode.HUMAN_WHITE -> WHITE
             else -> return
         }
-        if (!match.result.startsWith(human)) return
+        if (match.result != "$human+R") return
         val moves = (1..match.cursor).joinToString(",") { index ->
             val point = match.frames[index].last ?: return@joinToString ""
             if (point == PASS) "pass" else match.frames[index - 1].coordinate(point)

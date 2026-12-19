@@ -30,4 +30,13 @@
     <string name="weiqi_hard">Difícil</string>
     <string name="weiqi_ai_vs_ai">IA contra IA</string>
     <string name="weiqi_local_fallback">KataGo indisponível · motor local</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">Análise na nuvem</string>
+    <string name="weiqi_analysis_failed">Análise indisponível. Tente novamente mais tarde.</string>
+    <string name="weiqi_dead_ai">Marcar com IA</string>
+    <string name="weiqi_analyze_point">Posição atual</string>
+    <string name="weiqi_analyze_all">Partida inteira</string>
+    <string name="weiqi_win_rate">Chance de vitória</string>
+    <string name="weiqi_lead">Vantagem</string>
+    <string name="weiqi_loss">Maior queda</string>
 </resources>

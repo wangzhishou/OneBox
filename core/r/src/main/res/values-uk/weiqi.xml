@@ -30,4 +30,13 @@
     <string name="weiqi_hard">Складний</string>
     <string name="weiqi_ai_vs_ai">ШІ проти ШІ</string>
     <string name="weiqi_local_fallback">KataGo недоступний · локальний рушій</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">Хмарний аналіз</string>
+    <string name="weiqi_analysis_failed">Аналіз недоступний. Спробуйте пізніше.</string>
+    <string name="weiqi_dead_ai">Позначки ШІ</string>
+    <string name="weiqi_analyze_point">Позиція</string>
+    <string name="weiqi_analyze_all">Уся партія</string>
+    <string name="weiqi_win_rate">Шанс виграшу</string>
+    <string name="weiqi_lead">Перевага</string>
+    <string name="weiqi_loss">Найбільший спад</string>
 </resources>

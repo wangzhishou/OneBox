@@ -189,7 +189,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
         PeriodRecordEntity::class,
         NoiseMeterRecordEntity::class,
     ],
-    version = Release156Migrations.VERSION,
+    version = Release155Migrations.VERSION,
     exportSchema = true
 )
 @TypeConverters(MarkTodoTypeConverters::class)
@@ -464,7 +464,6 @@ abstract class FeatureDatabase : RoomDatabase() {
                         *Release153Migrations.feature,
                         *Release154Migrations.feature,
                         *Release155Migrations.feature,
-                        *Release156Migrations.feature,
                     )
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {

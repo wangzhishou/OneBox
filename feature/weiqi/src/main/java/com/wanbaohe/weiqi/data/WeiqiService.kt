@@ -71,8 +71,11 @@ class WeiqiService @Inject constructor(
     }.flowOn(Dispatchers.Default)
 
     suspend fun settings(): Preferences = withContext(Dispatchers.IO) {
+        val handicap = prefs.getInt("handicap", 0)
+        val komi = prefs.getFloat("komi", 7.5f).toDouble()
         Preferences(
-            prefs.getInt("size", 9), prefs.getInt("handicap", 0), prefs.getFloat("komi", 7.5f).toDouble(),
+            prefs.getInt("size", 9), handicap,
+            komi.takeIf(Rules::validKomi) ?: if (handicap > 0) 0.5 else 7.5,
             prefs.getString("input", null)?.let(Input::valueOf), prefs.getBoolean("sound", true),
             Mode.valueOf(prefs.getString("mode", null) ?: Mode.HUMAN_BLACK.name),
             Engine.valueOf(prefs.getString("engine", null) ?: Engine.LOCAL.name),
@@ -95,24 +98,27 @@ class WeiqiService @Inject constructor(
         val frames = mutableListOf(Position(row.size, row.initial, row.firstTurn.single()))
         record.moves.sortedBy { it.ply }.forEach {
             require(it.ply == frames.size)
-            frames += requireNotNull(Rules.play(frames.last(), it.point, frames))
+            // 已落盘的旧局可能使用了不同的同形规则。只重建快照，新着仍检查完整历史。
+            frames += requireNotNull(Rules.play(frames.last(), it.point, emptyList()))
         }
         require(row.currentPly in frames.indices)
         Match(
             row.id, row.title, Mode.valueOf(row.mode), row.komi, row.handicap, frames, row.currentPly,
             row.counting, row.dead.split(',').mapNotNull { it.toIntOrNull() }.toSet(), row.result,
-            row.rewardEligible,
+            row.rewardEligible, Engine.valueOf(row.engine), Difficulty.valueOf(row.difficulty), row.practice,
         )
     }
 
-    suspend fun create(settings: Preferences, board: Position): Match {
-        require(Rules.validStart(board))
+    suspend fun create(settings: Preferences, board: Position, practice: Boolean): Match {
+        require(Rules.validKomi(settings.komi) && Rules.validStart(board))
         val standard = settings.handicap == 0 && settings.komi == 7.5 && board == Position(board.size)
         val match = Match(
             UUID.randomUUID().toString(), "", settings.mode, settings.komi,
             settings.handicap, listOf(board),
-            rewardEligible = standard && settings.engine == Engine.KATAGO &&
-                (settings.mode == Mode.HUMAN_BLACK || settings.mode == Mode.HUMAN_WHITE),
+            rewardEligible = !practice && standard && settings.engine == Engine.KATAGO && settings.mode.ai != null,
+            engine = if (settings.mode == Mode.LOCAL) Engine.LOCAL else settings.engine,
+            difficulty = settings.difficulty,
+            practice = practice,
         )
         save(match)
         log(match.id, match.title, BoardR.string.boardgame_start_play)
@@ -125,6 +131,7 @@ class WeiqiService @Inject constructor(
             match.id, match.title, match.mode.name, board.size, match.komi, match.handicap,
             board.stones, board.turn.toString(), match.cursor, match.counting, match.dead.joinToString(","),
             match.result, System.currentTimeMillis(), match.rewardEligible,
+            match.engine.name, match.difficulty.name, match.practice,
         )
         val changes = if (fromPly == null) emptyList() else (fromPly..match.cursor).map {
             WeiqiPly(match.id, it, requireNotNull(match.frames[it].last))

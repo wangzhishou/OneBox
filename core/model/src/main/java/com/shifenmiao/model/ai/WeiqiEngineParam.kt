@@ -31,6 +31,7 @@ data class WeiqiEngineStone(
 data class WeiqiEngineRequest(
     @SerialName("board_size") val boardSize: Int,
     @SerialName("komi") val komi: Double,
+    @SerialName("handicap") val handicap: Int,
     @SerialName("initial_stones") val initialStones: List<WeiqiEngineStone>,
     @SerialName("moves") val moves: List<WeiqiEngineStone>,
     @SerialName("turn") val turn: String,

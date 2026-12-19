@@ -48,7 +48,8 @@ object Sgf {
             append(';').append(match.frames[i - 1].turn).append('[')
             append(coordinate(requireNotNull(match.frames[i].last))).append(']')
         }
-        // 私有属性只记录本应用的死子标记，不改变 SGF 主线局面。
+        // 双停后同意续弈且尚未落子时，保留续弈决定，不增加虚假着手。
+        if (match.playing && match.position.passes == 2) append("XRESUME[1]")
         points("XDEAD", match.dead)
         append(')')
     }
@@ -64,7 +65,7 @@ object Sgf {
         val handicap = (property("HA") ?: "0").toInt()
         require(handicap == 0 || handicap in 2..9)
         val komi = (property("KM") ?: if (handicap > 0) "0.5" else "7.5").toDouble()
-        require(komi.isFinite() && komi in -100.0..100.0 && komi * 4 % 1 == 0.0)
+        require(Rules.validKomi(komi))
         fun index(value: String): Int {
             require(value.length == 2)
             val x = value[0] - 'a'
@@ -107,10 +108,12 @@ object Sgf {
             }
         }
         val dead = nodes.last()["XDEAD"].orEmpty().map(::index).toSet()
+        val resumed = nodes.last()["XRESUME"]?.singleOrNull() == "1"
+        require(!resumed || (frames.last().passes == 2 && result.isEmpty() && dead.isEmpty()))
         require(dead.all { frames.last().stones[it] != EMPTY })
         return Match(
             UUID.randomUUID().toString(), property("GN").orEmpty().trim().take(120), Mode.LOCAL, komi,
-            handicap, frames, counting = result.isEmpty() && frames.last().passes == 2,
+            handicap, frames, counting = !resumed && result.isEmpty() && frames.last().passes == 2,
             dead = dead, result = result,
         )
     }

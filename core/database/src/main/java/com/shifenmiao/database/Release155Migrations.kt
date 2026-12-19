@@ -35,7 +35,11 @@ internal object Release155Migrations {
                         size INTEGER NOT NULL, komi REAL NOT NULL, handicap INTEGER NOT NULL,
                         initial TEXT NOT NULL, firstTurn TEXT NOT NULL, currentPly INTEGER NOT NULL,
                         counting INTEGER NOT NULL, dead TEXT NOT NULL, result TEXT NOT NULL,
-                        updatedAt INTEGER NOT NULL
+                        updatedAt INTEGER NOT NULL,
+                        rewardEligible INTEGER NOT NULL DEFAULT 0,
+                        engine TEXT NOT NULL DEFAULT 'LOCAL',
+                        difficulty TEXT NOT NULL DEFAULT 'NORMAL',
+                        practice INTEGER NOT NULL DEFAULT 0
                     )
                     """.trimIndent()
                 )

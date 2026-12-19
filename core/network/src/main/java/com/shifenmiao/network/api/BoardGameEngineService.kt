@@ -41,7 +41,7 @@ interface BoardGameEngineService {
     ): Call<BoardGameEngineResponse>
 
     @POST
-    fun weiqiBestMove(
+    fun weiqiSearch(
         @Url url: String,
         @Body body: WeiqiEngineRequest,
     ): Call<WeiqiEngineResponse>

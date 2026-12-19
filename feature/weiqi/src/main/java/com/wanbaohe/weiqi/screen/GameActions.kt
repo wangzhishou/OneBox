@@ -55,18 +55,30 @@ internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (P
     val immersive = LocalBoardGameImmersiveModeState.current
     val enabled = !component.busy
     val pending = component.preview
+    val selfPlay = match.mode == Mode.AI_VS_AI && match.playing
+    val paused = component.selfPlayPaused
+    val canUndo = match.historyTarget(-1) != null
+    val cost = if (canUndo) component.undoCost(match) else 0
+    val undoLabel = if (cost > 0) stringResource(R.string.game_undo_with_points, cost)
+        else stringResource(B.string.boardgame_undo)
     ActionBar(
         listOf(
             BoardGameAction(Icons.Outlined.LineFullscreen, stringResource(B.string.boardgame_fullscreen),
                 immersive != null, immersive?.isImmersive == true) { immersive?.toggle() },
-            BoardGameAction(
+            if (selfPlay) BoardGameAction(
+                if (paused) Icons.Outlined.LinePlay else Icons.Outlined.LinePauseBars,
+                stringResource(if (paused) B.string.boardgame_resume_action else B.string.boardgame_replay_pause),
+                enabled, selected = !paused,
+            ) { component.toggleSelfPlay() }
+            else BoardGameAction(
                 if (pending == null) Icons.Outlined.LineFrontHand else Icons.Outlined.LineCheckCircleOutline,
                 stringResource(if (pending == null) R.string.weiqi_pass else B.string.boardgame_confirm),
                 enabled && match.playing && !match.computerTurn, selected = pending != null,
             ) { component.tap(pending ?: PASS) },
-            BoardGameAction(Icons.Outlined.LineUndo, stringResource(B.string.boardgame_undo),
-                enabled && match.historyTarget(-1) != null) { component.undoRedo(-1) },
-            BoardGameAction(Icons.Outlined.LineRedo, stringResource(B.string.boardgame_redo),
+            BoardGameAction(Icons.Outlined.LineUndo, undoLabel, enabled && canUndo) { component.undoRedo(-1) },
+            if (selfPlay) BoardGameAction(Icons.Outlined.LineChevronRight, stringResource(R.string.weiqi_next),
+                enabled && paused) { component.stepSelfPlay() }
+            else BoardGameAction(Icons.Outlined.LineRedo, stringResource(B.string.boardgame_redo),
                 enabled && match.historyTarget(1) != null) { component.undoRedo(1) },
             BoardGameAction(Icons.Outlined.LineMore, stringResource(B.string.boardgame_more), enabled) { show(Panel.MORE) },
         ),
@@ -90,7 +102,11 @@ internal fun Preparation(component: WeiqiRouterComponent, show: (Panel) -> Unit)
                 show(Panel.IMPORT)
             },
             BoardGameAction(Icons.Outlined.LineTune, stringResource(
-                if (settings.mode == Mode.LOCAL) B.string.boardgame_mode_local else B.string.boardgame_mode_ai,
+                when (settings.mode) {
+                    Mode.LOCAL -> B.string.boardgame_mode_local
+                    Mode.AI_VS_AI -> R.string.weiqi_ai_vs_ai
+                    else -> B.string.boardgame_mode_ai
+                },
             )) { show(Panel.OPTIONS) },
             BoardGameAction(Icons.Outlined.LineMore, stringResource(B.string.boardgame_more)) { show(Panel.NEW) },
         ),
@@ -171,7 +187,7 @@ internal fun GameOptions(component: WeiqiRouterComponent) {
         if (s.mode != Mode.LOCAL) {
             ChoiceRow(
                 stringResource(R.string.weiqi_engine), Engine.entries, s.engine,
-                { if (it == Engine.LOCAL) stringResource(R.string.weiqi_ai) else "KataGo" },
+                { if (it == Engine.LOCAL) stringResource(R.string.weiqi_ai) else stringResource(R.string.weiqi_katago) },
             ) { component.configure(s.copy(engine = it)) }
             if (s.engine == Engine.KATAGO) {
                 ChoiceRow(

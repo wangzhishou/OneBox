@@ -30,4 +30,13 @@
     <string name="weiqi_hard">어려움</string>
     <string name="weiqi_ai_vs_ai">AI 대 AI</string>
     <string name="weiqi_local_fallback">KataGo 사용 불가 · 로컬 엔진으로 대체</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">클라우드 분석</string>
+    <string name="weiqi_analysis_failed">분석할 수 없습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="weiqi_dead_ai">AI 표시</string>
+    <string name="weiqi_analyze_point">현재 국면</string>
+    <string name="weiqi_analyze_all">전체 대국</string>
+    <string name="weiqi_win_rate">승률</string>
+    <string name="weiqi_lead">집 차이</string>
+    <string name="weiqi_loss">최대 하락</string>
 </resources>

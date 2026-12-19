@@ -22,6 +22,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.ai.WeiqiEngineRequest
+import com.shifenmiao.model.ai.WeiqiEngineResponse
 import com.shifenmiao.model.ai.WeiqiEngineStone
 import com.shifenmiao.network.AiRequestUrlResolver
 import com.shifenmiao.network.NetworkBuilder
@@ -34,83 +35,85 @@ import retrofit2.awaitResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class OpponentDecision(val point: Int, val fallback: Boolean)
+sealed interface OpponentDecision {
+    data class Play(val point: Int, val fallback: Boolean = false) : OpponentDecision
+    data object Resign : OpponentDecision
+}
 
 @Singleton
 class WeiqiOpponent @Inject constructor(
     private val api: BoardGameEngineService,
     dispatchers: DispatchersHolder,
 ) : DispatchersHolder by dispatchers {
-    private var retryAt = 0L
-    private var failureLogged = false
+    @Volatile private var retryAt = 0L
 
-    suspend fun choose(match: Match, preferences: Preferences): OpponentDecision {
-        if (preferences.engine == Engine.LOCAL) return local(match)
-        if (SystemClock.elapsedRealtime() < retryAt) return local(match).copy(fallback = true)
-        val remote = runCatching {
-            withContext(ioDispatcher) { katago(match, preferences.difficulty) }
-        }.getOrElse {
-            if (it is CancellationException) throw it
+    suspend fun choose(match: Match): OpponentDecision {
+        if (match.engine == Engine.KATAGO && Rules.validKomi(match.komi) && SystemClock.elapsedRealtime() >= retryAt) {
+            val move = search(match, match.cursor, match.difficulty, analyze = false)?.bestMove
+            if (move.equals("resign", ignoreCase = true)) return OpponentDecision.Resign
+            val point = move?.let { parsePoint(match.position.size, it) }
+            if (point != null && Rules.play(match.position, point, match.frames.subList(0, match.cursor + 1)) != null) {
+                retryAt = 0L
+                return OpponentDecision.Play(point)
+            }
+            // HTTP 错误、空响应与非法着法都重新计时。取消请求不触发降级。
             retryAt = SystemClock.elapsedRealtime() + RETRY_DELAY_MS
-            if (!failureLogged) Log.w("WeiqiOpponent", "KataGo unavailable: ${it.message}")
-            failureLogged = true
+            Log.w("WeiqiOpponent", "KataGo unavailable or returned an invalid move")
+        }
+        return withContext(defaultDispatcher) {
+            OpponentDecision.Play(LocalOpponent.choose(match), fallback = match.engine == Engine.KATAGO)
+        }
+    }
+
+    suspend fun analyze(match: Match, ply: Int, quick: Boolean = false): Analysis? {
+        // 旧版导入的四分之一目棋谱可本地复盘，不能改写贴目后提交给引擎。
+        if (!Rules.validKomi(match.komi)) return null
+        val frame = match.frames[ply]
+        // 双停之后盘面和行棋方都没有变化，对未终局的位置请求形势判断。
+        val index = if (frame.passes == 2) ply - 2 else ply
+        val level = if (quick) Difficulty.EASY else match.difficulty
+        val response = search(match, index, level, analyze = true) ?: return null
+        return response.toAnalysis(frame)
+    }
+
+    private suspend fun search(
+        match: Match,
+        ply: Int,
+        difficulty: Difficulty,
+        analyze: Boolean,
+    ): WeiqiEngineResponse? = withContext(ioDispatcher) {
+        val path = if (analyze) UrlConstants.WEIQI_ANALYSIS_PROXY_PATH else UrlConstants.WEIQI_ENGINE_PROXY_PATH
+        try {
+            val url = AiRequestUrlResolver.joinUrl(NetworkBuilder.getBaseUrl(), path)
+            val response = api.weiqiSearch(url, request(match, ply, difficulty)).awaitResponse()
+            if (response.isSuccessful) response.body() else null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             null
         }
-        if (remote != null) {
-            retryAt = 0
-            failureLogged = false
-            return OpponentDecision(remote, fallback = false)
-        }
-        if (retryAt == 0L) {
-            retryAt = SystemClock.elapsedRealtime() + RETRY_DELAY_MS
-            if (!failureLogged) Log.w("WeiqiOpponent", "KataGo returned an invalid or empty move")
-            failureLogged = true
-        }
-        return local(match).copy(fallback = true)
     }
 
-    private suspend fun local(match: Match) = withContext(defaultDispatcher) {
-        OpponentDecision(LocalOpponent.choose(match), fallback = false)
-    }
-
-    private suspend fun katago(match: Match, difficulty: Difficulty): Int? {
+    private fun request(match: Match, ply: Int, difficulty: Difficulty): WeiqiEngineRequest {
         val initial = match.frames.first()
         val initialStones = initial.stones.mapIndexedNotNull { index, color ->
             if (color == EMPTY) null else WeiqiEngineStone(color.toString(), initial.coordinate(index))
         }
-        val moves = (1..match.cursor).map { index ->
+        val moves = (1..ply).map { index ->
             val before = match.frames[index - 1]
             val point = requireNotNull(match.frames[index].last)
             WeiqiEngineStone(before.turn.toString(), if (point == PASS) "pass" else before.coordinate(point))
         }
-        val request = WeiqiEngineRequest(
+        return WeiqiEngineRequest(
             boardSize = initial.size,
             komi = match.komi,
+            handicap = match.handicap,
             initialStones = initialStones,
             moves = moves,
-            turn = match.position.turn.toString(),
+            turn = match.frames[ply].turn.toString(),
             maxVisits = difficulty.visits,
             maxTimeMs = difficulty.maxTimeMs,
         )
-        val url = AiRequestUrlResolver.joinUrl(NetworkBuilder.getBaseUrl(), UrlConstants.WEIQI_ENGINE_PROXY_PATH)
-        val response = api.weiqiBestMove(url, request).awaitResponse()
-        if (!response.isSuccessful) return null
-        val move = response.body()?.bestMove ?: return null
-        val point = parsePoint(initial.size, move) ?: return null
-        val history = match.frames.subList(0, match.cursor + 1)
-        return point.takeIf { Rules.play(match.position, it, history) != null }
-    }
-
-    private fun parsePoint(size: Int, value: String): Int? {
-        val move = value.trim().uppercase()
-        if (move == "PASS") return PASS
-        if (move.length !in 2..3) return null
-        val column = move[0]
-        if (column == 'I' || column !in 'A'..'T') return null
-        val x = (column - 'A') - if (column > 'I') 1 else 0
-        val rank = move.substring(1).toIntOrNull() ?: return null
-        if (x !in 0 until size || rank !in 1..size) return null
-        return (size - rank) * size + x
     }
 
     private companion object {

@@ -138,7 +138,7 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
     val mode = match?.mode ?: component.settings.mode
     val counting = match?.counting == true
     val score = remember(match) {
-        if (match != null && match.counting) Rules.score(match.position, match.dead, match.komi) else null
+        if (match != null && match.counting) match.score() else null
     }
     val input = component.settings.placement(position.size)
     val canTouch = match != null && match.result.isEmpty() && !component.busy && !match.computerTurn
@@ -146,7 +146,8 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
     val white = colorName(WHITE)
     Stage(
         header = {
-            Players(position, mode, match?.cursor ?: 0, match?.playing == true, component.engineFallback,
+            val running = match?.playing == true && !(mode == Mode.AI_VS_AI && component.selfPlayPaused)
+            Players(position, mode, match?.cursor ?: 0, running, component.engineFallback,
                 if (match == null) ({ show(Panel.OPTIONS) }) else null)
         },
         controls = {
@@ -209,6 +210,10 @@ private fun Scoring(component: WeiqiRouterComponent, score: Score, show: (Panel)
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (component.game?.engine == Engine.KATAGO) {
+                BoardGamePillButton(stringResource(R.string.weiqi_dead_ai), component::suggestDead,
+                    Modifier.weight(1f), compact = true, enabled = !component.busy)
+            }
             BoardGamePillButton(stringResource(R.string.clear), { component.count(reset = true) },
                 Modifier.weight(1f), compact = true, enabled = !component.busy)
             BoardGamePillButton(stringResource(B.string.boardgame_resume_action), { component.count(resume = true) },

@@ -30,4 +30,13 @@
     <string name="weiqi_hard">Sulit</string>
     <string name="weiqi_ai_vs_ai">AI vs AI</string>
     <string name="weiqi_local_fallback">KataGo tidak tersedia · mesin lokal</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">Analisis cloud</string>
+    <string name="weiqi_analysis_failed">Analisis tidak tersedia. Coba lagi nanti.</string>
+    <string name="weiqi_dead_ai">Tandai AI</string>
+    <string name="weiqi_analyze_point">Posisi ini</string>
+    <string name="weiqi_analyze_all">Seluruh laga</string>
+    <string name="weiqi_win_rate">Peluang menang</string>
+    <string name="weiqi_lead">Selisih</string>
+    <string name="weiqi_loss">Penurunan terbesar</string>
 </resources>

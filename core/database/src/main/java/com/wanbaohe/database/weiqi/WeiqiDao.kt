@@ -48,6 +48,9 @@ data class WeiqiGame(
     val result: String,
     val updatedAt: Long,
     @ColumnInfo(defaultValue = "0") val rewardEligible: Boolean = false,
+    @ColumnInfo(defaultValue = "'LOCAL'") val engine: String = "LOCAL",
+    @ColumnInfo(defaultValue = "'NORMAL'") val difficulty: String = "NORMAL",
+    @ColumnInfo(defaultValue = "0") val practice: Boolean = false,
 )
 
 @Entity(

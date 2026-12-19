@@ -81,10 +81,19 @@ data class Match(
     val dead: Set<Int> = emptySet(),
     val result: String = "",
     val rewardEligible: Boolean = false,
+    val engine: Engine = Engine.LOCAL,
+    val difficulty: Difficulty = Difficulty.NORMAL,
+    val practice: Boolean = false,
 ) {
     val position get() = frames[cursor]
     val playing get() = result.isEmpty() && !counting
     val computerTurn get() = playing && (mode == Mode.AI_VS_AI || position.turn == mode.ai)
+
+    val usesUndoQuota get() = mode.ai != null && !practice
+
+    fun score() = Rules.score(position, dead, komi, handicap)
+
+    fun resign() = copy(result = position.turn.opponent().toString() + "+R")
 
     fun play(point: Int): Match? {
         if (!playing) return null
@@ -104,7 +113,15 @@ data class Match(
         return null
     }
 
-    fun seek(target: Int) = copy(cursor = target, counting = target == frames.lastIndex && frames[target].passes == 2, dead = emptySet())
+    fun seek(target: Int): Match {
+        if (target == cursor) return this
+        // 重做到双停末手需重新数子。若后面还有着手，说明当时已选择续弈。
+        return copy(
+            cursor = target,
+            counting = result.isEmpty() && target == frames.lastIndex && frames[target].passes == 2,
+            dead = emptySet(),
+        )
+    }
 
     fun toggleDead(point: Int): Match {
         if (!counting || position.stones[point] == EMPTY) return this

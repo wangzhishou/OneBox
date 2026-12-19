@@ -30,4 +30,13 @@
     <string name="weiqi_hard">Mahirap</string>
     <string name="weiqi_ai_vs_ai">AI laban sa AI</string>
     <string name="weiqi_local_fallback">Hindi available ang KataGo · lokal na engine</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">Pagsusuri sa cloud</string>
+    <string name="weiqi_analysis_failed">Hindi masuri ngayon. Subukan muli mamaya.</string>
+    <string name="weiqi_dead_ai">Marka ng AI</string>
+    <string name="weiqi_analyze_point">Posisyon</string>
+    <string name="weiqi_analyze_all">Buong laro</string>
+    <string name="weiqi_win_rate">Tsansa ng panalo</string>
+    <string name="weiqi_lead">Lamang</string>
+    <string name="weiqi_loss">Pinakamalaking pagbaba</string>
 </resources>

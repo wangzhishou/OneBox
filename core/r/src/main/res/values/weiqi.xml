@@ -30,4 +30,13 @@
     <string name="weiqi_hard">Hard</string>
     <string name="weiqi_ai_vs_ai">AI vs AI</string>
     <string name="weiqi_local_fallback">KataGo unavailable · local fallback</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">Cloud analysis</string>
+    <string name="weiqi_analysis_failed">Analysis unavailable. Try again later.</string>
+    <string name="weiqi_dead_ai">AI marks</string>
+    <string name="weiqi_analyze_point">This move</string>
+    <string name="weiqi_analyze_all">Full game</string>
+    <string name="weiqi_win_rate">Win rate</string>
+    <string name="weiqi_lead">Lead</string>
+    <string name="weiqi_loss">Largest drop</string>
 </resources>

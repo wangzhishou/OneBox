@@ -30,4 +30,13 @@
     <string name="weiqi_hard">صعب</string>
     <string name="weiqi_ai_vs_ai">ذكاء اصطناعي ضد ذكاء اصطناعي</string>
     <string name="weiqi_local_fallback">KataGo غير متاح · الرجوع إلى المحرك المحلي</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">تحليل سحابي</string>
+    <string name="weiqi_analysis_failed">التحليل غير متاح حاليًا. حاول لاحقًا.</string>
+    <string name="weiqi_dead_ai">تحديد آلي</string>
+    <string name="weiqi_analyze_point">الوضع الحالي</string>
+    <string name="weiqi_analyze_all">المباراة كاملة</string>
+    <string name="weiqi_win_rate">نسبة الفوز</string>
+    <string name="weiqi_lead">الفارق</string>
+    <string name="weiqi_loss">أكبر تراجع</string>
 </resources>

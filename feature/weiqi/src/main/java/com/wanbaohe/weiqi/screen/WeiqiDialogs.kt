@@ -56,8 +56,12 @@ import com.wanbaohe.weiqi.router.WeiqiRouterComponent
 internal enum class Panel { NEW, OPTIONS, MORE, RESIGN, RESULT, IMPORT, EXPORT, IMAGE, GIF, RENAME }
 
 @Composable
-internal fun WeiqiDialogs(c: WeiqiRouterComponent, panel: Panel?, show: (Panel?) -> Unit) {
-    val match = c.game
+internal fun WeiqiDialogs(
+    c: WeiqiRouterComponent,
+    panel: Panel?,
+    match: Match? = c.game,
+    show: (Panel?) -> Unit,
+) {
     val dismiss = { show(null) }
     when (panel) {
         null -> Unit
@@ -103,9 +107,15 @@ internal fun WeiqiDialogs(c: WeiqiRouterComponent, panel: Panel?, show: (Panel?)
                                 c.select(if (review) Tab.PLAY else Tab.ANALYSIS)
                                 dismiss()
                             }
+                            if (!review && match.mode == Mode.AI_VS_AI && match.playing) {
+                                val speed = 800.0 / c.selfPlayDelay
+                                MenuOption(Icons.Outlined.LineSpeedTest, stringResource(B.string.boardgame_export_speed_title) + " · " + speed + "×") {
+                                    c.changeSelfPlaySpeed()
+                                }
+                            }
                             MenuOption(Icons.Outlined.LineDownload, B.string.boardgame_export) { show(Panel.EXPORT) }
                             MenuOption(Icons.Outlined.LineFlip, R.string.weiqi_flip) { c.flipped = !c.flipped; dismiss() }
-                            if (review) MenuOption(Icons.Outlined.LinePlay, B.string.boardgame_practice_from_here) { c.prepare(position); dismiss() }
+                            if (review) MenuOption(Icons.Outlined.LinePlay, B.string.boardgame_practice_from_here) { c.prepare(position, asPractice = true); dismiss() }
                             MenuOption(Icons.Outlined.LineGridOn, B.string.boardgame_setup_action) { c.edit(position); dismiss() }
                             MenuOption(Icons.Outlined.LineUndo, B.string.boardgame_same_position) { c.prepare(match.frames.first()); dismiss() }
                             MenuOption(Icons.Outlined.LineSingleEdit, B.string.boardgame_rename_game) { show(Panel.RENAME) }
@@ -171,7 +181,7 @@ private fun Confirm(title: String, message: String, dismiss: () -> Unit, accept:
 
 @Composable
 private fun ScoreDialog(match: Match, dismiss: () -> Unit, accept: () -> Unit) {
-    val score = remember(match) { Rules.score(match.position, match.dead, match.komi) }
+    val score = remember(match) { match.score() }
     val local = match.mode == Mode.LOCAL
     var agreed by remember(match) { mutableStateOf(emptySet<Char>()) }
     EnhancedAlertDialog(
@@ -181,6 +191,9 @@ private fun ScoreDialog(match: Match, dismiss: () -> Unit, accept: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.weiqi_komi) + " " + match.komi)
+                if (match.handicap > 0) {
+                    Text(stringResource(R.string.weiqi_handicap) + " · " + colorName(WHITE) + " +" + match.handicap)
+                }
                 for (side in listOf(BLACK, WHITE)) {
                     val value = if (side == BLACK) score.black else score.white
                     val label = colorName(side) + "  " + value
@@ -301,7 +314,8 @@ private fun ReplayExport(c: WeiqiRouterComponent, match: Match, image: Boolean, 
     ) { frame, modifier ->
         val position = frame.position
         IntersectionBoard(
-            position.size, position.stones, null, modifier, flipped = c.flipped,
+            position.size, position.stones, null, modifier,
+            flipped = if (c.tab == Tab.HISTORY) match.mode == Mode.HUMAN_WHITE else c.flipped,
             last = position.last?.takeIf { it >= 0 }, forExport = true,
         )
     }

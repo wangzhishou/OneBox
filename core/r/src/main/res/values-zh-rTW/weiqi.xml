@@ -30,4 +30,13 @@
     <string name="weiqi_hard">困難</string>
     <string name="weiqi_ai_vs_ai">AI 對戰</string>
     <string name="weiqi_local_fallback">KataGo 無法使用 · 改用本機引擎</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">雲端分析</string>
+    <string name="weiqi_analysis_failed">暫時無法分析，請稍後再試</string>
+    <string name="weiqi_dead_ai">AI 標記</string>
+    <string name="weiqi_analyze_point">目前局面</string>
+    <string name="weiqi_analyze_all">全局分析</string>
+    <string name="weiqi_win_rate">勝率</string>
+    <string name="weiqi_lead">目差</string>
+    <string name="weiqi_loss">最大跌幅</string>
 </resources>

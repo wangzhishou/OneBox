@@ -30,4 +30,13 @@
     <string name="weiqi_hard">Zor</string>
     <string name="weiqi_ai_vs_ai">Yapay zekâ - yapay zekâ</string>
     <string name="weiqi_local_fallback">KataGo kullanılamıyor · yerel motora geçildi</string>
+    <string name="weiqi_katago">KataGo</string>
+    <string name="weiqi_cloud">Bulut analizi</string>
+    <string name="weiqi_analysis_failed">Analiz kullanılamıyor. Daha sonra tekrar deneyin.</string>
+    <string name="weiqi_dead_ai">YZ ile işaretle</string>
+    <string name="weiqi_analyze_point">Bu konum</string>
+    <string name="weiqi_analyze_all">Tüm oyun</string>
+    <string name="weiqi_win_rate">Kazanma oranı</string>
+    <string name="weiqi_lead">Fark</string>
+    <string name="weiqi_loss">En büyük düşüş</string>
 </resources>

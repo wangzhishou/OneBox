@@ -43,6 +43,7 @@ import com.wanbaohe.boardgame.ui.*
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.weiqi.data.Analysis
 import com.wanbaohe.weiqi.data.Summary
 import com.wanbaohe.weiqi.domain.*
 import com.wanbaohe.weiqi.router.WeiqiRouterComponent
@@ -67,6 +68,12 @@ internal fun AnalysisScreen(component: WeiqiRouterComponent, show: (Panel) -> Un
     val frame = match.frames[ply]
     val immersive = LocalBoardGameImmersiveModeState.current
     var auto by remember(match.id) { mutableStateOf(false) }
+    var analyzing by remember(match.id) { mutableStateOf(false) }
+    val results = remember(match) { mutableStateMapOf<Int, Analysis>() }
+    val analysis = if (analyzing) results[ply] else null
+    val territory = remember(analysis, frame) {
+        analysis?.territory?.mapIndexed { i, owner -> if (frame.stones[i] == EMPTY) owner else EMPTY }?.joinToString("")
+    }
     var showNumbers by remember(match.id) { mutableStateOf(false) }
     val moveNumbers = remember(match, ply, showNumbers) {
         if (!showNumbers) emptyMap() else buildMap {
@@ -79,7 +86,7 @@ internal fun AnalysisScreen(component: WeiqiRouterComponent, show: (Panel) -> Un
     val showFinalScore = ply == match.cursor && (match.counting ||
         (match.result.isNotEmpty() && !match.result.substringAfter('+', "").startsWith('R')))
     val finalScore = remember(match, showFinalScore) {
-        if (showFinalScore) Rules.score(frame, match.dead, match.komi) else null
+        if (showFinalScore) match.score() else null
     }
     val cache = remember { LazyLayoutCacheWindow(aheadFraction = .5f, behindFraction = .3f) }
     val list = rememberLazyListState()
@@ -112,6 +119,10 @@ internal fun AnalysisScreen(component: WeiqiRouterComponent, show: (Panel) -> Un
                     overflow = TextOverflow.Ellipsis,
                 )
                 GlassIconButton(
+                    onClick = { auto = false; analyzing = !analyzing },
+                    style = if (analyzing) GlassStyle.Medium else GlassStyle.Regular,
+                ) { IconLabel(Icons.Outlined.LineAreaChart, R.string.weiqi_cloud) }
+                GlassIconButton(
                     onClick = { showNumbers = !showNumbers },
                     style = if (showNumbers) GlassStyle.Medium else GlassStyle.Regular,
                     colors = if (showNumbers) {
@@ -138,6 +149,7 @@ internal fun AnalysisScreen(component: WeiqiRouterComponent, show: (Panel) -> Un
         },
         controls = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (analyzing) AnalysisPanel(component, match, results, ::seek)
                 LazyRow(state = list, cacheWindow = cache, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(match.cursor + 1, key = { it }, contentType = { "move" }) { index ->
                         val position = match.frames[index]
@@ -178,7 +190,8 @@ internal fun AnalysisScreen(component: WeiqiRouterComponent, show: (Panel) -> Un
             flipped = component.flipped,
             last = frame.last?.takeIf { it >= 0 && !showFinalScore },
             dead = if (showFinalScore) match.dead else emptySet(),
-            territory = finalScore?.territory,
+            territory = territory ?: finalScore?.territory,
+            candidates = remember(analysis) { analysis?.candidates?.filter { it != PASS }?.toSet().orEmpty() },
             moveNumbers = moveNumbers,
         )
     }
@@ -193,6 +206,14 @@ private fun IconLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 internal fun HistoryScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) {
     val games by component.history.collectAsState(initial = emptyList())
     if (games.isEmpty()) return EmptyBoardPage(B.string.boardgame_empty_library_title, show)
+    var export by remember { mutableStateOf<Match?>(null) }
+    var panel by remember { mutableStateOf<Panel?>(null) }
+    export?.let { snapshot ->
+        WeiqiDialogs(component, panel, snapshot) {
+            panel = it
+            if (it == null) export = null
+        }
+    }
     val labels = GameCardLabels(
         stringResource(B.string.boardgame_rename_game), stringResource(B.string.boardgame_rename_hint),
         stringResource(B.string.boardgame_delete_confirm_title), stringResource(B.string.boardgame_delete_confirm_message),
@@ -212,7 +233,7 @@ internal fun HistoryScreen(component: WeiqiRouterComponent, show: (Panel) -> Uni
                 onAnalysis = { component.open(game.id, true) },
                 onDelete = { component.delete(game) },
                 onRename = { component.rename(game.id, it) },
-                onShare = { component.openForExport(game.id) { show(Panel.EXPORT) } },
+                onShare = { component.openForExport(game.id) { export = it; panel = Panel.EXPORT } },
                 shareContentDescription = stringResource(B.string.boardgame_export_share),
             )
         }

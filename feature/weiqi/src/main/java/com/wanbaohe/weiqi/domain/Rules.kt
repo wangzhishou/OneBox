@@ -50,6 +50,8 @@ object Rules {
     private fun hasLiberty(size: Int, cells: CharArray, group: Set<Int>) =
         group.any { p -> adjacent(size, p).any { cells[it] == EMPTY } }
 
+    fun validKomi(komi: Double) = komi in -100.0..100.0 && komi % 0.5 == 0.0
+
     fun validStart(board: Position): Boolean {
         if (board.size !in boardSizes || board.stones.length != board.size * board.size ||
             board.turn !in "BW" || board.stones.any { it !in "BW." }
@@ -88,7 +90,7 @@ object Rules {
             !hasLiberty(size, cells, collect(size, cells, point))
         ) return null
         val stones = cells.concatToString()
-        if (history.any { it.turn == next && it.stones == stones }) return null
+        if (history.any { it.stones == stones }) return null
         return Position(
             size, stones, next, point,
             board.blackCaptures + if (next == WHITE) taken else 0,
@@ -96,8 +98,8 @@ object Rules {
         )
     }
 
-    /** 中国数子法。公气平分；比较双方总分时贴目只给白方加一次，提子不重复计分。 */
-    fun score(position: Position, dead: Set<Int>, komi: Double): Score {
+    /** 中国数子法。公气平分；比较双方总分时白方加贴目及让子补偿，提子不重复计分。 */
+    fun score(position: Position, dead: Set<Int>, komi: Double, handicap: Int = 0): Score {
         val cells = position.stones.toCharArray()
         dead.forEach { cells[it] = EMPTY }
         val territory = CharArray(cells.size) { EMPTY }
@@ -121,7 +123,7 @@ object Rules {
                 for (q in area) territory[q] = if (touchesBlack) BLACK else WHITE
             }
         }
-        return Score(black, cells.size - black + komi, territory.concatToString())
+        return Score(black, cells.size - black + komi + handicap, territory.concatToString())
     }
 }
 
