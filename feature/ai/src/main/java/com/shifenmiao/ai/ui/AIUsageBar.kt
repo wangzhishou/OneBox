@@ -21,10 +21,11 @@ package com.shifenmiao.ai.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.ActionButton
 import com.wanbaohe.base.ui.DeleteConfirmDialog
 import com.shifenmiao.core.R
@@ -49,6 +51,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+
+private val CompactActionTouchSize = 36.dp
 
 @Composable
 fun AIUsageBar(
@@ -68,91 +72,112 @@ fun AIUsageBar(
 ) {
     val showDeleteDialog = remember { mutableStateOf(false) }
 
-    Row(
-        modifier = modifier
-            .padding(
-                start = AppTheme.dimens.paddingSmall,
-                end = AppTheme.dimens.paddingSmall,
-                // 图标按钮自带 48dp 热区留白，外边距收紧以防窄屏拥挤
-                top = AppTheme.dimens.paddingExtraSmall,
-                bottom = AppTheme.dimens.paddingSmall,
-            )
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically
+    // 外层铺满整行保证底部圆角卡片段与上方消息等宽；内层用 widthIn(min = maxWidth) + SpaceBetween
+    // 左侧放消息自身操作，右侧放 Token 计数 + 外部跳转操作（分享/笔记/图文卡片），窄屏仍可平滑横向滚动
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth()
     ) {
-        if (isShowReGenerate) {
-            ActionButton(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-                contentDescription = stringResource(R.string.ai_stream_answer_regenerate),
-                contentColor = contentColor,
-                onClick = {
-                    reGenerate.invoke()
-                }
-            )
-        }
-        ActionButton(
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-            contentDescription = stringResource(R.string.copy),
-            contentColor = contentColor,
-            onClick = {
-                Clipboard.copy(message.answer)
-            }
-        )
-        ActionButton(
-            // 原 LineTextCard 是「卡片+横线+小图」的自绘方块，表意含混；
-            // 功能是生成图片卡片，换成一眼可辨的 Outline 图片图标
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
-            contentDescription = stringResource(R.string.text_card),
-            contentColor = contentColor,
-            onClick = onCreateCard
-        )
-        if (onDelete != null) {
-            ActionButton(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                contentDescription = stringResource(R.string.delete),
-                contentColor = contentColor,
-                onClick = { showDeleteDialog.value = true },
-            )
-        }
-        onReport?.let { report ->
-            ActionButton(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
-                contentDescription = stringResource(R.string.ai_content_report_action),
-                contentColor = contentColor,
-                onClick = report
-            )
-        }
-        if (showTokens) {
-            Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
-            Text(
-                text = pluralStringResource(
-                    R.plurals.ai_chat_token_count,
-                    message.totalTokens.coerceAtLeast(0),
-                    message.totalTokens.toString(),
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .widthIn(min = maxWidth)
+                .padding(
+                    // 36dp 热区内 24dp 圆形自带 6dp 留白，左右各 6dp 恰好与上方正文 12dp 对齐
+                    start = 6.dp,
+                    end = 6.dp,
+                    top = AppTheme.dimens.paddingExtraSmall,
+                    bottom = AppTheme.dimens.paddingSmall,
                 ),
-                style = MaterialTheme.typography.labelSmall,
-                color = contentColor,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isShowReGenerate) {
+                    ActionButton(
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                        contentDescription = stringResource(R.string.ai_stream_answer_regenerate),
+                        contentColor = contentColor,
+                        touchSize = CompactActionTouchSize,
+                        onClick = {
+                            reGenerate.invoke()
+                        }
+                    )
+                }
+                ActionButton(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
+                    contentDescription = stringResource(R.string.copy),
+                    contentColor = contentColor,
+                    touchSize = CompactActionTouchSize,
+                    onClick = {
+                        Clipboard.copy(message.answer)
+                    }
+                )
+                if (onDelete != null) {
+                    ActionButton(
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                        contentColor = contentColor,
+                        touchSize = CompactActionTouchSize,
+                        onClick = { showDeleteDialog.value = true },
+                    )
+                }
+                onReport?.let { report ->
+                    ActionButton(
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
+                        contentDescription = stringResource(R.string.ai_content_report_action),
+                        contentColor = contentColor,
+                        touchSize = CompactActionTouchSize,
+                        onClick = report
+                    )
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (showTokens) {
+                    Text(
+                        modifier = Modifier.padding(start = 8.dp, end = 2.dp),
+                        text = pluralStringResource(
+                            R.plurals.ai_chat_token_count,
+                            message.totalTokens.coerceAtLeast(0),
+                            message.totalTokens.toString(),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = contentColor,
+                        maxLines = 1,
+                    )
+                }
+                ActionButton(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
+                    contentDescription = stringResource(R.string.share_title),
+                    contentColor = contentColor,
+                    touchSize = CompactActionTouchSize,
+                    onClick = {
+                        onShare("")
+                    }
+                )
+                ActionButton(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
+                    contentDescription = stringResource(R.string.new_note),
+                    contentColor = contentColor,
+                    touchSize = CompactActionTouchSize,
+                    onClick = {
+                        onNoteAdd()
+                    }
+                )
+                ActionButton(
+                    // 原 LineTextCard 是「卡片+横线+小图」的自绘方块，表意含混；
+                    // 功能是生成图片卡片，换成一眼可辨的 Outline 图片图标
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
+                    contentDescription = stringResource(R.string.text_card),
+                    contentColor = contentColor,
+                    touchSize = CompactActionTouchSize,
+                    onClick = onCreateCard
+                )
+            }
         }
-        ActionButton(
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-            contentDescription = stringResource(R.string.share_title),
-            contentColor = contentColor,
-            onClick = {
-                onShare("")
-            }
-        )
-        ActionButton(
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
-            contentDescription = stringResource(R.string.new_note),
-            contentColor = contentColor,
-            onClick = {
-                onNoteAdd()
-            }
-        )
     }
     if (showDeleteDialog.value && onDelete != null) {
         DeleteConfirmDialog(

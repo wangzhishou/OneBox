@@ -102,12 +102,19 @@ fun ActionButton(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     size: Int = 24,
+    touchSize: Dp? = null,
     onClick: () -> Unit
 ) {
     val shape = ThemeCorners(50)
     Box(
         modifier = modifier
-            .minimumInteractiveComponentSize()
+            .then(
+                if (touchSize != null) {
+                    Modifier.size(touchSize)
+                } else {
+                    Modifier.minimumInteractiveComponentSize()
+                }
+            )
             .clip(shape)
             .hapticsCombinedClickable(onClick = onClick)
             .semantics { role = Role.Button },

@@ -2083,20 +2083,24 @@ private fun DuelMessageActionBar(
     val barShape = ThemeCorners(0.dp, 0.dp, OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius)
     // 必须包在 Column 里：聊天列表是 reverseLayout，一个 item 若吐出两个相邻节点
     // （栏 + 间距），间距会被排到栏上方，消息与操作栏之间就多出一条约 4dp 的透明缝。
-    Column {
+    Column(modifier = Modifier.fillMaxWidth()) {
         AIUsageBar(
             modifier = if (isHuman) {
-                Modifier.glassCardSegment(
-                    segment = GlassCardSegment.Bottom,
-                    shape = barShape,
-                    color = containerColor,
-                )
+                Modifier
+                    .fillMaxWidth()
+                    .glassCardSegment(
+                        segment = GlassCardSegment.Bottom,
+                        shape = barShape,
+                        color = containerColor,
+                    )
             } else {
-                Modifier.flatGlassCardSegment(
-                    segment = GlassCardSegment.Bottom,
-                    shape = barShape,
-                    color = containerColor,
-                )
+                Modifier
+                    .fillMaxWidth()
+                    .flatGlassCardSegment(
+                        segment = GlassCardSegment.Bottom,
+                        shape = barShape,
+                        color = containerColor,
+                    )
             },
             message = message,
             showTokens = showTokens,

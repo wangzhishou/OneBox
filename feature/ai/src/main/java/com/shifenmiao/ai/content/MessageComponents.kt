@@ -456,16 +456,20 @@ fun RobotMessageFooter(
     val noteScope = rememberCoroutineScope()
     AnimatedVisibility(
         visible = isShowBar,
-        modifier = Modifier.padding(bottom = if (isShowBar) 24.dp else 0.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = if (isShowBar) 24.dp else 0.dp),
         enter = fadeIn(animationSpec = motionScheme.fastEffectsSpec()),
         exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec())
     ) {
         AIUsageBar(
-            modifier = Modifier.flatGlassCardSegment(
-                segment = GlassCardSegment.Bottom,
-                shape = ThemeCorners(0.dp, 0.dp, 16.dp, 16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
-            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .flatGlassCardSegment(
+                    segment = GlassCardSegment.Bottom,
+                    shape = ThemeCorners(0.dp, 0.dp, 16.dp, 16.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer
+                ),
             message = robotContainerFooter.messageEntity,
             showTokens = chatUIState.showTokens && robotContainerFooter.showTokens,
             onDelete = if (messageEntity.entryType.isEditor) null else aiChatComponent::deleteMessage,
