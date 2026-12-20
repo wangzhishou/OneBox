@@ -26,7 +26,6 @@ import com.shifenmiao.ai.agent.tool.ConversationToolPolicyRepository
 import com.shifenmiao.ai.agent.tool.InteractiveToolRuntime
 import com.shifenmiao.ai.agent.tool.AgentToolRegistry
 import com.shifenmiao.ai.agent.tool.ToolBindingRepository
-import com.shifenmiao.ai.agent.tool.ToolPredicate
 import com.shifenmiao.ai.context.ContextCompactor
 import com.shifenmiao.ai.logic.ChatInputComponent
 import com.shifenmiao.ai.mediator.MessageRemoteMediator
@@ -90,7 +89,6 @@ open class AgentDetailComponent @AssistedInject internal constructor(
     interactiveToolBridge: InteractiveToolRuntime,
     globalToolUiHost: GlobalToolUiHost,
     private val localAgentToolRegistry: AgentToolRegistry,
-    private val toolPredicates: Set<@JvmSuppressWildcards ToolPredicate>,
     private val agentLoopInterceptors: Set<@JvmSuppressWildcards AgentLoopInterceptor>,
     private val toolBindingRepository: ToolBindingRepository,
     conversationToolPolicyRepository: ConversationToolPolicyRepository,
@@ -134,7 +132,6 @@ open class AgentDetailComponent @AssistedInject internal constructor(
     globalToolUiHost = globalToolUiHost,
     toolBindingRepository = toolBindingRepository,
     agentToolRegistry = localAgentToolRegistry,
-    toolPredicates = toolPredicates,
     agentLoopInterceptors = agentLoopInterceptors,
     conversationToolPolicyRepository = conversationToolPolicyRepository,
     promptTemplateToolService = promptTemplateToolService,

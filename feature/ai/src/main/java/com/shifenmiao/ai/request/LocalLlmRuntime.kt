@@ -125,9 +125,6 @@ sealed interface LocalChatTemplate {
                 "system" -> builder.append(systemPrefix).append(text).append('\n')
                 "user" -> builder.append(userPrefix).append(text).append('\n')
                 "assistant" -> builder.append(assistantPrefix).append(text).append('\n')
-                // TODO(Phase 4): Phase 1 本地模型 supportToolCalls = false，tool 消息不会到达。
-                // Phase 4 启用 Prompt-based / 原生 tool calling 时，需按 ChatML / Llama-3 等模板
-                // 包装 tool result（通常作为用户消息的一个 block，附 tool_call_id 与 name）。
                 "tool" -> builder.append(userPrefix).append(text).append('\n')
                 else -> builder.append(text).append('\n')
             }

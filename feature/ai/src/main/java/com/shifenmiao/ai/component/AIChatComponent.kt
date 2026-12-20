@@ -30,7 +30,6 @@ import com.shifenmiao.ai.agent.tool.ConversationToolPolicyRepository
 import com.shifenmiao.ai.agent.tool.InteractiveToolRuntime
 import com.shifenmiao.ai.agent.tool.AgentToolRegistry
 import com.shifenmiao.ai.agent.tool.ToolBindingRepository
-import com.shifenmiao.ai.agent.tool.ToolPredicate
 import com.shifenmiao.ai.context.ContextCompactor
 import com.shifenmiao.ai.error.AiChatError
 import com.shifenmiao.ai.error.AiChatErrorFactory
@@ -75,6 +74,7 @@ import com.shifenmiao.model.ai.AttachedMedia
 import com.shifenmiao.model.ai.AIChatMode
 import com.shifenmiao.model.ai.AiModel
 import com.shifenmiao.model.ai.ContentType
+import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.ai.resolveChatMode
 import com.shifenmiao.model.ai.MessageUIState
@@ -135,7 +135,6 @@ open class AIChatComponent @AssistedInject internal constructor(
     private val globalToolUiHost: GlobalToolUiHost,
     private val toolBindingRepository: ToolBindingRepository,
     private val agentToolRegistry: AgentToolRegistry,
-    private val toolPredicates: Set<@JvmSuppressWildcards ToolPredicate>,
     private val agentLoopInterceptors: Set<@JvmSuppressWildcards AgentLoopInterceptor>,
     private val conversationToolPolicyRepository: ConversationToolPolicyRepository,
     private val promptTemplateToolService: PromptTemplateToolService,
@@ -244,8 +243,6 @@ open class AIChatComponent @AssistedInject internal constructor(
         agentToolRegistry = agentToolRegistry,
         memoryRepository = memoryRepository,
         skillRepository = skillRepository,
-        // 谓词链收在 PromptAssemblyService 内部（两条工具集产出路径统一过滤）
-        toolPredicates = toolPredicates,
     )
 
     private val agentLoopRunner = AgentLoopRunner(
@@ -1231,7 +1228,11 @@ open class AIChatComponent @AssistedInject internal constructor(
     }
 
     private suspend fun processReasoningDelta(content: String) {
-        if (!_conversation.value.engine.model.canReasoning || !AIChatStorage.isEnableReasoning.value) {
+        // 本地模型可能自行输出思考块，与云端请求开关无关。
+        val engine = _conversation.value.engine
+        if (engine.requestProtocol != AiRequestProtocol.LOCAL_ON_DEVICE &&
+            (!engine.model.canReasoning || !AIChatStorage.isEnableReasoning.value)
+        ) {
             return
         }
         streamContentProcessor.updateReasoningTimeAndUid()

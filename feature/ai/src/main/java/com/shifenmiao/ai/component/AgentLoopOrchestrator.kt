@@ -144,8 +144,6 @@ class AgentLoopOrchestrator(
     }
 
     suspend fun buildRequestTools(): List<ToolDefinition>? {
-        // 谓词链已在 PromptAssemblyService 内部收口（buildRequestTools 与
-        // buildFollowUpToolsAfterDiscovery 统一过滤），这里不再二次过滤
         val tools = promptAssemblyService.buildRequestTools()
         logToolTrace("request_tools names=${tools?.map { it.function.name }} count=${tools?.size}")
         return tools

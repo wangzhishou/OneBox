@@ -19,6 +19,7 @@
 
 package com.shifenmiao.ai.request
 
+import com.shifenmiao.ai.context.TokenEstimator
 import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.ai.AiRequestProtocol
@@ -68,21 +69,41 @@ class LocalOnDeviceAdapter @Inject constructor(
 
         val sessionId = "local-session-${conversation.id}"
         val model = conversation.engine.model
+        val tools = LocalToolProtocol(request.tools)
+        val window = model.contextWindowTokens
+        val messages = tools.messages(request.messages, window)
+        val maxTokens = if (messages !== request.messages && window > 0) {
+            val remaining = window - TokenEstimator.estimateMessages(messages) - 64
+            if (remaining <= 0) {
+                emit(LlmStreamEvent.Error(errorMessage = LocalLlmError.ContextTooLong.toMessage()))
+                return@flow
+            }
+            minOf(model.maxTokens.takeIf { it > 0 } ?: remaining, remaining)
+        } else model.maxTokens
         val generateRequest = OnDeviceLlmRequest(
             sessionId = sessionId,
             modelId = modelName,
-            messages = request.messages,
+            messages = messages,
             temperature = model.temperature,
             topP = model.topP,
-            maxTokens = model.maxTokens,
+            maxTokens = maxTokens,
         )
 
+        val parser = LocalThinkParser { event -> tools.accept(event)?.let { emit(it) } }
         try {
             onDeviceLlmService.generate(generateRequest).collect { event ->
+                var finishReason = (event as? LocalLlmGenerateEvent.Completed)?.finishReason
+                if (event !is LocalLlmGenerateEvent.Token) {
+                    parser.finish()
+                    tools.finish(event is LocalLlmGenerateEvent.Completed && (finishReason == null || finishReason == "stop"))?.let {
+                        if (it is LlmStreamEvent.ToolCallDeltaEvent) finishReason = "tool_calls"
+                        emit(it)
+                    }
+                }
                 when (event) {
-                    is LocalLlmGenerateEvent.Token -> emit(LlmStreamEvent.TextDelta(event.text))
+                    is LocalLlmGenerateEvent.Token -> parser.append(event.text)
                     is LocalLlmGenerateEvent.Completed -> emit(
-                        LlmStreamEvent.Completed(finishReason = event.finishReason)
+                        LlmStreamEvent.Completed(finishReason = finishReason)
                     )
 
                     is LocalLlmGenerateEvent.Failed -> emit(
@@ -105,4 +126,65 @@ private fun LocalLlmError.toMessage(): String = when (this) {
     LocalLlmError.ContextTooLong -> AppContext.getString(R.string.ai_local_llm_error_context_too_long)
     LocalLlmError.GenerationCancelled -> AppContext.getString(R.string.ai_local_llm_error_generation_cancelled)
     is LocalLlmError.Unknown -> message
+}
+
+/** 只识别回复开头的思考块，保留正文中引用的标签。 */
+internal class LocalThinkParser(private val send: suspend (LlmStreamEvent) -> Unit) {
+    private enum class Phase { START, THINKING, ANSWER }
+
+    private var phase = Phase.START
+    private var pending = ""
+    private var trimAnswer = false
+
+    suspend fun append(delta: String) {
+        var text = pending + delta
+        pending = ""
+        if (phase == Phase.START) {
+            val start = text.trimStart()
+            if (start.length < OPEN.length && OPEN.startsWith(start)) {
+                pending = text
+                return
+            }
+            if (start.startsWith(OPEN)) {
+                phase = Phase.THINKING
+                text = start.drop(OPEN.length)
+            } else {
+                phase = Phase.ANSWER
+            }
+        }
+        if (phase == Phase.THINKING) {
+            val end = text.indexOf(CLOSE)
+            if (end < 0) {
+                // 仅暂存可能跨 token 的闭合标签前缀。
+                val last = text.lastIndexOf('<')
+                if (last >= 0 && text.length - last < CLOSE.length && CLOSE.startsWith(text.substring(last))) {
+                    pending = text.substring(last)
+                    text = text.take(last)
+                }
+                if (text.isNotEmpty()) send(LlmStreamEvent.ReasoningDelta(text))
+                return
+            }
+            if (end > 0) send(LlmStreamEvent.ReasoningDelta(text.take(end)))
+            phase = Phase.ANSWER
+            trimAnswer = true
+            text = text.drop(end + CLOSE.length)
+        }
+        if (trimAnswer) {
+            text = text.trimStart('\r', '\n')
+            trimAnswer = text.isEmpty()
+        }
+        if (text.isNotEmpty()) send(LlmStreamEvent.TextDelta(text))
+    }
+
+    suspend fun finish() {
+        if (pending.isEmpty()) return
+        if (phase == Phase.THINKING) send(LlmStreamEvent.ReasoningDelta(pending))
+        else send(LlmStreamEvent.TextDelta(pending))
+        pending = ""
+    }
+
+    private companion object {
+        const val OPEN = "<think>"
+        const val CLOSE = "</think>"
+    }
 }

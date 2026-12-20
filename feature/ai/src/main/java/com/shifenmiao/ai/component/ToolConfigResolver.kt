@@ -24,6 +24,7 @@ import com.shifenmiao.ai.agent.tool.ConversationToolPolicyRepository
 import com.shifenmiao.ai.agent.tool.ToolBindingRepository
 import com.shifenmiao.ai.memory.ConversationMemoryPolicyRepository
 import com.shifenmiao.ai.service.PromptTemplateToolService
+import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.ai.tool.ConversationToolPolicy
 
@@ -151,13 +152,14 @@ class ToolConfigResolver(
         )
         // 记忆/技能门控：全局 MMKV AND 会话表（判定规则收拢在 ConversationMemoryPolicyRepository）
         val memoryEnabled = conversationMemoryPolicyRepository.isMemoryEnabledFor(conversation.id)
+        val local = conversation.engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE
         val skillsEnabled = conversationMemoryPolicyRepository.isSkillsEnabledFor(conversation.id)
         return EffectiveToolConfig(
             policy = policy,
             boundToolNames = boundToolNames ?: promptScopedToolNames,
             memoryEnabled = memoryEnabled,
             skillsEnabled = skillsEnabled,
-            toolsSupported = conversation.engine.model.supportToolCalls
+            toolsSupported = local || conversation.engine.model.supportToolCalls
         )
     }
 
