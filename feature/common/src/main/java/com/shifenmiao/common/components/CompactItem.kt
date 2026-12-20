@@ -29,7 +29,7 @@ import com.wanbaohe.base.ui.icon.IconAvatar
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -114,7 +114,7 @@ fun CompactItem(
                     iconName = item.item.iconName,
                     fallbackName = title,
                     size = 46.dp,
-                    shape = CircleShape,
+                    shape = OneBoxDesignSystem.pillShape,
                     containerColor = palette.iconContainerColor,
                     tint = palette.iconContentColor,
                     iconSizeRatio = 0.55f,
@@ -172,7 +172,7 @@ private fun CompactEntry(
     val lines = if (grid && Locale.current.language != "zh") 3 else 2
     var expanded by remember { mutableStateOf(false) }
     val container = modifier.glassBackground(
-        shape = if (grid) MaterialTheme.shapes.large else CircleShape,
+        shape = if (grid) MaterialTheme.shapes.large else OneBoxDesignSystem.pillShape,
         style = if (grid) GlassStyle.Thin else GlassStyle.Regular,
         color = palette.containerColor,
     )
