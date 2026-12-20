@@ -33,7 +33,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.model.tts.TTSConfig
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -65,7 +63,6 @@ import com.wanbaohe.xiangqi.data.XiangqiTTSTemplates
 import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownloadForOffline
 import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
 import com.wanbaohe.xiangqi.ui.XiangqiAiPickerBottomSheet
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
@@ -73,8 +70,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMemory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
-import com.wanbaohe.boardgame.ui.accentTextButtonColors
-import com.wanbaohe.boardgame.ui.dangerTextButtonColors
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
@@ -91,7 +86,6 @@ fun XiangqiSettingsScreen(
     val runningSettingsActions by component.runningSettingsActions.collectAsState()
     val localEngineState by component.localEngineInstallState.collectAsState()
     var pickingSlot by remember { mutableStateOf<AiSlot?>(null) }
-    var confirmingEngineDelete by remember { mutableStateOf(false) }
 
     val pickingSlotValue = pickingSlot
     if (pickingSlotValue != null) {
@@ -121,36 +115,6 @@ fun XiangqiSettingsScreen(
             onCancelLocalEngineDownload = component::cancelLocalEngineDownload,
         )
     }
-
-    EnhancedAlertDialog(
-        visible = confirmingEngineDelete,
-        onDismissRequest = { confirmingEngineDelete = false },
-        title = { Text(text = stringResource(R.string.xiangqi_local_engine_delete_confirm_title)) },
-        text = {
-            Text(
-                text = stringResource(
-                    R.string.xiangqi_local_engine_delete_confirm_message,
-                    formatEngineSize(XiangqiEngineWeights.EXPECTED_BYTES),
-                )
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    confirmingEngineDelete = false
-                    component.deleteLocalEngine()
-                },
-                colors = dangerTextButtonColors(),
-            ) {
-                Text(text = stringResource(CoreR.string.button_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { confirmingEngineDelete = false }, colors = accentTextButtonColors()) {
-                Text(text = stringResource(CoreR.string.button_cancel))
-            }
-        },
-    )
 
     Column(
         modifier = modifier
@@ -309,19 +273,7 @@ fun XiangqiSettingsScreen(
             )
         }
 
-        SettingsSection(
-            title = stringResource(R.string.xiangqi_settings_local_engine_title),
-            subtitle = stringResource(R.string.xiangqi_settings_local_engine_subtitle),
-            icon = { Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownloadForOffline, contentDescription = null) },
-        ) {
-            LocalEngineRow(
-                packaged = component.isLocalEnginePackaged,
-                state = localEngineState,
-                onDownload = component::downloadLocalEngine,
-                onCancel = component::cancelLocalEngineDownload,
-                onDelete = { confirmingEngineDelete = true },
-            )
-        }
+        component.modelSection.EngineCard(R.string.xiangqi_settings_local_engine_title)
 
         SettingsSection(
             title = stringResource(R.string.xiangqi_settings_prompt_title),
@@ -349,7 +301,7 @@ fun XiangqiSettingsScreen(
  * 不给下载入口 —— 免得用户下完 10.74MB 权重却发现引擎本身没在包里。
  */
 @Composable
-private fun LocalEngineRow(
+internal fun LocalEngineRow(
     packaged: Boolean,
     state: XiangqiEngineWeights.InstallState,
     onDownload: () -> Unit,
@@ -423,12 +375,12 @@ private fun LocalEngineRow(
 }
 
 /** 权重体积展示：够用即可，不做本地化单位（与本地模型页的 "~585MB" 风格一致） */
-private fun formatEngineSize(bytes: Long): String =
+internal fun formatEngineSize(bytes: Long): String =
     "%.1f MB".format(bytes / 1048576.0)
 
 
 @Composable
-private fun SettingsSection(
+internal fun SettingsSection(
     title: String,
     subtitle: String,
     icon: @Composable () -> Unit,

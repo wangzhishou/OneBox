@@ -362,7 +362,6 @@
     <string name="auth_code_settings_unnamed_item">未命名應用程式</string>
     <string name="ai_service_hub_tab_text">文字</string>
     <string name="ai_service_hub_tab_local">本機</string>
-    <string name="ai_service_hub_tab_multimodal">多模態</string>
     <string name="ai_engine_protocol_pikafish">Pikafish 象棋引擎</string>
     <string name="ai_engine_add_jev_engine">新增 Jev 引擎</string>
     <string name="ai_engine_jev_list_empty">尚無 Jev 引擎，點選右上角新增</string>
@@ -387,7 +386,6 @@
     <string name="local_models_delete_failed">刪除失敗</string>
     <string name="local_models_download">下載</string>
     <string name="local_models_download_failed">下載失敗，請檢查網路後重試。</string>
-    <string name="local_models_downloaded">已下載</string>
     <string name="local_models_downloaded_section">已下載</string>
     <string name="local_models_downloaded_supporting">儲存在本機的模型檔案，可設為聊天模型或刪除。</string>
     <string name="local_models_empty">還沒有模型，可從上方匯入檔案，或從下方下載推薦模型。</string>

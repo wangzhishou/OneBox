@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.common.localmodel.BoardGameModelSection
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ai.EngineFilterChip
 import com.shifenmiao.theme.AppTheme
@@ -79,7 +80,6 @@ import com.wanbaohe.setting.local.component.LocalModelFile
 import com.wanbaohe.setting.local.component.LocalModelManagementComponent
 import com.wanbaohe.setting.local.component.LocalModelRole
 import com.wanbaohe.setting.local.component.ModelDownloadUiState
-import com.wanbaohe.setting.local.component.RecommendedLocalModel
 import com.wanbaohe.settings.R
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -108,6 +108,8 @@ fun LocalModelManagementContent(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val boardGame = remember(component) { component.boardGameModelSection.get() }
+    val boardGameInstalled by boardGame.installed.collectAsState(initial = null)
     val downloadedModels by component.downloadedModels.collectAsState()
     val downloadStates by component.downloadStates.collectAsState()
     val isImporting by component.isImporting.collectAsState()
@@ -128,6 +130,11 @@ fun LocalModelManagementContent(
 
     val recommendedByFileName = remember(component.recommendedModels) {
         component.recommendedModels.associateBy { it.fileName.lowercase() }
+    }
+
+    val availableModels = remember(component.recommendedModels, downloadedModels) {
+        val installedNames = downloadedModels.mapTo(hashSetOf()) { it.fileName.lowercase() }
+        component.recommendedModels.filterNot { it.fileName.lowercase() in installedNames }
     }
 
     fun handleImportResult(result: LocalModelManagementComponent.ImportResult, uri: Uri) {
@@ -223,7 +230,7 @@ fun LocalModelManagementContent(
                 )
             }
         }
-        if (downloadedModels.isEmpty()) {
+        if (downloadedModels.isEmpty() && boardGameInstalled != true) {
             item(key = "downloaded_empty", contentType = "empty_hint") {
                 Text(
                     text = stringResource(R.string.local_models_empty),
@@ -262,23 +269,38 @@ fun LocalModelManagementContent(
             }
         }
 
+        if (boardGameInstalled == true) {
+            item(key = "board_game_installed", contentType = "installed_card") {
+                BoardGameCard(boardGame, installed = true)
+            }
+        }
+
         // ─── 3. 推荐下载 ───
-        item(key = "header_recommended", contentType = "section_header") {
-            OneBoxSectionCard {
-                OneBoxSectionHeader(
-                    title = stringResource(R.string.local_models_recommended_section),
-                    supporting = stringResource(R.string.local_models_recommended_supporting),
-                )
+        if (availableModels.isNotEmpty() || boardGameInstalled == false) {
+            item(key = "header_recommended", contentType = "section_header") {
+                OneBoxSectionCard {
+                    OneBoxSectionHeader(
+                        title = stringResource(R.string.local_models_recommended_section),
+                        supporting = stringResource(R.string.local_models_recommended_supporting),
+                    )
+                }
+            }
+        }
+        if (boardGameInstalled == false) {
+            item(key = "board_game_download", contentType = "recommended_card") {
+                BoardGameCard(boardGame, installed = false)
             }
         }
         items(
-            items = component.recommendedModels,
+            items = availableModels,
             key = { "recommended_${it.fileName}" },
             contentType = { "recommended_card" },
         ) { model ->
             RecommendedModelCard(
-                model = model,
-                isDownloaded = downloadedModels.any { it.fileName.equals(model.fileName, ignoreCase = true) },
+                title = stringResource(model.displayNameRes),
+                badge = modelRoleLabel(model.role),
+                description = stringResource(model.descriptionRes),
+                size = model.sizeLabel,
                 downloadState = downloadStates[model.fileName],
                 onDownload = { component.startDownload(model) },
                 onCancel = { component.cancelDownload(model.fileName) },
@@ -393,13 +415,18 @@ fun LocalModelManagementContent(
 }
 
 @Composable
-private fun ModelRoleBadge(role: LocalModelRole) {
+private fun modelRoleLabel(role: LocalModelRole): String {
     val labelRes = when (role) {
         LocalModelRole.CHAT -> R.string.local_models_role_chat
         LocalModelRole.TRANSLATION -> R.string.local_models_role_translation
         LocalModelRole.ASR -> R.string.local_models_role_asr
         LocalModelRole.CUTOUT -> R.string.local_models_role_cutout
     }
+    return stringResource(labelRes)
+}
+
+@Composable
+private fun ModelRoleBadge(label: String) {
     Box(
         modifier = Modifier
             .glassBackground(
@@ -412,7 +439,7 @@ private fun ModelRoleBadge(role: LocalModelRole) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(labelRes),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
@@ -422,51 +449,17 @@ private fun ModelRoleBadge(role: LocalModelRole) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RecommendedModelCard(
-    model: RecommendedLocalModel,
-    isDownloaded: Boolean,
+    title: String,
+    badge: String,
+    description: String,
+    size: String,
     downloadState: ModelDownloadUiState?,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
 ) {
     OneBoxSectionCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            androidx.compose.foundation.layout.Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(model.displayNameRes),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    ModelRoleBadge(role = model.role)
-                }
-                Text(
-                    text = stringResource(model.descriptionRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = model.sizeLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        ModelRow(title, badge, description, size) {
             when {
-                isDownloaded -> Text(
-                    text = stringResource(R.string.local_models_downloaded),
-                    style = MaterialTheme.typography.labelMediumEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-
                 downloadState?.isDownloading == true -> GlassTextButton(
                     onClick = onCancel,
                     color = Color.Transparent,
@@ -553,76 +546,118 @@ private fun DownloadedModelCard(
     onDelete: () -> Unit,
 ) {
     OneBoxSectionCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            androidx.compose.foundation.layout.Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = displayName,
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    ModelRoleBadge(role = role)
-                }
+        ModelRow(
+            title = displayName,
+            badge = modelRoleLabel(role),
+            description = fileName.takeUnless { it == displayName },
+            size = sizeText,
+        ) { DeleteModelButton(onDelete) }
+        if (supportsChat) {
+            if (isCurrentChatModel) {
                 Text(
-                    text = if (displayName == fileName) sizeText else "$fileName · $sizeText",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            when {
-                !supportsChat -> Spacer(modifier = Modifier.weight(1f))
-                isCurrentChatModel -> Text(
                     text = stringResource(R.string.local_models_current_chat_model),
                     style = MaterialTheme.typography.labelMediumEmphasized,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
                 )
-
-                else -> {
-                    EngineFilterChip(
-                        text = stringResource(R.string.local_models_set_as_chat_model),
-                        isSelected = false,
-                        onClick = onSetAsChatModel,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.LineCheckCircleOutline,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        },
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-            GlassTextButton(
-                onClick = onDelete,
-                color = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.error,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineDeleteOutline,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+            } else {
+                EngineFilterChip(
+                    text = stringResource(R.string.local_models_set_as_chat_model),
+                    isSelected = false,
+                    onClick = onSetAsChatModel,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.LineCheckCircleOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                 )
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(text = stringResource(R.string.local_models_delete))
             }
         }
+    }
+}
+
+@Composable
+private fun DeleteModelButton(onDelete: () -> Unit) {
+    GlassTextButton(
+        onClick = onDelete,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.error,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.LineDeleteOutline,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+        )
+        Spacer(modifier = Modifier.size(8.dp))
+        Text(text = stringResource(R.string.local_models_delete))
+    }
+}
+
+@Composable
+private fun BoardGameCard(section: BoardGameModelSection, installed: Boolean) {
+    section.Content { model ->
+        if (installed) {
+            OneBoxSectionCard {
+                ModelRow(model.title, model.badge, model.description, model.size) {
+                    DeleteModelButton(model.onDelete)
+                }
+            }
+        } else {
+            RecommendedModelCard(
+                title = model.title,
+                badge = model.badge,
+                description = model.description,
+                size = model.size,
+                downloadState = model.progress?.let { ModelDownloadUiState(isDownloading = true, progress = it) },
+                onDownload = model.onDownload,
+                onCancel = model.onCancel,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ModelRow(
+    title: String,
+    badge: String,
+    description: String?,
+    size: String,
+    action: @Composable () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                ModelRoleBadge(badge)
+            }
+            if (description != null) Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = size,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        action()
     }
 }

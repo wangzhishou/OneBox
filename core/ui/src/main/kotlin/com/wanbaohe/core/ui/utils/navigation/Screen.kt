@@ -2218,10 +2218,14 @@ sealed class Screen(
             @SerialName("AISettingsLocal")
             data object Local : Type()
 
-            // 聚合页初始 Tab: 多模态(语音合成 + 图片生成与编辑)
+            // 保留旧序列化名称，旧入口默认打开语音
             @Serializable
             @SerialName("AISettingsMultimodal")
-            data object Multimodal : Type()
+            data object Voice : Type()
+
+            @Serializable
+            @SerialName("AISettingsImage")
+            data object Image : Type()
 
             // 聚合页初始 Tab: Jev 判断引擎
             @Serializable

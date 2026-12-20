@@ -21,7 +21,7 @@ package com.wanbaohe.setting.image.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import com.wanbaohe.setting.ai.screen.ModelSettingsSection
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
@@ -64,8 +64,6 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -116,7 +114,7 @@ fun ImageGenerationSettingsContent(
             .padding(AppTheme.dimens.pageHorizontal),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SettingsSection(stringResource(R.string.image_settings_configs_section)) {
+        ModelSettingsSection(stringResource(R.string.image_settings_configs_section)) {
             val selectedConfig = configs.firstOrNull { it.id == selectedId }
             SelectorField(
                 selected = selectedConfig,
@@ -185,7 +183,7 @@ fun ImageGenerationSettingsContent(
                     },
                 )
             } else {
-                SettingsSection(stringResource(R.string.image_settings_detail_section)) {
+                ModelSettingsSection(stringResource(R.string.image_settings_detail_section)) {
                     Text(stringResource(R.string.image_settings_provider_unavailable, selected.providerId))
                     GlassTextButton(
                         onClick = { manager.deleteConfig(selected.id) },
@@ -224,7 +222,7 @@ private fun ConfigEditor(
         enabled = enabled,
     )
 
-    SettingsSection(stringResource(R.string.image_settings_detail_section)) {
+    ModelSettingsSection(stringResource(R.string.image_settings_detail_section)) {
         Text(
             text = descriptor.displayName,
             style = MaterialTheme.typography.titleMedium,
@@ -261,7 +259,7 @@ private fun ConfigEditor(
         }
     }
 
-    SettingsSection(stringResource(R.string.image_settings_direct_section)) {
+    ModelSettingsSection(stringResource(R.string.image_settings_direct_section)) {
         GlassOutlinedTextField(
             state = baseUrlState,
             label = { Text(stringResource(R.string.image_settings_base_url_label)) },
@@ -308,7 +306,7 @@ private fun ConfigEditor(
         )
     }
 
-    SettingsSection(stringResource(R.string.image_settings_model_section)) {
+    ModelSettingsSection(stringResource(R.string.image_settings_model_section)) {
         GlassOutlinedTextField(
             state = modelState,
             label = { Text(stringResource(R.string.image_settings_model_label)) },
@@ -376,29 +374,6 @@ private fun ConfigEditor(
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun SettingsSection(
-    title: String,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        style = GlassStyle.Medium,
-    ) {
-        Column(
-            modifier = Modifier.padding(AppTheme.dimens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            content()
-        }
-    }
-}
-
 @Composable
 private fun filterChipColors() = FilterChipDefaults.filterChipColors(
     containerColor = MaterialTheme.colorScheme.surfaceContainer,

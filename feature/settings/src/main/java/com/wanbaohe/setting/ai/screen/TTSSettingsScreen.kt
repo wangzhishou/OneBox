@@ -72,8 +72,6 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
@@ -198,7 +196,7 @@ internal fun TTSSettingsContent(
             .padding(AppTheme.dimens.pageHorizontal),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SettingsSection(title = stringResource(R.string.tts_settings_engine_section)) {
+        ModelSettingsSection(title = stringResource(R.string.tts_settings_engine_section)) {
             ProviderSelector(
                 descriptors = providerDescriptors,
                 selected = providerType,
@@ -220,7 +218,7 @@ internal fun TTSSettingsContent(
             providerDescriptor.source == SpeechEngineSource.CLOUD_DIRECT ||
             providerDescriptor.source == SpeechEngineSource.CLOUD_PROXY
         if (isCloudProvider) {
-            SettingsSection(title = stringResource(R.string.tts_settings_connection_section)) {
+            ModelSettingsSection(title = stringResource(R.string.tts_settings_connection_section)) {
                 GlassOutlinedTextField(
                     state = baseUrlState,
                     label = { Text(stringResource(R.string.tts_settings_api_url_label)) },
@@ -283,7 +281,7 @@ internal fun TTSSettingsContent(
             }
         }
 
-        SettingsSection(title = stringResource(R.string.tts_settings_model_section)) {
+        ModelSettingsSection(title = stringResource(R.string.tts_settings_model_section)) {
             if (isCloudProvider) {
                 GlassOutlinedTextField(
                     state = modelState,
@@ -386,74 +384,67 @@ internal fun TTSSettingsContent(
             }
         }
 
-        GlassSurface(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            style = GlassStyle.Thin,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.tts_settings_cache_size_label),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = cacheSize?.let {
-                            stringResource(
-                                R.string.tts_settings_cache_size_value,
-                                Formatter.formatFileSize(context, it),
-                            )
-                        } ?: stringResource(R.string.tts_settings_cache_size_loading),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-
-                GlassTonalButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            isClearingCache = true
-                            runCatching {
-                                val clearedSize = withContext(Dispatchers.IO) { ttsService.getCacheSize() }
-                                withContext(Dispatchers.IO) { ttsService.clearAllCache() }
-                                clearedSize
-                            }.onSuccess { clearedSize ->
-                                val message = if (clearedSize > 0L) {
-                                    getString(
-                                        R.string.tts_settings_clear_cache_success_with_size,
-                                        Formatter.formatFileSize(context, clearedSize),
-                                    )
-                                } else {
-                                    getString(R.string.tts_settings_clear_cache_success)
-                                }
-                                refreshCacheSize()
-                                AppToastHost.showToast(message)
-                            }.onFailure {
-                                AppToastHost.showFailureToast(it)
-                            }
-                            isClearingCache = false
-                        }
-                    },
-                    enabled = !isActionRunning,
-                ) {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
+                Text(
+                    text = stringResource(R.string.tts_settings_cache_size_label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = cacheSize?.let {
                         stringResource(
-                            if (isClearingCache) R.string.tts_settings_clear_cache_loading
-                            else R.string.tts_settings_clear_cache_action
+                            R.string.tts_settings_cache_size_value,
+                            Formatter.formatFileSize(context, it),
                         )
+                    } ?: stringResource(R.string.tts_settings_cache_size_loading),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+
+            GlassTonalButton(
+                onClick = {
+                    coroutineScope.launch {
+                        isClearingCache = true
+                        runCatching {
+                            val clearedSize = withContext(Dispatchers.IO) { ttsService.getCacheSize() }
+                            withContext(Dispatchers.IO) { ttsService.clearAllCache() }
+                            clearedSize
+                        }.onSuccess { clearedSize ->
+                            val message = if (clearedSize > 0L) {
+                                getString(
+                                    R.string.tts_settings_clear_cache_success_with_size,
+                                    Formatter.formatFileSize(context, clearedSize),
+                                )
+                            } else {
+                                getString(R.string.tts_settings_clear_cache_success)
+                            }
+                            refreshCacheSize()
+                            AppToastHost.showToast(message)
+                        }.onFailure {
+                            AppToastHost.showFailureToast(it)
+                        }
+                        isClearingCache = false
+                    }
+                },
+                enabled = !isActionRunning,
+            ) {
+                Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(
+                        if (isClearingCache) R.string.tts_settings_clear_cache_loading
+                        else R.string.tts_settings_clear_cache_action
                     )
-                }
+                )
             }
         }
 
@@ -628,29 +619,6 @@ private fun ProviderSelector(
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun SettingsSection(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        style = GlassStyle.Medium,
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            content()
-        }
-    }
-}
-
 private fun TTSProviderType.endpointPlaceholderRes(): Int = when (this) {
     TTSProviderType.MIMO -> R.string.tts_settings_mimo_endpoint_placeholder
     TTSProviderType.OPENAI_COMPATIBLE -> R.string.tts_settings_openai_endpoint_placeholder

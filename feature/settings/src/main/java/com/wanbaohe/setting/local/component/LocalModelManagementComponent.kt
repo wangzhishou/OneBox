@@ -20,6 +20,7 @@
 package com.wanbaohe.setting.local.component
 
 import android.content.Context
+import com.shifenmiao.common.localmodel.BoardGameModelSection
 import android.net.Uri
 import androidx.annotation.StringRes
 import com.arkivanov.decompose.ComponentContext
@@ -106,6 +107,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     @ApplicationContext private val context: Context,
     private val aiEngineCatalogManager: AIEngineCatalogManager,
     private val aiEngineManager: AIEngineManager,
+    val boardGameModelSection: dagger.Lazy<BoardGameModelSection>,
     private val localModelRepository: LocalModelRepository,
     private val localModelDeletionCoordinator: LocalModelDeletionCoordinator,
     dispatchersHolder: DispatchersHolder,

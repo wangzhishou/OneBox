@@ -613,7 +613,17 @@ object AppNavigationRegistry {
             staticScreen(
                 screen = Screen.AISettings(),
                 aliases = listOf("ai_engine_settings", "model_settings", "ai_model_settings", "ai_working_model_settings", "working_model_settings")
-            ),
+            ).copy(screenBuilder = { params ->
+                Screen.AISettings(
+                    when (params["tab"]?.trim()?.lowercase()) {
+                        "jev" -> Screen.AISettings.Type.Jev
+                        "local" -> Screen.AISettings.Type.Local
+                        "voice", "tts", "multimodal" -> Screen.AISettings.Type.Voice
+                        "image" -> Screen.AISettings.Type.Image
+                        else -> null // text 或未指定
+                    }
+                )
+            }),
             staticScreen(
                 screen = Screen.SystemPromptManagement,
                 aliases = listOf("system_prompt_management", "prompt_management")

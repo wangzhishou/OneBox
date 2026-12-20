@@ -24,7 +24,7 @@ import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
 import com.arkivanov.decompose.ComponentContext
-import com.wanbaohe.xiangqi.data.local.LocalXiangqiEngine
+import com.wanbaohe.xiangqi.screen.XiangqiModelSection
 import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
 import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.stack.ChildStack
@@ -113,7 +113,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
     private val gameQuery: GameQueryUseCase,
     private val createGame: CreateGameUseCase,
     private val promptDao: PromptDao,
-    private val localEngine: LocalXiangqiEngine,
+    val modelSection: XiangqiModelSection,
     private val engineWeights: XiangqiEngineWeights,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
@@ -180,7 +180,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
      * [isPackaged] 是编译期事实(离线构建没放 jniLibs 时恒为 false),运行期不变;
      * 安装状态由 [XiangqiEngineWeights] 单例持有,所以退出设置页不会中断下载。
      */
-    val isLocalEnginePackaged: Boolean = localEngine.isPackaged()
+    val isLocalEnginePackaged: Boolean = modelSection.isPackaged()
     val localEngineInstallState: StateFlow<XiangqiEngineWeights.InstallState> = engineWeights.state
 
     fun downloadLocalEngine() {
@@ -189,12 +189,6 @@ class XiangqiRouterComponent @AssistedInject constructor(
 
     fun cancelLocalEngineDownload() {
         engineWeights.cancelDownload()
-    }
-
-    /** 先回收引擎进程再删权重:进程可能还持有该文件的映射 */
-    fun deleteLocalEngine() {
-        localEngine.release()
-        engineWeights.deleteWeights()
     }
 
     var preparation by mutableStateOf(GamePreparation())

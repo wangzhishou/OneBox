@@ -21,7 +21,7 @@ package com.wanbaohe.setting.router
 
 sealed class SettingsRoute {
     data object AIFeatureSettings : SettingsRoute()
-    // 「服务与模型」聚合页: 文本引擎 / Jev / 本地模型 / 多模态 Tab
+    // 「服务与模型」聚合页: 文本引擎 / 本地模型 / 语音 / 图片 / Jev
     data class AIServiceHub(val initialTab: AIServiceHubTab = AIServiceHubTab.Text) : SettingsRoute()
     data class AIEngineDetail(val engineName: String, val requestProtocol: String) : SettingsRoute()
     data object AIWorkingModel : SettingsRoute()
@@ -47,5 +47,6 @@ enum class AIServiceHubTab {
     Text,
     Jev,
     Local,
-    Multimodal,
+    Voice,
+    Image,
 }

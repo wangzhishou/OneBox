@@ -1584,22 +1584,22 @@ class ChildProvider @Inject constructor(
             )
         )
 
-        // 语音合成无独立页面, 打开「服务与模型」聚合页的多模态 Tab(保留 Screen 兼容旧链路)
+        // 语音合成无独立页面, 打开「服务与模型」聚合页的语音 Tab(保留 Screen 兼容旧链路)
         Screen.TTSSettings -> NavigationChild.SettingsRouter(
             lifeFactories.get().settingRouterComponentFactory(
                 componentContext = componentContext,
-                route = SettingsRoute.AIServiceHub(AIServiceHubTab.Multimodal),
+                route = SettingsRoute.AIServiceHub(AIServiceHubTab.Voice),
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo,
                 appComponent = null,
             )
         )
 
-        // 图片生成与编辑无独立页面, 打开「服务与模型」聚合页的多模态 Tab
+        // 图片生成与编辑无独立页面, 打开「服务与模型」聚合页的图片 Tab
         Screen.ImageGenerationSettings -> NavigationChild.SettingsRouter(
             lifeFactories.get().settingRouterComponentFactory(
                 componentContext = componentContext,
-                route = SettingsRoute.AIServiceHub(AIServiceHubTab.Multimodal),
+                route = SettingsRoute.AIServiceHub(AIServiceHubTab.Image),
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo,
                 appComponent = null,
@@ -1779,6 +1779,7 @@ private fun Screen.AISettings.Type?.toSettingsRoute(): SettingsRoute = when (thi
         initialProtocol = initialProtocol,
     )
     Screen.AISettings.Type.Local -> SettingsRoute.AIServiceHub(AIServiceHubTab.Local)
-    Screen.AISettings.Type.Multimodal -> SettingsRoute.AIServiceHub(AIServiceHubTab.Multimodal)
+    Screen.AISettings.Type.Voice -> SettingsRoute.AIServiceHub(AIServiceHubTab.Voice)
+    Screen.AISettings.Type.Image -> SettingsRoute.AIServiceHub(AIServiceHubTab.Image)
     Screen.AISettings.Type.Jev -> SettingsRoute.AIServiceHub(AIServiceHubTab.Jev)
 }

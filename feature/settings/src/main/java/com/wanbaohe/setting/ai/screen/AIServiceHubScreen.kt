@@ -26,38 +26,31 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.shifenmiao.core.R as CoreR
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.common.ui.ai.EngineFilterChip
 import com.shifenmiao.imagegeneration.service.ImageGenerationManager
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.tts.TTSConfig
 import com.shifenmiao.tts.service.TTSService
-import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.setting.ai.component.AIEngineSettingsComponent
@@ -66,9 +59,8 @@ import com.wanbaohe.setting.local.component.LocalModelManagementComponent
 import com.wanbaohe.setting.local.screen.LocalModelManagementContent
 import com.wanbaohe.setting.router.AIServiceHubTab
 import com.wanbaohe.settings.R
-import com.shifenmiao.core.R as CoreR
-import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePsychology
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStorage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
@@ -79,7 +71,6 @@ private data class HubTab(
     val icon: ImageVector,
 )
 
-// 「服务与模型」聚合页: 底部导航切换 文本引擎 / 本地模型 / 多模态(语音合成 + 图片生成与编辑)
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AIServiceHubScreen(
@@ -91,7 +82,7 @@ fun AIServiceHubScreen(
     imageGenerationManager: ImageGenerationManager,
     onGoBack: () -> Unit,
 ) {
-    // 「服务与模型」聚合页: 底部导航切换 文本引擎 / Jev / 本地模型 / 多模态(语音合成 + 图片生成与编辑)
+    // 「服务与模型」聚合页: 底部导航切换 文本引擎 / 本地模型 / 语音 / 图片 / Jev
     // 本地模型(端侧 LiteRT-LM)仅海外渠道(google / foss)开放,
     // 与原 Profile 入口按 isOverseas 过滤的可见性保持一致
     val tabs = remember {
@@ -101,6 +92,29 @@ fun AIServiceHubScreen(
                     key = AIServiceHubTab.Text,
                     titleRes = R.string.ai_service_hub_tab_text,
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineText,
+                )
+            )
+            if (OnDeviceAiCapabilities.fromFlavor().isLocalModelManagementSupported) {
+                add(
+                    HubTab(
+                        key = AIServiceHubTab.Local,
+                        titleRes = R.string.ai_service_hub_tab_local,
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage,
+                    )
+                )
+            }
+            add(
+                HubTab(
+                    key = AIServiceHubTab.Voice,
+                    titleRes = CoreR.string.ai_input_voice,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMic,
+                )
+            )
+            add(
+                HubTab(
+                    key = AIServiceHubTab.Image,
+                    titleRes = CoreR.string.ai_input_image,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
                 )
             )
             // Jev(TypeSafe) 国内无备案, 仅海外渠道展示
@@ -113,25 +127,9 @@ fun AIServiceHubScreen(
                     )
                 )
             }
-            if (OnDeviceAiCapabilities.fromFlavor().isLocalModelManagementSupported) {
-                add(
-                    HubTab(
-                        key = AIServiceHubTab.Local,
-                        titleRes = R.string.ai_service_hub_tab_local,
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage,
-                    )
-                )
-            }
-            add(
-                HubTab(
-                    key = AIServiceHubTab.Multimodal,
-                    titleRes = R.string.ai_service_hub_tab_multimodal,
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
-                )
-            )
         }
     }
-    var selectedTab by remember {
+    var selectedTab by remember(initialTab) {
         mutableStateOf(
             tabs.firstOrNull { it.key == initialTab }?.key ?: AIServiceHubTab.Text
         )
@@ -208,7 +206,7 @@ fun AIServiceHubScreen(
                         AIServiceHubTab.Jev -> AIEngineSettingsContent(
                             component = engineComponent,
                             modifier = Modifier.fillMaxSize(),
-                            engineFilter = { it.requestProtocol.isNonChat },
+                            engineFilter = { it.requestProtocol == AiRequestProtocol.JEV },
                             emptyMessageRes = R.string.ai_engine_jev_list_empty,
                         )
 
@@ -219,10 +217,20 @@ fun AIServiceHubScreen(
                             )
                         }
 
-                        AIServiceHubTab.Multimodal -> MultimodalSettingsContent(
-                            ttsService = ttsService,
-                            networkAudioPlayer = networkAudioPlayer,
-                            imageGenerationManager = imageGenerationManager,
+                        AIServiceHubTab.Voice -> {
+                            val config by remember(ttsService) { ttsService.observeConfig() }
+                                .collectAsState(initial = TTSConfig())
+                            TTSSettingsContent(
+                                config = config,
+                                ttsService = ttsService,
+                                networkAudioPlayer = networkAudioPlayer,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+
+                        AIServiceHubTab.Image -> ImageGenerationSettingsContent(
+                            manager = imageGenerationManager,
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
@@ -260,76 +268,4 @@ private fun HubBottomBar(
         },
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-private enum class MultimodalSection {
-    TTS,
-    Image,
-}
-
-// 多模态 Tab: 顶部「语音合成 / 图片生成与编辑」筛选切换,
-// 每个选项展示完整原详情页内容(占满剩余高度), 默认语音合成
-@Composable
-private fun MultimodalSettingsContent(
-    ttsService: TTSService,
-    networkAudioPlayer: NetworkAudioPlayer,
-    imageGenerationManager: ImageGenerationManager,
-) {
-    val ttsConfig by ttsService.observeConfig().collectAsState(initial = TTSConfig())
-    var section by remember { mutableStateOf(MultimodalSection.TTS) }
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            EngineFilterChip(
-                text = stringResource(CoreR.string.profile_item_tts_settings),
-                isSelected = section == MultimodalSection.TTS,
-                onClick = { section = MultimodalSection.TTS },
-                leadingIcon = multimodalCheckIcon(selected = section == MultimodalSection.TTS),
-            )
-            EngineFilterChip(
-                text = stringResource(CoreR.string.profile_item_image_generation_settings),
-                isSelected = section == MultimodalSection.Image,
-                onClick = { section = MultimodalSection.Image },
-                leadingIcon = multimodalCheckIcon(selected = section == MultimodalSection.Image),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-        ) {
-            when (section) {
-                MultimodalSection.TTS -> TTSSettingsContent(
-                    config = ttsConfig,
-                    ttsService = ttsService,
-                    networkAudioPlayer = networkAudioPlayer,
-                    modifier = Modifier.fillMaxSize(),
-                )
-
-                MultimodalSection.Image -> ImageGenerationSettingsContent(
-                    manager = imageGenerationManager,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-    }
-}
-
-// 多模态筛选 chip 的选中对勾;未选中返回 null 不占位
-@Composable
-private fun multimodalCheckIcon(selected: Boolean): (@Composable () -> Unit)? {
-    if (!selected) return null
-    return {
-        Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(16.dp),
-        )
-    }
 }
