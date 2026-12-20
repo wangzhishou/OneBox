@@ -203,10 +203,12 @@ internal fun glassVeil(
         val hued = if (hueMix > 0.004f) lerp(base, surfaceTint, hueMix) else base
         val separated = when {
             step < 0.008f -> hued
+            isLight && hasWallpaper -> hued
             isLight -> lerp(hued, scrimColor, (step * 0.12f).coerceAtMost(0.02f))
             else -> lerp(hued, primaryContainer, (step * 0.24f).coerceAtMost(0.08f))
         }
-        // 卡片继承调用方传入的 M3 容器色，白霜只保留轻微的玻璃质感，不替代主题色。
+        // 卡片继承调用方传入的 M3 容器色；浅色壁纸模式下提高白霜占比让卡片清透提亮、避免发灰，
+        // 纯色白底模式保持克制白霜以留出与 surface 的层次差。
         // 浅色中性控件不叠白霜，改用低透明 onSurface+surfaceTint 微沉底，避免与卡片顺色；
         // 禁用态控件严格对齐 M3 规范（onSurface @ 12%），避免被按钮/卡片底色覆写为 40% 重灰。
         val isDisabledControl = isControl && !enabled
@@ -218,7 +220,7 @@ internal fun glassVeil(
             isNeutralControl -> if (hasWallpaper) 0.11f else 0.09f
             isControl && isLight -> 0.18f
             isControl -> 0.04f
-            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.12f else 0.08f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.42f else 0.28f
             isLight && plain -> 0.16f
             hasWallpaper -> 0.14f
             else -> 0.12f
@@ -232,7 +234,7 @@ internal fun glassVeil(
                 isNeutralControl -> 0.14f
                 isControl && isLight -> 0.22f
                 isControl -> 0.08f
-                isLight && hasWallpaper -> 0.18f
+                isLight && hasWallpaper -> 0.48f
                 isLight -> 0.32f
                 hasWallpaper -> 0.26f
                 else -> 0.22f
@@ -248,7 +250,7 @@ internal fun glassVeil(
             isControl && isLight -> 0.58f
             isControl && plain -> 0.46f
             isControl -> 0.48f
-            isLight && hasWallpaper -> 0.40f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.20f else 0.46f
             isLight && plain -> if (hueRoom > 0.35f) 0.14f else 0.40f
             hasWallpaper -> 0.40f
             else -> 0.36f
@@ -269,8 +271,8 @@ internal fun glassVeil(
                     isNeutralControl -> 0.34f
                     isControl && isLight -> 0.70f
                     isControl -> 0.60f
-                    isLight && hasWallpaper -> 0.54f
-                    isLight -> 0.50f
+                    isLight && hasWallpaper -> 0.62f
+                    isLight -> 0.48f
                     hasWallpaper -> 0.54f
                     else -> 0.46f
                 },

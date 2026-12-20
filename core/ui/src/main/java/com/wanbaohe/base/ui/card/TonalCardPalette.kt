@@ -43,7 +43,6 @@ import com.t8rin.dynamic.theme.LocalDynamicThemeState
 import com.t8rin.dynamic.theme.PaletteStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.theme.GUARD_CONTAINER_MAX_CHROMA
-import com.wanbaohe.core.ui.theme.blend
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 
@@ -80,6 +79,25 @@ private const val DARK_CARD_CONTENT_CHROMA = 24f
 private const val DARK_CARD_CONTENT_TONE = 88f
 private const val ACHROMATIC_CHROMA = 8f
 
+/**
+ * 三色轮换（主色 / 次要色 / 第三色）：严格保留主题原始色相，仅统一 HCT 明度并把色度收拢到温和区间，
+ * 既忠实反映主题编辑器里选定的三色，又避免双列网格出现偏灰槽位或各色饱和度跳变。
+ */
+private const val CYCLE_LIGHT_CONTAINER_MIN_CHROMA = 18f
+private const val CYCLE_LIGHT_CONTAINER_MAX_CHROMA = 30f
+private const val CYCLE_LIGHT_CONTAINER_TONE = 84f
+private const val CYCLE_LIGHT_CONTENT_MIN_CHROMA = 24f
+private const val CYCLE_LIGHT_CONTENT_MAX_CHROMA = 42f
+private const val CYCLE_LIGHT_CONTENT_TONE = 30f
+private const val CYCLE_DARK_CONTAINER_MIN_CHROMA = 16f
+private const val CYCLE_DARK_CONTAINER_MAX_CHROMA = 24f
+private const val CYCLE_DARK_CONTAINER_TONE = 30f
+private const val CYCLE_DARK_CONTENT_MIN_CHROMA = 16f
+private const val CYCLE_DARK_CONTENT_MAX_CHROMA = 24f
+private const val CYCLE_DARK_CONTENT_TONE = 88f
+private const val CARD_DESCRIPTION_ALPHA = 0.72f
+private const val CARD_SUPPORTING_ALPHA = 0.68f
+
 private fun normalizeInHct(
     color: Color,
     chroma: Float,
@@ -92,9 +110,23 @@ private fun normalizeInHct(
     return Color(ColorUtils.M3HCTToColor(hct[0], targetChroma, tone))
 }
 
+private fun harmonizeInHct(
+    color: Color,
+    minChroma: Float,
+    maxChroma: Float,
+    tone: Float,
+): Color {
+    if (color == Color.Transparent || color == Color.Unspecified) return color
+    val hct = FloatArray(3)
+    ColorUtils.colorToM3HCT(color.toArgb(), hct)
+    val isAchromatic = (color.red == color.green && color.green == color.blue) || hct[1] < ACHROMATIC_CHROMA
+    val targetChroma = if (isAchromatic) 0f else hct[1].coerceIn(minChroma, maxChroma)
+    return Color(ColorUtils.M3HCTToColor(hct[0], targetChroma, tone))
+}
+
 private data class CardColors(val container: Color, val content: Color)
 
-/** 保留原始种子的色相与低色度。背景色生成卡片时不经过全局中性色板的降彩。 */
+/** 保留原始种子的色相与低色度。 */
 private fun Color.cardColors(isLight: Boolean): CardColors {
     val hct = FloatArray(3)
     ColorUtils.colorToM3HCT(toArgb(), hct)
@@ -112,35 +144,27 @@ private fun Color.cardColors(isLight: Boolean): CardColors {
 private fun ColorTuple.cardColors(isLight: Boolean, adjustedScheme: ColorScheme?): List<CardColors?>? {
     // 反色、色觉辅助或非默认对比度应沿用处理后的配色，单色主题仍共用主色容器。
     if (adjustedScheme != null) {
-        if (primary != secondary || primary != tertiary || primary != surface) return null
+        if (primary != secondary || primary != tertiary) return null
         val pair = CardColors(adjustedScheme.primaryContainer, adjustedScheme.onPrimaryContainer)
-        return List(4) { pair }
+        return List(3) { pair }
     }
     val first = primary.cardColors(isLight)
     fun resolve(seed: Color?) = if (seed == primary) first else seed?.cardColors(isLight)
-    return listOf(first, resolve(secondary), resolve(tertiary), resolve(surface))
+    return listOf(first, resolve(secondary), resolve(tertiary))
 }
 
-/** 顺序与主题编辑器一致。动态主题、缺省槽位和局部主题直接使用已生效的容器配对。 */
+/** 仅按主色、次要色、第三色三槽循环，与主题编辑器的前景三色严格对应，双列网格自然交错。 */
 private class TonalCardCycle(
     val scheme: ColorScheme,
     private val custom: List<CardColors?>? = null,
+    private val preserveContrast: Boolean = false,
 ) {
-    private val supporting = scheme.onSurfaceVariant.blend(scheme.outline, 0.24f)
-    private val supportingLuminance = supporting.luminance() + 0.05f
+    private val isLight = scheme.surface.luminance() > 0.5f
 
-    // 用实色容器校验小字。对比不足时保留正文色，避免浅化后分类和评论难以辨认。
-    private fun supportingColor(background: Color): Color {
-        val base = background.luminance() + 0.05f
-        val contrast = maxOf(base, supportingLuminance) / minOf(base, supportingLuminance)
-        return if (contrast >= 4.5f) supporting else scheme.onSurfaceVariant
-    }
-
-    private fun palette(index: Int, container: Color, content: Color): TonalCardPalette {
-        val pair = custom?.get(index)
-        val background = pair?.container ?: container
-        val foreground = pair?.content ?: content
-        val metadata = supportingColor(background)
+    private fun buildPalette(background: Color, foreground: Color): TonalCardPalette {
+        // 卡内文字与辅助元信息跟随各自卡片主色并分三阶（标题 100%、简介 72%、分类/评论/更多 68%）。
+        val description = foreground.copy(alpha = CARD_DESCRIPTION_ALPHA)
+        val supporting = foreground.copy(alpha = CARD_SUPPORTING_ALPHA)
         return TonalCardPalette(
             containerColor = background,
             iconContentColor = foreground,
@@ -148,21 +172,50 @@ private class TonalCardCycle(
             actionContainerColor = scheme.surfaceContainer,
             actionContentColor = foreground,
             tagBackgroundColor = background,
-            tagTextColor = metadata,
+            tagTextColor = supporting,
             titleColor = foreground,
-            descriptionColor = scheme.onSurfaceVariant,
-            supportingContentColor = metadata,
+            descriptionColor = description,
+            supportingContentColor = supporting,
             accentColor = foreground,
         )
     }
 
-    private val palettes = with(scheme) {
+    private fun palette(
+        index: Int,
+        fallbackContainer: Color,
+        fallbackContent: Color,
+    ): TonalCardPalette {
+        val pair = custom?.get(index)
+        val rawBg = pair?.container ?: fallbackContainer
+        val rawFg = pair?.content ?: fallbackContent
+        val background = if (preserveContrast) {
+            rawBg
+        } else {
+            harmonizeInHct(
+                color = rawBg,
+                minChroma = if (isLight) CYCLE_LIGHT_CONTAINER_MIN_CHROMA else CYCLE_DARK_CONTAINER_MIN_CHROMA,
+                maxChroma = if (isLight) CYCLE_LIGHT_CONTAINER_MAX_CHROMA else CYCLE_DARK_CONTAINER_MAX_CHROMA,
+                tone = if (isLight) CYCLE_LIGHT_CONTAINER_TONE else CYCLE_DARK_CONTAINER_TONE,
+            )
+        }
+        val foreground = if (preserveContrast) {
+            rawFg
+        } else {
+            harmonizeInHct(
+                color = rawFg,
+                minChroma = if (isLight) CYCLE_LIGHT_CONTENT_MIN_CHROMA else CYCLE_DARK_CONTENT_MIN_CHROMA,
+                maxChroma = if (isLight) CYCLE_LIGHT_CONTENT_MAX_CHROMA else CYCLE_DARK_CONTENT_MAX_CHROMA,
+                tone = if (isLight) CYCLE_LIGHT_CONTENT_TONE else CYCLE_DARK_CONTENT_TONE,
+            )
+        }
+        return buildPalette(background, foreground)
+    }
+
+    private val palettes: Array<TonalCardPalette> = with(scheme) {
         arrayOf(
             palette(0, primaryContainer, onPrimaryContainer),
             palette(1, secondaryContainer, onSecondaryContainer),
             palette(2, tertiaryContainer, onTertiaryContainer),
-            // 中性卡的标题和图标比正文更醒目，自定义第四色仍优先使用自己的前景色。
-            palette(3, surfaceContainerHighest, onSurfaceVariant.blend(onSurface, 0.5f)),
         )
     }
 
@@ -175,17 +228,20 @@ private val LocalTonalCardCycle = compositionLocalOf<TonalCardCycle?> { null }
 internal fun ProvideTonalCardPalettes(content: @Composable () -> Unit) {
     val settings = LocalSettingsState.current
     val scheme = MaterialTheme.colorScheme
+    val isAdjusted = settings.isInvertThemeColors ||
+        settings.colorBlindType != null ||
+        settings.themeContrastLevel != 0.0
     // 与主题编辑器保持一致，单种子风格的其余三色由主题派生。
     val custom = if (!settings.isDynamicColors && settings.themeStyle == PaletteStyle.TonalSpot) {
         val seeds = LocalDynamicThemeState.current.colorTuple.value
-        val adjustedScheme = scheme.takeIf {
-            settings.isInvertThemeColors || settings.colorBlindType != null || settings.themeContrastLevel != 0.0
-        }
+        val adjustedScheme = scheme.takeIf { isAdjusted }
         // 主题过渡会逐帧产生新 scheme，原色到 HCT 的转换只在种子或日夜模式改变时执行。
         val isLight = !settings.isNightMode
         remember(seeds, isLight, adjustedScheme) { seeds.cardColors(isLight, adjustedScheme) }
     } else null
-    val cycle = remember(scheme, custom) { TonalCardCycle(scheme, custom) }
+    val cycle = remember(scheme, custom, isAdjusted) {
+        TonalCardCycle(scheme, custom, preserveContrast = isAdjusted)
+    }
     CompositionLocalProvider(LocalTonalCardCycle provides cycle, content = content)
 }
 

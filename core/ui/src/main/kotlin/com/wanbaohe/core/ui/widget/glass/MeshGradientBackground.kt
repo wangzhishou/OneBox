@@ -20,7 +20,6 @@
 package com.wanbaohe.core.ui.widget.glass
 
 import android.os.Build
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -42,9 +41,10 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.core.graphics.ColorUtils
-import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.AsyncImage
 import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import kotlin.math.pow
 
 @Composable
 fun MeshGradientBackground(
@@ -58,6 +58,7 @@ fun MeshGradientBackground(
     val settingsState = LocalSettingsState.current
     val scheme = MaterialTheme.colorScheme
     val surfaceColor = scheme.surface
+    val isDark = surfaceColor.luminance() < 0.5f
     val shouldRenderMeshGradient = settingsState.isMeshGradientBackgroundEnabled
     val backgroundImageUri = settingsState.customBackgroundImageUri
 
@@ -70,18 +71,33 @@ fun MeshGradientBackground(
                     .background(surfaceColor)
             ) {
                 if (backgroundImageUri != null) {
-                    Image(
-                        painter = rememberAsyncImagePainter(model = backgroundImageUri),
+                    // 使用 AsyncImage 替代无尺寸约束的 rememberAsyncImagePainter，
+                    // 按容器实际像素尺寸降采样解码壁纸，避免原图全分辨率占显存与主线程纹理上传卡顿。
+                    AsyncImage(
+                        model = backgroundImageUri,
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                     )
-                    val overlayAlpha = settingsState.customBackgroundOverlayAlpha
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(surfaceColor.copy(alpha = overlayAlpha))
-                    )
+                    val rawAlpha = settingsState.customBackgroundOverlayAlpha.coerceIn(0f, 1f)
+                    val overlayColor = remember(surfaceColor, isDark, rawAlpha) {
+                        if (isDark) {
+                            // 暗色模式：用更深净的近黑底色并采用平滑抬升曲线，
+                            // 保持 0%/100% 端点连续，同时让默认 40% 档位落到约 59% 有效压暗、不混灰。
+                            val darkBase = lerp(Color.Black, surfaceColor, 0.35f)
+                            val darkAlpha = (1f - (1f - rawAlpha).pow(1.75f)).coerceIn(0f, 1f)
+                            darkBase.copy(alpha = darkAlpha)
+                        } else {
+                            surfaceColor.copy(alpha = rawAlpha)
+                        }
+                    }
+                    if (overlayColor.alpha > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(overlayColor)
+                        )
+                    }
                 }
 
                 if (shouldRenderMeshGradient) {
