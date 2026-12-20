@@ -21,17 +21,20 @@ import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,9 +49,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shifenmiao.core.R
 import com.shifenmiao.model.tts.TTSProviderType
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.GlassButton
-import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.model.speech.SpeechEngineStatus
@@ -65,51 +77,73 @@ internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStu
         label = { Text(stringResource(R.string.voice_studio_tab_tts)) },
         minLines = 5, maxLines = 12, modifier = Modifier.fillMaxWidth(),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.ttsProviders.sortedByDescending { it.type == TTSProviderType.SYSTEM }.forEach { provider ->
-            GlassFilterChip(
-                selected = provider.type == state.selectedTtsProvider,
-                onClick = { component.selectTtsProvider(provider.type) },
-                label = {
-                    Text(when (provider.type) {
-                        TTSProviderType.SYSTEM -> stringResource(R.string.ai_input_system)
-                        TTSProviderType.MIMO -> "MiMo"
-                        TTSProviderType.OPENAI_COMPATIBLE -> "OpenAI"
-                    })
-                },
-            )
-        }
-    }
     val ready = state.ttsStatus == SpeechEngineStatus.Ready
     when {
         state.ttsStatus == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
         !ready -> {
             StudioError(if (state.ttsStatus == SpeechEngineStatus.NeedsApiConfig)
                 R.string.ai_chat_engine_unavailable_configure_connection else R.string.voice_studio_unavailable)
-            GlassTonalButton(onClick = component::openSettings) { Text(stringResource(R.string.profile_item_tts_settings)) }
+            FlexBox(
+                modifier = Modifier.fillMaxWidth(),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    justifyContent(FlexJustifyContent.End)
+                    columnGap(8.dp)
+                    rowGap(8.dp)
+                },
+            ) {
+                GlassTonalButton(onClick = component::openSettings) {
+                    ButtonIconText(Icons.Outlined.LineSettings, stringResource(R.string.profile_item_tts_settings))
+                }
+            }
         }
         else -> {
-            if (state.proxy) Text(stringResource(R.string.voice_studio_proxy), style = MaterialTheme.typography.bodySmall)
             VoicePicker(component, state)
             if (state.selectedTtsProvider != TTSProviderType.MIMO) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Text(stringResource(R.string.voice_studio_speed))
-                    StudioSlider(state.speed.toFloat(), .5f..2f, Modifier.weight(1f)) {
-                        component.updateSpeed((it * 20).toInt() / 20.0)
-                    }
+                    EnhancedSlider(
+                        value = state.speed.toFloat(),
+                        onValueChange = { component.updateSpeed((it * 20).toInt() / 20.0) },
+                        valueRange = 0.5f..2f,
+                        modifier = Modifier.weight(1f),
+                    )
                     Text("%.2f×".format(state.speed))
                 }
             }
         }
     }
     StudioError(state.ttsError)
-    GlassButton(
-        onClick = { component.synthesize() }, modifier = Modifier.fillMaxWidth(),
-        enabled = ready && !state.isSynthesizing && state.draft.isNotBlank(),
-    ) { Text(stringResource(R.string.voice_studio_synthesize)) }
+    FlexBox(
+        modifier = Modifier.fillMaxWidth(),
+        config = {
+            wrap(FlexWrap.Wrap)
+            justifyContent(FlexJustifyContent.End)
+            columnGap(8.dp)
+            rowGap(8.dp)
+        },
+    ) {
+        if (ready) {
+            val sample = stringResource(R.string.voice_studio_preview)
+            GlassTonalButton(
+                onClick = { component.synthesize(sample) },
+                enabled = !state.isSynthesizing,
+            ) {
+                ButtonIconText(Icons.Outlined.LineVolumeUp, stringResource(R.string.voice_studio_listen))
+            }
+        }
+        GlassButton(
+            onClick = { component.synthesize() },
+            enabled = ready && !state.isSynthesizing && state.draft.isNotBlank(),
+        ) {
+            ButtonIconText(Icons.Outlined.LineGraphicEq, stringResource(R.string.voice_studio_synthesize))
+        }
+    }
     if (state.isSynthesizing) LinearProgressIndicator(Modifier.fillMaxWidth())
     state.synthesizedAudioPath?.let { AudioResult(component, it, state.audioSize) }
-    StudioHistory(component)
 }
 
 @Composable
@@ -125,17 +159,35 @@ private fun AudioResult(component: VoiceStudioComponent, path: String, size: Lon
     val duration = DateUtils.formatElapsedTime(playback.duration / 1000)
     val time = if (playback.duration > 0) "$position / $duration  ·  " else ""
     Text("$time${extension.uppercase()}  ·  ${Formatter.formatShortFileSize(LocalContext.current, size)}")
-    if (playback.duration > 0) StudioSlider(playback.position.toFloat(), 0f..playback.duration.toFloat()) {
-        component.player.seek(it.toLong())
+    if (playback.duration > 0) {
+        EnhancedSlider(
+            value = playback.position.toFloat().coerceIn(0f, playback.duration.toFloat()),
+            onValueChange = { component.player.seek(it.toLong()) },
+            valueRange = 0f..playback.duration.toFloat(),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlexBox(
+        modifier = Modifier.fillMaxWidth(),
+        config = {
+            wrap(FlexWrap.Wrap)
+            justifyContent(FlexJustifyContent.End)
+            columnGap(8.dp)
+            rowGap(8.dp)
+        },
+    ) {
         GlassTonalButton(onClick = component::togglePlayback) {
-            Text(stringResource(if (playback.playing) R.string.ai_duel_pause else R.string.video_tools_play))
+            ButtonIconText(
+                if (playback.playing) Icons.Outlined.LinePause else Icons.Outlined.LinePlay,
+                stringResource(if (playback.playing) R.string.ai_duel_pause else R.string.video_tools_play),
+            )
         }
         GlassTonalButton(onClick = { save.launch("OneBox-${System.currentTimeMillis()}.$extension") }) {
-            Text(stringResource(R.string.save_file))
+            ButtonIconText(Icons.Outlined.LineSave, stringResource(R.string.save_file))
         }
-        GlassTonalButton(onClick = { component.deliver(true) }) { Text(stringResource(R.string.video_tools_share)) }
+        GlassTonalButton(onClick = { component.deliver(true) }) {
+            ButtonIconText(Icons.Outlined.LineShare, stringResource(R.string.video_tools_share))
+        }
     }
 }
 
@@ -150,77 +202,94 @@ private fun voiceLabel(voice: SpeechVoiceOption?): String {
 private fun VoicePicker(component: VoiceStudioComponent, state: VoiceStudioUiState) {
     var visible by remember { mutableStateOf(false) }
     val current = state.ttsVoices.find { it.id == state.selectedVoiceId }
-    val sample = stringResource(R.string.voice_studio_preview)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassTonalButton(onClick = { visible = true }, modifier = Modifier.weight(1f)) {
-            Text("${stringResource(R.string.voice_studio_voice)} · ${voiceLabel(current)}")
-        }
-        GlassTonalButton(onClick = { component.synthesize(sample) }, enabled = !state.isSynthesizing) {
-            Text(stringResource(R.string.voice_studio_listen))
+    FlexBox(
+        modifier = Modifier.fillMaxWidth(),
+        config = {
+            wrap(FlexWrap.Wrap)
+            justifyContent(FlexJustifyContent.End)
+            columnGap(8.dp)
+            rowGap(8.dp)
+        },
+    ) {
+        GlassTonalButton(onClick = { visible = true }) {
+            ButtonIconText(
+                Icons.Outlined.LineGraphicEq,
+                "${stringResource(R.string.voice_studio_voice)} · ${voiceLabel(current)}",
+            )
         }
     }
-    EnhancedModalBottomSheet(visible = visible, onDismiss = { visible = it }) {
+    EnhancedModalBottomSheet(
+        visible = visible,
+        onDismiss = { visible = it },
+        title = stringResource(R.string.voice_studio_voice),
+        nestedScrollEnabled = true,
+    ) {
         var filter by remember { mutableStateOf("") }
-        GlassOutlinedTextField(filter, { filter = it }, Modifier.fillMaxWidth().padding(16.dp),
-            label = { Text(stringResource(R.string.search)) }, singleLine = true)
-        val indexedVoices = remember(state.ttsVoices) {
-            val defaultLang = Locale.getDefault().language
-            state.ttsVoices.map { voice ->
-                val locale = Locale.forLanguageTag(voice.languageTag)
-                val displayName = locale.displayName
-                Triple(
-                    voice,
-                    "$displayName ${voice.languageTag} ${voice.displayName} ${voice.id}".lowercase(Locale.ROOT),
-                    locale.language == defaultLang,
-                )
-            }.sortedByDescending { it.third }
-        }
-        val voices = remember(indexedVoices, filter) {
-            val query = filter.trim().lowercase(Locale.ROOT)
-            if (query.isEmpty()) indexedVoices.map { it.first }
-            else indexedVoices.filter { it.second.contains(query) }.map { it.first }
-        }
-        LazyColumn(Modifier.heightIn(max = 420.dp).padding(horizontal = 16.dp)) {
-            if (voices.isEmpty()) item { Text(stringResource(R.string.load_empty_toast)) }
-            items(voices, key = { it.id }, contentType = { "voice" }) { voice ->
-                GlassFilterChip(
-                    selected = voice.id == state.selectedVoiceId,
-                    onClick = { component.selectVoice(voice.id); visible = false },
-                    label = { Text(voiceLabel(voice)) },
-                )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding(),
+        ) {
+            GlassOutlinedTextField(
+                value = filter,
+                onValueChange = { filter = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                label = { Text(stringResource(R.string.search)) },
+                singleLine = true,
+            )
+            val indexedVoices = remember(state.ttsVoices) {
+                val defaultLang = Locale.getDefault().language
+                state.ttsVoices.map { voice ->
+                    val locale = Locale.forLanguageTag(voice.languageTag)
+                    val displayName = locale.displayName
+                    Triple(
+                        voice,
+                        "$displayName ${voice.languageTag} ${voice.displayName} ${voice.id}".lowercase(Locale.ROOT),
+                        locale.language == defaultLang,
+                    )
+                }.sortedByDescending { it.third }
             }
-        }
-    }
-}
-
-@Composable
-private fun StudioHistory(component: VoiceStudioComponent) {
-    var visible by remember { mutableStateOf(false) }
-    GlassTonalButton(onClick = { visible = true }) { Text(stringResource(R.string.history)) }
-    EnhancedModalBottomSheet(visible = visible, onDismiss = { visible = it }) {
-        val entries by component.history.collectAsStateWithLifecycle(initialValue = emptyList())
-        if (entries.isEmpty()) Text(stringResource(R.string.ai_duel_history_empty), Modifier.padding(24.dp))
-        LazyColumn(Modifier.heightIn(max = 460.dp).padding(horizontal = 16.dp)) {
-            items(entries, key = { it.id }, contentType = { "recording" }) { entry ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    GlassTonalButton(onClick = { component.restore(entry); visible = false }, modifier = Modifier.weight(1f)) {
-                        Text(entry.text, maxLines = 2)
-                    }
-                    GlassTonalButton(onClick = { component.delete(entry) }) { Text(stringResource(R.string.delete)) }
+            val voices = remember(indexedVoices, filter) {
+                val query = filter.trim().lowercase(Locale.ROOT)
+                if (query.isEmpty()) indexedVoices.map { it.first }
+                else indexedVoices.filter { it.second.contains(query) }.map { it.first }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp),
+            ) {
+                if (voices.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.load_empty_toast),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                    )
+                } else {
+                    DataSelector(
+                        value = state.selectedVoiceId,
+                        onValueChange = {
+                            component.selectVoice(it)
+                            visible = false
+                        },
+                        entries = voices.map { it.id },
+                        title = null,
+                        titleIcon = null,
+                        itemContentText = { id ->
+                            voiceLabel(voices.find { it.id == id })
+                        },
+                        canExpand = false,
+                        wrapItems = true,
+                        behaveAsContainer = false,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    )
                 }
             }
         }
     }
-}
-
-@Composable
-private fun StudioSlider(
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    modifier: Modifier = Modifier,
-    change: (Float) -> Unit,
-) {
-    val state = remember(range) { SliderState(value = value, trackRange = range) }
-    state.value = value.coerceIn(range)
-    Slider(state = state, onValueChange = change, onValueChangeFinished = {}, modifier = modifier)
 }

@@ -29,17 +29,17 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexAlignContent
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -48,6 +48,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGri
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,6 +71,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
@@ -81,7 +83,6 @@ import com.wanbaohe.core.ui.widget.text.TitleItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 
 @Composable
 fun <T : Any> DataSelector(
@@ -101,7 +102,7 @@ fun <T : Any> DataSelector(
     selectedItemColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
     initialExpanded: Boolean = false,
     canExpand: Boolean = true,
-    // 换行铺开。横向懒列表会把视口边缘的 chip 切掉一截，算法名这类长列表用这个。
+    // 换行铺开（底层使用 FlexBox）；收起时单行横向滚动并将已选项置顶。
     wrapItems: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(8.dp),
     behaveAsContainer: Boolean = true,
@@ -194,20 +195,23 @@ fun <T : Any> DataSelector(
         }
 
         if (wrapItems) {
-            // 收起只留一整行完整 chip；放不下的换到下一行，不再从中间切开。
-            val shownEntries = if (canExpand && !expanded) {
+            val isCollapsed = canExpand && !expanded
+            val shownEntries = if (isCollapsed) {
                 entries.pinSelectedFirst(value, itemEqualityDelegate)
             } else {
                 entries
             }
-            FlowRow(
+            FlexBox(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(if (isCollapsed) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
                     .padding(contentPadding)
                     .animateContentSize(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxLines = if (canExpand && !expanded) 1 else Int.MAX_VALUE,
+                config = {
+                    wrap(if (isCollapsed) FlexWrap.NoWrap else FlexWrap.Wrap)
+                    columnGap(8.dp)
+                    rowGap(8.dp)
+                },
             ) {
                 shownEntries.forEach { item ->
                     ChipItem(

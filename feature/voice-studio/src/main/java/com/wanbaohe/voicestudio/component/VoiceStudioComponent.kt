@@ -115,14 +115,31 @@ class VoiceStudioComponent @AssistedInject constructor(
             saved = latest
             selectTtsProvider(latest.providerType.takeIf { type -> choices.any { it.type == type } }
                 ?: TTSProviderType.SYSTEM, useDefaults = true)
-        } else if (state.value.activeTab == VoiceStudioTab.TTS) refreshVoices()
+        } else if (state.value.activeTab != VoiceStudioTab.STT) {
+            refreshVoices()
+        }
     }
 
     fun selectTab(tab: VoiceStudioTab) {
         if (state.value.activeTab == tab) return
         release()
         state.update { it.copy(activeTab = tab) }
-        if (tab == VoiceStudioTab.TTS) refreshVoices() else recognition.refresh()
+        when (tab) {
+            VoiceStudioTab.STT -> recognition.refresh()
+            VoiceStudioTab.TTS -> refreshVoices()
+            VoiceStudioTab.SETTINGS -> {
+                recognition.refresh()
+                refreshVoices()
+            }
+        }
+    }
+
+    fun openHistory() {
+        state.update { it.copy(route = VoiceStudioRoute.History) }
+    }
+
+    fun closeHistory() {
+        state.update { it.copy(route = VoiceStudioRoute.Main) }
     }
 
     fun openSettings() = onNavigate(Screen.TTSSettings)
@@ -251,10 +268,19 @@ class VoiceStudioComponent @AssistedInject constructor(
     fun restore(entry: TTSAudioEntry) {
         if (choices.none { it.type == entry.providerType }) {
             updateDraft(entry.text)
+            state.update { it.copy(route = VoiceStudioRoute.Main, activeTab = VoiceStudioTab.TTS) }
             return
         }
         selectTtsProvider(entry.providerType)
-        state.update { it.copy(draft = entry.text, selectedVoiceId = entry.voice, speed = entry.speed) }
+        state.update {
+            it.copy(
+                route = VoiceStudioRoute.Main,
+                activeTab = VoiceStudioTab.TTS,
+                draft = entry.text,
+                selectedVoiceId = entry.voice,
+                speed = entry.speed,
+            )
+        }
         synthesis = componentScope.launch { showAudio(File(entry.filePath), true) }
     }
 

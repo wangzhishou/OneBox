@@ -27,11 +27,13 @@ import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,20 +45,26 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.StateFlow
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUpload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassButton
-import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.model.speech.SpeechEngineStatus
@@ -64,6 +72,8 @@ import com.wanbaohe.model.speech.SttProviderType
 import com.wanbaohe.voicestudio.component.VoiceStudioComponent
 import com.wanbaohe.voicestudio.component.VoiceStudioTab
 import com.wanbaohe.voicestudio.component.VoiceStudioUiState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStudioUiState) {
@@ -78,44 +88,73 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) {
         if (it != null) component.deliver(false, it)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.sttProviders.forEach { provider ->
-            GlassFilterChip(
-                selected = provider.providerType == state.selectedSttProvider,
-                onClick = { recognition.select(provider.providerType) },
-                enabled = !state.isRecognizing,
-                label = { Text(stringResource(if (provider.providerType == SttProviderType.CLOUD)
-                    R.string.voice_studio_cloud else R.string.ai_input_system)) },
-            )
-        }
-    }
-    if (state.selectedSttProvider == SttProviderType.CLOUD)
-        Text(stringResource(R.string.voice_studio_cloud_notice), style = MaterialTheme.typography.bodySmall)
     if (state.sttStatus is SpeechEngineStatus.Unavailable) {
         Text(stringResource(R.string.ai_input_voice_unavailable))
-        GlassTonalButton(onClick = {
-            runCatching { context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
-                .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
-        }) { Text(stringResource(R.string.settings)) }
-    }
-    GlassButton(
-        modifier = Modifier.fillMaxWidth(),
-        enabled = !state.finishing && (state.isRecognizing || state.sttStatus == SpeechEngineStatus.Ready),
-        onClick = {
-            when {
-                state.isRecognizing -> recognition.finish()
-                ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-                    PackageManager.PERMISSION_GRANTED -> recognition.start()
-                else -> permission.launch(Manifest.permission.RECORD_AUDIO)
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.End)
+                columnGap(8.dp)
+                rowGap(8.dp)
+            },
+        ) {
+            GlassTonalButton(onClick = {
+                runCatching { context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                    .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
+            }) {
+                ButtonIconText(Icons.Outlined.LineSettings, stringResource(R.string.settings))
             }
+        }
+    }
+    FlexBox(
+        modifier = Modifier.fillMaxWidth(),
+        config = {
+            wrap(FlexWrap.Wrap)
+            justifyContent(FlexJustifyContent.End)
+            columnGap(8.dp)
+            rowGap(8.dp)
         },
     ) {
-        Icon(Icons.Outlined.LineMic, null, Modifier.size(22.dp))
-        Text(stringResource(when {
-            state.importing -> R.string.cancel
-            state.isRecognizing -> R.string.ai_duel_stop
-            else -> R.string.voice_studio_record
-        }))
+        if (!state.isRecognizing) {
+            when (state.fileStatus) {
+                SpeechEngineStatus.Ready -> GlassTonalButton(
+                    onClick = { picker.launch(arrayOf("audio/*")) },
+                ) {
+                    ButtonIconText(Icons.Outlined.LineFileOpen, stringResource(R.string.voice_studio_import))
+                }
+                is SpeechEngineStatus.ModelMissing -> GlassTonalButton(
+                    onClick = component::openModels,
+                ) {
+                    val size = state.fileStatus.sizeHintBytes?.let { Formatter.formatShortFileSize(context, it) }
+                    ButtonIconText(
+                        Icons.Outlined.LineUpload,
+                        listOfNotNull(stringResource(R.string.voice_studio_download), size).joinToString(" · "),
+                    )
+                }
+                else -> Unit
+            }
+        }
+        GlassButton(
+            enabled = !state.finishing && (state.isRecognizing || state.sttStatus == SpeechEngineStatus.Ready),
+            onClick = {
+                when {
+                    state.isRecognizing -> recognition.finish()
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED -> recognition.start()
+                    else -> permission.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            },
+        ) {
+            ButtonIconText(
+                Icons.Outlined.LineMic,
+                stringResource(when {
+                    state.importing -> R.string.cancel
+                    state.isRecognizing -> R.string.ai_duel_stop
+                    else -> R.string.voice_studio_record
+                }),
+            )
+        }
     }
     if (state.isRecognizing) {
         state.recordingSince?.let {
@@ -127,17 +166,6 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
             modifier = Modifier.fillMaxWidth(),
         ) else MicLevelIndicator(recognition.rmsLevel)
         if (state.sttPartialText.isNotBlank()) Text(state.sttPartialText)
-    } else when (state.fileStatus) {
-        SpeechEngineStatus.Ready -> GlassTonalButton(
-            onClick = { picker.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.voice_studio_import)) }
-        is SpeechEngineStatus.ModelMissing -> GlassTonalButton(
-            onClick = component::openModels, modifier = Modifier.fillMaxWidth(),
-        ) {
-            val size = state.fileStatus.sizeHintBytes?.let { Formatter.formatShortFileSize(context, it) }
-            Text(listOfNotNull(stringResource(R.string.voice_studio_download), size).joinToString(" · "))
-        }
-        else -> Unit
     }
     StudioError(state.sttError)
     GlassOutlinedTextField(
@@ -147,20 +175,41 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
     )
     val text = state.sttFinalText
     if (text.isNotBlank() && !state.isRecognizing) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.End)
+                columnGap(8.dp)
+                rowGap(8.dp)
+            },
+        ) {
             GlassTonalButton(onClick = {
                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, text))
                 AppToastHost.showToast(R.string.ai_chat_error_copied)
-            }) { Text(stringResource(R.string.copy)) }
-            GlassTonalButton(onClick = { save.launch("OneBox.txt") }) { Text(stringResource(R.string.save_file)) }
-            GlassTonalButton(onClick = { component.deliver(false) }) { Text(stringResource(R.string.video_tools_share)) }
-            GlassTonalButton(onClick = { recognition.edit("") }) { Text(stringResource(R.string.clear)) }
+            }) { ButtonIconText(Icons.Outlined.LineCopy, stringResource(R.string.copy)) }
+            GlassTonalButton(onClick = { save.launch("OneBox.txt") }) {
+                ButtonIconText(Icons.Outlined.LineSave, stringResource(R.string.save_file))
+            }
+            GlassTonalButton(onClick = { component.deliver(false) }) {
+                ButtonIconText(Icons.Outlined.LineShare, stringResource(R.string.video_tools_share))
+            }
+            GlassTonalButton(onClick = { recognition.edit("") }) {
+                ButtonIconText(Icons.Outlined.LineClear, stringResource(R.string.clear))
+            }
+            GlassButton(onClick = {
+                component.sendToSynthesis(text)
+                component.selectTab(VoiceStudioTab.TTS)
+            }) { ButtonIconText(Icons.Outlined.LineVolumeUp, stringResource(R.string.voice_studio_tab_tts)) }
         }
-        GlassButton(onClick = {
-            component.sendToSynthesis(text)
-            component.selectTab(VoiceStudioTab.TTS)
-        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.voice_studio_tab_tts)) }
     }
+}
+
+@Composable
+internal fun ButtonIconText(icon: ImageVector, label: String) {
+    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(modifier = Modifier.width(6.dp))
+    Text(text = label, maxLines = 1)
 }
 
 /** 独立订阅音量流, 避免高频 RMS 触发整页重组 */

@@ -25,17 +25,25 @@ import com.wanbaohe.model.speech.SttProviderType
 
 enum class VoiceStudioTab(val key: String) {
     STT("stt"),
-    TTS("tts");
+    TTS("tts"),
+    SETTINGS("settings");
 
     companion object {
         fun fromKey(key: String?): VoiceStudioTab = when (key?.trim()?.lowercase()) {
             "tts", "speak", "synthesis" -> TTS
+            "settings", "setting", "config" -> SETTINGS
             else -> STT
         }
     }
 }
 
+sealed interface VoiceStudioRoute {
+    data object Main : VoiceStudioRoute
+    data object History : VoiceStudioRoute
+}
+
 data class VoiceStudioUiState(
+    val route: VoiceStudioRoute = VoiceStudioRoute.Main,
     val activeTab: VoiceStudioTab = VoiceStudioTab.STT,
 
     // STT state

@@ -16,6 +16,7 @@
 
 package com.wanbaohe.voicestudio.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
@@ -45,6 +47,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.voicestudio.component.VoiceStudioComponent
+import com.wanbaohe.voicestudio.component.VoiceStudioRoute
 import com.wanbaohe.voicestudio.component.VoiceStudioTab
 
 @Composable
@@ -55,36 +58,49 @@ fun VoiceStudioScreen(component: VoiceStudioComponent) {
         component.resume()
         onStopOrDispose { component.release() }
     }
-    BaseScreen(
-        title = stringResource(R.string.voice_studio_title),
-        onGoBack = component.onGoBack,
-        showNavigationBarsPadding = false,
-        actions = {
-            // 顶部设置只对应 TTS 设置, 识别页不展示, 避免误导
-            if (state.activeTab == VoiceStudioTab.TTS) GlassIconButton(onClick = component::openSettings) {
-                Icon(Icons.Outlined.LineSettings, stringResource(R.string.profile_item_tts_settings))
-            }
-        },
-        bottomBar = {
-            BottomNavigationBar(
-                items = listOf(
-                    BottomNavItem("stt", stringResource(R.string.voice_studio_tab_stt), Icons.Outlined.LineMic),
-                    BottomNavItem("tts", stringResource(R.string.voice_studio_tab_tts), Icons.Outlined.LineVolumeUp),
-                ),
-                selectedItemId = state.activeTab.key,
-                onItemClick = { component.selectTab(VoiceStudioTab.fromKey(it.id)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-    ) {
-        holder.SaveableStateProvider(state.activeTab.key) {
-            Column(
-                Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                when (state.activeTab) {
-                    VoiceStudioTab.STT -> SpeechToTextScreen(component, state)
-                    VoiceStudioTab.TTS -> TextToSpeechScreen(component, state)
+
+    when (state.route) {
+        VoiceStudioRoute.History -> {
+            BackHandler(onBack = component::closeHistory)
+            VoiceStudioHistoryScreen(component)
+        }
+
+        VoiceStudioRoute.Main -> BaseScreen(
+            title = stringResource(R.string.voice_studio_title),
+            onGoBack = component.onGoBack,
+            showNavigationBarsPadding = false,
+            actions = {
+                GlassIconButton(onClick = component::openHistory) {
+                    Icon(Icons.Outlined.LineHistory, stringResource(R.string.history))
+                }
+            },
+            bottomBar = {
+                BottomNavigationBar(
+                    items = listOf(
+                        BottomNavItem("stt", stringResource(R.string.voice_studio_tab_stt), Icons.Outlined.LineMic),
+                        BottomNavItem("tts", stringResource(R.string.voice_studio_tab_tts), Icons.Outlined.LineVolumeUp),
+                        BottomNavItem("settings", stringResource(R.string.settings), Icons.Outlined.LineSettings),
+                    ),
+                    selectedItemId = state.activeTab.key,
+                    onItemClick = { component.selectTab(VoiceStudioTab.fromKey(it.id)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        ) {
+            holder.SaveableStateProvider(state.activeTab.key) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    when (state.activeTab) {
+                        VoiceStudioTab.STT -> SpeechToTextScreen(component, state)
+                        VoiceStudioTab.TTS -> TextToSpeechScreen(component, state)
+                        VoiceStudioTab.SETTINGS -> VoiceStudioSettingsScreen(component, state)
+                    }
                 }
             }
         }
