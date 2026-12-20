@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.boardgame.R as B
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.*
 import com.wanbaohe.weiqi.domain.*
@@ -105,15 +106,23 @@ private fun Players(
     active: Boolean,
     fallback: Boolean,
     onChange: (() -> Unit)?,
+    localEnginePackaged: Boolean = false,
+    localEngineInstalled: Boolean = false,
 ) {
     @Composable
     fun player(side: Char): PlayerBarData {
         val captures = if (side == BLACK) position.blackCaptures else position.whiteCaptures
+        val isAiSide = mode == Mode.AI_VS_AI || side == mode.ai
         val detail = when {
             position.last == PASS && side != position.turn -> stringResource(R.string.weiqi_pass)
-            active && (mode == Mode.AI_VS_AI || side == mode.ai) && side == position.turn -> stringResource(B.string.boardgame_thinking)
-            fallback && (mode == Mode.AI_VS_AI || side == mode.ai) -> stringResource(R.string.weiqi_local_fallback)
+            active && isAiSide && side == position.turn -> stringResource(B.string.boardgame_thinking)
+            fallback && isAiSide -> stringResource(R.string.weiqi_local_fallback)
             else -> stringResource(R.string.weiqi_captures, captures)
+        }
+        val statusBadge = when {
+            !isAiSide || !localEnginePackaged -> ""
+            localEngineInstalled -> stringResource(B.string.boardgame_player_offline_badge)
+            else -> stringResource(B.string.boardgame_player_cloud_offline_badge)
         }
         return PlayerBarData(
             name = playerName(mode, side),
@@ -122,6 +131,8 @@ private fun Players(
             isActiveTurn = active && position.turn == side,
             onClick = onChange,
             actionLabel = if (onChange == null) "" else stringResource(B.string.boardgame_tab_settings),
+            statusBadge = statusBadge,
+            statusBadgeEmphasized = isAiSide && localEnginePackaged && !localEngineInstalled,
         )
     }
     PlayersBar(
@@ -146,8 +157,26 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
     Stage(
         header = {
             val running = match?.playing == true && !(mode == Mode.AI_VS_AI && component.selfPlayPaused)
-            Players(position, mode, match?.cursor ?: 0, running, component.engineFallback,
-                if (match == null) ({ show(Panel.OPTIONS) }) else null)
+            val localEngineState by component.engineState.collectAsState()
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Players(
+                    position, mode, match?.cursor ?: 0, running, component.engineFallback,
+                    if (match == null) ({ show(Panel.OPTIONS) }) else null,
+                    localEnginePackaged = component.isLocalEnginePackaged,
+                    localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
+                )
+                if (component.engineFallback) {
+                    OfflineEngineInlineBanner(
+                        engineName = component.localEngine.title,
+                        packaged = component.isLocalEnginePackaged,
+                        state = localEngineState,
+                        totalBytes = component.localEngine.weights.bytes,
+                        onDownload = component.localEngine.weights::startDownload,
+                        onCancel = component.localEngine.weights::cancelDownload,
+                        compact = true,
+                    )
+                }
+            }
         },
         controls = {
             when {

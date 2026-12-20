@@ -148,4 +148,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">Bonus de victoire contre l’IA au Go</string>
+    <string name="boardgame_offline_engine_title">Moteur hors ligne</string>
+    <string name="boardgame_offline_engine_subtitle">Jouez contre %1$s hors ligne après le téléchargement</string>
+    <string name="boardgame_offline_engine_unavailable">Le moteur local n\'est pas inclus dans cette version</string>
+    <string name="boardgame_offline_engine_not_installed">Poids hors ligne non téléchargés (%1$s) ; moteur cloud gratuit utilisé</string>
+    <string name="boardgame_offline_engine_download">Télécharger (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Téléchargement %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Poids hors ligne installés (%1$s), jeu local prioritaire</string>
+    <string name="boardgame_offline_engine_delete">Supprimer les poids</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">Libère %1$s et revient au moteur cloud gratuit. Vous pourrez les retélécharger à tout moment.</string>
+    <string name="boardgame_player_cloud_offline_badge">Hors ligne</string>
+    <string name="boardgame_player_offline_badge">Local</string>
 </resources>

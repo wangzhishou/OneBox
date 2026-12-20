@@ -51,6 +51,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.boardgame.ui.BoardCover
 import com.wanbaohe.boardgame.ui.BoardGamePillButton
 import com.wanbaohe.boardgame.R as BoardGameR
@@ -98,11 +99,14 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val localEngineState by component.localEngineInstallState.collectAsState()
         XiangqiPlayersRow(
             state = state,
             onPickAiFor = { pickingSide = it },
             onShowOrigin = { showOrigin = true },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            localEnginePackaged = component.isLocalEnginePackaged,
+            localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
         )
         val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {

@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.common.utils.BaseUtils
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
+import com.wanbaohe.boardgame.R as BoardGameR
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.PlayersBar
 import com.wanbaohe.chess.R
@@ -29,6 +30,8 @@ internal fun ChessPlayersRow(
     onShowOrigin: () -> Unit,
     modifier: Modifier = Modifier,
     emphasizeVs: Boolean = state.status == GameStatus.NOT_STARTED && state.startedAt == 0L,
+    localEnginePackaged: Boolean = false,
+    localEngineInstalled: Boolean = false,
 ) {
     val login = LocalLoginState.current
     val humanName = BaseUtils.getDisplayName(login.nickname, login.username)
@@ -58,6 +61,11 @@ internal fun ChessPlayersRow(
             type == PlayerType.REMOTE -> stringResource(R.string.chess_player_remote)
             else -> ""
         }
+        val statusBadge = when {
+            type != PlayerType.LLM || !localEnginePackaged -> ""
+            localEngineInstalled -> stringResource(BoardGameR.string.boardgame_player_offline_badge)
+            else -> stringResource(BoardGameR.string.boardgame_player_cloud_offline_badge)
+        }
         return PlayerBarData(
             name = name,
             subtitle = if (detail.isBlank()) sideLabel else "$sideLabel · $detail",
@@ -72,6 +80,8 @@ internal fun ChessPlayersRow(
             actionLabel = if (type == PlayerType.LLM) stringResource(R.string.chess_player_change) else "",
             avatarIsLoggedIn = type != PlayerType.HUMAN || state.mode == GameMode.LOCAL_PVP || login.isLogin,
             subtitleColor = if (isChecked) MaterialTheme.colorScheme.error else Color.Unspecified,
+            statusBadge = statusBadge,
+            statusBadgeEmphasized = type == PlayerType.LLM && localEnginePackaged && !localEngineInstalled,
         )
     }
 

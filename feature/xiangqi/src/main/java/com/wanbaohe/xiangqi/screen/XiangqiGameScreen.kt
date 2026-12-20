@@ -123,7 +123,7 @@ import com.wanbaohe.boardgame.ui.FallbackCardHeight
 import com.wanbaohe.boardgame.ui.StatusCard
 import com.wanbaohe.boardgame.ui.StatusCardHeight
 import com.wanbaohe.boardgame.R as BoardGameR
-import com.shifenmiao.core.R as CoreR
+import com.wanbaohe.boardgame.engine.EngineWeights
 import kotlinx.coroutines.delay
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
@@ -402,11 +402,14 @@ private fun XiangqiGameContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    val localInstalled = component.localEngineInstallState.collectAsState().value is EngineWeights.InstallState.Installed
                     XiangqiPlayersRow(
                         state = state,
                         onPickAiFor = onPickAiFor,
                         onShowOrigin = onShowOrigin,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        localEnginePackaged = component.isLocalEnginePackaged,
+                        localEngineInstalled = localInstalled,
                     )
                     GameBoardArea(
                         component = component,
@@ -630,7 +633,6 @@ private fun GameActionBar(
         isImmersive = immersiveState?.isImmersive == true,
         fullscreenEnabled = immersiveState != null,
         undoEnabled = component.canUndo,
-        undoPointsCost = component.undoPointsCost,
         redoEnabled = component.canRedo,
         onSetup = component::beginSetup,
         setupEnabled = component.canSetup,
@@ -826,6 +828,8 @@ internal fun XiangqiPlayersRow(
     onPickAiFor: (Side) -> Unit,
     modifier: Modifier = Modifier,
     onShowOrigin: () -> Unit = {},
+    localEnginePackaged: Boolean = false,
+    localEngineInstalled: Boolean = false,
 ) {
     val login = LocalLoginState.current
     val bottomSide = if (state.mode == GameMode.ONLINE_PVP) state.onlineMySide else Side.RED
@@ -857,6 +861,11 @@ internal fun XiangqiPlayersRow(
                 side, type, state.mode, aiModelForSide(side, state.redAiModelName, state.blackAiModelName),
             )
         }
+        val statusBadge = when {
+            type != PlayerType.LLM || !localEnginePackaged -> ""
+            localEngineInstalled -> stringResource(BoardGameR.string.boardgame_player_offline_badge)
+            else -> stringResource(BoardGameR.string.boardgame_player_cloud_offline_badge)
+        }
         return PlayerBarData(
             name = name,
             subtitle = subtitle,
@@ -867,6 +876,8 @@ internal fun XiangqiPlayersRow(
             actionLabel = stringResource(R.string.xiangqi_change_opponent),
             avatarIsLoggedIn = type != PlayerType.HUMAN || state.mode == GameMode.LOCAL_PVP || login.isLogin,
             subtitleColor = if (isChecked) MaterialTheme.colorScheme.error else Color.Unspecified,
+            statusBadge = statusBadge,
+            statusBadgeEmphasized = type == PlayerType.LLM && localEnginePackaged && !localEngineInstalled,
         )
     }
     BoardGamePlayersBar(
@@ -958,7 +969,6 @@ private fun ActionBar(
     isImmersive: Boolean,
     fullscreenEnabled: Boolean,
     undoEnabled: Boolean,
-    undoPointsCost: Int,
     redoEnabled: Boolean,
     onSetup: () -> Unit,
     setupEnabled: Boolean,
@@ -987,11 +997,7 @@ private fun ActionBar(
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                contentDescription = if (undoPointsCost > 0) {
-                    stringResource(CoreR.string.game_undo_with_points, undoPointsCost)
-                } else {
-                    stringResource(R.string.xiangqi_undo)
-                },
+                contentDescription = stringResource(R.string.xiangqi_undo),
                 enabled = undoEnabled,
                 onClick = onUndo,
             ),

@@ -129,4 +129,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">Нагорода за перемогу над AI у го</string>
+    <string name="boardgame_offline_engine_title">Офлайн-рушій</string>
+    <string name="boardgame_offline_engine_subtitle">Грайте проти %1$s без мережі після завантаження</string>
+    <string name="boardgame_offline_engine_unavailable">Локальний рушій не вбудовано в цю збірку</string>
+    <string name="boardgame_offline_engine_not_installed">Офлайн-ваги не завантажено (%1$s); використовується безкоштовний хмарний рушій</string>
+    <string name="boardgame_offline_engine_download">Завантажити (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Завантаження %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Офлайн-ваги встановлено (%1$s), пріоритет локальної гри</string>
+    <string name="boardgame_offline_engine_delete">Видалити ваги</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">Звільнить %1$s і поверне безкоштовний хмарний рушій. Завантажити знову можна будь-коли.</string>
+    <string name="boardgame_player_cloud_offline_badge">Офлайн</string>
+    <string name="boardgame_player_offline_badge">Локально</string>
 </resources>

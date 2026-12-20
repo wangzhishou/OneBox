@@ -59,6 +59,7 @@ import com.wanbaohe.gomoku.application.port.outbound.EngineSlot
 import com.wanbaohe.gomoku.domain.SetupPositionValidator
 import com.wanbaohe.gomoku.domain.model.Side
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.gomoku.ui.GomokuOpponentPicker
 import com.wanbaohe.gomoku.ui.board.GomokuBoard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
@@ -93,10 +94,13 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val localEngineState by component.engineState.collectAsState()
         GomokuPlayersRow(
             state, { pickingSide = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             emphasizeVs = true,
             onShowOrigin = if (state.origin != null) ({ showOrigin = true }) else null,
+            localEnginePackaged = component.isLocalEnginePackaged,
+            localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
         )
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             Box(contentAlignment = Alignment.Center) {
@@ -187,7 +191,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
             EngineSlot.DUEL_B -> duelB
         }
         GomokuOpponentPicker(
-            component.engineState,
+            component.localEngine,
             component.preparationAiConfig(side), engine, engines, models,
             { component.switchPreparationAi(side, it) },
             { selected, model -> component.switchPreparationModel(side, selected, model) },

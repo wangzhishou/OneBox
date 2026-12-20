@@ -89,8 +89,6 @@ data class Match(
     val playing get() = result.isEmpty() && !counting
     val computerTurn get() = playing && (mode == Mode.AI_VS_AI || position.turn == mode.ai)
 
-    val usesUndoQuota get() = mode.ai != null && !practice
-
     fun score() = Rules.score(position, dead, komi, handicap)
 
     fun resign() = copy(result = position.turn.opponent().toString() + "+R")

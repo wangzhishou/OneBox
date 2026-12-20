@@ -63,6 +63,7 @@ fun AiPickerBottomSheet(
     selectedItem: AiPickerItem?,
     onSelected: (AiPickerItem) -> Unit,
     onDismiss: () -> Unit,
+    footer: (@Composable () -> Unit)? = null,
 ) {
     EnhancedModalBottomSheet(
         visible = visible,
@@ -98,6 +99,10 @@ fun AiPickerBottomSheet(
                         onDismiss()
                     },
                 )
+            }
+            if (footer != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                footer()
             }
             Spacer(modifier = Modifier.height(24.dp))
         }

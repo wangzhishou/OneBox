@@ -56,6 +56,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.boardgame.ui.OfflineEngineManageCard
 import com.wanbaohe.chess.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.chess.data.ChessTTSTemplate
@@ -104,7 +105,7 @@ fun ChessSettingsScreen(
             EngineSlot.DUEL_B -> duelB
         }
         ChessOpponentPicker(
-            component.engineState,
+            component.localEngine,
             config = GameAiPlayerConfig.capture(aiConfig.sourceFor(slot), engine),
             workingEngine = engine,
             allEngines = engines,
@@ -128,6 +129,11 @@ fun ChessSettingsScreen(
             .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        OfflineEngineManageCard(
+            engineName = component.localEngine.title,
+            packaged = component.isLocalEnginePackaged,
+            weights = component.localEngine.weights,
+        )
         // 声音:总开关 + 三个试听
         SettingsSection(
             title = stringResource(R.string.chess_settings_sound_title),

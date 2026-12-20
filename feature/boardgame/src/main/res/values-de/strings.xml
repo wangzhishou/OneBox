@@ -149,4 +149,15 @@
     </plurals>
     <string name="boardgame_vs_short">Gegen</string>
     <string name="boardgame_win_reward_desc_weiqi">Go-KI-Siegbonus</string>
+    <string name="boardgame_offline_engine_title">Offline-Engine</string>
+    <string name="boardgame_offline_engine_subtitle">Nach dem Download offline gegen %1$s spielen</string>
+    <string name="boardgame_offline_engine_unavailable">Lokale Engine ist in diesem Build nicht enthalten</string>
+    <string name="boardgame_offline_engine_not_installed">Offline-Gewichte nicht geladen (%1$s); kostenlose Cloud-Engine aktiv</string>
+    <string name="boardgame_offline_engine_download">Offline laden (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Wird geladen %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Offline-Gewichte installiert (%1$s), lokales Spiel bevorzugt</string>
+    <string name="boardgame_offline_engine_delete">Gewichte löschen</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">Gibt %1$s frei und wechselt zur kostenlosen Cloud-Engine zurück. Erneuter Download jederzeit möglich.</string>
+    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_offline_badge">Lokal</string>
 </resources>

@@ -32,9 +32,7 @@ import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiModel
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.boardgame.reward.BoardGameRewardType
-import com.wanbaohe.boardgame.reward.BoardGameUndoQuota
 import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
-import com.wanbaohe.common.points.GamePointsManager
 import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -179,7 +177,6 @@ class XiangqiGameComponent @AssistedInject constructor(
     private var suppressAiRequests = false
     private var isVisible by mutableStateOf(lifecycle.state >= Lifecycle.State.STARTED)
     private var isNavigatingAway by mutableStateOf(false)
-    private var undoQuotaVersion by mutableStateOf(0)
 
     val canSetup: Boolean
         get() = isVisible && !isNavigatingAway &&
@@ -328,7 +325,6 @@ class XiangqiGameComponent @AssistedInject constructor(
             suppressAiRequests = true
             cancelAiRequest()
             audioFeedback.stopEffects()
-            GamePointsManager.flushPending()
             if (uiState.isLoaded && uiState.mode != GameMode.ONLINE_PVP) {
                 componentScope.launch {
                     awaitPendingMoves()
@@ -407,19 +403,6 @@ class XiangqiGameComponent @AssistedInject constructor(
 
     fun undo() {
         if (!canUndo) return
-        BoardGameUndoQuota.consumeUndo(
-            gameType = BoardGameRewardType.XIANGQI,
-            gameId = gameId,
-            isHumanVsAi = uiState.mode == GameMode.HUMAN_VS_LLM,
-            canProceed = { canUndo },
-        ) {
-            undoQuotaVersion++
-            performUndo()
-        }
-    }
-
-    private fun performUndo() {
-        if (!canUndo) return
         val targetPly = uiState.currentPly - undoSteps()
         suppressAiRequests = true
         cancelAiRequest()
@@ -479,14 +462,6 @@ class XiangqiGameComponent @AssistedInject constructor(
 
     val canUndo: Boolean get() = isVisible && !isNavigatingAway && uiState.isLoaded && !uiState.isUpdating &&
         uiState.mode != GameMode.ONLINE_PVP && setupDraft == null && undoSteps() > 0
-    val undoPointsCost: Int get() {
-        undoQuotaVersion
-        return BoardGameUndoQuota.nextUndoPointsCost(
-            gameType = BoardGameRewardType.XIANGQI,
-            gameId = gameId,
-            isHumanVsAi = uiState.mode == GameMode.HUMAN_VS_LLM,
-        )
-    }
     val canRedo: Boolean get() = isVisible && !isNavigatingAway && uiState.isLoaded && !uiState.isUpdating &&
         uiState.mode != GameMode.ONLINE_PVP && setupDraft == null && redoSteps() > 0
 

@@ -148,4 +148,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">Bonus menang melawan AI Go</string>
+    <string name="boardgame_offline_engine_title">Mesin offline</string>
+    <string name="boardgame_offline_engine_subtitle">Main melawan %1$s tanpa internet setelah diunduh</string>
+    <string name="boardgame_offline_engine_unavailable">Mesin lokal tidak disertakan pada versi ini</string>
+    <string name="boardgame_offline_engine_not_installed">Bobot offline belum diunduh (%1$s); memakai mesin cloud gratis</string>
+    <string name="boardgame_offline_engine_download">Unduh offline (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Mengunduh %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Bobot offline terpasang (%1$s), mode lokal diprioritaskan</string>
+    <string name="boardgame_offline_engine_delete">Hapus bobot</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">Membebaskan %1$s dan kembali ke mesin cloud gratis. Anda dapat mengunduh ulang kapan saja.</string>
+    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_offline_badge">Lokal</string>
 </resources>

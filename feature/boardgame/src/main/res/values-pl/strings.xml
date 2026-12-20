@@ -132,4 +132,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">Nagroda za zwycięstwo z AI w go</string>
+    <string name="boardgame_offline_engine_title">Silnik offline</string>
+    <string name="boardgame_offline_engine_subtitle">Graj z %1$s bez sieci po pobraniu</string>
+    <string name="boardgame_offline_engine_unavailable">Lokalny silnik nie jest dołączony do tej wersji</string>
+    <string name="boardgame_offline_engine_not_installed">Wagi offline niepobrane (%1$s); używany darmowy silnik w chmurze</string>
+    <string name="boardgame_offline_engine_download">Pobierz offline (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Pobieranie %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Wagi offline zainstalowane (%1$s), preferowana gra lokalna</string>
+    <string name="boardgame_offline_engine_delete">Usuń wagi</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">Zwolni %1$s i wróci do darmowego silnika w chmurze. Możesz pobrać ponownie w dowolnym momencie.</string>
+    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_offline_badge">Lokalny</string>
 </resources>

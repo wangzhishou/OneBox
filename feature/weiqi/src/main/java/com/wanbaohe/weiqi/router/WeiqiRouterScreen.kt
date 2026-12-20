@@ -26,18 +26,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.*
 import com.wanbaohe.boardgame.R as B
 import com.wanbaohe.boardgame.model.BoardGameTab
 import com.wanbaohe.boardgame.ui.BoardGameTabScaffold
+import com.wanbaohe.boardgame.ui.OfflineEngineHeaderButton
+import com.wanbaohe.boardgame.ui.OfflineEngineSheet
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.weiqi.screen.*
 
 @Composable
 fun WeiqiRouterScreen(component: WeiqiRouterComponent) {
     var panel by remember { mutableStateOf<Panel?>(null) }
+    var showOfflineEngineSheet by remember { mutableStateOf(false) }
+    val localEngineState by component.engineState.collectAsState()
     DisposableEffect(panel != null) {
         component.setPanelOpen(panel != null)
         onDispose { component.setPanelOpen(false) }
@@ -58,17 +64,17 @@ fun WeiqiRouterScreen(component: WeiqiRouterComponent) {
         showTabs = component.setup == null,
         headerActions = {
             if (component.setup == null && component.ready) {
-                Row {
-                    if (component.tab == Tab.PLAY && component.game != null) {
-                        GlassIconButton(onClick = { component.configure(component.settings.copy(sound = !component.settings.sound)) }) {
-                            Icon(
-                                if (component.settings.sound) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
-                                stringResource(B.string.boardgame_settings_sound_title),
-                            )
-                        }
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    OfflineEngineHeaderButton(
+                        packaged = component.isLocalEnginePackaged,
+                        state = localEngineState,
+                        onClick = { showOfflineEngineSheet = true },
+                    )
                     GlassIconButton(onClick = { panel = Panel.NEW }, enabled = !component.busy) {
-                        Icon(Icons.Outlined.LineAddCircleOutline, stringResource(R.string.weiqi_new_game))
+                        Icon(Icons.Outlined.Add, stringResource(R.string.weiqi_new_game))
                     }
                 }
             }
@@ -86,5 +92,12 @@ fun WeiqiRouterScreen(component: WeiqiRouterComponent) {
         }
     }
     WeiqiDialogs(component, panel) { panel = it }
+    OfflineEngineSheet(
+        visible = showOfflineEngineSheet,
+        engineName = component.localEngine.title,
+        packaged = component.isLocalEnginePackaged,
+        weights = component.localEngine.weights,
+        onDismiss = { showOfflineEngineSheet = false },
+    )
     StoneSound(component.soundEvent)
 }

@@ -149,4 +149,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">Go AI win bonus</string>
+    <string name="boardgame_offline_engine_title">Offline engine</string>
+    <string name="boardgame_offline_engine_subtitle">Play against %1$s without network after downloading</string>
+    <string name="boardgame_offline_engine_unavailable">Local engine is not bundled in this build</string>
+    <string name="boardgame_offline_engine_not_installed">Offline weights not downloaded (%1$s); using free cloud engine</string>
+    <string name="boardgame_offline_engine_download">Download offline (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Downloading %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Offline weights installed (%1$s), local play preferred</string>
+    <string name="boardgame_offline_engine_delete">Delete weights</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">This frees %1$s and falls back to the free cloud engine. You can re-download anytime.</string>
+    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_offline_badge">Local</string>
 </resources>

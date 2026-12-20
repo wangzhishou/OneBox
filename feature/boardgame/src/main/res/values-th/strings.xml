@@ -129,4 +129,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">รางวัลเอาชนะ AI โกะ</string>
+    <string name="boardgame_offline_engine_title">เอนจินออฟไลน์</string>
+    <string name="boardgame_offline_engine_subtitle">เล่นกับ %1$s แบบไม่ง้อเน็ตหลังดาวน์โหลด</string>
+    <string name="boardgame_offline_engine_unavailable">รุ่นนี้ไม่ได้รวมเอนจินในเครื่อง</string>
+    <string name="boardgame_offline_engine_not_installed">ยังไม่ได้ดาวน์โหลดไฟล์ออฟไลน์ (%1$s) กำลังใช้เอนจินคลาวด์ฟรี</string>
+    <string name="boardgame_offline_engine_download">ดาวน์โหลด (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">กำลังดาวน์โหลด %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">ติดตั้งไฟล์ออฟไลน์แล้ว (%1$s) เน้นเล่นในเครื่อง</string>
+    <string name="boardgame_offline_engine_delete">ลบไฟล์ออฟไลน์</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">จะคืนพื้นที่ %1$s และกลับไปใช้เอนจินคลาวด์ฟรี สามารถดาวน์โหลดใหม่ได้ทุกเมื่อ</string>
+    <string name="boardgame_player_cloud_offline_badge">ออฟไลน์</string>
+    <string name="boardgame_player_offline_badge">ในเครื่อง</string>
 </resources>

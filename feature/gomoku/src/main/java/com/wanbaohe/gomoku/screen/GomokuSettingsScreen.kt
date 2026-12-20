@@ -58,6 +58,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.boardgame.ui.OfflineEngineManageCard
 import com.wanbaohe.gomoku.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.gomoku.data.GomokuTTSTemplate
@@ -104,7 +105,7 @@ fun GomokuSettingsScreen(
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()
         GomokuOpponentPicker(
-            component.engineState,
+            component.localEngine,
             config = GameAiPlayerConfig.capture(aiConfig.sourceFor(slot), engine),
             workingEngine = engine,
             allEngines = engines,
@@ -128,6 +129,11 @@ fun GomokuSettingsScreen(
             .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        OfflineEngineManageCard(
+            engineName = component.localEngine.title,
+            packaged = component.isLocalEnginePackaged,
+            weights = component.localEngine.weights,
+        )
         // 声音:总开关 + 三个试听
         SettingsSection(
             title = stringResource(BoardGameR.string.boardgame_settings_sound_title),

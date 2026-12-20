@@ -32,9 +32,7 @@ import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.boardgame.R as BoardR
 import com.wanbaohe.boardgame.export.BoardGameGifExporter
 import com.wanbaohe.boardgame.reward.BoardGameRewardType
-import com.wanbaohe.boardgame.reward.BoardGameUndoQuota
 import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
-import com.wanbaohe.common.points.GamePointsManager
 import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -59,6 +57,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
     @Assisted private val onGoBack: () -> Unit,
     private val service: WeiqiService,
     private val opponent: WeiqiOpponent,
+    localEngines: com.wanbaohe.boardgame.engine.BoardEngines,
     private val rewardSession: GameRewardSessionManager,
     private val exporter: dagger.Lazy<BoardGameGifExporter>,
     dispatchers: DispatchersHolder,
@@ -97,6 +96,9 @@ class WeiqiRouterComponent @AssistedInject constructor(
         private set
     var selfPlayDelay by mutableStateOf(800L)
         private set
+    val localEngine = localEngines.kataGo
+    val isLocalEnginePackaged: Boolean get() = localEngine.executable.isFile
+    val engineState = localEngine.weights.state
     val history get() = service.history
     val gifExporter get() = exporter.get()
     val startingPosition get() = practice ?: handicapPosition(settings.size, settings.handicap)
@@ -111,7 +113,6 @@ class WeiqiRouterComponent @AssistedInject constructor(
         lifecycle.doOnStop {
             active = false
             aiJob?.cancel()
-            GamePointsManager.flushPending()
         }
         transact(BoardR.string.boardgame_game_missing) {
             try {
@@ -335,24 +336,11 @@ class WeiqiRouterComponent @AssistedInject constructor(
         }
     }
 
-    fun undoCost(match: Match) = BoardGameUndoQuota.nextUndoPointsCost(
-        BoardGameRewardType.WEIQI, match.id, isHumanVsAi = match.usesUndoQuota,
-    )
-
     fun undoRedo(direction: Int) {
         val match = game ?: return
         val target = match.historyTarget(direction) ?: return
         if (match.mode == Mode.AI_VS_AI) selfPlayPaused = true
-        if (direction >= 0) {
-            update(match.seek(target))
-            return
-        }
-        BoardGameUndoQuota.consumeUndo(
-            gameType = BoardGameRewardType.WEIQI,
-            gameId = match.id,
-            isHumanVsAi = match.usesUndoQuota,
-            canProceed = { game === match && match.historyTarget(direction) == target && !busy },
-        ) { update(match.seek(target)) }
+        update(match.seek(target))
     }
 
     suspend fun analysis(match: Match, ply: Int, quick: Boolean = false) =

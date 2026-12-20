@@ -68,7 +68,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.boardgame.R as BoardGameR
-import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.boardgame.model.BoardGameAction
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.ActionBar
@@ -91,6 +90,8 @@ import com.wanbaohe.gomoku.domain.model.GameStatus
 import com.wanbaohe.gomoku.domain.model.PlayerType
 import com.wanbaohe.gomoku.domain.model.Side
 import com.wanbaohe.gomoku.presentation.localizedGameResultText
+import com.wanbaohe.boardgame.engine.EngineWeights
+import com.wanbaohe.boardgame.ui.OfflineEngineInlineBanner
 import com.wanbaohe.gomoku.ui.GomokuOpponentPicker
 import com.wanbaohe.gomoku.ui.board.GomokuBoard
 import kotlinx.coroutines.launch
@@ -184,7 +185,7 @@ fun GomokuGameScreen(component: GomokuGameComponent, modifier: Modifier = Modifi
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()
         GomokuOpponentPicker(
-            component.engineState,
+            component.localEngine,
             component.savedAiConfig(side) ?: GameAiPlayerConfig.capture(component.currentSourceForSide(side), component.currentEngineForSide(side)),
             component.currentEngineForSide(side), engines, models,
             { component.switchAiSourceForSide(side, it) },
@@ -241,9 +242,12 @@ private fun GameContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.weight(1f).capturable(capture), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val localEngineState by component.engineState.collectAsState()
             GomokuPlayersRow(
                 state, onPickAi, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 onShowOrigin = if (state.origin != null) onShowOrigin else null,
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
             )
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Box(contentAlignment = Alignment.Center) {
@@ -321,6 +325,15 @@ private fun GameContent(
                                 Text(stringResource(R.string.gomoku_ai_local_fallback_title), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                OfflineEngineInlineBanner(
+                                    engineName = component.localEngine.title,
+                                    packaged = component.isLocalEnginePackaged,
+                                    state = localEngineState,
+                                    totalBytes = component.localEngine.weights.bytes,
+                                    onDownload = component.localEngine.weights::startDownload,
+                                    onCancel = component.localEngine.weights::cancelDownload,
+                                    compact = true,
+                                )
                             }
                             if (disconnected) {
                                 Text(stringResource(R.string.gomoku_signaling_disconnected), maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -351,13 +364,15 @@ internal fun GomokuPlayersRow(
     modifier: Modifier = Modifier,
     emphasizeVs: Boolean = false,
     onShowOrigin: (() -> Unit)? = null,
+    localEnginePackaged: Boolean = false,
+    localEngineInstalled: Boolean = false,
 ) {
     val login = LocalLoginState.current
     val humanName = BaseUtils.getDisplayName(login.nickname, login.username).ifBlank { stringResource(BoardGameR.string.boardgame_player_you) }
     val rightSide = state.humanOrBottomSide()
     PlayersBar(
-        top = gomokuPlayerData(state, rightSide.opposite(), humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor),
-        bottom = gomokuPlayerData(state, rightSide, humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor),
+        top = gomokuPlayerData(state, rightSide.opposite(), humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor, localEnginePackaged, localEngineInstalled),
+        bottom = gomokuPlayerData(state, rightSide, humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor, localEnginePackaged, localEngineInstalled),
         vsLabel = stringResource(BoardGameR.string.boardgame_vs_short),
         turnLabel = stringResource(R.string.gomoku_turn_badge),
         modifier = modifier,
@@ -371,6 +386,8 @@ internal fun GomokuPlayersRow(
 private fun gomokuPlayerData(
     state: GomokuGameUiState, side: Side, humanName: String, humanAvatar: String,
     humanIsLoggedIn: Boolean, onPickAi: (Side) -> Unit,
+    localEnginePackaged: Boolean = false,
+    localEngineInstalled: Boolean = false,
 ): PlayerBarData {
     val type = state.playerTypeFor(side)
     val sideName = stringResource(if (side == Side.BLACK) BoardGameR.string.boardgame_side_black else BoardGameR.string.boardgame_side_white)
@@ -388,6 +405,11 @@ private fun gomokuPlayerData(
         type == PlayerType.LLM -> if (side == Side.BLACK) state.blackAiModelName else state.whiteAiModelName
         else -> ""
     }
+    val statusBadge = when {
+        type != PlayerType.LLM || !localEnginePackaged -> ""
+        localEngineInstalled -> stringResource(BoardGameR.string.boardgame_player_offline_badge)
+        else -> stringResource(BoardGameR.string.boardgame_player_cloud_offline_badge)
+    }
     return PlayerBarData(
         name = name, subtitle = if (detail.isBlank()) sideName else "$sideName · $detail",
         avatarUrl = if (namedHuman) humanAvatar else if (type == PlayerType.REMOTE) state.onlineOpponentAvatarUrl else "",
@@ -396,6 +418,8 @@ private fun gomokuPlayerData(
         onClick = if (type == PlayerType.LLM && state.isLoaded && !state.isUpdating) ({ onPickAi(side) }) else null,
         actionLabel = stringResource(R.string.gomoku_change_opponent),
         avatarIsLoggedIn = !namedHuman || humanIsLoggedIn,
+        statusBadge = statusBadge,
+        statusBadgeEmphasized = type == PlayerType.LLM && localEnginePackaged && !localEngineInstalled,
     )
 }
 
@@ -439,10 +463,7 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                contentDescription = component.undoPointsCost.let { cost ->
-                    if (cost > 0) stringResource(CoreR.string.game_undo_with_points, cost)
-                    else stringResource(BoardGameR.string.boardgame_undo)
-                },
+                contentDescription = stringResource(BoardGameR.string.boardgame_undo),
                 enabled = component.canUndo,
                 onClick = component::undo,
             ),

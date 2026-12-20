@@ -42,6 +42,8 @@ data class PlayerBarData(
     val actionLabel: String = "",
     val avatarIsLoggedIn: Boolean = true,
     val subtitleColor: Color = Color.Unspecified,
+    val statusBadge: String = "",
+    val statusBadgeEmphasized: Boolean = false,
 )
 
 /** 操作栏动作项(悔棋/重做/分析/分享/重开/认输/重命名/全屏等) */

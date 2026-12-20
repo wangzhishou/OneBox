@@ -148,4 +148,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">围棋战胜 AI 奖励</string>
+    <string name="boardgame_offline_engine_title">离线引擎</string>
+    <string name="boardgame_offline_engine_subtitle">下载后无需联网即可与 %1$s 对弈</string>
+    <string name="boardgame_offline_engine_unavailable">当前安装包未内置本地引擎</string>
+    <string name="boardgame_offline_engine_not_installed">尚未下载离线权重（约 %1$s），当前走云端免费引擎</string>
+    <string name="boardgame_offline_engine_download">下载离线引擎（%1$s）</string>
+    <string name="boardgame_offline_engine_downloading">下载中 %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">已安装离线权重（%1$s），默认优先本地对弈</string>
+    <string name="boardgame_offline_engine_delete">删除离线权重</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">将释放约 %1$s 存储空间，删除后自动切回云端免费引擎，可随时重新下载。</string>
+    <string name="boardgame_player_cloud_offline_badge">可离线</string>
+    <string name="boardgame_player_offline_badge">离线</string>
 </resources>

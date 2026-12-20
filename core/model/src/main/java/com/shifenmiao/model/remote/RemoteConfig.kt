@@ -693,10 +693,6 @@ data class RemoteConfig(
 @Parcelize
 @Serializable
 data class GamePointsConfig(
-    /** 棋类人机对局每局免费悔棋次数（默认 3）。 */
-    val boardGameFreeUndoCount: Int? = null,
-    /** 棋类超额悔棋单次消耗积分（默认 10；<= 0 关闭扣分）。 */
-    val boardGameUndoPoints: Int? = null,
     /** 解压弹球每关最多原地续命次数（默认 2）。 */
     val pinballMaxRevives: Int? = null,
     /** 解压弹球原地续命单次消耗积分（默认 15；<= 0 关闭扣分）。 */

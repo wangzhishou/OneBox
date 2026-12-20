@@ -151,4 +151,15 @@
     </plurals>
     <string name="boardgame_vs_short">Против</string>
     <string name="boardgame_win_reward_desc_weiqi">Бонус за победу над ИИ в го</string>
+    <string name="boardgame_offline_engine_title">Офлайн-движок</string>
+    <string name="boardgame_offline_engine_subtitle">Играйте против %1$s без сети после загрузки</string>
+    <string name="boardgame_offline_engine_unavailable">Локальный движок не встроен в эту сборку</string>
+    <string name="boardgame_offline_engine_not_installed">Офлайн-веса не загружены (%1$s); используется бесплатный облачный движок</string>
+    <string name="boardgame_offline_engine_download">Скачать (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Загрузка %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Офлайн-веса установлены (%1$s), приоритет локальной игры</string>
+    <string name="boardgame_offline_engine_delete">Удалить веса</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">Освободит %1$s и вернёт бесплатный облачный движок. Загрузить снова можно в любой момент.</string>
+    <string name="boardgame_player_cloud_offline_badge">Офлайн</string>
+    <string name="boardgame_player_offline_badge">Локально</string>
 </resources>

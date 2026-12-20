@@ -149,4 +149,15 @@
     </plurals>
     <string name="boardgame_vs_short">बनाम</string>
     <string name="boardgame_win_reward_desc_weiqi">गो में AI पर जीत का बोनस</string>
+    <string name="boardgame_offline_engine_title">ऑफ़लाइन इंजन</string>
+    <string name="boardgame_offline_engine_subtitle">डाउनलोड के बाद बिना इंटरनेट %1$s के साथ खेलें</string>
+    <string name="boardgame_offline_engine_unavailable">इस बिल्ड में लोकल इंजन शामिल नहीं है</string>
+    <string name="boardgame_offline_engine_not_installed">ऑफ़लाइन वेट्स डाउनलोड नहीं हैं (%1$s); मुफ़्त क्लाउड इंजन चालू है</string>
+    <string name="boardgame_offline_engine_download">ऑफ़लाइन डाउनलोड (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">डाउनलोड हो रहा है %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">ऑफ़लाइन वेट्स इंस्टॉल हैं (%1$s), लोकल खेल को प्राथमिकता</string>
+    <string name="boardgame_offline_engine_delete">वेट्स हटाएँ</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">इससे %1$s खाली होगा और मुफ़्त क्लाउड इंजन पर वापस चला जाएगा। आप कभी भी फिर डाउनलोड कर सकते हैं।</string>
+    <string name="boardgame_player_cloud_offline_badge">ऑफ़लाइन</string>
+    <string name="boardgame_player_offline_badge">लोकल</string>
 </resources>

@@ -148,4 +148,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">囲碁 AI勝利ボーナス</string>
+    <string name="boardgame_offline_engine_title">オフラインエンジン</string>
+    <string name="boardgame_offline_engine_subtitle">ダウンロードするとオフラインで %1$s と対局できます</string>
+    <string name="boardgame_offline_engine_unavailable">このビルドにはローカルエンジンが含まれていません</string>
+    <string name="boardgame_offline_engine_not_installed">オフライン重み未ダウンロード（%1$s）。無料クラウドエンジンを使用中</string>
+    <string name="boardgame_offline_engine_download">オフライン版を取得（%1$s）</string>
+    <string name="boardgame_offline_engine_downloading">ダウンロード中 %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">オフライン重み導入済み（%1$s）。ローカル優先で対局</string>
+    <string name="boardgame_offline_engine_delete">重みを削除</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">%1$s の空き容量を確保し、無料クラウドエンジンに戻します。いつでも再ダウンロードできます。</string>
+    <string name="boardgame_player_cloud_offline_badge">オフライン可</string>
+    <string name="boardgame_player_offline_badge">ローカル</string>
 </resources>

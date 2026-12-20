@@ -30,11 +30,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.components.Avatar
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -71,37 +70,29 @@ fun PlayersBar(
     onVsClick: (() -> Unit)? = null,
     vsActionLabel: String = vsLabel,
 ) {
-    GlassSurface(
-        modifier = modifier,
-        style = GlassStyle.Medium,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PlayerBarItem(
-                data = top,
-                mirrored = false,
-                turnLabel = turnLabel,
-                modifier = Modifier.weight(1f),
-            )
-            VsBadge(
-                label = vsLabel,
-                modifier = Modifier.padding(horizontal = 4.dp),
-                emphasized = emphasizeVs,
-                onClick = onVsClick,
-                actionLabel = vsActionLabel,
-            )
-            PlayerBarItem(
-                data = bottom,
-                mirrored = true,
-                turnLabel = turnLabel,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        PlayerBarItem(
+            data = top,
+            mirrored = false,
+            turnLabel = turnLabel,
+            modifier = Modifier.weight(1f),
+        )
+        VsBadge(
+            label = vsLabel,
+            modifier = Modifier.padding(horizontal = 6.dp),
+            emphasized = emphasizeVs,
+            onClick = onVsClick,
+            actionLabel = vsActionLabel,
+        )
+        PlayerBarItem(
+            data = bottom,
+            mirrored = true,
+            turnLabel = turnLabel,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -142,16 +133,27 @@ private fun PlayerBarItem(
                     modifier = Modifier.weight(1f),
                 )
                 if (data.onClick != null && data.actionLabel.isNotBlank()) {
-                    Icon(
-                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(14.dp),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(ThemeCorners(999.dp))
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                            .padding(horizontal = 3.dp, vertical = 1.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Box(
                     modifier = Modifier
                         .size(7.dp)
@@ -159,7 +161,6 @@ private fun PlayerBarItem(
                         .background(data.indicatorColor)
                         .border(0.75.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = data.subtitle.ifBlank { if (data.isActiveTurn) turnLabel else "" },
                     style = MaterialTheme.typography.labelSmall,
@@ -170,7 +171,31 @@ private fun PlayerBarItem(
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                if (data.statusBadge.isNotBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .clip(ThemeCorners(999.dp))
+                            .background(
+                                if (data.statusBadgeEmphasized) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.secondaryContainer,
+                            )
+                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = data.statusBadge,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            color = if (data.statusBadgeEmphasized) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
         }
         if (mirrored) {
@@ -179,24 +204,39 @@ private fun PlayerBarItem(
         }
     }
 
-    Box(
-        modifier = modifier
-            .then(clickableModifier)
-            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-            .then(
-                if (data.isActiveTurn) Modifier
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
-                    .animatedTurnBorder()
-                else Modifier,
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
+    val itemBody: @Composable (Modifier) -> Unit = { bodyModifier ->
+        Box(
+            modifier = bodyModifier
+                .clip(shape)
+                .then(
+                    if (data.isActiveTurn) Modifier
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
+                        .animatedTurnBorder()
+                    else Modifier,
+                )
+                .then(clickableModifier)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            contentAlignment = if (mirrored) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (mirrored) Arrangement.End else Arrangement.Start,
+                content = { content() },
             )
-            .padding(horizontal = 4.dp, vertical = 6.dp),
-        contentAlignment = if (mirrored) Alignment.CenterEnd else Alignment.CenterStart,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (mirrored) Arrangement.End else Arrangement.Start,
-            content = { content() },
-        )
+        }
+    }
+
+    if (data.onClick != null && !data.isActiveTurn) {
+        GlassSurface(
+            modifier = modifier,
+            style = GlassStyle.Medium,
+            shape = shape,
+        ) {
+            itemBody(Modifier.fillMaxWidth())
+        }
+    } else {
+        itemBody(modifier)
     }
 }
 
@@ -208,28 +248,25 @@ private fun VsBadge(
     onClick: (() -> Unit)?,
     actionLabel: String,
 ) {
+    val pillShape = ThemeCorners(50)
     Box(
         modifier = modifier
+            .clip(pillShape)
+            .background(
+                if (emphasized) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+            )
             .then(
-                if (onClick != null) Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
-                    .clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onClick)
+                if (onClick != null) Modifier.clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onClick)
                 else Modifier,
-            ),
+            )
+            .padding(horizontal = if (emphasized) 12.dp else 10.dp, vertical = if (emphasized) 6.dp else 4.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier.clip(ThemeCorners(50))
-                .background(
-                    if (emphasized) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                )
-                .padding(horizontal = if (emphasized) 12.dp else 10.dp, vertical = if (emphasized) 6.dp else 3.dp),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
     }
 }

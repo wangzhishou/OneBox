@@ -39,10 +39,6 @@ enum class GamePointsAction(
     val source: String,
     val defaultDesc: String,
 ) {
-    XIANGQI_UNDO("game_xiangqi_undo", "象棋悔棋"),
-    CHESS_UNDO("game_chess_undo", "国际象棋悔棋"),
-    GOMOKU_UNDO("game_gomoku_undo", "五子棋悔棋"),
-    WEIQI_UNDO("game_weiqi_undo", "围棋悔棋"),
     PINBALL_REVIVE("game_pinball_revive", "解压弹球原地续命"),
     SNAKE_REVIVE("game_snake_revive", "贪吃蛇原地复活"),
     SURVIVE30S_REVIVE("game_survive30s_revive", "坚持30秒原地复活"),
@@ -52,15 +48,13 @@ enum class GamePointsAction(
  * 游戏积分消耗管理器（轻量乐观本地扣减 + 离页/结算异步合并同步）。
  *
  * 交互原则：
- * 1. 游戏内触发付费辅助（超额悔棋 / 原地续命 / 原地复活）时，不发同步网络请求，
+ * 1. 游戏内触发付费辅助（原地续命 / 原地复活）时，不发同步网络请求，
  *    校验登录与可用积分后立即记入本地账本 [PendingGamePointsStorage]、弹轻提示并放行；
  * 2. 离开页面、本局领奖前或下次启动登录时调用 [flushPending]，按来源合并上报服务端，
  *    同步成功后自动清理本地待扣记录；永久性 4xx 错误或超最大重试次数自动清理死信避免卡死余额。
  */
 object GamePointsManager {
 
-    const val DEFAULT_BOARD_GAME_FREE_UNDO_COUNT = 3
-    const val DEFAULT_BOARD_GAME_UNDO_POINTS = 10
     const val DEFAULT_PINBALL_MAX_REVIVES = 2
     const val DEFAULT_PINBALL_REVIVE_POINTS = 15
     const val DEFAULT_SNAKE_MAX_REVIVES = 2
@@ -74,10 +68,6 @@ object GamePointsManager {
 
     /** 正在同步中的 `userId:source` 及其发起时间，防止连点退页/重进重复上报。 */
     private val inFlightStartedAt = mutableMapOf<String, Long>()
-
-    fun boardGameFreeUndoCount(): Int =
-        (RemoteConfigStorage.getRemoteConfig().gamePointsConfig?.boardGameFreeUndoCount
-            ?: DEFAULT_BOARD_GAME_FREE_UNDO_COUNT).coerceAtLeast(0)
 
     fun pinballMaxRevives(): Int =
         (RemoteConfigStorage.getRemoteConfig().gamePointsConfig?.pinballMaxRevives
@@ -99,12 +89,6 @@ object GamePointsManager {
     fun costFor(action: GamePointsAction): Int {
         val cfg = RemoteConfigStorage.getRemoteConfig().gamePointsConfig
         val raw = when (action) {
-            GamePointsAction.XIANGQI_UNDO,
-            GamePointsAction.CHESS_UNDO,
-            GamePointsAction.GOMOKU_UNDO,
-            GamePointsAction.WEIQI_UNDO,
-            -> cfg?.boardGameUndoPoints ?: DEFAULT_BOARD_GAME_UNDO_POINTS
-
             GamePointsAction.PINBALL_REVIVE ->
                 cfg?.pinballRevivePoints ?: DEFAULT_PINBALL_REVIVE_POINTS
 

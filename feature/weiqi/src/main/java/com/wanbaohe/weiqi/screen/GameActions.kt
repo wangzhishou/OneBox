@@ -38,6 +38,8 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.*
 import com.wanbaohe.boardgame.R as B
+import com.wanbaohe.boardgame.ui.OfflineEngineInlineBanner
+import com.wanbaohe.boardgame.ui.OfflineEngineManageCard
 import com.wanbaohe.boardgame.model.BoardGameAction
 import com.wanbaohe.boardgame.model.BoardGameSideOption
 import com.wanbaohe.boardgame.ui.*
@@ -57,9 +59,6 @@ internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (P
     val selfPlay = match.mode == Mode.AI_VS_AI && match.playing
     val paused = component.selfPlayPaused
     val canUndo = match.historyTarget(-1) != null
-    val cost = if (canUndo) component.undoCost(match) else 0
-    val undoLabel = if (cost > 0) stringResource(R.string.game_undo_with_points, cost)
-        else stringResource(B.string.boardgame_undo)
     ActionBar(
         listOf(
             BoardGameAction(Icons.Outlined.LineFullscreen, stringResource(B.string.boardgame_fullscreen),
@@ -74,7 +73,7 @@ internal fun PlayActions(component: WeiqiRouterComponent, match: Match, show: (P
                 stringResource(R.string.weiqi_pass),
                 enabled && match.playing && !match.computerTurn,
             ) { component.tap(PASS) },
-            BoardGameAction(Icons.Outlined.LineUndo, undoLabel, enabled && canUndo) { component.undoRedo(-1) },
+            BoardGameAction(Icons.Outlined.LineUndo, stringResource(B.string.boardgame_undo), enabled && canUndo) { component.undoRedo(-1) },
             if (selfPlay) BoardGameAction(Icons.Outlined.LineChevronRight, stringResource(R.string.weiqi_next),
                 enabled && paused) { component.stepSelfPlay() }
             else BoardGameAction(Icons.Outlined.LineRedo, stringResource(B.string.boardgame_redo),
@@ -122,6 +121,11 @@ internal fun SettingsScreen(component: WeiqiRouterComponent) {
             .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        OfflineEngineManageCard(
+            engineName = component.localEngine.title,
+            packaged = component.isLocalEnginePackaged,
+            weights = component.localEngine.weights,
+        )
         GlassSurface(Modifier.fillMaxWidth(), style = GlassStyle.Medium, shape = cardShape) {
             Column(
                 Modifier.padding(AppTheme.dimens.cardContentPadding),
@@ -187,6 +191,15 @@ internal fun GameOptions(component: WeiqiRouterComponent) {
                 { if (it == Engine.LOCAL) stringResource(R.string.weiqi_ai) else stringResource(R.string.weiqi_katago) },
             ) { component.configure(s.copy(engine = it)) }
             if (s.engine == Engine.KATAGO) {
+                val localEngineState by component.engineState.collectAsState()
+                OfflineEngineInlineBanner(
+                    engineName = component.localEngine.title,
+                    packaged = component.isLocalEnginePackaged,
+                    state = localEngineState,
+                    totalBytes = component.localEngine.weights.bytes,
+                    onDownload = component.localEngine.weights::startDownload,
+                    onCancel = component.localEngine.weights::cancelDownload,
+                )
                 ChoiceRow(
                     stringResource(R.string.weiqi_difficulty), Difficulty.entries, s.difficulty,
                     { stringResource(when (it) {

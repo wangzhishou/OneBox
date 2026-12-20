@@ -159,7 +159,9 @@ class ChessRouterComponent @AssistedInject constructor(
     val chessAiConfig: StateFlow<ChessAiConfig> = chessAiStore.observe()
         .stateIn(componentScope, SharingStarted.WhileSubscribed(5_000), ChessAiConfig())
 
-    val engineState = localEngines.stockfish.weights.state
+    val localEngine = localEngines.stockfish
+    val isLocalEnginePackaged: Boolean get() = localEngine.executable.isFile
+    val engineState = localEngine.weights.state
 
     val allAiEngines: StateFlow<List<AiEngine>> =
         aiEngineCatalogManager.observeAvailableEngines()

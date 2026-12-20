@@ -20,26 +20,29 @@
 package com.wanbaohe.gomoku.router
 
 import com.wanbaohe.boardgame.R as BoardGameR
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material3.Icon
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.extensions.compose.stack.Children
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.boardgame.model.BoardGameTab
 import com.wanbaohe.boardgame.ui.BoardGameTabScaffold
+import com.wanbaohe.boardgame.ui.OfflineEngineHeaderButton
+import com.wanbaohe.boardgame.ui.OfflineEngineSheet
 import com.wanbaohe.gomoku.R
 import com.wanbaohe.gomoku.di.GomokuOnlineEntryPoint
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
@@ -63,7 +66,14 @@ fun GomokuRouterScreen(component: GomokuRouterComponent) {
     val activeRoute = childStack.active.configuration
     val activeChild = childStack.active.instance
     val activeTab = component.tabOf(activeRoute)
-    val soundOn = component.gomokuSettings.collectAsState().value.soundEnabled
+    val localEngineState by component.engineState.collectAsState()
+    var showOfflineEngineSheet by remember { mutableStateOf(false) }
+    // Rapfi 权重仅 56 KB，首次进入五子棋时静默后台下载，下完自动切本地离线引擎
+    LaunchedEffect(Unit) {
+        if (component.isLocalEnginePackaged && localEngineState is EngineWeights.InstallState.NotInstalled) {
+            component.localEngine.weights.startDownload()
+        }
+    }
     val cancelSetup: (() -> Unit)? = when (activeChild) {
         GomokuRouterComponent.Child.PlayHome ->
             if (component.preparationSetupDraft != null) component::cancelPreparationSetup else null
@@ -113,30 +123,18 @@ fun GomokuRouterScreen(component: GomokuRouterComponent) {
         onBack = {
             if (cancelSetup != null) cancelSetup() else component.navigateBack()
         },
-        headerActions = if (
-            activeRoute is GomokuRouterComponent.Route.Game ||
-            activeTab != GomokuRouterComponent.Tab.Settings
-        ) {
+        headerActions = if (activeTab != GomokuRouterComponent.Tab.Settings) {
             {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (activeRoute is GomokuRouterComponent.Route.Game) {
-                        GlassIconButton(onClick = { component.updateSoundEnabled(!soundOn) }) {
-                            Icon(
-                                imageVector = if (soundOn) {
-                                    Icons.AutoMirrored.Outlined.VolumeUp
-                                } else {
-                                    Icons.AutoMirrored.Outlined.VolumeOff
-                                },
-                                contentDescription = stringResource(
-                                    if (soundOn) R.string.gomoku_analysis_sound_on
-                                    else R.string.gomoku_analysis_sound_off
-                                ),
-                            )
-                        }
-                    }
-                    if (activeTab != GomokuRouterComponent.Tab.Settings) {
-                        NewGameDropMenu(component = component.libraryComponent)
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    OfflineEngineHeaderButton(
+                        packaged = component.isLocalEnginePackaged,
+                        state = localEngineState,
+                        onClick = { showOfflineEngineSheet = true },
+                    )
+                    NewGameDropMenu(component = component.libraryComponent)
                 }
             }
         } else {
@@ -210,4 +208,11 @@ fun GomokuRouterScreen(component: GomokuRouterComponent) {
             initialRoomId = pendingJoinRoomId,
         )
     }
+    OfflineEngineSheet(
+        visible = showOfflineEngineSheet,
+        engineName = component.localEngine.title,
+        packaged = component.isLocalEnginePackaged,
+        weights = component.localEngine.weights,
+        onDismiss = { showOfflineEngineSheet = false },
+    )
 }

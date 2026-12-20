@@ -149,4 +149,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">Go YZ galibiyet bonusu</string>
+    <string name="boardgame_offline_engine_title">Çevrimdışı motor</string>
+    <string name="boardgame_offline_engine_subtitle">İndirdikten sonra %1$s ile internetsiz oynayın</string>
+    <string name="boardgame_offline_engine_unavailable">Yerel motor bu derlemede bulunmuyor</string>
+    <string name="boardgame_offline_engine_not_installed">Çevrimdışı ağırlıklar indirilmedi (%1$s); ücretsiz bulut motoru kullanılıyor</string>
+    <string name="boardgame_offline_engine_download">Çevrimdışı indir (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">İndiriliyor %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Çevrimdışı ağırlıklar kurulu (%1$s), yerel oyun öncelikli</string>
+    <string name="boardgame_offline_engine_delete">Ağırlıkları sil</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">%1$s alan açılır ve ücretsiz bulut motoruna dönülür. İstediğiniz zaman tekrar indirebilirsiniz.</string>
+    <string name="boardgame_player_cloud_offline_badge">Çevrimdışı</string>
+    <string name="boardgame_player_offline_badge">Yerel</string>
 </resources>

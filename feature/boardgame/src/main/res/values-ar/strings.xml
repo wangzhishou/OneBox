@@ -153,4 +153,15 @@
     </plurals>
     <string name="boardgame_vs_short">ضد</string>
     <string name="boardgame_win_reward_desc_weiqi">مكافأة الفوز على الذكاء الاصطناعي في الغو</string>
+    <string name="boardgame_offline_engine_title">محرك دون اتصال</string>
+    <string name="boardgame_offline_engine_subtitle">العب ضد %1$s دون إنترنت بعد التنزيل</string>
+    <string name="boardgame_offline_engine_unavailable">المحرك المحلي غير مضمّن في هذا الإصدار</string>
+    <string name="boardgame_offline_engine_not_installed">لم يتم تنزيل ملف الأوزان (%1$s)؛ يُستخدم المحرك السحابي المجاني</string>
+    <string name="boardgame_offline_engine_download">تنزيل دون اتصال (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">جارٍ التنزيل %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">تم تثبيت الأوزان المحلية (%1$s)، يُفضّل اللعب المحلي</string>
+    <string name="boardgame_offline_engine_delete">حذف الأوزان</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">سيتم تحرير %1$s والعودة إلى المحرك السحابي المجاني. يمكنك إعادة التنزيل في أي وقت.</string>
+    <string name="boardgame_player_cloud_offline_badge">دون اتصال</string>
+    <string name="boardgame_player_offline_badge">محلي</string>
 </resources>

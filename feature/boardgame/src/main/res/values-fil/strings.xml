@@ -149,4 +149,15 @@
     </plurals>
     <string name="boardgame_vs_short">VS</string>
     <string name="boardgame_win_reward_desc_weiqi">Bonus sa pagkapanalo laban sa AI sa Go</string>
+    <string name="boardgame_offline_engine_title">Offline na engine</string>
+    <string name="boardgame_offline_engine_subtitle">Maglaro laban sa %1$s nang walang internet matapos i-download</string>
+    <string name="boardgame_offline_engine_unavailable">Hindi kasama ang lokal na engine sa build na ito</string>
+    <string name="boardgame_offline_engine_not_installed">Hindi pa na-download ang offline weights (%1$s); gumagamit ng libreng cloud engine</string>
+    <string name="boardgame_offline_engine_download">I-download (%1$s)</string>
+    <string name="boardgame_offline_engine_downloading">Nagda-download %1$d%%</string>
+    <string name="boardgame_offline_engine_installed">Naka-install ang offline weights (%1$s), lokal ang prayoridad</string>
+    <string name="boardgame_offline_engine_delete">Burahin ang weights</string>
+    <string name="boardgame_offline_engine_delete_confirm_message">Magpapalaya ito ng %1$s at babalik sa libreng cloud engine. Maaari mong i-download muli anumang oras.</string>
+    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_offline_badge">Lokal</string>
 </resources>

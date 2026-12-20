@@ -19,17 +19,17 @@
 
 package com.wanbaohe.xiangqi.router
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material3.Icon
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,6 +45,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSportsEsports
 import com.wanbaohe.boardgame.model.BoardGameTab
 import com.wanbaohe.boardgame.ui.BoardGameTabScaffold
+import com.wanbaohe.boardgame.ui.OfflineEngineHeaderButton
+import com.wanbaohe.boardgame.ui.OfflineEngineSheet
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.di.XiangqiOnlineEntryPoint
 import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
@@ -65,7 +67,8 @@ fun XiangqiRouterScreen(component: XiangqiRouterComponent) {
     val childStack by component.childStack.subscribeAsState()
     val activeRoute = childStack.active.configuration
     val activeTab = component.tabOf(activeRoute)
-    val soundOn = component.xiangqiSettings.collectAsState().value.soundEnabled
+    val localEngineState by component.localEngineInstallState.collectAsState()
+    var showOfflineEngineSheet by remember { mutableStateOf(false) }
     val activeGame = (childStack.active.instance as? XiangqiRouterComponent.Child.Game)?.component
     val preparingSetup = childStack.active.instance == XiangqiRouterComponent.Child.PlayHome &&
         component.preparationSetupDraft != null
@@ -117,30 +120,18 @@ fun XiangqiRouterScreen(component: XiangqiRouterComponent) {
             },
             immersiveState = immersiveState,
             showTabs = !isSettingUp,
-            headerActions = if (
-                activeRoute is XiangqiRouterComponent.Route.Game ||
-                activeTab != XiangqiRouterComponent.Tab.Settings
-            ) {
+            headerActions = if (activeTab != XiangqiRouterComponent.Tab.Settings) {
                 {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (activeRoute is XiangqiRouterComponent.Route.Game) {
-                            GlassIconButton(onClick = { component.updateSoundEnabled(!soundOn) }) {
-                                Icon(
-                                    imageVector = if (soundOn) {
-                                        Icons.AutoMirrored.Outlined.VolumeUp
-                                    } else {
-                                        Icons.AutoMirrored.Outlined.VolumeOff
-                                    },
-                                    contentDescription = stringResource(
-                                        if (soundOn) R.string.xiangqi_analysis_sound_on
-                                        else R.string.xiangqi_analysis_sound_off
-                                    ),
-                                )
-                            }
-                        }
-                        if (activeTab != XiangqiRouterComponent.Tab.Settings) {
-                            NewGameDropMenu(component = component.libraryComponent)
-                        }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        OfflineEngineHeaderButton(
+                            packaged = component.isLocalEnginePackaged,
+                            state = localEngineState,
+                            onClick = { showOfflineEngineSheet = true },
+                        )
+                        NewGameDropMenu(component = component.libraryComponent)
                     }
                 }
             } else {
@@ -216,5 +207,12 @@ fun XiangqiRouterScreen(component: XiangqiRouterComponent) {
                 initialRoomId = pendingJoinRoomId,
             )
         }
+        OfflineEngineSheet(
+            visible = showOfflineEngineSheet,
+            engineName = "Fairy-Stockfish",
+            packaged = component.isLocalEnginePackaged,
+            weights = component.localEngineWeights,
+            onDismiss = { showOfflineEngineSheet = false },
+        )
     }
 }

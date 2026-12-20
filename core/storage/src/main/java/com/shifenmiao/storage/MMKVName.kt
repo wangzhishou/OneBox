@@ -44,7 +44,6 @@ object MMKVName {
     const val POEM_FILTER: String = "poem_filter"
     const val CODE_EDITOR_DRAFT: String = "code_editor_draft"
     const val GAME_PENDING_POINTS: String = "game_pending_points"
-    const val BOARDGAME_UNDO_QUOTA: String = "boardgame_undo_quota"
 }
 
 /**

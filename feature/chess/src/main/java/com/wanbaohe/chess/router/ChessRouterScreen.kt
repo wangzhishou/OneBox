@@ -19,18 +19,17 @@
 
 package com.wanbaohe.chess.router
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material3.Icon
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +38,8 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.wanbaohe.boardgame.model.BoardGameTab
 import com.wanbaohe.boardgame.ui.BoardGameTabScaffold
+import com.wanbaohe.boardgame.ui.OfflineEngineHeaderButton
+import com.wanbaohe.boardgame.ui.OfflineEngineSheet
 import com.wanbaohe.chess.R
 import com.wanbaohe.chess.di.ChessOnlineEntryPoint
 import com.wanbaohe.chess.router.screenLogic.ChessRouterComponent
@@ -61,7 +62,8 @@ fun ChessRouterScreen(component: ChessRouterComponent) {
     val childStack by component.childStack.subscribeAsState()
     val activeRoute = childStack.active.configuration
     val activeTab = component.tabOf(activeRoute)
-    val soundOn = component.chessSettings.collectAsState().value.soundEnabled
+    val localEngineState by component.engineState.collectAsState()
+    var showOfflineEngineSheet by remember { mutableStateOf(false) }
     val activeChild = childStack.active.instance
     val activeGame = (activeChild as? ChessRouterComponent.Child.Game)?.component
     val preparingSetup = activeChild == ChessRouterComponent.Child.PlayHome && component.preparationSetupDraft != null
@@ -112,30 +114,18 @@ fun ChessRouterScreen(component: ChessRouterComponent) {
             if (isSettingUp) cancelSetup() else component.navigateBack()
         },
         showTabs = !isSettingUp,
-        headerActions = if (
-            activeRoute is ChessRouterComponent.Route.Game ||
-            activeTab != ChessRouterComponent.Tab.Settings
-        ) {
+        headerActions = if (activeTab != ChessRouterComponent.Tab.Settings) {
             {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (activeRoute is ChessRouterComponent.Route.Game) {
-                        GlassIconButton(onClick = { component.updateSoundEnabled(!soundOn) }) {
-                            Icon(
-                                imageVector = if (soundOn) {
-                                    Icons.AutoMirrored.Outlined.VolumeUp
-                                } else {
-                                    Icons.AutoMirrored.Outlined.VolumeOff
-                                },
-                                contentDescription = stringResource(
-                                    if (soundOn) R.string.chess_analysis_sound_on
-                                    else R.string.chess_analysis_sound_off
-                                ),
-                            )
-                        }
-                    }
-                    if (activeTab != ChessRouterComponent.Tab.Settings) {
-                        NewGameDropMenu(component = component.libraryComponent)
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    OfflineEngineHeaderButton(
+                        packaged = component.isLocalEnginePackaged,
+                        state = localEngineState,
+                        onClick = { showOfflineEngineSheet = true },
+                    )
+                    NewGameDropMenu(component = component.libraryComponent)
                 }
             }
         } else {
@@ -211,4 +201,11 @@ fun ChessRouterScreen(component: ChessRouterComponent) {
             initialRoomId = pendingJoinRoomId,
         )
     }
+    OfflineEngineSheet(
+        visible = showOfflineEngineSheet,
+        engineName = component.localEngine.title,
+        packaged = component.isLocalEnginePackaged,
+        weights = component.localEngine.weights,
+        onDismiss = { showOfflineEngineSheet = false },
+    )
 }

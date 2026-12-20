@@ -59,6 +59,7 @@ import com.wanbaohe.chess.application.port.outbound.EngineSlot
 import com.wanbaohe.chess.domain.SetupPositionValidator
 import com.wanbaohe.chess.domain.model.Side
 import com.wanbaohe.chess.router.screenLogic.ChessRouterComponent
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.chess.ui.ChessOpponentPicker
 import com.wanbaohe.chess.ui.board.ChessBoard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
@@ -94,10 +95,13 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val localEngineState by component.engineState.collectAsState()
         ChessPlayersRow(
             state, { pickingSide = it }, { showOrigin = true },
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             emphasizeVs = true,
+            localEnginePackaged = component.isLocalEnginePackaged,
+            localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
         )
         val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -191,7 +195,7 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
             EngineSlot.DUEL_B -> duelB
         }
         ChessOpponentPicker(
-            component.engineState,
+            component.localEngine,
             config = component.preparationAiConfig(side),
             workingEngine = engine,
             allEngines = engines,

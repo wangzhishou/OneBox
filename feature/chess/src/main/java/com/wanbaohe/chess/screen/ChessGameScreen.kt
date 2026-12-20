@@ -76,7 +76,6 @@ import com.wanbaohe.boardgame.ui.BoardResultBadge
 import com.wanbaohe.boardgame.ui.BoardStartOverlay
 import com.wanbaohe.boardgame.ui.LocalBoardGameImmersiveModeState
 import com.wanbaohe.boardgame.R as BoardGameR
-import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.chess.R
 import com.wanbaohe.chess.application.port.outbound.MoveDecision
 import com.wanbaohe.chess.component.ChessGameComponent
@@ -89,6 +88,8 @@ import com.wanbaohe.chess.domain.model.GameStatus
 import com.wanbaohe.chess.domain.model.Piece
 import com.wanbaohe.chess.domain.model.Side
 import com.wanbaohe.chess.presentation.localizedGameResultText
+import com.wanbaohe.boardgame.engine.EngineWeights
+import com.wanbaohe.boardgame.ui.OfflineEngineInlineBanner
 import com.wanbaohe.chess.ui.ChessOpponentPicker
 import com.wanbaohe.chess.ui.board.ChessBoard
 import com.wanbaohe.chess.ui.board.glyph
@@ -230,7 +231,7 @@ fun ChessGameScreen(component: ChessGameComponent, modifier: Modifier = Modifier
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()
         ChessOpponentPicker(
-            component.engineState,
+            component.localEngine,
             config = component.gameAiConfigFor(side),
             workingEngine = component.currentEngineForSide(side),
             allEngines = engines,
@@ -297,7 +298,12 @@ private fun ChessGameContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ChessPlayersRow(state, onPickAiFor, onShowOrigin, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+                val localEngineState by component.engineState.collectAsState()
+                ChessPlayersRow(
+                    state, onPickAiFor, onShowOrigin, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    localEnginePackaged = component.isLocalEnginePackaged,
+                    localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
+                )
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Box(contentAlignment = Alignment.Center) {
                         ChessBoard(
@@ -389,6 +395,15 @@ private fun ChessGameContent(
                                             fallback.aiReason.removePrefix(MoveDecision.LOCAL_FALLBACK_MARKER)),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
+                                    OfflineEngineInlineBanner(
+                                        engineName = component.localEngine.title,
+                                        packaged = component.isLocalEnginePackaged,
+                                        state = localEngineState,
+                                        totalBytes = component.localEngine.weights.bytes,
+                                        onDownload = component.localEngine.weights::startDownload,
+                                        onCancel = component.localEngine.weights::cancelDownload,
+                                        compact = true,
+                                    )
                                 }
                                 if (disconnected) Text(
                                     stringResource(R.string.chess_signaling_disconnected),
@@ -465,10 +480,7 @@ private fun GameActions(component: ChessGameComponent, onExport: () -> Unit) {
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                contentDescription = component.undoPointsCost.let { cost ->
-                    if (cost > 0) stringResource(CoreR.string.game_undo_with_points, cost)
-                    else stringResource(R.string.chess_undo)
-                },
+                contentDescription = stringResource(R.string.chess_undo),
                 enabled = component.canUndo,
                 onClick = component::undo,
             ),

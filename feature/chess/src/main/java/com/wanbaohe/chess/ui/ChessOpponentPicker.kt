@@ -21,8 +21,8 @@ package com.wanbaohe.chess.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import com.wanbaohe.boardgame.engine.BoardEngines
 import com.wanbaohe.boardgame.engine.EngineWeights
-import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,13 +36,14 @@ import com.shifenmiao.model.ai.AiRequestProtocol
 import com.wanbaohe.boardgame.model.AiPickerItem
 import com.wanbaohe.boardgame.model.AiSourceTag
 import com.wanbaohe.boardgame.ui.AiPickerBottomSheet
+import com.wanbaohe.boardgame.ui.OfflineEngineInlineBanner
 import com.wanbaohe.chess.R
 import com.wanbaohe.chess.application.dto.GameAiPlayerConfig
 import com.wanbaohe.chess.application.port.outbound.ChessAiSource
 
 @Composable
 fun ChessOpponentPicker(
-    engineState: StateFlow<EngineWeights.InstallState>,
+    localEngine: BoardEngines.Engine,
     config: GameAiPlayerConfig,
     workingEngine: AiEngine,
     allEngines: List<AiEngine>,
@@ -68,7 +69,8 @@ fun ChessOpponentPicker(
             onDismiss = { selected -> if (!selected) pickingModel = false },
         )
     } else {
-        val offline = engineState.collectAsState().value is EngineWeights.InstallState.Installed
+        val installState by localEngine.weights.state.collectAsState()
+        val offline = installState is EngineWeights.InstallState.Installed
         val sources = ChessAiSource.presets
         val items = sources.map { source ->
             when (source) {
@@ -101,6 +103,16 @@ fun ChessOpponentPicker(
                 else { onSourceSelected(source); onDismiss() }
             },
             onDismiss = { if (!pickingModel) onDismiss() },
+            footer = {
+                OfflineEngineInlineBanner(
+                    engineName = localEngine.title,
+                    packaged = localEngine.executable.isFile,
+                    state = installState,
+                    totalBytes = localEngine.weights.bytes,
+                    onDownload = localEngine.weights::startDownload,
+                    onCancel = localEngine.weights::cancelDownload,
+                )
+            },
         )
     }
 }

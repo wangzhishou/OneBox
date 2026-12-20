@@ -182,6 +182,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
      * 安装状态由 [XiangqiEngineWeights] 单例持有,所以退出设置页不会中断下载。
      */
     val isLocalEnginePackaged: Boolean = modelSection.isPackaged()
+    val localEngineWeights: XiangqiEngineWeights get() = engineWeights
     val localEngineInstallState: StateFlow<EngineWeights.InstallState> = engineWeights.state
 
     fun downloadLocalEngine() {
