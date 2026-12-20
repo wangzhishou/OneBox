@@ -2475,8 +2475,10 @@
     <string name="video_tools_already_compact_hint">Video đã gọn; khả năng nén thêm hạn chế</string>
     <string name="video_tools_size_increased_warning">Tệp xuất lớn hơn bản gốc %1$d%% (video gốc đã nén cao hoặc bị giới hạn mức bitrate tối thiểu của bộ mã hóa). Nên giữ lại bản gốc.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Hình nền Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Hình nền</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Đặt làm hình nền</string>
     <string name="device_wallpapers_export">Xuất từ thiết bị</string>
     <string name="wallpaper_orientation_portrait">Dọc</string>
     <string name="wallpaper_orientation_landscape">Ngang</string>

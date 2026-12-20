@@ -2522,8 +2522,10 @@
     <string name="video_tools_already_compact_hint">Видео уже сжато; экономия невелика</string>
     <string name="video_tools_size_increased_warning">Итоговый файл на %1$d%% больше оригинала (исходник уже сильно сжат или действует нижний порог битрейта кодера). Лучше сохранить оригинал.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Обои Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Обои</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Установить как обои</string>
     <string name="device_wallpapers_export">Экспорт с устройства</string>
     <string name="wallpaper_orientation_portrait">Вертикальные</string>
     <string name="wallpaper_orientation_landscape">Горизонтальные</string>

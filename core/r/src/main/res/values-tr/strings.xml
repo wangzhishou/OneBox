@@ -2488,8 +2488,10 @@
     <string name="video_tools_already_compact_hint">Zaten sıkıştırılmış; tasarruf sınırlı</string>
     <string name="video_tools_size_increased_warning">Çıktı dosyası orijinalden %%%1$d daha büyük (kaynak zaten yüksek sıkıştırmalı veya kodlayıcı minimum bit hızı sınırı var). Orijinali saklamanız önerilir.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Bing Duvar Kağıtları</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Duvar kağıtları</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Duvar kağıdı olarak ayarla</string>
     <string name="device_wallpapers_export">Cihazdan Dışa Aktar</string>
     <string name="wallpaper_orientation_portrait">Dikey</string>
     <string name="wallpaper_orientation_landscape">Yatay</string>

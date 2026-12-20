@@ -2382,8 +2382,10 @@
     <string name="video_tools_already_compact_hint">ไฟล์มีขนาดเล็กอยู่แล้ว ลดขนาดได้จำกัด</string>
     <string name="video_tools_size_increased_warning">ไฟล์ที่ส่งออกใหญ่กว่าต้นฉบับ %1$d%% (ต้นฉบับถูกบีบอัดไว้สูงแล้ว หรือติดขีดจำกัดบิตเรตต่ำสุดของตัวเข้ารหัส) แนะนำให้เก็บไฟล์ต้นฉบับไว้</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">วอลเปเปอร์ Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">วอลเปเปอร์</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">ตั้งเป็นวอลเปเปอร์</string>
     <string name="device_wallpapers_export">ส่งออกจากเครื่อง</string>
     <string name="wallpaper_orientation_portrait">แนวตั้ง</string>
     <string name="wallpaper_orientation_landscape">แนวนอน</string>

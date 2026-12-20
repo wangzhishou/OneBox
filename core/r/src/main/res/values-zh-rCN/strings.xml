@@ -2642,8 +2642,10 @@
     <string name="video_tools_already_compact_hint">原片已较紧凑，压缩空间有限</string>
     <string name="video_tools_size_increased_warning">导出文件比原视频大了 %1$d%%（原片已高度压缩或受设备编码器码率下限限制），建议保留原视频。</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">必应壁纸</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">壁纸</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">设为壁纸</string>
     <string name="device_wallpapers_export">本机导出</string>
     <string name="wallpaper_orientation_portrait">竖屏</string>
     <string name="wallpaper_orientation_landscape">横屏</string>

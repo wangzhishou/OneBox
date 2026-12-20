@@ -2382,8 +2382,10 @@
     <string name="video_tools_already_compact_hint">Відео вже стиснене; економія обмежена</string>
     <string name="video_tools_size_increased_warning">Вихідний файл на %1$d%% більший за оригінал (джерело вже сильно стиснене або діє нижня межа бітрейту кодера). Краще зберегти оригінал.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Шпалери Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Шпалери</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Установити як шпалери</string>
     <string name="device_wallpapers_export">Експорт із пристрою</string>
     <string name="wallpaper_orientation_portrait">Вертикальні</string>
     <string name="wallpaper_orientation_landscape">Горизонтальні</string>

@@ -191,13 +191,13 @@ fun WallpapersExportContent(
         ),
     )
 
-    val bingTabLabel = stringResource(OneBoxRes.string.bing_wallpapers)
+    val wallpapersLabel = stringResource(OneBoxRes.string.wallpapers)
     val deviceExportTabLabel = stringResource(OneBoxRes.string.device_wallpapers_export)
-    val mainNavItems = remember(bingTabLabel, deviceExportTabLabel) {
+    val mainNavItems = remember(wallpapersLabel, deviceExportTabLabel) {
         listOf(
             BottomNavItem(
                 id = WallpapersMainTab.BING.name,
-                label = bingTabLabel,
+                label = wallpapersLabel,
                 icon = CoreIcons.Outlined.LinePhotoLibrary,
             ),
             BottomNavItem(
@@ -212,13 +212,11 @@ fun WallpapersExportContent(
         modifier = Modifier
             .fillMaxSize()
             .padding(bottom = keyboardBottomPadding),
-        title = stringResource(
-            if (activeMainTab == WallpapersMainTab.BING) {
-                OneBoxRes.string.bing_wallpapers
-            } else {
-                CoreRes.string.wallpapers_export
-            }
-        ),
+        title = if (activeMainTab == WallpapersMainTab.BING) {
+            wallpapersLabel
+        } else {
+            stringResource(CoreRes.string.wallpapers_export)
+        },
         onGoBack = onBack,
         showNavigationBarsPadding = false,
         isShowDefaultActions = false,

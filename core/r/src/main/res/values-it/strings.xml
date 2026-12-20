@@ -2382,8 +2382,10 @@
     <string name="video_tools_already_compact_hint">Già compatto; risparmio limitato</string>
     <string name="video_tools_size_increased_warning">Il file esportato è più grande del %1$d%% rispetto all\'originale (sorgente già molto compressa o limitata dal bitrate minimo del codificatore). Conserva l\'originale.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Sfondi Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Sfondi</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Imposta come sfondo</string>
     <string name="device_wallpapers_export">Esporta dispositivo</string>
     <string name="wallpaper_orientation_portrait">Verticale</string>
     <string name="wallpaper_orientation_landscape">Orizzontale</string>

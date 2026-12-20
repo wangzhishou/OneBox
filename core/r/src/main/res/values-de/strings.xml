@@ -2488,8 +2488,10 @@
     <string name="video_tools_already_compact_hint">Bereits kompakt; kaum Einsparung möglich</string>
     <string name="video_tools_size_increased_warning">Die Ausgabedatei ist %1$d%% größer als das Original (Quelle bereits stark komprimiert oder durch Encoder-Mindestbitrate begrenzt). Original besser behalten.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Bing-Hintergründe</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Hintergrundbilder</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Als Hintergrund festlegen</string>
     <string name="device_wallpapers_export">Geräte-Export</string>
     <string name="wallpaper_orientation_portrait">Hochformat</string>
     <string name="wallpaper_orientation_landscape">Querformat</string>

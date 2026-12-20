@@ -23,11 +23,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -59,6 +58,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.wanbaohe.base.ui.button.PrimaryButton
+import com.wanbaohe.common.ui.ImageSourceTag
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassPullToRefreshBox
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -287,31 +287,36 @@ private fun BingWallpaperCard(
                     .aspectRatio(aspectRatio),
             )
 
-            if (wallpaper.title.isNotBlank() || wallpaper.formattedDate.isNotBlank()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (wallpaper.title.isNotBlank()) {
+                    Text(
+                        text = wallpaper.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (wallpaper.title.isNotBlank()) {
-                        Text(
-                            text = wallpaper.title,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                     if (wallpaper.formattedDate.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = wallpaper.formattedDate,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
+                    ImageSourceTag(imageUrl)
                 }
             }
         }

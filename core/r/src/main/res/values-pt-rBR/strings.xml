@@ -2488,8 +2488,10 @@
     <string name="video_tools_already_compact_hint">Já está compacto; economia limitada</string>
     <string name="video_tools_size_increased_warning">O arquivo exportado ficou %1$d%% maior que o original (origem já muito compactada ou limitada pelo bitrate mínimo do codificador). Considere manter o original.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Papéis de parede Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Papéis de parede</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Definir como papel de parede</string>
     <string name="device_wallpapers_export">Exportar dispositivo</string>
     <string name="wallpaper_orientation_portrait">Retrato</string>
     <string name="wallpaper_orientation_landscape">Paisagem</string>

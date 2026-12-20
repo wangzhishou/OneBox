@@ -2427,8 +2427,10 @@
     <string name="video_tools_already_compact_hint">Plik jest już zwarty; niewielka oszczędność</string>
     <string name="video_tools_size_increased_warning">Plik wynikowy jest o %1$d%% większy od oryginału (źródło jest już silnie skompresowane lub ograniczone minimalnym bitrate kodera). Warto zachować oryginał.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Tapety Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Tapety</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Ustaw jako tapetę</string>
     <string name="device_wallpapers_export">Eksport z urządzenia</string>
     <string name="wallpaper_orientation_portrait">Pionowe</string>
     <string name="wallpaper_orientation_landscape">Poziome</string>

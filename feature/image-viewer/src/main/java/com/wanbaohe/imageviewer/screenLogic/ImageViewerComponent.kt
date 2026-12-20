@@ -23,19 +23,20 @@ import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
-import android.util.Log
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.model.image.ImageViewerInfo
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
+import com.wanbaohe.imageviewer.data.ViewerImageService
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 private const val DOWNLOAD_SUBDIR = "Wanbaohe"
@@ -47,12 +48,29 @@ class ImageViewerComponent @AssistedInject internal constructor(
     @Assisted val imageViewerInfo: ImageViewerInfo?,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onEditImage: (Uri) -> Unit,
-    @ApplicationContext val applicationContext: Context,
+    @ApplicationContext private val applicationContext: Context,
+    private val imageService: ViewerImageService,
     dispatchersHolder: DispatchersHolder
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    init {
-        Log.i("ImageViewerComponent", "ImageViewerComponent init")
+    fun shareImage(source: String) = prepareImage { imageService.share(source) }
+
+    fun setWallpaper(source: String) = prepareImage { imageService.openWallpaperPreview(source) }
+
+    private fun prepareImage(action: suspend () -> Unit) {
+        if (isImageLoading) return
+        _isImageLoading.value = true
+        componentScope.launch {
+            try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                AppToastHost.showFailureToast(R.string.something_went_wrong)
+            } finally {
+                _isImageLoading.value = false
+            }
+        }
     }
 
     fun exit() {
@@ -67,13 +85,13 @@ class ImageViewerComponent @AssistedInject internal constructor(
     }
 
     fun downloadImage(imageUrl: String) {
-        componentScope.launch {
+        componentScope.launch(ioDispatcher) {
             val downloadManager =
                 applicationContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             val fileName: String
             val downloadId: Long
             try {
-                fileName = resolveDownloadFileName(imageUrl)
+                fileName = imageService.fileName(imageUrl)
 
                 val request = DownloadManager.Request(imageUrl.toUri())
                     .setTitle(fileName)
@@ -87,26 +105,12 @@ class ImageViewerComponent @AssistedInject internal constructor(
 
                 AppToastHost.showToast(applicationContext.getString(R.string.download_started))
             } catch (e: Exception) {
-                Log.e("ImageViewerComponent", "Download error", e)
                 AppToastHost.showFailureToast(e)
                 return@launch
             }
 
             watchDownload(downloadManager, downloadId, fileName)
         }
-    }
-
-    private fun resolveDownloadFileName(imageUrl: String): String {
-        val uri = imageUrl.toUri()
-        val queryId = uri.getQueryParameter("id")?.substringAfterLast('/')?.trim()
-        val candidate = when {
-            !queryId.isNullOrBlank() && queryId.contains('.') -> queryId
-            else -> uri.lastPathSegment?.trim()
-        }
-        val sanitized = candidate
-            ?.replace(Regex("[^A-Za-z0-9._-]"), "_")
-            ?.takeIf { it.isNotBlank() && it.contains('.') }
-        return sanitized ?: "image_${System.currentTimeMillis()}.jpg"
     }
 
     /**

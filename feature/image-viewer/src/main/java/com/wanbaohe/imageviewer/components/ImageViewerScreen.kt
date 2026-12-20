@@ -23,6 +23,8 @@ import android.Manifest
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
@@ -34,21 +36,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImagePainter
-import com.wanbaohe.base.ui.page.PageIndicator
 import com.shifenmiao.common.ui.ImageViewerBaseScreen
 import com.shifenmiao.common.ui.ViewerActionButton
 import com.shifenmiao.common.ui.rememberImmersiveModeState
-import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.ImageEdit
+import com.shifenmiao.core.R as OneBoxRes
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.wanbaohe.base.ui.page.PageIndicator
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.widget.image.Picture
@@ -56,8 +63,6 @@ import com.wanbaohe.imageviewer.screenLogic.ImageViewerComponent
 import net.engawapg.lib.zoomable.rememberZoomState
 import net.engawapg.lib.zoomable.toggleScale
 import net.engawapg.lib.zoomable.zoomable
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
 
 private const val MaxZoomScale = 5f
 private const val DoubleTapZoomScale = 2.5f
@@ -76,46 +81,32 @@ fun ImageViewerScreen(
         return
     }
 
-    ImageViewer(
-        images = images,
-        initialIndex = initialIndex,
-        onDownload = imageViewerComponent::downloadImage,
-        onEdit = imageViewerComponent::editImage,
-        onDismiss = imageViewerComponent::exit
-    )
-}
-
-@Composable
-fun ImageViewer(
-    images: List<String>,
-    initialIndex: Int = 0,
-    onDownload: (String) -> Unit = {},
-    onEdit: (String) -> Unit = {},
-    onDismiss: () -> Unit
-) {
     val immersiveModeState = rememberImmersiveModeState()
-    val pagerState = rememberPagerState(initialPage = initialIndex) { images.size }
+    val pagerState = rememberPagerState(initialPage = initialIndex.coerceIn(images.indices)) { images.size }
+    val resolvedSources = remember(images) { mutableStateMapOf<Int, String>() }
+    var selectedSource by remember(images) { mutableStateOf<String?>(null) }
+    val currentPage = pagerState.currentPage
+    val currentSource = resolvedSources[currentPage] ?: images[currentPage]
+    fun showActions(source: String) {
+        if (!imageViewerComponent.isImageLoading) selectedSource = source
+    }
 
     ImageViewerBaseScreen(
-        onDismiss = onDismiss,
+        onDismiss = imageViewerComponent::exit,
         immersiveModeState = immersiveModeState,
         title = {
             PageIndicator(
                 pageCount = images.size,
-                currentPage = pagerState.currentPage
+                currentPage = currentPage
             )
         },
         actions = {
-            EditButton(
-                images = images,
-                currentPage = pagerState.currentPage,
-                onEdit = onEdit
-            )
-            DownloadButton(
-                images = images,
-                currentPage = pagerState.currentPage,
-                onDownload = onDownload
-            )
+            ViewerActionButton(onClick = { showActions(currentSource) }) {
+                Icon(
+                    imageVector = Icons.Outlined.LineMore,
+                    contentDescription = stringResource(OneBoxRes.string.card_more_actions),
+                )
+            }
         }
     ) {
         HorizontalPager(
@@ -126,16 +117,33 @@ fun ImageViewer(
         ) { index ->
             ZoomableImagePage(
                 imageUrl = images[index],
-                onTap = { immersiveModeState.toggle() }
+                onTap = { immersiveModeState.toggle() },
+                onLongPress = ::showActions,
+                onSourceResolved = { resolvedSources[index] = it },
             )
         }
+        if (imageViewerComponent.isImageLoading) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
     }
+
+    ImageActionsSheet(
+        visible = selectedSource != null,
+        source = selectedSource ?: currentSource,
+        onDismiss = { selectedSource = null },
+        onDownload = imageViewerComponent::downloadImage,
+        onEdit = imageViewerComponent::editImage,
+        onShare = imageViewerComponent::shareImage,
+        onSetWallpaper = imageViewerComponent::setWallpaper,
+    )
 }
 
 @Composable
 private fun ZoomableImagePage(
     imageUrl: String,
-    onTap: () -> Unit
+    onTap: () -> Unit,
+    onLongPress: (String) -> Unit,
+    onSourceResolved: (String) -> Unit,
 ) {
     val zoomState = rememberZoomState(maxScale = MaxZoomScale)
     var isLoading by remember { mutableStateOf(true) }
@@ -148,13 +156,17 @@ private fun ZoomableImagePage(
         mediaReadPermission = Manifest.permission.READ_MEDIA_IMAGES
     )
 
+    val source = accessController.effectiveUriString
+    LaunchedEffect(source) {
+        if (source != imageUrl) onSourceResolved(source)
+    }
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         key(accessController.retrySignal) {
             Picture(
-                model = accessController.effectiveUriString,
+                model = source,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 shape = RectangleShape,
@@ -163,6 +175,7 @@ private fun ZoomableImagePage(
                 crossfadeEnabled = true,
                 modifier = Modifier
                     .fillMaxSize()
+                    .imageLongPress(source, onLongPress)
                     .zoomable(
                         zoomState = zoomState,
                         onTap = { onTap() },
@@ -201,8 +214,8 @@ private fun ZoomableImagePage(
                 accessController.isGuidanceVisible -> FileAccessGuidance(accessController)
                 else -> {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineError,
-                        contentDescription = "Error",
+                        imageVector = Icons.Outlined.LineError,
+                        contentDescription = stringResource(OneBoxRes.string.viewer_error_generic),
                         tint = MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
@@ -211,50 +224,18 @@ private fun ZoomableImagePage(
     }
 }
 
-private fun isNetworkImage(url: String): Boolean {
-    return url.startsWith("http://") || url.startsWith("https://")
-}
-
-@Composable
-private fun EditButton(
-    images: List<String>,
-    currentPage: Int,
-    onEdit: (String) -> Unit
-) {
-    val url = images.getOrNull(currentPage) ?: return
-
-    AnimatedVisibility(
-        visible = !isNetworkImage(url),
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        ViewerActionButton(onClick = { onEdit(url) }) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ImageEdit,
-                contentDescription = stringResource(R.string.edit)
-            )
+// 只观察单指静止长按，翻页、双击和缩放由 Pager 与 zoomable 处理。
+private fun Modifier.imageLongPress(source: String, onLongPress: (String) -> Unit) =
+    pointerInput(source) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val cancelled = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val change = awaitPointerEvent(PointerEventPass.Final).changes.singleOrNull() ?: break
+                    if (!change.pressed || change.isConsumed || change.id != down.id) break
+                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+                }
+            }
+            if (cancelled == null) onLongPress(source)
         }
     }
-}
-
-@Composable
-private fun DownloadButton(
-    images: List<String>,
-    currentPage: Int,
-    onDownload: (String) -> Unit
-) {
-    val url = images.getOrNull(currentPage) ?: return
-
-    AnimatedVisibility(
-        visible = isNetworkImage(url),
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        ViewerActionButton(onClick = { onDownload(url) }) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload,
-                contentDescription = "Download"
-            )
-        }
-    }
-}

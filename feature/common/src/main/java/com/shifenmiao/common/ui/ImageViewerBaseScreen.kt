@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -38,10 +36,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
+import androidx.compose.ui.res.stringResource
+import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 /**
  * 图片查看器基础屏幕
@@ -57,22 +55,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
  * - 透明顶部导航栏
  * - 沉浸式模式支持
  * - 自定义 TopAppBar 内容
- *
- * ## 使用示例
- * ```kotlin
- * ImageViewerBaseScreen(
- *     onDismiss = { /* 关闭 */ },
- *     immersiveModeState = immersiveModeState,
- *     title = { PageIndicator(pageCount = 10, currentPage = 0) },
- *     actions = {
- *         ViewerActionButton(onClick = { /* 下载 */ }) {
- *             Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload, contentDescription = "Download")
- *         }
- *     }
- * ) {
- *     // 图片内容
- * }
- * ```
  *
  * @param onDismiss 关闭回调
  * @param modifier Modifier
@@ -162,7 +144,7 @@ fun ViewerBackButton(
     ) {
         Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
-            contentDescription = "Close"
+            contentDescription = stringResource(R.string.close)
         )
     }
 }

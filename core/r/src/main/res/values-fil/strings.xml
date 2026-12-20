@@ -2488,8 +2488,10 @@
     <string name="video_tools_already_compact_hint">Compact na; limitado ang matitipid</string>
     <string name="video_tools_size_increased_warning">Mas malaki ng %1$d%% ang output kaysa sa orihinal (masyadong naka-compress na ang source o limitado ng minimum bitrate ng encoder). Mas mabuting itago ang orihinal.</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Mga Wallpaper ng Bing</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">Mga wallpaper</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">Itakda bilang wallpaper</string>
     <string name="device_wallpapers_export">I-export mula sa Device</string>
     <string name="wallpaper_orientation_portrait">Patayo</string>
     <string name="wallpaper_orientation_landscape">Pahiga</string>

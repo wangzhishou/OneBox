@@ -2480,8 +2480,10 @@
     <string name="video_tools_already_compact_hint">すでに高圧縮のため削減余地がわずかです</string>
     <string name="video_tools_size_increased_warning">出力ファイルが元の動画より %1$d%% 大きくなりました（元動画が高圧縮済み、またはエンコーダーの下限ビットレートによるもの）。元の動画を残すことをおすすめします。</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Bing 壁紙</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">壁紙</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">壁紙に設定</string>
     <string name="device_wallpapers_export">端末から書出し</string>
     <string name="wallpaper_orientation_portrait">縦向き</string>
     <string name="wallpaper_orientation_landscape">横向き</string>

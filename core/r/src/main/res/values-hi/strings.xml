@@ -2488,8 +2488,10 @@
     <string name="video_tools_already_compact_hint">पहले से कॉम्पैक्ट है; बचत सीमित होगी</string>
     <string name="video_tools_size_increased_warning">आउटपुट मूल वीडियो से %1$d%% बड़ा है (स्रोत पहले से अधिक संपीड़ित है या एनकोडर की न्यूनतम बिटरेट सीमा लगी है)। मूल वीडियो सुरक्षित रखें।</string>
 
-    <!-- Bing Wallpapers -->
-    <string name="bing_wallpapers">Bing वॉलपेपर</string>
+    <!-- Wallpapers -->
+    <string name="wallpapers">वॉलपेपर</string>
+    <string name="image_source_bing">Bing</string>
+    <string name="set_as_wallpaper">वॉलपेपर के रूप में सेट करें</string>
     <string name="device_wallpapers_export">डिवाइस से निर्यात</string>
     <string name="wallpaper_orientation_portrait">पोर्ट्रेट</string>
     <string name="wallpaper_orientation_landscape">लैंडस्केप</string>
