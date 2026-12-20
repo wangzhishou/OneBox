@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
@@ -65,7 +66,6 @@ import com.wanbaohe.core.ui.widget.enhanced.enhancedVerticalScroll
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
-import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import java.util.Locale
 
 /**
@@ -93,18 +93,19 @@ fun ChangeLanguageSheet(
             // 每行标题已经是该语言的自称（不随应用语言翻译）；
             // 只有「跟随系统」行需要副标题，显示系统当前语言自己的写法
             val systemLanguageName = remember { context.getSystemLocaleNativeName() }
-            // 底栏按钮叠在滚动区下沿。底部留出按钮高度，滚到底时最后一项不会被挡住。
+            // 底部留出导航栏高度，滚到底时最后一项不会被系统导航条挡住
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .enhancedVerticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
                     .padding(
                         start = AppTheme.dimens.pageHorizontal,
                         end = AppTheme.dimens.pageHorizontal,
                         top = 12.dp,
-                        bottom = 72.dp,
+                        bottom = 16.dp,
                     )
             ) {
                 // 重启提醒横幅：切换语言会冷重启进程（数据源按语言隔离），
@@ -220,12 +221,6 @@ fun ChangeLanguageSheet(
                     )
                 }
             }
-        },
-        confirmButton = {
-            OneSecondaryButton(
-                text = stringResource(R.string.close),
-                onClick = onDismiss,
-            )
         },
         visible = visible
     )
