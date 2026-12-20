@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -76,7 +77,7 @@ internal fun GameSwitch(infinite: Boolean, switch: () -> Unit) {
 private class HeadSteerState {
     var active = false
     var pointerInCanvas = Offset.Zero
-    var headCenterInCanvas = Offset.Zero
+    var anchorInCanvas = Offset.Zero
     var canvasOffsetInRoot = Offset.Zero
     var contentOffsetInRoot = Offset.Zero
 }
@@ -91,8 +92,8 @@ internal fun ArenaScreen(component: SnakeComponent) {
     val sound = rememberSound(component, playing, muted)
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
-    val steerDeadzonePx = remember(density) { with(density) { 9.dp.toPx() } }
-    val steerRingRadiusPx = remember(density) { with(density) { 54.dp.toPx() } }
+    val steerDeadzonePx = remember(density) { with(density) { 8.dp.toPx() } }
+    val steerRingRadiusPx = remember(density) { with(density) { 40.dp.toPx() } }
     val steer = remember { HeadSteerState() }
     val frame = remember { mutableIntStateOf(0) }
     val owner = LocalLifecycleOwner.current
@@ -184,7 +185,6 @@ internal fun ArenaScreen(component: SnakeComponent) {
                     .onGloballyPositioned { steer.canvasOffsetInRoot = it.positionInRoot() },
             ) {
                 frame.intValue
-                steer.headCenterInCanvas = center
                 paintArena(world, palette, steer, steerRingRadiusPx)
             }
         },
@@ -196,20 +196,28 @@ internal fun ArenaScreen(component: SnakeComponent) {
                         .systemGestureExclusion()
                         .onGloballyPositioned { steer.contentOffsetInRoot = it.positionInRoot() }
                         .pointerInput(world) {
+                            // 浮动摇杆：按下点为底座，按手指相对底座的方向转向；
+                            // 手指超出半径时底座跟着拖，反向划动立刻生效。
+                            // 轻点/双击不会改变方向，与“任意位置拖动转向”的提示一致。
+                            fun toCanvas(localPos: Offset) =
+                                localPos + (steer.contentOffsetInRoot - steer.canvasOffsetInRoot)
                             fun aimAt(localPos: Offset) {
-                                val inCanvas = localPos + (steer.contentOffsetInRoot - steer.canvasOffsetInRoot)
+                                val inCanvas = toCanvas(localPos)
                                 steer.pointerInCanvas = inCanvas
-                                val dx = inCanvas.x - steer.headCenterInCanvas.x
-                                val dy = inCanvas.y - steer.headCenterInCanvas.y
-                                if (dx * dx + dy * dy > steerDeadzonePx * steerDeadzonePx) {
-                                    hero.target = atan2(dy, dx)
+                                var d = inCanvas - steer.anchorInCanvas
+                                val dist = d.getDistance()
+                                if (dist > steerRingRadiusPx) {
+                                    steer.anchorInCanvas += d * (1f - steerRingRadiusPx / dist)
+                                    d = inCanvas - steer.anchorInCanvas
                                 }
+                                if (dist > steerDeadzonePx) hero.target = atan2(d.y, d.x)
                             }
                             awaitEachGesture {
                                 // 双击检测也会消费按下事件，转向需要同时观察同一根手指。
                                 val down = awaitFirstDown(requireUnconsumed = false)
                                 steer.active = true
-                                aimAt(down.position)
+                                steer.anchorInCanvas = toCanvas(down.position)
+                                steer.pointerInCanvas = steer.anchorInCanvas
                                 val pointerId = down.id
                                 while (true) {
                                     val event = awaitPointerEvent()
@@ -420,17 +428,16 @@ private class ArenaPalette(val theme: ColorScheme) {
     val joyRing = theme.onSurface.copy(alpha = 0.16f)
     val joyThumb = theme.primary.copy(alpha = 0.36f)
 
-    // 预计算蛇身条纹色调查找表，消除每节实时 sin() 与 lerp() 开销
-    private val stripeTableSize = 18
-    val heroStripes = buildStripeLut(theme.primary)
-    val errorStripes = buildStripeLut(theme.error)
-    val accentStripes = accents.map(::buildStripeLut)
-    val rivalStripes = rivals.map(::buildStripeLut)
+    // 预计算每种蛇的皮肤（主体 / 描边 / 环纹），绘制时零分配
+    val heroSkin = SnakeSkin(theme.primary)
+    val errorSkin = SnakeSkin(theme.error)
+    val accentSkins = accents.map(::SnakeSkin)
+    val rivalSkins = rivals.map(::SnakeSkin)
 
-    private fun buildStripeLut(base: Color): Array<Color> = Array(stripeTableSize) { idx ->
-        val t = .16f + .15f * sin(idx * (2f * PI.toFloat() / stripeTableSize))
-        lerp(base, theme.surface, t)
-    }
+    // 蛇身屏幕坐标缓冲与复用路径（每帧逐条蛇重建，不分配新对象）
+    var bodyPoints = FloatArray(1024)
+    val bodyPath = Path()
+    val sheenPath = Path()
 
     val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -445,6 +452,12 @@ private class ArenaPalette(val theme: ColorScheme) {
     val threatPath = Path()
 }
 
+private class SnakeSkin(val fill: Color) {
+    val outline = lerp(fill, Color.Black, .34f)
+    val band = lerp(fill, Color.Black, .13f)
+    val glow = fill.copy(alpha = .22f)
+}
+
 private fun DrawScope.paintArena(
     world: Arena,
     p: ArenaPalette,
@@ -452,7 +465,7 @@ private fun DrawScope.paintArena(
     steerRingRadiusPx: Float,
 ) {
     val h = world.hero
-    val scale = size.minDimension / (420f + min(260f, sqrt(h.length.toFloat()) * 9))
+    val scale = size.minDimension / world.viewSpan
     val cx = center.x
     val cy = center.y
 
@@ -506,7 +519,7 @@ private fun DrawScope.paintArena(
         }
     }
 
-    // 3. 蛇体（动态 LOD 抽稀 + 预计算条纹色表）
+    // 3. 蛇体：平滑描边路径（描边 → 主体 → 环纹 → 高光），每条蛇约 6 次绘制
     for (index in world.snakes.indices.reversed()) {
         val s = world.snakes[index]
         if (!s.alive) continue
@@ -514,54 +527,25 @@ private fun DrawScope.paintArena(
         val hy = pointY(s.y)
         val head = Offset(hx, hy)
         val r = s.radius * scale
-        val color = when {
-            s === h -> p.theme.primary
-            s.prize != Prize.Food -> p.accents[s.prize.ordinal]
-            s.length > h.length -> p.theme.error
-            else -> p.rivals[index % p.rivals.size]
+        val skin = when {
+            s === h -> p.heroSkin
+            s.prize != Prize.Food -> p.accentSkins[s.prize.ordinal]
+            s.length > h.length -> p.errorSkin
+            else -> p.rivalSkins[index % p.rivalSkins.size]
         }
-        val stripes = when {
-            s === h -> p.heroStripes
-            s.prize != Prize.Food -> p.accentStripes[s.prize.ordinal]
-            s.length > h.length -> p.errorStripes
-            else -> p.rivalStripes[index % p.rivalStripes.size]
-        }
-
-        val segs = s.segments
-        val progress = s.trailProgress
-        var i = segs - 1
-        while (i > 0) {
-            val x = s.px(i)
-            val y = s.py(i)
-            val vx = pointX(x + (s.px(i - 1) - x) * progress)
-            val vy = pointY(y + (s.py(i - 1) - y) * progress)
-            if (!visible(vx, vy, r)) {
-                if (i >= 31 && !visible(vx, vy, r + 32f * 6f * scale)) {
-                    i -= 31
-                } else {
-                    i--
-                }
-                continue
-            }
-            val segRadius = s.bodyRadius(i) * scale
-            val shade = stripes[i % stripes.size]
-            drawCircle(shade, segRadius, Offset(vx, vy))
-            if (s === h) {
-                drawCircle(Color.White, segRadius * .62f,
-                    Offset(vx - segRadius * .18f, vy - segRadius * .24f), alpha = .12f)
-            }
-            i--
-        }
+        val color = skin.fill
+        val m = 2f * r
+        if (pointX(s.maxX) < -m || pointX(s.minX) > size.width + m ||
+            pointY(s.maxY) < -m || pointY(s.minY) > size.height + m
+        ) continue
+        if (s === h) drawCircle(color, 1.8f * r, head, alpha = .18f)
+        drawSnakeBody(s, skin, p, scale, h.x, h.y, r, boosting = s === h && world.isBoosting)
 
         if (!visible(hx, hy, 3f * r)) continue
-        if (s === h && world.isBoosting) {
-            drawCircle(color, 2.25f * r, head, alpha = .14f)
-        }
         if (s.shield > 0f) {
             drawCircle(p.accents[1], 1.42f * r, head, style = Stroke(2.2f * scale))
         }
         if (s === h) {
-            drawCircle(color, 1.8f * r, head, alpha = .18f)
             if (world.rescueFlash > 0f) {
                 val expand = 1.6f + (1f - world.rescueFlash) * 2.4f
                 drawCircle(
@@ -574,13 +558,17 @@ private fun DrawScope.paintArena(
             }
         }
         drawCircle(color, r, head)
+        drawCircle(Color.White, r * .42f, Offset(hx - r * .3f, hy - r * .36f), alpha = .2f)
         val dirX = cos(s.angle)
         val dirY = sin(s.angle)
+        // 瞳孔看向目标方向：手指一动眼神先到，转向意图更直观
+        val lookX = cos(s.target)
+        val lookY = sin(s.target)
         for (side in -1..1 step 2) {
             val ex = hx + dirX * (.39f * r) - dirY * (.43f * r * side)
             val ey = hy + dirY * (.39f * r) + dirX * (.43f * r * side)
             drawCircle(Color.White, .31f * r, Offset(ex, ey))
-            val pupil = Offset(ex + dirX * (.09f * r), ey + dirY * (.09f * r))
+            val pupil = Offset(ex + lookX * (.1f * r), ey + lookY * (.1f * r))
             drawCircle(Color.Black, .19f * r, pupil)
             drawCircle(Color.White, .065f * r, pupil - Offset(.05f * r, .06f * r))
         }
@@ -654,24 +642,119 @@ private fun DrawScope.paintArena(
         drawPath(p.threatPath, color = p.theme.error.copy(alpha = 0.35f + 0.5f * prox))
     }
 
-    // 6. 以蛇头为中心的指向摇杆反馈（指哪游哪）
+    // 6. 浮动摇杆反馈：底座在按下点，拇指跟手指（超出半径时底座被拖着走）
     if (steer.active) {
-        val dx = steer.pointerInCanvas.x - cx
-        val dy = steer.pointerInCanvas.y - cy
-        val dist = sqrt(dx * dx + dy * dy)
-        val ringR = max(steerRingRadiusPx, h.radius * scale * 2.4f)
-        drawCircle(p.joyRing, ringR, Offset(cx, cy), style = Stroke(width = 2.2f))
-        if (dist > 1f) {
-            val nx = dx / dist
-            val ny = dy / dist
-            val onRing = Offset(cx + nx * ringR, cy + ny * ringR)
-            if (dist > ringR) {
-                drawLine(p.joyRing, onRing, steer.pointerInCanvas, strokeWidth = 1.6f, cap = StrokeCap.Round)
-            }
-            drawCircle(p.joyThumb, 9f, onRing)
-            drawCircle(p.joyRing, 14f, steer.pointerInCanvas)
-        }
+        val base = steer.anchorInCanvas
+        val thumb = steer.pointerInCanvas
+        drawCircle(p.joyRing, steerRingRadiusPx, base, style = Stroke(width = 2.2f))
+        drawCircle(p.joyThumb, steerRingRadiusPx * .42f, thumb)
     }
+}
+
+/**
+ * 把蛇头与轨迹点（按 trailProgress 插值保证匀速流动）写入屏幕坐标缓冲，
+ * 再用中点二次贝塞尔平滑成一条连续管状路径，取代逐节叠圆：
+ * 边缘无“珠串”锯齿，绘制调用从数百次降到个位数。
+ */
+private fun DrawScope.drawSnakeBody(
+    s: Swimmer,
+    skin: SnakeSkin,
+    p: ArenaPalette,
+    scale: Float,
+    camX: Float,
+    camY: Float,
+    r: Float,
+    boosting: Boolean,
+) {
+    val count = s.segments // 点 0 = 蛇头，点 k = 第 k 节
+    if (p.bodyPoints.size < count * 2) p.bodyPoints = FloatArray(count * 4)
+    val pts = p.bodyPoints
+    val cx = center.x
+    val cy = center.y
+    val hx = cx + (s.x - camX) * scale
+    val hy = cy + (s.y - camY) * scale
+    pts[0] = hx
+    pts[1] = hy
+    val progress = s.trailProgress
+    for (k in 1 until count) {
+        val x = s.px(k)
+        val y = s.py(k)
+        pts[k * 2] = cx + (x + (s.px(k - 1) - x) * progress - camX) * scale
+        pts[k * 2 + 1] = cy + (y + (s.py(k - 1) - y) * progress - camY) * scale
+    }
+
+    // 尾部最后若干节逐渐收细，其余部分为等宽管身
+    val taper = min(9, count / 3)
+    val bodyEnd = max(0, count - 1 - taper) // 管身路径覆盖点 [0, bodyEnd]
+    val bodyR = s.radius * .95f * scale
+    val outlineW = max(1.6f, bodyR * .16f)
+
+    buildSmoothPath(p.bodyPath, pts, 0, bodyEnd)
+
+    // 加速光晕
+    if (boosting) {
+        drawPath(p.bodyPath, skin.glow, style = Stroke(bodyR * 2f + r * 1.4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+    // 描边层：尾巴 + 管身 + 蛇头一起先画，填充层再整体覆盖，衔接处无缝
+    drawTail(pts, bodyEnd, count, skin.outline, outlineW) { s.bodyRadius(it) * scale }
+    drawPath(p.bodyPath, skin.outline, style = Stroke(bodyR * 2f + outlineW * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawCircle(skin.outline, r + outlineW, Offset(hx, hy))
+    // 填充层
+    drawTail(pts, bodyEnd, count, skin.fill, 0f) { s.bodyRadius(it) * scale }
+    drawPath(p.bodyPath, skin.fill, style = Stroke(bodyR * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    // 环纹：虚线描边，相位锚定蛇头，花纹随身体一起游动
+    val bandOn = bodyR * 1.05f
+    val bandOff = bodyR * 1.35f
+    drawPath(
+        p.bodyPath,
+        skin.band,
+        style = Stroke(
+            width = bodyR * 1.7f,
+            cap = StrokeCap.Butt,
+            join = StrokeJoin.Round,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(bandOn, bandOff), bodyR * 1.6f),
+        ),
+    )
+    // 高光：整体向左上偏移的细亮带，营造圆润立体感
+    p.sheenPath.reset()
+    p.sheenPath.addPath(p.bodyPath, Offset(-bodyR * .26f, -bodyR * .32f))
+    drawPath(p.sheenPath, Color.White.copy(alpha = .16f), style = Stroke(bodyR * .34f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+/** 尾巴：逐段圆头线段，线宽按节点半径递减，收尾平顺无波浪边。 */
+private inline fun DrawScope.drawTail(
+    pts: FloatArray,
+    from: Int,
+    count: Int,
+    color: Color,
+    extra: Float,
+    radiusAt: (Int) -> Float,
+) {
+    for (k in from + 1 until count) {
+        drawLine(
+            color = color,
+            start = Offset(pts[k * 2 - 2], pts[k * 2 - 1]),
+            end = Offset(pts[k * 2], pts[k * 2 + 1]),
+            strokeWidth = (radiusAt(k) + extra) * 2f,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+/** 中点二次贝塞尔平滑：经过首尾点，中间以采样点为控制点，折角处变成圆滑弧线。 */
+private fun buildSmoothPath(path: Path, pts: FloatArray, from: Int, to: Int) {
+    path.reset()
+    path.moveTo(pts[from * 2], pts[from * 2 + 1])
+    if (to <= from) {
+        path.lineTo(pts[from * 2] + .01f, pts[from * 2 + 1])
+        return
+    }
+    for (k in from + 1 until to) {
+        val x = pts[k * 2]
+        val y = pts[k * 2 + 1]
+        path.quadraticTo(x, y, (x + pts[k * 2 + 2]) * .5f, (y + pts[k * 2 + 3]) * .5f)
+    }
+    path.lineTo(pts[to * 2], pts[to * 2 + 1])
 }
 
 private fun DrawScope.drawPrizeBadge(center: Offset, sizeR: Float, prize: Prize, p: ArenaPalette) {

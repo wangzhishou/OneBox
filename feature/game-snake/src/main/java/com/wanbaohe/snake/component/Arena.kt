@@ -116,9 +116,12 @@ internal class Swimmer(var x: Float, var y: Float, var angle: Float, var length:
 
     fun move(dt: Float, speed: Float, player: Boolean) {
         val r = radius
-        val turn = dt * (if (player) 14f else max(5.2f, 92f / r))
-        val delta = target - angle
-        angle += atan2(sin(delta), cos(delta)).coerceIn(-turn, turn)
+        val delta = (target - angle).let { atan2(sin(it), cos(it)) }
+        // 转向：指数逼近目标角 + 角速度上限。起转跟手、收尾无顿挫，
+        // 玩家转弯半径约 1.2 倍体宽，避免匀速硬拐导致蛇身原地折叠；AI 更柔，游出 S 形弧线而非 Z 字折线。
+        val maxTurn = dt * if (player) PLAYER_MAX_TURN else max(5.2f, 92f / r)
+        val ease = if (player) PLAYER_TURN_EASE else BOT_TURN_EASE
+        angle += (delta * (1f - exp(-ease * dt))).coerceIn(-maxTurn, maxTurn)
         val step = dt * speed
         val dirX = cos(angle)
         val dirY = sin(angle)
@@ -151,6 +154,12 @@ internal class Swimmer(var x: Float, var y: Float, var angle: Float, var length:
         shield = max(0f, shield - dt)
         magnet = max(0f, magnet - dt)
         bonus = max(0f, bonus - dt)
+    }
+
+    private companion object {
+        const val PLAYER_MAX_TURN = 11f
+        const val PLAYER_TURN_EASE = 16f
+        const val BOT_TURN_EASE = 6f
     }
 }
 
@@ -220,6 +229,12 @@ internal class Arena(val goal: Int, val points: Int) {
     var rescueFlash = 0f
     var hapticKillSeq = 0
     var hapticRescueSeq = 0
+
+    // 镜头视野（世界单位）平滑跟随蛇长，避免吃到大残骸时画面瞬间缩放跳变。
+    var viewSpan = targetViewSpan()
+        private set
+
+    private fun targetViewSpan() = 420f + min(260f, sqrt(hero.length.toFloat()) * 9)
 
     val isBoosting: Boolean
         get() = (boosting || boost > 0f) && hero.length > 5
@@ -412,6 +427,7 @@ internal class Arena(val goal: Int, val points: Int) {
         elapsed += dt
         boost = max(0f, boost - dt)
         rescueFlash = max(0f, rescueFlash - dt * 1.8f)
+        viewSpan += (targetViewSpan() - viewSpan) * (1f - exp(-2.5f * dt))
 
         // 按住加速持续消耗长度并在尾部留光点
         if (boosting && boost <= 0f && hero.length > 5) {
@@ -455,7 +471,7 @@ internal class Arena(val goal: Int, val points: Int) {
                 snakes[i] = s
                 if (!s.alive) continue
             }
-            val baseSpeed = (if (i == 0) 142f else 112f) - s.radius * 1.15f
+            val baseSpeed = (if (i == 0) 165f else 128f) - s.radius * 1.15f
             val extra = if (i == 0 && heroBoosting) 92f else 0f
             s.move(dt, baseSpeed + extra, player = i == 0)
         }
