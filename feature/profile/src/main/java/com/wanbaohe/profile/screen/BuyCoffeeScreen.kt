@@ -529,7 +529,8 @@ fun ColumnScope.BuyCoffeeBody(
                                 .padding(horizontal = AppTheme.dimens.paddingNormal),
                         )
                     }
-                    Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
+                    // 居中打赏卡片经 pagerAnimation 放大 1.2x 会向上溢出约 18–20dp，预留 paddingExtraLarge(32dp) 保证顶部留白
+                    Spacer(modifier = Modifier.height(AppTheme.dimens.paddingExtraLarge))
                     if (payComponent.playBillingEnabled) {
                         // google 渠道: Play 商品(本地化价格 + 积分), 替换人民币硬编码档位
                         val screenWidth = LocalScreenSize.current.width
