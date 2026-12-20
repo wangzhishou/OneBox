@@ -695,11 +695,43 @@ private fun pickQuickStartItems(
     previous: List<ChatQuickStartItem>? = null,
     visibleCount: Int = CHAT_QUICK_START_VISIBLE_COUNT
 ): List<ChatQuickStartItem> {
+    // 候选数不超过展示槽位时，按配置原样全部展示，不丢弃也不打乱；
+    // 按模块去重仅用于从更大候选池中随机抽样 visibleCount 条时避免同类撞车。
     if (items.size <= visibleCount) {
-        return items.take(visibleCount)
+        return items
     }
 
-    var next = items.shuffled().take(visibleCount)
+    fun pickDistinctByModule(): List<ChatQuickStartItem> {
+        val shuffled = items.shuffled()
+        val picked = ArrayList<ChatQuickStartItem>(visibleCount)
+        val seenModules = HashSet<String>(visibleCount)
+        var hasGeneric = false
+
+        for (item in shuffled) {
+            if (picked.size >= visibleCount) break
+            val key = item.module?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }
+            if (key == null) {
+                if (!hasGeneric) {
+                    hasGeneric = true
+                    picked.add(item)
+                }
+            } else if (seenModules.add(key)) {
+                picked.add(item)
+            }
+        }
+
+        if (picked.size < visibleCount) {
+            for (item in shuffled) {
+                if (picked.size >= visibleCount) break
+                if (item !in picked) {
+                    picked.add(item)
+                }
+            }
+        }
+        return picked
+    }
+
+    var next = pickDistinctByModule()
     if (previous.isNullOrEmpty()) {
         return next
     }
@@ -708,7 +740,7 @@ private fun pickQuickStartItems(
         if (next != previous) {
             return next
         }
-        next = items.shuffled().take(visibleCount)
+        next = pickDistinctByModule()
     }
 
     return next

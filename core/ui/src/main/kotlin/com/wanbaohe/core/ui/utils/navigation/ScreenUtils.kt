@@ -416,6 +416,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.PoemSearch -> "PoemSearch"
     is Screen.DailyWhisper -> "DailyWhisper"
     is Screen.ClearSpace -> "ClearSpace"
+    is Screen.WebBrowser -> "WebBrowser"
     is Screen.CloudStorage -> "CloudStorage"
     is Screen.XiangqiRouter -> "XiangqiRouter"
     is Screen.GomokuRouter -> "GomokuRouter"
@@ -552,6 +553,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.CodeEditor -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCodeEditor
     is Screen.AIFeatureSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.RobotHappy
     is Screen.LocalModelManagement -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage
+    is Screen.ThemeSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineColorTools
     is Screen.FontSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont
     is Screen.StartEntrySettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDoorFront
     is Screen.AuthCodeSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock
@@ -606,9 +608,13 @@ internal fun Screen.twoToneIcon(): ImageVector? = when (this) {
  */
 fun screenIconByModule(module: String?): ImageVector? {
     if (module.isNullOrBlank()) return null
-    return Screen.entries
-        .firstOrNull { it.simpleName().equals(module, ignoreCase = true) }
-        ?.icon()
+    val screen = Screen.entries.firstOrNull { it.simpleName().equals(module, ignoreCase = true) }
+        ?: when (module.lowercase(Locale.ROOT)) {
+            "themesettings" -> Screen.ThemeSettings
+            "search" -> Search()
+            else -> null
+        }
+    return screen?.icon()
 }
 
 internal object UriSerializer : KSerializer<AndroidUri> {

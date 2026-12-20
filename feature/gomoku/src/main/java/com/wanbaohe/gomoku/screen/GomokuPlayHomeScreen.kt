@@ -45,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
-import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
@@ -77,7 +76,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
     var importFen by remember { mutableStateOf(false) }
     val onNavigate = LocalOnNavigate.current
     val aiChatTitle = stringResource(com.shifenmiao.core.R.string.ai_chat_title)
-    val aiCreateFallback = stringResource(com.shifenmiao.core.R.string.ai_chat_quick_start_20)
+    val aiCreatePrefill = stringResource(com.shifenmiao.core.R.string.ai_prefill_gomoku)
     val setup = component.preparationSetupDraft
     if (setup != null) {
         GomokuSetupScreen(
@@ -150,13 +149,12 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
                 label = stringResource(R.string.gomoku_bar_ai_create),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
                 onClick = {
-                    val prompts = RemoteConfigStorage.getRemoteConfig().chatQuickStartPrompts
                     onNavigate(
                         Screen.AITabChatScreen(
                             Conversation(
                                 entryType = AIConversationEntryType.ASSISTANT,
                                 title = aiChatTitle,
-                                template = prompts?.getOrNull(19)?.takeIf { it.isNotBlank() } ?: aiCreateFallback,
+                                template = aiCreatePrefill,
                             )
                         )
                     )

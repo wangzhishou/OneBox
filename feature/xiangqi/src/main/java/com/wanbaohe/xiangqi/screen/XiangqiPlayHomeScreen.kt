@@ -46,7 +46,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
-import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
@@ -80,7 +79,7 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
     var importFen by remember { mutableStateOf(false) }
     val onNavigate = LocalOnNavigate.current
     val aiChatTitle = stringResource(com.shifenmiao.core.R.string.ai_chat_title)
-    val aiCreateFallback = stringResource(com.shifenmiao.core.R.string.ai_chat_quick_start_11)
+    val aiCreatePrefill = stringResource(com.shifenmiao.core.R.string.ai_prefill_xiangqi)
     val setup = component.preparationSetupDraft
 
     if (setup != null) {
@@ -166,13 +165,12 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
                 label = stringResource(R.string.xiangqi_bar_ai_create),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
                 onClick = {
-                    val prompts = RemoteConfigStorage.getRemoteConfig().chatQuickStartPrompts
                     onNavigate(
                         Screen.AITabChatScreen(
                             Conversation(
                                 entryType = AIConversationEntryType.ASSISTANT,
                                 title = aiChatTitle,
-                                template = prompts?.getOrNull(18)?.takeIf { it.isNotBlank() } ?: aiCreateFallback,
+                                template = aiCreatePrefill,
                             )
                         )
                     )

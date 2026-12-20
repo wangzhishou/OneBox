@@ -121,15 +121,11 @@ data class RemoteConfig(
     val aiCanSetting: Boolean? = AiEngineConfig.getCanAISetting(FlavorType.fromName()),
 
     /**
-     * AI 聊天快速开始文案，支持远程下发。
+     * AI 聊天快速开始文案，支持远程下发（兼容旧版客户端）。
      * 可以配置多条，前端每次随机展示其中 4 条。
      *
-     * 下标约定:16=首页笔记 tab「AI 创建」预填词,17=网址 tab「AI 创建」预填词,
-     * 18=象棋「AI 创建棋局」预填词,19=五子棋,20=国际象棋;服务端下发时保持这几条位置,
-     * 即可远程调整对应入口的预填文案。
-     * 模块入口的本地兜底与聊天页快捷指令已解耦:象棋=quick_start_11、
-     * 五子棋=quick_start_20、国际象棋=quick_start_22(均为开新局);
-     * 默认列表末尾的 19/21(摆残局)只作聊天页演示快捷指令。
+     * 各模块入口（笔记/网址/象棋/五子棋/国际象棋）的「AI 创建」预填词已解耦为独立
+     * 字符串资源（ai_prefill_*），不再依赖本列表下标。
      */
     val chatQuickStartPrompts: List<String>? = defaultChatQuickStartPrompts(),
 
@@ -139,11 +135,8 @@ data class RemoteConfig(
      * 与旧字段 [chatQuickStartPrompts] 并存:老客户端不认识本字段(AppJson ignoreUnknownKeys),
      * 会继续用旧字段渲染 chip;新客户端在本字段非空时优先用它渲染卡片(按 module 取 Screen
      * 同款图标),否则回退旧字段/本地兜底。module 为 Screen 的 simpleName
-     * (见 core:ui 的 ScreenUtils.simpleName(),如 "QR_Code"、"Bookkeeping"),
+     * (见 core:ui 的 ScreenUtils.simpleName(),如 "Bookkeeping"、"Schedule"),
      * null = 通用文案,用默认图标。
-     *
-     * 注意:下标 16-20 的预填词约定(笔记/网址/象棋/五子棋/国际象棋)仍只挂在旧字段
-     * [chatQuickStartPrompts] 上,本字段不参与下标语义,服务端下发时两条字段各自维护。
      */
     val chatQuickStartItems: List<ChatQuickStartItem>? = null,
 
@@ -883,35 +876,33 @@ fun defaultChatQuickStartPrompts(): List<String> = listOf(
     AppContext.getString(R.string.ai_chat_quick_start_18),
     AppContext.getString(R.string.ai_chat_quick_start_19),
     AppContext.getString(R.string.ai_chat_quick_start_20),
-    AppContext.getString(R.string.ai_chat_quick_start_21),
 )
 
 /**
- * [RemoteConfig.chatQuickStartItems] 的本地兜底:与 [defaultChatQuickStartPrompts] 同源的 21 条,
+ * [RemoteConfig.chatQuickStartItems] 的本地兜底:与 [defaultChatQuickStartPrompts] 同源的 20 条,
  * 逐条标注模块标识(module 取值 = Screen 的 simpleName,见 core:ui 的 ScreenUtils.simpleName();
  * 能确定归属模块的给对应值,通用文案给 null 用默认图标)。
  */
 fun defaultChatQuickStartItems(): List<ChatQuickStartItem> = listOf(
     ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_1), module = "Bookkeeping"),
     ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_2), module = "MarkTodoRouter"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_3), module = "QR_Code"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_4), module = "Checksum_Tools"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_5), module = "Limit_Resize"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_6), module = "FileBrowser"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_7)),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_8)),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_9), module = "CloudStorage"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_10)),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_11), module = "XiangqiRouter"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_12), module = "PDF_Tools"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_13), module = "RecordCenter"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_14), module = "Period"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_15), module = "Teleprompter"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_16)),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_17), module = "CreateNote"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_18), module = "CreateHtml"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_19), module = "XiangqiRouter"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_20), module = "GomokuRouter"),
-    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_21), module = "ChessRouter"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_3), module = "Schedule"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_4), module = "HabitTracker"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_5), module = "DecisionWheelScreen"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_6), module = "HouseholdItems"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_7), module = "RecordCenter"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_8), module = "LifeTime"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_9), module = "Teleprompter"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_10), module = "Text_Card"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_11), module = "PaletteTools"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_12), module = "CreateHtml"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_13), module = "Checksum_Tools"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_14), module = "Base64_Tools"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_15), module = "AiDetect"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_16), module = "ChessRouter"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_17), module = "GomokuRouter"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_18), module = "ThemeSettings"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_19), module = "Search"),
+    ChatQuickStartItem(AppContext.getString(R.string.ai_chat_quick_start_20), module = "WebBrowser"),
 )
 

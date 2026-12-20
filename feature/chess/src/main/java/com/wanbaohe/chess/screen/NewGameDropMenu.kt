@@ -21,7 +21,6 @@ package com.wanbaohe.chess.screen
 
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
-import com.shifenmiao.storage.RemoteConfigStorage
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import androidx.compose.animation.core.animateFloatAsState
@@ -85,7 +84,7 @@ fun NewGameDropMenu(
     var importJson by remember { mutableStateOf(false) }
     var showOnlineMatch by remember { mutableStateOf(false) }
     val aiChatTitle = stringResource(com.shifenmiao.core.R.string.ai_chat_title)
-    val aiCreateFallback = stringResource(com.shifenmiao.core.R.string.ai_chat_quick_start_22)
+    val aiCreatePrefill = stringResource(com.shifenmiao.core.R.string.ai_prefill_chess)
 
     val localTitle = stringResource(R.string.chess_mode_local)
     val aiTitle = stringResource(R.string.chess_mode_ai)
@@ -218,14 +217,12 @@ fun NewGameDropMenu(
                     },
                     onClick = {
                         expanded = false
-                        val prompts = RemoteConfigStorage.getRemoteConfig().chatQuickStartPrompts
                         component.onNavigate(
                             Screen.AITabChatScreen(
                                 Conversation(
                                     entryType = AIConversationEntryType.ASSISTANT,
                                     title = aiChatTitle,
-                                    template = prompts?.getOrNull(20)?.takeIf { it.isNotBlank() }
-                                        ?: aiCreateFallback,
+                                    template = aiCreatePrefill,
                                 )
                             )
                         )

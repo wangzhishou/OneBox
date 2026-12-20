@@ -21,7 +21,6 @@ package com.wanbaohe.xiangqi.screen
 
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
-import com.shifenmiao.storage.RemoteConfigStorage
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
@@ -86,7 +85,7 @@ fun NewGameDropMenu(
     var showOnlineMatch by remember { mutableStateOf(false) }
     val onNavigate = LocalOnNavigate.current
     val aiChatTitle = stringResource(com.shifenmiao.core.R.string.ai_chat_title)
-    val aiCreateFallback = stringResource(com.shifenmiao.core.R.string.ai_chat_quick_start_11)
+    val aiCreatePrefill = stringResource(com.shifenmiao.core.R.string.ai_prefill_xiangqi)
 
     val localTitle = stringResource(R.string.xiangqi_mode_local)
     val aiTitle = stringResource(R.string.xiangqi_mode_ai)
@@ -217,14 +216,12 @@ fun NewGameDropMenu(
                     },
                     onClick = {
                         expanded = false
-                        val prompts = RemoteConfigStorage.getRemoteConfig().chatQuickStartPrompts
                         onNavigate(
                             Screen.AITabChatScreen(
                                 Conversation(
                                     entryType = AIConversationEntryType.ASSISTANT,
                                     title = aiChatTitle,
-                                    template = prompts?.getOrNull(18)?.takeIf { it.isNotBlank() }
-                                        ?: aiCreateFallback,
+                                    template = aiCreatePrefill,
                                 )
                             )
                         )

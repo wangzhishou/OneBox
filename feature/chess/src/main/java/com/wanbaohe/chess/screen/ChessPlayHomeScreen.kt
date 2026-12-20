@@ -45,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
-import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
@@ -77,7 +76,7 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
     var importFen by remember { mutableStateOf(false) }
     val onNavigate = LocalOnNavigate.current
     val aiChatTitle = stringResource(com.shifenmiao.core.R.string.ai_chat_title)
-    val aiCreateFallback = stringResource(com.shifenmiao.core.R.string.ai_chat_quick_start_22)
+    val aiCreatePrefill = stringResource(com.shifenmiao.core.R.string.ai_prefill_chess)
     val draft = component.preparationSetupDraft
     if (draft != null) {
         ChessSetupScreen(
@@ -152,13 +151,12 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
                 label = stringResource(R.string.chess_bar_ai_create),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
                 onClick = {
-                    val prompts = RemoteConfigStorage.getRemoteConfig().chatQuickStartPrompts
                     onNavigate(
                         Screen.AITabChatScreen(
                             Conversation(
                                 entryType = AIConversationEntryType.ASSISTANT,
                                 title = aiChatTitle,
-                                template = prompts?.getOrNull(20)?.takeIf { it.isNotBlank() } ?: aiCreateFallback,
+                                template = aiCreatePrefill,
                             )
                         )
                     )
