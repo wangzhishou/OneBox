@@ -19,6 +19,9 @@
 
 package com.shifenmiao.common.components
 
+import androidx.compose.foundation.layout.RowScope
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,7 +75,7 @@ import java.util.Locale
  * 所以开关和「备份与恢复」一起放进「数据」分组。
  */
 @Composable
-fun AutoBackupSettingRow(modifier: Modifier = Modifier) {
+fun AutoBackupSettingRow(modifier: Modifier = Modifier, themeIndex: Int = 1) {
     val context = LocalContext.current
     val onNavigate = LocalOnNavigate.current
     val entryPoint = remember {
@@ -96,56 +99,68 @@ fun AutoBackupSettingRow(modifier: Modifier = Modifier) {
         cloudLabel = cloudStatus.label()
     }
 
-    OneBoxListItem(
-        modifier = modifier,
-        onClick = { showSheet = true },
-        headlineContent = {
-            Text(
-                text = stringResource(R.string.backup_auto_title),
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        subtitle = {
-            Text(
-                text = autoBackupSubtitle(enabled, intervalDays, uploadToCloud, lastRunAt),
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 11.sp,
-                lineHeight = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.64f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        leadingContent = {
-            OneBoxThemedIconBadge(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle,
-                themeIndex = 1,
-            )
-        },
-        trailingContent = {
-            GlassSwitch(
-                checked = enabled,
-                onCheckedChange = { checked ->
-                    enabled = checked
-                    settings.isEnabled = checked
-                    lastRunAt = settings.lastRunAt
-                },
-                thumbContent = {
-                    if (enabled) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize),
-                        )
-                    }
-                },
-                colors = AppTheme.colors.switchColors(),
-            )
-        },
-    )
+    val toggle: @Composable RowScope.() -> Unit = {
+        GlassSwitch(
+            checked = enabled,
+            onCheckedChange = { checked ->
+                enabled = checked
+                settings.isEnabled = checked
+                lastRunAt = settings.lastRunAt
+            },
+            thumbContent = {
+                if (enabled) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                }
+            },
+            colors = AppTheme.colors.switchColors(),
+        )
+    }
+    if (LocalSettingsState.current.itemListStyle != ItemListStyle.Columns) {
+        CompactSetting(
+            title = stringResource(R.string.backup_auto_title),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle,
+            themeIndex = themeIndex,
+            modifier = modifier,
+            onClick = { showSheet = true },
+            control = toggle,
+        )
+    } else {
+        OneBoxListItem(
+            modifier = modifier,
+            onClick = { showSheet = true },
+            headlineContent = {
+                Text(
+                    text = stringResource(R.string.backup_auto_title),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            subtitle = {
+                Text(
+                    text = autoBackupSubtitle(enabled, intervalDays, uploadToCloud, lastRunAt),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.64f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            leadingContent = {
+                OneBoxThemedIconBadge(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle,
+                    themeIndex = 1,
+                )
+            },
+            trailingContent = toggle,
+        )
+    }
 
     if (showSheet) {
         AutoBackupSheet(

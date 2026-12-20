@@ -19,6 +19,8 @@
 
 package com.wanbaohe.profile
 
+import com.shifenmiao.common.components.CompactItemGroup
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.net.Uri
 import android.os.Environment
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -182,7 +184,7 @@ fun ProfileContent(
     val showCommunitySetting = true
     // Ko-fi 打赏入口仅海外渠道(google / foss)展示; 国内渠道走 Donate 积分/支付体系
     val showSupportDevSetting = FlavorType.fromName().isOverseas
-    val itemModifier = Modifier
+    val listStyle = LocalSettingsState.current.itemListStyle
     val loginState = LocalLoginState.current
     val onNavigate = LocalOnNavigate.current
     val showExitDialog = remember { mutableStateOf(false) }
@@ -257,22 +259,23 @@ fun ProfileContent(
                         )
                     )
                 }
-                // Group card
-                ProfileGroup {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(0.dp)
-                    ) {
-                        // 分组内不画分隔线: 卡片底色已把行与行分开, 再加 0.5dp 的线只会让卡面显得脏
-                        groupItems.forEachIndexed { idx, setting ->
-                            ProfileSettingItem(
-                                modifier = itemModifier,
-                                settingsComponent = settingsComponent,
-                                setting = setting,
-                                appComponent = appComponent,
-                                themeIndex = groupStartIndex + idx
-                            )
+                val renderSetting = @Composable { index: Int, cell: Modifier ->
+                    ProfileSettingItem(
+                        modifier = cell,
+                        settingsComponent = settingsComponent,
+                        setting = groupItems[index],
+                        appComponent = appComponent,
+                        themeIndex = groupStartIndex + index,
+                    )
+                }
+                if (listStyle == ItemListStyle.Columns) {
+                    ProfileGroup {
+                        Column {
+                            groupItems.indices.forEach { renderSetting(it, Modifier) }
                         }
                     }
+                } else {
+                    CompactItemGroup(groupItems.size, renderSetting)
                 }
             }
         }

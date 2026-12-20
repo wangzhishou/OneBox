@@ -19,6 +19,9 @@
 
 package com.wanbaohe.profile.settingItem
 
+import androidx.compose.ui.res.stringResource
+import com.shifenmiao.common.components.CompactSetting
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,7 +36,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
-import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
 import com.wanbaohe.base.ui.getDefaultShareText
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.components.AutoBackupSettingRow
@@ -72,28 +74,7 @@ fun ProfileSettingItem(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val onNavigate = LocalOnNavigate.current
-    val channelConfig = remember {
-        EntryPointAccessors.fromApplication(
-            context = context.applicationContext,
-            entryPoint = ChannelConfigEntryPoint::class.java,
-        ).getChannelConfig()
-    }
-
     val settingsUIState = LocalSettingsState.current
-    val currentFolderUri = settingsUIState.saveFolderUri
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree(),
-        onResult = { uri ->
-            uri?.let {
-                context.contentResolver.takePersistableUriPermission(
-                    it,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-                settingsComponent.setSaveFolderUri(it)
-            }
-        }
-    )
 
     val navigateFeedback = {
         onNavigate(
@@ -107,14 +88,22 @@ fun ProfileSettingItem(
 
         // 「数据」分组里的两行：行本身由 feature/common 提供（自带开关与配置面板）
         ProfileSetting.BackupCenterEntry -> {
-            BackupCenterSettingRow(
-                onOpen = { onNavigate(Screen.BackupCenter) },
-                modifier = modifier,
-            )
+            val open = { onNavigate(Screen.BackupCenter) }
+            if (settingsUIState.itemListStyle == ItemListStyle.Columns) {
+                BackupCenterSettingRow(onOpen = open, modifier = modifier)
+            } else {
+                CompactSetting(
+                    title = stringResource(com.t8rin.imagetoolbox.core.resources.R.string.backup_center),
+                    icon = setting.icon,
+                    themeIndex = themeIndex,
+                    modifier = modifier,
+                    onClick = open,
+                )
+            }
         }
 
         ProfileSetting.AutoBackupEntry -> {
-            AutoBackupSettingRow(modifier = modifier)
+            AutoBackupSettingRow(modifier = modifier, themeIndex = themeIndex)
         }
 
         ProfileSetting.AIFeatureSettings -> {
@@ -242,6 +231,21 @@ fun ProfileSettingItem(
         }
 
         ProfileSetting.FolderSetting -> {
+            val currentFolderUri = settingsUIState.saveFolderUri
+            val launcher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.OpenDocumentTree(),
+                onResult = { uri ->
+                    uri?.let {
+                        context.contentResolver.takePersistableUriPermission(
+                            it,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        )
+                        settingsComponent.setSaveFolderUri(it)
+                    }
+                }
+            )
+
             BaseSettingItem(
                 modifier,
                 setting = setting,

@@ -19,6 +19,9 @@
 
 package com.shifenmiao.common.components
 
+import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
+import com.wanbaohe.base.ui.card.TonalCardPalette
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.intl.Locale
@@ -96,11 +99,78 @@ fun CompactItem(
     menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    val grid = LocalSettingsState.current.itemListStyle == ItemListStyle.Grid
     val title = item.item.title
-    val lines = if (grid && Locale.current.language != "zh") 3 else 2
     val palette = TonalCardPaletteDefaults.forIndex(item.item.id)
-    var expanded by remember(item.item.id) { mutableStateOf(false) }
+    key(item.item.id) {
+        CompactEntry(
+            title = highlightedTitle ?: AnnotatedString(title),
+            palette = palette,
+            modifier = modifier,
+            menu = menu,
+            onClick = onClick,
+        ) { grid ->
+            if (grid) {
+                IconAvatar(
+                    iconName = item.item.iconName,
+                    fallbackName = title,
+                    size = 46.dp,
+                    shape = CircleShape,
+                    containerColor = palette.iconContainerColor,
+                    tint = palette.iconContentColor,
+                    iconSizeRatio = 0.55f,
+                )
+            } else {
+                BuildCustomIcon(
+                    iconName = item.item.iconName?.takeIf { it.isNotEmpty() } ?: title,
+                    fallbackName = title,
+                    modifier = Modifier.size(18.dp),
+                    tint = palette.iconContentColor,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CompactSetting(
+    title: String,
+    icon: ImageVector,
+    themeIndex: Int,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    control: (@Composable RowScope.() -> Unit)? = null,
+) {
+    val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
+    CompactEntry(
+        title = AnnotatedString(title),
+        palette = palette,
+        modifier = modifier,
+        onClick = onClick,
+        hasControl = control != null,
+        setting = true,
+    ) { grid ->
+        when {
+            control != null -> Row(verticalAlignment = Alignment.CenterVertically, content = control)
+            grid -> OneBoxThemedIconBadge(icon = icon, themeIndex = themeIndex)
+            else -> Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = palette.iconContentColor)
+        }
+    }
+}
+
+@Composable
+private fun CompactEntry(
+    title: AnnotatedString,
+    palette: TonalCardPalette,
+    modifier: Modifier,
+    menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+    onClick: () -> Unit,
+    hasControl: Boolean = false,
+    setting: Boolean = false,
+    leading: @Composable (grid: Boolean) -> Unit,
+) {
+    val grid = LocalSettingsState.current.itemListStyle == ItemListStyle.Grid
+    val lines = if (grid && Locale.current.language != "zh") 3 else 2
+    var expanded by remember { mutableStateOf(false) }
     val container = modifier.glassBackground(
         shape = if (grid) MaterialTheme.shapes.large else CircleShape,
         style = if (grid) GlassStyle.Thin else GlassStyle.Regular,
@@ -115,18 +185,10 @@ fun CompactItem(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                IconAvatar(
-                    iconName = item.item.iconName,
-                    fallbackName = title,
-                    size = 46.dp,
-                    shape = CircleShape,
-                    containerColor = palette.iconContainerColor,
-                    tint = palette.iconContentColor,
-                    iconSizeRatio = 0.55f,
-                )
+                Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) { leading(true) }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    highlightedTitle ?: AnnotatedString(title),
+                    title,
                     style = MaterialTheme.typography.labelMedium,
                     color = palette.titleColor,
                     textAlign = TextAlign.Center,
@@ -137,18 +199,15 @@ fun CompactItem(
             }
         } else {
             Row(
-                Modifier.heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                Modifier
+                    .heightIn(min = if (setting) 48.dp else 44.dp)
+                    .padding(horizontal = 12.dp, vertical = if (hasControl) 0.dp else 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BuildCustomIcon(
-                    iconName = item.item.iconName?.takeIf { it.isNotEmpty() } ?: title,
-                    fallbackName = title,
-                    modifier = Modifier.size(18.dp),
-                    tint = palette.iconContentColor,
-                )
+                leading(false)
                 Text(
-                    highlightedTitle ?: AnnotatedString(title),
+                    title,
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.titleColor,
                     maxLines = 2,

@@ -19,6 +19,8 @@
 
 package com.wanbaohe.profile.settingItem
 
+import com.shifenmiao.common.components.CompactSetting
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -59,11 +61,23 @@ fun BaseSettingItem(
     appComponent: AppComponent? = null,
     trailingContent: (@Composable RowScope.() -> Unit)? = null
 ) {
+    val settingsState = LocalSettingsState.current
+    val icon = if (setting.drawableIcon != 0) ImageVector.vectorResource(setting.drawableIcon) else setting.icon
+    if (settingsState.itemListStyle != ItemListStyle.Columns) {
+        CompactSetting(
+            title = stringResource(setting.title),
+            icon = icon,
+            themeIndex = themeIndex,
+            modifier = modifier,
+            onClick = onclick,
+            control = trailingContent,
+        )
+        return
+    }
     val context = LocalContext.current
     var subtitle = stringResource(setting.subtitle)
     // 有新版本时把副标题染成主题色并加粗：默认就比灰字显眼，无需用户点开任何东西
     var emphasizeSubtitle = false
-    val settingsState = LocalSettingsState.current
     val currentFolderUri = settingsState.saveFolderUri
     when (setting) {
         ProfileSetting.FontFamilySetting -> {
@@ -161,17 +175,7 @@ fun BaseSettingItem(
             )
         },
         leadingContent = {
-            if (setting.drawableIcon != 0) {
-                OneBoxThemedIconBadge(
-                    icon = ImageVector.vectorResource(id = setting.drawableIcon),
-                    themeIndex = themeIndex
-                )
-            } else {
-                OneBoxThemedIconBadge(
-                    icon = setting.icon,
-                    themeIndex = themeIndex
-                )
-            }
+            OneBoxThemedIconBadge(icon = icon, themeIndex = themeIndex)
         }
     )
 }
