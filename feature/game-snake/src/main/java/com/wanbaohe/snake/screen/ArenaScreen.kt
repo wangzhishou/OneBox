@@ -91,7 +91,7 @@ internal fun ArenaScreen(component: SnakeComponent) {
     val sound = rememberSound(component, playing, muted)
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
-    val steerDeadzonePx = remember(density) { with(density) { 14.dp.toPx() } }
+    val steerDeadzonePx = remember(density) { with(density) { 9.dp.toPx() } }
     val steerRingRadiusPx = remember(density) { with(density) { 54.dp.toPx() } }
     val steer = remember { HeadSteerState() }
     val frame = remember { mutableIntStateOf(0) }
@@ -206,15 +206,16 @@ internal fun ArenaScreen(component: SnakeComponent) {
                                 }
                             }
                             awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = true)
+                                // 双击检测也会消费按下事件，转向需要同时观察同一根手指。
+                                val down = awaitFirstDown(requireUnconsumed = false)
                                 steer.active = true
                                 aimAt(down.position)
                                 val pointerId = down.id
                                 while (true) {
                                     val event = awaitPointerEvent()
                                     val change = event.changes.firstOrNull { it.id == pointerId } ?: break
-                                    if (!change.pressed) break
                                     aimAt(change.position)
+                                    if (!change.pressed) break
                                 }
                                 steer.active = false
                             }
@@ -427,7 +428,7 @@ private class ArenaPalette(val theme: ColorScheme) {
     val rivalStripes = rivals.map(::buildStripeLut)
 
     private fun buildStripeLut(base: Color): Array<Color> = Array(stripeTableSize) { idx ->
-        val t = .13f + .12f * sin(idx * (2f * PI.toFloat() / stripeTableSize))
+        val t = .16f + .15f * sin(idx * (2f * PI.toFloat() / stripeTableSize))
         lerp(base, theme.surface, t)
     }
 
@@ -526,24 +527,30 @@ private fun DrawScope.paintArena(
             else -> p.rivalStripes[index % p.rivalStripes.size]
         }
 
-        // 蛇变粗时按半径抽稀，减少 50%~70% 重叠圆绘制而保持边缘平滑
-        val lodStep = max(1, (s.radius * 0.42f / 6f).toInt())
         val segs = s.segments
+        val progress = s.trailProgress
         var i = segs - 1
-        while (i >= 0) {
-            val vx = pointX(s.px(i))
-            val vy = pointY(s.py(i))
+        while (i > 0) {
+            val x = s.px(i)
+            val y = s.py(i)
+            val vx = pointX(x + (s.px(i - 1) - x) * progress)
+            val vy = pointY(y + (s.py(i - 1) - y) * progress)
             if (!visible(vx, vy, r)) {
                 if (i >= 31 && !visible(vx, vy, r + 32f * 6f * scale)) {
                     i -= 31
                 } else {
-                    i -= lodStep
+                    i--
                 }
                 continue
             }
             val segRadius = s.bodyRadius(i) * scale
-            drawCircle(stripes[i % stripes.size], segRadius, Offset(vx, vy))
-            i = if (i > 0 && i < lodStep) 0 else i - lodStep
+            val shade = stripes[i % stripes.size]
+            drawCircle(shade, segRadius, Offset(vx, vy))
+            if (s === h) {
+                drawCircle(Color.White, segRadius * .62f,
+                    Offset(vx - segRadius * .18f, vy - segRadius * .24f), alpha = .12f)
+            }
+            i--
         }
 
         if (!visible(hx, hy, 3f * r)) continue
@@ -573,7 +580,9 @@ private fun DrawScope.paintArena(
             val ex = hx + dirX * (.39f * r) - dirY * (.43f * r * side)
             val ey = hy + dirY * (.39f * r) + dirX * (.43f * r * side)
             drawCircle(Color.White, .31f * r, Offset(ex, ey))
-            drawCircle(Color.Black, .16f * r, Offset(ex + dirX * (.11f * r), ey + dirY * (.11f * r)))
+            val pupil = Offset(ex + dirX * (.09f * r), ey + dirY * (.09f * r))
+            drawCircle(Color.Black, .19f * r, pupil)
+            drawCircle(Color.White, .065f * r, pupil - Offset(.05f * r, .06f * r))
         }
         if (s.prize != Prize.Food) {
             drawPrizeBadge(Offset(hx, hy - 1.9f * r), max(7f * scale, r * 0.55f), s.prize, p)

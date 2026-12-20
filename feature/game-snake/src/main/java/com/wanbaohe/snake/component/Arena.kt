@@ -49,6 +49,8 @@ internal class Swimmer(var x: Float, var y: Float, var angle: Float, var length:
     private var first = 0
     private var count = length
     private var distance = 0f
+    // 仅绘制时沿轨迹插值，碰撞仍使用原始采样点。
+    val trailProgress get() = distance / 6f
     val segments get() = min(count, length)
     fun px(i: Int) = xs[(first + i) % xs.size]
     fun py(i: Int) = ys[(first + i) % ys.size]
@@ -112,9 +114,9 @@ internal class Swimmer(var x: Float, var y: Float, var angle: Float, var length:
         recomputeBounds()
     }
 
-    fun move(dt: Float, speed: Float) {
+    fun move(dt: Float, speed: Float, player: Boolean) {
         val r = radius
-        val turn = dt * max(5.2f, 92f / r)
+        val turn = dt * (if (player) 14f else max(5.2f, 92f / r))
         val delta = target - angle
         angle += atan2(sin(delta), cos(delta)).coerceIn(-turn, turn)
         val step = dt * speed
@@ -455,7 +457,7 @@ internal class Arena(val goal: Int, val points: Int) {
             }
             val baseSpeed = (if (i == 0) 142f else 112f) - s.radius * 1.15f
             val extra = if (i == 0 && heroBoosting) 92f else 0f
-            s.move(dt, baseSpeed + extra)
+            s.move(dt, baseSpeed + extra, player = i == 0)
         }
 
         // 越界光点重新散播
