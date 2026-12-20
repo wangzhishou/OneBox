@@ -67,6 +67,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import com.shifenmiao.common.R
+import com.shifenmiao.common.ai.AiLanguagePrompt
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -208,6 +211,7 @@ private fun CommentsSheetContent(
             )
 
             CommentsList(
+                translations = component.translations,
                 comments = comments,
                 isLoading = isLoading,
                 hasMore = hasMore,
@@ -313,6 +317,7 @@ private fun CommentCountMark(
 
 @Composable
 private fun CommentsList(
+    translations: CommentTranslations,
     comments: List<Comment>,
     isLoading: Boolean,
     hasMore: Boolean,
@@ -395,6 +400,7 @@ private fun CommentsList(
         ) {
             items(comments, key = { it.id }, contentType = { "comment" }) { comment ->
                 CommentRow(
+                    translations = translations,
                     comment = comment,
                     isAdmin = isAdmin,
                     highlighted = comment.matchesFocus(focusCommentId),
@@ -458,7 +464,43 @@ private fun EmptyFeedbackState(
 }
 
 @Composable
+private fun TranslationText(entry: CommentTranslations.Entry?) {
+    if (entry?.expanded != true) return
+    Text(
+        text = entry.text,
+        modifier = Modifier.padding(top = 6.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun TranslationAction(entry: CommentTranslations.Entry?) {
+    if (entry == null) return
+    if (entry.loading) {
+        CircularProgressIndicator(Modifier.padding(horizontal = 12.dp).size(16.dp), strokeWidth = 2.dp)
+        return
+    }
+    Text(
+        text = stringResource(
+            when {
+                entry.expanded -> R.string.comment_hide_translation
+                entry.failed -> com.shifenmiao.core.R.string.comment_retry
+                else -> R.string.comment_translate
+            }
+        ),
+        modifier = Modifier
+            .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
+            .clickable(onClick = entry::toggle)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+}
+
+@Composable
 private fun CommentRow(
+    translations: CommentTranslations,
     comment: Comment,
     isAdmin: Boolean,
     highlighted: Boolean = false,
@@ -467,6 +509,7 @@ private fun CommentRow(
     onDelete: () -> Unit,
     onToggleBlock: () -> Unit,
 ) {
+    val translation = translations.entry(comment, AiLanguagePrompt.currentLanguageTag())
     val blocked = comment.blocked
     val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
 
@@ -544,6 +587,7 @@ private fun CommentRow(
             },
         )
 
+        TranslationText(translation)
         if (!blocked && comment.images.isNotEmpty()) {
             Spacer(modifier = Modifier.height(8.dp))
             ImageThumbnailRow(images = comment.images)
@@ -575,11 +619,12 @@ private fun CommentRow(
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
+            TranslationAction(translation)
         }
 
         comment.recentReply?.let { reply ->
             Spacer(modifier = Modifier.height(6.dp))
-            ReplyPreview(reply = reply, onCancelReply = onCancelReply)
+            ReplyPreview(translations = translations, reply = reply, onCancelReply = onCancelReply)
         }
     }
 }
@@ -621,6 +666,7 @@ private fun AdminRowActions(
 
 @Composable
 private fun ReplyPreview(
+    translations: CommentTranslations,
     reply: Comment,
     onCancelReply: () -> Unit,
 ) {
@@ -662,6 +708,9 @@ private fun ReplyPreview(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            val translation = translations.entry(reply, AiLanguagePrompt.currentLanguageTag())
+            TranslationText(translation)
+            TranslationAction(translation)
             // 支持纯图片回复: 后端 review #1 允许 content 为空, 这里照常渲染缩略图.
             // ImageThumbnailRow 内部 clickable 自带消费, 不会误触外层 onCancelReply.
             if (reply.images.isNotEmpty()) {

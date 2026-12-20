@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">Việc cần làm</string>
     <string name="native_editor_source_hint">Chỉnh sửa trực tiếp mã nguồn Markdown tại đây.</string>
     <string name="native_editor_draft_restored">Đã khôi phục bản nháp chưa lưu lần trước</string>
+    <string name="comment_translate">Dịch</string>
+    <string name="comment_hide_translation">Ẩn bản dịch</string>
+    <string name="comment_duplicate">Bạn đã gửi bình luận này rồi.</string>
 </resources>

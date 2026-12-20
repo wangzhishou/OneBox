@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">Tugas</string>
     <string name="native_editor_source_hint">Edit kode sumber Markdown langsung di sini.</string>
     <string name="native_editor_draft_restored">Draf yang belum disimpan sebelumnya telah dipulihkan</string>
+    <string name="comment_translate">Terjemahkan</string>
+    <string name="comment_hide_translation">Sembunyikan terjemahan</string>
+    <string name="comment_duplicate">Anda sudah mengirim komentar ini.</string>
 </resources>

@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">टू-डू आइटम</string>
     <string name="native_editor_source_hint">यहां सीधे Markdown स्रोत संपादित करें।</string>
     <string name="native_editor_draft_restored">पिछला असहेजा ड्राफ़्ट पुनर्स्थापित किया गया</string>
+    <string name="comment_translate">अनुवाद</string>
+    <string name="comment_hide_translation">अनुवाद छिपाएँ</string>
+    <string name="comment_duplicate">आप यह टिप्पणी पहले ही भेज चुके हैं।</string>
 </resources>

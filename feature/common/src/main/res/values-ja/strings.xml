@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">ToDo項目</string>
     <string name="native_editor_source_hint">ここでMarkdownソースを直接編集します。</string>
     <string name="native_editor_draft_restored">前回の未保存の下書きを復元しました</string>
+    <string name="comment_translate">翻訳</string>
+    <string name="comment_hide_translation">翻訳を閉じる</string>
+    <string name="comment_duplicate">このコメントはすでに送信されています。</string>
 </resources>

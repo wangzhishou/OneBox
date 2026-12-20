@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">To-do</string>
     <string name="native_editor_source_hint">Bearbeite den Markdown-Quelltext direkt hier.</string>
     <string name="native_editor_draft_restored">Der zuletzt nicht gespeicherte Entwurf wurde wiederhergestellt</string>
+    <string name="comment_translate">Übersetzen</string>
+    <string name="comment_hide_translation">Übersetzung ausblenden</string>
+    <string name="comment_duplicate">Du hast diesen Kommentar bereits gesendet.</string>
 </resources>

@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">Tâche</string>
     <string name="native_editor_source_hint">Modifiez directement le code source Markdown ici.</string>
     <string name="native_editor_draft_restored">Le dernier brouillon non enregistré a été restauré</string>
+    <string name="comment_translate">Traduire</string>
+    <string name="comment_hide_translation">Masquer la traduction</string>
+    <string name="comment_duplicate">Vous avez déjà envoyé ce commentaire.</string>
 </resources>

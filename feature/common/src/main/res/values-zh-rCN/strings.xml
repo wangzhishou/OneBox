@@ -251,5 +251,8 @@
     <string name="native_editor_task_item_hint">待办事项</string>
     <string name="native_editor_source_hint">在这里直接编辑 Markdown 源码。</string>
     <string name="native_editor_draft_restored">已恢复上次未保存的草稿</string>
+    <string name="comment_translate">翻译</string>
+    <string name="comment_hide_translation">收起译文</string>
+    <string name="comment_duplicate">你刚刚已经发表过相同内容了</string>
 </resources>
 

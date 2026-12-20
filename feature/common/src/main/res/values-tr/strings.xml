@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">Yapılacak</string>
     <string name="native_editor_source_hint">Markdown kaynak kodunu doğrudan burada düzenleyin.</string>
     <string name="native_editor_draft_restored">Son kaydedilmemiş taslak geri yüklendi</string>
+    <string name="comment_translate">Çevir</string>
+    <string name="comment_hide_translation">Çeviriyi gizle</string>
+    <string name="comment_duplicate">Bu yorumu zaten gönderdiniz.</string>
 </resources>

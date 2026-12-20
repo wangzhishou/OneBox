@@ -216,4 +216,7 @@
     <string name="native_editor_task_item_hint">Завдання</string>
     <string name="native_editor_source_hint">Редагуйте вихідний код Markdown безпосередньо тут.</string>
     <string name="native_editor_draft_restored">Відновлено останній незбережений чернетку</string>
+    <string name="comment_translate">Переклад</string>
+    <string name="comment_hide_translation">Сховати переклад</string>
+    <string name="comment_duplicate">Ви вже надіслали цей коментар.</string>
 </resources>

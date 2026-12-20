@@ -90,6 +90,7 @@ class CommentsComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
     appDatabase: AppDatabase,
     private val apiService: ApiService,
+    translator: com.shifenmiao.common.ai.TextTranslationService,
     fileController: FileController,
 ) : CommonComponent(
     settingsManager,
@@ -107,6 +108,8 @@ class CommentsComponent @AssistedInject internal constructor(
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    internal val translations = CommentTranslations(componentScope, translator, ::showToast)
 
     private val _isSending = MutableStateFlow(false)
     val isSending: StateFlow<Boolean> = _isSending.asStateFlow()
@@ -383,7 +386,7 @@ class CommentsComponent @AssistedInject internal constructor(
         val imageIds = pending.mapNotNull { it.id }
         val body = CreateCommentRequest(content = content, images = imageIds)
         val target = _replyTarget.value
-        _isSending.value = true
+        if (!_isSending.compareAndSet(false, true)) return
         componentScope.launch {
             try {
                 val resp = if (target == null) {
@@ -401,6 +404,9 @@ class CommentsComponent @AssistedInject internal constructor(
                     loadFirstPage()
                     // 通知父组件本地评论数 +1, 列表角标立即刷新.
                     onCommentCountChanged(1)
+                } else if (resp.code() == 409) {
+                    showToast(AppContext.getString(com.shifenmiao.common.R.string.comment_duplicate))
+                    loadFirstPage()
                 } else {
                     // 闭环反馈: 解析服务端结构化错误, 区分"文本违规"和"网络/服务异常".
                     val errMsg = parseCommentErrorMessage(resp.errorBody()?.string())

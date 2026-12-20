@@ -241,4 +241,7 @@
     <string name="native_editor_task_item_hint">待辦事項</string>
     <string name="native_editor_source_hint">在這裡直接編輯 Markdown 原始碼。</string>
     <string name="native_editor_draft_restored">已還原上次未儲存的草稿</string>
+    <string name="comment_translate">翻譯</string>
+    <string name="comment_hide_translation">收起譯文</string>
+    <string name="comment_duplicate">你剛剛已經發表過相同內容了</string>
 </resources>

@@ -216,4 +216,7 @@
     <string name="native_editor_task_item_hint">รายการสิ่งที่ต้องทำ</string>
     <string name="native_editor_source_hint">แก้ไขซอร์ส Markdown ได้โดยตรงที่นี่</string>
     <string name="native_editor_draft_restored">กู้คืนฉบับร่างที่ยังไม่ได้บันทึกครั้งล่าสุดแล้ว</string>
+    <string name="comment_translate">แปลภาษา</string>
+    <string name="comment_hide_translation">ซ่อนคำแปล</string>
+    <string name="comment_duplicate">คุณส่งความคิดเห็นนี้แล้ว</string>
 </resources>

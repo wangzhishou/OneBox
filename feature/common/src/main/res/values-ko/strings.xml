@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">할 일</string>
     <string name="native_editor_source_hint">여기에서 Markdown 소스를 직접 편집하세요.</string>
     <string name="native_editor_draft_restored">마지막으로 저장되지 않은 초안이 복원되었습니다</string>
+    <string name="comment_translate">번역</string>
+    <string name="comment_hide_translation">번역 숨기기</string>
+    <string name="comment_duplicate">이미 보낸 댓글입니다.</string>
 </resources>

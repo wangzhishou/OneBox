@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">Задача</string>
     <string name="native_editor_source_hint">Редактируйте исходный код Markdown прямо здесь.</string>
     <string name="native_editor_draft_restored">Восстановлен последний несохранённый черновик</string>
+    <string name="comment_translate">Перевод</string>
+    <string name="comment_hide_translation">Скрыть перевод</string>
+    <string name="comment_duplicate">Вы уже отправили этот комментарий.</string>
 </resources>

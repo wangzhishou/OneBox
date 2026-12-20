@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">مهمة</string>
     <string name="native_editor_source_hint">حرّر مصدر Markdown مباشرة هنا.</string>
     <string name="native_editor_draft_restored">تمت استعادة المسودة غير المحفوظة السابقة</string>
+    <string name="comment_translate">ترجمة</string>
+    <string name="comment_hide_translation">إخفاء الترجمة</string>
+    <string name="comment_duplicate">لقد أرسلت هذا التعليق بالفعل.</string>
 </resources>

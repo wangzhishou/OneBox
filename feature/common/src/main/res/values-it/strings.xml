@@ -216,4 +216,7 @@
     <string name="native_editor_task_item_hint">Attività</string>
     <string name="native_editor_source_hint">Modifica qui direttamente il codice sorgente Markdown.</string>
     <string name="native_editor_draft_restored">Bozza non salvata ripristinata</string>
+    <string name="comment_translate">Traduci</string>
+    <string name="comment_hide_translation">Nascondi traduzione</string>
+    <string name="comment_duplicate">Hai già inviato questo commento.</string>
 </resources>

@@ -254,7 +254,15 @@ class AIPromptExecutor @Inject constructor(
         source: String,
         onAllowed: () -> Unit,
     ) {
-        val engine = effectiveEngine()
+        runWithAccessGate(source, EngineMode.DEFAULT, onAllowed)
+    }
+
+    fun runWithAccessGate(
+        source: String,
+        mode: EngineMode,
+        onAllowed: () -> Unit,
+    ) {
+        val engine = resolveEngine(mode)
         if (engine == null || engine.name.isBlank()) {
             ActionUtils.showError(R.string.ai_chat_engine_unavailable_toast)
             return

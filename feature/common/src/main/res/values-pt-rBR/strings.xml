@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">Tarefa</string>
     <string name="native_editor_source_hint">Edite o código-fonte Markdown diretamente aqui.</string>
     <string name="native_editor_draft_restored">Rascunho não salvo anterior restaurado</string>
+    <string name="comment_translate">Traduzir</string>
+    <string name="comment_hide_translation">Ocultar tradução</string>
+    <string name="comment_duplicate">Você já enviou este comentário.</string>
 </resources>

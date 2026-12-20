@@ -240,4 +240,7 @@
     <string name="native_editor_task_item_hint">Gawain</string>
     <string name="native_editor_source_hint">I-edit nang direkta ang Markdown source code dito.</string>
     <string name="native_editor_draft_restored">Naibalik ang dating hindi na-save na draft</string>
+    <string name="comment_translate">Isalin</string>
+    <string name="comment_hide_translation">Itago ang salin</string>
+    <string name="comment_duplicate">Naipadala mo na ang komentong ito.</string>
 </resources>

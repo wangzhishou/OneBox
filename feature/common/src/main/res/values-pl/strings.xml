@@ -216,4 +216,7 @@
     <string name="native_editor_task_item_hint">Zadania</string>
     <string name="native_editor_source_hint">Edytuj kod źródłowy Markdown bezpośrednio tutaj.</string>
     <string name="native_editor_draft_restored">Przywrócono ostatni niezapisany szkic</string>
+    <string name="comment_translate">Tłumacz</string>
+    <string name="comment_hide_translation">Ukryj tłumaczenie</string>
+    <string name="comment_duplicate">Ten komentarz został już wysłany.</string>
 </resources>
