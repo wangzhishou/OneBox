@@ -38,7 +38,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -131,42 +132,52 @@ fun FeaturedGrid(
     cardWidth: Dp? = null,
 ) {
     val style = LocalSettingsState.current.itemListStyle
-    val titleLines = 2
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val rows = if (style == ItemListStyle.Columns) 1 else 2
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.25f, behindFraction = 0.15f) }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val readableWidth = cardLayout.minWidth * fontScale
-        val viewportWidth = (maxWidth * FeaturedCardViewportFraction)
-            .coerceAtMost(FeaturedCardMaxViewportWidth)
-        val resolvedCardWidth = cardWidth
-            ?: maxOf(readableWidth, viewportWidth).coerceAtMost(maxWidth)
-        val listState = rememberLazyListState()
+        val cell = when (style) {
+            ItemListStyle.Grid -> Modifier.width((88.dp * fontScale).coerceAtMost(maxWidth))
+            ItemListStyle.Capsule -> Modifier.widthIn(max = maxWidth)
+            ItemListStyle.Columns -> {
+                val viewportWidth = (maxWidth * FeaturedCardViewportFraction)
+                    .coerceAtMost(FeaturedCardMaxViewportWidth)
+                Modifier.width(
+                    cardWidth ?: maxOf(cardLayout.minWidth * fontScale, viewportWidth).coerceAtMost(maxWidth)
+                )
+            }
+        }
+        // 一列对应一个懒加载单元，上下两项共用滚动位置，无需同步两条列表。
         LazyRow(
-            state = listState,
+            cacheWindow = cacheWindow,
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
         ) {
             items(
-                count = items.size,
-                key = { index -> "featured_${items[index].item.id}_$index" },
-                contentType = { "featured_card" },
-            ) { rowIndex ->
-                if (style != ItemListStyle.Columns) {
-                    CompactItem(
-                        item = items[rowIndex],
-                        modifier = if (style == ItemListStyle.Grid) Modifier.width(88.dp * fontScale)
-                            else Modifier.widthIn(max = maxWidth),
-                    ) { onItemClick(items[rowIndex]) }
-                    return@items
+                count = (items.size + rows - 1) / rows,
+                key = { column -> items[column * rows].item.id },
+                contentType = { style },
+            ) { column ->
+                val start = column * rows
+                if (style == ItemListStyle.Columns) {
+                    val entry = items[start]
+                    FeaturedCard(
+                        item = entry,
+                        themeIndex = start,
+                        modifier = cell,
+                        clickInfo = clickInfo,
+                        layout = cardLayout,
+                        titleLines = 2,
+                        onClick = { onItemClick(entry) },
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (index in start until minOf(start + rows, items.size)) {
+                            val entry = items[index]
+                            CompactItem(item = entry, modifier = cell) { onItemClick(entry) }
+                        }
+                    }
                 }
-                FeaturedCard(
-                    item = items[rowIndex],
-                    themeIndex = rowIndex,
-                    modifier = Modifier.width(resolvedCardWidth),
-                    clickInfo = clickInfo,
-                    layout = cardLayout,
-                    titleLines = titleLines,
-                    onClick = { onItemClick(items[rowIndex]) }
-                )
             }
         }
     }
