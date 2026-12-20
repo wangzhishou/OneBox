@@ -1,0 +1,4 @@
+• Dodano Voice Studio, lekkie narzędzia wideo i 2FA w sejfie haseł.
+• Dodano Go z AI, silniki gier planszowych offline oraz nieskończony tryb Snake.
+• Tapety Bing obsługują teraz zlokalizowane treści CMS, kategorie, odświeżanie gestem i zmianę orientacji.
+• Ulepszono organizację dnia, zarządzanie modelami lokalnymi, spójność interfejsu i stabilność.

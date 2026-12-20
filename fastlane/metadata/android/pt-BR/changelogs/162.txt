@@ -1,0 +1,4 @@
+• Adicionados Voice Studio, ferramentas de vídeo e 2FA no cofre de senhas.
+• Adicionados Go com IA, motores de jogos de tabuleiro offline e modo infinito de Snake.
+• Bing Wallpapers agora usa conteúdo CMS localizado, categorias, atualização por gesto e seleção de orientação.
+• Melhorias na organização diária, modelos locais, interface e estabilidade.

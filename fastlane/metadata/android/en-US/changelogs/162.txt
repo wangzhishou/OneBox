@@ -1,0 +1,4 @@
+• Added Voice Studio, lightweight video tools and 2FA for Password Vault.
+• Added Go with AI, offline board-game engines and a new endless Snake mode.
+• Bing Wallpapers now supports localized CMS content, categories, pull-to-refresh and portrait/landscape switching.
+• Improved daily organization, local model management, interface consistency and overall stability.

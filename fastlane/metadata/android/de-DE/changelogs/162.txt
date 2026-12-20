@@ -1,0 +1,4 @@
+• Voice Studio, leichte Videowerkzeuge und 2FA für den Passworttresor hinzugefügt.
+• Go mit KI, Offline-Brettspiel-Engines und ein endloser Snake-Modus hinzugefügt.
+• Bing-Hintergründe unterstützen jetzt lokalisierte CMS-Inhalte, Kategorien, Aktualisierung durch Ziehen und Ausrichtungswechsel.
+• Tagesübersicht, lokale Modellverwaltung, einheitliche Oberfläche und Stabilität verbessert.

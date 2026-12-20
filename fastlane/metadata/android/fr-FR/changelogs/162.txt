@@ -1,0 +1,4 @@
+• Ajout de Voice Studio, d'outils vidéo légers et de la 2FA au coffre de mots de passe.
+• Ajout du Go avec IA, de moteurs de jeux de société hors ligne et d'un mode Snake infini.
+• Bing Wallpapers prend désormais en charge le contenu CMS localisé, les catégories, l'actualisation par geste et le changement d'orientation.
+• Organisation quotidienne, gestion des modèles locaux, cohérence de l'interface et stabilité améliorées.

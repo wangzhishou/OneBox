@@ -1,0 +1,4 @@
+• Menambahkan Voice Studio, alat video ringan, dan 2FA untuk Brankas Kata Sandi.
+• Menambahkan Go dengan AI, mesin permainan papan offline, dan mode Snake tanpa akhir.
+• Bing Wallpapers kini mendukung konten CMS multibahasa, kategori, tarik untuk menyegarkan, dan pergantian orientasi.
+• Peningkatan pada pengaturan harian, model lokal, konsistensi antarmuka, dan stabilitas.
