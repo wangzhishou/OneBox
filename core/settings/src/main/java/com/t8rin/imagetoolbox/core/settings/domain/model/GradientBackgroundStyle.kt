@@ -41,7 +41,7 @@ package com.t8rin.imagetoolbox.core.settings.domain.model
  * | StarryNight | 午夜星河——浅色月光银靛，深色星夜靛与星云紫光涡         |
  * | Lavender    | 薰衣草田——珍珠丁香底上的紫藤与长春花蓝非对称光晕       |
  * | WarmGlow    | 焦糖余晖——象牙白、香槟金与蜂蜜杏的沙漠钛金暖光丝带     |
- * | Ethereal    | 丝雾——跟随主题邻近色的半透明轻柔薄纱                   |
+ * | Ethereal    | 丝雾——主题邻近色薄纱与反色点缀（千色千面默认）         |
  * | NeonCyber   | 电子梦境——电青、品红与电光紫的虹彩玻璃折浪             |
  * | PrismFlow   | 流光溢彩——冰蓝、薰衣草、珊瑚粉、暖金与薄荷青的液态棱镜 |
  * | MorningMist | 极简晨雾——跟随主题色的极简珍珠雾面与右上克制日光晕     |

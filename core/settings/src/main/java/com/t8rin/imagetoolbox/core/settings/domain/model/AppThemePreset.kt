@@ -117,10 +117,7 @@ data class AppThemePreset(
 
         // ── 精品内置主题（7 套，定位互不重叠）──
 
-        /**
-         * 1. 千色千面（默认主题，壁纸动态取色）。
-         * 刻意不带玻璃透明与背景层，首启优先保证极速流畅。
-         */
+        /** 1. 千色千面（默认主题）：壁纸动态取色 + 丝雾渐变，保持玻璃关闭。 */
         val Default = AppThemePreset(
             id = "builtin_dynamic",
             name = "千色千面",
@@ -128,8 +125,8 @@ data class AppThemePreset(
             isDynamicColors = true,
             isGlassmorphismEnabled = false,
             isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = false,
-            gradientBackgroundStyle = GradientBackgroundStyle.Classic,
+            isMeshGradientBackgroundEnabled = true,
+            gradientBackgroundStyle = GradientBackgroundStyle.Ethereal,
             glassBaseAlpha = 1.0f,
             isBuiltin = true,
         )

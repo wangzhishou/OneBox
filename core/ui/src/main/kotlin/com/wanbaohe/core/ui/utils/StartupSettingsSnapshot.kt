@@ -61,9 +61,11 @@ fun loadStartupSettingsSnapshot(): SettingsState {
             ?: default.font,
         isGlassmorphismEnabled = AppSharedStorage.loadStartupIsGlassmorphismEnabled(),
         isLiquidGlassEnabled = AppSharedStorage.loadStartupIsLiquidGlassEnabled(),
-        isMeshGradientBackgroundEnabled = AppSharedStorage.loadStartupIsMeshGradientEnabled(),
+        isMeshGradientBackgroundEnabled = AppSharedStorage.loadStartupIsMeshGradientEnabled(
+            default.isMeshGradientBackgroundEnabled
+        ),
         gradientBackgroundStyle = GradientBackgroundStyle.fromOrdinal(
-            AppSharedStorage.loadStartupGradientStyle()
+            AppSharedStorage.loadStartupGradientStyle(default.gradientBackgroundStyle.ordinal2)
         ),
         glassBaseAlpha = AppSharedStorage.loadStartupGlassBaseAlpha(),
         glassBorderAlpha = AppSharedStorage.loadStartupGlassBorderAlpha(),

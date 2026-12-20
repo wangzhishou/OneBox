@@ -57,9 +57,14 @@ fun MeshGradientBackground(
 ) {
     val settingsState = LocalSettingsState.current
     val scheme = MaterialTheme.colorScheme
-    val surfaceColor = scheme.surface
-    val isDark = surfaceColor.luminance() < 0.5f
     val shouldRenderMeshGradient = settingsState.isMeshGradientBackgroundEnabled
+    val style = settingsState.gradientBackgroundStyle
+    val surfaceColor = if (shouldRenderMeshGradient && style == GradientBackgroundStyle.Ethereal) {
+        scheme.surfaceContainerLowest
+    } else {
+        scheme.surface
+    }
+    val isDark = scheme.surface.luminance() < 0.5f
     val backgroundImageUri = settingsState.customBackgroundImageUri
 
     GlassBackdropFrame(
@@ -102,8 +107,10 @@ fun MeshGradientBackground(
 
                 if (shouldRenderMeshGradient) {
                     ThemeGradientLayer(
-                        style = settingsState.gradientBackgroundStyle,
+                        style = style,
                         scheme = scheme,
+                        surfaceColor = surfaceColor,
+                        isDark = isDark,
                         themeIntensity = ((primaryAlpha + secondaryAlpha + tertiaryAlpha + accentAlpha) / 0.58f)
                             .coerceIn(0.8f, 1.25f),
                     )
@@ -118,11 +125,10 @@ fun MeshGradientBackground(
 private fun ThemeGradientLayer(
     style: GradientBackgroundStyle,
     scheme: ColorScheme,
+    surfaceColor: Color,
+    isDark: Boolean,
     themeIntensity: Float = 1f,
 ) {
-    val surfaceColor = scheme.surface
-    // 与 GlassMaterial 保持同一明暗判断口径，避免反转色或自定义深底色时前后台错位。
-    val isDark = surfaceColor.luminance() < 0.5f
     val themePrimary = scheme.primary
     val themeSecondary = scheme.secondary
     val themeTertiary = scheme.tertiary
@@ -408,9 +414,7 @@ private fun contrastingWallpaperSpec(
     )
 }
 
-/**
- * 丝雾：跟随当前主题色的邻近色薄纱，半透明叠加在 surface 之上，存在感介于晨雾与经典之间。
- */
+/** 丝雾：邻近色铺薄雾，主色的反色只点在对角两侧，中央留白。 */
 private fun etherealSilkSpec(
     isDark: Boolean,
     surface: Color,
@@ -426,29 +430,25 @@ private fun etherealSilkSpec(
     val terHue = tertiary.stableHue().takeIf { hueDistance(baseHue, it) <= 55f } ?: coolNeighbor
     val satScale = themeIntensity.coerceIn(0.85f, 1.15f)
 
-    val colors = if (isDark) {
-        val base = lerp(surface, Color(0xFF0A0C14), 0.35f)
-        val veilA = airyColor(baseHue, 0.34f * satScale, 0.20f, isDark = true, darkLuminanceCeiling = 0.24f, alpha = 0.72f)
-        val veilB = airyColor(secHue, 0.28f * satScale, 0.16f, isDark = true, darkLuminanceCeiling = 0.20f, alpha = 0.65f)
-        val veilC = airyColor(terHue, 0.36f * satScale, 0.22f, isDark = true, darkLuminanceCeiling = 0.26f, alpha = 0.74f)
-        listOf(
-            base,  veilB, veilC, base,
-            veilB, veilA, veilB, veilC,
-            veilA, base,  veilA, veilB,
-            base,  veilB, base,  base,
-        )
-    } else {
-        val base = surface.copy(alpha = 0.15f)
-        val veilA = airyColor(baseHue, 0.32f * satScale, 0.87f, isDark = false, alpha = 0.52f)
-        val veilB = airyColor(secHue, 0.26f * satScale, 0.90f, isDark = false, alpha = 0.44f)
-        val veilC = airyColor(terHue, 0.34f * satScale, 0.88f, isDark = false, alpha = 0.54f)
-        listOf(
-            base,  veilB, veilC, base,
-            veilB, veilA, veilB, veilC,
-            veilA, base,  veilA, veilB,
-            base,  veilB, base,  base,
-        )
-    }
+    val base = if (isDark) surface else surface.copy(alpha = 0.15f)
+    val silk = airyColor(baseHue, 0.42f * satScale, if (isDark) 0.21f else 0.84f, isDark, alpha = if (isDark) 0.72f else 0.58f)
+    val mist = airyColor(secHue, 0.30f * satScale, if (isDark) 0.16f else 0.92f, isDark, alpha = if (isDark) 0.65f else 0.40f)
+    val glow = airyColor(terHue, 0.46f * satScale, if (isDark) 0.23f else 0.83f, isDark, alpha = if (isDark) 0.74f else 0.60f)
+    val inverseTint = airyColor(
+        hue = baseHue + 180f,
+        saturation = 0.56f * satScale,
+        lightness = if (isDark) 0.24f else 0.79f,
+        isDark = isDark,
+        alpha = if (isDark) 0.76f else 0.64f,
+    )
+    // 两侧反色都贴近卡片文字，只保留一层淡淡的色晕。
+    val accent = lerp(base, inverseTint, 0.36f)
+    val colors = listOf(
+        base,   mist, glow, base,
+        mist,   silk, base, accent,
+        accent, base, silk, mist,
+        base,   mist, base, base,
+    )
     return sculptedWallpaperSpec(
         composition = WallpaperComposition.VelvetFlow,
         colors = colors,

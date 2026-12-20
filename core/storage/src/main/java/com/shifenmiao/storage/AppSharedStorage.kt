@@ -597,11 +597,11 @@ object AppSharedStorage {
     fun loadStartupIsLiquidGlassEnabled(): Boolean =
         load(S_LIQUID_GLASS_ENABLED, false) ?: false
 
-    fun loadStartupIsMeshGradientEnabled(): Boolean =
-        load(S_MESH_GRADIENT_ENABLED, false) ?: false
+    fun loadStartupIsMeshGradientEnabled(default: Boolean): Boolean =
+        load(S_MESH_GRADIENT_ENABLED, default) ?: default
 
-    fun loadStartupGradientStyle(): Int =
-        load(S_GRADIENT_STYLE, 0) ?: 0  // default: Classic(0), 与 SettingsState.Default 一致
+    fun loadStartupGradientStyle(default: Int): Int =
+        load(S_GRADIENT_STYLE, default) ?: default
 
     fun loadStartupGlassBaseAlpha(): Float =
         load(S_GLASS_BASE_ALPHA, 1f) ?: 1f

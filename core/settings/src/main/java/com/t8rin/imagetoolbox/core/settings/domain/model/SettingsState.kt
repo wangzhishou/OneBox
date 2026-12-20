@@ -25,8 +25,6 @@
 
 package com.t8rin.imagetoolbox.core.settings.domain.model
 
-import com.shifenmiao.model.theme.ThemeDefaults
-
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageScaleMode
 import com.t8rin.imagetoolbox.core.domain.image.model.Preset
@@ -171,16 +169,14 @@ data class SettingsState(
         fun coerceFontScale(scale: Float): Float = scale.coerceIn(MIN_FONT_SCALE, MAX_FONT_SCALE)
 
         val Default by lazy {
+            val theme = AppThemePreset.Default
             SettingsState(
-                nightMode = NightMode.System,
-                // 默认主题为"千色千面"(builtin_dynamic, 见 AppThemePreset.Default),
-                // 首启即应启用壁纸动态取色, 否则首启配色(静态 fallback)与
-                // 切换其他主题再切回时的配色不一致
-                isDynamicColors = true,
+                nightMode = theme.nightMode,
+                isDynamicColors = theme.isDynamicColors,
                 allowChangeColorByImage = true,
                 emojisCount = 1,
                 isAmoledMode = false,
-                appColorTuple = "",
+                appColorTuple = theme.colorTupleString,
                 borderWidth = -1f,
                 presets = List(6) { Percentage(100 - it * 10) },
                 fabAlignment = 1,
@@ -205,7 +201,7 @@ data class SettingsState(
                 allowCollectCrashlytics = true,
                 allowCollectAnalytics = true,
                 allowBetas = true,
-                drawContainerShadows = false,
+                drawContainerShadows = theme.drawContainerShadows,
                 appOpenCount = 0,
                 aspectRatios = DomainAspectRatio.defaultList,
                 lockDrawOrientation = false,
@@ -279,15 +275,15 @@ data class SettingsState(
                 // 玻璃透明默认关闭: 它是全局重特效(每个玻璃容器各一次背景采样/模糊),
                 // 中低端机上是首屏与滑动掉帧的主要来源。首启给实心 M3 界面,
                 // 想要玻璃观感的用户在 主题设置 → 玻璃效果 里主动打开。
-                isGlassmorphismEnabled = false,
-                isLiquidGlassEnabled = false,
-                isMeshGradientBackgroundEnabled = false,
-                customBackgroundImageUri = null,
-                gradientBackgroundStyle = GradientBackgroundStyle.Classic,
+                isGlassmorphismEnabled = theme.isGlassmorphismEnabled,
+                isLiquidGlassEnabled = theme.isLiquidGlassEnabled,
+                isMeshGradientBackgroundEnabled = theme.isMeshGradientBackgroundEnabled,
+                customBackgroundImageUri = theme.customBackgroundImageUri,
+                gradientBackgroundStyle = theme.gradientBackgroundStyle,
                 customBackgroundOverlayAlpha = 0.4f,
-                activeThemeId = "builtin_dynamic",
-                glassBaseAlpha = 1.0f,
-                glassBorderAlpha = ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA,
+                activeThemeId = theme.id,
+                glassBaseAlpha = theme.glassBaseAlpha,
+                glassBorderAlpha = theme.glassBorderAlpha,
                 shapesType = ShapeType.Rounded(),
                 flingType = FlingType.DEFAULT,
                 enableBackgroundColorForAlphaFormats = false,
