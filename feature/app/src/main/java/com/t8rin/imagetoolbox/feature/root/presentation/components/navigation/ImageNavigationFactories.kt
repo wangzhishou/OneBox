@@ -35,7 +35,6 @@ import com.t8rin.imagetoolbox.feature.checksum_tools.presentation.screenLogic.Ch
 import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
 import com.t8rin.imagetoolbox.feature.compare.presentation.screenLogic.CompareComponent
 import com.wanbaohe.crop.presentation.screenLogic.CropComponent
-import com.wanbaohe.deleteexif.presentation.screenLogic.DeleteExifComponent
 import com.wanbaohe.documentscanner.presentation.screenLogic.DocumentScannerComponent
 import com.wanbaohe.draw.presentation.screenLogic.DrawComponent
 import com.wanbaohe.editexif.presentation.screenLogic.EditExifComponent
@@ -86,7 +85,6 @@ class ImageNavigationFactories @Inject constructor(
     val collageMakerComponentFactory: CollageMakerComponent.Factory,
     val compareComponentFactory: CompareComponent.Factory,
     val cropComponentFactory: CropComponent.Factory,
-    val deleteExifComponentFactory: DeleteExifComponent.Factory,
     val documentScannerComponentFactory: DocumentScannerComponent.Factory,
     val drawComponentFactory: DrawComponent.Factory,
     val editExifComponentFactory: EditExifComponent.Factory,

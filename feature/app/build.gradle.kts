@@ -57,7 +57,6 @@ dependencies {
     implementation(projects.feature.imagePreview)
     implementation(projects.feature.weightResize)
     implementation(projects.feature.compare)
-    implementation(projects.feature.deleteExif)
     implementation(projects.feature.paletteTools)
     implementation(projects.feature.resizeConvert)
     implementation(projects.feature.pdfTools)

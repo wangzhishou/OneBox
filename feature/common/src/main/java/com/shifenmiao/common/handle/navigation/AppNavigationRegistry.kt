@@ -1499,6 +1499,70 @@ object AppNavigationRegistry {
                         initialColor = colorHex
                     )
                 }
+            ),
+            // EXIF 聚合页：支持 onebox://screen/edit_exif?tab=edit|delete&uri=...
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.EditExif().routeKey,
+                canonicalName = Screen.EditExif().canonicalName,
+                title = resolveText(com.t8rin.imagetoolbox.core.resources.R.string.edit_exif_screen, "Edit EXIF"),
+                description = resolveText(com.t8rin.imagetoolbox.core.resources.R.string.edit_exif_screen_sub, ""),
+                aliases = listOf(
+                    "EditExif",
+                    "Edit_EXIF",
+                    "edit_exif",
+                    "edit-exif",
+                    "exif",
+                    "exif_editor",
+                    "image_exif",
+                    "编辑EXIF",
+                    "编辑图片EXIF",
+                    "EXIF编辑",
+                    "图片元数据"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    targetType = AppNavigationTargetType.SCREEN,
+                    routeKey = Screen.EditExif().routeKey
+                ),
+                screenBuilder = { params ->
+                    val uri = params.mediaUri()
+                    val tab = Screen.EditExif.tabFromKey(params["tab"])
+                    Screen.EditExif(
+                        uri = if (tab == Screen.EditExif.TAB_EDIT) uri else null,
+                        uris = if (tab == Screen.EditExif.TAB_DELETE) uri?.let(::listOf) else null,
+                        initialTab = tab,
+                    )
+                }
+            ),
+            // 兼容老深链：onebox://screen/delete_exif 直达 EXIF 聚合页的「删除 EXIF」Tab
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.DeleteExif().routeKey,
+                canonicalName = Screen.DeleteExif().canonicalName,
+                title = resolveText(com.t8rin.imagetoolbox.core.resources.R.string.delete_exif, "Delete EXIF"),
+                description = resolveText(com.t8rin.imagetoolbox.core.resources.R.string.delete_exif_sub, ""),
+                aliases = listOf(
+                    "DeleteExif",
+                    "Delete_Exif",
+                    "delete_exif",
+                    "delete-exif",
+                    "remove_exif",
+                    "strip_exif",
+                    "clear_exif",
+                    "删除EXIF",
+                    "删除EXIF信息",
+                    "清除EXIF",
+                    "批量删除EXIF"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    targetType = AppNavigationTargetType.SCREEN,
+                    routeKey = Screen.DeleteExif().routeKey
+                ),
+                screenBuilder = { params ->
+                    Screen.DeleteExif(
+                        uris = params.mediaUri()?.let(::listOf)
+                    )
+                }
             )
         )
 

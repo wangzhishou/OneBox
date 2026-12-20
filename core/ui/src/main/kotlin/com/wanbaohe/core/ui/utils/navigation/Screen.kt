@@ -881,11 +881,23 @@ sealed class Screen(
     @SerialName("EditExif")
     data class EditExif(
         val uri: Uri? = null,
+        val uris: List<Uri>? = null,
+        val initialTab: Int = TAB_EDIT,
     ) : Screen(
         id = 37,
         title = R.string.edit_exif_screen,
         subtitle = R.string.edit_exif_screen_sub
-    )
+    ) {
+        companion object {
+            const val TAB_EDIT = 0
+            const val TAB_DELETE = 1
+
+            fun tabFromKey(key: String?): Int = when (key?.trim()?.lowercase(java.util.Locale.ROOT)) {
+                "delete", "remove", "strip", "clear", "batch", "delete_exif" -> TAB_DELETE
+                else -> TAB_EDIT
+            }
+        }
+    }
 
     @Serializable
     @SerialName("ImageCutter")

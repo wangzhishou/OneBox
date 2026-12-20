@@ -72,9 +72,9 @@ import com.t8rin.imagetoolbox.feature.checksum_tools.presentation.screenLogic.Ch
 import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
 import com.t8rin.imagetoolbox.feature.compare.presentation.screenLogic.CompareComponent
 import com.wanbaohe.crop.presentation.screenLogic.CropComponent
-import com.wanbaohe.deleteexif.presentation.screenLogic.DeleteExifComponent
 import com.wanbaohe.documentscanner.presentation.screenLogic.DocumentScannerComponent
 import com.wanbaohe.draw.presentation.screenLogic.DrawComponent
+import com.wanbaohe.editexif.presentation.ExifToolsTab
 import com.wanbaohe.editexif.presentation.screenLogic.EditExifComponent
 import com.wanbaohe.formatconversion.presentation.screenLogic.FormatConversionComponent
 import com.wanbaohe.giftools.presentation.screenLogic.GifToolsComponent
@@ -100,7 +100,6 @@ import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.Na
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.ColorTools
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Compare
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Crop
-import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.DeleteExif
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.DocumentScanner
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Draw
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.EditExif
@@ -251,6 +250,12 @@ class ChildProvider @Inject constructor(
                 initialTab = "filter",
             )
 
+            // DeleteExif：批量清除 EXIF 已整合进 EXIF 工具聚合页（EditExif），直达「清除 EXIF」Tab
+            is Screen.DeleteExif -> Screen.EditExif(
+                uris = config.uris,
+                initialTab = Screen.EditExif.TAB_DELETE,
+            )
+
             else -> config
         }
 
@@ -362,15 +367,6 @@ class ChildProvider @Inject constructor(
             imageFactories.get().cropComponentFactory(
                 componentContext = componentContext,
                 initialUri = config.uri,
-                onGoBack = ::navigateBack,
-                onNavigate = ::navigateTo
-            )
-        )
-
-        is Screen.DeleteExif -> DeleteExif(
-            imageFactories.get().deleteExifComponentFactory(
-                componentContext = componentContext,
-                initialUris = config.uris,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo
             )
@@ -679,6 +675,8 @@ class ChildProvider @Inject constructor(
             imageFactories.get().editExifComponentFactory(
                 componentContext = componentContext,
                 initialUri = config.uri,
+                initialUris = config.uris,
+                initialTab = ExifToolsTab.fromIndex(config.initialTab),
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo
             )

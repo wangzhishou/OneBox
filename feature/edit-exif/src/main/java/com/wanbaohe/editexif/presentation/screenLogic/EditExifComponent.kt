@@ -29,15 +29,18 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
+import com.t8rin.imagetoolbox.core.domain.image.ImageScaler
 import com.t8rin.imagetoolbox.core.domain.image.Metadata
 import com.t8rin.imagetoolbox.core.domain.image.ShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.clearAllAttributes
 import com.t8rin.imagetoolbox.core.domain.image.clearAttribute
+import com.t8rin.imagetoolbox.core.domain.image.clearAttributes
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.MetadataTag
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
@@ -49,19 +52,23 @@ import com.t8rin.imagetoolbox.core.domain.utils.smartJob
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
+import com.wanbaohe.editexif.presentation.ExifToolsTab
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Job
-
+import kotlinx.coroutines.delay
 
 class EditExifComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val initialUri: Uri?,
+    @Assisted val initialUris: List<Uri>?,
+    @Assisted val initialTab: ExifToolsTab,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
     private val fileController: FileController,
     private val imageGetter: ImageGetter<Bitmap>,
+    private val imageScaler: ImageScaler<Bitmap>,
     private val shareProvider: ShareProvider,
     private val filenameCreator: FilenameCreator,
     dispatchersHolder: DispatchersHolder
@@ -69,9 +76,26 @@ class EditExifComponent @AssistedInject internal constructor(
 
     init {
         debounce {
-            initialUri?.let(::setUri)
+            when (initialTab) {
+                ExifToolsTab.EDIT -> {
+                    (initialUri ?: initialUris?.firstOrNull())?.let(::setUri)
+                }
+
+                ExifToolsTab.DELETE -> {
+                    val urisToLoad = initialUris?.takeIf { it.isNotEmpty() }
+                        ?: initialUri?.let(::listOf)
+                    urisToLoad?.let {
+                        updateDeleteUris(
+                            uris = it,
+                            onFailure = {},
+                        )
+                    }
+                }
+            }
         }
     }
+
+    // --- 编辑 EXIF（单图）状态 ---
 
     private val _exif: MutableState<Metadata?> = mutableStateOf(null)
     val exif by _exif
@@ -82,12 +106,36 @@ class EditExifComponent @AssistedInject internal constructor(
     private val _uri: MutableState<Uri> = mutableStateOf(Uri.EMPTY)
     val uri: Uri by _uri
 
+    // --- 批量删除 EXIF（多图）状态 ---
+
+    private val _deleteUris = mutableStateOf<List<Uri>?>(null)
+    val deleteUris by _deleteUris
+
+    private val _deleteBitmap: MutableState<Bitmap?> = mutableStateOf(null)
+    val deleteBitmap: Bitmap? by _deleteBitmap
+
+    private val _deletePreviewBitmap: MutableState<Bitmap?> = mutableStateOf(null)
+    val deletePreviewBitmap: Bitmap? by _deletePreviewBitmap
+
+    private val _selectedDeleteUri: MutableState<Uri?> = mutableStateOf(null)
+    val selectedDeleteUri by _selectedDeleteUri
+
+    private val _selectedDeleteTags: MutableState<List<MetadataTag>> = mutableStateOf(emptyList())
+    val selectedDeleteTags by _selectedDeleteTags
+
+    private val _done: MutableState<Int> = mutableIntStateOf(0)
+    val done by _done
+
+    // --- 共享保存状态 ---
+
     private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
     val isSaving by _isSaving
 
     private var savingJob: Job? by smartJob {
         _isSaving.update { false }
     }
+
+    // --- 编辑 EXIF 操作 ---
 
     fun saveBitmap(
         oneTimeSaveLocationUri: String?,
@@ -157,12 +205,12 @@ class EditExifComponent @AssistedInject internal constructor(
                             data = ByteArray(0)
                         )
                     )
-                )?.let { uri ->
+                )?.let { cachedUri ->
                     fileController.writeMetadata(
-                        imageUri = uri,
+                        imageUri = cachedUri,
                         metadata = exif
                     )
-                    onComplete(uri.toUri())
+                    onComplete(cachedUri.toUri())
                 }
             }
             _isSaving.update { false }
@@ -189,6 +237,193 @@ class EditExifComponent @AssistedInject internal constructor(
         updateExif(_exif.value?.setAttribute(tag, value))
     }
 
+    // --- 批量删除 EXIF 操作 ---
+
+    fun updateDeleteUris(
+        uris: List<Uri>?,
+        onFailure: (Throwable) -> Unit
+    ) {
+        _deleteUris.value = null
+        _deleteUris.value = uris
+        uris?.firstOrNull()?.let {
+            updateSelectedDeleteUri(it, onFailure)
+        }
+    }
+
+    fun updateDeleteUrisSilently(removedUri: Uri) {
+        componentScope.launch {
+            val currentList = _deleteUris.value
+            if (_selectedDeleteUri.value == removedUri) {
+                val index = currentList?.indexOf(removedUri) ?: -1
+                val nextUri = if (index == 0) {
+                    currentList?.getOrNull(1)
+                } else {
+                    currentList?.getOrNull(index - 1)
+                }
+                if (nextUri != null) {
+                    _selectedDeleteUri.value = nextUri
+                    _deleteBitmap.value =
+                        imageGetter.getImage(nextUri.toString(), originalSize = false)?.image
+                } else {
+                    _selectedDeleteUri.value = null
+                    _deleteBitmap.value = null
+                    _deletePreviewBitmap.value = null
+                }
+            }
+            _deleteUris.value = currentList?.toMutableList()?.apply {
+                remove(removedUri)
+            }
+        }
+    }
+
+    private fun updateDeleteBitmap(bitmap: Bitmap?) {
+        componentScope.launch {
+            _isImageLoading.value = true
+            _deleteBitmap.value = bitmap
+            _deletePreviewBitmap.value = imageScaler.scaleUntilCanShow(bitmap)
+            delay(500)
+            _isImageLoading.value = false
+        }
+    }
+
+    fun updateSelectedDeleteUri(
+        uri: Uri,
+        onFailure: (Throwable) -> Unit = {}
+    ) = componentScope.launch {
+        _isImageLoading.value = true
+        _selectedDeleteUri.value = uri
+        imageGetter.getImageAsync(
+            uri = uri.toString(),
+            originalSize = false,
+            onGetImage = {
+                updateDeleteBitmap(it.image)
+            },
+            onFailure = {
+                _isImageLoading.value = false
+                onFailure(it)
+            }
+        )
+    }
+
+    fun addDeleteTag(tag: MetadataTag) {
+        if (tag in selectedDeleteTags) {
+            _selectedDeleteTags.update { it - tag }
+        } else {
+            _selectedDeleteTags.update { it + tag }
+        }
+    }
+
+    fun clearDeleteTags() {
+        _selectedDeleteTags.update { emptyList() }
+    }
+
+    fun saveDeleteBitmaps(
+        oneTimeSaveLocationUri: String?,
+        onResult: (List<SaveResult>) -> Unit
+    ) {
+        savingJob = componentScope.launch {
+            _isSaving.value = true
+            val results = mutableListOf<SaveResult>()
+            _done.value = 0
+            deleteUris?.forEach { targetUri ->
+                runSuspendCatching {
+                    imageGetter.getImage(targetUri.toString())
+                }.getOrNull()?.let {
+                    val metadata = if (selectedDeleteTags.isNotEmpty()) {
+                        it.metadata?.clearAttributes(selectedDeleteTags)
+                    } else null
+
+                    results.add(
+                        fileController.save(
+                            ImageSaveTarget(
+                                imageInfo = it.imageInfo,
+                                originalUri = targetUri.toString(),
+                                sequenceNumber = _done.value,
+                                metadata = metadata,
+                                data = ByteArray(0),
+                                readFromUriInsteadOfData = true
+                            ),
+                            keepOriginalMetadata = false,
+                            oneTimeSaveLocationUri = oneTimeSaveLocationUri
+                        )
+                    )
+                } ?: results.add(
+                    SaveResult.Error.Exception(Throwable())
+                )
+
+                _done.value += 1
+            }
+            onResult(results)
+            _isSaving.value = false
+        }
+    }
+
+    fun shareDeleteBitmaps(onComplete: () -> Unit) {
+        _isSaving.update { true }
+        cacheDeleteImages { uris ->
+            savingJob = componentScope.launch {
+                shareProvider.shareUris(uris.map(Uri::toString))
+                onComplete()
+                _isSaving.update { false }
+            }
+        }
+    }
+
+    fun cacheCurrentDeleteImage(onComplete: (Uri) -> Unit) {
+        cacheDeleteImages(
+            uris = listOfNotNull(selectedDeleteUri),
+            onComplete = {
+                if (it.isNotEmpty()) onComplete(it.first())
+            }
+        )
+    }
+
+    fun cacheDeleteImages(
+        uris: List<Uri>? = this.deleteUris,
+        onComplete: (List<Uri>) -> Unit
+    ) {
+        savingJob = componentScope.launch {
+            _isSaving.value = true
+            _done.value = 0
+            val list = mutableListOf<Uri>()
+            uris?.forEach { targetUri ->
+                imageGetter.getImage(
+                    targetUri.toString()
+                )?.let {
+                    val metadata = if (selectedDeleteTags.isNotEmpty()) {
+                        it.metadata?.clearAttributes(selectedDeleteTags)
+                    } else null
+
+                    shareProvider.cacheData(
+                        writeData = { w ->
+                            w.writeBytes(
+                                fileController.readBytes(targetUri.toString())
+                            )
+                        },
+                        filename = filenameCreator.constructImageFilename(
+                            saveTarget = ImageSaveTarget(
+                                imageInfo = it.imageInfo.copy(originalUri = targetUri.toString()),
+                                originalUri = targetUri.toString(),
+                                sequenceNumber = done,
+                                metadata = metadata,
+                                data = ByteArray(0)
+                            )
+                        )
+                    )?.let { cachedUri ->
+                        fileController.writeMetadata(
+                            imageUri = cachedUri,
+                            metadata = metadata
+                        )
+                        list.add(cachedUri.toUri())
+                    }
+                }
+                _done.value++
+            }
+            onComplete(list)
+            _isSaving.value = false
+        }
+    }
+
     fun cancelSaving() {
         savingJob?.cancel()
         savingJob = null
@@ -200,6 +435,8 @@ class EditExifComponent @AssistedInject internal constructor(
         operator fun invoke(
             componentContext: ComponentContext,
             initialUri: Uri?,
+            initialUris: List<Uri>?,
+            initialTab: ExifToolsTab,
             onGoBack: () -> Unit,
             onNavigate: (Screen) -> Unit,
         ): EditExifComponent

@@ -123,8 +123,6 @@ import com.t8rin.imagetoolbox.feature.compare.presentation.CompareContent
 import com.t8rin.imagetoolbox.feature.compare.presentation.screenLogic.CompareComponent
 import com.wanbaohe.crop.presentation.CropContent
 import com.wanbaohe.crop.presentation.screenLogic.CropComponent
-import com.wanbaohe.deleteexif.presentation.DeleteExifContent
-import com.wanbaohe.deleteexif.presentation.screenLogic.DeleteExifComponent
 import com.wanbaohe.documentscanner.presentation.DocumentScannerContent
 import com.wanbaohe.documentscanner.presentation.screenLogic.DocumentScannerComponent
 import com.wanbaohe.draw.presentation.DrawContent
@@ -327,11 +325,6 @@ sealed interface NavigationChild {
     class Crop(private val component: CropComponent) : NavigationChild {
         @Composable
         override fun Content() = CropContent(component)
-    }
-
-    class DeleteExif(private val component: DeleteExifComponent) : NavigationChild {
-        @Composable
-        override fun Content() = DeleteExifContent(component)
     }
 
     class DocumentScanner(private val component: DocumentScannerComponent) : NavigationChild {
