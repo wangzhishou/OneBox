@@ -34,15 +34,19 @@ object LocalAsrModel {
     const val LEGACY_DISPLAY_NAME = "Whisper Tiny"
 
     /**
-     * 兜底下载地址：Hugging Face `litert-community` 官方直链（仅海外渠道使用）；
-     * 后续上传至 R2 镜像后可通过远程配置 `localAsrModelUrl` 覆盖。
+     * 兜底下载地址：万宝盒 R2 镜像（与 gemma3 / Qwen3 同一 `models/` 前缀），国内可直连；
+     * 线上以远程配置 `localAsrModelUrl` 为准（未下发或为空才回退到这里）。
+     * 来源：Hugging Face `litert-community/parakeet-tdt-0.6b-v3`。
      */
     const val DEFAULT_DOWNLOAD_URL =
-        "https://huggingface.co/litert-community/parakeet-tdt-0.6b-v3/resolve/main/parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm"
+        "https://images.oneboxable.com/models/parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm"
 
-    /** 旧版 Whisper Tiny 兜底下载地址；可通过远程配置 `localAsrLegacyModelUrl` 覆盖。 */
+    /**
+     * 旧版 Whisper Tiny 兜底下载地址（R2 镜像）；可通过远程配置 `localAsrLegacyModelUrl` 覆盖。
+     * 来源：Hugging Face `litert-community/whisper-tiny`。
+     */
     const val LEGACY_DEFAULT_DOWNLOAD_URL =
-        "https://huggingface.co/litert-community/whisper-tiny/resolve/main/whisper_tiny_30s_i8.litertlm"
+        "https://images.oneboxable.com/models/whisper_tiny_30s_i8.litertlm"
 
     val defaultDownloadUrl: String get() = DEFAULT_DOWNLOAD_URL
 

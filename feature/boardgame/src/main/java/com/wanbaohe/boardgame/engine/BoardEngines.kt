@@ -59,7 +59,8 @@ class BoardEngines @Inject constructor(
         Engine(
             "KataGo", "kata1-b20c256x2-s3761649408-d809581368.bin.gz", 87_355_797,
             "872175c02c50486c990aa5c2f9f0099ceece7bfcf024c3194dc7fa4760dca6c1",
-            "https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b20c256x2-s3761649408-d809581368.bin.gz",
+            // 兜底走 R2 镜像（来源 katagotraining.org，国内不可直连）；线上以 weiqiEngineWeightsUrl 为准
+            "https://images.oneboxable.com/models/kata1-b20c256x2-s3761649408-d809581368.bin.gz",
             RemoteConfig::weiqiEngineWeightsUrl,
         )
     }
