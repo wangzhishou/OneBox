@@ -1434,6 +1434,32 @@ object AppNavigationRegistry {
                     )
                 }
             ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.TextStudio().routeKey,
+                canonicalName = "screen.${Screen.TextStudio().routeKey}",
+                title = resolveText(com.shifenmiao.core.R.string.text_studio_title, "文本工坊"),
+                description = resolveText(
+                    com.shifenmiao.core.R.string.text_studio_subtitle,
+                    "JSON/YAML 格式化、JWT/时间戳/URL 解析、正则测试、批量处理与文本 Diff"
+                ),
+                aliases = listOf(
+                    "text_studio", "text-studio", "textstudio",
+                    "json_format", "yaml_format", "regex", "jwt", "timestamp",
+                    "url_codec", "url_decode", "text_diff",
+                    "文本工坊", "JSON格式化", "YAML格式化", "正则测试", "时间戳", "JWT解析", "URL编解码", "文本对比", "文本去重"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    AppNavigationTargetType.SCREEN,
+                    Screen.TextStudio().routeKey,
+                ),
+                screenBuilder = { params ->
+                    Screen.TextStudio(
+                        initialTab = params["tab"]?.trim()?.takeIf { it.isNotEmpty() },
+                        initialText = (params["text"] ?: params["q"]).orEmpty(),
+                    )
+                }
+            ),
             // 色彩工具：调色板排第一，深链可带 tab 参数直达
             // onebox://screen/ColorTools?tab=palette|info|mixing|shading|histogram
             // onebox://screen/ColorTools?palette_id=<ColorPalette.id> 直达并选中某组调色板

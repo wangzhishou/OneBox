@@ -99,6 +99,7 @@ dependencies {
     implementation(projects.feature.mediaPlayer)
     implementation(projects.feature.videoTools)
     implementation(projects.feature.voiceStudio)
+    implementation(projects.feature.textStudio)
     implementation(projects.core.video)
     implementation(projects.libs.markdown)
     implementation(projects.feature.cloudStorage)

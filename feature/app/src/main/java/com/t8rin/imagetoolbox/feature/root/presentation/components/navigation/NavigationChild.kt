@@ -1524,6 +1524,15 @@ sealed interface NavigationChild {
         }
     }
 
+    class TextStudio(
+        val textStudioComponent: com.wanbaohe.textstudio.component.TextStudioComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            com.wanbaohe.textstudio.ui.TextStudioScreen(component = textStudioComponent)
+        }
+    }
+
     class EditPromptItem(
         val editPromptComponent: EditPromptComponent,
         val appComponent: AppComponent

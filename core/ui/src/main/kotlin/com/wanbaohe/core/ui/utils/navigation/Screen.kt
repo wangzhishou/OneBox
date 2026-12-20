@@ -1686,6 +1686,18 @@ sealed class Screen(
         subtitle = com.shifenmiao.core.R.string.voice_studio_subtitle,
     )
 
+    /** 开发者文本工坊：格式化 / 解析 / 正则 / 批量处理 / 文本 Diff */
+    @Serializable
+    @SerialName("TextStudio")
+    data class TextStudio(
+        val initialTab: String? = null,
+        val initialText: String = "",
+    ) : Screen(
+        id = 1135,
+        title = com.shifenmiao.core.R.string.text_studio_title,
+        subtitle = com.shifenmiao.core.R.string.text_studio_subtitle,
+    )
+
     @Serializable
     @SerialName("Altitude")
     data object Altitude : Screen(

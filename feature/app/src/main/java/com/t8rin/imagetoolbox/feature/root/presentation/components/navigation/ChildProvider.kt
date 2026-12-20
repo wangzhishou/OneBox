@@ -1513,6 +1513,16 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.TextStudio -> NavigationChild.TextStudio(
+            textStudioComponent = lifeFactories.get().textStudioComponentFactory(
+                componentContext = componentContext,
+                initialTab = config.initialTab,
+                initialText = config.initialText,
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
+            )
+        )
+
         Screen.ThemeSettings -> NavigationChild.SettingsRouter(
             lifeFactories.get().settingRouterComponentFactory(
                 componentContext = componentContext,

@@ -84,6 +84,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineColorTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDataObject
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeadPixelTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDecisionWheel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteExif
@@ -380,6 +381,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.AudioPlayer -> "AudioPlayer"
     is Screen.VideoTools -> "VideoTools"
     is Screen.VoiceStudio -> "VoiceStudio"
+    is Screen.TextStudio -> "TextStudio"
     is Screen.CreateAIAgent -> "CreateAIAgent"
     is Screen.CreateAIChatPrompt -> "CreateAIChatPrompt"
     is Screen.Minesweeper -> "Minesweeper"
@@ -574,6 +576,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.AudioPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
     is Screen.VideoTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     is Screen.VoiceStudio -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq
+    is Screen.TextStudio -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDataObject
     else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsNotFixed
 }
 
@@ -751,6 +754,23 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     initialText = URLDecoder.decode(queryParams["text"] ?: queryParams["q"] ?: "", StandardCharsets.UTF_8.toString()),
                     initialUri = (screenParams.url ?: queryParams["uri"])?.takeIf { it.isNotBlank() }?.let(Uri::parse),
                 )
+                // 开发者文本工坊：onebox://screen/TextStudio?tab=format|parse|regex|batch|diff&text=<text>
+                // 直接用原始 screenUrl 解析 query，避免提前整串解码破坏 %26 或将 + 转为空格
+                "TextStudio", "text_studio", "text-studio" -> {
+                    val rawParsedUri = runCatching { AndroidUri.parse(screenUrl) }.getOrNull()
+                    val tabParam = (rawParsedUri?.getQueryParameter("tab") ?: queryParams["tab"])
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                    val textParam = rawParsedUri?.getQueryParameter("text")
+                        ?: rawParsedUri?.getQueryParameter("q")
+                        ?: queryParams["text"]
+                        ?: queryParams["q"]
+                        ?: ""
+                    return Screen.TextStudio(
+                        initialTab = tabParam,
+                        initialText = textParam,
+                    )
+                }
                 // 压缩包浏览需要具体文件：onebox://screen/ZipBrowser?url=<zip uri>
                 "ZipBrowser" -> {
                     val zipUri = screenParams.url?.takeIf { it.isNotBlank() }?.let(Uri::parse)
@@ -912,6 +932,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.AudioPlayer(),
                     Screen.VideoTools(),
                     Screen.VoiceStudio(),
+                    Screen.TextStudio(),
                 ),
                 title = R.string.tools,
                 selectedIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Toolbox,
@@ -924,5 +945,5 @@ internal object ScreenConstantsImpl : ScreenConstants {
         typedEntries.flatMap { it.entries }.sortedBy { it.id }
     }
 
-    override val FEATURES_COUNT = 86
+    override val FEATURES_COUNT = 87
 }
