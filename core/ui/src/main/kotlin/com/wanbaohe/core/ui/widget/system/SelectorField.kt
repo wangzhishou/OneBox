@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -53,6 +54,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
  * 单选下拉选择器：当前值直接显示，全部选项收进菜单。
  *
  * @param label 字段上方的说明文字；外层已经有分区标题时传 null 省掉这行
+ * @param leadingIcon 字段前置图标，遵循 M3 ExposedDropdownMenu 规范
  * @param enabled 是否允许展开选项
  */
 @Composable
@@ -63,6 +65,7 @@ fun <T> SelectorField(
     optionLabel: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null,
     enabled: Boolean = true,
     style: GlassStyle = OneBoxDesignSystem.rowGlassStyle,
     menuFooter: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
@@ -101,9 +104,17 @@ fun <T> SelectorField(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 52.dp)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+                    horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (leadingIcon != null) {
+                        Icon(
+                            imageVector = leadingIcon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                     Text(
                         text = optionLabel(selected),
                         style = MaterialTheme.typography.bodyMedium,

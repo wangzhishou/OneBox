@@ -25,10 +25,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
@@ -53,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,7 +75,6 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
-import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.settings.R
 import com.shifenmiao.core.R as CoreR
@@ -110,18 +112,6 @@ internal fun rememberSyncedTextFieldState(
     return state
 }
 
-// 分组卡片容器(无标题分组), 模型服务新增/编辑页共用
-@Composable
-internal fun SettingCard(content: @Composable () -> Unit) {
-    OneBoxSectionCard {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-        ) {
-            content()
-        }
-    }
-}
-
 // 可折叠分组头: 统一方案 A 分组标题 + 行尾旋转箭头, 整行可点; summary 用于收起时展示当前取值
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -129,6 +119,7 @@ internal fun CollapsibleSectionHeader(
     title: String,
     expanded: Boolean,
     onToggle: () -> Unit,
+    leadingIcon: ImageVector? = null,
     summary: String? = null,
 ) {
     val arrowRotation by animateFloatAsState(
@@ -144,6 +135,15 @@ internal fun CollapsibleSectionHeader(
             .padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.width(OneBoxDesignSystem.itemSpacing))
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmallEmphasized,
@@ -161,7 +161,7 @@ internal fun CollapsibleSectionHeader(
                     .padding(horizontal = 8.dp),
             )
         } else {
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
         }
         Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,

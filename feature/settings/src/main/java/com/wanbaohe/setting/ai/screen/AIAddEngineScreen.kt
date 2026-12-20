@@ -28,10 +28,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -67,7 +70,21 @@ import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.SelectorField
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBadge
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDownload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDescription
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabel
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettingsEthernet
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.wanbaohe.setting.ai.component.AIAddEngineComponent
 import com.wanbaohe.setting.ai.component.AIEngineSettingsDetailComponent
@@ -180,71 +197,74 @@ fun AIAddEngineScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                // 首屏直接贴住顶栏: 说明卡/导入行删掉后, 上面不再需要额外留白
                 .padding(horizontal = AppTheme.dimens.pageHorizontal),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
-            SettingCard {
-                OneBoxOutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = titleState,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    label = { Text(stringResource(R.string.ai_engine_title_label)) },
-                    trailingIcon = {
-                        ClearTextFieldTrailingIcon(
-                            value = titleState.text.toString(),
-                            onClear = { titleState.clearText() },
-                        )
-                    },
-                    isError = isTitleError,
-                    supportingText = {
-                        if (isTitleError) {
-                            Text(stringResource(CoreR.string.required_field))
-                        }
-                    },
-                )
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
 
-                CollapsibleSectionHeader(
-                    title = stringResource(R.string.ai_engine_more_options),
-                    expanded = moreExpanded,
-                    onToggle = { moreExpanded = !moreExpanded },
-                )
-                AnimatedVisibility(visible = moreExpanded) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-                    ) {
-                        OneBoxOutlinedTextField(
-                            modifier = Modifier.fillMaxWidth(),
-                            state = nameState,
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            label = { Text(stringResource(R.string.ai_engine_name_label)) },
-                            trailingIcon = {
-                                ClearTextFieldTrailingIcon(
-                                    value = nameState.text.toString(),
-                                    onClear = {
-                                        serviceKeyEdited = false
-                                        component.updateDraft {
-                                            it.copy(name = deriveAutoServiceKey(it.title))
-                                        }
-                                    },
-                                )
-                            },
-                            supportingText = {
-                                Text(stringResource(R.string.ai_engine_name_auto_hint))
-                            },
-                        )
-                        OneBoxOutlinedTextField(
-                            modifier = Modifier.fillMaxWidth(),
-                            state = descriptionState,
-                            label = { Text(stringResource(R.string.ai_engine_description_label)) },
-                            trailingIcon = {
-                                ClearTextFieldTrailingIcon(
-                                    value = descriptionState.text.toString(),
-                                    onClear = { descriptionState.clearText() },
-                                )
-                            },
-                        )
+            OneBoxOutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                state = titleState,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                label = { Text(stringResource(R.string.ai_engine_title_label)) },
+                leadingIcon = { FieldLeadingIcon(Icons.Outlined.LineBadge) },
+                trailingIcon = {
+                    ClearTextFieldTrailingIcon(
+                        value = titleState.text.toString(),
+                        onClear = { titleState.clearText() },
+                    )
+                },
+                isError = isTitleError,
+                supportingText = {
+                    if (isTitleError) {
+                        Text(stringResource(CoreR.string.required_field))
                     }
+                },
+            )
+
+            CollapsibleSectionHeader(
+                title = stringResource(R.string.ai_engine_more_options),
+                expanded = moreExpanded,
+                onToggle = { moreExpanded = !moreExpanded },
+                leadingIcon = Icons.Outlined.LineTune,
+            )
+            AnimatedVisibility(visible = moreExpanded) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+                ) {
+                    OneBoxOutlinedTextField(
+                        modifier = Modifier.fillMaxWidth(),
+                        state = nameState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        label = { Text(stringResource(R.string.ai_engine_name_label)) },
+                        leadingIcon = { FieldLeadingIcon(Icons.Outlined.LineLabel) },
+                        trailingIcon = {
+                            ClearTextFieldTrailingIcon(
+                                value = nameState.text.toString(),
+                                onClear = {
+                                    serviceKeyEdited = false
+                                    component.updateDraft {
+                                        it.copy(name = deriveAutoServiceKey(it.title))
+                                    }
+                                },
+                            )
+                        },
+                        supportingText = {
+                            Text(stringResource(R.string.ai_engine_name_auto_hint))
+                        },
+                    )
+                    OneBoxOutlinedTextField(
+                        modifier = Modifier.fillMaxWidth(),
+                        state = descriptionState,
+                        label = { Text(stringResource(R.string.ai_engine_description_label)) },
+                        leadingIcon = { FieldLeadingIcon(Icons.Outlined.LineDescription) },
+                        trailingIcon = {
+                            ClearTextFieldTrailingIcon(
+                                value = descriptionState.text.toString(),
+                                onClear = { descriptionState.clearText() },
+                            )
+                        },
+                    )
                 }
             }
 
@@ -252,93 +272,99 @@ fun AIAddEngineScreen(
             // Jev 展示直连字段(官网地址/key), 仅跳过必填校验(留空走 App 代理兜底)。
             // Phase 2 由"本地模型管理"页提供专属导入流程。
             if (!isLocalProtocol) {
-                SettingCard {
-                    // 新增引擎的真实场景是自建/中转服务, 核心动作是选 API 兼容协议,
-                    // 协议选择器放在首屏显眼位置, 不再折叠
-                    ProtocolSelector(component = component, draft = draft)
+                // 新增引擎的真实场景是自建/中转服务, 核心动作是选 API 兼容协议,
+                // 协议选择器放在首屏显眼位置, 不再折叠
+                ProtocolSelector(component = component, draft = draft)
 
-                    if (!isJevProtocol && !isPikafishProtocol) {
-                        // 鉴权方式与详情页同一种选择器: 当前值直接可见, 选项收进菜单
-                        SelectorField(
-                            label = stringResource(R.string.ai_engine_auth_type_label),
-                            selected = draft.authType,
-                            options = AuthType.entries,
-                            optionLabel = { authTypeLabel(it) },
-                            onSelect = { type ->
-                                component.updateDraft { it.copy(authType = type) }
-                            },
-                        )
-                    }
-
-                    if (isJevProtocol) {
-                        Text(
-                            text = stringResource(R.string.ai_engine_jev_proxy_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-                    CloudUrlPathFields(
-                        component = component,
-                        draft = draft,
-                        isRequestUrlError = isRequestUrlError,
-                        isRequestPathError = isRequestPathError,
-                        trimmedRequestUrl = trimmedRequestUrl,
+                if (!isJevProtocol && !isPikafishProtocol) {
+                    // 鉴权方式与详情页同一种选择器: 当前值直接可见, 选项收进菜单
+                    SelectorField(
+                        label = stringResource(R.string.ai_engine_auth_type_label),
+                        selected = draft.authType,
+                        options = AuthType.entries,
+                        optionLabel = { authTypeLabel(it) },
+                        onSelect = { type ->
+                            component.updateDraft { it.copy(authType = type) }
+                        },
+                        leadingIcon = Icons.Outlined.LineShieldKey,
+                        style = GlassStyle.Medium,
                     )
+                }
 
-                    TokenField(component = component, draft = draft)
+                if (isJevProtocol) {
+                    Text(
+                        text = stringResource(R.string.ai_engine_jev_proxy_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
-                    // 自定义服务的模型 ID 客户端猜不出来。填了这里, 新引擎加完就能直接发消息;
-                    // 留空则只能靠 AiProvider.Default 的兜底模型(名字和真实服务对不上)。
-                    if (!isJevProtocol && !isPikafishProtocol) {
-                        ModelIdField(component = component, draft = draft)
-                        // 手输模型 ID 容易打错: URL/授权码填好后直接从服务商拉列表挑;
-                        // 代理中转链路(如导入的配置)token 在服务端, 直连拉取只会 401, 不显示
-                        if (!draft.usesProxyRoute()) {
-                            OnePrimaryButton(
-                                text = stringResource(R.string.ai_engine_load_from_provider),
-                                onClick = {
-                                    if (!hasValidRequestTarget) {
-                                        coroutineScope.launch {
-                                            AppToastHost.showFailureToast(
-                                                getString(R.string.ai_engine_invalid_server)
-                                            )
-                                        }
-                                    } else {
-                                        showProviderModels = true
-                                        component.loadProviderModels()
+                CloudUrlPathFields(
+                    component = component,
+                    draft = draft,
+                    isRequestUrlError = isRequestUrlError,
+                    isRequestPathError = isRequestPathError,
+                    trimmedRequestUrl = trimmedRequestUrl,
+                )
+
+                TokenField(component = component, draft = draft)
+
+                // 自定义服务的模型 ID 客户端猜不出来。填了这里, 新引擎加完就能直接发消息;
+                // 留空则只能靠 AiProvider.Default 的兜底模型(名字和真实服务对不上)。
+                if (!isJevProtocol && !isPikafishProtocol) {
+                    ModelIdField(component = component, draft = draft)
+                    // 手输模型 ID 容易打错: URL/授权码填好后直接从服务商拉列表挑;
+                    // 代理中转链路(如导入的配置)token 在服务端, 直连拉取只会 401, 不显示
+                    if (!draft.usesProxyRoute()) {
+                        OnePrimaryButton(
+                            text = stringResource(R.string.ai_engine_load_from_provider),
+                            onClick = {
+                                if (!hasValidRequestTarget) {
+                                    coroutineScope.launch {
+                                        AppToastHost.showFailureToast(
+                                            getString(R.string.ai_engine_invalid_server)
+                                        )
                                     }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudDownload,
-                            )
-                        }
+                                } else {
+                                    showProviderModels = true
+                                    component.loadProviderModels()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = Icons.Outlined.LineCloudDownload,
+                        )
                     }
                 }
             }
 
             // 保存后可选把新引擎设为当前对话引擎(默认关, 见 F1)
-            SettingCard {
-                OneBoxListItem(
-                    headlineContent = {
-                        Text(
-                            text = stringResource(R.string.ai_engine_set_current_after_save),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    },
-                    contained = true,
-                    trailingContent = {
-                        GlassSwitch(
-                            checked = setCurrentAfterSave,
-                            onCheckedChange = { setCurrentAfterSave = it },
-                            colors = AppTheme.colors.switchColors()
-                        )
-                    }
-                )
-            }
+            OneBoxListItem(
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Outlined.LineCheckCircleOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                headlineContent = {
+                    Text(
+                        text = stringResource(R.string.ai_engine_set_current_after_save),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                },
+                contained = true,
+                trailingContent = {
+                    GlassSwitch(
+                        checked = setCurrentAfterSave,
+                        onCheckedChange = { setCurrentAfterSave = it },
+                        colors = AppTheme.colors.switchColors()
+                    )
+                }
+            )
 
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
         }
 
         BottomSaveCancelBar(
@@ -346,6 +372,8 @@ fun AIAddEngineScreen(
             cancelEnabled = true,
             saveEnabled = !isSaving,
             saveText = stringResource(R.string.ai_engine_save_action),
+            primaryIcon = Icons.Outlined.LineSave,
+            secondaryIcon = Icons.Outlined.LineClose,
             onCancel = {
                 if (hasUnsavedChanges) showExitConfirmDialog = true
                 else component.onGoBack()
@@ -482,6 +510,8 @@ private fun ProtocolSelector(
         options = selectableProtocols,
         optionLabel = { protocolLabel(it) },
         onSelect = { protocol -> component.updateRequestProtocol(protocol) },
+        leadingIcon = Icons.Outlined.LineSettingsEthernet,
+        style = GlassStyle.Medium,
     )
 }
 
@@ -530,6 +560,7 @@ private fun CloudUrlPathFields(
             },
         state = urlState,
         label = { Text(stringResource(R.string.ai_engine_api_url)) },
+        leadingIcon = { FieldLeadingIcon(Icons.Outlined.LineLink) },
         trailingIcon = {
             ClearTextFieldTrailingIcon(
                 value = urlState.text.toString(),
@@ -570,6 +601,7 @@ private fun CloudUrlPathFields(
             },
         state = pathState,
         label = { Text(stringResource(R.string.ai_engine_api_path)) },
+        leadingIcon = { FieldLeadingIcon(Icons.Outlined.LineCode) },
         trailingIcon = {
             ClearTextFieldTrailingIcon(
                 value = pathState.text.toString(),
@@ -603,6 +635,7 @@ private fun TokenField(
         state = tokenState,
         label = stringResource(R.string.ai_engine_auth_token),
         modifier = Modifier.fillMaxWidth(),
+        leadingIcon = { FieldLeadingIcon(Icons.Outlined.LineKey) },
         imeAction = ImeAction.Done,
     )
 
@@ -657,9 +690,19 @@ private fun ModelIdField(
         modifier = Modifier.fillMaxWidth(),
         state = modelNameState,
         label = { Text(stringResource(R.string.ai_engine_model_name)) },
+        leadingIcon = { FieldLeadingIcon(Icons.Outlined.LineServerModels) },
         lineLimits = TextFieldLineLimits.SingleLine,
         supportingText = {
             Text(stringResource(R.string.ai_engine_model_name_hint))
         },
+    )
+}
+
+@Composable
+private fun FieldLeadingIcon(icon: ImageVector) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = Modifier.size(20.dp),
     )
 }

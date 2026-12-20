@@ -67,6 +67,7 @@ fun PasswordTextField(
     state: TextFieldState,
     label: String,
     modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
     isError: Boolean = false,
     errorText: String = "",
     showClearButton: Boolean = true,
@@ -84,6 +85,7 @@ fun PasswordTextField(
             .clearFocusOnKeyboardDismiss()
             .focusRequester(focusRequester),
         label = { LabelText(text = label) },
+        leadingIcon = leadingIcon,
         trailingIcon = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (showClearButton && state.text.isNotEmpty()) {
