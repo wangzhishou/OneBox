@@ -153,7 +153,7 @@ fun FeaturedGrid(
                 if (style != ItemListStyle.Columns) {
                     CompactItem(
                         item = items[rowIndex],
-                        modifier = if (style == ItemListStyle.Grid) Modifier.width(compactGridMinWidth() + 8.dp)
+                        modifier = if (style == ItemListStyle.Grid) Modifier.width(88.dp * fontScale)
                             else Modifier.widthIn(max = maxWidth),
                     ) { onItemClick(items[rowIndex]) }
                     return@items

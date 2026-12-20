@@ -22,7 +22,7 @@ package com.shifenmiao.online.ui
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
 import com.shifenmiao.common.components.CompactItemGroup
 import com.shifenmiao.common.components.CapsuleBatchSize
-import com.shifenmiao.common.components.compactGridMinWidth
+import com.shifenmiao.common.components.compactGridColumns
 import androidx.compose.runtime.key
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
@@ -48,8 +48,8 @@ fun itemGridSpec(style: ItemListStyle, availableWidth: Dp): ItemGridSpec {
 
     return when {
         style == ItemListStyle.Capsule -> fixedItemGridSpec(1, contentWidth, contentGap)
-        style == ItemListStyle.Grid -> adaptiveItemGridSpec(
-            compactGridMinWidth(), contentWidth, contentGap,
+        style == ItemListStyle.Grid -> fixedItemGridSpec(
+            compactGridColumns(contentWidth, contentGap), contentWidth, contentGap,
         )
         availableWidth < 360.dp -> fixedItemGridSpec(1, contentWidth, contentGap)
         fontMode == AppFontMode.ExtraLarge && availableWidth < 480.dp ->

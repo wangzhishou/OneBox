@@ -19,6 +19,8 @@
 
 package com.shifenmiao.common.components
 
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.intl.Locale
 import com.wanbaohe.base.ui.icon.IconAvatar
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
@@ -44,12 +46,14 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 // 胶囊按小批次换行，长列表仍由外层 Lazy 容器按需组合。
 const val CapsuleBatchSize = 12
 
-// 长译名预留更宽的列，首页、发现和横向推荐共用同一宽度基准。
+// 普通手机保持四列，长译名由标题换行承接。窄窗和大字号按可用宽度减列。
 @Composable
-fun compactGridMinWidth() = when (Locale.current.language) {
-    "zh", "ja", "ko" -> 76.dp
-    else -> 96.dp
-} * LocalDensity.current.fontScale.coerceAtLeast(1f)
+fun compactGridColumns(width: Dp, gap: Dp): Int {
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    if (width in 284.dp..519.dp && scale <= 1.15f) return 4
+    val minWidth = 84.dp * scale
+    return ((width + gap) / (minWidth + gap)).toInt().coerceAtLeast(1)
+}
 
 @Composable
 fun CompactItemGroup(
@@ -72,8 +76,7 @@ fun CompactItemGroup(
         return
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val minWidth = compactGridMinWidth()
-        val columns = ((maxWidth + gap) / (minWidth + gap)).toInt().coerceAtLeast(1)
+        val columns = compactGridColumns(maxWidth, gap)
         val cell = Modifier.width(((maxWidth + gap) / columns - gap).coerceAtLeast(0.dp))
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             for (start in 0 until count step columns) {
@@ -98,8 +101,9 @@ fun CompactItem(
     val lines = if (grid && Locale.current.language != "zh") 3 else 2
     val palette = TonalCardPaletteDefaults.forIndex(item.item.id)
     var expanded by remember(item.item.id) { mutableStateOf(false) }
-    val container = if (grid) modifier else modifier.glassBackground(
-        shape = CircleShape,
+    val container = modifier.glassBackground(
+        shape = if (grid) MaterialTheme.shapes.large else CircleShape,
+        style = if (grid) GlassStyle.Thin else GlassStyle.Regular,
         color = palette.containerColor,
     )
     Box(container.combinedClickable(
@@ -107,7 +111,10 @@ fun CompactItem(
         onLongClick = menu?.let { { expanded = true } },
     )) {
         if (grid) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 IconAvatar(
                     iconName = item.item.iconName,
                     fallbackName = title,
@@ -121,6 +128,7 @@ fun CompactItem(
                 Text(
                     highlightedTitle ?: AnnotatedString(title),
                     style = MaterialTheme.typography.labelMedium,
+                    color = palette.titleColor,
                     textAlign = TextAlign.Center,
                     minLines = lines,
                     maxLines = lines,
