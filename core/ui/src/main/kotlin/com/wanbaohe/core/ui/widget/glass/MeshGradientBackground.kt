@@ -25,6 +25,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -84,87 +85,81 @@ fun MeshGradientBackground(
                 }
 
                 if (shouldRenderMeshGradient) {
-                    val style = settingsState.gradientBackgroundStyle
-                    // 与 GlassMaterial 保持同一明暗判断口径，避免反转色或自定义深底色时前后台错位。
-                    val isDark = surfaceColor.luminance() < 0.5f
-                    val themePrimary = scheme.primary
-                    val themeSecondary = scheme.secondary
-                    val themeTertiary = scheme.tertiary
-                    val primaryContainer = scheme.primaryContainer
-                    val secondaryContainer = scheme.secondaryContainer
-                    val tertiaryContainer = scheme.tertiaryContainer
-                    val themeIntensity = (
-                        (primaryAlpha + secondaryAlpha + tertiaryAlpha + accentAlpha) / 0.58f
-                        ).coerceIn(0.8f, 1.25f)
-
-                    val meshSpec = remember(
-                        style,
-                        isDark,
-                        surfaceColor,
-                        themePrimary,
-                        themeSecondary,
-                        themeTertiary,
-                        primaryContainer,
-                        secondaryContainer,
-                        tertiaryContainer,
-                        themeIntensity,
-                    ) {
-                        when (style) {
-                            // 品牌色默认背景：保留原有的薄幕极光质感
-                            GradientBackgroundStyle.Aurora -> auroraSpec(isDark = isDark)
-                            GradientBackgroundStyle.Classic -> classicSilkSpec(
-                                isDark = isDark,
-                                surface = surfaceColor,
-                                primary = themePrimary,
-                                secondary = themeSecondary,
-                                tertiary = themeTertiary,
-                                primaryContainer = primaryContainer,
-                                secondaryContainer = secondaryContainer,
-                                tertiaryContainer = tertiaryContainer,
-                            )
-                            GradientBackgroundStyle.MorningMist -> morningMistSpec(
-                                isDark = isDark,
-                                surface = surfaceColor,
-                                primary = themePrimary,
-                                secondary = themeSecondary,
-                                tertiary = themeTertiary,
-                            )
-                            GradientBackgroundStyle.Ethereal -> etherealSilkSpec(
-                                isDark = isDark,
-                                surface = surfaceColor,
-                                primary = themePrimary,
-                                secondary = themeSecondary,
-                                tertiary = themeTertiary,
-                                themeIntensity = themeIntensity,
-                            )
-                            else -> wallpaperMeshSpec(
-                                style = style,
-                                isDark = isDark,
-                                surface = surfaceColor,
-                            )
-                        }
-                    }
-                    val meshPainter = remember(meshSpec) { meshSpec.toPainter() }
-                    MeshGradientLayer(meshSpec, meshPainter)
-
-                    // 顶部与底部极轻呼吸面纱：护住状态栏与底栏可读性，同时不把壁纸洗灰。
-                    val veilBrush = remember(surfaceColor, isDark) {
-                        Brush.verticalGradient(
-                            0.0f to surfaceColor.copy(alpha = if (isDark) 0.12f else 0.10f),
-                            0.24f to Color.Transparent,
-                            0.78f to Color.Transparent,
-                            1.0f to surfaceColor.copy(alpha = if (isDark) 0.16f else 0.08f),
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(veilBrush)
+                    ThemeGradientLayer(
+                        style = settingsState.gradientBackgroundStyle,
+                        scheme = scheme,
+                        themeIntensity = ((primaryAlpha + secondaryAlpha + tertiaryAlpha + accentAlpha) / 0.58f)
+                            .coerceIn(0.8f, 1.25f),
                     )
                 }
             }
         },
         content = content,
+    )
+}
+
+@Composable
+private fun ThemeGradientLayer(
+    style: GradientBackgroundStyle,
+    scheme: ColorScheme,
+    themeIntensity: Float = 1f,
+) {
+    val surfaceColor = scheme.surface
+    // 与 GlassMaterial 保持同一明暗判断口径，避免反转色或自定义深底色时前后台错位。
+    val isDark = surfaceColor.luminance() < 0.5f
+    val themePrimary = scheme.primary
+    val themeSecondary = scheme.secondary
+    val themeTertiary = scheme.tertiary
+    val meshSpec = remember(
+        style,
+        isDark,
+        surfaceColor,
+        themePrimary,
+        themeSecondary,
+        themeTertiary,
+        themeIntensity,
+    ) {
+        when (style) {
+            // 品牌色默认背景：保留原有的薄幕极光质感
+            GradientBackgroundStyle.Aurora -> auroraSpec(isDark = isDark)
+            GradientBackgroundStyle.Classic,
+            GradientBackgroundStyle.MorningMist -> contrastingWallpaperSpec(
+                isDark = isDark,
+                surface = surfaceColor,
+                primary = themePrimary,
+                mist = style == GradientBackgroundStyle.MorningMist,
+            )
+            GradientBackgroundStyle.Ethereal -> etherealSilkSpec(
+                isDark = isDark,
+                surface = surfaceColor,
+                primary = themePrimary,
+                secondary = themeSecondary,
+                tertiary = themeTertiary,
+                themeIntensity = themeIntensity,
+            )
+            else -> wallpaperMeshSpec(
+                style = style,
+                isDark = isDark,
+                surface = surfaceColor,
+            )
+        }
+    }
+    val meshPainter = remember(meshSpec) { meshSpec.toPainter() }
+    MeshGradientLayer(meshSpec, meshPainter)
+
+    // 顶部与底部极轻呼吸面纱：护住状态栏与底栏可读性，同时不把壁纸洗灰。
+    val veilBrush = remember(surfaceColor, isDark) {
+        Brush.verticalGradient(
+            0.0f to surfaceColor.copy(alpha = if (isDark) 0.12f else 0.10f),
+            0.24f to Color.Transparent,
+            0.78f to Color.Transparent,
+            1.0f to surfaceColor.copy(alpha = if (isDark) 0.16f else 0.08f),
+        )
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(veilBrush)
     )
 }
 
@@ -347,131 +342,53 @@ private fun auroraSpec(isDark: Boolean): MeshGradientSpec {
 //  主题跟随系列：Classic（主题丝光）、MorningMist（极简晨雾）、Ethereal（丝雾）
 // ══════════════════════════════════════════════════════════════
 
-/**
- * 经典主题丝光：不再直接把深色 primary/secondary 裸铺到白底上（容易出现脏灰斑块），
- * 而是提取当前 ColorScheme 的三组色相，在浅色下生成高明度珍珠丝光，在深色下生成
- * 丝绒暗底 + 主题内发光流带，像为当前自定义配色量身定制的苹果系统壁纸。
- */
-private fun classicSilkSpec(
+/** 主色的互补色铺底，RGB 反色形成高光。两者色相接近，用明度和邻近色区分层次。 */
+private fun contrastingWallpaperSpec(
     isDark: Boolean,
     surface: Color,
     primary: Color,
-    secondary: Color,
-    tertiary: Color,
-    primaryContainer: Color,
-    secondaryContainer: Color,
-    tertiaryContainer: Color,
+    mist: Boolean,
 ): MeshGradientSpec {
-    val pHue = primary.stableHue()
-    val sHue = secondary.stableHue().takeIf { hueDistance(pHue, it) > 14f }
-        ?: ((pHue + 26f) % 360f)
-    val tHue = tertiary.stableHue().takeIf { hueDistance(pHue, it) > 18f }
-        ?: ((pHue - 34f + 360f) % 360f)
+    val hsl = FloatArray(3)
+    ColorUtils.colorToHSL(primary.toArgb(), hsl)
+    val hue = hsl[0] + 180f
+    val saturation = (hsl[1] * 1.4f).coerceAtMost(0.62f)
+    val inverse = Color(primary.toArgb() xor 0x00FFFFFF)
+    val base = lerp(surface, if (isDark) Color.Black else Color.White, 0.55f)
 
-    val colors = if (isDark) {
-        val canvas = lerp(surface, airyColor(pHue, 0.22f, 0.06f, isDark = true, darkLuminanceCeiling = 0.09f), 0.55f)
-        val deepVelvet = airyColor(sHue, 0.26f, 0.09f, isDark = true, darkLuminanceCeiling = 0.13f)
-        val primaryGlow = lerp(
-            airyColor(pHue, 0.54f, 0.28f, isDark = true, darkLuminanceCeiling = 0.34f),
-            primaryContainer,
-            0.22f,
-        )
-        val secondaryGlow = lerp(
-            airyColor(sHue, 0.44f, 0.22f, isDark = true, darkLuminanceCeiling = 0.28f),
-            secondaryContainer,
-            0.18f,
-        )
-        val tertiaryGlow = lerp(
-            airyColor(tHue, 0.52f, 0.30f, isDark = true, darkLuminanceCeiling = 0.36f),
-            tertiaryContainer,
-            0.22f,
-        )
-        val crest = lerp(primaryGlow, tertiaryGlow, 0.45f)
-        listOf(
-            canvas,       deepVelvet,    tertiaryGlow,  lerp(canvas, tertiaryGlow, 0.55f),
-            deepVelvet,   primaryGlow,   crest,         secondaryGlow,
-            secondaryGlow,lerp(primaryGlow, deepVelvet, 0.45f), primaryGlow, deepVelvet,
-            canvas,       deepVelvet,    secondaryGlow, canvas,
-        )
-    } else {
-        // 浅色下全程保持高明度珍珠底 + 通透主题丝带，杜绝暗灰脏块。
-        val pearl = lerp(surface, Color.White, 0.52f)
-        val softMist = lerp(pearl, primaryContainer, 0.36f)
-        val primarySilk = lerp(
-            airyColor(pHue, 0.46f, 0.87f, isDark = false),
-            primaryContainer,
-            0.40f,
-        )
-        val secondarySilk = lerp(
-            airyColor(sHue, 0.36f, 0.90f, isDark = false),
-            secondaryContainer,
-            0.35f,
-        )
-        val tertiarySilk = lerp(
-            airyColor(tHue, 0.48f, 0.88f, isDark = false),
-            tertiaryContainer,
-            0.38f,
-        )
-        val brightBridge = lerp(pearl, tertiarySilk, 0.38f)
-        listOf(
-            pearl,         softMist,      tertiarySilk,  lerp(pearl, tertiarySilk, 0.72f),
-            softMist,      primarySilk,   brightBridge,  secondarySilk,
-            secondarySilk, pearl,         primarySilk,   softMist,
-            pearl,         softMist,      tertiarySilk,  pearl,
-        )
+    fun tint(offset: Float, strength: Float, lightness: Float): Color {
+        val color = airyColor(hue + offset, saturation * strength, lightness, isDark)
+        return if (mist) lerp(base, color, 0.58f) else color
     }
-    return sculptedWallpaperSpec(
-        composition = WallpaperComposition.SilkRibbon,
-        colors = colors,
-        bendX = 0.040f,
-        bendY = -0.032f,
+
+    val wash = tint(0f, 0.55f, if (isDark) 0.12f else 0.93f)
+    val bloom = tint(-24f, 0.85f, if (isDark) 0.21f else 0.88f)
+    val halo = lerp(
+        tint(22f, 0.95f, if (isDark) 0.28f else 0.87f),
+        inverse,
+        if (mist) 0.08f else 0.16f,
     )
-}
-
-/**
- * 极简晨雾：苹果 Studio 级极简珍珠光场。
- * 浅色下保持 ~94% 以上清透冷暖雾白，仅在右上与左下留一抹克制的日光主题晕；
- * 深色下为沉静墨雾与右上柔和微光。
- */
-private fun morningMistSpec(
-    isDark: Boolean,
-    surface: Color,
-    primary: Color,
-    secondary: Color,
-    tertiary: Color,
-): MeshGradientSpec {
-    val pHue = primary.stableHue()
-    val sHue = secondary.stableHue()
-    val tHue = tertiary.stableHue()
-
-    val colors = if (isDark) {
-        val obsidian = lerp(surface, Color(0xFF07090F), 0.45f)
-        val coolMist = airyColor(pHue, 0.20f, 0.11f, isDark = true, darkLuminanceCeiling = 0.14f)
-        val halo = airyColor(tHue, 0.34f, 0.20f, isDark = true, darkLuminanceCeiling = 0.24f)
-        val softBloom = airyColor(sHue, 0.26f, 0.15f, isDark = true, darkLuminanceCeiling = 0.18f)
+    val colors = if (mist) {
         listOf(
-            obsidian,  coolMist,  lerp(coolMist, halo, 0.65f), halo,
-            obsidian,  obsidian,  coolMist,                    lerp(coolMist, halo, 0.50f),
-            softBloom, coolMist,  obsidian,                    obsidian,
-            lerp(obsidian, softBloom, 0.60f), obsidian, obsidian, obsidian,
+            base,  wash, lerp(wash, halo, 0.65f), halo,
+            base,  base, wash,                    lerp(base, halo, 0.55f),
+            bloom, wash, base,                    base,
+            lerp(base, bloom, 0.65f), base, base, base,
         )
     } else {
-        val pearl = lerp(surface, Color.White, 0.58f)
-        val airyTint = lerp(pearl, airyColor(pHue, 0.14f, 0.93f, isDark = false), 0.45f)
-        val topRightHalo = lerp(pearl, airyColor(tHue, 0.28f, 0.90f, isDark = false), 0.52f)
-        val lowerLeftMist = lerp(pearl, airyColor(sHue, 0.22f, 0.91f, isDark = false), 0.44f)
+        val ribbon = tint(0f, 1f, if (isDark) 0.26f else 0.85f)
         listOf(
-            pearl,          airyTint,       lerp(airyTint, topRightHalo, 0.60f), topRightHalo,
-            pearl,          pearl,          airyTint,                            lerp(pearl, topRightHalo, 0.55f),
-            lowerLeftMist,  airyTint,       pearl,                               pearl,
-            lerp(pearl, lowerLeftMist, 0.65f), pearl, pearl,                     pearl,
+            base,  wash,   halo,                      lerp(base, halo, 0.72f),
+            wash,  ribbon, lerp(base, halo, 0.38f),   bloom,
+            bloom, base,   ribbon,                    wash,
+            base,  wash,   halo,                      base,
         )
     }
     return sculptedWallpaperSpec(
-        composition = WallpaperComposition.CornerHalo,
+        composition = if (mist) WallpaperComposition.CornerHalo else WallpaperComposition.SilkRibbon,
         colors = colors,
-        bendX = 0.026f,
-        bendY = -0.022f,
+        bendX = if (mist) 0.026f else 0.040f,
+        bendY = if (mist) -0.022f else -0.032f,
     )
 }
 

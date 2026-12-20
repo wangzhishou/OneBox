@@ -191,8 +191,11 @@ fun BaseScreen(
         }
     } else Modifier
 
-    // 玻璃模式：全部透明，让背景内容完全透出；非玻璃模式：恢复原始配色
-    val resolvedTopBarColors = if (isGlassActive) {
+    // 背景延伸到状态栏，模糊和折射仍由玻璃开关独立控制。
+    val transparentTopBar = isGlassActive || (supportGlassEffect && (
+        settingsState.isMeshGradientBackgroundEnabled || settingsState.customBackgroundImageUri != null
+    ))
+    val resolvedTopBarColors = if (transparentTopBar) {
         colors.copy(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
@@ -239,7 +242,7 @@ fun BaseScreen(
                     colors = resolvedTopBarColors,
                     scrollBehavior = scrollBehavior,
                     // 玻璃模式下禁用底部分割线/阴影，避免与玻璃效果冲突
-                    drawHorizontalStroke = !isGlassActive,
+                    drawHorizontalStroke = !transparentTopBar,
                 )
             }
             if (bottomBar != null) {

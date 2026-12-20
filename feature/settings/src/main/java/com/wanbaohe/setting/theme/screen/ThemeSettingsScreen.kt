@@ -31,6 +31,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
@@ -109,7 +112,6 @@ import com.wanbaohe.core.ui.widget.color_picker.ColorSelection
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.editor.AiGenerateImageSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -133,6 +135,8 @@ import com.wanbaohe.setting.theme.component.ThemeSettingsComponent
 import com.wanbaohe.setting.theme.component.ThemeSettingsEvent
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
@@ -252,40 +256,39 @@ fun ThemeSettingsScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = OneBoxDesignSystem.screenPadding),
+                .padding(horizontal = OneBoxDesignSystem.screenPadding, vertical = OneBoxDesignSystem.blockSpacing),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
         ) {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
-
-            // ── 横向滚动选择主题 ──
-            Text(
-                text = stringResource(R.string.theme_preset_section),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-            ) {
-                CreateThemeCard(onClick = { component.startCreateTheme() })
-                allThemes.forEach { preset ->
-                    ThemePresetCard(
-                        preset = preset,
-                        isSelected = preset.id == activeThemeId,
-                        onClick = {
-                            if (hasUnsavedChanges && preset.id != activeThemeId) {
-                                pendingSelectPreset = preset
-                            } else {
-                                component.selectPresetForEditing(preset)
-                            }
-                        },
-                        onDelete = if (!preset.isBuiltin) {
-                            { pendingDeletePreset = preset }
-                        } else null,
-                        onCopy = { component.startCopyTheme(preset) },
-                    )
+            ThemeSection {
+                Text(
+                    text = stringResource(R.string.theme_preset_section),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+                ) {
+                    CreateThemeCard(onClick = { component.startCreateTheme() })
+                    allThemes.forEach { preset ->
+                        ThemePresetCard(
+                            preset = preset,
+                            isSelected = preset.id == activeThemeId,
+                            onClick = {
+                                if (hasUnsavedChanges && preset.id != activeThemeId) {
+                                    pendingSelectPreset = preset
+                                } else {
+                                    component.selectPresetForEditing(preset)
+                                }
+                            },
+                            onDelete = if (!preset.isBuiltin) {
+                                { pendingDeletePreset = preset }
+                            } else null,
+                            onCopy = { component.startCopyTheme(preset) },
+                        )
+                    }
                 }
             }
 
@@ -409,13 +412,15 @@ fun ThemeSettingsScreen(
         }
         // 窄屏上「重置 + 取消 + 保存」三颗文字按钮排不下(小语种文案尤其长),
         // 把重置收成图标, 宽度让给主按钮, 避免保存按钮被压得折行/截断。
-        val compactActions = LocalConfiguration.current.screenWidthDp < 420
+        val compactActions = LocalConfiguration.current.screenWidthDp < 468
         val resetLabel = stringResource(R.string.theme_reset_to_source)
 
         BottomSaveCancelBar(
             cancelEnabled = editingDraft != null,
             saveEnabled = editingDraft != null && hasUnsavedChanges,
             saveText = saveText,
+            primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
+            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
             onCancel = { requestExit() },
             onSave = {
                 // 遮罩透明度同样是滑动即落盘, 同步清掉脏标记,
@@ -510,6 +515,35 @@ fun ThemeSettingsScreen(
     }
 }
 
+@Composable
+private fun ThemeSection(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+        content = content,
+    )
+}
+
+@Composable
+private fun ThemeSectionTitle(icon: ImageVector, title: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
 // ══════════════════════════════════════════════════════════════
 //  编辑模式标识条
 // ══════════════════════════════════════════════════════════════
@@ -590,46 +624,57 @@ private fun ThemeNameCard(
         }
     }
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-        ) {
-            Text(
-                text = stringResource(R.string.theme_preset_name_hint),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    ThemeSection {
+        Text(
+            text = stringResource(R.string.theme_preset_name_hint),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
+        if (isEditing) {
+            fun confirmName() {
+                val value = nameState.text.toString()
+                if (value != name) onNameChange(value)
+                isEditing = false
+            }
+
+            OneBoxOutlinedTextField(
+                state = nameState,
+                modifier = Modifier.fillMaxWidth(),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                onKeyboardAction = { confirmName() },
+                trailingIcon = {
+                    GlassIconButton(
+                        onClick = { confirmName() },
+                        showBackground = false,
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                            contentDescription = stringResource(com.shifenmiao.core.R.string.settings_confirm),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                },
+            )
+        } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (isEditing) {
-                    OneBoxOutlinedTextField(
-                        state = nameState,
-                        modifier = Modifier.weight(1f),
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                    )
-                } else {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
                 GlassIconButton(
-                    onClick = { isEditing = !isEditing },
+                    onClick = { isEditing = true },
                     showBackground = false,
-                    modifier = Modifier.semantics { contentDescription = editDesc },
                 ) {
                     Icon(
-                        imageVector = if (isEditing) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                        contentDescription = null,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                        contentDescription = editDesc,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
@@ -661,97 +706,85 @@ private fun ColorSchemeCard(
     val context = LocalContext.current
     val isTonalSpot = paletteStyle == PaletteStyle.TonalSpot
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+    ThemeSection {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-            ) {
-                Text(
-                    text = stringResource(R.string.theme_preset_color_section),
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                if (!isTonalSpot) {
-                    GlassTonalButton(
-                        onClick = onSwitchToTonalSpot,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.theme_palette_style_switch_default,
-                                PaletteStyle.TonalSpot.getTitle(context),
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
+            Text(
+                text = stringResource(R.string.theme_preset_color_section),
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            if (!isTonalSpot) {
+                GlassTonalButton(
+                    onClick = onSwitchToTonalSpot,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.theme_palette_style_switch_default,
+                            PaletteStyle.TonalSpot.getTitle(context),
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
+        }
 
-            if (!isTonalSpot) {
-                Text(
-                    text = stringResource(
-                        R.string.theme_palette_style_primary_only_hint,
-                        paletteStyle.getTitle(context),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-            ) {
-                ColorBlock(
-                    color = primaryColor,
-                    label = stringResource(R.string.theme_preset_primary_color),
-                    modifier = Modifier.weight(1f),
-                    onClick = { editingSlot = ColorSlot.PRIMARY },
-                )
-                ColorBlock(
-                    color = secondaryColor,
-                    label = stringResource(R.string.theme_preset_secondary_color),
-                    modifier = Modifier.weight(1f),
-                    isActive = isTonalSpot,
-                    onClick = { editingSlot = ColorSlot.SECONDARY },
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-            ) {
-                ColorBlock(
-                    color = tertiaryColor,
-                    label = stringResource(R.string.theme_preset_tertiary_color),
-                    modifier = Modifier.weight(1f),
-                    isActive = isTonalSpot,
-                    onClick = { editingSlot = ColorSlot.TERTIARY },
-                )
-                ColorBlock(
-                    color = surfaceColor,
-                    label = stringResource(R.string.theme_preset_surface_color),
-                    modifier = Modifier.weight(1f),
-                    isActive = isTonalSpot,
-                    onClick = { editingSlot = ColorSlot.SURFACE },
-                )
-            }
-
+        if (!isTonalSpot) {
             Text(
-                text = stringResource(R.string.theme_dynamic_colors_hint),
-                style = MaterialTheme.typography.labelSmall,
+                text = stringResource(
+                    R.string.theme_palette_style_primary_only_hint,
+                    paletteStyle.getTitle(context),
+                ),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+        ) {
+            ColorBlock(
+                color = primaryColor,
+                label = stringResource(R.string.theme_preset_primary_color),
+                modifier = Modifier.weight(1f),
+                onClick = { editingSlot = ColorSlot.PRIMARY },
+            )
+            ColorBlock(
+                color = secondaryColor,
+                label = stringResource(R.string.theme_preset_secondary_color),
+                modifier = Modifier.weight(1f),
+                isActive = isTonalSpot,
+                onClick = { editingSlot = ColorSlot.SECONDARY },
+            )
+            ColorBlock(
+                color = tertiaryColor,
+                label = stringResource(R.string.theme_preset_tertiary_color),
+                modifier = Modifier.weight(1f),
+                isActive = isTonalSpot,
+                onClick = { editingSlot = ColorSlot.TERTIARY },
+            )
+            ColorBlock(
+                color = surfaceColor,
+                label = stringResource(R.string.theme_preset_surface_color),
+                modifier = Modifier.weight(1f),
+                isActive = isTonalSpot,
+                onClick = { editingSlot = ColorSlot.SURFACE },
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.theme_dynamic_colors_hint),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 
     editingSlot?.let { slot ->
@@ -809,7 +842,7 @@ private fun ColorBlock(
         GlassSurface(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1.4f),
+                .height(64.dp),
             shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
             color = color,
             style = GlassStyle.None,
@@ -824,6 +857,8 @@ private fun ColorBlock(
                 Text(
                     text = "#${Integer.toHexString(color.toArgb()).uppercase().drop(2)}",
                     style = MaterialTheme.typography.labelSmallEmphasized,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp),
                     color = if (colorLuminance(color) > 0.5f) Color.Black.copy(alpha = 0.7f)
                     else Color.White.copy(alpha = 0.9f),
                 )
@@ -863,164 +898,132 @@ private fun GlassEffectCard(
     onGlassBorderAlphaChange: (Float) -> Unit,
     onCornerRadiusScaleChange: (Float) -> Unit,
 ) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+    ThemeSection {
+        ThemeSectionTitle(
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
+            title = stringResource(R.string.theme_preset_glass_section),
+        )
+
+        SwitchRow(
+            label = stringResource(R.string.glass_alpha_effect),
+            checked = isGlassmorphismEnabled,
+            onCheckedChange = onGlassmorphismChange,
+        )
+
+        SwitchRow(
+            label = stringResource(R.string.liquid_glass_effect),
+            checked = isLiquidGlassEnabled,
+            onCheckedChange = onLiquidGlassChange,
+            enabled = isGlassmorphismEnabled,
+        )
+
+        SwitchRow(
+            label = stringResource(R.string.theme_glass_card_shadow),
+            checked = drawContainerShadows,
+            onCheckedChange = onDrawContainerShadowsChange,
+            enabled = isGlassmorphismEnabled,
+        )
+
+        AnimatedVisibility(
+            visible = isGlassmorphismEnabled,
+            enter = expandVertically(),
+            exit = shrinkVertically(),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .glassBackground(
-                            style = GlassStyle.Regular,
-                            shape = OneBoxDesignSystem.compactBadgeShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    contentAlignment = Alignment.Center,
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.theme_preset_glass_section),
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
-
-            SwitchRow(
-                label = stringResource(R.string.glass_alpha_effect),
-                checked = isGlassmorphismEnabled,
-                onCheckedChange = onGlassmorphismChange,
-            )
-
-            SwitchRow(
-                label = stringResource(R.string.liquid_glass_effect),
-                checked = isLiquidGlassEnabled,
-                onCheckedChange = onLiquidGlassChange,
-                enabled = isGlassmorphismEnabled,
-            )
-
-            SwitchRow(
-                label = stringResource(R.string.theme_glass_card_shadow),
-                checked = drawContainerShadows,
-                onCheckedChange = onDrawContainerShadowsChange,
-                enabled = isGlassmorphismEnabled,
-            )
-
-            AnimatedVisibility(
-                visible = isGlassmorphismEnabled,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
-            ) {
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.theme_preset_glass_alpha),
-                            style = MaterialTheme.typography.bodyMediumEmphasized,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = "${(glassBaseAlpha * 100).toInt()}%",
-                            style = MaterialTheme.typography.titleSmallEmphasized,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    GlassCustomSlider(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = OneBoxDesignSystem.microSpacing),
-                        value = glassBaseAlpha,
-                        onValueChange = onGlassAlphaChange,
-                        valueRange = 0f..1f,
-                    )
-
-                    // 描边只对"有背景层"的页面有意义(见 effectiveGlassBorderAlpha):
-                    // 纯色底上卡片靠填充色明度差就分得清, 描边不起作用。
-                    // 但**不能整行收起来** —— 用户会以为功能没了。改成始终可见 + 禁用 + 说明原因。
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.theme_preset_glass_border_alpha),
-                            style = MaterialTheme.typography.bodyMediumEmphasized,
-                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha),
-                        )
-                        Text(
-                            text = "${(glassBorderAlpha * 100).toInt()}%",
-                            style = MaterialTheme.typography.titleSmallEmphasized,
-                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.primary.copy(alpha = DisabledAlpha),
-                        )
-                    }
                     Text(
-                        text = stringResource(
-                            if (hasBackdropLayer) R.string.theme_preset_glass_border_alpha_hint
-                            else R.string.theme_preset_glass_border_alpha_no_backdrop_hint
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.theme_preset_glass_alpha),
+                        style = MaterialTheme.typography.bodyMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
-                    GlassCustomSlider(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = OneBoxDesignSystem.microSpacing),
-                        value = glassBorderAlpha,
-                        onValueChange = onGlassBorderAlphaChange,
-                        enabled = hasBackdropLayer,
-                        valueRange = 0f..1f,
+                    Text(
+                        text = "${(glassBaseAlpha * 100).toInt()}%",
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
-            }
+                GlassCustomSlider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = OneBoxDesignSystem.microSpacing),
+                    value = glassBaseAlpha,
+                    onValueChange = onGlassAlphaChange,
+                    valueRange = 0f..1f,
+                )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+                // 描边只对"有背景层"的页面有意义(见 effectiveGlassBorderAlpha):
+                // 纯色底上卡片靠填充色明度差就分得清, 描边不起作用。
+                // 但**不能整行收起来** —— 用户会以为功能没了。改成始终可见 + 禁用 + 说明原因。
+                Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.theme_preset_glass_border_alpha),
+                        style = MaterialTheme.typography.bodyMediumEmphasized,
+                        color = if (hasBackdropLayer) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha),
+                    )
+                    Text(
+                        text = "${(glassBorderAlpha * 100).toInt()}%",
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = if (hasBackdropLayer) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.primary.copy(alpha = DisabledAlpha),
+                    )
+                }
                 Text(
-                    text = stringResource(R.string.theme_corner_radius_label),
-                    style = MaterialTheme.typography.bodyMediumEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    text = stringResource(
+                        if (hasBackdropLayer) R.string.theme_preset_glass_border_alpha_hint
+                        else R.string.theme_preset_glass_border_alpha_no_backdrop_hint
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    text = "${(cornerRadiusScale * 100).roundToInt()}%",
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                GlassCustomSlider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = OneBoxDesignSystem.microSpacing),
+                    value = glassBorderAlpha,
+                    onValueChange = onGlassBorderAlphaChange,
+                    enabled = hasBackdropLayer,
+                    valueRange = 0f..1f,
                 )
             }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                text = stringResource(R.string.theme_corner_radius_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = stringResource(R.string.theme_corner_radius_label),
+                style = MaterialTheme.typography.bodyMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
             )
-            GlassCustomSlider(
-                modifier = Modifier.fillMaxWidth(),
-                value = cornerRadiusScale,
-                onValueChange = onCornerRadiusScaleChange,
-                valueRange = AppThemePreset.MIN_CORNER_RADIUS_SCALE..AppThemePreset.MAX_CORNER_RADIUS_SCALE,
+            Text(
+                text = "${(cornerRadiusScale * 100).roundToInt()}%",
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
+        Text(
+            text = stringResource(R.string.theme_corner_radius_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        GlassCustomSlider(
+            modifier = Modifier.fillMaxWidth(),
+            value = cornerRadiusScale,
+            onValueChange = onCornerRadiusScaleChange,
+            valueRange = AppThemePreset.MIN_CORNER_RADIUS_SCALE..AppThemePreset.MAX_CORNER_RADIUS_SCALE,
+        )
     }
 }
 
@@ -1053,146 +1056,115 @@ private fun GradientBackgroundCard(
     )
     val selectedLabel = options.firstOrNull { it.first == gradientStyle }?.second ?: ""
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
+    ThemeSection {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            ThemeSectionTitle(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTheme,
+                title = stringResource(R.string.mesh_gradient_background),
+            )
+            GlassSwitch(
+                checked = isMeshGradientEnabled,
+                onCheckedChange = onMeshGradientChange,
+                colors = AppTheme.colors.switchColors(),
+            )
+        }
+
+        AnimatedVisibility(
+            visible = isMeshGradientEnabled,
+            enter = expandVertically(),
+            exit = shrinkVertically(),
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+                FlexBox(
+                    modifier = Modifier.fillMaxWidth(),
+                    config = {
+                        wrap(FlexWrap.Wrap)
+                        columnGap(OneBoxDesignSystem.microSpacing)
+                        rowGap(OneBoxDesignSystem.microSpacing)
+                    },
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .glassBackground(
-                                style = GlassStyle.Regular,
-                                shape = OneBoxDesignSystem.compactBadgeShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
+                    options.forEach { (style, label) ->
+                        GlassFilterChip(
+                            selected = style == gradientStyle,
+                            onClick = { onGradientStyleChange(style) },
+                            label = {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                )
+                            },
+                            leadingIcon = if (style == gradientStyle) {
+                                {
+                                    Icon(
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                            } else null,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTheme,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            border = FilterChipDefaults.filterChipBorder(
+                                borderColor = Color.Transparent,
+                                selectedBorderColor = Color.Transparent,
+                                enabled = true,
+                                selected = style == gradientStyle,
+                            ),
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.mesh_gradient_background),
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
                 }
-                GlassSwitch(
-                    checked = isMeshGradientEnabled,
-                    onCheckedChange = onMeshGradientChange,
-                    colors = AppTheme.colors.switchColors(),
-                )
-            }
 
-            AnimatedVisibility(
-                visible = isMeshGradientEnabled,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+                GlassSurface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
+                    style = GlassStyle.Thin,
                 ) {
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
-                    FlexBox(
-                        modifier = Modifier.fillMaxWidth(),
-                        config = {
-                            wrap(FlexWrap.Wrap)
-                            columnGap(OneBoxDesignSystem.microSpacing)
-                            rowGap(OneBoxDesignSystem.microSpacing)
-                        },
-                    ) {
-                        options.forEach { (style, label) ->
-                            GlassFilterChip(
-                                selected = style == gradientStyle,
-                                onClick = { onGradientStyleChange(style) },
-                                label = {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        maxLines = 1,
-                                    )
-                                },
-                                leadingIcon = if (style == gradientStyle) {
-                                    {
-                                        Icon(
-                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(14.dp),
-                                        )
-                                    }
-                                } else null,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    borderColor = Color.Transparent,
-                                    selectedBorderColor = Color.Transparent,
-                                    enabled = true,
-                                    selected = style == gradientStyle,
-                                ),
-                            )
-                        }
-                    }
-
-                    GlassSurface(
+                    MeshGradientBackground(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(160.dp),
-                        shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
-                        style = GlassStyle.Thin,
+                            .fillMaxSize()
+                            .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
                     ) {
-                        MeshGradientBackground(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
-                        ) {
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(OneBoxDesignSystem.itemSpacing)
-                                .glassBackground(
-                                    style = GlassStyle.Medium,
-                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                                )
-                                .padding(horizontal = OneBoxDesignSystem.itemSpacing, vertical = OneBoxDesignSystem.compactSpacing),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
-                        ) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(OneBoxDesignSystem.itemSpacing)
+                            .glassBackground(
+                                style = GlassStyle.Medium,
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             )
-                            Text(
-                                text = stringResource(
-                                    R.string.theme_preset_preview_gradient,
-                                    selectedLabel,
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        }
+                            .padding(horizontal = OneBoxDesignSystem.itemSpacing, vertical = OneBoxDesignSystem.compactSpacing),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.theme_preset_preview_gradient,
+                                selectedLabel,
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     }
                 }
             }
@@ -1230,183 +1202,153 @@ private fun CustomBackgroundCard(
     var imageLoadFailed by remember(customBackgroundImageUri) { mutableStateOf(false) }
     var showAiGenerateSheet by remember { mutableStateOf(false) }
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+    ThemeSection {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            ThemeSectionTitle(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
+                title = stringResource(R.string.custom_background),
+            )
+            if (hasCustomBg) {
+                GlassTextButton(
+                    onClick = { onBackgroundUriChange(null) },
+                    color = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.error,
+                ) {
+                    Text(
+                        text = stringResource(R.string.custom_background_clear),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        }
+
+        // 操作入口:两格宫格;生成中 AI 格显示进度并禁用重复点击
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+        ) {
+            BackgroundActionTile(
+                modifier = Modifier.weight(1f),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
+                label = stringResource(R.string.custom_background_pick),
+                onClick = { imagePicker.pickImage() },
+            )
+            BackgroundActionTile(
+                modifier = Modifier.weight(1f),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiImage,
+                label = stringResource(
+                    if (isGeneratingImage) R.string.custom_background_ai_generating
+                    else R.string.custom_background_ai_generate
+                ),
+                loading = isGeneratingImage,
+                onClick = { showAiGenerateSheet = true },
+            )
+        }
+
+        if (hasCustomBg) {
+            GlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
+                style = GlassStyle.Thin,
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AsyncImage(
+                        model = customBackgroundImageUri,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(previewAspectRatio)
+                            .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
+                        onState = { state ->
+                            when (state) {
+                                is AsyncImagePainter.State.Loading -> {
+                                    imageLoadFailed = false
+                                }
+                                is AsyncImagePainter.State.Success -> {
+                                    imageLoadFailed = false
+                                    val size = state.painter.intrinsicSize
+                                    if (size.width > 0f && size.height > 0f) {
+                                        previewAspectRatio = size.width / size.height
+                                    }
+                                }
+                                is AsyncImagePainter.State.Error -> {
+                                    imageLoadFailed = true
+                                }
+                                else -> {}
+                            }
+                        }
+                    )
+
+                    if (imageLoadFailed) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(16f / 9f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.theme_image_load_failed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+                            GlassTextButton(
+                                onClick = { imagePicker.pickImage() },
+                                color = Color.Transparent,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.theme_image_retry),
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .glassBackground(
-                                style = GlassStyle.Regular,
-                                shape = OneBoxDesignSystem.compactBadgeShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.custom_background),
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                if (hasCustomBg) {
-                    GlassTextButton(
-                        onClick = { onBackgroundUriChange(null) },
-                        color = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.custom_background_clear),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
-            }
-
-            // 操作入口:两格宫格;生成中 AI 格显示进度并禁用重复点击
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-            ) {
-                BackgroundActionTile(
-                    modifier = Modifier.weight(1f),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
-                    label = stringResource(R.string.custom_background_pick),
-                    onClick = { imagePicker.pickImage() },
-                )
-                BackgroundActionTile(
-                    modifier = Modifier.weight(1f),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiImage,
-                    label = stringResource(
-                        if (isGeneratingImage) R.string.custom_background_ai_generating
-                        else R.string.custom_background_ai_generate
-                    ),
-                    loading = isGeneratingImage,
-                    onClick = { showAiGenerateSheet = true },
-                )
-            }
-
-            if (hasCustomBg) {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
-                    style = GlassStyle.Thin,
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AsyncImage(
-                            model = customBackgroundImageUri,
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(previewAspectRatio)
-                                .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
-                            onState = { state ->
-                                when (state) {
-                                    is AsyncImagePainter.State.Loading -> {
-                                        imageLoadFailed = false
-                                    }
-                                    is AsyncImagePainter.State.Success -> {
-                                        imageLoadFailed = false
-                                        val size = state.painter.intrinsicSize
-                                        if (size.width > 0f && size.height > 0f) {
-                                            previewAspectRatio = size.width / size.height
-                                        }
-                                    }
-                                    is AsyncImagePainter.State.Error -> {
-                                        imageLoadFailed = true
-                                    }
-                                    else -> {}
-                                }
-                            }
-                        )
-
-                        if (imageLoadFailed) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(16f / 9f),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.theme_image_load_failed),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
-                                GlassTextButton(
-                                    onClick = { imagePicker.pickImage() },
-                                    color = Color.Transparent,
-                                    contentColor = MaterialTheme.colorScheme.primary,
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.theme_image_retry),
-                                        style = MaterialTheme.typography.labelMedium,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.custom_background_overlay_alpha),
-                        style = MaterialTheme.typography.bodyMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "${(overlayAlpha * 100).toInt()}%",
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
                 Text(
-                    text = stringResource(R.string.theme_overlay_global_hint),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(R.string.custom_background_overlay_alpha),
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
-                GlassCustomSlider(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = overlayAlpha,
-                    onValueChange = { overlayAlpha = it },
-                    onValueChangeFinished = {
-                        scope.launch {
-                            settingsManager.setCustomBackgroundOverlayAlpha(overlayAlpha)
-                        }
-                        onOverlayAlphaChanged()
-                    },
-                    valueRange = 0f..1f,
+                Text(
+                    text = "${(overlayAlpha * 100).toInt()}%",
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
+            Text(
+                text = stringResource(R.string.theme_overlay_global_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            GlassCustomSlider(
+                modifier = Modifier.fillMaxWidth(),
+                value = overlayAlpha,
+                onValueChange = { overlayAlpha = it },
+                onValueChangeFinished = {
+                    scope.launch {
+                        settingsManager.setCustomBackgroundOverlayAlpha(overlayAlpha)
+                    }
+                    onOverlayAlphaChanged()
+                },
+                valueRange = 0f..1f,
+            )
         }
     }
 
@@ -1512,73 +1454,43 @@ private fun NightModeCard(
         selectedIndex = options.indexOfFirst { it.third == nightMode }.coerceAtLeast(0)
     }
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .glassBackground(
-                            style = GlassStyle.Regular,
-                            shape = OneBoxDesignSystem.compactBadgeShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    contentAlignment = Alignment.Center,
+    ThemeSection {
+        ThemeSectionTitle(
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode,
+            title = stringResource(R.string.theme_night_mode_section),
+        )
+
+        GlassSegmentedButtonRow(
+            options = options,
+            selectedOption = options[selectedIndex],
+            onOptionSelected = { triple ->
+                val index = options.indexOf(triple)
+                if (selectedIndex != index) {
+                    onNightModeChange(triple.third)
+                    selectedIndex = index
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { (text, icon, _) ->
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode,
+                        imageVector = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(end = 2.dp),
                     )
                 }
-                Text(
-                    text = stringResource(R.string.theme_night_mode_section),
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            GlassSegmentedButtonRow(
-                options = options,
-                selectedOption = options[selectedIndex],
-                onOptionSelected = { triple ->
-                    val index = options.indexOf(triple)
-                    if (selectedIndex != index) {
-                        onNightModeChange(triple.third)
-                        selectedIndex = index
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                label = { (text, icon, _) ->
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(end = 2.dp),
-                        )
-                    }
-                },
-                rowColor = MaterialTheme.colorScheme.surfaceContainer,
-            )
-        }
+            },
+            rowColor = MaterialTheme.colorScheme.surfaceContainer,
+        )
     }
 }
 
