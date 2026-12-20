@@ -29,7 +29,7 @@ data class TextCardLayout(
 )
 
 interface TextCardLayoutEngine {
-    fun layout(document: TextCardDocument): TextCardLayout
+    suspend fun layout(document: TextCardDocument): TextCardLayout
 }
 
 sealed class TextCardLayoutException(message: String) : IllegalStateException(message) {

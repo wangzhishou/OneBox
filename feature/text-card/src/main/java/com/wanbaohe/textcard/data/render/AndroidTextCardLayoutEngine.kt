@@ -31,14 +31,17 @@ import com.wanbaohe.textcard.domain.render.TextCardLayout
 import com.wanbaohe.textcard.domain.render.TextCardLayoutEngine
 import com.wanbaohe.textcard.domain.render.TextCardLayoutException
 import javax.inject.Inject
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
 class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayoutEngine {
 
-    override fun layout(document: TextCardDocument): TextCardLayout {
+    override suspend fun layout(document: TextCardDocument): TextCardLayout {
         val pages = paginate(document)
+        currentCoroutineContext().ensureActive()
         val longImageResult = runCatching { layoutLongImage(document) }
         return TextCardLayout(
             pages = pages,
@@ -48,7 +51,7 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
         )
     }
 
-    private fun paginate(document: TextCardDocument): List<TextCardRenderState> {
+    private suspend fun paginate(document: TextCardDocument): List<TextCardRenderState> {
         val canvas = document.canvas
         val width = canvas.width
         val height = canvas.height
@@ -141,6 +144,7 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
             }
             var start = 0
             while (start < source.content.length) {
+                currentCoroutineContext().ensureActive()
                 val available = bottom - y
                 if (available <= 1f) {
                     check(current.isNotEmpty()) { "No layout progress is possible on this canvas" }
@@ -178,9 +182,7 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
                     val visibleLines = if (layout.lineCount - fittingLines == 1 && fittingLines > 2) {
                         fittingLines - 1
                     } else fittingLines
-                    val lineEnd = layout.getLineEnd(visibleLines - 1)
-                        .coerceIn(1, remaining.content.length)
-                    preferredBreakEnd(remaining.content, lineEnd)
+                    preferredBreakEnd(remaining.content, layout.getLineEnd(visibleLines - 1))
                 }
                 val segment = remaining.slice(0, end)
                 val segmentLayout = if (end == remaining.content.length) {
@@ -294,21 +296,6 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
             CanvasSpec.Custom(width, requiredHeight)
         }
         return document.renderState(outputCanvas, blocks)
-    }
-
-    private fun preferredBreakEnd(text: String, lineEnd: Int): Int {
-        if (lineEnd <= 0 || lineEnd >= text.length) return lineEnd
-        val searchEnd = lineEnd - 1
-        val minimum = (lineEnd * 0.55f).toInt()
-        val paragraph = text.lastIndexOf("\n\n", startIndex = searchEnd)
-            .takeIf { it >= minimum }?.plus(2)?.coerceAtMost(lineEnd) ?: 0
-        val newline = text.lastIndexOf('\n', startIndex = searchEnd)
-            .takeIf { it >= minimum }?.plus(1) ?: 0
-        val sentence = text.lastIndexOfAny(
-            chars = charArrayOf('。', '！', '？', '!', '?', '；', ';', '.'),
-            startIndex = searchEnd
-        ).takeIf { it >= minimum }?.plus(1) ?: 0
-        return maxOf(paragraph, newline, sentence).takeIf { it >= minimum } ?: lineEnd
     }
 
     private fun fittingLineCount(layout: StaticLayout, availableHeight: Float): Int {

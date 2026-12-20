@@ -43,6 +43,7 @@ import com.wanbaohe.textcard.domain.model.withAnnotations
 import com.wanbaohe.textcard.domain.render.TextCardLayout
 import com.wanbaohe.textcard.domain.render.TextCardLayoutEngine
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -108,13 +109,12 @@ internal class TextCardExportCoordinator(
         val pageIndices = snapshot.exportPageIndices(currentPage(), currentPageOnly)
         exportJob = scope.launch {
             _isSaving.value = true
-            runCatching {
+            try {
                 val exportDocument = requireDownloadedStationery(snapshot)
                 val currentLayout = withContext(defaultDispatcher) {
                     layoutEngine.layout(exportDocument).withAnnotations(exportDocument)
                 }
-                exportService.export(exportDocument, currentLayout, pageIndices)
-            }.onSuccess { result ->
+                val result = exportService.export(exportDocument, currentLayout, pageIndices)
                 if (result.saved.isNotEmpty()) {
                     val first = result.saved.first()
                     textCardService.recordExportLog(result, actorType = "USER")
@@ -143,8 +143,13 @@ internal class TextCardExportCoordinator(
                         duration = ToastDuration.Short,
                     )
                 }
-            }.onFailure(AppToastHost::showFailureToast)
-            _isSaving.value = false
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                AppToastHost.showFailureToast(error)
+            } finally {
+                _isSaving.value = false
+            }
         }
     }
 
@@ -154,16 +159,19 @@ internal class TextCardExportCoordinator(
         val pageIndices = snapshot.exportPageIndices(currentPage(), currentPageOnly)
         exportJob = scope.launch {
             _isSaving.value = true
-            runCatching {
+            try {
                 val exportDocument = requireDownloadedStationery(snapshot)
                 val currentLayout = withContext(defaultDispatcher) {
                     layoutEngine.layout(exportDocument).withAnnotations(exportDocument)
                 }
                 exportService.share(exportDocument, currentLayout, pageIndices)
-            }.onFailure {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
                 AppToastHost.showFailureToast(appContext.getString(R.string.textcard_share_failed))
+            } finally {
+                _isSaving.value = false
             }
-            _isSaving.value = false
         }
     }
 
@@ -177,12 +185,12 @@ internal class TextCardExportCoordinator(
         handoffJob?.cancel()
         handoffJob = scope.launch {
             _isPreparingHandoff.value = true
-            runCatching {
+            try {
                 val state = withContext(defaultDispatcher) {
                     layoutEngine.layout(snapshot).pages.first().copy(textBlocks = emptyList())
                 }
                 val rendered = withContext(defaultDispatcher) { exportRenderer.render(state) }
-                try {
+                val uri = try {
                     shareProvider.cacheImage(
                         image = rendered,
                         imageInfo = ImageInfo(
@@ -194,7 +202,6 @@ internal class TextCardExportCoordinator(
                 } finally {
                     rendered.recycle()
                 }
-            }.onSuccess { uri ->
                 val request = BackgroundHandoffBus.Request(
                     id = UUID.randomUUID().toString(),
                     width = snapshot.canvas.width,
@@ -203,11 +210,15 @@ internal class TextCardExportCoordinator(
                 activeHandoffId = request.id
                 backgroundHandoffBus.begin(request)
                 onNavigate(Screen.MarkupLayers(uri = uri.toUri(), handoffId = request.id))
-            }.onFailure {
+            } catch (cancelled: CancellationException) {
                 activeHandoffId = null
-                AppToastHost.showFailureToast(it)
+                throw cancelled
+            } catch (error: Throwable) {
+                activeHandoffId = null
+                AppToastHost.showFailureToast(error)
+            } finally {
+                _isPreparingHandoff.value = false
             }
-            _isPreparingHandoff.value = false
         }
     }
 

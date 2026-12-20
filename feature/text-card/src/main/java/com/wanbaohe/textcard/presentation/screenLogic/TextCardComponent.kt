@@ -385,13 +385,23 @@ class TextCardComponent @AssistedInject internal constructor(
     fun renameProject(id: String, name: String) = projectCoordinator.renameProject(id, name)
     fun duplicateProject(id: String) = projectCoordinator.duplicateProject(id)
     fun deleteProject(id: String) = projectCoordinator.deleteProject(id)
-    fun saveProject(onComplete: () -> Unit = {}) = projectCoordinator.saveProject(onComplete)
+    var isClosing by mutableStateOf(false)
+        private set
+    var showExitSaveFailure by mutableStateOf(false)
+        private set
+
+    fun saveProject() {
+        if (isClosing || showExitSaveFailure) return
+        componentScope.launch { projectCoordinator.saveCurrentProject() }
+    }
 
     fun consumeExportRequest() {
         _exportRequested.value = false
     }
 
     fun closeEditor() {
+        if (!isEditing || isClosing || isLoadingProject || isSaving) return
+        showExitSaveFailure = false
         endContinuousEdit()
         annotationEditor.finish()
         endCanvasTextEdit(recompute = false)
@@ -399,10 +409,40 @@ class TextCardComponent @AssistedInject internal constructor(
         _activePanel.value = null
         _selectedRole.value = null
         _pageSelection.value = null
-        saveProject {
-            _isEditing.value = false
-            onGoBack()
+        componentScope.launch {
+            isClosing = true
+            try {
+                var saved = false
+                for (attempt in 0 until 3) {
+                    saved = projectCoordinator.saveCurrentProject()
+                    if (saved || !isEditing || projectSaveStatus != TextCardProjectSaveStatus.Dirty) {
+                        break
+                    }
+                }
+                if (saved) {
+                    leaveEditor()
+                } else if (isEditing) {
+                    showExitSaveFailure = projectSaveStatus == TextCardProjectSaveStatus.Failed
+                }
+            } finally {
+                isClosing = false
+            }
         }
+    }
+
+    fun continueEditing() {
+        showExitSaveFailure = false
+    }
+
+    fun discardAfterSaveFailure() {
+        if (!showExitSaveFailure || isClosing || !isEditing) return
+        showExitSaveFailure = false
+        leaveEditor()
+    }
+
+    private fun leaveEditor() {
+        _isEditing.value = false
+        onGoBack()
     }
 
     fun selectRole(role: TextCardRole) {

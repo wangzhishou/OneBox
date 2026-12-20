@@ -73,6 +73,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.text.clearSelectionStyles
 import com.shifenmiao.common.ui.BaseScreen
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
@@ -85,6 +86,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
+import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
@@ -93,12 +95,14 @@ import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
 import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardAnnotationType
@@ -944,9 +948,28 @@ fun TextCardEditorScreen(component: TextCardComponent) {
         onDismiss = { showRecentProjects = false },
     )
     LoadingDialog(
-        visible = component.isSaving || component.isPreparingHandoff || component.isLoadingProject,
+        visible = component.isSaving || component.isPreparingHandoff ||
+            component.isLoadingProject || component.isClosing,
         onCancelLoading = component::cancelSaving,
         canCancel = component.isSaving
+    )
+    EnhancedAlertDialog(
+        visible = component.showExitSaveFailure,
+        onDismissRequest = component::continueEditing,
+        title = { Text(stringResource(R.string.textcard_save_failed)) },
+        text = { Text(stringResource(CoreR.string.image_not_saved_sub)) },
+        dismissButton = {
+            CancelButton(
+                text = stringResource(CoreR.string.stay),
+                onClick = component::continueEditing,
+            )
+        },
+        confirmButton = {
+            OneBoxDangerButton(
+                text = stringResource(CoreR.string.exit),
+                onClick = component::discardAfterSaveFailure,
+            )
+        },
     )
     MarkdownCardEditorSheet(
         visible = showMarkdownEditor,

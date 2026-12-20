@@ -31,7 +31,9 @@ import com.wanbaohe.textcard.domain.render.TextCardLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -81,7 +83,6 @@ internal class TextCardProjectCoordinator(
     private var projectId: String? = null
     private var projectName: String = ""
     private var autosaveJob: Job? = null
-    private var projectSaveJob: Job? = null
     private val projectWriteMutex = Mutex()
 
     fun refreshProjects() {
@@ -164,77 +165,80 @@ internal class TextCardProjectCoordinator(
         autosaveJob = scope.launch {
             delay(900)
             autosaveJob = null
-            saveProject()
+            saveCurrentProject()
         }
     }
 
-    fun saveProject(onComplete: () -> Unit = {}) {
-        if (!isEditing()) {
-            onComplete()
-            return
-        }
+    /** 只有当前作品的当前版本已落盘，或空白新稿无需写入，才允许退出。 */
+    suspend fun saveCurrentProject(): Boolean {
+        if (!isEditing()) return false
         autosaveJob?.cancel()
-        if (!document().hasContent && _lastSavedAt.value == null) {
-            onComplete()
-            return
-        }
-        val id = projectId ?: run {
-            onComplete()
-            return
-        }
-        val snapshot = document()
+        val id = projectId ?: return false
         val revision = documentRevision()
-        val name = projectName.ifBlank { snapshot.displayName() }
-        val cachedLayout = currentLayoutForRevision(revision)
-        projectSaveJob = scope.launch {
-            try {
-                projectWriteMutex.withLock {
-                    if (revision != documentRevision()) return@withLock
-                    _isProjectSaving.value = true
-                    _savingRevision.value = revision
-                    var thumbnail: Bitmap? = null
-                    try {
-                        thumbnail = cachedLayout?.pages?.firstOrNull()?.let { page ->
-                            try {
-                                exportRenderer.renderThumbnail(page)
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (failure: Throwable) {
-                                failure.makeLog("TextCardProjectThumbnail")
-                                null
-                            }
-                        }
-                        val durable = projectStore.save(
-                            id = id,
-                            name = name,
-                            document = snapshot,
-                            pageCount = cachedLayout?.pages?.size,
-                            thumbnail = thumbnail,
-                        )
-                        _savedRevision.value = revision
-                        _projectSaveError.value = null
-                        _lastSavedAt.value = System.currentTimeMillis()
-                        if (revision == documentRevision()) {
-                            onDurableDocumentSaved(durable)
-                        } else {
-                            scheduleAutosave()
-                        }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (error: Throwable) {
-                        error.makeLog("TextCardProjectSave")
-                        _projectSaveError.value = error.message
-                            ?: appContext.getString(R.string.textcard_save_failed)
-                        AppToastHost.showFailureToast(error)
-                    } finally {
-                        thumbnail?.recycle()
-                        _savingRevision.value = -1L
-                        _isProjectSaving.value = false
-                    }
-                }
-            } finally {
-                onComplete()
+        fun isCurrent() = isEditing() && id == projectId && revision == documentRevision()
+
+        return projectWriteMutex.withLock {
+            currentCoroutineContext().ensureActive()
+            if (!isCurrent()) return@withLock false
+            if (_savedRevision.value == revision &&
+                _lastSavedAt.value != null &&
+                _projectSaveError.value == null
+            ) {
+                return@withLock true
             }
+            val snapshot = document()
+            if (!snapshot.hasContent && _lastSavedAt.value == null) return@withLock true
+
+            _isProjectSaving.value = true
+            _savingRevision.value = revision
+            _projectSaveError.value = null
+            val layout = currentLayoutForRevision(revision)
+            var thumbnail: Bitmap? = null
+            try {
+                thumbnail = layout?.let { renderThumbnail(it) }
+                currentCoroutineContext().ensureActive()
+                if (!isCurrent()) return@withLock false
+                val durable = projectStore.save(
+                    id = id,
+                    name = projectName.ifBlank { snapshot.displayName() },
+                    document = snapshot,
+                    pageCount = layout?.pages?.size,
+                    thumbnail = thumbnail,
+                )
+                currentCoroutineContext().ensureActive()
+                if (id != projectId) return@withLock false
+                _savedRevision.value = revision
+                _lastSavedAt.value = System.currentTimeMillis()
+                if (!isCurrent()) return@withLock false
+                onDurableDocumentSaved(durable)
+                true
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                error.makeLog("TextCardProjectSave")
+                if (isCurrent()) {
+                    _projectSaveError.value = error.message
+                        ?: appContext.getString(R.string.textcard_save_failed)
+                    AppToastHost.showFailureToast(error)
+                }
+                false
+            } finally {
+                thumbnail?.recycle()
+                _savingRevision.value = -1L
+                _isProjectSaving.value = false
+            }
+        }
+    }
+
+    private suspend fun renderThumbnail(layout: TextCardLayout): Bitmap? {
+        val page = layout.pages.firstOrNull() ?: return null
+        return try {
+            exportRenderer.renderThumbnail(page)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Throwable) {
+            failure.makeLog("TextCardProjectThumbnail")
+            null
         }
     }
 }

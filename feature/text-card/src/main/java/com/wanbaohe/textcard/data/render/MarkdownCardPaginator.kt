@@ -21,6 +21,8 @@ import com.hrm.markdown.parser.ast.BlankLine
 import com.hrm.markdown.parser.ast.Node
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardDocument
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -87,7 +89,7 @@ internal object MarkdownCardPaginator {
      * @param firstPageAvailablePx 首页剩余可用高度（已扣除标题等前置块）
      * @param fullPageAvailablePx 后续整页可用高度
      */
-    fun paginate(
+    suspend fun paginate(
         source: TextBlock,
         canvasWidth: Int,
         contentWidth: Int,
@@ -138,6 +140,7 @@ internal object MarkdownCardPaginator {
             }
 
             for (block in blocks) {
+                currentCoroutineContext().ensureActive()
                 val addition = if (pageBlocks.isEmpty()) {
                     block.estimatedHeightPx
                 } else {
@@ -367,7 +370,7 @@ internal object MarkdownCardPaginator {
     ): Float = styleBlock.copy(content = text)
         .createTextLayout(canvasWidth, contentWidth).height.toFloat() * 1.1f
 
-    private fun splitOversizedParagraph(
+    private suspend fun splitOversizedParagraph(
         source: TextBlock,
         block: AstBlockSlice,
         canvasWidth: Int,
@@ -380,6 +383,7 @@ internal object MarkdownCardPaginator {
         var cursor = 0
         var limit = firstAvailablePx
         while (cursor < text.length) {
+            currentCoroutineContext().ensureActive()
             val remaining = text.substring(cursor)
             val layout = source.copy(content = remaining).createTextLayout(canvasWidth, contentWidth)
             val safeLimit = (limit / 1.12f).coerceAtLeast(1f)
@@ -391,8 +395,7 @@ internal object MarkdownCardPaginator {
             val endInRemaining = if (takeLines >= layout.lineCount) {
                 remaining.length
             } else {
-                val rawEnd = layout.getLineEnd(takeLines - 1).coerceIn(1, remaining.length)
-                preferredBreakEnd(remaining, rawEnd)
+                preferredBreakEnd(remaining, layout.getLineEnd(takeLines - 1))
             }
             val piece = remaining.substring(0, endInRemaining).trimEnd()
             if (piece.isNotEmpty()) {
@@ -410,19 +413,6 @@ internal object MarkdownCardPaginator {
             limit = fullAvailablePx
         }
         return chunks
-    }
-
-    private fun preferredBreakEnd(text: String, lineEnd: Int): Int {
-        if (lineEnd <= 0 || lineEnd >= text.length) return lineEnd
-        val searchEnd = lineEnd - 1
-        val minimum = (lineEnd * 0.55f).toInt()
-        val newline = text.lastIndexOf('\n', startIndex = searchEnd)
-            .takeIf { it >= minimum }?.plus(1) ?: 0
-        val sentence = text.lastIndexOfAny(
-            chars = charArrayOf('。', '！', '？', '!', '?', '；', ';', '.'),
-            startIndex = searchEnd,
-        ).takeIf { it >= minimum }?.plus(1) ?: 0
-        return maxOf(newline, sentence).takeIf { it >= minimum } ?: lineEnd
     }
 
     private fun computeLineStarts(source: String): IntArray {
