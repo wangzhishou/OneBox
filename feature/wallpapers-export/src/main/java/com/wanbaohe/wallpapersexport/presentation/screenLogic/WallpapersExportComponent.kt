@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
+import com.shifenmiao.core.R as OneBoxRes
 import com.shifenmiao.model.image.ImageViewerInfo
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
@@ -48,6 +49,7 @@ import com.t8rin.imagetoolbox.core.domain.saving.model.onSuccess
 import com.t8rin.imagetoolbox.core.domain.utils.ListUtils.toggle
 import com.t8rin.imagetoolbox.core.domain.utils.smartJob
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
 import com.wanbaohe.wallpapersexport.domain.BingWallpaperService
@@ -55,6 +57,7 @@ import com.wanbaohe.wallpapersexport.domain.WallpapersProvider
 import com.wanbaohe.wallpapersexport.domain.model.BingWallpaperOrientation
 import com.wanbaohe.wallpapersexport.domain.model.BingWallpapersState
 import com.wanbaohe.wallpapersexport.domain.model.WallpapersResult
+import com.wanbaohe.wallpapersexport.domain.model.filterByCategory
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -92,6 +95,14 @@ class WallpapersExportComponent @AssistedInject internal constructor(
         mutableStateOf(BingWallpaperOrientation.PORTRAIT)
     val bingOrientation: BingWallpaperOrientation by _bingOrientation
 
+    private val _bingCategoryId = mutableStateOf<String?>(null)
+    val bingCategoryId: String? by _bingCategoryId
+
+    private val _bingWallpapersRefreshing = mutableStateOf(false)
+    val bingWallpapersRefreshing: Boolean by _bingWallpapersRefreshing
+
+    private var bingWallpapersRequestId = 0L
+
     private val failedPortraitIds = mutableSetOf<String>()
 
     private var switchToLoading = true
@@ -121,33 +132,69 @@ class WallpapersExportComponent @AssistedInject internal constructor(
         locale: Locale,
         forceRefresh: Boolean = false,
     ) {
+        val requestId = ++bingWallpapersRequestId
+        val previousSuccess = _bingWallpapersState.value as? BingWallpapersState.Success
+        _bingWallpapersRefreshing.update { previousSuccess != null }
+        if (previousSuccess == null) {
+            _bingWallpapersState.value = BingWallpapersState.Loading
+        }
         bingWallpapersJob = componentScope.launch {
-            if (forceRefresh || _bingWallpapersState.value !is BingWallpapersState.Success) {
-                _bingWallpapersState.value = BingWallpapersState.Loading
-            }
-            bingWallpaperService.fetchRecentWallpapers(
-                locale = locale,
-                forceRefresh = forceRefresh,
-            ).onSuccess { items ->
-                failedPortraitIds.clear()
-                _bingWallpapersState.value = BingWallpapersState.Success(items)
-            }.onFailure { error ->
-                _bingWallpapersState.value = BingWallpapersState.Error(error.message)
+            try {
+                bingWallpaperService.fetchRecentWallpapers(
+                    locale = locale,
+                    forceRefresh = forceRefresh,
+                ).onSuccess { catalog ->
+                    if (requestId == bingWallpapersRequestId) {
+                        failedPortraitIds.clear()
+                        if (catalog.categories.none { it.id == _bingCategoryId.value }) {
+                            _bingCategoryId.update { null }
+                        }
+                        _bingWallpapersState.value = BingWallpapersState.Success(
+                            wallpapers = catalog.wallpapers,
+                            categories = catalog.categories,
+                        )
+                    }
+                }.onFailure { error ->
+                    if (requestId == bingWallpapersRequestId) {
+                        if (previousSuccess == null) {
+                            _bingWallpapersState.value = BingWallpapersState.Error(error.message)
+                        } else {
+                            AppToastHost.showFailureToast(OneBoxRes.string.bing_wallpapers_load_failed)
+                        }
+                    }
+                }
+            } finally {
+                if (requestId == bingWallpapersRequestId) {
+                    _bingWallpapersRefreshing.update { false }
+                }
             }
         }
     }
 
-    fun setBingOrientation(orientation: BingWallpaperOrientation) {
-        _bingOrientation.update { orientation }
+    fun toggleBingOrientation() {
+        _bingOrientation.update { current ->
+            when (current) {
+                BingWallpaperOrientation.PORTRAIT -> BingWallpaperOrientation.LANDSCAPE
+                BingWallpaperOrientation.LANDSCAPE -> BingWallpaperOrientation.PORTRAIT
+            }
+        }
+    }
+
+    fun setBingCategory(categoryId: String?) {
+        _bingCategoryId.update { categoryId }
     }
 
     fun markPortraitVariantFailed(wallpaperId: String) {
         failedPortraitIds.add(wallpaperId)
     }
 
-    fun openBingWallpaperInViewer(index: Int) {
-        val items = (bingWallpapersState as? BingWallpapersState.Success)?.wallpapers.orEmpty()
-        if (items.isEmpty() || index !in items.indices) return
+    fun openBingWallpaperInViewer(wallpaperId: String) {
+        val items = (bingWallpapersState as? BingWallpapersState.Success)
+            ?.wallpapers
+            .orEmpty()
+            .filterByCategory(bingCategoryId)
+        val index = items.indexOfFirst { it.id == wallpaperId }
+        if (index < 0) return
         val urls = items.map { wallpaper ->
             wallpaper.fullUrl(
                 orientation = bingOrientation,

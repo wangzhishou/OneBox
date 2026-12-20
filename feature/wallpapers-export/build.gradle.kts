@@ -36,5 +36,5 @@ dependencies {
     implementation(projects.feature.common)
     implementation(projects.core.r)
     implementation(projects.core.model)
-    implementation(libs.com.squareup.okhttp3.okhttp)
+    implementation(projects.core.network)
 }

@@ -67,6 +67,7 @@ import com.wanbaohe.core.model.points.StartGameSessionRequest
 import com.wanbaohe.core.model.points.StartGameSessionResponse
 import com.shifenmiao.model.remote.FontCatalogEnvelope
 import com.shifenmiao.model.remote.RemoteConfigListResponse
+import com.shifenmiao.model.remote.WallpaperCatalogEnvelope
 import com.shifenmiao.model.user.CaptchaResponse
 import com.shifenmiao.model.user.Login
 import com.shifenmiao.model.user.LoginRequest
@@ -235,6 +236,11 @@ interface ApiService {
         @Query("channel") channel: String,
         @Query("region") region: String?,
     ): Response<FontCatalogEnvelope>
+
+    @GET("api/wallpapers")
+    suspend fun fetchWallpapers(
+        @Header("X-Force-Refresh") forceRefresh: Boolean? = null,
+    ): Response<WallpaperCatalogEnvelope>
 
     @GET("api/categories")
     suspend fun fetchCategories(

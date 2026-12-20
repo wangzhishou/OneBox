@@ -73,7 +73,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAlbum
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLandscape
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePortrait
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
@@ -104,6 +106,7 @@ import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.sheets.ZoomModalSheet
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
+import com.wanbaohe.wallpapersexport.domain.model.BingWallpaperOrientation
 import com.wanbaohe.wallpapersexport.domain.model.WallpapersResult
 import com.wanbaohe.wallpapersexport.presentation.components.BingWallpapersPane
 import com.wanbaohe.wallpapersexport.presentation.components.WallpapersControls
@@ -226,17 +229,21 @@ fun WallpapersExportContent(
         },
         actions = {
             if (activeMainTab == WallpapersMainTab.BING) {
-                GlassIconButton(
-                    onClick = {
-                        component.loadBingWallpapers(
-                            locale = currentLocale,
-                            forceRefresh = true,
-                        )
-                    },
-                ) {
+                val isPortrait = component.bingOrientation == BingWallpaperOrientation.PORTRAIT
+                GlassIconButton(onClick = component::toggleBingOrientation) {
                     Icon(
-                        imageVector = CoreIcons.Outlined.Refresh,
-                        contentDescription = stringResource(CoreRes.string.refresh),
+                        imageVector = if (isPortrait) {
+                            CoreIcons.Outlined.LineLandscape
+                        } else {
+                            CoreIcons.Outlined.LinePortrait
+                        },
+                        contentDescription = stringResource(
+                            if (isPortrait) {
+                                OneBoxRes.string.wallpaper_orientation_landscape
+                            } else {
+                                OneBoxRes.string.wallpaper_orientation_portrait
+                            }
+                        ),
                     )
                 }
             } else if (!isPlayStoreBuild && hasWallpapers) {
@@ -306,7 +313,9 @@ fun WallpapersExportContent(
                 BingWallpapersPane(
                     state = component.bingWallpapersState,
                     orientation = component.bingOrientation,
-                    onOrientationChange = component::setBingOrientation,
+                    selectedCategoryId = component.bingCategoryId,
+                    isRefreshing = component.bingWallpapersRefreshing,
+                    onCategoryChange = component::setBingCategory,
                     onWallpaperClick = component::openBingWallpaperInViewer,
                     onPortraitVariantFailed = component::markPortraitVariantFailed,
                     onRetry = {
