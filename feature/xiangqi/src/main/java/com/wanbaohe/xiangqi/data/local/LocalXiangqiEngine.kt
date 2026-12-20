@@ -74,6 +74,8 @@ class LocalXiangqiEngine @Inject constructor(
     fun isPackaged(): Boolean = engineFile().isFile
 
     /** 引擎与权重都就绪,可用 */
+    val installState get() = weights.state
+
     fun isReady(): Boolean = isPackaged() && weights.isInstalled()
 
     /**

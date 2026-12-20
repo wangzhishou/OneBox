@@ -333,7 +333,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">Nagkaproblema ang network — itutuloy gamit ang lokal na engine: %1$s</string>
     <string name="xiangqi_ai_local_engine_swap_title">Nakabaling sa lokal na engine</string>
     <string name="xiangqi_ai_source_local_engine">Lokal na engine</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish sa device · naglalaro offline</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s sa device · naglalaro offline</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Dina-download ang data ng engine…</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Hindi pa na-download · ~10.7 MB · i-tap para i-download</string>
     <string name="xiangqi_ai_source_local_engine_ready">Handa na · gumagana offline</string>

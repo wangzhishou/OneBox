@@ -108,8 +108,12 @@ fun LocalModelManagementContent(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val boardGame = remember(component) { component.boardGameModelSection.get() }
-    val boardGameInstalled by boardGame.installed.collectAsState(initial = null)
+    val sections = remember(component) { component.boardGameModelSection.get().sections }
+    val statuses by remember(sections) {
+        kotlinx.coroutines.flow.combine(sections.map { it.installed }) { it.toList() }
+    }.collectAsState(initial = emptyList())
+    val installedGames = sections.filterIndexed { i, _ -> statuses.getOrNull(i) == true }
+    val availableGames = sections.filterIndexed { i, _ -> statuses.getOrNull(i) == false }
     val downloadedModels by component.downloadedModels.collectAsState()
     val downloadStates by component.downloadStates.collectAsState()
     val isImporting by component.isImporting.collectAsState()
@@ -230,7 +234,7 @@ fun LocalModelManagementContent(
                 )
             }
         }
-        if (downloadedModels.isEmpty() && boardGameInstalled != true) {
+        if (downloadedModels.isEmpty() && installedGames.isEmpty()) {
             item(key = "downloaded_empty", contentType = "empty_hint") {
                 Text(
                     text = stringResource(R.string.local_models_empty),
@@ -269,14 +273,12 @@ fun LocalModelManagementContent(
             }
         }
 
-        if (boardGameInstalled == true) {
-            item(key = "board_game_installed", contentType = "installed_card") {
-                BoardGameCard(boardGame, installed = true)
-            }
+        items(installedGames, key = { "board_game_installed_${it.key}" }, contentType = { "installed_card" }) {
+            BoardGameCard(it, installed = true)
         }
 
         // ─── 3. 推荐下载 ───
-        if (availableModels.isNotEmpty() || boardGameInstalled == false) {
+        if (availableModels.isNotEmpty() || availableGames.isNotEmpty()) {
             item(key = "header_recommended", contentType = "section_header") {
                 OneBoxSectionCard {
                     OneBoxSectionHeader(
@@ -286,10 +288,8 @@ fun LocalModelManagementContent(
                 }
             }
         }
-        if (boardGameInstalled == false) {
-            item(key = "board_game_download", contentType = "recommended_card") {
-                BoardGameCard(boardGame, installed = false)
-            }
+        items(availableGames, key = { "board_game_download_${it.key}" }, contentType = { "recommended_card" }) {
+            BoardGameCard(it, installed = false)
         }
         items(
             items = availableModels,

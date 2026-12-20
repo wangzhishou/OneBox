@@ -104,6 +104,7 @@ fun ChessSettingsScreen(
             EngineSlot.DUEL_B -> duelB
         }
         ChessOpponentPicker(
+            component.engineState,
             config = GameAiPlayerConfig.capture(aiConfig.sourceFor(slot), engine),
             workingEngine = engine,
             allEngines = engines,

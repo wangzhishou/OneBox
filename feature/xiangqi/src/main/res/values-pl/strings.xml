@@ -54,7 +54,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">Profesjonalny silnik szachowy · wymaga internetu</string>
     <string name="xiangqi_ai_source_local_engine">Silnik lokalny</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish na urządzeniu · gra offline</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s na urządzeniu · gra offline</string>
     <string name="xiangqi_ai_source_local_engine_ready">Gotowy · działa też bez internetu</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Nie pobrano · ok. 10,7 MB · dotknij, aby pobrać</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Pobieranie danych silnika…</string>

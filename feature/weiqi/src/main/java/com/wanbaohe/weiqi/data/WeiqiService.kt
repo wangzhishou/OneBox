@@ -57,6 +57,7 @@ data class Summary(
 
 /** 只保存首局面和着手。重新进入时重建完整历史，保证劫争和悔棋语义一致。 */
 class WeiqiService @Inject constructor(
+    private val local: com.wanbaohe.boardgame.engine.BoardEngines,
     @ApplicationContext private val context: Context,
     private val dao: WeiqiDao,
     private val logs: dagger.Lazy<ActivityLogRecorder>,
@@ -77,7 +78,9 @@ class WeiqiService @Inject constructor(
             if (prefs.getString("input", null) == Input.DRAG.name) Input.DRAG else Input.TAP,
             prefs.getBoolean("sound", true),
             Mode.valueOf(prefs.getString("mode", null) ?: Mode.HUMAN_BLACK.name),
-            Engine.valueOf(prefs.getString("engine", null) ?: Engine.LOCAL.name),
+            if (local.kataGo.ready()) {
+                Engine.valueOf(prefs.getString("offlineEngine", null) ?: Engine.KATAGO.name)
+            } else Engine.valueOf(prefs.getString("engine", null) ?: Engine.LOCAL.name),
             Difficulty.valueOf(prefs.getString("difficulty", null) ?: Difficulty.NORMAL.name),
         )
     }
@@ -86,7 +89,7 @@ class WeiqiService @Inject constructor(
         prefs.edit().putInt("size", settings.size).putInt("handicap", settings.handicap)
             .putFloat("komi", settings.komi.toFloat()).putString("input", settings.input.name)
             .putBoolean("sound", settings.sound).putString("mode", settings.mode.name)
-            .putString("engine", settings.engine.name).putString("difficulty", settings.difficulty.name).apply()
+            .putString(if (local.kataGo.ready()) "offlineEngine" else "engine", settings.engine.name).putString("difficulty", settings.difficulty.name).apply()
     }
 
     suspend fun recent(unfinished: Boolean = true) = dao.recent(unfinished)

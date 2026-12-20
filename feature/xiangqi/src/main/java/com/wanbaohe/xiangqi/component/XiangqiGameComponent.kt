@@ -61,6 +61,7 @@ import com.wanbaohe.xiangqi.application.usecase.SettingsUseCase
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.data.XiangqiPlyRecord
 import com.wanbaohe.xiangqi.data.local.LocalXiangqiEngine
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
 import com.wanbaohe.xiangqi.domain.FenCodec
 import com.wanbaohe.xiangqi.domain.GameArbiter
@@ -271,7 +272,7 @@ class XiangqiGameComponent @AssistedInject constructor(
     }
 
     /** 本地引擎安装状态（供 AI 选择器展示下载进度 / 引导下载） */
-    val localEngineInstallState: StateFlow<XiangqiEngineWeights.InstallState> = engineWeights.state
+    val localEngineInstallState: StateFlow<EngineWeights.InstallState> = engineWeights.state
     val isLocalEnginePackaged: Boolean = localEngine.isPackaged()
 
     fun downloadLocalEngine() {
@@ -625,7 +626,7 @@ class XiangqiGameComponent @AssistedInject constructor(
             if (updated != null && updated.mode == GameMode.HUMAN_VS_LLM && !config.source.isProfessionalEngine()) {
                 BoardGameWinRewarder.markDisqualified(BoardGameRewardType.XIANGQI, updated.id, gameRewardSession)
             }
-            xiangqiAiStore.update(xiangqiAiStore.get().withSource(uiState.mode.engineSlotFor(side), config.source))
+            xiangqiAiStore.update(uiState.mode.engineSlotFor(side), config.source)
             uiState = if (side == Side.RED) uiState.copy(redAiConfig = config, isUpdating = false, errorMessage = "")
                 else uiState.copy(blackAiConfig = config, isUpdating = false, errorMessage = "")
             refreshAiDisplay()
@@ -698,7 +699,7 @@ class XiangqiGameComponent @AssistedInject constructor(
             if (uiState.blackPlayerType == PlayerType.LLM) add(currentSourceForSide(Side.BLACK))
         }
         if (sources.any { it == XiangqiAiSource.LocalEngine } &&
-            (!isLocalEnginePackaged || localEngineInstallState.value !is XiangqiEngineWeights.InstallState.Installed)
+            (!isLocalEnginePackaged || localEngineInstallState.value !is EngineWeights.InstallState.Installed)
         ) {
             ActionUtils.showToast(R.string.xiangqi_setup_local_engine_required)
             onFailure()

@@ -156,6 +156,7 @@ class GomokuGameComponent @AssistedInject constructor(
     private val exportGame: ExportGameUseCase,
     private val settingsUseCase: SettingsUseCase,
     private val aiEngineManager: AIEngineManager,
+    localEngines: com.wanbaohe.boardgame.engine.BoardEngines,
     private val gomokuAiStore: GomokuAiStore,
     private val onlinePlay: OnlinePlayUseCase,
     private val gameRewardSession: GameRewardSessionManager,
@@ -373,6 +374,8 @@ class GomokuGameComponent @AssistedInject constructor(
             uiState = uiState.copy(isUpdating = false)
         }
     }
+
+    val engineState = localEngines.rapfi.weights.state
 
     val allAiEngines: StateFlow<List<AiEngine>> =
         aiEngineCatalogManager.observeAvailableEngines()

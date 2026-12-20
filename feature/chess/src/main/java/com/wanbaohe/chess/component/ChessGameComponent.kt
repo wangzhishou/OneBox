@@ -152,6 +152,7 @@ class ChessGameComponent @AssistedInject constructor(
     private val exportGame: ExportGameUseCase,
     private val settingsUseCase: SettingsUseCase,
     private val aiEngineManager: AIEngineManager,
+    localEngines: com.wanbaohe.boardgame.engine.BoardEngines,
     private val chessAiStore: ChessAiStore,
     private val onlinePlay: OnlinePlayUseCase,
     private val onlineGameSync: OnlineGameSyncUseCase,
@@ -278,6 +279,8 @@ class ChessGameComponent @AssistedInject constructor(
 
     fun dismissGameOverOverlay() { showGameOverOverlay = false }
     fun reopenGameOverOverlay() { showGameOverOverlay = true }
+
+    val engineState = localEngines.stockfish.weights.state
 
     val allAiEngines: StateFlow<List<AiEngine>> =
         aiEngineCatalogManager.observeAvailableEngines()

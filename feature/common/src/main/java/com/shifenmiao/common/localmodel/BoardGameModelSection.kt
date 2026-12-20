@@ -34,7 +34,12 @@ data class BoardGameModelItem(
     val onDelete: () -> Unit,
 )
 
+interface BoardGameModelCatalog {
+    val sections: List<BoardGameModelSection>
+}
+
 interface BoardGameModelSection {
+    val key: String
     /** null 表示当前构建未包含引擎。 */
     val installed: Flow<Boolean?>
 

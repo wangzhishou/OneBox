@@ -190,7 +190,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">ネットワークが不安定なため、ローカルエンジンが続行します: %1$s</string>
     <string name="xiangqi_game_over_dismiss">盤面を見る</string>
     <string name="xiangqi_ai_source_local_engine">ローカルエンジン</string>
-    <string name="xiangqi_ai_source_local_engine_desc">端末内 Fairy-Stockfish · オフライン対局</string>
+    <string name="xiangqi_ai_source_local_engine_desc">端末内 %1$s · オフライン対局</string>
     <string name="xiangqi_ai_source_local_engine_ready">準備完了 · オフライン対応</string>
     <string name="xiangqi_ai_source_local_engine_need_download">未ダウンロード · 約10.7 MB · タップして取得</string>
     <string name="xiangqi_ai_source_local_engine_downloading">エンジンデータをダウンロード中…</string>

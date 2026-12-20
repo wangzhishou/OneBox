@@ -73,7 +73,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">Dedicated Xiangqi engine · Requires a network connection</string>
     <string name="xiangqi_ai_source_local_engine">Local Engine</string>
-    <string name="xiangqi_ai_source_local_engine_desc">On-device Fairy-Stockfish · plays offline</string>
+    <string name="xiangqi_ai_source_local_engine_desc">On-device %1$s · plays offline</string>
     <string name="xiangqi_ai_source_local_engine_ready">Ready · works offline</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Not downloaded · ~10.7 MB · tap to download</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Downloading engine data…</string>

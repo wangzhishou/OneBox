@@ -190,7 +190,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">네트워크가 불안정해 로컬 엔진이 이어받았습니다: %1$s</string>
     <string name="xiangqi_game_over_dismiss">판 보기</string>
     <string name="xiangqi_ai_source_local_engine">로컬 엔진</string>
-    <string name="xiangqi_ai_source_local_engine_desc">기기 내 Fairy-Stockfish · 오프라인 대국</string>
+    <string name="xiangqi_ai_source_local_engine_desc">기기 내 %1$s · 오프라인 대국</string>
     <string name="xiangqi_ai_source_local_engine_ready">준비 완료 · 오프라인 지원</string>
     <string name="xiangqi_ai_source_local_engine_need_download">다운로드 안 됨 · 약 10.7 MB · 눌러 다운로드</string>
     <string name="xiangqi_ai_source_local_engine_downloading">엔진 데이터 다운로드 중…</string>

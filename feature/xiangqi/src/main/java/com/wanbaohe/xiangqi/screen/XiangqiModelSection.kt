@@ -32,6 +32,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.common.localmodel.BoardGameModelItem
+import com.shifenmiao.common.localmodel.BoardGameModelCatalog
+import com.wanbaohe.boardgame.engine.BoardEngines
 import com.shifenmiao.common.localmodel.BoardGameModelSection
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
@@ -43,6 +45,7 @@ import com.wanbaohe.boardgame.ui.dangerTextButtonColors
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.data.local.LocalXiangqiEngine
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
 import dagger.Binds
 import dagger.Module
@@ -56,38 +59,55 @@ import kotlinx.coroutines.withContext
 @InstallIn(SingletonComponent::class)
 interface XiangqiModelModule {
     @Binds
-    fun bindModelSection(section: XiangqiModelSection): BoardGameModelSection
+    fun bindModelSection(section: XiangqiModelSection): BoardGameModelCatalog
 }
 
 class XiangqiModelSection @Inject constructor(
     private val engine: LocalXiangqiEngine,
     private val weights: XiangqiEngineWeights,
-) : BoardGameModelSection {
+    local: dagger.Lazy<BoardEngines>,
+) : BoardGameModelCatalog {
     fun isPackaged() = engine.isPackaged()
 
-    override val installed = flow<Boolean?> {
-        if (isPackaged()) {
-            weights.state.collect { emit(it is XiangqiEngineWeights.InstallState.Installed) }
-        } else {
-            emit(null)
-        }
-    }.distinctUntilChanged().flowOn(engine.ioDispatcher)
+    override val sections: List<BoardGameModelSection> by lazy {
+        val engines = local.get()
+        listOf(
+            Section(R.string.xiangqi_library_title, "Fairy-Stockfish", weights, engine::isPackaged),
+            section(CoreR.string.weiqi_title, engines.kataGo),
+            section(CoreR.string.gomoku_title, engines.rapfi),
+            section(CoreR.string.chess_title, engines.stockfish),
+        )
+    }
 
-    @Composable
-    override fun Content(item: @Composable (BoardGameModelItem) -> Unit) {
-        EngineCard(R.string.xiangqi_library_title, item)
+    private fun section(title: Int, model: BoardEngines.Engine) =
+        Section(title, model.title, model.weights) { model.executable.isFile }
+
+    private inner class Section(
+        val title: Int, override val key: String, val data: EngineWeights, val packaged: () -> Boolean,
+    ) : BoardGameModelSection {
+        override val installed = flow<Boolean?> {
+            if (packaged()) data.state.collect { emit(it is EngineWeights.InstallState.Installed) }
+            else emit(null)
+        }.distinctUntilChanged().flowOn(engine.ioDispatcher)
+
+        @Composable
+        override fun Content(item: @Composable (BoardGameModelItem) -> Unit) {
+            EngineCard(title, data, key, item)
+        }
     }
 
     @Composable
     internal fun EngineCard(
         @androidx.annotation.StringRes titleRes: Int,
+        data: EngineWeights = weights,
+        name: String = "Fairy-Stockfish",
         item: (@Composable (BoardGameModelItem) -> Unit)? = null,
     ) {
         val scope = rememberCoroutineScope()
         val packaged by produceState<Boolean?>(null, engine) {
-            value = withContext(engine.ioDispatcher) { isPackaged() }
+            value = item != null || withContext(engine.ioDispatcher) { isPackaged() }
         }
-        val localEngineState by weights.state.collectAsState()
+        val localEngineState by data.state.collectAsState()
         var confirmingEngineDelete by remember { mutableStateOf(false) }
 
         EnhancedAlertDialog(
@@ -98,7 +118,7 @@ class XiangqiModelSection @Inject constructor(
                 Text(
                     text = stringResource(
                         R.string.xiangqi_local_engine_delete_confirm_message,
-                        formatEngineSize(XiangqiEngineWeights.EXPECTED_BYTES),
+                        formatEngineSize(data.bytes),
                     )
                 )
             },
@@ -107,8 +127,8 @@ class XiangqiModelSection @Inject constructor(
                     onClick = {
                         confirmingEngineDelete = false
                         scope.launch(engine.ioDispatcher) {
-                            engine.release()
-                            weights.deleteWeights()
+                            if (data === weights) engine.release()
+                            data.deleteWeights()
                         }
                     },
                     colors = dangerTextButtonColors(),
@@ -124,17 +144,17 @@ class XiangqiModelSection @Inject constructor(
         )
 
         if (packaged == null) return
-        val download: () -> Unit = { scope.launch(engine.ioDispatcher) { weights.startDownload() } }
-        val cancel: () -> Unit = { scope.launch(engine.ioDispatcher) { weights.cancelDownload() } }
+        val download: () -> Unit = { scope.launch(engine.ioDispatcher) { data.startDownload() } }
+        val cancel: () -> Unit = { scope.launch(engine.ioDispatcher) { data.cancelDownload() } }
         val delete = { confirmingEngineDelete = true }
         if (item != null) {
-            val downloading = localEngineState as? XiangqiEngineWeights.InstallState.Downloading
+            val downloading = localEngineState as? EngineWeights.InstallState.Downloading
             item(
                 BoardGameModelItem(
                     title = stringResource(titleRes),
                     badge = stringResource(R.string.xiangqi_ai_source_local_engine),
-                    description = stringResource(R.string.xiangqi_ai_source_local_engine_desc),
-                    size = formatEngineSize(XiangqiEngineWeights.EXPECTED_BYTES),
+                    description = stringResource(R.string.xiangqi_ai_source_local_engine_desc, name),
+                    size = formatEngineSize(data.bytes),
                     progress = downloading?.let {
                         (it.downloaded.toFloat() / it.total.coerceAtLeast(1L)).coerceIn(0f, 1f)
                     },

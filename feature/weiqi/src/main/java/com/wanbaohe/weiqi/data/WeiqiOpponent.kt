@@ -42,14 +42,19 @@ sealed interface OpponentDecision {
 
 @Singleton
 class WeiqiOpponent @Inject constructor(
+    private val local: com.wanbaohe.boardgame.engine.BoardEngines,
     private val api: BoardGameEngineService,
     dispatchers: DispatchersHolder,
 ) : DispatchersHolder by dispatchers {
     @Volatile private var retryAt = 0L
 
     suspend fun choose(match: Match): OpponentDecision {
-        if (match.engine == Engine.KATAGO && Rules.validKomi(match.komi) && SystemClock.elapsedRealtime() >= retryAt) {
-            val move = search(match, match.cursor, match.difficulty, analyze = false)?.bestMove
+        val installed = match.engine == Engine.KATAGO && withContext(ioDispatcher) { local.kataGo.ready() }
+        if (match.engine == Engine.KATAGO && Rules.validKomi(match.komi) &&
+            (installed || SystemClock.elapsedRealtime() >= retryAt)
+        ) {
+            val move = if (installed) local.go(request(match, match.cursor, match.difficulty))
+                else search(match, match.cursor, match.difficulty, analyze = false)?.bestMove
             if (move.equals("resign", ignoreCase = true)) return OpponentDecision.Resign
             val point = move?.let { parsePoint(match.position.size, it) }
             if (point != null && Rules.play(match.position, point, match.frames.subList(0, match.cursor + 1)) != null) {
@@ -57,7 +62,7 @@ class WeiqiOpponent @Inject constructor(
                 return OpponentDecision.Play(point)
             }
             // HTTP 错误、空响应与非法着法都重新计时。取消请求不触发降级。
-            retryAt = SystemClock.elapsedRealtime() + RETRY_DELAY_MS
+            if (!installed) retryAt = SystemClock.elapsedRealtime() + RETRY_DELAY_MS
             Log.w("WeiqiOpponent", "KataGo unavailable or returned an invalid move")
         }
         return withContext(defaultDispatcher) {

@@ -107,6 +107,7 @@ class ChessRouterComponent @AssistedInject constructor(
     private val audioFeedback: AudioFeedbackUseCase,
     private val ttsService: TTSService,
     private val aiEngineManager: AIEngineManager,
+    localEngines: com.wanbaohe.boardgame.engine.BoardEngines,
     private val chessAiStore: ChessAiStore,
     private val aiEngineCatalogManager: AIEngineCatalogManager,
     private val gameQuery: GameQueryUseCase,
@@ -157,6 +158,8 @@ class ChessRouterComponent @AssistedInject constructor(
 
     val chessAiConfig: StateFlow<ChessAiConfig> = chessAiStore.observe()
         .stateIn(componentScope, SharingStarted.WhileSubscribed(5_000), ChessAiConfig())
+
+    val engineState = localEngines.stockfish.weights.state
 
     val allAiEngines: StateFlow<List<AiEngine>> =
         aiEngineCatalogManager.observeAvailableEngines()

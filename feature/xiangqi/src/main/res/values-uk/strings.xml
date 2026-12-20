@@ -54,7 +54,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">Професійний шаховий рушій · потрібен інтернет</string>
     <string name="xiangqi_ai_source_local_engine">Локальний рушій</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish на пристрої · гра офлайн</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s на пристрої · гра офлайн</string>
     <string name="xiangqi_ai_source_local_engine_ready">Готово · можна грати без мережі</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Не завантажено · ~10,7 МБ · торкніться для завантаження</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Завантаження даних рушія…</string>

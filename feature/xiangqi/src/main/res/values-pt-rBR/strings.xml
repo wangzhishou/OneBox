@@ -334,7 +334,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">A rede falhou — seguindo com o motor local: %1$s</string>
     <string name="xiangqi_ai_local_engine_swap_title">Mudou para o motor local</string>
     <string name="xiangqi_ai_source_local_engine">Motor local</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish no dispositivo · joga offline</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s no dispositivo · joga offline</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Baixando dados do motor…</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Não baixado · ~10,7 MB · toque para baixar</string>
     <string name="xiangqi_ai_source_local_engine_ready">Pronto · funciona offline</string>

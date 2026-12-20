@@ -334,7 +334,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">Ağ kararsız — yerel motorla devam ediliyor: %1$s</string>
     <string name="xiangqi_ai_local_engine_swap_title">Yerel motora geçildi</string>
     <string name="xiangqi_ai_source_local_engine">Yerel motor</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Cihazda Fairy-Stockfish · çevrimdışı oynar</string>
+    <string name="xiangqi_ai_source_local_engine_desc">Cihazda %1$s · çevrimdışı oynar</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Motor verileri indiriliyor…</string>
     <string name="xiangqi_ai_source_local_engine_need_download">İndirilmedi · ~10,7 MB · indirmek için dokunun</string>
     <string name="xiangqi_ai_source_local_engine_ready">Hazır · çevrimdışı çalışır</string>

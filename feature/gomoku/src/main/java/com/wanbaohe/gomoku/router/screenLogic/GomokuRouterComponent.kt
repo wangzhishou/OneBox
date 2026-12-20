@@ -105,6 +105,7 @@ class GomokuRouterComponent @AssistedInject constructor(
     private val audioFeedback: AudioFeedbackUseCase,
     private val ttsService: TTSService,
     private val aiEngineManager: AIEngineManager,
+    localEngines: com.wanbaohe.boardgame.engine.BoardEngines,
     private val gomokuAiStore: GomokuAiStore,
     private val aiEngineCatalogManager: AIEngineCatalogManager,
     private val gameQuery: GameQueryUseCase,
@@ -155,6 +156,8 @@ class GomokuRouterComponent @AssistedInject constructor(
 
     val gomokuAiConfig: StateFlow<GomokuAiConfig> = gomokuAiStore.observe()
         .stateIn(componentScope, SharingStarted.WhileSubscribed(5_000), GomokuAiConfig())
+
+    val engineState = localEngines.rapfi.weights.state
 
     val allAiEngines: StateFlow<List<AiEngine>> =
         aiEngineCatalogManager.observeAvailableEngines()

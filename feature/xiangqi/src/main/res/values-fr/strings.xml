@@ -73,7 +73,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">Moteur d\'échecs professionnel · nécessite une connexion</string>
     <string name="xiangqi_ai_source_local_engine">Moteur local</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish embarqué · jeu hors ligne</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s embarqué · jeu hors ligne</string>
     <string name="xiangqi_ai_source_local_engine_ready">Prêt · jouable même hors ligne</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Non téléchargé · env. 10,7 Mo · appuyer pour télécharger</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Téléchargement des données du moteur…</string>

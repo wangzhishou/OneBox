@@ -334,7 +334,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">नेटवर्क अस्थिर — स्थानीय इंजन से जारी: %1$s</string>
     <string name="xiangqi_ai_local_engine_swap_title">स्थानीय इंजन पर स्विच किया गया</string>
     <string name="xiangqi_ai_source_local_engine">स्थानीय इंजन</string>
-    <string name="xiangqi_ai_source_local_engine_desc">डिवाइस पर Fairy-Stockfish · ऑफ़लाइन खेल</string>
+    <string name="xiangqi_ai_source_local_engine_desc">डिवाइस पर %1$s · ऑफ़लाइन खेल</string>
     <string name="xiangqi_ai_source_local_engine_downloading">इंजन डेटा डाउनलोड हो रहा है…</string>
     <string name="xiangqi_ai_source_local_engine_need_download">डाउनलोड नहीं · ~10.7 MB · डाउनलोड करने के लिए टैप करें</string>
     <string name="xiangqi_ai_source_local_engine_ready">तैयार · ऑफ़लाइन काम करता है</string>

@@ -25,6 +25,7 @@ import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
 import com.arkivanov.decompose.ComponentContext
 import com.wanbaohe.xiangqi.screen.XiangqiModelSection
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
 import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.stack.ChildStack
@@ -181,7 +182,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
      * 安装状态由 [XiangqiEngineWeights] 单例持有,所以退出设置页不会中断下载。
      */
     val isLocalEnginePackaged: Boolean = modelSection.isPackaged()
-    val localEngineInstallState: StateFlow<XiangqiEngineWeights.InstallState> = engineWeights.state
+    val localEngineInstallState: StateFlow<EngineWeights.InstallState> = engineWeights.state
 
     fun downloadLocalEngine() {
         engineWeights.startDownload()
@@ -311,7 +312,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
                 val resolved = createGame.resolvePreparation(draft)
                 val configs = listOfNotNull(resolved.redAiConfig, resolved.blackAiConfig)
                 if (configs.any { it.source == XiangqiAiSource.LocalEngine } &&
-                    (!isLocalEnginePackaged || localEngineInstallState.value !is XiangqiEngineWeights.InstallState.Installed)
+                    (!isLocalEnginePackaged || localEngineInstallState.value !is EngineWeights.InstallState.Installed)
                 ) {
                     finishPreparationStart(attempt)
                     ActionUtils.showToast(R.string.xiangqi_setup_local_engine_required)
@@ -547,7 +548,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
 
     fun switchAiSource(slot: EngineSlot, source: XiangqiAiSource) {
         componentScope.launch {
-            xiangqiAiStore.update(xiangqiAiStore.get().withSource(slot, source))
+            xiangqiAiStore.update(slot, source)
         }
     }
 

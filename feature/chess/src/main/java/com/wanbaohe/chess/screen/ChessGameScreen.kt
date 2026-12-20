@@ -230,6 +230,7 @@ fun ChessGameScreen(component: ChessGameComponent, modifier: Modifier = Modifier
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()
         ChessOpponentPicker(
+            component.engineState,
             config = component.gameAiConfigFor(side),
             workingEngine = component.currentEngineForSide(side),
             allEngines = engines,

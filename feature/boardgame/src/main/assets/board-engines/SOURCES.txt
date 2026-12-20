@@ -1,0 +1,36 @@
+OneBox Android | Independent board game executables (arm64-v8a)
+
+Corresponding source and build instructions
+https://github.com/wangzhishou/OneBox
+Use the source release corresponding to the installed APK, including
+feature/boardgame/build-engines.sh, feature/boardgame/build.gradle.kts,
+feature/xiangqi/build.gradle.kts and feature/xiangqi/third_party/fairy-stockfish.
+Run ./gradlew :feature:boardgame:buildBoardEngines :feature:xiangqi:buildFairyStockfish
+with the Android SDK, the NDK specified in gradle/libs.versions.toml, CMake
+3.22.1, Bash, curl, shasum, tar and GNU Make. Source archives and SHA-256
+digests are pinned in build-engines.sh. No model is embedded.
+
+GPL-3.0 (see NOTICES.txt for the license and author lists)
+Stockfish 16
+https://codeload.github.com/official-stockfish/Stockfish/tar.gz/sf_16
+Rapfi
+https://codeload.github.com/dhbloo/rapfi/tar.gz/1387d11312190ec66665d361ff07a7c70221b78a
+Fairy-Stockfish
+https://github.com/fairy-stockfish/Fairy-Stockfish/tree/9f778da667f6e07dae1e85d3e2ea204fc6dee94d
+
+KataGo v1.16.3 (MIT with third-party notices)
+https://codeload.github.com/lightvector/KataGo/tar.gz/v1.16.3
+Eigen 3.3.7
+https://codeload.github.com/eigenteam/eigen-git-mirror/tar.gz/3.3.7
+
+Android build modifications by OneBox, 2026-12-20
+Rapfi uses Bionic pthreads. KataGo uses a fixed Eigen include path and
+includes endian.h for Android. See build-engines.sh for the exact edits.
+
+Optional external evaluation data
+Stockfish nn-5af11540bbfe.nnue (CC0) https://github.com/official-stockfish/networks
+Rapfi model260809.bin with matching classical readout knots (CC0)
+https://github.com/dhbloo/rapfi-networks/tree/7eeb19b55219a48138756293f92211a1539bab4d
+KataGo g170-b20c256x2-s3761649408-d809581368 (CC0, imported g170)
+https://katagotraining.org/network_license/
+https://creativecommons.org/publicdomain/zero/1.0/

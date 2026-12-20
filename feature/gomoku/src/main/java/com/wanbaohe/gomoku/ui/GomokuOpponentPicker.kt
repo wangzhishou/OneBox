@@ -20,6 +20,9 @@
 package com.wanbaohe.gomoku.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import com.wanbaohe.boardgame.engine.EngineWeights
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +42,7 @@ import com.wanbaohe.gomoku.application.port.outbound.GomokuAiSource
 
 @Composable
 fun GomokuOpponentPicker(
+    engineState: StateFlow<EngineWeights.InstallState>,
     config: GameAiPlayerConfig,
     workingEngine: AiEngine,
     allEngines: List<AiEngine>,
@@ -62,6 +66,7 @@ fun GomokuOpponentPicker(
             onDismiss = { selected -> if (!selected) pickingModel = false },
         )
     } else {
+        val offline = engineState.collectAsState().value is EngineWeights.InstallState.Installed
         val sources = GomokuAiSource.presets
         val items = sources.map { source ->
             when (source) {
@@ -73,7 +78,9 @@ fun GomokuOpponentPicker(
                 is GomokuAiSource.RemoteEngine -> AiPickerItem(
                     title = if (source.engineId == GomokuAiSource.RemoteEngine.RAPFI)
                         stringResource(R.string.gomoku_ai_source_engine_name) else source.engineId,
-                    subtitle = stringResource(R.string.gomoku_ai_source_engine_desc),
+                    subtitle = stringResource(
+                        if (offline) com.shifenmiao.core.R.string.local_tips else R.string.gomoku_ai_source_engine_desc
+                    ),
                     tags = listOf(AiSourceTag(stringResource(R.string.gomoku_ai_tag_free), Color(0xFF3D8B7A))),
                 )
             }

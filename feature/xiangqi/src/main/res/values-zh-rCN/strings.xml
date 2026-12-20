@@ -72,7 +72,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">专业象棋引擎 · 需要联网</string>
     <string name="xiangqi_ai_source_local_engine">本地引擎</string>
-    <string name="xiangqi_ai_source_local_engine_desc">端侧 Fairy-Stockfish · 离线对弈</string>
+    <string name="xiangqi_ai_source_local_engine_desc">端侧 %1$s · 离线对弈</string>
     <string name="xiangqi_ai_source_local_engine_ready">已就绪 · 断网也能下</string>
     <string name="xiangqi_ai_source_local_engine_need_download">未下载 · 约 10.7 MB · 点此下载</string>
     <string name="xiangqi_ai_source_local_engine_downloading">正在下载引擎数据…</string>

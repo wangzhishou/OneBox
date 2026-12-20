@@ -334,7 +334,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">Netzwerk instabil – es geht mit der lokalen Engine weiter: %1$s</string>
     <string name="xiangqi_ai_local_engine_swap_title">Auf lokale Engine umgestellt</string>
     <string name="xiangqi_ai_source_local_engine">Lokale Engine</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish auf dem Gerät · spielt offline</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s auf dem Gerät · spielt offline</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Enginedaten werden heruntergeladen…</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Nicht geladen · ca. 10,7 MB · zum Laden tippen</string>
     <string name="xiangqi_ai_source_local_engine_ready">Bereit · funktioniert offline</string>

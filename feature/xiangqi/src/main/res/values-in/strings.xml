@@ -332,7 +332,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">Jaringan terganggu — dilanjutkan dengan mesin lokal: %1$s</string>
     <string name="xiangqi_ai_local_engine_swap_title">Beralih ke mesin lokal</string>
     <string name="xiangqi_ai_source_local_engine">Mesin lokal</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish di perangkat · bermain offline</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s di perangkat · bermain offline</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Mengunduh data mesin…</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Belum diunduh · ~10,7 MB · ketuk untuk mengunduh</string>
     <string name="xiangqi_ai_source_local_engine_ready">Siap · berfungsi offline</string>

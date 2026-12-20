@@ -184,6 +184,7 @@ fun GomokuGameScreen(component: GomokuGameComponent, modifier: Modifier = Modifi
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()
         GomokuOpponentPicker(
+            component.engineState,
             component.savedAiConfig(side) ?: GameAiPlayerConfig.capture(component.currentSourceForSide(side), component.currentEngineForSide(side)),
             component.currentEngineForSide(side), engines, models,
             { component.switchAiSourceForSide(side, it) },

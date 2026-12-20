@@ -60,6 +60,7 @@ import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.application.port.outbound.EngineSlot
 import com.wanbaohe.xiangqi.application.port.outbound.XiangqiAiSource
 import com.wanbaohe.xiangqi.data.XiangqiTTSTemplates
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
@@ -303,7 +304,7 @@ fun XiangqiSettingsScreen(
 @Composable
 internal fun LocalEngineRow(
     packaged: Boolean,
-    state: XiangqiEngineWeights.InstallState,
+    state: EngineWeights.InstallState,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit,
@@ -316,7 +317,7 @@ internal fun LocalEngineRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            state is XiangqiEngineWeights.InstallState.Downloading -> {
+            state is EngineWeights.InstallState.Downloading -> {
                 val fraction =
                     if (state.total > 0) (state.downloaded.toFloat() / state.total).coerceIn(0f, 1f) else 0f
                 Row(
@@ -343,7 +344,7 @@ internal fun LocalEngineRow(
                 }
             }
 
-            state is XiangqiEngineWeights.InstallState.Installed -> {
+            state is EngineWeights.InstallState.Installed -> {
                 Text(
                     text = stringResource(
                         R.string.xiangqi_local_engine_installed,
@@ -376,7 +377,7 @@ internal fun LocalEngineRow(
 
 /** 权重体积展示：够用即可，不做本地化单位（与本地模型页的 "~585MB" 风格一致） */
 internal fun formatEngineSize(bytes: Long): String =
-    "%.1f MB".format(bytes / 1048576.0)
+    if (bytes < 1048576) "%.0f KB".format(bytes / 1024.0) else "%.1f MB".format(bytes / 1048576.0)
 
 
 @Composable
@@ -706,7 +707,7 @@ private fun sourceSubtitle(
         (workingModel.title.ifBlank { workingModel.name }) +
             " · " + (workingModel.model.title.ifBlank { workingModel.model.name })
     XiangqiAiSource.Jev -> stringResource(R.string.xiangqi_ai_source_jev_desc)
-    XiangqiAiSource.LocalEngine -> stringResource(R.string.xiangqi_ai_source_local_engine_desc)
+    XiangqiAiSource.LocalEngine -> stringResource(R.string.xiangqi_ai_source_local_engine_desc, "Fairy-Stockfish")
     is XiangqiAiSource.RemoteEngine -> stringResource(R.string.xiangqi_ai_source_engine_desc)
 }
 

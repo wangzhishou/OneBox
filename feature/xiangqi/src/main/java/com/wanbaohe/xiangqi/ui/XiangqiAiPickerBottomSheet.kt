@@ -62,7 +62,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.application.port.outbound.XiangqiAiSource
-import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
+import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
 
 /**
@@ -81,7 +81,7 @@ fun XiangqiAiPickerBottomSheet(
     workingModelTitle: String,
     title: String,
     localEnginePackaged: Boolean,
-    localEngineState: XiangqiEngineWeights.InstallState,
+    localEngineState: EngineWeights.InstallState,
     onSelected: (XiangqiAiSource) -> Unit,
     onDismiss: () -> Unit,
     onDownloadLocalEngine: () -> Unit,
@@ -93,7 +93,7 @@ fun XiangqiAiPickerBottomSheet(
 
     // 用户点「下载并启用」后，权重落盘即自动选中本地引擎并关掉面板
     androidx.compose.runtime.LaunchedEffect(localEngineState) {
-        if (pendingAutoSelectLocal && localEngineState is XiangqiEngineWeights.InstallState.Installed) {
+        if (pendingAutoSelectLocal && localEngineState is EngineWeights.InstallState.Installed) {
             pendingAutoSelectLocal = false
             onSelected(XiangqiAiSource.LocalEngine)
             onDismiss()
@@ -140,11 +140,11 @@ fun XiangqiAiPickerBottomSheet(
                                 onDismiss()
                             }
                             !localEnginePackaged -> Unit
-                            localEngineState is XiangqiEngineWeights.InstallState.Installed -> {
+                            localEngineState is EngineWeights.InstallState.Installed -> {
                                 onSelected(source)
                                 onDismiss()
                             }
-                            localEngineState is XiangqiEngineWeights.InstallState.Downloading -> Unit
+                            localEngineState is EngineWeights.InstallState.Downloading -> Unit
                             else -> confirmingLocalDownload = true
                         }
                     },
@@ -193,7 +193,7 @@ private fun SourceRow(
     selected: Boolean,
     workingModelTitle: String,
     localEnginePackaged: Boolean,
-    localEngineState: XiangqiEngineWeights.InstallState,
+    localEngineState: EngineWeights.InstallState,
     onCancelLocalEngineDownload: () -> Unit,
     onClick: () -> Unit,
 ) {
@@ -211,9 +211,9 @@ private fun SourceRow(
         XiangqiAiSource.Jev -> stringResource(R.string.xiangqi_ai_source_jev_desc)
         XiangqiAiSource.LocalEngine -> when {
             !localEnginePackaged -> stringResource(R.string.xiangqi_local_engine_unavailable)
-            localEngineState is XiangqiEngineWeights.InstallState.Installed ->
+            localEngineState is EngineWeights.InstallState.Installed ->
                 stringResource(R.string.xiangqi_ai_source_local_engine_ready)
-            localEngineState is XiangqiEngineWeights.InstallState.Downloading ->
+            localEngineState is EngineWeights.InstallState.Downloading ->
                 stringResource(R.string.xiangqi_ai_source_local_engine_downloading)
             else -> stringResource(R.string.xiangqi_ai_source_local_engine_need_download)
         }
@@ -221,8 +221,8 @@ private fun SourceRow(
     }
 
     val enabled = source != XiangqiAiSource.LocalEngine ||
-        (localEnginePackaged && localEngineState is XiangqiEngineWeights.InstallState.Installed) ||
-        (localEnginePackaged && localEngineState is XiangqiEngineWeights.InstallState.NotInstalled)
+        (localEnginePackaged && localEngineState is EngineWeights.InstallState.Installed) ||
+        (localEnginePackaged && localEngineState is EngineWeights.InstallState.NotInstalled)
 
     Row(
         modifier = Modifier
@@ -251,7 +251,7 @@ private fun SourceRow(
                 )
             }
             if (source == XiangqiAiSource.LocalEngine &&
-                localEngineState is XiangqiEngineWeights.InstallState.Downloading
+                localEngineState is EngineWeights.InstallState.Downloading
             ) {
                 val fraction =
                     if (localEngineState.total > 0) {

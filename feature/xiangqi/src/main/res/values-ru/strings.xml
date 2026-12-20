@@ -338,7 +338,7 @@
     <string name="xiangqi_ai_local_engine_swap_message">Сеть нестабильна — продолжаем на локальном движке: %1$s</string>
     <string name="xiangqi_ai_local_engine_swap_title">Переключено на локальный движок</string>
     <string name="xiangqi_ai_source_local_engine">Локальный движок</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish на устройстве · играет офлайн</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s на устройстве · играет офлайн</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Загрузка данных движка…</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Не загружено · ~10,7 МБ · нажмите для загрузки</string>
     <string name="xiangqi_ai_source_local_engine_ready">Готово · работает офлайн</string>

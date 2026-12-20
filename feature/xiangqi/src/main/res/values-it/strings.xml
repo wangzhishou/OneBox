@@ -54,7 +54,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">Motore scacchistico professionale · richiede connessione</string>
     <string name="xiangqi_ai_source_local_engine">Motore locale</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish sul dispositivo · gioco offline</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s sul dispositivo · gioco offline</string>
     <string name="xiangqi_ai_source_local_engine_ready">Pronto · funziona anche offline</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Non scaricato · circa 10,7 MB · tocca per scaricare</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Download dei dati del motore in corso…</string>

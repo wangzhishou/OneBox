@@ -54,7 +54,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">เอนจินหมากรุกมืออาชีพ · ต้องเชื่อมต่ออินเทอร์เน็ต</string>
     <string name="xiangqi_ai_source_local_engine">เอนจินในเครื่อง</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish บนอุปกรณ์ · เล่นออฟไลน์</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s บนอุปกรณ์ · เล่นออฟไลน์</string>
     <string name="xiangqi_ai_source_local_engine_ready">พร้อมใช้งาน · เล่นได้แม้ไม่มีเน็ต</string>
     <string name="xiangqi_ai_source_local_engine_need_download">ยังไม่ดาวน์โหลด · ประมาณ 10.7 MB · แตะเพื่อดาวน์โหลด</string>
     <string name="xiangqi_ai_source_local_engine_downloading">กำลังดาวน์โหลดข้อมูลเอนจิน…</string>

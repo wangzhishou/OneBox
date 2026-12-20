@@ -73,7 +73,7 @@
     <string name="xiangqi_ai_source_pikafish">Pikafish</string>
     <string name="xiangqi_ai_source_engine_desc">Engine cờ tướng chuyên nghiệp · Cần mạng</string>
     <string name="xiangqi_ai_source_local_engine">Engine cục bộ</string>
-    <string name="xiangqi_ai_source_local_engine_desc">Fairy-Stockfish trên thiết bị · Đấu ngoại tuyến</string>
+    <string name="xiangqi_ai_source_local_engine_desc">%1$s trên thiết bị · Đấu ngoại tuyến</string>
     <string name="xiangqi_ai_source_local_engine_ready">Sẵn sàng · Ngắt mạng vẫn chơi được</string>
     <string name="xiangqi_ai_source_local_engine_need_download">Chưa tải · Khoảng 10.7 MB · Nhấn để tải</string>
     <string name="xiangqi_ai_source_local_engine_downloading">Đang tải dữ liệu engine…</string>

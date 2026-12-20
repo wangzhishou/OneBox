@@ -145,6 +145,7 @@ enum class StorageDirectory(
         relativePath = "models/cutout",
         legacyDirs = listOf(LegacyDirRef(LegacyRoot.FILES_DIR, "cutout_models")),
     ),
+    BOARD_WEIGHTS(tier = StorageTier.MODELS, relativePath = "models/board"),
     XIANGQI_WEIGHTS(
         tier = StorageTier.MODELS,
         relativePath = "models/xiangqi",

@@ -43,6 +43,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class EngineMoveChooser @Inject constructor(
+    private val local: com.wanbaohe.boardgame.engine.BoardEngines,
     private val boardGameEngineService: BoardGameEngineService,
     dispatchersHolder: DispatchersHolder,
 ) : DispatchersHolder by dispatchersHolder {
@@ -56,6 +57,18 @@ class EngineMoveChooser @Inject constructor(
         engineId: String,
     ): MoveDecision? {
         if (legalMoves.isEmpty()) return null
+
+        if (engineId.equals(local.rapfi.title, ignoreCase = true) &&
+            withContext(ioDispatcher) { local.rapfi.ready() }
+        ) {
+            val best = localMove(boardState)
+            val move = best?.let { matchMove(it, legalMoves) }
+            return if (move != null) {
+                MoveDecision(move, "local $engineId", "bestmove=$best", fallbackUsed = false)
+            } else {
+                GomokuMoveFallback.decision(boardState, legalMoves)?.copy(fallbackUsed = true)
+            }
+        }
 
         val request = BoardGameEngineRequest(
             fen = fen,
@@ -110,6 +123,21 @@ class EngineMoveChooser @Inject constructor(
         val key = bestmove.trim()
         if (key.isEmpty()) return null
         return legalMoves.firstOrNull { it.notationUcci.trim().equals(key, ignoreCase = true) }
+    }
+
+    private suspend fun localMove(state: BoardState): String? {
+        val board = if (state.placedCount() == 0) "BEGIN" else buildString {
+            appendLine("BOARD")
+            state.board.forEachIndexed { index, side ->
+                if (side != null) appendLine("${index % 15},${index / 15},${if (side == state.sideToMove) 1 else 2}")
+            }
+            append("DONE")
+        }
+        val coords = local.gomoku(board, DEFAULT_MOVE_TIME_MS)?.split(',') ?: return null
+        if (coords.size != 2) return null
+        val file = coords[0].toIntOrNull()?.takeIf { it in 0..14 } ?: return null
+        val rank = coords[1].toIntOrNull()?.takeIf { it in 0..14 } ?: return null
+        return com.wanbaohe.gomoku.domain.model.BoardPoint(file, rank).toCoordinate()
     }
 
     companion object {

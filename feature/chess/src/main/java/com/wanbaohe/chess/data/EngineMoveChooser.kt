@@ -42,6 +42,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class EngineMoveChooser @Inject constructor(
+    private val local: com.wanbaohe.boardgame.engine.BoardEngines,
     private val boardGameEngineService: BoardGameEngineService,
     dispatchersHolder: DispatchersHolder,
 ) : DispatchersHolder by dispatchersHolder {
@@ -55,6 +56,18 @@ class EngineMoveChooser @Inject constructor(
         engineId: String,
     ): MoveDecision? {
         if (legalMoves.isEmpty()) return null
+
+        if (engineId.equals(local.stockfish.title, ignoreCase = true) &&
+            withContext(ioDispatcher) { local.stockfish.ready() }
+        ) {
+            val best = local.chess(fen, DEFAULT_MOVE_TIME_MS)
+            val move = best?.let { matchMove(it, legalMoves) }
+            return if (move != null) {
+                MoveDecision(move, "local $engineId", "bestmove=$best", fallbackUsed = false)
+            } else {
+                ChessMoveFallback.decision(boardState, legalMoves)?.copy(fallbackUsed = true)
+            }
+        }
 
         val request = BoardGameEngineRequest(
             fen = fen,

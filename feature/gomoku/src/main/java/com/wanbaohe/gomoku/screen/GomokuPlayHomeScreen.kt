@@ -188,7 +188,9 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
             EngineSlot.DUEL_A -> duelA
             EngineSlot.DUEL_B -> duelB
         }
-        GomokuOpponentPicker(component.preparationAiConfig(side), engine, engines, models,
+        GomokuOpponentPicker(
+            component.engineState,
+            component.preparationAiConfig(side), engine, engines, models,
             { component.switchPreparationAi(side, it) },
             { selected, model -> component.switchPreparationModel(side, selected, model) },
             { pickingSide = null })

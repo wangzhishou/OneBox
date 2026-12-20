@@ -595,6 +595,7 @@ internal fun directoryLabel(directory: StorageDirectory): String = when (directo
     StorageDirectory.LLM_INFERENCE_CACHE -> stringResource(R.string.clear_space_dir_llm_inference_cache)
     StorageDirectory.OCR_MODELS -> stringResource(R.string.clear_space_dir_ocr_models)
     StorageDirectory.CUTOUT_MODELS -> stringResource(R.string.clear_space_dir_cutout_models)
+    StorageDirectory.BOARD_WEIGHTS -> stringResource(R.string.profile_item_local_models)
     StorageDirectory.XIANGQI_WEIGHTS -> stringResource(R.string.clear_space_dir_xiangqi_weights)
     else -> directory.relativePath
 }

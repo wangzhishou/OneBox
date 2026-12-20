@@ -104,6 +104,7 @@ fun GomokuSettingsScreen(
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()
         GomokuOpponentPicker(
+            component.engineState,
             config = GameAiPlayerConfig.capture(aiConfig.sourceFor(slot), engine),
             workingEngine = engine,
             allEngines = engines,

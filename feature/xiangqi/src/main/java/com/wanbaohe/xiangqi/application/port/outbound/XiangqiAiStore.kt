@@ -22,7 +22,7 @@ package com.wanbaohe.xiangqi.application.port.outbound
 import kotlinx.coroutines.flow.Flow
 
 /**
- * 象棋专用走棋 AI 配置（与聊天工作槽分离）。默认 Pikafish。
+ * 象棋专用走棋 AI 配置（与聊天工作槽分离）。未指定对手时优先使用已安装的本地引擎。
  */
 data class XiangqiAiConfig(
     val fastSource: XiangqiAiSource = XiangqiAiSource.default,
@@ -33,12 +33,6 @@ data class XiangqiAiConfig(
         EngineSlot.FAST -> fastSource
         EngineSlot.DUEL_A -> duelASource
         EngineSlot.DUEL_B -> duelBSource
-    }
-
-    fun withSource(slot: EngineSlot, source: XiangqiAiSource): XiangqiAiConfig = when (slot) {
-        EngineSlot.FAST -> copy(fastSource = source)
-        EngineSlot.DUEL_A -> copy(duelASource = source)
-        EngineSlot.DUEL_B -> copy(duelBSource = source)
     }
 
     /** 人机对弈只用 FAST 槽 */
@@ -58,5 +52,5 @@ data class XiangqiAiConfig(
 interface XiangqiAiStore {
     fun observe(): Flow<XiangqiAiConfig>
     suspend fun get(): XiangqiAiConfig
-    suspend fun update(config: XiangqiAiConfig)
+    suspend fun update(slot: EngineSlot, source: XiangqiAiSource)
 }

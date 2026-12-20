@@ -275,17 +275,7 @@ data class RemoteConfig(
      */
     val poemApiUrl: String? = null,
 
-    /**
-     * 端侧象棋引擎(Fairy-Stockfish)NNUE 权重的下载地址，动态下发。
-     *
-     * 不写死在代码里是为了留出换源余地:国内直连 Cloudflare R2 若速度不理想、或某个域名
-     * 不可达,可以在 CMS 侧改一个值就切到镜像(OSS/CDN),无需发版。
-     * 国内外是两套后端(api.wanbaohe.com / api.oneboxable.com),同一个 key 可以各下发各的地址。
-     *
-     * 只下发 URL、不包含校验信息:换源时文件内容不变,权重长度与 sha256 仍由客户端常量校验
-     * (权重文件名内嵌 sha256,换文件必然要发版,不属于远程配置要解决的场景)。
-     * 未下发或为空时回退 `XiangqiEngineWeights.DEFAULT_DOWNLOAD_URL`(feature/xiangqi)。
-     */
+    /** 中国象棋 Fairy-Stockfish 权重地址。其他棋类字段追加在 Parcelable 末尾。 */
     val xiangqiEngineWeightsUrl: String? = null,
 
     /**
@@ -451,7 +441,16 @@ data class RemoteConfig(
      * 端侧语音转录旧版兼容模型下载地址（Whisper Tiny，供旧客户端与已安装模型使用）。
      * 未下发或为空时回退 LocalAsrModel.legacyDefaultDownloadUrl。必须追加在 Parcelable 末尾。
      */
-    val localAsrLegacyModelUrl: String? = null
+    val localAsrLegacyModelUrl: String? = null,
+
+    /**
+     * 围棋 KataGo、五子棋 Rapfi、国际象棋 Stockfish 权重镜像地址。
+     * 与中国象棋一样，缺失或 null 保留上次配置，空字符串恢复内置源。
+     * 仅允许换源，文件长度和 SHA-256 仍由客户端校验。
+     */
+    val weiqiEngineWeightsUrl: String? = null,
+    val gomokuEngineWeightsUrl: String? = null,
+    val chessEngineWeightsUrl: String? = null,
 ) : Parcelable {
 
     /**
@@ -459,7 +458,7 @@ data class RemoteConfig(
      *
      * Contract — for each field, override current value **iff** the network side
      * has a configured value AND that value differs from the current one:
-     * - "Configured" = non-null (and non-blank for `String`).
+     * - "Configured" = non-null (and non-blank for `String` except explicit board engine URL resets).
      * - "Differs"    = `netValue != currentValue` via `equals`.
      *
      * Otherwise the current value is preserved. This avoids two failure modes:
@@ -519,7 +518,10 @@ data class RemoteConfig(
         enableAgentSensitiveCheck = mergeField(net.enableAgentSensitiveCheck, enableAgentSensitiveCheck),
         wechatGroupQrcodeUrl = mergeField(net.wechatGroupQrcodeUrl, wechatGroupQrcodeUrl) { !it.isNullOrBlank() },
         poemApiUrl = mergeField(net.poemApiUrl, poemApiUrl) { !it.isNullOrBlank() },
-        xiangqiEngineWeightsUrl = mergeField(net.xiangqiEngineWeightsUrl, xiangqiEngineWeightsUrl) { !it.isNullOrBlank() },
+        xiangqiEngineWeightsUrl = mergeField(net.xiangqiEngineWeightsUrl, xiangqiEngineWeightsUrl),
+        weiqiEngineWeightsUrl = mergeField(net.weiqiEngineWeightsUrl, weiqiEngineWeightsUrl),
+        gomokuEngineWeightsUrl = mergeField(net.gomokuEngineWeightsUrl, gomokuEngineWeightsUrl),
+        chessEngineWeightsUrl = mergeField(net.chessEngineWeightsUrl, chessEngineWeightsUrl),
         ocrModelPackUrl = mergeField(net.ocrModelPackUrl, ocrModelPackUrl) { !it.isNullOrBlank() },
         localChatGemma3ModelUrl = mergeField(net.localChatGemma3ModelUrl, localChatGemma3ModelUrl) { !it.isNullOrBlank() },
         localChatQwen3ModelUrl = mergeField(net.localChatQwen3ModelUrl, localChatQwen3ModelUrl) { !it.isNullOrBlank() },
@@ -598,6 +600,9 @@ data class RemoteConfig(
                 wechatGroupQrcodeUrl == other.wechatGroupQrcodeUrl &&
                 poemApiUrl == other.poemApiUrl &&
                 xiangqiEngineWeightsUrl == other.xiangqiEngineWeightsUrl &&
+                weiqiEngineWeightsUrl == other.weiqiEngineWeightsUrl &&
+                gomokuEngineWeightsUrl == other.gomokuEngineWeightsUrl &&
+                chessEngineWeightsUrl == other.chessEngineWeightsUrl &&
                 ocrModelPackUrl == other.ocrModelPackUrl &&
                 localChatGemma3ModelUrl == other.localChatGemma3ModelUrl &&
                 localChatQwen3ModelUrl == other.localChatQwen3ModelUrl &&
@@ -662,6 +667,9 @@ data class RemoteConfig(
             wechatGroupQrcodeUrl,
             poemApiUrl,
             xiangqiEngineWeightsUrl,
+            weiqiEngineWeightsUrl,
+            gomokuEngineWeightsUrl,
+            chessEngineWeightsUrl,
             ocrModelPackUrl,
             localChatGemma3ModelUrl,
             localChatQwen3ModelUrl,

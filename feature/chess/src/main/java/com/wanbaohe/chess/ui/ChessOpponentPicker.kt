@@ -20,6 +20,9 @@
 package com.wanbaohe.chess.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import com.wanbaohe.boardgame.engine.EngineWeights
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +42,7 @@ import com.wanbaohe.chess.application.port.outbound.ChessAiSource
 
 @Composable
 fun ChessOpponentPicker(
+    engineState: StateFlow<EngineWeights.InstallState>,
     config: GameAiPlayerConfig,
     workingEngine: AiEngine,
     allEngines: List<AiEngine>,
@@ -64,6 +68,7 @@ fun ChessOpponentPicker(
             onDismiss = { selected -> if (!selected) pickingModel = false },
         )
     } else {
+        val offline = engineState.collectAsState().value is EngineWeights.InstallState.Installed
         val sources = ChessAiSource.presets
         val items = sources.map { source ->
             when (source) {
@@ -77,7 +82,9 @@ fun ChessOpponentPicker(
                 )
                 is ChessAiSource.RemoteEngine -> AiPickerItem(
                     title = stringResource(R.string.chess_ai_source_engine_name),
-                    subtitle = stringResource(R.string.chess_ai_source_engine_desc),
+                    subtitle = stringResource(
+                        if (offline) com.shifenmiao.core.R.string.local_tips else R.string.chess_ai_source_engine_desc
+                    ),
                     tags = listOf(AiSourceTag(stringResource(R.string.chess_ai_tag_free), Color(0xFF3D8B7A))),
                 )
             }

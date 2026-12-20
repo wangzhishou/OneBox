@@ -32,7 +32,7 @@ import com.shifenmiao.model.ai.AiRequestProtocol
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.application.dto.GameAiPlayerConfig
 import com.wanbaohe.xiangqi.application.port.outbound.XiangqiAiSource
-import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
+import com.wanbaohe.boardgame.engine.EngineWeights
 
 @Composable
 fun XiangqiOpponentPicker(
@@ -41,7 +41,7 @@ fun XiangqiOpponentPicker(
     allEngines: List<AiEngine>,
     modelsByProvider: Map<String, List<AiModel>>,
     localEnginePackaged: Boolean,
-    localEngineState: XiangqiEngineWeights.InstallState,
+    localEngineState: EngineWeights.InstallState,
     onSourceSelected: (XiangqiAiSource) -> Unit,
     onModelSelected: (AiEngine, AiModel) -> Unit,
     onDismiss: () -> Unit,

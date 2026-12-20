@@ -193,6 +193,7 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
             EngineSlot.DUEL_B -> duelB
         }
         ChessOpponentPicker(
+            component.engineState,
             config = component.preparationAiConfig(side),
             workingEngine = engine,
             allEngines = engines,

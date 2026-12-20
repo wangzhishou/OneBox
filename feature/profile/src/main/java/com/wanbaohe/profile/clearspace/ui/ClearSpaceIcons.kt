@@ -59,6 +59,7 @@ internal fun storageItemIcon(directory: StorageDirectory): ImageVector = when (d
     StorageDirectory.LLM_INFERENCE_CACHE -> Icons.Outlined.LineMemory
     StorageDirectory.OCR_MODELS -> Icons.Outlined.LineOcrDocument
     StorageDirectory.CUTOUT_MODELS -> Icons.Outlined.LineContentCut
+    StorageDirectory.BOARD_WEIGHTS -> Icons.Outlined.LineXiangqi
     StorageDirectory.XIANGQI_WEIGHTS -> Icons.Outlined.LineXiangqi
     StorageDirectory.DOWNLOADED_FONTS -> Icons.Outlined.LineFont
     StorageDirectory.TEXT_CARD_PAPERS -> Icons.Outlined.LineTextCard
