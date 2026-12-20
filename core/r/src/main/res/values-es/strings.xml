@@ -2714,6 +2714,8 @@
 
     <string name="selfie_light">Luz de relleno para selfies</string>
     <string name="selfie_light_description">Luz suave y ambiental a pantalla completa con vista previa frontal</string>
+    <string name="app_manager">Gestor de apps</string>
+    <string name="app_manager_description">Explora apps instaladas, extrae APK/APKS e iconos y analiza ABI, compatibilidad 16KB, librerías .so, SDK y componentes.</string>
     <string name="item_list_style">Diseño de lista</string>
     <string name="item_style_grid">Rejilla</string>
     <string name="item_style_capsule">Cápsulas</string>

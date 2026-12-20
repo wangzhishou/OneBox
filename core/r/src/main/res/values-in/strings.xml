@@ -2703,6 +2703,8 @@
 
     <string name="selfie_light">Lampu Selfie</string>
     <string name="selfie_light_description">Cahaya lembut dan suasana layar penuh dengan pratinjau kamera depan</string>
+    <string name="app_manager">Pengelola Aplikasi</string>
+    <string name="app_manager_description">Kelola aplikasi terpasang, ekstrak APK/APKS &amp; ikon, serta analisis ABI, kompatibilitas 16KB, pustaka .so, SDK, dan komponen.</string>
     <string name="item_list_style">Tata letak daftar</string>
     <string name="item_style_grid">Kisi</string>
     <string name="item_style_capsule">Kapsul</string>

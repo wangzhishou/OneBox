@@ -2748,6 +2748,8 @@
 
     <string name="selfie_light">Подсветка для селфи</string>
     <string name="selfie_light_description">Мягкий и цветной полноэкранный свет с предпросмотром фронтальной камеры</string>
+    <string name="app_manager">Менеджер приложений</string>
+    <string name="app_manager_description">Просмотр приложений, извлечение APK/APKS и иконок, анализ ABI, 16KB-выравнивания, библиотек .so, SDK и компонентов.</string>
     <string name="item_list_style">Вид списка</string>
     <string name="item_style_grid">Сетка</string>
     <string name="item_style_capsule">Капсулы</string>

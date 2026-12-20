@@ -2701,6 +2701,8 @@
 
     <string name="selfie_light">Đèn trợ sáng selfie</string>
     <string name="selfie_light_description">Ánh sáng dịu và đèn màu toàn màn hình kèm khung xem trước camera trước</string>
+    <string name="app_manager">Quản lý ứng dụng</string>
+    <string name="app_manager_description">Xem ứng dụng đã cài, trích xuất APK/APKS và biểu tượng, phân tích ABI, chuẩn 16KB, thư viện .so, SDK và thành phần.</string>
     <string name="item_list_style">Bố cục danh sách</string>
     <string name="item_style_grid">Lưới</string>
     <string name="item_style_capsule">Dạng viên</string>

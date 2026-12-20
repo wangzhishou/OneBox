@@ -2714,6 +2714,8 @@
 
     <string name="selfie_light">Selfie-Aufhelllicht</string>
     <string name="selfie_light_description">Vollbild-Softlight und Stimmungslicht mit Frontkamera-Selfie-Vorschau</string>
+    <string name="app_manager">App-Verwaltung</string>
+    <string name="app_manager_description">Installierte Apps verwalten, APK/APKS &amp; Icons exportieren sowie ABI, 16KB-Ausrichtung, .so-Bibliotheken, SDKs und Komponenten prüfen.</string>
     <string name="item_list_style">Listenlayout</string>
     <string name="item_style_grid">Raster</string>
     <string name="item_style_capsule">Chips</string>

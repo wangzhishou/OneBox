@@ -2714,6 +2714,8 @@
 
     <string name="selfie_light">Selfie Dolgu Işığı</string>
     <string name="selfie_light_description">Ön kamera önizlemeli tam ekran yumuşak ve ambiyans ışığı</string>
+    <string name="app_manager">Uygulama Yöneticisi</string>
+    <string name="app_manager_description">Yüklü uygulamaları yönetin, APK/APKS ve simge çıkarın; ABI, 16KB uyumu, .so kütüphaneleri, SDK ve bileşenleri inceleyin.</string>
     <string name="item_list_style">Liste düzeni</string>
     <string name="item_style_grid">Izgara</string>
     <string name="item_style_capsule">Kapsül</string>

@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -389,6 +390,7 @@ private fun EnhancedModalSheetImpl(
         },
     )
     var isAnimating by remember { mutableStateOf(false) }
+    var hideRetryTrigger by remember { mutableIntStateOf(0) }
     // 标记是否至少启动过一次 show(): 用来区分「首次入场尚未开始展开」与「用户点遮罩/下滑收起完成」,
     // 从而无需靠 delay(600ms) 猜测首帧展开时机.
     var hasAttemptedShow by remember { mutableStateOf(false) }
@@ -396,11 +398,12 @@ private fun EnhancedModalSheetImpl(
     val currentOnVisibleChange by rememberUpdatedState(onVisibleChange)
     val currentOnHidden by rememberUpdatedState(onHidden)
 
-    LaunchedEffect(visible, cancelable, dragToDismissEnabled) {
+    LaunchedEffect(visible, cancelable, dragToDismissEnabled, hideRetryTrigger) {
         internalCancelable.value = !visible || (cancelable && dragToDismissEnabled)
         if (visible) {
             hasAttemptedShow = true
             hasNotifiedHidden = false
+            hideRetryTrigger = 0
         }
         isAnimating = true
         try {
@@ -432,6 +435,11 @@ private fun EnhancedModalSheetImpl(
                 hasNotifiedHidden = true
                 currentOnHidden?.invoke()
             }
+        } else if (!visible && sheetState.isVisible && hideRetryTrigger < 3) {
+            // 若 hide() 在切 Activity 返回或内容高度变化触发 anchor 重算时被 MutatorMutex 取消,
+            // 动画稳定后通过 hideRetryTrigger 触发上面的动画协程补一次收口隐藏,
+            // 避免在本 effect 内部直接调 hide() 导致 progress/isAnimationRunning 键变化引发自取消.
+            hideRetryTrigger++
         }
     }
 

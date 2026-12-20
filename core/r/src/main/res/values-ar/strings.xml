@@ -2776,6 +2776,8 @@
 
     <string name="selfie_light">إضاءة سيلفي</string>
     <string name="selfie_light_description">إضاءة ناعمة ومحيطية بملء الشاشة مع معاينة السيلفي بالكاميرا الأمامية</string>
+    <string name="app_manager">إدارة التطبيقات</string>
+    <string name="app_manager_description">تصفح التطبيقات المثبتة، واستخرج حزم APK/APKS والأيقونات، وافحص توافق 16KB ومكتبات .so وSDK والمكونات.</string>
     <string name="item_list_style">تخطيط القائمة</string>
     <string name="item_style_grid">شبكة</string>
     <string name="item_style_capsule">كبسولات</string>

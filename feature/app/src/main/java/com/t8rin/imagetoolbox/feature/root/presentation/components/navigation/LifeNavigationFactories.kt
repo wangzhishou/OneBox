@@ -57,6 +57,7 @@ import com.wanbaohe.camera.watermark.presentation.screenLogic.CameraWatermarkCom
 import com.wanbaohe.selfielight.presentation.screenLogic.SelfieLightComponent
 import com.wanbaohe.cloud.storage.screenLogic.CloudStorageComponent
 import com.wanbaohe.compass.component.CompassComponent
+import com.wanbaohe.appmanager.component.AppManagerComponent
 import com.wanbaohe.devicestatus.component.DeviceStatusComponent
 import com.wanbaohe.measurement.component.MeasurementComponent
 import com.wanbaohe.deadpixeltest.component.DeadPixelTestComponent
@@ -131,6 +132,7 @@ class LifeNavigationFactories @Inject constructor(
     val onDeviceOcrComponentFactory: OnDeviceOcrComponent.Factory,
     val compassComponentFactory: CompassComponent.Factory,
     val deviceStatusComponentFactory: DeviceStatusComponent.Factory,
+    val appManagerComponentFactory: AppManagerComponent.Factory,
     val speedTestComponentFactory: SpeedTestComponent.Factory,
     val measurementComponentFactory: MeasurementComponent.Factory,
     val teleprompterComponentFactory: TeleprompterComponent.Factory,

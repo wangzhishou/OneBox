@@ -2703,6 +2703,8 @@
 
     <string name="selfie_light">셀카 조명</string>
     <string name="selfie_light_description">전면 카메라 미리보기와 함께 쓰는 전체 화면 소프트·분위기 보정 조명</string>
+    <string name="app_manager">앱 관리</string>
+    <string name="app_manager_description">설치된 앱 관리, APK/APKS 및 아이콘 추출, ABI·16KB 정렬·네이티브(.so)·SDK·4대 컴포넌트 분석.</string>
     <string name="item_list_style">목록 스타일</string>
     <string name="item_style_grid">격자</string>
     <string name="item_style_capsule">캡슐</string>

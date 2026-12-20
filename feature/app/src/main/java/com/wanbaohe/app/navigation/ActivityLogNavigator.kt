@@ -82,6 +82,7 @@ object ActivityLogNavigator {
             ActivityCategory.VIDEO_TOOLS -> resolveVideoTools(payload)
             ActivityCategory.AUDIO_EDIT -> resolveByScreenRoute(entry) ?: Screen.VoiceStudio()
             ActivityCategory.PASSWORD_VAULT -> resolvePasswordVault(payload)
+            ActivityCategory.APP_MANAGER -> Screen.AppManager
             else -> resolveByScreenRoute(entry)
         }
     }

@@ -1758,6 +1758,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("AppManager")
+    data object AppManager : Screen(
+        id = 1137,
+        title = com.shifenmiao.core.R.string.app_manager,
+        subtitle = com.shifenmiao.core.R.string.app_manager_description,
+    )
+
+    @Serializable
     @SerialName("DeadPixelTest")
     data object DeadPixelTest : Screen(
         id = 1081,

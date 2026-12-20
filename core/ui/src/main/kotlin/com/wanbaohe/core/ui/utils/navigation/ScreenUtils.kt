@@ -365,6 +365,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.UnitConverter -> "UnitConverter"
     is Screen.Compass -> "Compass"
     is Screen.DeviceStatus -> "DeviceStatus"
+    is Screen.AppManager -> "AppManager"
     is Screen.DeadPixelTest -> "DeadPixelTest"
     is Screen.Bookkeeping -> "Bookkeeping"
     is Screen.HouseholdItems -> "HouseholdItems"
@@ -557,6 +558,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.CloudStorage -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudStorage
     is Screen.Compass -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompass
     is Screen.DeviceStatus -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhone
+    is Screen.AppManager -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApp
     is Screen.DeadPixelTest -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeadPixelTest
     is Screen.Minesweeper -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMinesweeper
     is Screen.Sudoku -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGrid4x4
@@ -914,6 +916,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.CloudStorage(),
                     Screen.Compass,
                     Screen.DeviceStatus,
+                    Screen.AppManager,
                     Screen.DeadPixelTest,
                     Screen.Minesweeper,
                     Screen.Sudoku,

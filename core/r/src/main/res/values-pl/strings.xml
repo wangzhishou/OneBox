@@ -2650,6 +2650,8 @@
 
     <string name="selfie_light">Światło do selfie</string>
     <string name="selfie_light_description">Pełnoekranowe miękkie i nastrojowe doświetlenie z podglądem przedniego aparatu</string>
+    <string name="app_manager">Menedżer aplikacji</string>
+    <string name="app_manager_description">Przeglądaj zainstalowane aplikacje, wyodrębniaj APK/APKS i ikony oraz analizuj ABI, zgodność 16KB, biblioteki .so, SDK i komponenty.</string>
     <string name="item_list_style">Układ listy</string>
     <string name="item_style_grid">Siatka</string>
     <string name="item_style_capsule">Kapsułki</string>

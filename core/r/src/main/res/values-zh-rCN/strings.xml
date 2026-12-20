@@ -2863,6 +2863,8 @@
 
     <string name="selfie_light">自拍补光灯</string>
     <string name="selfie_light_description">全屏柔和补光与氛围灯效，前置小窗实时自拍</string>
+    <string name="app_manager">应用管理</string>
+    <string name="app_manager_description">查看已安装应用、提取安装包与图标，解析 ABI / 16KB 适配、原生库、SDK 与四大组件。</string>
     <string name="item_list_style">列表样式</string>
     <string name="item_style_grid">网格</string>
     <string name="item_style_capsule">胶囊</string>

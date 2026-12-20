@@ -1101,6 +1101,36 @@ class ActivityLogRecorder @Inject constructor(
         )
     }
 
+    /**
+     * 记录应用管理导出操作（提取 APK / APKS / 图标 PNG）。
+     */
+    suspend fun recordAppExport(
+        packageName: String,
+        actionType: String,
+        title: String,
+        description: String,
+        appTitle: String,
+        timestamp: Date = Date(),
+    ) {
+        val payload = JSONObject().apply {
+            put("packageName", packageName)
+            put("actionType", actionType)
+        }.toString()
+
+        repository.record(
+            ActivityLogEntry(
+                category = ActivityCategory.APP_MANAGER,
+                title = title,
+                appTitle = appTitle,
+                description = description.ifBlank { title },
+                screenRoute = "",
+                payload = payload,
+                dedupKey = "app_manager_${actionType}_${packageName}_${timestamp.time}",
+                createdAt = timestamp,
+            )
+        )
+    }
+
     // ── 按 conversationId 删除（AI 场景） ────────────
 
     suspend fun deleteAiChatLog(conversationId: String) {

@@ -2714,6 +2714,8 @@
 
     <string name="selfie_light">Lumière selfie</string>
     <string name="selfie_light_description">Éclairage doux et ambiant plein écran avec aperçu caméra frontale</string>
+    <string name="app_manager">Gestionnaire d\'apps</string>
+    <string name="app_manager_description">Parcourez vos applications, extrayez APK/APKS et icônes, et analysez ABI, alignement 16KB, bibliothèques .so, SDK et composants.</string>
     <string name="item_list_style">Affichage de la liste</string>
     <string name="item_style_grid">Grille</string>
     <string name="item_style_capsule">Pastilles</string>

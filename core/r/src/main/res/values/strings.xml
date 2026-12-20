@@ -2899,6 +2899,8 @@
 
     <string name="selfie_light">Selfie Fill Light</string>
     <string name="selfie_light_description">Full-screen soft fill and ambient light with front camera selfie preview</string>
+    <string name="app_manager">App Manager</string>
+    <string name="app_manager_description">Browse installed apps, extract APK/APKS &amp; icons, inspect ABI/16KB alignment, native libraries, SDKs and components.</string>
     <string name="item_list_style">List layout</string>
     <string name="item_style_grid">Grid</string>
     <string name="item_style_capsule">Pills</string>

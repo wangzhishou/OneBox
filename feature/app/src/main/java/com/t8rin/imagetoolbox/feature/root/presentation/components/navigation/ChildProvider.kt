@@ -1349,6 +1349,13 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.AppManager -> NavigationChild.AppManager(
+            component = lifeFactories.get().appManagerComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack
+            )
+        )
+
         is Screen.MeasurementTools -> NavigationChild.MeasurementTools(
             measurementComponent = lifeFactories.get().measurementComponentFactory(
                 componentContext = componentContext,

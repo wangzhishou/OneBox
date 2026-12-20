@@ -64,6 +64,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ImageToText
 import com.t8rin.imagetoolbox.core.resources.icons.TaijiBagua
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccountBalance
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAltitude
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalculate
@@ -74,6 +75,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnakeGame
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudStorage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDashboardCustomize
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDataObject
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGrid4x4
@@ -753,6 +755,18 @@ private data class DemoNavigationEntry(
 
 private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
     DemoNavigationEntry(
+        getString(R.string.app_manager),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApp,
+    ) { Screen.AppManager },
+    DemoNavigationEntry(
+        getString(R.string.selfie_light),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSelfieLight,
+    ) { Screen.SelfieLight },
+    DemoNavigationEntry(
+        getString(R.string.text_studio_title),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDataObject,
+    ) { Screen.TextStudio() },
+    DemoNavigationEntry(
         getString(R.string.video_tools_title),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie,
     ) { Screen.VideoTools() },
@@ -788,10 +802,6 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
     DemoNavigationEntry("万年历", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar) { Screen.Calendar() },
     DemoNavigationEntry("日程中心", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar) { Screen.Schedule() },
     DemoNavigationEntry("屏幕坏点检测", com.t8rin.imagetoolbox.core.resources.Icons.Rounded.BrokenImageAlt) { Screen.DeadPixelTest },
-    DemoNavigationEntry(
-        getString(R.string.selfie_light),
-        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSelfieLight,
-    ) { Screen.SelfieLight },
     DemoNavigationEntry("记账本", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping) { Screen.Bookkeeping() },
     DemoNavigationEntry("习惯打卡", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckCircleOutline) { Screen.HabitTracker() },
     DemoNavigationEntry("物品管理", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerCabinet) { Screen.HouseholdItems() },

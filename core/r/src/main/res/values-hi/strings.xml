@@ -2714,6 +2714,8 @@
 
     <string name="selfie_light">सेल्फी फिल लाइट</string>
     <string name="selfie_light_description">फ्रंट कैमरा सेल्फी प्रीव्यू के साथ फुल-स्क्रीन सॉफ्ट और एम्बिएंट लाइट</string>
+    <string name="app_manager">ऐप प्रबंधक</string>
+    <string name="app_manager_description">इंस्टॉल ऐप्स देखें, APK/APKS व आइकन निकालें और ABI, 16KB अनुकूलता, .so लाइब्रेरी, SDK व कॉम्पोनेंट जांचें।</string>
     <string name="item_list_style">सूची का लेआउट</string>
     <string name="item_style_grid">ग्रिड</string>
     <string name="item_style_capsule">कैप्सूल</string>

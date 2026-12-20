@@ -2605,6 +2605,8 @@
 
     <string name="selfie_light">Підсвітка для селфі</string>
     <string name="selfie_light_description">Мʼяке й кольорове повноекранне світло з переглядом фронтальної камери</string>
+    <string name="app_manager">Менеджер додатків</string>
+    <string name="app_manager_description">Перегляд додатків, експорт APK/APKS та іконок, аналіз ABI, вирівнювання 16KB, бібліотек .so, SDK і компонентів.</string>
     <string name="item_list_style">Вигляд списку</string>
     <string name="item_style_grid">Сітка</string>
     <string name="item_style_capsule">Капсули</string>

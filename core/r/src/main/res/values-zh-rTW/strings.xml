@@ -2706,6 +2706,8 @@
 
     <string name="selfie_light">自拍補光燈</string>
     <string name="selfie_light_description">全螢幕柔和補光與氛圍燈效，前置小窗即時自拍</string>
+    <string name="app_manager">應用程式管理</string>
+    <string name="app_manager_description">檢視已安裝應用程式、擷取安裝檔與圖示，解析 ABI / 16KB 相容性、原生程式庫、SDK 與四大元件。</string>
     <string name="item_list_style">清單樣式</string>
     <string name="item_style_grid">網格</string>
     <string name="item_style_capsule">膠囊</string>

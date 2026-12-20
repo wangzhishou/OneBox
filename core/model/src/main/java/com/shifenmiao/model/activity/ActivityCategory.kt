@@ -107,6 +107,9 @@ enum class ActivityCategory {
     /** 密码本与 2FA 验证码（仅记操作与条目标题/数量，严禁记录明文密码或密钥） */
     PASSWORD_VAULT,
 
+    /** 应用管理（提取安装包 APK/APKS、提取图标等导出操作） */
+    APP_MANAGER,
+
     /** 其他 / 通用 */
     OTHER;
 

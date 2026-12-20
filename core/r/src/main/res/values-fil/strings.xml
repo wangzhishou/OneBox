@@ -2714,6 +2714,8 @@
 
     <string name="selfie_light">Ilaw Pang-Selfie</string>
     <string name="selfie_light_description">Malambot at ambient na ilaw sa buong screen na may preview ng front camera</string>
+    <string name="app_manager">Tagapamahala ng App</string>
+    <string name="app_manager_description">Tingnan ang mga naka-install na app, mag-extract ng APK/APKS at icon, at suriin ang ABI, 16KB alignment, .so, SDK at mga component.</string>
     <string name="item_list_style">Ayos ng listahan</string>
     <string name="item_style_grid">Grid</string>
     <string name="item_style_capsule">Kapsula</string>

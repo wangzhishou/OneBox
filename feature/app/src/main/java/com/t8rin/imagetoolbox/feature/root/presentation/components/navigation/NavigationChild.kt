@@ -227,6 +227,8 @@ import com.wanbaohe.selfielight.presentation.screen.SelfieLightScreen
 import com.wanbaohe.selfielight.presentation.screenLogic.SelfieLightComponent
 import com.wanbaohe.compass.component.CompassComponent
 import com.wanbaohe.compass.screen.CompassScreen
+import com.wanbaohe.appmanager.component.AppManagerComponent
+import com.wanbaohe.appmanager.screen.AppManagerScreen
 import com.wanbaohe.devicestatus.component.DeviceStatusComponent
 import com.wanbaohe.devicestatus.screen.DeviceStatusScreen
 import com.wanbaohe.cloud.storage.screen.CloudStorageScreen
@@ -1370,6 +1372,15 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             DeviceStatusScreen(component = component)
+        }
+    }
+
+    class AppManager(
+        val component: AppManagerComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            AppManagerScreen(component = component)
         }
     }
 
