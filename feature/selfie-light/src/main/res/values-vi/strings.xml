@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Độ sáng màn hình</string>
+    <string name="selfie_light_softness">Độ dịu ánh sáng</string>
+    <string name="selfie_light_hue">Tông màu đèn</string>
+    <string name="selfie_light_collapse_panel">Thu gọn bảng điều chỉnh</string>
+    <string name="selfie_light_expand_panel">Mở rộng bảng điều chỉnh</string>
+    <string name="selfie_light_timer">Hẹn giờ chụp</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">Lật gương ngang</string>
+    <string name="selfie_light_pure_mode">Chế độ chỉ dùng đèn</string>
+    <string name="selfie_light_show_preview">Hiện khung xem trước selfie</string>
+    <string name="selfie_light_enable_camera">Bật xem trước camera</string>
+    <string name="selfie_light_camera_permission_hint">Vẫn dùng được như đèn màn hình khi chưa cấp quyền camera</string>
+    <string name="selfie_light_view_last_photo">Xem ảnh vừa chụp</string>
+    <string name="selfie_light_recent_photo">Ảnh selfie gần nhất</string>
+    <string name="selfie_light_share">Chia sẻ</string>
+    <string name="selfie_light_open_gallery">Thư viện</string>
+    <string name="selfie_light_close">Đóng</string>
+    <string name="selfie_light_photo_saved">Đã lưu vào thư viện</string>
+    <string name="selfie_light_save_failed">Lưu ảnh thất bại</string>
+    <string name="selfie_light_capture_failed">Chụp ảnh thất bại, vui lòng thử lại</string>
+    <string name="selfie_light_camera_unavailable">Không tìm thấy camera khả dụng</string>
+    <string name="selfie_light_action_failed">Không thể mở ứng dụng</string>
+    <string name="selfie_light_activity_log_desc">Ảnh được chụp bằng Đèn trợ sáng selfie</string>
+    <string name="selfie_light_preset_peach">Hồng đào dịu</string>
+    <string name="selfie_light_preset_pure_white">Trắng tinh khiết</string>
+    <string name="selfie_light_preset_warm_cream">Kem ấm</string>
+    <string name="selfie_light_preset_cyber_violet">Tím neon</string>
+    <string name="selfie_light_preset_lemon_glow">Vàng chanh</string>
+    <string name="selfie_light_preset_rose_pink">Hồng hoàng hôn</string>
+    <string name="selfie_light_preset_lilac_magenta">Tím tử đinh hương</string>
+    <string name="selfie_light_preset_mint_cyan">Xanh bạc hà</string>
+</resources>

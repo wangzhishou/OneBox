@@ -74,6 +74,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerCabinet
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraWatermark
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSelfieLight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChecksumTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCipher
@@ -346,6 +347,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.MarkTodoRouter -> "MarkTodoRouter"
     is Screen.Schedule -> "Schedule"
     is Screen.CameraWatermark -> "CameraWatermark"
+    is Screen.SelfieLight -> "SelfieLight"
     is Screen.LifeTime -> "LifeTime"
     is Screen.IdPhoto -> "IdPhoto"
     is Screen.ImageViewer -> "ImageViewer"
@@ -504,6 +506,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.MarkTodoRouter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSchedule
     is Screen.Schedule -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSchedule
     is Screen.CameraWatermark -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraWatermark
+    is Screen.SelfieLight -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSelfieLight
     is Screen.LifeTime -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLifetime
     is Screen.IdPhoto -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineIdPhoto
     is Screen.ImageViewer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageViewer
@@ -859,6 +862,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     NoiseGeneration,
                     Screen.FileBrowser(),
                     Screen.CameraWatermark(),
+                    Screen.SelfieLight,
                     Screen.IdPhoto()
                 ),
                 title = R.string.create,

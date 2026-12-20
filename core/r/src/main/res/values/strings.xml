@@ -2896,4 +2896,7 @@
     <string name="text_studio_diff_copy_patch">Copy Patch</string>
     <string name="text_studio_diff_export">Export .diff</string>
     <string name="text_studio_diff_identical">No differences found</string>
+
+    <string name="selfie_light">Selfie Fill Light</string>
+    <string name="selfie_light_description">Full-screen soft fill and ambient light with front camera selfie preview</string>
 </resources>

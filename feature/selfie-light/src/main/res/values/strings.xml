@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Screen brightness</string>
+    <string name="selfie_light_softness">Light softness</string>
+    <string name="selfie_light_hue">Light hue</string>
+    <string name="selfie_light_collapse_panel">Collapse controls</string>
+    <string name="selfie_light_expand_panel">Expand controls</string>
+    <string name="selfie_light_timer">Countdown timer</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">Mirror front camera</string>
+    <string name="selfie_light_pure_mode">Pure fill light mode</string>
+    <string name="selfie_light_show_preview">Show selfie preview</string>
+    <string name="selfie_light_enable_camera">Enable camera preview</string>
+    <string name="selfie_light_camera_permission_hint">Still works as a screen fill light without camera access</string>
+    <string name="selfie_light_view_last_photo">View recent photo</string>
+    <string name="selfie_light_recent_photo">Recent selfie</string>
+    <string name="selfie_light_share">Share</string>
+    <string name="selfie_light_open_gallery">Gallery</string>
+    <string name="selfie_light_close">Close</string>
+    <string name="selfie_light_photo_saved">Saved to gallery</string>
+    <string name="selfie_light_save_failed">Failed to save photo</string>
+    <string name="selfie_light_capture_failed">Capture failed, please try again</string>
+    <string name="selfie_light_camera_unavailable">No available camera found</string>
+    <string name="selfie_light_action_failed">Unable to open target app</string>
+    <string name="selfie_light_activity_log_desc">Captured photo with Selfie Fill Light</string>
+    <string name="selfie_light_preset_peach">Peach Soft</string>
+    <string name="selfie_light_preset_pure_white">Pure White</string>
+    <string name="selfie_light_preset_warm_cream">Warm Cream</string>
+    <string name="selfie_light_preset_cyber_violet">Cyber Violet</string>
+    <string name="selfie_light_preset_lemon_glow">Lemon Glow</string>
+    <string name="selfie_light_preset_rose_pink">Rose Pink</string>
+    <string name="selfie_light_preset_lilac_magenta">Lilac Magenta</string>
+    <string name="selfie_light_preset_mint_cyan">Mint Cyan</string>
+</resources>

@@ -2703,4 +2703,7 @@
     <string name="text_studio_diff_copy_patch">複製修補檔</string>
     <string name="text_studio_diff_export">匯出 .diff</string>
     <string name="text_studio_diff_identical">兩段文字完全相同</string>
+
+    <string name="selfie_light">自拍補光燈</string>
+    <string name="selfie_light_description">全螢幕柔和補光與氛圍燈效，前置小窗即時自拍</string>
 </resources>

@@ -2700,4 +2700,7 @@
     <string name="text_studio_diff_copy_patch">パッチをコピー</string>
     <string name="text_studio_diff_export">.diffを書き出し</string>
     <string name="text_studio_diff_identical">差分はありません</string>
+
+    <string name="selfie_light">自撮りライト</string>
+    <string name="selfie_light_description">全画面のソフト補光＆カラーライトとフロントカメラ自撮りプレビュー</string>
 </resources>

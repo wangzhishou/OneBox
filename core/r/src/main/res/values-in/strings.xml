@@ -2700,4 +2700,7 @@
     <string name="text_studio_diff_copy_patch">Salin Patch</string>
     <string name="text_studio_diff_export">Ekspor .diff</string>
     <string name="text_studio_diff_identical">Tidak ada perbedaan</string>
+
+    <string name="selfie_light">Lampu Selfie</string>
+    <string name="selfie_light_description">Cahaya lembut dan suasana layar penuh dengan pratinjau kamera depan</string>
 </resources>

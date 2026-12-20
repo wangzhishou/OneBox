@@ -54,6 +54,7 @@ import com.wanbaohe.householditems.component.HouseholdItemsComponent
 import com.wanbaohe.period.router.screenLogic.PeriodRouterComponent
 import com.wanbaohe.calendar.router.screenLogic.CalendarRouterComponent
 import com.wanbaohe.camera.watermark.presentation.screenLogic.CameraWatermarkComponent
+import com.wanbaohe.selfielight.presentation.screenLogic.SelfieLightComponent
 import com.wanbaohe.cloud.storage.screenLogic.CloudStorageComponent
 import com.wanbaohe.compass.component.CompassComponent
 import com.wanbaohe.devicestatus.component.DeviceStatusComponent
@@ -136,6 +137,7 @@ class LifeNavigationFactories @Inject constructor(
     val aiDetectComponentFactory: AiDetectComponent.Factory,
     val cloudStorageComponentFactory: CloudStorageComponent.Factory,
     val cameraWatermarkComponentFactory: CameraWatermarkComponent.Factory,
+    val selfieLightComponentFactory: SelfieLightComponent.Factory,
     val idPhotoComponentFactory: IdPhotoComponent.Factory,
     val markdownEditorComponentFactory: MarkdownEditorComponent.Factory,
     val plainTextCodeEditorComponentFactory: com.wanbaohe.code.editor.component.CodeEditorComponent.Factory,

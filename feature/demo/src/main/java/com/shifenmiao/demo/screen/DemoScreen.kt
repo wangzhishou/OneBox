@@ -84,6 +84,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMovie
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSelfieLight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerCabinet
@@ -787,6 +788,10 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
     DemoNavigationEntry("万年历", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar) { Screen.Calendar() },
     DemoNavigationEntry("日程中心", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar) { Screen.Schedule() },
     DemoNavigationEntry("屏幕坏点检测", com.t8rin.imagetoolbox.core.resources.Icons.Rounded.BrokenImageAlt) { Screen.DeadPixelTest },
+    DemoNavigationEntry(
+        getString(R.string.selfie_light),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSelfieLight,
+    ) { Screen.SelfieLight },
     DemoNavigationEntry("记账本", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping) { Screen.Bookkeeping() },
     DemoNavigationEntry("习惯打卡", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckCircleOutline) { Screen.HabitTracker() },
     DemoNavigationEntry("物品管理", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerCabinet) { Screen.HouseholdItems() },

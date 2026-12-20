@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">화면 밝기</string>
+    <string name="selfie_light_softness">조명 부드러움</string>
+    <string name="selfie_light_hue">조명 색상</string>
+    <string name="selfie_light_collapse_panel">조절 패널 접기</string>
+    <string name="selfie_light_expand_panel">조절 패널 펼치기</string>
+    <string name="selfie_light_timer">타이머 촬영</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">좌우 반전</string>
+    <string name="selfie_light_pure_mode">순수 조명 모드</string>
+    <string name="selfie_light_show_preview">셀카 미리보기 켜기</string>
+    <string name="selfie_light_enable_camera">카메라 미리보기 켜기</string>
+    <string name="selfie_light_camera_permission_hint">카메라 권한이 없어도 화면 조명으로 사용할 수 있습니다</string>
+    <string name="selfie_light_view_last_photo">최근 촬영 사진 보기</string>
+    <string name="selfie_light_recent_photo">최근 셀카</string>
+    <string name="selfie_light_share">공유</string>
+    <string name="selfie_light_open_gallery">갤러리</string>
+    <string name="selfie_light_close">닫기</string>
+    <string name="selfie_light_photo_saved">갤러리에 저장되었습니다</string>
+    <string name="selfie_light_save_failed">사진 저장에 실패했습니다</string>
+    <string name="selfie_light_capture_failed">촬영에 실패했습니다. 다시 시도해 주세요</string>
+    <string name="selfie_light_camera_unavailable">사용 가능한 카메라가 없습니다</string>
+    <string name="selfie_light_action_failed">앱을 열 수 없습니다</string>
+    <string name="selfie_light_activity_log_desc">셀카 조명으로 사진 촬영</string>
+    <string name="selfie_light_preset_peach">피치 소프트</string>
+    <string name="selfie_light_preset_pure_white">퓨어 화이트</string>
+    <string name="selfie_light_preset_warm_cream">웜 크림</string>
+    <string name="selfie_light_preset_cyber_violet">사이버 바이올렛</string>
+    <string name="selfie_light_preset_lemon_glow">레몬 글로우</string>
+    <string name="selfie_light_preset_rose_pink">로즈 핑크</string>
+    <string name="selfie_light_preset_lilac_magenta">라일락 마젠타</string>
+    <string name="selfie_light_preset_mint_cyan">민트 시안</string>
+</resources>

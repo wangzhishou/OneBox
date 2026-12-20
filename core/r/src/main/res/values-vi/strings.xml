@@ -2698,4 +2698,7 @@
     <string name="text_studio_diff_copy_patch">Sao chép bản vá</string>
     <string name="text_studio_diff_export">Xuất .diff</string>
     <string name="text_studio_diff_identical">Không tìm thấy khác biệt</string>
+
+    <string name="selfie_light">Đèn trợ sáng selfie</string>
+    <string name="selfie_light_description">Ánh sáng dịu và đèn màu toàn màn hình kèm khung xem trước camera trước</string>
 </resources>

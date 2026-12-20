@@ -43,6 +43,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
 val Screen.locksPortraitOnCompact: Boolean
     get() = when (this) {
         is Screen.CameraWatermark,
+        Screen.SelfieLight,
         is Screen.XiangqiRouter,
         is Screen.GomokuRouter,
         is Screen.WeiqiRouter,

@@ -2602,4 +2602,7 @@
     <string name="text_studio_diff_copy_patch">Копіювати патч</string>
     <string name="text_studio_diff_export">Експорт .diff</string>
     <string name="text_studio_diff_identical">Відмінностей не знайдено</string>
+
+    <string name="selfie_light">Підсвітка для селфі</string>
+    <string name="selfie_light_description">Мʼяке й кольорове повноекранне світло з переглядом фронтальної камери</string>
 </resources>

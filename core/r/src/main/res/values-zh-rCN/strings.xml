@@ -2860,4 +2860,7 @@
     <string name="text_studio_diff_copy_patch">复制补丁</string>
     <string name="text_studio_diff_export">导出 .diff</string>
     <string name="text_studio_diff_identical">两段文本完全一致</string>
+
+    <string name="selfie_light">自拍补光灯</string>
+    <string name="selfie_light_description">全屏柔和补光与氛围灯效，前置小窗实时自拍</string>
 </resources>

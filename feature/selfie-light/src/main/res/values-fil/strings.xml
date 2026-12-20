@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Liwanag ng screen</string>
+    <string name="selfie_light_softness">Lambot ng ilaw</string>
+    <string name="selfie_light_hue">Kulay ng ilaw</string>
+    <string name="selfie_light_collapse_panel">Itago ang mga kontrol</string>
+    <string name="selfie_light_expand_panel">Ipakita ang mga kontrol</string>
+    <string name="selfie_light_timer">Timer ng pagkuha</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">I-mirror nang pahalang</string>
+    <string name="selfie_light_pure_mode">Purong mode ng ilaw</string>
+    <string name="selfie_light_show_preview">Ipakita ang preview ng selfie</string>
+    <string name="selfie_light_enable_camera">I-enable ang preview ng camera</string>
+    <string name="selfie_light_camera_permission_hint">Gumagana pa rin bilang ilaw ng screen kahit walang pahintulot sa camera</string>
+    <string name="selfie_light_view_last_photo">Tingnan ang huling larawan</string>
+    <string name="selfie_light_recent_photo">Kamakailang selfie</string>
+    <string name="selfie_light_share">Ibahagi</string>
+    <string name="selfie_light_open_gallery">Gallery</string>
+    <string name="selfie_light_close">Isara</string>
+    <string name="selfie_light_photo_saved">Nai-save sa gallery</string>
+    <string name="selfie_light_save_failed">Nabigong i-save ang larawan</string>
+    <string name="selfie_light_capture_failed">Nabigo ang pagkuha ng larawan, pakisubukang muli</string>
+    <string name="selfie_light_camera_unavailable">Walang mahanap na camera</string>
+    <string name="selfie_light_action_failed">Hindi mabuksan ang app</string>
+    <string name="selfie_light_activity_log_desc">Kumuha ng larawan gamit ang Ilaw Pang-Selfie</string>
+    <string name="selfie_light_preset_peach">Malambot na Peach</string>
+    <string name="selfie_light_preset_pure_white">Purong Puti</string>
+    <string name="selfie_light_preset_warm_cream">Mainit na Cream</string>
+    <string name="selfie_light_preset_cyber_violet">Cyber Violet</string>
+    <string name="selfie_light_preset_lemon_glow">Dilaw na Lemon</string>
+    <string name="selfie_light_preset_rose_pink">Rosas na Pink</string>
+    <string name="selfie_light_preset_lilac_magenta">Lilac Magenta</string>
+    <string name="selfie_light_preset_mint_cyan">Mint Cyan</string>
+</resources>

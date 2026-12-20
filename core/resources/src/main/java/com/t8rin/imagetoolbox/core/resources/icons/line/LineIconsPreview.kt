@@ -116,6 +116,7 @@ private fun LineIconsPreview() {
         "CallMade" to Icons.Outlined.LineCallMade,
         "CameraAlt" to Icons.Outlined.LineCameraAlt,
         "CameraWatermark" to Icons.Outlined.LineCameraWatermark,
+        "SelfieLight" to Icons.Outlined.LineSelfieLight,
         "Cancer" to Icons.Outlined.LineCancer,
         "Capricorn" to Icons.Outlined.LineCapricorn,
         "Casino" to Icons.Outlined.LineCasino,

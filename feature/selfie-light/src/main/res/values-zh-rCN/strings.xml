@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">屏幕亮度</string>
+    <string name="selfie_light_softness">柔光柔和度</string>
+    <string name="selfie_light_hue">补光色相</string>
+    <string name="selfie_light_collapse_panel">收起调光面板</string>
+    <string name="selfie_light_expand_panel">展开调光面板</string>
+    <string name="selfie_light_timer">倒计时拍照</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">水平镜像</string>
+    <string name="selfie_light_pure_mode">纯补光模式</string>
+    <string name="selfie_light_show_preview">开启自拍预览</string>
+    <string name="selfie_light_enable_camera">开启相机预览</string>
+    <string name="selfie_light_camera_permission_hint">未授权时仍可作为屏幕补光灯使用</string>
+    <string name="selfie_light_view_last_photo">查看最近成片</string>
+    <string name="selfie_light_recent_photo">最近拍摄</string>
+    <string name="selfie_light_share">分享</string>
+    <string name="selfie_light_open_gallery">相册查看</string>
+    <string name="selfie_light_close">关闭</string>
+    <string name="selfie_light_photo_saved">已保存到相册</string>
+    <string name="selfie_light_save_failed">保存照片失败</string>
+    <string name="selfie_light_capture_failed">拍照失败，请重试</string>
+    <string name="selfie_light_camera_unavailable">未检测到可用摄像头</string>
+    <string name="selfie_light_action_failed">无法打开目标应用</string>
+    <string name="selfie_light_activity_log_desc">自拍补光灯拍摄照片</string>
+    <string name="selfie_light_preset_peach">蜜桃柔粉</string>
+    <string name="selfie_light_preset_pure_white">纯净冷白</string>
+    <string name="selfie_light_preset_warm_cream">奶油暖白</string>
+    <string name="selfie_light_preset_cyber_violet">赛博电紫</string>
+    <string name="selfie_light_preset_lemon_glow">柠光鹅黄</string>
+    <string name="selfie_light_preset_rose_pink">落日玫瑰</string>
+    <string name="selfie_light_preset_lilac_magenta">丁香粉紫</string>
+    <string name="selfie_light_preset_mint_cyan">薄荷冰蓝</string>
+</resources>

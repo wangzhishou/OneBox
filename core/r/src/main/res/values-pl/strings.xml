@@ -2647,4 +2647,7 @@
     <string name="text_studio_diff_copy_patch">Kopiuj łatkę</string>
     <string name="text_studio_diff_export">Eksportuj .diff</string>
     <string name="text_studio_diff_identical">Nie znaleziono różnic</string>
+
+    <string name="selfie_light">Światło do selfie</string>
+    <string name="selfie_light_description">Pełnoekranowe miękkie i nastrojowe doświetlenie z podglądem przedniego aparatu</string>
 </resources>

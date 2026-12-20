@@ -2711,4 +2711,7 @@
     <string name="text_studio_diff_copy_patch">Copiar parche</string>
     <string name="text_studio_diff_export">Exportar .diff</string>
     <string name="text_studio_diff_identical">No se encontraron diferencias</string>
+
+    <string name="selfie_light">Luz de relleno para selfies</string>
+    <string name="selfie_light_description">Luz suave y ambiental a pantalla completa con vista previa frontal</string>
 </resources>

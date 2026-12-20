@@ -162,6 +162,7 @@ import com.wanbaohe.recordcenter.router.screenLogic.RecordCenterRouterComponent
 import com.wanbaohe.habittracker.router.screenLogic.HabitTrackerRouterComponent
 import com.wanbaohe.calendar.router.screenLogic.CalendarRouterComponent
 import com.wanbaohe.camera.watermark.presentation.screenLogic.CameraWatermarkComponent
+import com.wanbaohe.selfielight.presentation.screenLogic.SelfieLightComponent
 import com.wanbaohe.cloud.storage.screenLogic.CloudStorageComponent
 import com.wanbaohe.compass.component.CompassComponent
 import com.wanbaohe.measurement.component.MeasurementComponent
@@ -1235,6 +1236,13 @@ class ChildProvider @Inject constructor(
             cameraWatermarkComponent = lifeFactories.get().cameraWatermarkComponentFactory(
                 componentContext = componentContext,
                 onGoBack = { appComponent.onGoBack() },
+            ),
+        )
+
+        is Screen.SelfieLight -> NavigationChild.SelfieLight(
+            component = lifeFactories.get().selfieLightComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
             ),
         )
 

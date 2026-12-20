@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Ekran parlaklığı</string>
+    <string name="selfie_light_softness">Işık yumuşaklığı</string>
+    <string name="selfie_light_hue">Işık tonu</string>
+    <string name="selfie_light_collapse_panel">Kontrolleri daralt</string>
+    <string name="selfie_light_expand_panel">Kontrolleri genişlet</string>
+    <string name="selfie_light_timer">Zamanlayıcı</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">Yatay ayna</string>
+    <string name="selfie_light_pure_mode">Sadece ışık modu</string>
+    <string name="selfie_light_show_preview">Selfie önizlemesini göster</string>
+    <string name="selfie_light_enable_camera">Kamera önizlemesini aç</string>
+    <string name="selfie_light_camera_permission_hint">Kamera izni olmadan da ekran dolgu ışığı olarak çalışır</string>
+    <string name="selfie_light_view_last_photo">Son fotoğrafı görüntüle</string>
+    <string name="selfie_light_recent_photo">Son selfie</string>
+    <string name="selfie_light_share">Paylaş</string>
+    <string name="selfie_light_open_gallery">Galeri</string>
+    <string name="selfie_light_close">Kapat</string>
+    <string name="selfie_light_photo_saved">Galeriye kaydedildi</string>
+    <string name="selfie_light_save_failed">Fotoğraf kaydedilemedi</string>
+    <string name="selfie_light_capture_failed">Çekim başarısız oldu, lütfen tekrar deneyin</string>
+    <string name="selfie_light_camera_unavailable">Kullanılabilir kamera bulunamadı</string>
+    <string name="selfie_light_action_failed">Hedef uygulama açılamadı</string>
+    <string name="selfie_light_activity_log_desc">Selfie Dolgu Işığı ile fotoğraf çekildi</string>
+    <string name="selfie_light_preset_peach">Yumuşak Şeftali</string>
+    <string name="selfie_light_preset_pure_white">Saf Beyaz</string>
+    <string name="selfie_light_preset_warm_cream">Sıcak Krem</string>
+    <string name="selfie_light_preset_cyber_violet">Siber Mor</string>
+    <string name="selfie_light_preset_lemon_glow">Limon Parıltısı</string>
+    <string name="selfie_light_preset_rose_pink">Gül Pembesi</string>
+    <string name="selfie_light_preset_lilac_magenta">Leylak Macenta</string>
+    <string name="selfie_light_preset_mint_cyan">Nane Camgöbeği</string>
+</resources>

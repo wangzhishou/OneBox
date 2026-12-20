@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">स्क्रीन ब्राइटनेस</string>
+    <string name="selfie_light_softness">लाइट की कोमलता</string>
+    <string name="selfie_light_hue">लाइट का रंग</string>
+    <string name="selfie_light_collapse_panel">कंट्रोल पैनल बंद करें</string>
+    <string name="selfie_light_expand_panel">कंट्रोल पैनल खोलें</string>
+    <string name="selfie_light_timer">काउंटडाउन टाइमर</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">क्षैतिज मिरर</string>
+    <string name="selfie_light_pure_mode">केवल लाइट मोड</string>
+    <string name="selfie_light_show_preview">सेल्फी प्रीव्यू दिखाएं</string>
+    <string name="selfie_light_enable_camera">कैमरा प्रीव्यू चालू करें</string>
+    <string name="selfie_light_camera_permission_hint">कैमरा अनुमति के बिना भी स्क्रीन फिल लाइट के रूप में काम करता है</string>
+    <string name="selfie_light_view_last_photo">हाल की फोटो देखें</string>
+    <string name="selfie_light_recent_photo">हाल की सेल्फी</string>
+    <string name="selfie_light_share">शेयर करें</string>
+    <string name="selfie_light_open_gallery">गैलरी</string>
+    <string name="selfie_light_close">बंद करें</string>
+    <string name="selfie_light_photo_saved">गैलरी में सहेजा गया</string>
+    <string name="selfie_light_save_failed">फोटो सहेजने में विफल</string>
+    <string name="selfie_light_capture_failed">फोटो कैप्चर विफल, कृपया पुनः प्रयास करें</string>
+    <string name="selfie_light_camera_unavailable">कोई उपलब्ध कैमरा नहीं मिला</string>
+    <string name="selfie_light_action_failed">लक्ष्य ऐप नहीं खुल सका</string>
+    <string name="selfie_light_activity_log_desc">सेल्फी फिल लाइट से फोटो कैप्चर की गई</string>
+    <string name="selfie_light_preset_peach">सॉफ्ट पीच</string>
+    <string name="selfie_light_preset_pure_white">शुद्ध सफ़ेद</string>
+    <string name="selfie_light_preset_warm_cream">वार्म क्रीम</string>
+    <string name="selfie_light_preset_cyber_violet">साइबर वायलेट</string>
+    <string name="selfie_light_preset_lemon_glow">लेमन ग्लो</string>
+    <string name="selfie_light_preset_rose_pink">रोज़ पिंक</string>
+    <string name="selfie_light_preset_lilac_magenta">लाइलैक मैजेंटा</string>
+    <string name="selfie_light_preset_mint_cyan">मिंट सियान</string>
+</resources>

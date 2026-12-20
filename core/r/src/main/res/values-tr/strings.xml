@@ -2711,4 +2711,7 @@
     <string name="text_studio_diff_copy_patch">Yamayı kopyala</string>
     <string name="text_studio_diff_export">.diff dışa aktar</string>
     <string name="text_studio_diff_identical">Fark bulunamadı</string>
+
+    <string name="selfie_light">Selfie Dolgu Işığı</string>
+    <string name="selfie_light_description">Ön kamera önizlemeli tam ekran yumuşak ve ambiyans ışığı</string>
 </resources>

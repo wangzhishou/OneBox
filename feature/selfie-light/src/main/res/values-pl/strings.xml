@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Jasność ekranu</string>
+    <string name="selfie_light_softness">Miękkość światła</string>
+    <string name="selfie_light_hue">Odcień światła</string>
+    <string name="selfie_light_collapse_panel">Zwiń panel</string>
+    <string name="selfie_light_expand_panel">Rozwiń panel</string>
+    <string name="selfie_light_timer">Samowyzwalacz</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">Odbicie lustrzane</string>
+    <string name="selfie_light_pure_mode">Tryb samego światła</string>
+    <string name="selfie_light_show_preview">Pokaż podgląd selfie</string>
+    <string name="selfie_light_enable_camera">Włącz podgląd aparatu</string>
+    <string name="selfie_light_camera_permission_hint">Działa nadal jako światło ekranowe bez dostępu do aparatu</string>
+    <string name="selfie_light_view_last_photo">Zobacz ostatnie zdjęcie</string>
+    <string name="selfie_light_recent_photo">Ostatnie selfie</string>
+    <string name="selfie_light_share">Udostępnij</string>
+    <string name="selfie_light_open_gallery">Galeria</string>
+    <string name="selfie_light_close">Zamknij</string>
+    <string name="selfie_light_photo_saved">Zapisano w galerii</string>
+    <string name="selfie_light_save_failed">Nie udało się zapisać zdjęcia</string>
+    <string name="selfie_light_capture_failed">Nie udało się zrobić zdjęcia, spróbuj ponownie</string>
+    <string name="selfie_light_camera_unavailable">Nie znaleziono dostępnego aparatu</string>
+    <string name="selfie_light_action_failed">Nie można otworzyć aplikacji</string>
+    <string name="selfie_light_activity_log_desc">Zdjęcie wykonane ze Światłem do selfie</string>
+    <string name="selfie_light_preset_peach">Miękka brzoskwinia</string>
+    <string name="selfie_light_preset_pure_white">Czysta biel</string>
+    <string name="selfie_light_preset_warm_cream">Ciepły krem</string>
+    <string name="selfie_light_preset_cyber_violet">Neonowy fiolet</string>
+    <string name="selfie_light_preset_lemon_glow">Cytrynowy blask</string>
+    <string name="selfie_light_preset_rose_pink">Różany róż</string>
+    <string name="selfie_light_preset_lilac_magenta">Liliowa magenta</string>
+    <string name="selfie_light_preset_mint_cyan">Miętowy cyjan</string>
+</resources>

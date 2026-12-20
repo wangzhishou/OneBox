@@ -58,6 +58,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraWatermark
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSelfieLight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChecksumTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCipher
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudStorage
@@ -704,6 +705,7 @@ object IconRegistry {
         "Settings" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings },
         "FileBrowser" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileBrowser },
         "CameraWatermark" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraWatermark },
+        "SelfieLight" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSelfieLight },
         "LifeTime" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLifetime },
         "IdPhoto" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineIdPhoto },
         "MarkTodo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSchedule },

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Bildschirmhelligkeit</string>
+    <string name="selfie_light_softness">Lichtweichheit</string>
+    <string name="selfie_light_hue">Lichtfarbton</string>
+    <string name="selfie_light_collapse_panel">Bedienfeld einklappen</string>
+    <string name="selfie_light_expand_panel">Bedienfeld ausklappen</string>
+    <string name="selfie_light_timer">Selbstauslöser</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">Horizontal spiegeln</string>
+    <string name="selfie_light_pure_mode">Reiner Lichtmodus</string>
+    <string name="selfie_light_show_preview">Selfie-Vorschau anzeigen</string>
+    <string name="selfie_light_enable_camera">Kameravorschau aktivieren</string>
+    <string name="selfie_light_camera_permission_hint">Funktioniert auch ohne Kamerazugriff als Bildschirmlicht</string>
+    <string name="selfie_light_view_last_photo">Letztes Foto ansehen</string>
+    <string name="selfie_light_recent_photo">Letztes Selfie</string>
+    <string name="selfie_light_share">Teilen</string>
+    <string name="selfie_light_open_gallery">Galerie</string>
+    <string name="selfie_light_close">Schließen</string>
+    <string name="selfie_light_photo_saved">In der Galerie gespeichert</string>
+    <string name="selfie_light_save_failed">Foto konnte nicht gespeichert werden</string>
+    <string name="selfie_light_capture_failed">Aufnahme fehlgeschlagen, bitte erneut versuchen</string>
+    <string name="selfie_light_camera_unavailable">Keine verfügbare Kamera gefunden</string>
+    <string name="selfie_light_action_failed">Ziel-App konnte nicht geöffnet werden</string>
+    <string name="selfie_light_activity_log_desc">Foto mit Selfie-Aufhelllicht aufgenommen</string>
+    <string name="selfie_light_preset_peach">Sanftes Pfirsich</string>
+    <string name="selfie_light_preset_pure_white">Reines Weiß</string>
+    <string name="selfie_light_preset_warm_cream">Warmes Creme</string>
+    <string name="selfie_light_preset_cyber_violet">Cyber-Violett</string>
+    <string name="selfie_light_preset_lemon_glow">Zitronengelb</string>
+    <string name="selfie_light_preset_rose_pink">Rosarot</string>
+    <string name="selfie_light_preset_lilac_magenta">Flieder-Magenta</string>
+    <string name="selfie_light_preset_mint_cyan">Minz-Cyan</string>
+</resources>

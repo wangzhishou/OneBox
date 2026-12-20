@@ -2700,4 +2700,7 @@
     <string name="text_studio_diff_copy_patch">패치 복사</string>
     <string name="text_studio_diff_export">.diff 내보내기</string>
     <string name="text_studio_diff_identical">차이점이 없습니다</string>
+
+    <string name="selfie_light">셀카 조명</string>
+    <string name="selfie_light_description">전면 카메라 미리보기와 함께 쓰는 전체 화면 소프트·분위기 보정 조명</string>
 </resources>

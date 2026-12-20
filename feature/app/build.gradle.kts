@@ -116,6 +116,7 @@ dependencies {
     implementation(projects.feature.loanCalculator)
     implementation(projects.feature.lifetime)
     implementation(projects.feature.cameraWatermark)
+    implementation(projects.feature.selfieLight)
     implementation(projects.feature.idPhoto)
     implementation(projects.feature.imageViewer)
     implementation(projects.feature.ocrDocument)

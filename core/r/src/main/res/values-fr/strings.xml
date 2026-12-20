@@ -2711,4 +2711,7 @@
     <string name="text_studio_diff_copy_patch">Copier le patch</string>
     <string name="text_studio_diff_export">Exporter .diff</string>
     <string name="text_studio_diff_identical">Aucune différence trouvée</string>
+
+    <string name="selfie_light">Lumière selfie</string>
+    <string name="selfie_light_description">Éclairage doux et ambiant plein écran avec aperçu caméra frontale</string>
 </resources>

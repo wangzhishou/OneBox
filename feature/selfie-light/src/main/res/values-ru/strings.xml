@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Яркость экрана</string>
+    <string name="selfie_light_softness">Мягкость света</string>
+    <string name="selfie_light_hue">Оттенок света</string>
+    <string name="selfie_light_collapse_panel">Свернуть панель</string>
+    <string name="selfie_light_expand_panel">Развернуть панель</string>
+    <string name="selfie_light_timer">Таймер съёмки</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">Отразить по горизонтали</string>
+    <string name="selfie_light_pure_mode">Режим только подсветки</string>
+    <string name="selfie_light_show_preview">Показать превью селфи</string>
+    <string name="selfie_light_enable_camera">Включить превью камеры</string>
+    <string name="selfie_light_camera_permission_hint">Работает как экранная подсветка даже без доступа к камере</string>
+    <string name="selfie_light_view_last_photo">Открыть последнее фото</string>
+    <string name="selfie_light_recent_photo">Последнее селфи</string>
+    <string name="selfie_light_share">Поделиться</string>
+    <string name="selfie_light_open_gallery">Галерея</string>
+    <string name="selfie_light_close">Закрыть</string>
+    <string name="selfie_light_photo_saved">Сохранено в галерею</string>
+    <string name="selfie_light_save_failed">Не удалось сохранить фото</string>
+    <string name="selfie_light_capture_failed">Не удалось сделать фото, повторите попытку</string>
+    <string name="selfie_light_camera_unavailable">Доступная камера не найдена</string>
+    <string name="selfie_light_action_failed">Не удалось открыть приложение</string>
+    <string name="selfie_light_activity_log_desc">Фото снято с подсветкой для селфи</string>
+    <string name="selfie_light_preset_peach">Нежный персик</string>
+    <string name="selfie_light_preset_pure_white">Чистый белый</string>
+    <string name="selfie_light_preset_warm_cream">Тёплый крем</string>
+    <string name="selfie_light_preset_cyber_violet">Неоновый фиолет</string>
+    <string name="selfie_light_preset_lemon_glow">Лимонный свет</string>
+    <string name="selfie_light_preset_rose_pink">Розовый закат</string>
+    <string name="selfie_light_preset_lilac_magenta">Сиреневый маджента</string>
+    <string name="selfie_light_preset_mint_cyan">Мятный циан</string>
+</resources>

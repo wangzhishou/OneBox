@@ -2773,4 +2773,7 @@
     <string name="text_studio_diff_copy_patch">نسخ التصحيح</string>
     <string name="text_studio_diff_export">تصدير .diff</string>
     <string name="text_studio_diff_identical">لا توجد فروق</string>
+
+    <string name="selfie_light">إضاءة سيلفي</string>
+    <string name="selfie_light_description">إضاءة ناعمة ومحيطية بملء الشاشة مع معاينة السيلفي بالكاميرا الأمامية</string>
 </resources>

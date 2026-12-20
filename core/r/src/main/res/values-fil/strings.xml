@@ -2711,4 +2711,7 @@
     <string name="text_studio_diff_copy_patch">Kopyahin ang Patch</string>
     <string name="text_studio_diff_export">I-export ang .diff</string>
     <string name="text_studio_diff_identical">Walang nakitang pagkakaiba</string>
+
+    <string name="selfie_light">Ilaw Pang-Selfie</string>
+    <string name="selfie_light_description">Malambot at ambient na ilaw sa buong screen na may preview ng front camera</string>
 </resources>

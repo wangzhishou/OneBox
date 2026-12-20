@@ -30,8 +30,10 @@
     <!-- FCM 推送通知权限(TIRAMISU+ 运行时申请一次, 见 NotificationPermissionPrompter) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- 移除微信客户端可见性 query (海外用户无微信) -->
-    <queries tools:node="remove" />
+    <!-- 移除微信客户端可见性 query (海外用户无微信)，保留语音/TTS/相册等通用 intent 查询 -->
+    <queries>
+        <package android:name="com.tencent.mm" tools:node="remove" />
+    </queries>
 
     <!-- 移除 Google Play 严格审查/被拒的权限 -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">ความสว่างหน้าจอ</string>
+    <string name="selfie_light_softness">ความนุ่มนวลของแสง</string>
+    <string name="selfie_light_hue">โทนสีแสง</string>
+    <string name="selfie_light_collapse_panel">ย่อแผงควบคุม</string>
+    <string name="selfie_light_expand_panel">ขยายแผงควบคุม</string>
+    <string name="selfie_light_timer">ตั้งเวลานับถอยหลัง</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">กลับภาพแนวนอน</string>
+    <string name="selfie_light_pure_mode">โหมดไฟส่องสว่างล้วน</string>
+    <string name="selfie_light_show_preview">แสดงพรีวิวเซลฟี</string>
+    <string name="selfie_light_enable_camera">เปิดพรีวิวกล้อง</string>
+    <string name="selfie_light_camera_permission_hint">ยังใช้เป็นไฟหน้าจอได้แม้ไม่ได้ให้สิทธิ์กล้อง</string>
+    <string name="selfie_light_view_last_photo">ดูภาพล่าสุด</string>
+    <string name="selfie_light_recent_photo">เซลฟีล่าสุด</string>
+    <string name="selfie_light_share">แชร์</string>
+    <string name="selfie_light_open_gallery">แกลเลอรี</string>
+    <string name="selfie_light_close">ปิด</string>
+    <string name="selfie_light_photo_saved">บันทึกลงแกลเลอรีแล้ว</string>
+    <string name="selfie_light_save_failed">บันทึกรูปภาพไม่สำเร็จ</string>
+    <string name="selfie_light_capture_failed">ถ่ายภาพไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <string name="selfie_light_camera_unavailable">ไม่พบกล้องที่ใช้งานได้</string>
+    <string name="selfie_light_action_failed">ไม่สามารถเปิดแอปได้</string>
+    <string name="selfie_light_activity_log_desc">ถ่ายภาพด้วยไฟเสริมถ่ายเซลฟี</string>
+    <string name="selfie_light_preset_peach">พีชละมุน</string>
+    <string name="selfie_light_preset_pure_white">ขาวบริสุทธิ์</string>
+    <string name="selfie_light_preset_warm_cream">ครีมอบอุ่น</string>
+    <string name="selfie_light_preset_cyber_violet">ม่วงไซเบอร์</string>
+    <string name="selfie_light_preset_lemon_glow">เหลืองเลมอน</string>
+    <string name="selfie_light_preset_rose_pink">ชมพูกุหลาบ</string>
+    <string name="selfie_light_preset_lilac_magenta">ม่วงไลแลค</string>
+    <string name="selfie_light_preset_mint_cyan">ฟ้ามิ้นต์</string>
+</resources>

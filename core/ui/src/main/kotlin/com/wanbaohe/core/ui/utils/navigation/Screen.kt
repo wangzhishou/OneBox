@@ -1457,6 +1457,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("SelfieLight")
+    data object SelfieLight : Screen(
+        id = 1136,
+        title = com.shifenmiao.core.R.string.selfie_light,
+        subtitle = com.shifenmiao.core.R.string.selfie_light_description,
+    )
+
+    @Serializable
     @SerialName("IdPhoto")
     data class IdPhoto(
         val uris: List<Uri>? = null,

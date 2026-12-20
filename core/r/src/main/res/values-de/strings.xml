@@ -2711,4 +2711,7 @@
     <string name="text_studio_diff_copy_patch">Patch kopieren</string>
     <string name="text_studio_diff_export">.diff exportieren</string>
     <string name="text_studio_diff_identical">Keine Unterschiede gefunden</string>
+
+    <string name="selfie_light">Selfie-Aufhelllicht</string>
+    <string name="selfie_light_description">Vollbild-Softlight und Stimmungslicht mit Frontkamera-Selfie-Vorschau</string>
 </resources>

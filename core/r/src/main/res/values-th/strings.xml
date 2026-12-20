@@ -2602,4 +2602,7 @@
     <string name="text_studio_diff_copy_patch">คัดลอกแพตช์</string>
     <string name="text_studio_diff_export">ส่งออก .diff</string>
     <string name="text_studio_diff_identical">ไม่พบความแตกต่าง</string>
+
+    <string name="selfie_light">ไฟเสริมถ่ายเซลฟี</string>
+    <string name="selfie_light_description">แสงนุ่มนวลและแสงสีเต็มหน้าจอพร้อมพรีวิวกล้องหน้า</string>
 </resources>

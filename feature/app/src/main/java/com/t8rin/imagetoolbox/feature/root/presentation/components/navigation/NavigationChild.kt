@@ -223,6 +223,8 @@ import com.wanbaohe.calendar.router.CalendarRouterScreen
 import com.wanbaohe.calendar.router.screenLogic.CalendarRouterComponent
 import com.wanbaohe.camera.watermark.presentation.screen.CameraWatermarkScreen
 import com.wanbaohe.camera.watermark.presentation.screenLogic.CameraWatermarkComponent
+import com.wanbaohe.selfielight.presentation.screen.SelfieLightScreen
+import com.wanbaohe.selfielight.presentation.screenLogic.SelfieLightComponent
 import com.wanbaohe.compass.component.CompassComponent
 import com.wanbaohe.compass.screen.CompassScreen
 import com.wanbaohe.devicestatus.component.DeviceStatusComponent
@@ -1238,6 +1240,15 @@ sealed interface NavigationChild {
             EditorPreviewBlurScope {
                 CameraWatermarkScreen(component = cameraWatermarkComponent)
             }
+        }
+    }
+
+    class SelfieLight(
+        val component: SelfieLightComponent,
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            SelfieLightScreen(component = component)
         }
     }
 

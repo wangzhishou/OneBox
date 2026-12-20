@@ -2745,4 +2745,7 @@
     <string name="text_studio_diff_copy_patch">Копировать патч</string>
     <string name="text_studio_diff_export">Экспорт .diff</string>
     <string name="text_studio_diff_identical">Различий не найдено</string>
+
+    <string name="selfie_light">Подсветка для селфи</string>
+    <string name="selfie_light_description">Мягкий и цветной полноэкранный свет с предпросмотром фронтальной камеры</string>
 </resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">Kecerahan layar</string>
+    <string name="selfie_light_softness">Kelembutan cahaya</string>
+    <string name="selfie_light_hue">Warna cahaya</string>
+    <string name="selfie_light_collapse_panel">Ciutkan panel kontrol</string>
+    <string name="selfie_light_expand_panel">Bentangkan panel kontrol</string>
+    <string name="selfie_light_timer">Pengatur waktu</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">Cermin horizontal</string>
+    <string name="selfie_light_pure_mode">Mode lampu saja</string>
+    <string name="selfie_light_show_preview">Tampilkan pratinjau selfie</string>
+    <string name="selfie_light_enable_camera">Aktifkan pratinjau kamera</string>
+    <string name="selfie_light_camera_permission_hint">Tetap berfungsi sebagai lampu layar tanpa izin kamera</string>
+    <string name="selfie_light_view_last_photo">Lihat foto terakhir</string>
+    <string name="selfie_light_recent_photo">Selfie terbaru</string>
+    <string name="selfie_light_share">Bagikan</string>
+    <string name="selfie_light_open_gallery">Galeri</string>
+    <string name="selfie_light_close">Tutup</string>
+    <string name="selfie_light_photo_saved">Tersimpan di galeri</string>
+    <string name="selfie_light_save_failed">Gagal menyimpan foto</string>
+    <string name="selfie_light_capture_failed">Gagal mengambil foto, silakan coba lagi</string>
+    <string name="selfie_light_camera_unavailable">Kamera tidak tersedia</string>
+    <string name="selfie_light_action_failed">Tidak dapat membuka aplikasi</string>
+    <string name="selfie_light_activity_log_desc">Foto diambil dengan Lampu Selfie</string>
+    <string name="selfie_light_preset_peach">Persik Lembut</string>
+    <string name="selfie_light_preset_pure_white">Putih Murni</string>
+    <string name="selfie_light_preset_warm_cream">Krem Hangat</string>
+    <string name="selfie_light_preset_cyber_violet">Ungu Siber</string>
+    <string name="selfie_light_preset_lemon_glow">Kuning Lemon</string>
+    <string name="selfie_light_preset_rose_pink">Merah Muda Mawar</string>
+    <string name="selfie_light_preset_lilac_magenta">Lilak Magenta</string>
+    <string name="selfie_light_preset_mint_cyan">Sian Mint</string>
+</resources>

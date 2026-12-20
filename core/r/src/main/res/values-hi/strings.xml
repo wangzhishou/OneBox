@@ -2711,4 +2711,7 @@
     <string name="text_studio_diff_copy_patch">पैच कॉपी करें</string>
     <string name="text_studio_diff_export">.diff निर्यात करें</string>
     <string name="text_studio_diff_identical">कोई अंतर नहीं मिला</string>
+
+    <string name="selfie_light">सेल्फी फिल लाइट</string>
+    <string name="selfie_light_description">फ्रंट कैमरा सेल्फी प्रीव्यू के साथ फुल-स्क्रीन सॉफ्ट और एम्बिएंट लाइट</string>
 </resources>

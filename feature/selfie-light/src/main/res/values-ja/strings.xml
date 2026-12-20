@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfie_light_brightness">画面の明るさ</string>
+    <string name="selfie_light_softness">ソフト感</string>
+    <string name="selfie_light_hue">ライトの色相</string>
+    <string name="selfie_light_collapse_panel">パネルを折りたたむ</string>
+    <string name="selfie_light_expand_panel">パネルを展開する</string>
+    <string name="selfie_light_timer">セルフタイマー</string>
+    <string name="selfie_light_timer_seconds_short">%1$ds</string>
+    <string name="selfie_light_mirror">左右反転</string>
+    <string name="selfie_light_pure_mode">ライト専用モード</string>
+    <string name="selfie_light_show_preview">自撮りプレビューを表示</string>
+    <string name="selfie_light_enable_camera">カメラプレビューを有効化</string>
+    <string name="selfie_light_camera_permission_hint">カメラ権限がなくても画面ライトとして使えます</string>
+    <string name="selfie_light_view_last_photo">直近の写真を見る</string>
+    <string name="selfie_light_recent_photo">最近撮影した写真</string>
+    <string name="selfie_light_share">共有</string>
+    <string name="selfie_light_open_gallery">ギャラリー</string>
+    <string name="selfie_light_close">閉じる</string>
+    <string name="selfie_light_photo_saved">ギャラリーに保存しました</string>
+    <string name="selfie_light_save_failed">写真の保存に失敗しました</string>
+    <string name="selfie_light_capture_failed">撮影に失敗しました。もう一度お試しください</string>
+    <string name="selfie_light_camera_unavailable">利用可能なカメラが見つかりません</string>
+    <string name="selfie_light_action_failed">アプリを開けませんでした</string>
+    <string name="selfie_light_activity_log_desc">自撮りライトで写真を撮影しました</string>
+    <string name="selfie_light_preset_peach">ピーチソフト</string>
+    <string name="selfie_light_preset_pure_white">ピュアホワイト</string>
+    <string name="selfie_light_preset_warm_cream">ウォームクリーム</string>
+    <string name="selfie_light_preset_cyber_violet">サイバーバイオレット</string>
+    <string name="selfie_light_preset_lemon_glow">レモングロー</string>
+    <string name="selfie_light_preset_rose_pink">ローズピンク</string>
+    <string name="selfie_light_preset_lilac_magenta">ライラックマゼンタ</string>
+    <string name="selfie_light_preset_mint_cyan">ミントシアン</string>
+</resources>
