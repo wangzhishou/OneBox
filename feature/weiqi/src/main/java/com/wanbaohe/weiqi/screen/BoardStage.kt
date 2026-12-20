@@ -106,6 +106,7 @@ private fun Players(
     active: Boolean,
     fallback: Boolean,
     onChange: (() -> Unit)?,
+    onSwapSides: (() -> Unit)? = null,
     localEnginePackaged: Boolean = false,
     localEngineInstalled: Boolean = false,
 ) {
@@ -139,6 +140,9 @@ private fun Players(
         top = player(BLACK), bottom = player(WHITE),
         vsLabel = if (ply == 0) stringResource(B.string.boardgame_vs_short) else ply.toString(),
         turnLabel = stringResource(R.string.weiqi_next), modifier = Modifier.fillMaxWidth(),
+        emphasizeVs = onSwapSides != null,
+        onVsClick = onSwapSides,
+        vsActionLabel = stringResource(if (onSwapSides != null) B.string.boardgame_swap_sides else B.string.boardgame_vs_short),
     )
 }
 
@@ -162,6 +166,9 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
                 Players(
                     position, mode, match?.cursor ?: 0, running, component.engineFallback,
                     if (match == null) ({ show(Panel.OPTIONS) }) else null,
+                    onSwapSides = if (match == null && (mode == Mode.HUMAN_BLACK || mode == Mode.HUMAN_WHITE)) {
+                        component::swapPreparationSides
+                    } else null,
                     localEnginePackaged = component.isLocalEnginePackaged,
                     localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
                 )
@@ -193,7 +200,7 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
             IntersectionBoard(
                 lines = position.size, stones = position.stones,
                 onPoint = if (canTouch) component::tap else null,
-                flipped = component.flipped,
+                flipped = if (match == null) mode == Mode.HUMAN_WHITE else component.flipped,
                 last = position.last?.takeIf { it >= 0 && !counting },
                 turn = position.turn.takeUnless { counting },
                 drag = !counting && component.settings.input == Input.DRAG,

@@ -366,7 +366,7 @@ private fun XiangqiGameContent(
     val immersiveState = LocalXiangqiImmersiveModeState.current
 
     val playable = state.status == GameStatus.PLAYING || state.status == GameStatus.CHECK
-    val bottomSide = if (state.mode == GameMode.ONLINE_PVP) state.onlineMySide else Side.RED
+    val bottomSide = state.bottomSide()
     // 当前局面的最后一手(撤销后随之回退),棋盘上用以明示上一步
     val lastMove = state.history.getOrNull(state.currentPly - 1)?.let { UcciNotation.parseMove(it.moveUcci) }
     // AI 兜底 ("AI_FALLBACK") 已经合法落子完成,不必再多一张提示卡;
@@ -818,6 +818,12 @@ private fun OnlineDebugPanel(state: XiangqiGameUiState) {
     }
 }
 
+internal fun XiangqiGameUiState.bottomSide(): Side = when (mode) {
+    GameMode.HUMAN_VS_LLM -> if (redPlayerType == PlayerType.HUMAN) Side.RED else Side.BLACK
+    GameMode.ONLINE_PVP -> onlineMySide
+    else -> Side.RED
+}
+
 private fun XiangqiGameUiState.playerTypeFor(side: Side): PlayerType {
     return if (side == Side.RED) redPlayerType else blackPlayerType
 }
@@ -828,11 +834,12 @@ internal fun XiangqiPlayersRow(
     onPickAiFor: (Side) -> Unit,
     modifier: Modifier = Modifier,
     onShowOrigin: () -> Unit = {},
+    onSwapSides: (() -> Unit)? = null,
     localEnginePackaged: Boolean = false,
     localEngineInstalled: Boolean = false,
 ) {
     val login = LocalLoginState.current
-    val bottomSide = if (state.mode == GameMode.ONLINE_PVP) state.onlineMySide else Side.RED
+    val bottomSide = state.bottomSide()
     val humanName = BaseUtils.getDisplayName(login.nickname, login.username)
         .ifBlank { stringResource(R.string.xiangqi_player_you) }
     val playable = state.isLoaded && (state.status == GameStatus.PLAYING || state.status == GameStatus.CHECK)
@@ -887,8 +894,14 @@ internal fun XiangqiPlayersRow(
         turnLabel = stringResource(R.string.xiangqi_turn_badge),
         modifier = modifier,
         emphasizeVs = state.status == GameStatus.NOT_STARTED && state.startedAt == 0L,
-        onVsClick = onShowOrigin.takeIf { state.origin != null },
-        vsActionLabel = stringResource(R.string.xiangqi_setup_source),
+        onVsClick = if (state.origin != null) onShowOrigin else onSwapSides,
+        vsActionLabel = stringResource(
+            when {
+                state.origin != null -> R.string.xiangqi_setup_source
+                onSwapSides != null -> BoardGameR.string.boardgame_swap_sides
+                else -> R.string.xiangqi_vs_short
+            },
+        ),
     )
 }
 

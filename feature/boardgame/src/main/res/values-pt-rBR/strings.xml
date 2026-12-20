@@ -160,4 +160,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">Libera %1$s e volta ao motor gratuito na nuvem. Você pode baixar novamente quando quiser.</string>
     <string name="boardgame_player_cloud_offline_badge">Offline</string>
     <string name="boardgame_player_offline_badge">Local</string>
+    <string name="boardgame_swap_sides">Trocar de lado</string>
 </resources>

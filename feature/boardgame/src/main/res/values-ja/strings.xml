@@ -159,4 +159,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">%1$s の空き容量を確保し、無料クラウドエンジンに戻します。いつでも再ダウンロードできます。</string>
     <string name="boardgame_player_cloud_offline_badge">オフライン可</string>
     <string name="boardgame_player_offline_badge">ローカル</string>
+    <string name="boardgame_swap_sides">先手・後手を交代</string>
 </resources>

@@ -123,6 +123,10 @@ private fun PlayerBarItem(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                val showDropdown = data.onClick != null && data.actionLabel.isNotBlank()
+                if (mirrored && showDropdown) {
+                    DropdownChevron()
+                }
                 Text(
                     text = data.name,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -130,23 +134,10 @@ private fun PlayerBarItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = if (mirrored) TextAlign.End else TextAlign.Start,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                if (data.onClick != null && data.actionLabel.isNotBlank()) {
-                    Box(
-                        modifier = Modifier
-                            .clip(ThemeCorners(999.dp))
-                            .background(MaterialTheme.colorScheme.secondaryContainer)
-                            .padding(horizontal = 3.dp, vertical = 1.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
+                if (!mirrored && showDropdown) {
+                    DropdownChevron()
                 }
             }
             Spacer(modifier = Modifier.height(2.dp))
@@ -154,13 +145,12 @@ private fun PlayerBarItem(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(data.indicatorColor)
-                        .border(0.75.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                )
+                if (mirrored && data.statusBadge.isNotBlank()) {
+                    StatusBadgePill(data.statusBadge, data.statusBadgeEmphasized)
+                }
+                if (!mirrored) {
+                    SideIndicatorDot(data.indicatorColor)
+                }
                 Text(
                     text = data.subtitle.ifBlank { if (data.isActiveTurn) turnLabel else "" },
                     style = MaterialTheme.typography.labelSmall,
@@ -173,28 +163,11 @@ private fun PlayerBarItem(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (data.statusBadge.isNotBlank()) {
-                    Box(
-                        modifier = Modifier
-                            .clip(ThemeCorners(999.dp))
-                            .background(
-                                if (data.statusBadgeEmphasized) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.secondaryContainer,
-                            )
-                            .padding(horizontal = 5.dp, vertical = 1.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = data.statusBadge,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            ),
-                            color = if (data.statusBadgeEmphasized) MaterialTheme.colorScheme.onPrimaryContainer
-                            else MaterialTheme.colorScheme.onSecondaryContainer,
-                            maxLines = 1,
-                        )
-                    }
+                if (mirrored) {
+                    SideIndicatorDot(data.indicatorColor)
+                }
+                if (!mirrored && data.statusBadge.isNotBlank()) {
+                    StatusBadgePill(data.statusBadge, data.statusBadgeEmphasized)
                 }
             }
         }
@@ -205,16 +178,17 @@ private fun PlayerBarItem(
     }
 
     val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
-    val itemBody: @Composable (Modifier) -> Unit = { bodyModifier ->
+    GlassSurface(
+        modifier = modifier,
+        style = if (data.isActiveTurn) GlassStyle.Thick else GlassStyle.Medium,
+        shape = shape,
+        color = if (data.isActiveTurn) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Unspecified,
+    ) {
         Box(
-            modifier = bodyModifier
+            modifier = Modifier
+                .fillMaxWidth()
                 .clip(shape)
-                .then(
-                    if (data.isActiveTurn) Modifier
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
-                        .animatedTurnBorder()
-                    else Modifier,
-                )
+                .then(if (data.isActiveTurn) Modifier.animatedTurnBorder() else Modifier)
                 .then(clickableModifier)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             contentAlignment = if (mirrored) Alignment.CenterEnd else Alignment.CenterStart,
@@ -226,17 +200,59 @@ private fun PlayerBarItem(
             )
         }
     }
+}
 
-    if (data.onClick != null && !data.isActiveTurn) {
-        GlassSurface(
-            modifier = modifier,
-            style = GlassStyle.Medium,
-            shape = shape,
-        ) {
-            itemBody(Modifier.fillMaxWidth())
-        }
-    } else {
-        itemBody(modifier)
+@Composable
+private fun DropdownChevron() {
+    Box(
+        modifier = Modifier
+            .clip(ThemeCorners(999.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .padding(horizontal = 3.dp, vertical = 1.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(14.dp),
+        )
+    }
+}
+
+@Composable
+private fun SideIndicatorDot(color: androidx.compose.ui.graphics.Color) {
+    Box(
+        modifier = Modifier
+            .size(7.dp)
+            .clip(CircleShape)
+            .background(color)
+            .border(0.75.dp, MaterialTheme.colorScheme.outline, CircleShape),
+    )
+}
+
+@Composable
+private fun StatusBadgePill(text: String, emphasized: Boolean) {
+    Box(
+        modifier = Modifier
+            .clip(ThemeCorners(999.dp))
+            .background(
+                if (emphasized) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.secondaryContainer,
+            )
+            .padding(horizontal = 5.dp, vertical = 1.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer
+            else MaterialTheme.colorScheme.onSecondaryContainer,
+            maxLines = 1,
+        )
     }
 }
 

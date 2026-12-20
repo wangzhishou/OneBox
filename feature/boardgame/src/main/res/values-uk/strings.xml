@@ -140,4 +140,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">Звільнить %1$s і поверне безкоштовний хмарний рушій. Завантажити знову можна будь-коли.</string>
     <string name="boardgame_player_cloud_offline_badge">Офлайн</string>
     <string name="boardgame_player_offline_badge">Локально</string>
+    <string name="boardgame_swap_sides">Поміняти сторони</string>
 </resources>

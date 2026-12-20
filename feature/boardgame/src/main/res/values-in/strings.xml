@@ -159,4 +159,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">Membebaskan %1$s dan kembali ke mesin cloud gratis. Anda dapat mengunduh ulang kapan saja.</string>
     <string name="boardgame_player_cloud_offline_badge">Offline</string>
     <string name="boardgame_player_offline_badge">Lokal</string>
+    <string name="boardgame_swap_sides">Tukar sisi</string>
 </resources>

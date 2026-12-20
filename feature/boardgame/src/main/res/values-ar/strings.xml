@@ -164,4 +164,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">سيتم تحرير %1$s والعودة إلى المحرك السحابي المجاني. يمكنك إعادة التنزيل في أي وقت.</string>
     <string name="boardgame_player_cloud_offline_badge">دون اتصال</string>
     <string name="boardgame_player_offline_badge">محلي</string>
+    <string name="boardgame_swap_sides">تبديل الأدوار</string>
 </resources>

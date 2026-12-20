@@ -160,4 +160,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">Magpapalaya ito ng %1$s at babalik sa libreng cloud engine. Maaari mong i-download muli anumang oras.</string>
     <string name="boardgame_player_cloud_offline_badge">Offline</string>
     <string name="boardgame_player_offline_badge">Lokal</string>
+    <string name="boardgame_swap_sides">Magpalit ng panig</string>
 </resources>

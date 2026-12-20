@@ -364,6 +364,7 @@ internal fun GomokuPlayersRow(
     modifier: Modifier = Modifier,
     emphasizeVs: Boolean = false,
     onShowOrigin: (() -> Unit)? = null,
+    onSwapSides: (() -> Unit)? = null,
     localEnginePackaged: Boolean = false,
     localEngineInstalled: Boolean = false,
 ) {
@@ -377,8 +378,14 @@ internal fun GomokuPlayersRow(
         turnLabel = stringResource(R.string.gomoku_turn_badge),
         modifier = modifier,
         emphasizeVs = emphasizeVs,
-        onVsClick = onShowOrigin,
-        vsActionLabel = stringResource(if (onShowOrigin != null) R.string.gomoku_setup_source else BoardGameR.string.boardgame_vs_short),
+        onVsClick = onShowOrigin ?: onSwapSides,
+        vsActionLabel = stringResource(
+            when {
+                onShowOrigin != null -> R.string.gomoku_setup_source
+                onSwapSides != null -> BoardGameR.string.boardgame_swap_sides
+                else -> BoardGameR.string.boardgame_vs_short
+            },
+        ),
     )
 }
 

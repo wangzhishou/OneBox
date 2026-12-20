@@ -99,6 +99,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
             state, { pickingSide = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             emphasizeVs = true,
             onShowOrigin = if (state.origin != null) ({ showOrigin = true }) else null,
+            onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
             localEnginePackaged = component.isLocalEnginePackaged,
             localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
         )

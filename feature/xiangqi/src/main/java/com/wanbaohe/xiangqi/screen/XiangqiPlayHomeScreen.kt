@@ -104,6 +104,7 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
             state = state,
             onPickAiFor = { pickingSide = it },
             onShowOrigin = { showOrigin = true },
+            onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             localEnginePackaged = component.isLocalEnginePackaged,
             localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
@@ -114,6 +115,7 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
             Box(contentAlignment = Alignment.Center) {
                 XiangqiBoard(
                     state.boardState, null, emptySet(), { _, _ -> },
+                    bottomSide = state.bottomSide(),
                     boardAspectRatio = aspect,
                 )
                 if (component.isRestoringRecentGame) {

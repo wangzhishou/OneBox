@@ -228,6 +228,35 @@ class ChessRouterComponent @AssistedInject constructor(
         )
     }
 
+    val canSwapPreparationSides: Boolean
+        get() {
+            if (isStartingPreparation || isRestoringRecentGame || preparationSetupDraft != null) return false
+            val whiteSeat = preparation.setup.seats.firstOrNull { it.side == Side.WHITE } ?: return false
+            val blackSeat = preparation.setup.seats.firstOrNull { it.side == Side.BLACK } ?: return false
+            val whiteCfg = if (whiteSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.WHITE) else null
+            val blackCfg = if (blackSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.BLACK) else null
+            return whiteSeat.playerType != blackSeat.playerType || whiteCfg != blackCfg
+        }
+
+    fun swapPreparationSides() {
+        if (!canSwapPreparationSides) return
+        val whiteSeat = preparation.setup.seats.firstOrNull { it.side == Side.WHITE } ?: return
+        val blackSeat = preparation.setup.seats.firstOrNull { it.side == Side.BLACK } ?: return
+        val whiteCfg = if (whiteSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.WHITE) else null
+        val blackCfg = if (blackSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.BLACK) else null
+        preparationTouched = true
+        preparation = preparation.copy(
+            setup = preparation.setup.copy(
+                seats = listOf(
+                    com.wanbaohe.chess.domain.model.PlayerSeat(Side.WHITE, blackSeat.playerType),
+                    com.wanbaohe.chess.domain.model.PlayerSeat(Side.BLACK, whiteSeat.playerType),
+                ),
+            ),
+            whiteAiConfig = if (blackSeat.playerType == PlayerType.LLM) blackCfg else null,
+            blackAiConfig = if (whiteSeat.playerType == PlayerType.LLM) whiteCfg else null,
+        )
+    }
+
     fun switchPreparationAi(side: Side, source: ChessAiSource) {
         if (isStartingPreparation || source == preparationAiConfig(side).takeIf { it.isSupported }?.source) return
         preparationTouched = true

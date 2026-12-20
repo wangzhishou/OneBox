@@ -100,6 +100,7 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
             state, { pickingSide = it }, { showOrigin = true },
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             emphasizeVs = true,
+            onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
             localEnginePackaged = component.isLocalEnginePackaged,
             localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
         )

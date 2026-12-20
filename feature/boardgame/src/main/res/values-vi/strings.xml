@@ -159,4 +159,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">Giải phóng %1$s và quay lại động cơ đám mây miễn phí. Bạn có thể tải lại bất cứ lúc nào.</string>
     <string name="boardgame_player_cloud_offline_badge">Ngoại tuyến</string>
     <string name="boardgame_player_offline_badge">Cục bộ</string>
+    <string name="boardgame_swap_sides">Đổi bên</string>
 </resources>

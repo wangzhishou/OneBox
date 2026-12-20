@@ -227,6 +227,16 @@ class WeiqiRouterComponent @AssistedInject constructor(
         }
     }
 
+    fun swapPreparationSides() {
+        if (game != null || busy) return
+        val swapped = when (settings.mode) {
+            Mode.HUMAN_BLACK -> Mode.HUMAN_WHITE
+            Mode.HUMAN_WHITE -> Mode.HUMAN_BLACK
+            else -> return
+        }
+        configure(settings.copy(mode = swapped))
+    }
+
     fun start() {
         if (game != null || !ready) return
         val initial = startingPosition

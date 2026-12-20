@@ -140,4 +140,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">Libera %1$s e torna al motore cloud gratuito. Puoi riscaricarli in qualsiasi momento.</string>
     <string name="boardgame_player_cloud_offline_badge">Offline</string>
     <string name="boardgame_player_offline_badge">Locale</string>
+    <string name="boardgame_swap_sides">Inverti i lati</string>
 </resources>

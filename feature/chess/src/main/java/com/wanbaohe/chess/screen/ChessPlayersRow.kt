@@ -30,6 +30,7 @@ internal fun ChessPlayersRow(
     onShowOrigin: () -> Unit,
     modifier: Modifier = Modifier,
     emphasizeVs: Boolean = state.status == GameStatus.NOT_STARTED && state.startedAt == 0L,
+    onSwapSides: (() -> Unit)? = null,
     localEnginePackaged: Boolean = false,
     localEngineInstalled: Boolean = false,
 ) {
@@ -93,8 +94,11 @@ internal fun ChessPlayersRow(
         turnLabel = stringResource(R.string.chess_turn_badge),
         modifier = modifier,
         emphasizeVs = emphasizeVs,
-        onVsClick = if (origin != null) onShowOrigin else null,
-        vsActionLabel = if (origin != null) stringResource(R.string.chess_setup_source_ply, origin.ply)
-            else stringResource(R.string.chess_vs_short),
+        onVsClick = if (origin != null) onShowOrigin else onSwapSides,
+        vsActionLabel = when {
+            origin != null -> stringResource(R.string.chess_setup_source_ply, origin.ply)
+            onSwapSides != null -> stringResource(BoardGameR.string.boardgame_swap_sides)
+            else -> stringResource(R.string.chess_vs_short)
+        },
     )
 }

@@ -246,6 +246,35 @@ class XiangqiRouterComponent @AssistedInject constructor(
         )
     }
 
+    val canSwapPreparationSides: Boolean
+        get() {
+            if (isStartingPreparation || isRestoringRecentGame || preparationSetupDraft != null) return false
+            val redSeat = preparation.setup.seats.firstOrNull { it.side == Side.RED } ?: return false
+            val blackSeat = preparation.setup.seats.firstOrNull { it.side == Side.BLACK } ?: return false
+            val redCfg = if (redSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.RED) else null
+            val blackCfg = if (blackSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.BLACK) else null
+            return redSeat.playerType != blackSeat.playerType || redCfg != blackCfg
+        }
+
+    fun swapPreparationSides() {
+        if (!canSwapPreparationSides) return
+        val redSeat = preparation.setup.seats.firstOrNull { it.side == Side.RED } ?: return
+        val blackSeat = preparation.setup.seats.firstOrNull { it.side == Side.BLACK } ?: return
+        val redCfg = if (redSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.RED) else null
+        val blackCfg = if (blackSeat.playerType == PlayerType.LLM) preparationAiConfig(Side.BLACK) else null
+        preparationTouched = true
+        preparation = preparation.copy(
+            setup = preparation.setup.copy(
+                seats = listOf(
+                    com.wanbaohe.xiangqi.domain.model.PlayerSeat(Side.RED, blackSeat.playerType),
+                    com.wanbaohe.xiangqi.domain.model.PlayerSeat(Side.BLACK, redSeat.playerType),
+                ),
+            ),
+            redAiConfig = if (blackSeat.playerType == PlayerType.LLM) blackCfg else null,
+            blackAiConfig = if (redSeat.playerType == PlayerType.LLM) redCfg else null,
+        )
+    }
+
     fun switchPreparationAi(side: Side, source: XiangqiAiSource) {
         if (source == preparationAiConfig(side).source) return
         preparationTouched = true

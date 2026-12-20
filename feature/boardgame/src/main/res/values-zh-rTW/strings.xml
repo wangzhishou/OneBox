@@ -159,4 +159,5 @@
     <string name="boardgame_offline_engine_delete_confirm_message">將釋放約 %1$s 儲存空間，刪除後自動切回雲端免費引擎，可隨時重新下載。</string>
     <string name="boardgame_player_cloud_offline_badge">可離線</string>
     <string name="boardgame_player_offline_badge">離線</string>
+    <string name="boardgame_swap_sides">交換先後手</string>
 </resources>
