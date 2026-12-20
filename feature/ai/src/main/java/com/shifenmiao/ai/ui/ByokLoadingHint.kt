@@ -39,6 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.model.channel.FlavorType
+import com.shifenmiao.model.ai.AiEngine
+import com.shifenmiao.model.ai.AiRequestProtocol
+import com.shifenmiao.network.AiRequestUrlResolver
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
@@ -51,8 +54,12 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ByokLoadingHint(onClick: () -> Unit) {
-    if (!FlavorType.fromName().isOverseas) return
+fun ByokLoadingHint(engine: AiEngine, onClick: () -> Unit) {
+    if (!FlavorType.fromName().isOverseas ||
+        engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE ||
+        engine.hasOwnToken() ||
+        AiRequestUrlResolver.resolveRequestRoute(engine) != AiRequestUrlResolver.RequestRoute.PROXY
+    ) return
 
     Row(
         modifier = Modifier

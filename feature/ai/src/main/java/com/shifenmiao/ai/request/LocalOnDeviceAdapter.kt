@@ -95,9 +95,13 @@ class LocalOnDeviceAdapter @Inject constructor(
                 var finishReason = (event as? LocalLlmGenerateEvent.Completed)?.finishReason
                 if (event !is LocalLlmGenerateEvent.Token) {
                     parser.finish()
-                    tools.finish(event is LocalLlmGenerateEvent.Completed && (finishReason == null || finishReason == "stop"))?.let {
-                        if (it is LlmStreamEvent.ToolCallDeltaEvent) finishReason = "tool_calls"
-                        emit(it)
+                    if (event is LocalLlmGenerateEvent.Completed) {
+                        val result = tools.finish(finishReason == null || finishReason == "stop") {
+                            LlmStreamEvent.Error(errorMessage = AppContext.getString(R.string.ai_local_invalid_tool_call))
+                        }
+                        if (result != null) emit(result)
+                        if (result is LlmStreamEvent.Error) return@collect
+                        if (result is LlmStreamEvent.ToolCallDeltaEvent) finishReason = "tool_calls"
                     }
                 }
                 when (event) {

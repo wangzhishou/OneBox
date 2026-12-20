@@ -22,7 +22,6 @@ package com.wanbaohe.blog.ai.tool
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.shifenmiao.ai.agent.tool.AgentToolResult
 import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
-import com.shifenmiao.ai.agent.tool.RetryPolicy
 import com.shifenmiao.common.handle.navigation.AppNavigationRegistry
 import com.shifenmiao.common.handle.navigation.AppNavigationTargetType
 import com.shifenmiao.model.ai.ToolParameterProperty
@@ -40,7 +39,7 @@ import javax.inject.Inject
  *
  * 登录态说明:反馈提交接口(POST api/blogs/feedback)走 AnyAuth 鉴权,
  * 登录用户关联本人;游客也可提交,由服务端使用配置的默认作者。
- * 游客可直接调用,因此不声明 requiresLogin,下面的 API 重试策略会真实生效。
+ * 游客可直接调用。反馈提交可能已在服务端生效，禁止自动重试。
  *
  * 数据层(FeedbackRequest)没有独立的联系方式与分类字段:
  * contact 由工具拼接进正文末尾;分类(标签)不暴露给 LLM,按反馈页默认行为提交。
@@ -67,8 +66,7 @@ class SubmitFeedbackTool @Inject constructor(
 
     // 网络写操作,串行执行避免同轮重复提交
     override val parallelizable: Boolean = false
-
-    override val retryPolicy: RetryPolicy = RetryPolicy.API_DEFAULT
+    override val reuseResultWithinTurn: Boolean = true
 
     override val keywords: List<String> =
         textProvider.array(R.array.agent_tool_submit_feedback_keywords)

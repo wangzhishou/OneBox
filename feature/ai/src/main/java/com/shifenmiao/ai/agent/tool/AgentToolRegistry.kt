@@ -347,10 +347,10 @@ class AgentToolRegistry @Inject constructor(
             requiresConfirmation = tool.shouldRequireConfirmation(arguments),
             confirmationTitle = tool.confirmationTitle,
             confirmationToolPresentation = tool.confirmationToolPresentation,
-            parallelizable = tool.parallelizable,
+            parallelizable = tool.parallelizable && !tool.reuseResultWithinTurn,
             isInteractive = tool is InteractiveAgentTool,
             executionTimeoutMs = tool.executionTimeoutMs,
-            retryPolicy = tool.retryPolicy
+            retryPolicy = if (tool.reuseResultWithinTurn) RetryPolicy.NONE else tool.retryPolicy
         )
     }
 

@@ -74,10 +74,11 @@ class MessageListUseCase @Inject constructor(
         question: MessageEntity,
         answer: MessageEntity,
         conversation: Conversation?,
+        replaceCompletionId: String?,
     ) {
         // 走 DAO 的 @Transaction 版本, 保证两行原子落库,
         // 避免进程在两条独立 insert 之间死亡形成半持久化(Q/A 只剩一行)
-        val (beforeId, afterId) = messageDao.insertQuestionAndAnswer(question, answer)
+        val (beforeId, afterId) = messageDao.insertQuestionAndAnswer(question, answer, replaceCompletionId)
 
         // 写入新的 activity_log 表
         activityLogRecorder.recordAiChat(

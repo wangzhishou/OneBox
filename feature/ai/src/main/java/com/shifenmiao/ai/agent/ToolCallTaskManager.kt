@@ -72,7 +72,7 @@ class ToolCallTaskManager @Inject constructor(
 
     /** 标记任务为执行中 */
     suspend fun markExecuting(taskId: String) {
-        dao.markExecuting(taskId)
+        check(dao.markExecuting(taskId) == 1) { "Tool task already claimed" }
     }
 
     /** 标记任务为等待用户输入，并保存表单请求 JSON */
@@ -100,7 +100,7 @@ class ToolCallTaskManager @Inject constructor(
      *
      * 三种恢复场景：
      * 1. 有 WAITING_INPUT 任务 → 恢复交互式表单 UI
-     * 2. 有 PENDING/EXECUTING 任务 → 重新执行未完成的工具调用
+     * 2. 仅恢复 PENDING 任务，EXECUTING 的提交结果未知，禁止重放
      * 3. 没有未完成任务，但有已完成任务记录 → 工具全部执行完毕但 LLM 后续请求未发送
      *
      * @return null 表示无需恢复；非 null 表示需要从指定位置恢复执行

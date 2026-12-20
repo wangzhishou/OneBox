@@ -111,10 +111,28 @@ interface MessageDao {
     @Query("DELETE FROM message")
     suspend fun deleteAll()
 
+    // 同一条错误消息即使被连续重试，也只允许一次进入工具执行阶段。
+    @Query("UPDATE message SET tool_calls = '[]' WHERE conversation_id = :conversationId AND completion_id = :completionId AND role = 'assistant' AND tool_calls = ''")
+    suspend fun claimRetryTools(conversationId: String, completionId: String): Int
+
+    @Query("DELETE FROM message WHERE conversation_id = :conversationId AND completion_id = :completionId")
+    suspend fun deleteReplacedPair(conversationId: String, completionId: String)
+
+    // 先在草稿留下执行标记，避免工具已提交、结果尚未回写时进程退出导致重放。
+    @Query("UPDATE message SET tool_calls = :history WHERE id = :id AND completion_id = :completionId")
+    suspend fun markToolHistory(id: Int, completionId: String, history: String): Int
+
     @Transaction
-    suspend fun insertQuestionAndAnswer(question: MessageEntity, answer: MessageEntity): Pair<Long, Long> {
+    suspend fun insertQuestionAndAnswer(
+        question: MessageEntity,
+        answer: MessageEntity,
+        replaceCompletionId: String? = null,
+    ): Pair<Long, Long> {
         val questionId = insertReplace(question)
         val answerId = insertReplace(answer)
+        if (!replaceCompletionId.isNullOrBlank() && replaceCompletionId != answer.completionId) {
+            deleteReplacedPair(answer.conversationId, replaceCompletionId)
+        }
         return questionId to answerId
     }
 

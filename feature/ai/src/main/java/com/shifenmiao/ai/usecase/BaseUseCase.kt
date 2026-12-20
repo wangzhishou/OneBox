@@ -39,6 +39,7 @@ interface BaseUseCase {
         question: MessageEntity,
         answer: MessageEntity,
         conversation: Conversation? = null,
+        replaceCompletionId: String? = null,
     )
 
     suspend fun deleteHistoryByConversationId(conversationId: String)

@@ -19,6 +19,9 @@
 
 package com.shifenmiao.ai.agent
 
+import com.shifenmiao.ai.agent.tool.AgentToolResult
+import kotlinx.serialization.json.JsonElement
+
 /**
  * 单个 AI 会话独有的 Agent 调用链状态。
  *
@@ -35,6 +38,9 @@ class AgentLoopSessionState {
         var functionArguments: StringBuilder = StringBuilder()
     )
 
+    // JSON 对象按字段比较，忽略参数顺序和空白。继续执行同一回合时保留，发送新问题时清空。
+    internal val submitted = mutableMapOf<Pair<String, JsonElement>, AgentToolResult>()
+
     internal val accumulator = mutableMapOf<Int, AccumulatedToolCall>()
 
     var currentIteration: Int = 0
@@ -49,6 +55,7 @@ class AgentLoopSessionState {
     }
 
     fun reset(maxIterations: Int) {
+        submitted.clear()
         accumulator.clear()
         currentIteration = 0
         iterationLimit = maxIterations.coerceAtLeast(1)

@@ -214,6 +214,10 @@ interface ToolExecutionConfig {
     val parallelizable: Boolean
         get() = true
 
+    /** 不可重复提交的操作：同一用户回合内相同参数复用首次结果，包括提交状态未知的失败。 */
+    val reuseResultWithinTurn: Boolean
+        get() = false
+
     /**
      * 失败重试策略，默认 [RetryPolicy.NONE] 不重试。
      *

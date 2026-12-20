@@ -211,6 +211,7 @@ class AgentLoopExecutor @Inject constructor(
         }
 
         return executeBatchedToolCalls(
+            session = session,
             toolCalls = toolCalls,
             interactionOwnerId = interactionOwnerId,
             callbackRouter = callbackRouter,
@@ -253,6 +254,12 @@ class AgentLoopExecutor @Inject constructor(
         // 先过滤出需要恢复的任务，构建 ToolCall 列表
         val pendingTasks = mutableListOf<ToolCallTaskEntity>()
         for (task in tasks) {
+            // 崩溃时写操作可能已经提交，不能把执行中当作尚未执行。
+            if (task.status == ToolCallTaskEntity.Status.EXECUTING) {
+                val reason = context.getString(R.string.ai_tool_result_uncertain)
+                taskManager.markFailed(task.id, reason)
+                continue
+            }
             if (task.status == ToolCallTaskEntity.Status.COMPLETED ||
                 task.status == ToolCallTaskEntity.Status.FAILED
             ) {
@@ -307,6 +314,7 @@ class AgentLoopExecutor @Inject constructor(
      * executeToolCalls 和 resumeToolCalls 共享此方法，避免重复的批次逻辑。
      */
     private suspend fun executeBatchedToolCalls(
+        session: AgentLoopSessionState? = null,
         toolCalls: List<ToolCall>,
         interactionOwnerId: String?,
         callbackRouter: ToolCallbackRouter?,
@@ -355,13 +363,22 @@ class AgentLoopExecutor @Inject constructor(
             }
 
             if (i < toolCalls.size) {
-                results.add(
-                    executeSingleToolCall(
-                        toolCall = toolCalls[i],
+                val call = toolCalls[i]
+                val key = if (session != null && toolRegistry.getToolInstance(call.function.name)?.reuseResultWithinTurn == true) {
+                    runCatching { call.function.name to AppJson.parseToJsonElement(call.function.arguments) }.getOrNull()
+                } else null
+                val prior = key?.let { session?.submitted?.get(it) }
+                if (prior != null) {
+                    persistCallbacks.onCompleted(call.id, prior.content, prior.isError)
+                    if (!isShuttingDown()) onToolCompleted(call, prior)
+                    results.add(call to prior)
+                } else {
+                    val executed = executeSingleToolCall(
+                        toolCall = call,
                         interactionOwnerId = interactionOwnerId,
                         callbackRouter = callbackRouter,
                         conversationId = conversationId,
-                        skipConfirmation = toolCalls[i].id in skipConfirmationForTaskIds,
+                        skipConfirmation = call.id in skipConfirmationForTaskIds,
                         onToolStarted = onToolStarted,
                         onToolCompleted = onToolCompleted,
                         onToolWaitingInput = onToolWaitingInput,
@@ -371,7 +388,9 @@ class AgentLoopExecutor @Inject constructor(
                         onPersistCompleted = persistCallbacks.onCompleted,
                         onPersistFailed = persistCallbacks.onFailed
                     )
-                )
+                    if (key != null) session?.submitted?.put(key, executed.second)
+                    results.add(executed)
+                }
                 i++
             }
         }

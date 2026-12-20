@@ -152,6 +152,7 @@ class MessagePersistenceWorker(
         val questionId: Int,
         val answerId: Int,
         val completionId: String,
+        val replaceCompletionId: String?,
     ) {
         @Volatile
         internal var active: Boolean = true
@@ -177,7 +178,7 @@ class MessagePersistenceWorker(
      *                             问题插成旧回合的草稿。
      * @return 本回合的草稿句柄；问题为空、回合已被接管或写库失败时返回 null。
      */
-    suspend fun beginStreamDraft(expectedCompletionId: String): StreamDraft? = withContext(NonCancellable) {
+    suspend fun beginStreamDraft(expectedCompletionId: String, replaceCompletionId: String? = null): StreamDraft? = withContext(NonCancellable) {
         val question = sharedState.questionMessageEntity.value
         if (expectedCompletionId.isBlank() || question.completionId != expectedCompletionId) {
             "beginStreamDraft skipped: live completionId=${question.completionId} " +
@@ -235,6 +236,7 @@ class MessagePersistenceWorker(
                 questionId = questionId,
                 answerId = answerId,
                 completionId = question.completionId,
+                replaceCompletionId = replaceCompletionId,
             )
         }.getOrElse { throwable ->
             throwable.makeLog("MessagePersistenceWorker")
@@ -391,12 +393,15 @@ class MessagePersistenceWorker(
         // (completionId 由 processCompletionData 更新，此处已可见)
 
         val persistedAnswerText = sharedState.answerMessageEntity.value.answer
+        val replaceId = draft?.takeIf {
+            !paused && it.answerId == sharedState.answerMessageEntity.value.id && persistedAnswerText.isNotBlank()
+        }?.replaceCompletionId
         val updatedConversation = sharedState.conversation.value.withHistorySnapshot(
             defaultTitle = sharedState.applicationContext.getString(R.string.ai_chat_title),
             userMessage = questionText,
             assistantMessage = persistedAnswerText,
             // 同一对行多次 finalize（暂停→续跑等）只计一次 +2
-            messageIncrement = messagePairCountIncrement(sharedState.answerMessageEntity.value.id),
+            messageIncrement = messagePairCountIncrement(sharedState.answerMessageEntity.value.id).takeIf { replaceId == null } ?: 0,
             timestamp = currentTime.time
         )
         sharedState.setConversation(updatedConversation)
@@ -444,11 +449,17 @@ class MessagePersistenceWorker(
         // localContent 保留在 live state 用于 API 请求，DB 仅存储 localPath 引用
         val persistedQuestionEntity = sharedState.questionMessageEntity.value.stripLocalContentFromAttachments()
 
+        // 仅最终回答提交时替换原问答，暂停、错误、取消和过期请求均保留原文。
         messageListUseCase.insertQuestionAndAnswer(
             persistedQuestionEntity,
             persistedAnswerEntity,
-            updatedConversation
+            updatedConversation,
+            replaceCompletionId = replaceId,
         )
+        if (replaceId != null) {
+            sharedState.mutateMessages { list -> list.removeAll { it.completionId == replaceId } }
+            streamContentProcessor.invalidateMessageCache()
+        }
 
         syncPersistedMessageIds(insertCompletionId)
         streamContentProcessor.updatePlaceHolderMessage(forceUpdate = true)

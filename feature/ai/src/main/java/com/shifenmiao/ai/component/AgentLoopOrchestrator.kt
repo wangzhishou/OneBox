@@ -39,6 +39,7 @@ import com.shifenmiao.ai.service.PromptAssemblyService
 import com.shifenmiao.database.ai.entity.MessageEntity
 import com.shifenmiao.model.ai.AIChatMode
 import com.shifenmiao.model.ai.Conversation
+import com.shifenmiao.model.state.PageState
 import com.shifenmiao.model.ai.ToolCall
 import com.shifenmiao.model.ai.ToolDefinition
 import com.shifenmiao.model.ai.tool.ConversationToolPolicy
@@ -400,7 +401,9 @@ class AgentLoopOrchestrator(
                     tools = ctx.tools,
                     chatMode = ctx.chatMode,
                 )
-                if (pausedAgentLoopContext == null) {
+                if (pausedAgentLoopContext == null &&
+                    sharedState.chatUIState.value.pageState != PageState.ERROR
+                ) {
                     // Agent Loop 完成后触发持久化（工具调用链落库）
                     onAgentLoopCompletion(toolCallsChainJson, ctx.originalQuestionMessages)
                 }

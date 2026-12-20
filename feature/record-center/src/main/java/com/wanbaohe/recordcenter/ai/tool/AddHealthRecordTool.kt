@@ -75,6 +75,7 @@ class AddHealthRecordTool @Inject constructor(
     override val riskLevel: ToolRiskLevel = ToolRiskLevel.SENSITIVE
 
     override val parallelizable: Boolean = false
+    override val reuseResultWithinTurn: Boolean = true
 
     override val keywords: List<String> =
         textProvider.array(R.array.agent_tool_add_health_record_keywords)

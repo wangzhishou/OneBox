@@ -99,10 +99,10 @@ interface ToolCallTaskDao {
      */
     @Query("""
         UPDATE tool_call_task 
-        SET status = 'EXECUTING', updated_at = :now 
-        WHERE id = :taskId
+        SET status = 'EXECUTING', updated_at = :now
+        WHERE id = :taskId AND status IN ('PENDING', 'WAITING_INPUT')
     """)
-    suspend fun markExecuting(taskId: String, now: Long = System.currentTimeMillis())
+    suspend fun markExecuting(taskId: String, now: Long = System.currentTimeMillis()): Int
 
     /**
      * 原子更新任务状态为 WAITING_INPUT，并保存表单请求 JSON。

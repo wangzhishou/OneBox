@@ -34,9 +34,12 @@ internal class LocalToolProtocol(tools: List<ToolDefinition>?) {
     private val functions = tools.orEmpty().associate { it.function.name to it.function }
     private val candidate = StringBuilder()
     private var detecting = functions.isNotEmpty()
+    private var overflow = false
 
     fun messages(history: List<LlmMessage>, window: Int): List<LlmMessage> {
         if (functions.isEmpty() && history.none { it.role == "tool" }) return history
+        // 仅复述已有工具回执时也拦截伪调用，此时白名单为空，绝不再次执行。
+        detecting = true
         val messages = buildList {
             if (functions.isNotEmpty()) {
                 val instruction = buildString {
@@ -49,7 +52,10 @@ internal class LocalToolProtocol(tools: List<ToolDefinition>?) {
                             append(prop.type)
                             prop.enum?.let { append(it.joinToString("|", "(", ")")) }
                             if (prop.items != null || prop.properties != null) append(Json.encodeToString(prop))
-                            else append(' ').append(prop.description.take(48))
+                            else {
+                                val limit = if (prop.type == "object" || prop.type == "array") 256 else 48
+                                append(' ').append(prop.description.take(limit))
+                            }
                             appendLine()
                         }
                     }
@@ -92,24 +98,29 @@ internal class LocalToolProtocol(tools: List<ToolDefinition>?) {
     // 普通正文只等到能排除起始标签；思考事件直接透传。
     fun accept(event: LlmStreamEvent): LlmStreamEvent? {
         if (!detecting || event !is LlmStreamEvent.TextDelta) return event
+        if (overflow) return null
         candidate.append(event.text)
-        if (candidate.length <= MAX_CALL) {
-            val start = candidate.indexOfFirst { !it.isWhitespace() }
-            if (start < 0 || candidate.regionMatches(start, OPEN, 0, minOf(OPEN.length, candidate.length - start))) {
-                return null
+        val start = candidate.indexOfFirst { !it.isWhitespace() }
+        if (start < 0 || candidate.regionMatches(start, OPEN, 0, minOf(OPEN.length, candidate.length - start))) {
+            if (candidate.length > MAX_CALL) {
+                overflow = true
+                candidate.clear()
             }
+            return null
         }
         detecting = false
         return LlmStreamEvent.TextDelta(candidate.toString()).also { candidate.clear() }
     }
 
-    fun finish(success: Boolean): LlmStreamEvent? {
+    fun finish(success: Boolean, invalidCall: () -> LlmStreamEvent.Error): LlmStreamEvent? {
+        if (overflow) return invalidCall()
         if (candidate.isEmpty()) return null
         val raw = candidate.toString()
         candidate.clear()
         detecting = false
         val call = if (success) parse(raw.trim()) else null
-        return call ?: LlmStreamEvent.TextDelta(raw)
+        if (raw.isBlank()) return null
+        return call ?: invalidCall()
     }
 
     private fun parse(text: String): LlmStreamEvent.ToolCallDeltaEvent? {
@@ -141,7 +152,10 @@ internal class LocalToolProtocol(tools: List<ToolDefinition>?) {
             "integer" -> scalar?.isString == false && scalar.longOrNull != null
             "number" -> scalar?.isString == false && scalar.doubleOrNull?.isFinite() == true
             "array" -> value is JsonArray && value.all { items?.accepts(it) != false }
-            "object" -> value is JsonObject && value.matches(properties.orEmpty(), required.orEmpty())
+            // 未声明 properties 的对象是动态键值表（如健康记录 values），由业务工具校验字段。
+            "object" -> value is JsonObject && if (properties == null) {
+                value.keys.containsAll(required.orEmpty())
+            } else value.matches(properties.orEmpty(), required.orEmpty())
             else -> false
         }
     }

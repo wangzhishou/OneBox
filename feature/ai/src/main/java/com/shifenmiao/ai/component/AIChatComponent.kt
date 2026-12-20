@@ -31,6 +31,7 @@ import com.shifenmiao.ai.agent.tool.InteractiveToolRuntime
 import com.shifenmiao.ai.agent.tool.AgentToolRegistry
 import com.shifenmiao.ai.agent.tool.ToolBindingRepository
 import com.shifenmiao.ai.context.ContextCompactor
+import com.shifenmiao.ai.agent.ToolCallRecord
 import com.shifenmiao.ai.error.AiChatError
 import com.shifenmiao.ai.error.AiChatErrorFactory
 import com.shifenmiao.ai.logic.ChatInputComponent
@@ -257,7 +258,7 @@ open class AIChatComponent @AssistedInject internal constructor(
             try {
                 flow.collect { streamEvent ->
                     processingMutex.withLock {
-                        handleLlmEvent(streamEvent, pendingQuestionMessages, activeStreamDraft)
+                        handleLlmEvent(streamEvent, pendingQuestionMessages, activeStreamDraft, agentFollowUp = true)
                     }
                 }
             } finally {
@@ -604,6 +605,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         streamContentProcessor.clearAll()
     }
 
+    @Synchronized
     fun startChatWithStreaming(
         messageContent: String,
         templateContent: String = getTemplateContent(),
@@ -611,9 +613,10 @@ open class AIChatComponent @AssistedInject internal constructor(
         enableReasoning: Boolean? = null,
         systemPromptOverride: String? = null,
         excludeCompletionId: String? = null,
-        onValidatedBeforeStart: (suspend () -> Unit)? = null,
+        replayToolHistory: String = "",
         onNext: () -> Unit = {}
     ) {
+        if (excludeCompletionId != null && fetchJob?.isActive == true) return
         if (!_conversation.value.engine.hasAvailableChatRoute()) {
             ActionUtils.showToast(R.string.ai_chat_engine_unavailable_toast)
             return
@@ -625,33 +628,35 @@ open class AIChatComponent @AssistedInject internal constructor(
         val requestChatMode = _conversation.value.resolveChatMode(AIChatStorage.chatMode.value)
         // P1 #6: 自增代际号, 让本次 launch 知道自己是不是"当前最新".
         val myGeneration = chatGeneration.incrementAndGet()
-        val newJob = componentScope.launch(ioDispatcher) {
+        val newJob = componentScope.launch(ioDispatcher, start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val effectiveReasoningEnabled = enableReasoning
                 ?: (_conversation.value.engine.model.canReasoning && AIChatStorage.isEnableReasoning.value)
             val mutableMessageContent = templateContent.trim() + messageContent.trim()
-            questionMessageEntityList.clear()
-            questionMessageEntityList = prepareQuestionMessages(
+            val turnMessages = prepareQuestionMessages(
                 messageContent = mutableMessageContent,
                 attachments = attachments,
                 excludeCompletionId = excludeCompletionId
             )
-            if (!validateUserCanChat(questionMessageEntityList)) {
-                return@launch
-            }
-            val currentQuestionEntity = questionMessageEntityList
+            if (!validateUserCanChat(turnMessages) || chatGeneration.get() != myGeneration) return@launch
+            questionMessageEntityList = turnMessages
+            val currentQuestionEntity = turnMessages
                 .lastOrNull { it.role == RoleType.USER.value }
                 ?.copy()
                 ?: return@launch
-            onValidatedBeforeStart?.invoke()
             onNext()
             prepareUIForChat(currentQuestionEntity)
+            if (replayToolHistory.isNotBlank()) {
+                _answerMessageEntity.value = _answerMessageEntity.value.copy(toolCalls = replayToolHistory)
+            }
             try {
                 executeStreamingChat(
-                    questionMessageEntityList = questionMessageEntityList,
+                    questionMessageEntityList = turnMessages,
                     attachments = attachments,
                     enableReasoning = effectiveReasoningEnabled,
                     systemPromptOverride = systemPromptOverride,
                     generation = myGeneration,
+                    replaceCompletionId = excludeCompletionId,
+                    replayToolHistory = replayToolHistory,
                     chatMode = requestChatMode,
                 )
             } finally {
@@ -675,6 +680,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         agentLoopOrchestrator.beginShutdown()
         fetchJob?.cancel()
         fetchJob = newJob
+        newJob.start()
     }
 
     private fun validateChatContent(messageContent: String, templateContent: String, attachments: List<AttachedMedia> = emptyList()): Boolean {
@@ -806,6 +812,8 @@ open class AIChatComponent @AssistedInject internal constructor(
         attachments: List<AttachedMedia> = emptyList(),
         enableReasoning: Boolean = false,
         systemPromptOverride: String? = null,
+        replaceCompletionId: String?,
+        replayToolHistory: String,
         generation: Int = chatGeneration.get(),
         chatMode: AIChatMode,
     ) {
@@ -828,7 +836,10 @@ open class AIChatComponent @AssistedInject internal constructor(
                 .lastOrNull { it.role == RoleType.USER.value }
                 ?.completionId
                 .orEmpty()
-            draft = messagePersistenceWorker.beginStreamDraft(expectedCompletionId)
+            draft = messagePersistenceWorker.beginStreamDraft(expectedCompletionId, replaceCompletionId)
+            if (replaceCompletionId != null && draft == null) {
+                error(applicationContext.getString(R.string.ai_chat_interrupted))
+            }
             if (draft != null && chatGeneration.get() == generation) {
                 activeStreamDraft = draft
             }
@@ -892,16 +903,18 @@ open class AIChatComponent @AssistedInject internal constructor(
 
             val currentQuestion = questionMessageEntityList.lastOrNull { it.role == RoleType.USER.value }?.question
                 ?: _questionMessageEntity.value.question
-            val enableWebSearch = AIChatStorage.isEnableWebSearch.value
+            val replay = replayToolHistory.isNotBlank()
+            val enableWebSearch = !replay && AIChatStorage.isEnableWebSearch.value
             val shouldEnableReasoning = enableReasoning && _conversation.value.engine.model.canReasoning
-            val tools = if (isAgentRequest) {
+            // 有执行回执时仅重写回答。即使供应商仍返回工具调用，也不交给执行器。
+            val tools = if (replay) null else if (isAgentRequest) {
                 agentLoopOrchestrator.prepareToolSelection()
                 buildRequestTools()
             } else {
                 agentLoopOrchestrator.buildChatRequestTools()
             }
             val isToolCallSupported = tools != null
-            val canCallTools = isAgentRequest || isToolCallSupported
+            val canCallTools = !replay && (isAgentRequest || isToolCallSupported)
             logAgentTrace(
                 "initial_request mode=$chatMode questionLen=${currentQuestion.length} tools=${tools?.size ?: 0} " +
                     "toolNames=${tools?.joinToString { it.function.name }.orEmpty()} " +
@@ -935,11 +948,14 @@ open class AIChatComponent @AssistedInject internal constructor(
 
             val resultFlow: Flow<LlmStreamEvent> = messageRemoteMediator.fetchAndSaveMessages(
                 effectiveConversation,
-                questionMessageEntityList,
+                if (replay) questionMessageEntityList + MessageEntity(
+                    role = RoleType.ASSISTANT.value,
+                    toolCalls = replayToolHistory,
+                ) else questionMessageEntityList,
                 enableWebSearch,
                 shouldEnableReasoning,
                 tools,
-                includeToolCallHistory = canCallTools,
+                includeToolCallHistory = canCallTools || replay,
             )
 
             streamContentProcessor.startStreamWatchdog(reason = "executeStreamingChat")
@@ -997,6 +1013,14 @@ open class AIChatComponent @AssistedInject internal constructor(
             }
 
             if (isToolCallSupported && agentLoopOrchestrator.hasAccumulatedToolCalls()) {
+                // 先持久化执行标记。进程退出或取消后，重试不会把已提交的操作再做一次。
+                if (draft == null || messageDao.markToolHistory(draft.answerId, draft.completionId, "[]") != 1) {
+                    error(applicationContext.getString(R.string.agent_tool_error))
+                }
+                _answerMessageEntity.value = _answerMessageEntity.value.copy(toolCalls = "[]")
+                if (replaceCompletionId != null && messageDao.claimRetryTools(_conversation.value.id, replaceCompletionId) != 1) {
+                    error(applicationContext.getString(R.string.ai_tool_result_uncertain))
+                }
                 agentLoopOrchestrator.executeAgentLoop(
                     effectiveConversation = effectiveConversation,
                     originalQuestionMessages = questionMessageEntityList,
@@ -1095,6 +1119,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         questionMessageEntityList: List<MessageEntity>,
         draft: MessagePersistenceWorker.StreamDraft?,
         allowToolCalls: Boolean = true,
+        agentFollowUp: Boolean = false,
     ) {
         streamContentProcessor.recordChunkReceived()
 
@@ -1172,6 +1197,8 @@ open class AIChatComponent @AssistedInject internal constructor(
                     streamContentProcessor.updatePlaceHolderMessage(forceUpdate = true)
                     return
                 }
+                // 工具续轮由外层在调用链收齐后统一提交，避免提前替换原问答。
+                if (agentFollowUp) return
                 messagePersistenceWorker.calculateUsageIfNull(null, questionMessageEntityList)
                 messagePersistenceWorker.onChatCompletionEnd(
                     toolCallsChainJson = agentLoopOrchestrator.toolCallsChainJson,
@@ -1204,14 +1231,18 @@ open class AIChatComponent @AssistedInject internal constructor(
 
     private fun processResponseStarted(event: LlmStreamEvent.ResponseStarted) {
         if (event.responseId.isBlank()) return
+        // 重生成时服务商可能复用原响应 ID。保留独立本地键，错误落库也不会 REPLACE 原问答。
+        val localId = if (activeStreamDraft?.replaceCompletionId != null) {
+            _questionMessageEntity.value.completionId
+        } else event.responseId
         _answerMessageEntity.value = _answerMessageEntity.value.copy(
-            completionId = event.responseId,
+            completionId = localId,
             providerResponseId = event.responseId,
             requestProtocol = _conversation.value.engine.requestProtocol.name,
             contentUrl = event.responseId
         )
         _questionMessageEntity.value = _questionMessageEntity.value.copy(
-            completionId = event.responseId,
+            completionId = localId,
             providerResponseId = event.responseId,
             requestProtocol = _conversation.value.engine.requestProtocol.name,
             contentUrl = event.responseId
@@ -1459,83 +1490,37 @@ open class AIChatComponent @AssistedInject internal constructor(
         return current
     }
 
-    fun retryChat() {
-        val currentQuestion = _questionMessageEntity.value
-        if (currentQuestion.question.isNotEmpty() || currentQuestion.attachmentsJson.isNotBlank()) {
-            componentScope.launch(ioDispatcher) {
-                val attachments = attachmentUploadCoordinator.resolveAttachmentsFromJson(
-                    currentQuestion.attachmentsJson
-                )
-                startChatWithStreaming(
-                    messageContent = currentQuestion.question,
-                    // question 已在首轮发送时包含模板文本，重试不再重复拼接 template
-                    templateContent = "",
-                    attachments = attachments
-                ) {}
-            }
-        }
-    }
+    fun retryMessage(completionId: String) = regenerate(completionId, allowLiveFallback = true)
 
-    /**
-     * 按具体消息的 completionId 重试错误卡片：
-     * - 空 completionId 直接忽略，避免误重试当前问题；
-     * - 库中存在对应 Q&A 时直接复用查询结果重生成并替换旧错误记录；
-     * - 仅当库中未查到且 completionId 匹配当前问题时才退回 [retryChat]。
-     */
-    fun retryMessage(completionId: String) {
-        if (completionId.isBlank()) return
+    fun reGenerateMessage(completionId: String) = regenerate(completionId, allowLiveFallback = false)
+
+    private fun regenerate(completionId: String, allowLiveFallback: Boolean) {
+        if (completionId.isBlank() || _chatUIState.value.chatActive) return
         componentScope.launch(ioDispatcher) {
             val existing = messageDao.queryQuestionAndAnswerByCompletionId(completionId)
-            val existingQuestion = existing.firstOrNull { it.role == RoleType.USER.value }
-                ?: existing.firstOrNull()
-            if (existingQuestion != null &&
-                (existingQuestion.question.isNotBlank() || existingQuestion.attachmentsJson.isNotBlank())
-            ) {
-                regenerateFromQuestion(completionId, existingQuestion)
-            } else if (_questionMessageEntity.value.completionId == completionId) {
-                retryChat()
-            }
-        }
-    }
-
-    fun reGenerateMessage(completionId: String) {
-        if (completionId.isBlank()) return
-        componentScope.launch(ioDispatcher) {
-            val existing = messageDao.queryQuestionAndAnswerByCompletionId(completionId)
-            val existingQuestion = existing.firstOrNull { it.role == RoleType.USER.value }
-                ?: existing.firstOrNull()
-                ?: return@launch
-            if (existingQuestion.question.isBlank() && existingQuestion.attachmentsJson.isBlank()) {
+                .filter { it.conversationId == _conversation.value.id }
+            val question = existing.firstOrNull { it.role == RoleType.USER.value }
+                ?: _questionMessageEntity.value.takeIf {
+                    allowLiveFallback && existing.isEmpty() && it.completionId == completionId
+                } ?: return@launch
+            if (question.conversationId != _conversation.value.id) return@launch
+            val history = existing.firstOrNull { it.role == RoleType.ASSISTANT.value }?.toolCalls
+                ?: _answerMessageEntity.value.takeIf { it.completionId == completionId }?.toolCalls.orEmpty()
+            // 已进入工具执行阶段但没有完整回执时，不能推断写入失败。
+            if (history.isNotBlank() && ToolCallRecord.parseFromJson(history).isEmpty()) {
+                ActionUtils.showToast(R.string.ai_tool_result_uncertain)
                 return@launch
             }
-            regenerateFromQuestion(completionId, existingQuestion)
+            val attachments = attachmentUploadCoordinator.resolveAttachmentsFromJson(question.attachmentsJson)
+            if (question.conversationId != _conversation.value.id || _chatUIState.value.chatActive) return@launch
+            startChatWithStreaming(
+                messageContent = question.question,
+                templateContent = "",
+                attachments = attachments,
+                excludeCompletionId = completionId,
+                replayToolHistory = history,
+            )
         }
-    }
-
-    private suspend fun regenerateFromQuestion(
-        completionId: String,
-        existingQuestion: MessageEntity,
-    ) {
-        val attachments = attachmentUploadCoordinator.resolveAttachmentsFromJson(
-            existingQuestion.attachmentsJson
-        )
-        // 先完成附件解析和路由/内容/核验/积分预检，全部通过后再物理删除旧 Q&A，
-        // 避免预检失败时旧回答永久丢失且没有新回答。
-        startChatWithStreaming(
-            messageContent = existingQuestion.question,
-            templateContent = "",
-            attachments = attachments,
-            excludeCompletionId = completionId,
-            onValidatedBeforeStart = {
-                val deleted = messageDao.deleteMessagesByCompletionId(completionId)
-                if (deleted > 0) {
-                    synchronized(messages) {
-                        messages.removeAll { it.completionId == completionId }
-                    }
-                    streamContentProcessor.invalidateMessageCache()
-                }
-            }
-        ) {}
     }
 
     fun cancelCurrentTool() {

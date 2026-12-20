@@ -557,6 +557,7 @@ fun ChatMessagesList(
                             ChatLoadingIndicator(
                                 hint = {
                                     ByokLoadingHint(
+                                        engine = conversation.engine,
                                         onClick = { onNavigate(Screen.AISettings()) }
                                     )
                                 }

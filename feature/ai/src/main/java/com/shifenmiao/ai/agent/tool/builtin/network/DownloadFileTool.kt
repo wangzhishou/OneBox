@@ -23,7 +23,6 @@ import com.shifenmiao.ai.R
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.shifenmiao.ai.agent.tool.AgentToolResult
 import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
-import com.shifenmiao.ai.agent.tool.RetryPolicy
 import com.shifenmiao.model.ModelProvider.AppJson
 import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
@@ -64,9 +63,6 @@ class DownloadFileTool @Inject constructor(
         textProvider.array(R.array.agent_tool_download_file_examples)
 
     override val riskLevel: ToolRiskLevel = ToolRiskLevel.DANGEROUS
-
-    // 声明仅供参考: requiresConfirmation=true, 执行层安全约束会强制跳过重试
-    override val retryPolicy: RetryPolicy = RetryPolicy.NETWORK_DEFAULT
 
     override val requiresConfirmation: Boolean = true
 
