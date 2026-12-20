@@ -2701,4 +2701,8 @@
 
     <string name="selfie_light">Đèn trợ sáng selfie</string>
     <string name="selfie_light_description">Ánh sáng dịu và đèn màu toàn màn hình kèm khung xem trước camera trước</string>
+    <string name="item_list_style">Bố cục danh sách</string>
+    <string name="item_style_grid">Lưới</string>
+    <string name="item_style_capsule">Dạng viên</string>
+    <string name="item_style_columns">Nhiều cột</string>
 </resources>

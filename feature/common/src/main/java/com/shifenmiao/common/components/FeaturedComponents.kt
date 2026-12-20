@@ -19,6 +19,9 @@
 
 package com.shifenmiao.common.components
 
+import androidx.compose.foundation.layout.widthIn
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -127,6 +130,7 @@ fun FeaturedGrid(
     cardLayout: FeaturedCardLayout = FeaturedCardLayout.standard(),
     cardWidth: Dp? = null,
 ) {
+    val style = LocalSettingsState.current.itemListStyle
     val titleLines = 2
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -146,6 +150,14 @@ fun FeaturedGrid(
                 key = { index -> "featured_${items[index].item.id}_$index" },
                 contentType = { "featured_card" },
             ) { rowIndex ->
+                if (style != ItemListStyle.Columns) {
+                    CompactItem(
+                        item = items[rowIndex],
+                        modifier = if (style == ItemListStyle.Grid) Modifier.width(compactGridMinWidth() + 8.dp)
+                            else Modifier.widthIn(max = maxWidth),
+                    ) { onItemClick(items[rowIndex]) }
+                    return@items
+                }
                 FeaturedCard(
                     item = items[rowIndex],
                     themeIndex = rowIndex,

@@ -19,6 +19,13 @@
 
 package com.shifenmiao.online.ui
 
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
+import com.shifenmiao.common.components.CompactItemGroup
+import com.shifenmiao.common.components.CapsuleBatchSize
+import com.shifenmiao.common.components.compactGridMinWidth
+import androidx.compose.runtime.key
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.runtime.Composable
@@ -33,14 +40,17 @@ data class ItemGridSpec(
 )
 
 @Composable
-fun itemGridSpec(isGrid: Boolean, availableWidth: Dp): ItemGridSpec {
+fun itemGridSpec(style: ItemListStyle, availableWidth: Dp): ItemGridSpec {
     val fontMode = AppTheme.uiProfile.fontMode
     val contentGap = AppTheme.dimens.contentGap
     val contentWidth = (availableWidth - AppTheme.dimens.pageHorizontal * 2)
         .coerceAtLeast(0.dp)
 
     return when {
-        !isGrid -> adaptiveItemGridSpec(280.dp, contentWidth, contentGap)
+        style == ItemListStyle.Capsule -> fixedItemGridSpec(1, contentWidth, contentGap)
+        style == ItemListStyle.Grid -> adaptiveItemGridSpec(
+            compactGridMinWidth(), contentWidth, contentGap,
+        )
         availableWidth < 360.dp -> fixedItemGridSpec(1, contentWidth, contentGap)
         fontMode == AppFontMode.ExtraLarge && availableWidth < 480.dp ->
             fixedItemGridSpec(1, contentWidth, contentGap)
@@ -90,3 +100,27 @@ private fun adaptiveItemGridSpec(
 
 private fun itemGridColumnWidth(columnCount: Int, contentWidth: Dp, contentGap: Dp): Dp =
     ((contentWidth - contentGap * (columnCount - 1)) / columnCount).coerceAtLeast(0.dp)
+
+fun LazyStaggeredGridScope.catalogItems(
+    count: Int,
+    style: ItemListStyle,
+    itemKey: (Int) -> String,
+    content: @Composable LazyStaggeredGridItemScope.(Int) -> Unit,
+) {
+    val batch = if (style == ItemListStyle.Capsule) CapsuleBatchSize else 1
+    items(
+        count = (count + batch - 1) / batch,
+        key = { itemKey(it * batch) },
+        contentType = { style },
+    ) { group ->
+        val start = group * batch
+        if (batch == 1) {
+            content(start)
+        } else {
+            CompactItemGroup(minOf(batch, count - start)) { offset, _ ->
+                val index = start + offset
+                key(itemKey(index)) { content(index) }
+            }
+        }
+    }
+}

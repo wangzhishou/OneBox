@@ -2605,4 +2605,8 @@
 
     <string name="selfie_light">Підсвітка для селфі</string>
     <string name="selfie_light_description">Мʼяке й кольорове повноекранне світло з переглядом фронтальної камери</string>
+    <string name="item_list_style">Вигляд списку</string>
+    <string name="item_style_grid">Сітка</string>
+    <string name="item_style_capsule">Капсули</string>
+    <string name="item_style_columns">Стовпці</string>
 </resources>

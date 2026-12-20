@@ -19,6 +19,9 @@
 
 package com.shifenmiao.search.components
 
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.shifenmiao.online.ui.catalogItems
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -100,6 +103,8 @@ fun SearchResults(
                 horizontal = AppTheme.dimens.pageHorizontal
             ),
         )
+        val style = LocalSettingsState.current.itemListStyle
+        val results = searchItemList.value
         LazyVerticalStaggeredGrid(
             state = lazyStaggeredGridState,
             cacheWindow = cacheWindow,
@@ -109,55 +114,60 @@ fun SearchResults(
             verticalItemSpacing = AppTheme.dimens.contentGap,
             contentPadding = itemGridContentPadding()
         ) {
-            searchItemList.value.forEachIndexed { index, itemWithRelation ->
-                item(
-                    key = "item_${itemWithRelation.item.id}",
-                    contentType = "search_item",
+            catalogItems(
+                count = results.size,
+                style = style,
+                itemKey = { "item_${results[it].item.id}" },
+            ) { index ->
+                val itemWithRelation = results[index]
+                if (BaseUtils.isShowByIdString(itemWithRelation.item.miniProgramId)
+                    && !BaseUtils.isHiddenId(itemWithRelation.item.id)
                 ) {
-                    if (BaseUtils.isShowByIdString(itemWithRelation.item.miniProgramId)
-                        && !BaseUtils.isHiddenId(itemWithRelation.item.id)
-                    ) {
-                        Animation.StaggeredAnimatedItem(index, content = {
-                            VerticalStaggeredCard(
-                                index = index,
-                                itemListComponent = itemListComponent,
-                                itemWithStats = itemWithRelation,
-                                highlightKeyword = queryValue,
-                                commentCount = itemWithRelation.item.commentCount,
-                                onCommentClick = itemWithRelation.item.documentId
-                                    ?.takeIf { it.isNotBlank() }
-                                    ?.let { documentId ->
-                                        {
-                                            itemListComponent.showComments(
-                                                documentId = documentId,
-                                                itemTitle = itemWithRelation.item.title,
-                                                uid = uidFor(ListItemType.fromId(itemWithRelation.item.listType)),
-                                                localItemId = itemWithRelation.item.id,
-                                            )
-                                        }
-                                    },
-                                onDeleteRequest = deleteState::request,
-                                onClick = {
-                                    SearchHistoryStore.addHistoryItem(
-                                        SuggestionModel(queryValue)
-                                    )
-                                    searchComponent.recordClick(itemWithRelation.item.id)
-                                    scope.launch {
-                                        val resource = com.shifenmiao.common.handle.ItemResourceResolver.resolve(
-                                            appDatabase = searchComponent.appDatabase,
-                                            itemId = itemWithRelation.item.id,
-                                            listType = itemWithRelation.item.listType,
-                                        )
-                                        HandleEvent.handleCardClick(
-                                            context = context,
-                                            onNavigate = onNavigate,
-                                            itemWithRelation = itemWithRelation.toItemWithCategories(),
-                                            resource = resource,
+                    val resultCard = @Composable {
+                        VerticalStaggeredCard(
+                            index = index,
+                            itemListComponent = itemListComponent,
+                            itemWithStats = itemWithRelation,
+                            highlightKeyword = queryValue,
+                            commentCount = itemWithRelation.item.commentCount,
+                            onCommentClick = itemWithRelation.item.documentId
+                                ?.takeIf { it.isNotBlank() }
+                                ?.let { documentId ->
+                                    {
+                                        itemListComponent.showComments(
+                                            documentId = documentId,
+                                            itemTitle = itemWithRelation.item.title,
+                                            uid = uidFor(ListItemType.fromId(itemWithRelation.item.listType)),
+                                            localItemId = itemWithRelation.item.id,
                                         )
                                     }
+                                },
+                            onDeleteRequest = deleteState::request,
+                            onClick = {
+                                SearchHistoryStore.addHistoryItem(
+                                    SuggestionModel(queryValue)
+                                )
+                                searchComponent.recordClick(itemWithRelation.item.id)
+                                scope.launch {
+                                    val resource = com.shifenmiao.common.handle.ItemResourceResolver.resolve(
+                                        appDatabase = searchComponent.appDatabase,
+                                        itemId = itemWithRelation.item.id,
+                                        listType = itemWithRelation.item.listType,
+                                    )
+                                    HandleEvent.handleCardClick(
+                                        context = context,
+                                        onNavigate = onNavigate,
+                                        itemWithRelation = itemWithRelation.toItemWithCategories(),
+                                        resource = resource,
+                                    )
                                 }
-                            )
-                        })
+                            }
+                        )
+                    }
+                    if (style == ItemListStyle.Columns) {
+                        Animation.StaggeredAnimatedItem(index, content = resultCard)
+                    } else {
+                        resultCard()
                     }
                 }
             }
@@ -165,6 +175,8 @@ fun SearchResults(
                 item(
                     key = "msg_${messageEntity.id}",
                     contentType = "search_message",
+                    span = if (style == ItemListStyle.Grid) StaggeredGridItemSpan.FullLine
+                        else StaggeredGridItemSpan.SingleLane,
                 ) {
                     Animation.StaggeredAnimatedItem(index) {
                         SearchMessageCard(
@@ -189,6 +201,8 @@ fun SearchResults(
                 item(
                     key = "${result.sourceId}:${result.id}",
                     contentType = "global_result",
+                    span = if (style == ItemListStyle.Grid) StaggeredGridItemSpan.FullLine
+                        else StaggeredGridItemSpan.SingleLane,
                 ) {
                     Animation.StaggeredAnimatedItem(index) {
                         SearchMessageCard(

@@ -2605,4 +2605,8 @@
 
     <string name="selfie_light">Luce per selfie</string>
     <string name="selfie_light_description">Luce soffusa e ambientale a schermo intero con anteprima fotocamera frontale</string>
+    <string name="item_list_style">Layout elenco</string>
+    <string name="item_style_grid">Griglia</string>
+    <string name="item_style_capsule">Capsule</string>
+    <string name="item_style_columns">Colonne</string>
 </resources>

@@ -2650,4 +2650,8 @@
 
     <string name="selfie_light">Światło do selfie</string>
     <string name="selfie_light_description">Pełnoekranowe miękkie i nastrojowe doświetlenie z podglądem przedniego aparatu</string>
+    <string name="item_list_style">Układ listy</string>
+    <string name="item_style_grid">Siatka</string>
+    <string name="item_style_capsule">Kapsułki</string>
+    <string name="item_style_columns">Kolumny</string>
 </resources>

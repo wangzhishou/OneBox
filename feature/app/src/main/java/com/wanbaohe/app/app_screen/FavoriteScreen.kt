@@ -19,6 +19,12 @@
 
 package com.wanbaohe.app.app_screen
 
+import androidx.compose.runtime.key
+import com.shifenmiao.common.components.CapsuleBatchSize
+import com.shifenmiao.common.components.CompactItemGroup
+import com.shifenmiao.common.components.CompactItem
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
@@ -124,6 +130,7 @@ import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAgent
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiDuelChat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArchive
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioFile
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlog
@@ -245,7 +252,14 @@ private fun ContentListSection(
     val showClearHistoryDialog = remember { mutableStateOf(false) }
     val onNavigate = LocalOnNavigate.current
     val carouselCardLayout = FeaturedCardLayout.spacious()
-    val favoritedRows = remember(favoritedItems) { favoritedItems.chunked(2) }
+    val style = LocalSettingsState.current.itemListStyle
+    val compact = style != ItemListStyle.Columns
+    val favoritedRows = remember(favoritedItems, compact) {
+        favoritedItems.chunked(if (compact) CapsuleBatchSize else 2)
+    }
+    val mineRows = remember(editableItems, compact) {
+        editableItems.chunked(if (compact) CapsuleBatchSize else 1)
+    }
     val historyHeadId = if (activityLogItems.itemCount > 0) {
         activityLogItems.peek(0)?.id
     } else {
@@ -313,10 +327,33 @@ private fun ContentListSection(
                 SectionHeader(title = stringResource(R.string.favorite_mine_title))
             }
             itemsIndexed(
-                items = editableItems,
-                key = { index, item -> "${KEY_MINE}_item_${item.item.id}_$index" },
+                items = mineRows,
+                key = { _, row -> "${KEY_MINE}_item_${row.first().item.id}" },
                 contentType = { _, _ -> "mine_item" }
-            ) { index, item ->
+            ) { index, row ->
+                if (compact) {
+                    CompactItemGroup(row.size) { offset, cell ->
+                        val entry = row[offset]
+                        key(entry.item.id) {
+                            CompactItem(
+                                item = entry,
+                                modifier = cell,
+                                menu = { dismiss ->
+                                    MineActions(
+                                        dismiss = dismiss,
+                                        onEdit = { favoriteComponent.handleItemClick(entry, onNavigate) },
+                                        onDelete = {
+                                            selectedMineItem.value = entry
+                                            showDeleteMineDialog.value = true
+                                        },
+                                    )
+                                },
+                            ) { favoriteComponent.handleItemClick(entry, onNavigate) }
+                        }
+                    }
+                    return@itemsIndexed
+                }
+                val item = row.first()
                 MineListItemCard(
                     itemWithCategories = item,
                     themeIndex = index,
@@ -348,6 +385,15 @@ private fun ContentListSection(
                 key = { rowIndex, row -> "${KEY_FAVORITE}_row_${row.first().item.id}_$rowIndex" },
                 contentType = { _, _ -> "favorite_row" }
             ) { rowIndex, row ->
+                if (compact) {
+                    CompactItemGroup(row.size) { offset, cell ->
+                        val entry = row[offset]
+                        key(entry.item.id) {
+                            CompactItem(entry, cell) { favoriteComponent.handleItemClick(entry, onNavigate) }
+                        }
+                    }
+                    return@itemsIndexed
+                }
                 val baseIndex = rowIndex * 2
                 Row(
                     modifier = Modifier
@@ -713,20 +759,7 @@ private fun MineListItemCard(
                     expanded = expanded,
                     onDismissRequest = { expanded = false }
                 ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.edit)) },
-                        onClick = {
-                            expanded = false
-                            onEdit()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.delete)) },
-                        onClick = {
-                            expanded = false
-                            onDelete()
-                        }
-                    )
+                    MineActions({ expanded = false }, onEdit, onDelete)
                 }
             }
         }
@@ -1004,6 +1037,7 @@ private fun recordCategoryIcon(category: ActivityCategory): ImageVector = when (
     ActivityCategory.ICHING -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua
     ActivityCategory.VIDEO_TOOLS -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     ActivityCategory.PASSWORD_VAULT -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePasswordVault
+    ActivityCategory.APP_MANAGER -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApp
     ActivityCategory.OTHER -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
 }
 
@@ -1136,4 +1170,22 @@ private fun EmptyHistoryPlaceholder() {
             )
         }
     }
+}
+
+@Composable
+private fun MineActions(dismiss: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.edit)) },
+        onClick = {
+            dismiss()
+            onEdit()
+        },
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.delete)) },
+        onClick = {
+            dismiss()
+            onDelete()
+        },
+    )
 }

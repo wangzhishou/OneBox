@@ -2605,4 +2605,8 @@
 
     <string name="selfie_light">ไฟเสริมถ่ายเซลฟี</string>
     <string name="selfie_light_description">แสงนุ่มนวลและแสงสีเต็มหน้าจอพร้อมพรีวิวกล้องหน้า</string>
+    <string name="item_list_style">รูปแบบรายการ</string>
+    <string name="item_style_grid">ตาราง</string>
+    <string name="item_style_capsule">แคปซูล</string>
+    <string name="item_style_columns">คอลัมน์</string>
 </resources>

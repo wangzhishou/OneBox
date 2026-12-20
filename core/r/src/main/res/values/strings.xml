@@ -2899,4 +2899,8 @@
 
     <string name="selfie_light">Selfie Fill Light</string>
     <string name="selfie_light_description">Full-screen soft fill and ambient light with front camera selfie preview</string>
+    <string name="item_list_style">List layout</string>
+    <string name="item_style_grid">Grid</string>
+    <string name="item_style_capsule">Pills</string>
+    <string name="item_style_columns">Columns</string>
 </resources>

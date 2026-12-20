@@ -2863,4 +2863,8 @@
 
     <string name="selfie_light">自拍补光灯</string>
     <string name="selfie_light_description">全屏柔和补光与氛围灯效，前置小窗实时自拍</string>
+    <string name="item_list_style">列表样式</string>
+    <string name="item_style_grid">网格</string>
+    <string name="item_style_capsule">胶囊</string>
+    <string name="item_style_columns">多列</string>
 </resources>

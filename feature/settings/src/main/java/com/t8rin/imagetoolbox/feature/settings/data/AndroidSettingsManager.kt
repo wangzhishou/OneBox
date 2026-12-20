@@ -25,6 +25,8 @@
 
 package com.t8rin.imagetoolbox.feature.settings.data
 
+import com.t8rin.imagetoolbox.feature.settings.data.keys.ITEM_LIST_STYLE
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Typeface
@@ -445,6 +447,10 @@ internal class AndroidSettingsManager @Inject constructor(
         key = AUTO_CACHE_CLEAR,
         defaultValue = default.clearCacheOnLaunch
     )
+
+    override suspend fun setItemListStyle(style: ItemListStyle) = edit {
+        it[ITEM_LIST_STYLE] = style.name
+    }
 
     override suspend fun toggleGroupOptionsByTypes() = toggle(
         key = GROUP_OPTIONS_BY_TYPE,

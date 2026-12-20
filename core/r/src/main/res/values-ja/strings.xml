@@ -2703,4 +2703,8 @@
 
     <string name="selfie_light">自撮りライト</string>
     <string name="selfie_light_description">全画面のソフト補光＆カラーライトとフロントカメラ自撮りプレビュー</string>
+    <string name="item_list_style">リストの表示形式</string>
+    <string name="item_style_grid">グリッド</string>
+    <string name="item_style_capsule">カプセル</string>
+    <string name="item_style_columns">複数列</string>
 </resources>

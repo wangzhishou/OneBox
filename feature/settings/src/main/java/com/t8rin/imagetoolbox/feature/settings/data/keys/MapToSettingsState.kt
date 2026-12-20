@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.feature.settings.data.keys
 
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.datastore.preferences.core.Preferences
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageScaleMode
@@ -68,6 +69,9 @@ internal fun Preferences.toSettingsState(
     }?.takeIf { it.isNotEmpty() } ?: default.screenList,
     emojisCount = this[EMOJI_COUNT] ?: default.emojisCount,
     clearCacheOnLaunch = this[AUTO_CACHE_CLEAR] ?: default.clearCacheOnLaunch,
+    itemListStyle = this[ITEM_LIST_STYLE]?.let { name ->
+        ItemListStyle.entries.find { it.name == name }
+    } ?: default.itemListStyle,
     groupOptionsByTypes = this[GROUP_OPTIONS_BY_TYPE] ?: default.groupOptionsByTypes,
     addSequenceNumber = this[ADD_SEQ_NUM_TO_FILENAME] ?: default.addSequenceNumber,
     saveFolderUri = this[SAVE_FOLDER_URI],

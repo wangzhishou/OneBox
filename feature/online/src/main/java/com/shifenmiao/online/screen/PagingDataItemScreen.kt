@@ -19,6 +19,9 @@
 
 package com.shifenmiao.online.screen
 
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import com.shifenmiao.online.ui.catalogItems
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -125,8 +128,14 @@ fun PagingDataItemScreen(
     chipsExpanded: Boolean = false,
     onChipsExpandedChange: (Boolean) -> Unit = {},
 ) {
+    val listStyle = LocalSettingsState.current.itemListStyle
     val chips by itemListComponent.observeChips(listType).collectAsState(initial = emptyList())
     var selectedChipId by rememberSaveable(listType.id) { mutableStateOf<Int?>(null) }
+
+    // 切回多列时保留正在使用的筛选，避免只显示筛选结果却看不到条件。
+    LaunchedEffect(listStyle) {
+        if (selectedChipId != null && !chipsExpanded) onChipsExpandedChange(true)
+    }
 
     LaunchedEffect(chips, selectedChipId) {
         if (selectedChipId != null && chips.none { it.categoryId == selectedChipId }) {
@@ -198,7 +207,6 @@ fun PagingDataItemScreen(
         }
     }
 
-    val isGrid = LocalSettingsState.current.groupOptionsByTypes
     val createScreen = createScreenForListType(listType)
 
     fun onCategoryBadgeTap(categoryId: Int?) {
@@ -280,7 +288,7 @@ fun PagingDataItemScreen(
                 else -> ItemGrid(
                     itemListComponent = itemListComponent,
                     pagingItems = pagingItems,
-                    isGrid = isGrid,
+                    listStyle = listStyle,
                     listType = listType,
                     chipCategoryId = selectedChipId,
                     onCategoryBadgeTap = ::onCategoryBadgeTap,
@@ -507,23 +515,36 @@ private fun EmptyOrErrorState(
             showAiCreate = showAiCreate,
         )
 
-        else -> SkeletonItemGrid(isGrid = LocalSettingsState.current.groupOptionsByTypes)
+        else -> SkeletonItemGrid(listStyle = LocalSettingsState.current.itemListStyle)
     }
 }
 
 @Composable
-private fun SkeletonItemGrid(isGrid: Boolean) {
+private fun SkeletonItemGrid(listStyle: ItemListStyle) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         LazyVerticalStaggeredGrid(
             modifier = Modifier.fillMaxWidth(),
-            columns = itemGridSpec(isGrid, maxWidth).cells,
+            columns = itemGridSpec(listStyle, maxWidth).cells,
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
             verticalItemSpacing = AppTheme.dimens.contentGap,
             contentPadding = itemGridContentPadding(),
             userScrollEnabled = false,
         ) {
-            items(count = 6, key = { "skeleton_$it" }) { index ->
-                SkeletonCard(seed = index)
+            items(count = 6, key = { "skeleton_$it" }, contentType = { listStyle }) { index ->
+                if (listStyle == ItemListStyle.Columns) {
+                    SkeletonCard(seed = index)
+                } else {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(if (listStyle == ItemListStyle.Grid) 1f else 0.4f)
+                            .height(if (listStyle == ItemListStyle.Grid) 84.dp else 44.dp)
+                            .glassBackground(
+                                style = GlassStyle.Thin,
+                                shape = if (listStyle == ItemListStyle.Grid) MaterialTheme.shapes.medium else ThemeCorners(50),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                            )
+                    )
+                }
             }
         }
     }
@@ -565,7 +586,7 @@ private fun SkeletonCard(seed: Int) {
 private fun ItemGrid(
     itemListComponent: ItemListComponent,
     pagingItems: LazyPagingItems<ItemWithCategoriesAndStats>,
-    isGrid: Boolean,
+    listStyle: ItemListStyle,
     listType: ListItemType,
     chipCategoryId: Int?,
     onCategoryBadgeTap: (Int?) -> Unit,
@@ -612,21 +633,21 @@ private fun ItemGrid(
             modifier = Modifier
                 .fillMaxHeight()
                 .nestedScroll(headFollow),
-            columns = itemGridSpec(isGrid, maxWidth).cells,
+            columns = itemGridSpec(listStyle, maxWidth).cells,
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
             verticalItemSpacing = AppTheme.dimens.contentGap,
             contentPadding = itemGridContentPadding(),
         ) {
-            items(
+            catalogItems(
                 count = pagingItems.itemCount,
-                key = { index -> pagingItemKey(pagingItems, index) },
-                contentType = { "paging_item" },
+                style = listStyle,
+                itemKey = { index -> pagingItemKey(pagingItems, index) },
             ) { index ->
-                val item = pagingItems[index] ?: return@items
+                val item = pagingItems[index] ?: return@catalogItems
                 VerticalStaggeredCard(
                     index = index,
                     useHomeColorCycle = true,
-                    modifier = Modifier
+                    modifier = if (listStyle != ItemListStyle.Columns) Modifier else Modifier
                         .animateItem()
                         .onSizeChanged { size ->
                             if (size.height > 0) {
@@ -676,11 +697,16 @@ private fun ItemGrid(
             }
             // 应用(tab)列表不需要"创建新应用"卡片，其它 tab 保留。
             if (listType != ListItemType.NORMAL) {
-                item(key = "append_create_choice_card", contentType = "append_create_choice") {
+                item(
+                    key = "append_create_choice_card",
+                    contentType = "append_create_choice",
+                    span = if (listStyle == ItemListStyle.Columns) StaggeredGridItemSpan.SingleLane
+                        else StaggeredGridItemSpan.FullLine,
+                ) {
                     CreateChoiceCard(
                         onManualCreate = onManualCreate,
                         onAiCreate = onAiCreate,
-                        siblingHeight = siblingCardHeight,
+                        siblingHeight = siblingCardHeight.takeIf { listStyle == ItemListStyle.Columns },
                         showAiCreate = showAiCreate,
                     )
                 }
@@ -786,7 +812,7 @@ private fun uidFor(listType: ListItemType): String = commentUidForListType(listT
 private fun pagingItemKey(
     pagingItems: LazyPagingItems<ItemWithCategoriesAndStats>,
     index: Int,
-): String = pagingItems[index]?.item?.id?.let { "paging_item_$it" }
+): String = pagingItems.peek(index)?.item?.id?.let { "paging_item_$it" }
     ?: "paging_placeholder_$index"
 
 private class DeleteState {

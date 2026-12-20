@@ -2703,4 +2703,8 @@
 
     <string name="selfie_light">Lampu Selfie</string>
     <string name="selfie_light_description">Cahaya lembut dan suasana layar penuh dengan pratinjau kamera depan</string>
+    <string name="item_list_style">Tata letak daftar</string>
+    <string name="item_style_grid">Kisi</string>
+    <string name="item_style_capsule">Kapsul</string>
+    <string name="item_style_columns">Kolom</string>
 </resources>

@@ -19,6 +19,8 @@
 
 package com.shifenmiao.online.screen
 
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -53,17 +55,18 @@ fun HomeContent(
     )
     val coroutineScope = rememberCoroutineScope()
 
-    // 二级分类 chip 行的展开状态原来在每页内部 rememberSaveable。
-    // 提升到 Pager 外层，是为了让一级 tab 也能开合它；各 tab 各自记忆的语义保持不变。
-    // 用 List<Int> 存页码，保证 rememberSaveable 能直接持久化。
-    var expandedFilterTabs by rememberSaveable { mutableStateOf(listOf<Int>()) }
+    // 紧凑布局默认显示分类，仍允许逐页收起。切换样式时恢复该样式的默认值。
+    val listStyle = LocalSettingsState.current.itemListStyle
+    var expandedFilterTabs by rememberSaveable(listStyle) {
+        mutableStateOf(
+            if (listStyle == ItemListStyle.Columns) emptyList()
+            else homeTabs.indices.filter { homeTabs[it].kind is HomeTabKind.ListByType }
+        )
+    }
 
     fun setFilterExpanded(page: Int, expanded: Boolean) {
-        expandedFilterTabs = if (expanded) {
-            (expandedFilterTabs + page).distinct()
-        } else {
-            expandedFilterTabs - page
-        }
+        if (expanded == (page in expandedFilterTabs)) return
+        expandedFilterTabs = if (expanded) expandedFilterTabs + page else expandedFilterTabs - page
     }
 
     LaunchedEffect(Unit) {

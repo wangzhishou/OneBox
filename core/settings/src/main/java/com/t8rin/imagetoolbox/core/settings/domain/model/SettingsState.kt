@@ -54,6 +54,7 @@ data class SettingsState(
     val picturePickerModeInt: Int,
     val clearCacheOnLaunch: Boolean,
     val showUpdateDialogOnStartup: Boolean,
+    val itemListStyle: ItemListStyle,
     val groupOptionsByTypes: Boolean,
     val screenList: List<Int>,
     val colorTupleList: String?,
@@ -187,6 +188,7 @@ data class SettingsState(
                 picturePickerModeInt = 0,
                 clearCacheOnLaunch = false,
                 showUpdateDialogOnStartup = true,
+                itemListStyle = ItemListStyle.Columns,
                 groupOptionsByTypes = true,
                 screenList = emptyList(),
                 colorTupleList = null,
@@ -295,3 +297,4 @@ data class SettingsState(
     }
 
 }
+enum class ItemListStyle { Grid, Capsule, Columns }

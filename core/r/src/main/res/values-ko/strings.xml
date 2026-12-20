@@ -2703,4 +2703,8 @@
 
     <string name="selfie_light">셀카 조명</string>
     <string name="selfie_light_description">전면 카메라 미리보기와 함께 쓰는 전체 화면 소프트·분위기 보정 조명</string>
+    <string name="item_list_style">목록 스타일</string>
+    <string name="item_style_grid">격자</string>
+    <string name="item_style_capsule">캡슐</string>
+    <string name="item_style_columns">여러 열</string>
 </resources>

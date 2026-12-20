@@ -2714,4 +2714,8 @@
 
     <string name="selfie_light">Selfie Dolgu Işığı</string>
     <string name="selfie_light_description">Ön kamera önizlemeli tam ekran yumuşak ve ambiyans ışığı</string>
+    <string name="item_list_style">Liste düzeni</string>
+    <string name="item_style_grid">Izgara</string>
+    <string name="item_style_capsule">Kapsül</string>
+    <string name="item_style_columns">Sütunlar</string>
 </resources>

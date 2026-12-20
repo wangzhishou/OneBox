@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.core.settings.presentation.model
 
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.net.Uri
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -93,6 +94,7 @@ data class UiSettingsState(
     val selectedEmoji: Uri?,
     val picturePickerMode: PicturePickerMode,
     val clearCacheOnLaunch: Boolean,
+    val itemListStyle: ItemListStyle,
     val groupOptionsByTypes: Boolean,
     val screenList: List<Int>,
     val colorTupleList: List<ColorTuple>,
@@ -350,6 +352,7 @@ fun SettingsState.toUiState(
                 selectedEmoji = selectedEmoji,
                 picturePickerMode = PicturePickerMode.fromInt(picturePickerModeInt),
                 clearCacheOnLaunch = clearCacheOnLaunch,
+                itemListStyle = itemListStyle,
                 groupOptionsByTypes = groupOptionsByTypes,
                 screenList = screenList,
                 colorTupleList = colorTupleList,

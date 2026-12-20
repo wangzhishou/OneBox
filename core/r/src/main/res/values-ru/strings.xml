@@ -2748,4 +2748,8 @@
 
     <string name="selfie_light">Подсветка для селфи</string>
     <string name="selfie_light_description">Мягкий и цветной полноэкранный свет с предпросмотром фронтальной камеры</string>
+    <string name="item_list_style">Вид списка</string>
+    <string name="item_style_grid">Сетка</string>
+    <string name="item_style_capsule">Капсулы</string>
+    <string name="item_style_columns">Столбцы</string>
 </resources>

@@ -19,6 +19,7 @@
 
 package com.wanbaohe.app.navigation
 
+import com.wanbaohe.setting.display.screen.ItemListStyleSetting
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -171,6 +172,9 @@ fun DrawerMenu(
         }
         item(key = "theme_mode", contentType = "setting_item") {
             ThemeSettingItem()
+        }
+        item(key = "item_list_style", contentType = "setting_item") {
+            ItemListStyleSetting()
         }
         item(key = "font_size", contentType = "setting_item") {
             FontSizeQuickSettingItem()

@@ -2714,4 +2714,8 @@
 
     <string name="selfie_light">Luz para Selfie</string>
     <string name="selfie_light_description">Iluminação suave e ambiente em tela cheia com prévia da câmera frontal</string>
+    <string name="item_list_style">Layout da lista</string>
+    <string name="item_style_grid">Grade</string>
+    <string name="item_style_capsule">Cápsulas</string>
+    <string name="item_style_columns">Colunas</string>
 </resources>

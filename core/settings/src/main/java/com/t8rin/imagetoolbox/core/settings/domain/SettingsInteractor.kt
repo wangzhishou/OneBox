@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.core.settings.domain
 
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageScaleMode
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
@@ -84,6 +85,8 @@ interface SettingsInteractor : SimpleSettingsInteractor {
     suspend fun setScreenOrder(data: String)
 
     suspend fun toggleClearCacheOnLaunch()
+
+    suspend fun setItemListStyle(style: ItemListStyle)
 
     suspend fun toggleGroupOptionsByTypes()
 

@@ -2714,4 +2714,8 @@
 
     <string name="selfie_light">Selfie-Aufhelllicht</string>
     <string name="selfie_light_description">Vollbild-Softlight und Stimmungslicht mit Frontkamera-Selfie-Vorschau</string>
+    <string name="item_list_style">Listenlayout</string>
+    <string name="item_style_grid">Raster</string>
+    <string name="item_style_capsule">Chips</string>
+    <string name="item_style_columns">Spalten</string>
 </resources>

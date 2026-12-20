@@ -19,6 +19,13 @@
 
 package com.shifenmiao.online.ui
 
+import com.wanbaohe.base.ui.card.TonalCardPalette
+import com.shifenmiao.common.components.CompactItem
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenuItem
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -80,20 +87,282 @@ fun VerticalStaggeredCard(
 ) {
     val item = itemWithStats.item
     val title = remember(item.title) { item.title }
-    val isFavorited = itemWithStats.isFavorited
-    val isPinned = itemWithStats.isPinned
-    val requiresAuth = itemWithStats.requiresAuth
-    val canEdit = itemWithStats.userState?.canEdit == true
-    val onNavigator = LocalOnNavigate.current
-    val lockedPreviewLabel = stringResource(R.string.item_locked_preview)
-    // 加锁的 item 不在列表泄露摘要,用统一占位文案代替
-    val description = remember(item.description, requiresAuth, lockedPreviewLabel) {
-        if (requiresAuth) lockedPreviewLabel else item.description
+    val scope = rememberCoroutineScope()
+    // 紧凑布局仅在打开长按菜单时解析操作、快捷方式和本地化标签。
+    @Composable
+    fun cardActions(resolvedPalette: TonalCardPalette): List<CardAction> {
+        val isFavorited = itemWithStats.isFavorited
+        val isPinned = itemWithStats.isPinned
+        val requiresAuth = itemWithStats.requiresAuth
+        val canEdit = itemWithStats.userState?.canEdit == true
+        val onNavigator = LocalOnNavigate.current
+        val dataDraftHelper = LocalDataDraftHelper.current
+        val context = LocalContext.current
+        val favoriteLabel = stringResource(R.string.favorite)
+        val unpinLabel = stringResource(R.string.unpin)
+        val bringToTopLabel = stringResource(R.string.bring_to_top)
+        val pinLabel = stringResource(R.string.pin)
+        val editLabel = stringResource(R.string.edit)
+        val deleteLabel = stringResource(R.string.delete)
+        val addToHomeScreenLabel = stringResource(R.string.add_to_home_screen)
+        val lockLabel = stringResource(R.string.item_action_lock)
+        val unlockLabel = stringResource(R.string.item_action_unlock)
+        val startEntryLabel = stringResource(R.string.item_action_start_entry)
+
+        return remember(
+            item,
+            index,
+            title,
+            isFavorited,
+            isPinned,
+            requiresAuth,
+            canEdit,
+            favoriteLabel,
+            unpinLabel,
+            bringToTopLabel,
+            pinLabel,
+            editLabel,
+            deleteLabel,
+            addToHomeScreenLabel,
+            lockLabel,
+            unlockLabel,
+            startEntryLabel,
+            itemListComponent,
+            dataDraftHelper,
+            onNavigator,
+            onDeleteRequest,
+            scope,
+            context,
+            resolvedPalette.iconContentColor,
+            resolvedPalette.iconContainerColor,
+        ) {
+            buildList {
+                add(
+                    CardAction(
+                        icon = if (isFavorited) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavoriteFilled else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
+                        contentDescription = favoriteLabel,
+                        onClick = {
+                            itemListComponent.setFavorite(item)
+                        }
+                    )
+                )
+
+                if (isPinned) {
+                    add(
+                        CardAction(
+                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRemove,
+                            contentDescription = unpinLabel,
+                            onClick = {
+                                itemListComponent.togglePin(item.id, true)
+                            }
+                        )
+                    )
+
+                    if (index > 0) {
+                        add(
+                            CardAction(
+                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerticalAlignTop,
+                                contentDescription = bringToTopLabel,
+                                onClick = {
+                                    itemListComponent.bringToTop(item.id)
+                                }
+                            )
+                        )
+                    }
+                } else {
+                    add(
+                        CardAction(
+                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PushPin,
+                            contentDescription = pinLabel,
+                            onClick = {
+                                itemListComponent.togglePin(item.id, false)
+                            }
+                        )
+                    )
+                }
+
+                add(
+                    CardAction(
+                        // 图标表达点击动作:未加锁显示闭合锁(点我加锁),已加锁显示打开的锁(点我解锁)
+                        icon = if (requiresAuth) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnlock else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock,
+                        contentDescription = if (requiresAuth) unlockLabel else lockLabel,
+                        onClick = {
+                            // 锁 / 解锁都需先过授权码校验,避免未授权用户篡改安全标记
+                            ActionUtils.showAuthCode(
+                                source = "item_lock_toggle_${item.id}",
+                                onSuccess = {
+                                    itemListComponent.toggleRequiresAuth(item.id)
+                                },
+                            )
+                        }
+                    )
+                )
+
+                if (canEdit) {
+                    add(
+                        CardAction(
+                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                            contentDescription = editLabel,
+                            onClick = {
+                                val openEditor: () -> Unit = {
+                                    scope.launch {
+                                        val resolution = ItemScreenResolver.resolveForEdit(
+                                            item = item,
+                                            dataDraftHelper = dataDraftHelper
+                                        )
+                                        val targetScreen = resolution.screen
+                                        if (targetScreen != null) {
+                                            onNavigator(targetScreen)
+                                        } else {
+                                            AppToastHost.showToast(
+                                                resolution.message
+                                                    ?: AppContext.getString(R.string.cannot_edit)
+                                            )
+                                        }
+                                    }
+                                }
+                                // 加锁 item 进入编辑前同样先过授权码
+                                if (requiresAuth) {
+                                    ActionUtils.showAuthCode(
+                                        source = "item_edit_lock_${item.id}",
+                                        onSuccess = openEditor,
+                                    )
+                                } else {
+                                    openEditor()
+                                }
+                            }
+                        )
+                    )
+                    add(
+                        CardAction(
+                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                            contentDescription = deleteLabel,
+                            onClick = {
+                                // 加锁 item 删除前同样先过授权码,避免被越权删除
+                                if (requiresAuth) {
+                                    ActionUtils.showAuthCode(
+                                        source = "item_delete_lock_${item.id}",
+                                        onSuccess = { onDeleteRequest?.invoke(item.id, title) },
+                                    )
+                                } else {
+                                    onDeleteRequest?.invoke(item.id, title)
+                                }
+                            }
+                        )
+                    )
+                }
+
+                if (ListItemType.NORMAL == ListItemType.fromId(item.listType)) {
+                    // 仅「应用」类条目提供:一键设为 App 启动入口,下次冷启动直达
+                    item.miniProgramId.toIntOrNull()
+                        ?.let { id -> Screen.entries.find { it.id == id } }
+                        ?.let { screen ->
+                            add(
+                                CardAction(
+                                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLaunchEntry,
+                                    contentDescription = startEntryLabel,
+                                    onClick = {
+                                        AppSharedStorage.saveStartEntryScreenId(screen.id)
+                                        scope.launch {
+                                            AppToastHost.showToast(
+                                                AppContext.getString(R.string.start_entry_set_toast, title)
+                                            )
+                                        }
+                                    }
+                                )
+                            )
+                        }
+                    add(
+                        CardAction(
+                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddToHome,
+                            contentDescription = addToHomeScreenLabel,
+                            onClick = {
+                                // 是否支持 pin shortcut 交给 createScreenShortcut 判断:
+                                // 小米/HyperOS 的私有权限会让预检查说谎, 这里提前拦一道只会
+                                // 让按钮永远静默。所有失败统一给可见反馈。
+                                val screen = item.miniProgramId.toIntOrNull()
+                                    ?.let { id -> Screen.entries.find { it.id == id } }
+                                if (screen == null) {
+                                    scope.launch {
+                                        AppToastHost.showToast(
+                                            AppContext.getString(R.string.cannot_create_shortcut)
+                                        )
+                                    }
+                                    return@CardAction
+                                }
+                                scope.launch {
+                                    context.createScreenShortcut(
+                                        screen = screen,
+                                        tint = resolvedPalette.iconContentColor,
+                                        backgroundColor = resolvedPalette.iconContainerColor,
+                                        onFailure = {
+                                            scope.launch {
+                                                AppToastHost.showToast(
+                                                    AppContext.getString(R.string.cannot_create_shortcut)
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        )
+                    )
+                }
+            }
+        }
     }
 
-    val scope = rememberCoroutineScope()
-    val dataDraftHelper = LocalDataDraftHelper.current
-    val context = LocalContext.current
+    // 仅在传入搜索词时计算高亮(复用搜索卡片的同款高亮配色), 否则保持原样
+    val highlightKeywordNonBlank = highlightKeyword?.takeIf { it.isNotBlank() }
+    // 命中词高亮用主题强调色,不要用 errorContainer —— 红底读起来像报错。
+    val highlightColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val highlightBackgroundColor = MaterialTheme.colorScheme.primaryContainer
+    val highlightedTitle = remember(title, highlightKeywordNonBlank, highlightColor, highlightBackgroundColor) {
+        highlightKeywordNonBlank?.let {
+            StringUtils.getHighlightedDescription(title, it, highlightColor, highlightBackgroundColor)
+        }
+    }
+    if (LocalSettingsState.current.itemListStyle != ItemListStyle.Columns) {
+        CompactItem(
+            item = itemWithStats,
+            modifier = modifier,
+            highlightedTitle = highlightedTitle,
+            menu = { dismiss ->
+                cardActions(TonalCardPaletteDefaults.forIndex(item.id)).forEach { action ->
+                    DropdownMenuItem(
+                        text = { Text(action.contentDescription) },
+                        leadingIcon = { Icon(action.icon, contentDescription = null) },
+                        onClick = {
+                            dismiss()
+                            action.onClick()
+                        },
+                    )
+                }
+                if (onCommentClick != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.comments_title)) },
+                        onClick = {
+                            dismiss()
+                            onCommentClick()
+                        },
+                    )
+                }
+                val category = firstCategoryName(itemWithStats)
+                if (onCategoryClick != null && category != null) {
+                    DropdownMenuItem(
+                        text = { Text(category) },
+                        onClick = {
+                            dismiss()
+                            onCategoryClick(firstCategoryId(itemWithStats))
+                        },
+                    )
+                }
+            },
+            onClick = { onClick?.invoke() },
+        )
+        return
+    }
+
     val visualVariant = remember(item.isHighlighted, item.recommend) {
         when {
             item.isHighlighted -> TonalCardVisualVariant.Highlighted
@@ -107,233 +376,16 @@ fun VerticalStaggeredCard(
         TonalCardPaletteDefaults.palette(variant = visualVariant)
     }
 
-    val favoriteLabel = stringResource(R.string.favorite)
-    val unpinLabel = stringResource(R.string.unpin)
-    val bringToTopLabel = stringResource(R.string.bring_to_top)
-    val pinLabel = stringResource(R.string.pin)
-    val editLabel = stringResource(R.string.edit)
-    val deleteLabel = stringResource(R.string.delete)
-    val addToHomeScreenLabel = stringResource(R.string.add_to_home_screen)
-    val lockLabel = stringResource(R.string.item_action_lock)
-    val unlockLabel = stringResource(R.string.item_action_unlock)
-    val startEntryLabel = stringResource(R.string.item_action_start_entry)
-
-    val cardActions = remember(
-        item,
-        index,
-        title,
-        isFavorited,
-        isPinned,
-        requiresAuth,
-        canEdit,
-        favoriteLabel,
-        unpinLabel,
-        bringToTopLabel,
-        pinLabel,
-        editLabel,
-        deleteLabel,
-        addToHomeScreenLabel,
-        lockLabel,
-        unlockLabel,
-        startEntryLabel,
-        itemListComponent,
-        dataDraftHelper,
-        onNavigator,
-        onDeleteRequest,
-        scope,
-        context,
-        resolvedPalette.iconContentColor,
-        resolvedPalette.iconContainerColor,
-    ) {
-        buildList {
-            add(
-                CardAction(
-                    icon = if (isFavorited) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavoriteFilled else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-                    contentDescription = favoriteLabel,
-                    onClick = {
-                        itemListComponent.setFavorite(item)
-                    }
-                )
-            )
-
-            if (isPinned) {
-                add(
-                    CardAction(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRemove,
-                        contentDescription = unpinLabel,
-                        onClick = {
-                            itemListComponent.togglePin(item.id, true)
-                        }
-                    )
-                )
-
-                if (index > 0) {
-                    add(
-                        CardAction(
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerticalAlignTop,
-                            contentDescription = bringToTopLabel,
-                            onClick = {
-                                itemListComponent.bringToTop(item.id)
-                            }
-                        )
-                    )
-                }
-            } else {
-                add(
-                    CardAction(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PushPin,
-                        contentDescription = pinLabel,
-                        onClick = {
-                            itemListComponent.togglePin(item.id, false)
-                        }
-                    )
-                )
-            }
-
-            add(
-                CardAction(
-                    // 图标表达点击动作:未加锁显示闭合锁(点我加锁),已加锁显示打开的锁(点我解锁)
-                    icon = if (requiresAuth) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnlock else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock,
-                    contentDescription = if (requiresAuth) unlockLabel else lockLabel,
-                    onClick = {
-                        // 锁 / 解锁都需先过授权码校验,避免未授权用户篡改安全标记
-                        ActionUtils.showAuthCode(
-                            source = "item_lock_toggle_${item.id}",
-                            onSuccess = {
-                                itemListComponent.toggleRequiresAuth(item.id)
-                            },
-                        )
-                    }
-                )
-            )
-
-            if (canEdit) {
-                add(
-                    CardAction(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                        contentDescription = editLabel,
-                        onClick = {
-                            val openEditor: () -> Unit = {
-                                scope.launch {
-                                    val resolution = ItemScreenResolver.resolveForEdit(
-                                        item = item,
-                                        dataDraftHelper = dataDraftHelper
-                                    )
-                                    val targetScreen = resolution.screen
-                                    if (targetScreen != null) {
-                                        onNavigator(targetScreen)
-                                    } else {
-                                        AppToastHost.showToast(
-                                            resolution.message
-                                                ?: AppContext.getString(R.string.cannot_edit)
-                                        )
-                                    }
-                                }
-                            }
-                            // 加锁 item 进入编辑前同样先过授权码
-                            if (requiresAuth) {
-                                ActionUtils.showAuthCode(
-                                    source = "item_edit_lock_${item.id}",
-                                    onSuccess = openEditor,
-                                )
-                            } else {
-                                openEditor()
-                            }
-                        }
-                    )
-                )
-                add(
-                    CardAction(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                        contentDescription = deleteLabel,
-                        onClick = {
-                            // 加锁 item 删除前同样先过授权码,避免被越权删除
-                            if (requiresAuth) {
-                                ActionUtils.showAuthCode(
-                                    source = "item_delete_lock_${item.id}",
-                                    onSuccess = { onDeleteRequest?.invoke(item.id, title) },
-                                )
-                            } else {
-                                onDeleteRequest?.invoke(item.id, title)
-                            }
-                        }
-                    )
-                )
-            }
-
-            if (ListItemType.NORMAL == ListItemType.fromId(item.listType)) {
-                // 仅「应用」类条目提供:一键设为 App 启动入口,下次冷启动直达
-                item.miniProgramId.toIntOrNull()
-                    ?.let { id -> Screen.entries.find { it.id == id } }
-                    ?.let { screen ->
-                        add(
-                            CardAction(
-                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLaunchEntry,
-                                contentDescription = startEntryLabel,
-                                onClick = {
-                                    AppSharedStorage.saveStartEntryScreenId(screen.id)
-                                    scope.launch {
-                                        AppToastHost.showToast(
-                                            AppContext.getString(R.string.start_entry_set_toast, title)
-                                        )
-                                    }
-                                }
-                            )
-                        )
-                    }
-                add(
-                    CardAction(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddToHome,
-                        contentDescription = addToHomeScreenLabel,
-                        onClick = {
-                            // 是否支持 pin shortcut 交给 createScreenShortcut 判断:
-                            // 小米/HyperOS 的私有权限会让预检查说谎, 这里提前拦一道只会
-                            // 让按钮永远静默。所有失败统一给可见反馈。
-                            val screen = item.miniProgramId.toIntOrNull()
-                                ?.let { id -> Screen.entries.find { it.id == id } }
-                            if (screen == null) {
-                                scope.launch {
-                                    AppToastHost.showToast(
-                                        AppContext.getString(R.string.cannot_create_shortcut)
-                                    )
-                                }
-                                return@CardAction
-                            }
-                            scope.launch {
-                                context.createScreenShortcut(
-                                    screen = screen,
-                                    tint = resolvedPalette.iconContentColor,
-                                    backgroundColor = resolvedPalette.iconContainerColor,
-                                    onFailure = {
-                                        scope.launch {
-                                            AppToastHost.showToast(
-                                                AppContext.getString(R.string.cannot_create_shortcut)
-                                            )
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    )
-                )
-            }
-        }
+    val requiresAuth = itemWithStats.requiresAuth
+    val lockedPreviewLabel = stringResource(R.string.item_locked_preview)
+    // 加锁的 item 不在列表泄露摘要,用统一占位文案代替
+    val description = remember(item.description, requiresAuth, lockedPreviewLabel) {
+        if (requiresAuth) lockedPreviewLabel else item.description
     }
-
 
     val supportingContentColor =
         resolvedPalette.supportingContentColor
 
-    // 仅在传入搜索词时计算高亮(复用搜索卡片的同款高亮配色), 否则保持原样
-    val highlightKeywordNonBlank = highlightKeyword?.takeIf { it.isNotBlank() }
-    // 命中词高亮用主题强调色,不要用 errorContainer —— 红底读起来像报错。
-    val highlightColor = MaterialTheme.colorScheme.onPrimaryContainer
-    val highlightBackgroundColor = MaterialTheme.colorScheme.primaryContainer
-    val highlightedTitle = remember(title, highlightKeywordNonBlank, highlightColor, highlightBackgroundColor) {
-        highlightKeywordNonBlank?.let {
-            StringUtils.getHighlightedDescription(title, it, highlightColor, highlightBackgroundColor)
-        }
-    }
     val highlightedDescription = remember(description, highlightKeywordNonBlank, highlightColor, highlightBackgroundColor) {
         highlightKeywordNonBlank?.let {
             StringUtils.getHighlightedDescription(description, it, highlightColor, highlightBackgroundColor)
@@ -355,7 +407,7 @@ fun VerticalStaggeredCard(
         maxTitleLines = maxTitleLines,
         modifier = modifier,
         shape = shape,
-        actions = cardActions,
+        actions = cardActions(resolvedPalette),
         palette = resolvedPalette,
         onClick = onClick,
         onLongClick = onLongClick,

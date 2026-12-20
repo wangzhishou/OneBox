@@ -2776,4 +2776,8 @@
 
     <string name="selfie_light">إضاءة سيلفي</string>
     <string name="selfie_light_description">إضاءة ناعمة ومحيطية بملء الشاشة مع معاينة السيلفي بالكاميرا الأمامية</string>
+    <string name="item_list_style">تخطيط القائمة</string>
+    <string name="item_style_grid">شبكة</string>
+    <string name="item_style_capsule">كبسولات</string>
+    <string name="item_style_columns">أعمدة</string>
 </resources>

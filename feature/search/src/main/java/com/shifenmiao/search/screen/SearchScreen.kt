@@ -19,6 +19,7 @@
 
 package com.shifenmiao.search.screen
 
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ fun SearchScreen(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val gridSpec = itemGridSpec(isGrid = true, availableWidth = maxWidth)
+        val gridSpec = itemGridSpec(style = LocalSettingsState.current.itemListStyle, availableWidth = maxWidth)
         Column(
             modifier = Modifier
                 .fillMaxSize()

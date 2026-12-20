@@ -19,6 +19,9 @@
 
 package com.wanbaohe.setting.display.screen
 
+import androidx.compose.ui.text.style.TextAlign
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -152,6 +155,7 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     if (!FlavorType.fromName().isOverseas) {
                         MiniProgramSettingItem()
                     }
+                    ItemListStyleSetting()
                     FontFamilySettingSection()
                     FontSizeSettingSection(settingsComponent)
                     ConfettiSettingItem(component)
@@ -934,4 +938,38 @@ fun FontSizeQuickSettingItem() {
         },
         steps = SettingsState.FONT_SCALE_SLIDER_STEPS,
     )
+}
+
+@Composable
+fun ItemListStyleSetting() {
+    val selected = LocalSettingsState.current.itemListStyle
+    val manager = LocalSettingsManager.current
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(stringResource(R.string.item_list_style), style = MaterialTheme.typography.bodyMedium)
+        }
+        GlassSegmentedButtonRow(
+            options = ItemListStyle.entries,
+            selectedOption = selected,
+            onOptionSelected = { style ->
+                if (style != selected) scope.launch { manager.setItemListStyle(style) }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { style ->
+                val label = when (style) {
+                    ItemListStyle.Grid -> R.string.item_style_grid
+                    ItemListStyle.Capsule -> R.string.item_style_capsule
+                    ItemListStyle.Columns -> R.string.item_style_columns
+                }
+                Text(stringResource(label), textAlign = TextAlign.Center)
+            },
+        )
+    }
 }

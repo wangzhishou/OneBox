@@ -2714,4 +2714,8 @@
 
     <string name="selfie_light">Luz de relleno para selfies</string>
     <string name="selfie_light_description">Luz suave y ambiental a pantalla completa con vista previa frontal</string>
+    <string name="item_list_style">Diseño de lista</string>
+    <string name="item_style_grid">Rejilla</string>
+    <string name="item_style_capsule">Cápsulas</string>
+    <string name="item_style_columns">Columnas</string>
 </resources>

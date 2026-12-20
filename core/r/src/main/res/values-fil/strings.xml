@@ -2714,4 +2714,8 @@
 
     <string name="selfie_light">Ilaw Pang-Selfie</string>
     <string name="selfie_light_description">Malambot at ambient na ilaw sa buong screen na may preview ng front camera</string>
+    <string name="item_list_style">Ayos ng listahan</string>
+    <string name="item_style_grid">Grid</string>
+    <string name="item_style_capsule">Kapsula</string>
+    <string name="item_style_columns">Mga hanay</string>
 </resources>
