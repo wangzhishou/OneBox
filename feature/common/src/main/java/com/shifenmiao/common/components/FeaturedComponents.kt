@@ -77,6 +77,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
 private val FeaturedCardMaxViewportWidth = 280.dp
+private const val FeaturedSingleRowLimit = 8
 private const val FeaturedCardViewportFraction = 0.36f
 
 // ══════════════════════════════════════════════════════════════
@@ -133,7 +134,7 @@ fun FeaturedGrid(
 ) {
     val style = LocalSettingsState.current.itemListStyle
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    val rows = if (style == ItemListStyle.Columns) 1 else 2
+    val rows = if (style != ItemListStyle.Columns && items.size > FeaturedSingleRowLimit) 2 else 1
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.25f, behindFraction = 0.15f) }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cell = when (style) {
