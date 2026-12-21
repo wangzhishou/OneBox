@@ -1169,7 +1169,7 @@ private fun LoanEditorDialog(
                         lender = lender.trim(),
                         outstandingPrincipalPaise = outstandingValue,
                         monthlyEmiPaise = emiValue,
-                        nextDueDate = dueValue,
+                        nextDueDate = nextDueValue,
                         annualInterestRateBasisPoints = rateValue,
                         originalPrincipalPaise = principalValue,
                         paymentsMade = paidValue,
