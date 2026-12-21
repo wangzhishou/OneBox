@@ -78,14 +78,25 @@ fun LoanTrackerScreen(
     var pendingBackupBytes by remember { mutableStateOf<ByteArray?>(null) }
     var confirmBackupImport by remember { mutableStateOf(false) }
     var backupStatus by remember { mutableStateOf("") }
+    var remindersEnabled by remember { mutableStateOf(LoanEmiReminderScheduler.isEnabled(context)) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    val reminderPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            remindersEnabled = true
+            LoanEmiReminderScheduler.setEnabled(context, true, loans)
+        } else {
+            remindersEnabled = false
+            LoanEmiReminderScheduler.setEnabled(context, false, loans)
+        }
+    }
 
     fun reload() {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { repository.getAll() } }
                 .onSuccess {
                     loans = it
-                    it.forEach { loan -> LoanEmiReminderScheduler.scheduleNext(context, loan) }
+                    LoanEmiReminderScheduler.sync(context, it)
                 }
                 .onFailure { error = it.message ?: "Unable to read encrypted Loan Tracker data" }
         }
@@ -226,6 +237,34 @@ fun LoanTrackerScreen(
                 Box {
                     IconButton(onClick = { overflowMenu = true }) { Icon(Icons.Default.MoreVert, "More options") }
                     DropdownMenu(expanded = overflowMenu, onDismissRequest = { overflowMenu = false }) {
+                        DropdownMenuItem(
+                            text = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = remindersEnabled, onCheckedChange = { enabled ->
+                                        if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        } else {
+                                            remindersEnabled = enabled
+                                            LoanEmiReminderScheduler.setEnabled(context, enabled, loans)
+                                        }
+                                    })
+                                    Text("EMI reminders")
+                                }
+                            },
+                            onClick = {
+                                val enabled = !remindersEnabled
+                                if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    remindersEnabled = enabled
+                                    LoanEmiReminderScheduler.setEnabled(context, enabled, loans)
+                                }
+                            },
+                        )
                         DropdownMenuItem(text = { Text("Export encrypted backup") }, onClick = {
                             overflowMenu = false
                             backupPassphrase = ""
