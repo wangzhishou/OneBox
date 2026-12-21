@@ -851,6 +851,12 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
         },
         confirmButton = {
             TextButton(onClick = {
+                val hasNotificationPermission = Build.VERSION.SDK_INT < 33 ||
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                if (remindersEnabled && !hasNotificationPermission) {
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    error = "Allow notifications to enable EMI reminders, then tap Save Loan again."
+                } else {
                 val principalValue = parsePaise(principal)
                 val outstandingValue = parsePaise(outstanding)
                 val statementValue = statementOutstanding.takeIf { it.isNotBlank() }?.let(::parsePaise)
@@ -905,6 +911,7 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                         documentWarnings = importedWarnings,
                         remindersEnabled = remindersEnabled,
                     ))
+                }
                 }
             }) { Text("Save Loan") }
         },
