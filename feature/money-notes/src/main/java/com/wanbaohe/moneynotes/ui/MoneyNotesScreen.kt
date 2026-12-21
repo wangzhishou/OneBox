@@ -64,6 +64,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CircleShape
@@ -725,8 +727,8 @@ private fun MoneyNoteEditorDialog(
                     )
                 }
                 OutlinedTextField(person, { person = it }, label = { Text("Person") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(principal, { principal = it }, label = { Text("Principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest (%)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(principal, { principal = it; validation = null }, label = { Text("Principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(rate, { rate = it; validation = null }, label = { Text("Annual interest (%)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 MoneyNoteDateField("Start date", date) { date = it }
                 OutlinedTextField(description, { description = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
                 Text("Loan Type", fontWeight = FontWeight.Bold)
@@ -756,22 +758,31 @@ private fun MoneyNoteEditorDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                runCatching {
-                    val amount = BigDecimal(principal).movePointRight(2).longValueExact()
-                    val basisPoints = BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact()
-                    MoneyNote(
-                        id = initial?.id ?: java.util.UUID.randomUUID().toString(),
-                        direction = direction,
-                        personName = person.trim(),
-                        principalPaise = amount,
-                        startDate = LocalDate.parse(date),
-                        description = description.trim(),
-                        interestRateBasisPoints = basisPoints,
-                        loanType = loanType,
-                        payments = initial?.payments.orEmpty(),
-                    )
-                }.onSuccess(onSave).onFailure { validation = it.message ?: "Check the entered values" }
-            }) { Text("Save") }
+                val amount = runCatching { BigDecimal(principal).movePointRight(2).longValueExact() }.getOrNull()
+                val startDate = runCatching { LocalDate.parse(date) }.getOrNull()
+                val basisPoints = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull()
+                when {
+                    person.isBlank() -> validation = "Enter the person's name."
+                    amount == null || amount <= 0L -> validation = "Enter a valid principal amount greater than zero."
+                    startDate == null -> validation = "Enter a valid start date."
+                    startDate.isAfter(LocalDate.now()) -> validation = "Start date cannot be in the future."
+                    basisPoints == null || basisPoints !in 0..100_000 -> validation = "Enter an annual interest rate from 0% to 1,000%."
+                    else -> {
+                        val note = MoneyNote(
+                            id = initial?.id ?: java.util.UUID.randomUUID().toString(),
+                            direction = direction,
+                            personName = person.trim(),
+                            principalPaise = amount,
+                            startDate = startDate,
+                            description = description.trim(),
+                            interestRateBasisPoints = basisPoints,
+                            loanType = loanType,
+                            payments = initial?.payments.orEmpty(),
+                        )
+                        onSave(note)
+                    }
+                }
+            }) { Text(if (initial == null) "Save Money Note" else "Save Changes") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
