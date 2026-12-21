@@ -88,6 +88,16 @@ sealed class Screen(
     val description: String = "",
 ) {
 
+    @Serializable
+    @SerialName("MoneyNotes")
+    data object MoneyNotes : Screen(
+        id = 2001,
+        title = 0,
+        subtitle = 0,
+        name = "Money Notes",
+        description = "Track borrowed and lent money, interest and repayments locally",
+    )
+
     val isBetaFeature: Boolean by lazy { isBetaFeature() }
     val simpleName: String by lazy { simpleName() }
     val routeKey: String by lazy { routeKey() }
