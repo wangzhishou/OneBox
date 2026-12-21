@@ -127,6 +127,14 @@ fun VoiceInputSheet(
                     onDismiss()
                 }
 
+                is AsrState.TimedOut -> {
+                    terminated = true
+                    if (s.text.isNotBlank()) onResult(s.text)
+                    recognizer.cancel()
+                    AppToastHost.showToast(R.string.ai_chat_error_title_timeout)
+                    onDismiss()
+                }
+
                 is AsrState.Error -> {
                     terminated = true
                     recognizer.cancel()

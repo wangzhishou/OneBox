@@ -2525,7 +2525,7 @@
     <string name="voice_studio_history_empty">Nessun audio sintetizzato</string>
     <string name="voice_studio_system_voice_settings">Impostazioni input vocale</string>
     <string name="voice_studio_language_auto">Lingua automatica</string>
-    <string name="voice_studio_error_too_long_audio">L'audio supera il limite di 10 minuti.</string>
+    <string name="voice_studio_error_too_long_audio">L\'audio supera il limite di 10 minuti.</string>
     <string name="voice_studio_error_file_too_large">Il file supera il limite di 256 MB.</string>
     <string name="voice_studio_error_no_space">Spazio di archiviazione insufficiente per elaborare il file.</string>
     <string name="voice_studio_error_no_audio_track">Nessuna traccia audio nel file selezionato.</string>

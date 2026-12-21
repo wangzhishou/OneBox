@@ -59,6 +59,9 @@ sealed interface AsrState {
      */
     data class Finished(val text: String, val fullText: String = text) : AsrState
 
+    /** 未收到服务端终帧。保留尾段及累计草稿供编辑，不作为成功结果结算。 */
+    data class TimedOut(val text: String = "", val fullText: String = text) : AsrState
+
     data class Error(val message: String) : AsrState
 }
 

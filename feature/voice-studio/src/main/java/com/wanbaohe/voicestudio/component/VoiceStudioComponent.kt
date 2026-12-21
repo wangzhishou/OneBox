@@ -118,7 +118,10 @@ class VoiceStudioComponent @AssistedInject constructor(
     )
     val history = historyStore.observeAll()
     private var synthesis: Job? = null
+    private var previewing = false
     private var playbackJob: Job? = null
+    private var resumed = false
+    private var playbackGeneration = 0L
     private var refresh: Job? = null
     private var restored = false
 
@@ -177,6 +180,7 @@ class VoiceStudioComponent @AssistedInject constructor(
     }
 
     fun resume() {
+        resumed = true
         if (!restored) return
         recognition.refresh()
         componentScope.launch {
@@ -196,7 +200,7 @@ class VoiceStudioComponent @AssistedInject constructor(
         if (state.value.activeTab == tab) return
         // 切 Tab 仅停实时录音与播放，不静默中断后台文件导入转写
         recognition.cancelLiveMicOnly()
-        player.release()
+        stopPlayback()
         state.update { it.copy(activeTab = tab) }
         when (tab) {
             VoiceStudioTab.STT -> recognition.refresh()
@@ -209,6 +213,8 @@ class VoiceStudioComponent @AssistedInject constructor(
     }
 
     fun openHistory() {
+        if (state.value.liveMicActive) return
+        stopPlayback()
         val defaultFilter = when (state.value.activeTab) {
             VoiceStudioTab.STT -> HistoryFilter.STT
             VoiceStudioTab.TTS -> HistoryFilter.TTS
@@ -252,7 +258,9 @@ class VoiceStudioComponent @AssistedInject constructor(
     }
 
     private fun refreshVoices(preferredVoice: String? = null) {
-        state.value.synthesizedAudioPath?.let { player.prepareIfNeeded(componentScope, it, ::playbackFailed) }
+        if (canPlay()) {
+            state.value.synthesizedAudioPath?.let { player.prepareIfNeeded(componentScope, it, ::playbackFailed) }
+        }
         refresh?.cancel()
         val type = state.value.selectedTtsProvider
         val config = config(type)
@@ -303,15 +311,30 @@ class VoiceStudioComponent @AssistedInject constructor(
 
     private fun invalidate() {
         synthesis?.cancel()
+        stopPlayback()
+        state.update { it.copy(isSynthesizing = false, synthesizedAudioPath = null, ttsError = null) }
+    }
+
+    private fun canPlay(): Boolean = with(state.value) {
+        resumed && route == VoiceStudioRoute.Main && activeTab == VoiceStudioTab.TTS && !liveMicActive
+    }
+
+    /** 离开时撤销本次自动播放，即使合成完成前再次回到 TTS 页也不恢复。正式作品继续归档。 */
+    private fun stopPlayback() {
+        playbackGeneration++
+        if (previewing) {
+            synthesis?.cancel()
+            previewing = false
+            state.update { it.copy(isSynthesizing = false) }
+        }
         playbackJob?.cancel()
         player.release()
-        state.update { it.copy(isSynthesizing = false, synthesizedAudioPath = null, ttsError = null) }
     }
 
     fun synthesize(preview: String? = null) {
         val current = state.value
         val text = preview ?: current.draft.trim()
-        if (current.isSynthesizing || current.ttsStatus != SpeechEngineStatus.Ready || text.isBlank()) return
+        if (!canPlay() || current.isSynthesizing || current.ttsStatus != SpeechEngineStatus.Ready || text.isBlank()) return
         if (text.length > maxTtsChars(current.selectedTtsProvider)) {
             state.update { it.copy(ttsError = R.string.voice_studio_too_long) }
             return
@@ -320,11 +343,9 @@ class VoiceStudioComponent @AssistedInject constructor(
             defaultVoice = current.selectedVoiceId, defaultSpeed = current.speed,
         )
         // 试听不动正式作品: 只停掉当前播放, 保留上次合成结果的播放/保存/分享入口
-        if (preview == null) invalidate() else {
-            synthesis?.cancel()
-            playbackJob?.cancel()
-            player.release()
-        }
+        if (preview == null) invalidate() else stopPlayback()
+        val generation = playbackGeneration
+        previewing = preview != null
         state.update { it.copy(isSynthesizing = true, ttsError = null) }
         synthesis = componentScope.launch {
             try {
@@ -353,23 +374,26 @@ class VoiceStudioComponent @AssistedInject constructor(
                         file
                     }
                     ensureActive()
-                    showAudio(targetFile, preview == null)
+                    showAudio(targetFile, preview == null, generation)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 state.update { it.copy(ttsError = R.string.created_by_ai_failed) }
             } finally {
-                if (kotlinx.coroutines.currentCoroutineContext()[Job]?.isActive == true)
+                if (kotlinx.coroutines.currentCoroutineContext()[Job]?.isActive == true) {
+                    previewing = false
                     state.update { it.copy(isSynthesizing = false) }
+                }
             }
         }
     }
 
-    private suspend fun showAudio(file: File, exportable: Boolean) {
+    private suspend fun showAudio(file: File, exportable: Boolean, generation: Long) {
         val size = withContext(Dispatchers.IO) { if (file.isFile) file.length() else 0L }
         if (size == 0L) return if (exportable) playbackFailed() else previewFailed()
         if (exportable) state.update { it.copy(synthesizedAudioPath = file.path, audioSize = size) }
+        if (generation != playbackGeneration || !canPlay()) return
         player.play(componentScope, file.path, if (exportable) ::playbackFailed else ::previewFailed)
     }
 
@@ -382,12 +406,14 @@ class VoiceStudioComponent @AssistedInject constructor(
     }
 
     fun togglePlayback() {
+        if (!canPlay()) return
         val path = state.value.synthesizedAudioPath ?: return
         // 播放器里可能是试听音频, 此时切回正式作品
         if (player.path != path || !player.toggle()) player.play(componentScope, path, ::playbackFailed)
     }
 
     fun restore(record: VoiceStudioRecordEntity) {
+        if (state.value.liveMicActive) return
         if (record.kind == VoiceStudioRecordEntity.KIND_STT) {
             state.update {
                 it.copy(
@@ -419,11 +445,12 @@ class VoiceStudioComponent @AssistedInject constructor(
             )
         }
         playbackJob?.cancel()
+        val generation = playbackGeneration
         playbackJob = componentScope.launch {
             val file = File(record.audioPath)
             val exists = withContext(Dispatchers.IO) { record.audioPath.isNotBlank() && file.isFile && file.length() > 0L }
             if (exists) {
-                showAudio(file, true)
+                showAudio(file, true, generation)
             } else {
                 AppToastHost.showToast(R.string.voice_studio_cache_expired)
             }
@@ -455,19 +482,20 @@ class VoiceStudioComponent @AssistedInject constructor(
     }
 
     /** 页面退后台/锁屏：停实时录音与播放并落盘草稿，保留长转写与合成在 dataSync 前台保活下继续运行 */
-    fun onStop() {
+    fun pause() {
+        resumed = false
         recognition.cancelLiveMicOnly()
-        player.release()
+        stopPlayback()
         saveDrafts()
     }
 
     /** 页面真正销毁时取消全部任务并释放资源 */
     private fun destroy() {
+        resumed = false
         recognition.cancel()
-        player.release()
+        stopPlayback()
         refresh?.cancel()
         synthesis?.cancel()
-        playbackJob?.cancel()
         state.update { it.copy(isSynthesizing = false) }
         saveDrafts()
     }

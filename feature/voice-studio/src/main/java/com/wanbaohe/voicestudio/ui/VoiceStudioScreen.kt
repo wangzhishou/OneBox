@@ -35,7 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
@@ -55,9 +55,9 @@ import com.wanbaohe.voicestudio.component.VoiceStudioTab
 fun VoiceStudioScreen(component: VoiceStudioComponent) {
     val state by component.uiState.collectAsStateWithLifecycle()
     val holder = rememberSaveableStateHolder()
-    LifecycleStartEffect(component) {
+    LifecycleResumeEffect(component) {
         component.resume()
-        onStopOrDispose { component.onStop() }
+        onPauseOrDispose { component.pause() }
     }
 
     when (val route = state.route) {
@@ -83,7 +83,10 @@ fun VoiceStudioScreen(component: VoiceStudioComponent) {
                 showNavigationBarsPadding = false,
                 actions = {
                     if (state.activeTab != VoiceStudioTab.SETTINGS) {
-                        GlassIconButton(onClick = component::openHistory) {
+                        GlassIconButton(
+                            onClick = component::openHistory,
+                            enabled = !state.liveMicActive,
+                        ) {
                             Icon(Icons.Outlined.LineHistory, stringResource(R.string.history))
                         }
                     }

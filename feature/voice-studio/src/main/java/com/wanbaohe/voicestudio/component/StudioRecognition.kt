@@ -112,7 +112,9 @@ class StudioRecognition(
 
     fun start() {
         val current = state.value
-        if (current.activeTab != VoiceStudioTab.STT || current.sttStatus != SpeechEngineStatus.Ready) return
+        if (current.route != VoiceStudioRoute.Main || current.activeTab != VoiceStudioTab.STT ||
+            current.sttStatus != SpeechEngineStatus.Ready
+        ) return
         run(current.selectedSttProvider, null)
     }
 
@@ -202,6 +204,17 @@ class StudioRecognition(
                 }
                 is SttEvent.Rms -> _rmsLevel.value = event.level
                 is SttEvent.Partial -> state.update { it.copy(sttPartialText = event.text) }
+                is SttEvent.TimedOut -> {
+                    hadError = true
+                    state.update { old ->
+                        old.copy(
+                            sttFinalText = merge(old.sttFinalText, event.draft),
+                            sttPartialText = "",
+                            clearedSttSnapshot = old.clearedSttSnapshot.takeIf { event.draft.isBlank() },
+                            sttError = R.string.ai_chat_error_title_timeout,
+                        )
+                    }
+                }
                 is SttEvent.Error -> {
                     hadError = true
                     state.update { it.copy(sttError = R.string.voice_studio_recognition_failed) }

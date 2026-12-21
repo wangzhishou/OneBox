@@ -176,23 +176,21 @@ class VoiceRecognizer @Inject constructor(
 
     /**
      * 用户主动说完:停录音、发结束帧,最终结果仍经 [state] 回调。
-     * 连接保留到终态后由 [cancel] 统一关闭; 服务端迟迟不回终态时 [FINISH_TIMEOUT_MS] 后用已定稿内容收尾。
+     * 服务端未确认时仅保留草稿，超时与正常终帧共用同一个会话终态判定。
      */
     fun finish() {
+        val active = client ?: return
+        if (finishing) return
+        finishing = true
         timeoutJob?.cancel()
         timeoutJob = null
         recorder?.stop()
         recorder = null
-        val active = client ?: return
-        if (finishing) return
-        finishing = true
         active.stop()
-        val session = sessionSeq.get()
+        val publish = sessionPublish
         timeoutJob = scope?.launch {
             delay(FINISH_TIMEOUT_MS)
-            val current = _state.value
-            if (sessionSeq.get() != session || current is AsrState.Finished || current is AsrState.Error) return@launch
-            sessionPublish(AsrState.Finished((current as? AsrState.Listening)?.partialText.orEmpty()))
+            publish(AsrState.TimedOut())
         }
     }
 
@@ -222,15 +220,19 @@ class VoiceRecognizer @Inject constructor(
             synchronized(buffer) {
                 if (sessionSeq.get() != session) return@publish
                 val current = _state.value
-                if (current is AsrState.Finished || current is AsrState.Error) return@publish
+                if (current.isTerminal) return@publish
                 val mapped = when (next) {
                     is AsrState.Listening -> next.copy(committed = buffer.toString())
                     is AsrState.SegmentFinal -> next.copy(committed = buffer.append(next.text).toString())
                     is AsrState.Finished -> next.copy(fullText = buffer.toString() + next.text)
+                    is AsrState.TimedOut -> {
+                        val tail = (current as? AsrState.Listening)?.partialText.orEmpty()
+                        AsrState.TimedOut(text = tail, fullText = buffer.toString() + tail)
+                    }
                     else -> next
                 }
                 _state.value = mapped
-                cancelTimeout = mapped is AsrState.Finished || mapped is AsrState.Error
+                cancelTimeout = mapped.isTerminal
             }
             if (cancelTimeout) {
                 timeoutJob?.cancel()
@@ -238,6 +240,9 @@ class VoiceRecognizer @Inject constructor(
             }
         }
     }
+
+    private val AsrState.isTerminal: Boolean
+        get() = this is AsrState.Finished || this is AsrState.TimedOut || this is AsrState.Error
 
     /** 自建识别地址: 由业务 baseUrl 推导 wss, 走网关反代(识别端口与内网都不出网关) */
     private fun buildSelfAsrUrl(): String = NetworkBuilder.getBaseUrl()

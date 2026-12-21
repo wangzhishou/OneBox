@@ -98,7 +98,12 @@ class CloudSttProvider @Inject constructor(
                         is AsrState.SegmentFinal -> trySend(SttEvent.Partial(state.committed))
 
                         is AsrState.Finished -> {
-                            trySend(SttEvent.Final(state.fullText))
+                            send(SttEvent.Final(state.fullText))
+                            close()
+                        }
+
+                        is AsrState.TimedOut -> {
+                            send(SttEvent.TimedOut(state.fullText))
                             close()
                         }
 

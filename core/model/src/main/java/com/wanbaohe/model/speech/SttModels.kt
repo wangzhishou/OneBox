@@ -70,6 +70,8 @@ sealed interface SttEvent {
     data object Ready : SttEvent
     data class Rms(val level: Float) : SttEvent
     data class Partial(val text: String) : SttEvent
+    /** 超时草稿仅供编辑，不能作为正式结果入库或扣分。 */
+    data class TimedOut(val draft: String) : SttEvent
     data class Final(val text: String) : SttEvent
     data class Error(val message: String) : SttEvent
 }

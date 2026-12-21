@@ -58,10 +58,6 @@ class FunAsrClient(
     private val sendQueue = LinkedBlockingQueue<ByteArray>()
     private var senderThread: Thread? = null
 
-    /** 当前段落的中间结果(每段独立, 定稿后即被回填消费, 不再累积) */
-    @Volatile
-    private var partialText = ""
-
     @Volatile
     private var endRequested = false
 
@@ -176,7 +172,7 @@ class FunAsrClient(
             }
             if (cancelled || finished) return@Thread
             finished = true
-            publish(AsrState.Finished(partialText))
+            publish(AsrState.TimedOut())
         }, "funasr-finish-fallback").start()
     }
 
@@ -194,12 +190,10 @@ class FunAsrClient(
             val segmentFinal = bool("segment_final")
 
             if (!mode.contains("offline")) {
-                partialText = recognized
                 publish(AsrState.Listening(recognized))
                 return
             }
 
-            partialText = ""
             when {
                 isFinal -> {
                     if (finished) return

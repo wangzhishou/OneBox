@@ -2638,7 +2638,7 @@
     <string name="voice_studio_error_file_too_large">Dosya 256 MB boyut sınırını aşıyor.</string>
     <string name="voice_studio_error_no_space">Bu dosyayı işlemek için yeterli depolama alanı yok.</string>
     <string name="voice_studio_error_no_audio_track">Seçilen dosyada ses parçası bulunamadı.</string>
-    <string name="voice_studio_cache_expired">Önbellekteki ses temizlendi. Yeniden oluşturmak için Oluştur'a dokunun.</string>
+    <string name="voice_studio_cache_expired">Önbellekteki ses temizlendi. Yeniden oluşturmak için Oluştur\'a dokunun.</string>
     <string name="voice_studio_undo">Geri al</string>
     <string name="voice_studio_paste">Yapıştır</string>
     <string name="voice_studio_open_app_settings">Uygulama ayarları</string>

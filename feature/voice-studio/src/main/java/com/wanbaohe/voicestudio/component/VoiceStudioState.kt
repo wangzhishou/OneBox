@@ -86,4 +86,6 @@ data class VoiceStudioUiState(
     val audioSize: Long = 0,
     val synthesizedAudioPath: String? = null,
     val ttsError: Int? = null,
-)
+) {
+    val liveMicActive: Boolean get() = isRecognizing && !importing
+}
