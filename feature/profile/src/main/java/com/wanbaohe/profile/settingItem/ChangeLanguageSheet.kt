@@ -93,14 +93,15 @@ fun ChangeLanguageSheet(
             // 每行标题已经是该语言的自称（不随应用语言翻译）；
             // 只有「跟随系统」行需要副标题，显示系统当前语言自己的写法
             val systemLanguageName = remember { context.getSystemLocaleNativeName() }
-            // 底部留出导航栏高度，滚到底时最后一项不会被系统导航条挡住
+            // 滚动视口让出系统导航栏高度（放在 verticalScroll 之前才是缩小视口，
+            // 放后面只会变成滚动内容里的空白），列表底部不再被系统导航条盖住
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .enhancedVerticalScroll(rememberScrollState())
                     .navigationBarsPadding()
+                    .enhancedVerticalScroll(rememberScrollState())
                     .padding(
                         start = AppTheme.dimens.pageHorizontal,
                         end = AppTheme.dimens.pageHorizontal,
