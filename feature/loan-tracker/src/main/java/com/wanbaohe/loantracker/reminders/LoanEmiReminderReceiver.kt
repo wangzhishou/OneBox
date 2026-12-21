@@ -238,7 +238,7 @@ object LoanEmiReminderScheduler {
         listOf("com.wanbaohe.loantracker.EMI_CONFIRM", "com.wanbaohe.loantracker.EMI_OVERDUE_DAILY").forEach { action ->
             val followIntent = Intent(context, LoanEmiReminderReceiver::class.java).apply {
                 this.action = action
-                data = Uri.parse("onebox-loan-reminder://" + loanId + "/" + action)
+                data = Uri.parse("onebox-loan-reminder://" + loanId + "/followup")
             }
             val followPending = PendingIntent.getBroadcast(context, 40_000 + id, followIntent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
             if (followPending != null) {
