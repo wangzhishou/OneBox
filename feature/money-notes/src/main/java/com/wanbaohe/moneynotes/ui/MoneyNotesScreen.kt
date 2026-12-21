@@ -1,5 +1,7 @@
 package com.wanbaohe.moneynotes.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,11 +12,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -33,6 +41,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.wanbaohe.moneynotes.data.MoneyNotesRepository
 import com.wanbaohe.moneynotes.domain.MoneyNote
 import com.wanbaohe.moneynotes.domain.MoneyNoteDirection
@@ -54,6 +64,7 @@ fun MoneyNotesScreen(
     onBack: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var notes by remember { mutableStateOf<List<MoneyNote>>(emptyList()) }
     var selectedTab by remember { mutableStateOf(0) }
     var editor by remember { mutableStateOf<MoneyNote?>(null) }
@@ -63,12 +74,67 @@ fun MoneyNotesScreen(
     var successfulPayment by remember { mutableStateOf<Pair<MoneyNote, MoneyNotePayment>?>(null) }
     var paymentTarget by remember { mutableStateOf<MoneyNote?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var overflowMenu by remember { mutableStateOf(false) }
+    var backupMode by remember { mutableStateOf<String?>(null) }
+    var backupPassphrase by remember { mutableStateOf("") }
+    var backupDialogError by remember { mutableStateOf<String?>(null) }
+    var pendingBackupBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var confirmBackupImport by remember { mutableStateOf(false) }
+    var backupStatus by remember { mutableStateOf("") }
 
     fun reload() {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { repository.getAll() } }
                 .onSuccess { notes = it }
                 .onFailure { error = it.message ?: "Unable to read encrypted Money Notes" }
+        }
+    }
+
+    val createBackupPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val bytes = pendingBackupBytes
+        if (uri != null && bytes != null) {
+            scope.launch {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                            ?: kotlin.error("Unable to create the selected backup file.")
+                    }
+                }.onSuccess {
+                    pendingBackupBytes = null
+                    backupPassphrase = ""
+                    backupStatus = "Encrypted Money Notes backup exported successfully."
+                }.onFailure { error = it.message ?: "Unable to write encrypted Money Notes backup." }
+            }
+        } else if (uri == null) {
+            pendingBackupBytes = null
+        }
+    }
+    val importBackupPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            val output = java.io.ByteArrayOutputStream()
+                            val buffer = ByteArray(8 * 1024)
+                            var total = 0
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= 50 * 1024 * 1024) { "Backup exceeds the 50 MB import limit." }
+                                output.write(buffer, 0, count)
+                            }
+                            output.toByteArray()
+                        } ?: kotlin.error("Unable to read the selected backup file.")
+                    }
+                }.onSuccess {
+                    pendingBackupBytes = it
+                    confirmBackupImport = true
+                }.onFailure { error = it.message ?: "Unable to read encrypted Money Notes backup." }
+            }
+        } else {
+            backupPassphrase = ""
         }
     }
 
@@ -93,7 +159,28 @@ fun MoneyNotesScreen(
                 navigationIcon = {
                     if (onBack != null) TextButton(onClick = onBack) { Text("Back") }
                 },
-                actions = { TextButton(onClick = { creating = true }) { Text("Add") } },
+                actions = {
+                    Row {
+                        TextButton(onClick = { creating = true }) { Text("Add") }
+                        Box {
+                            IconButton(onClick = { overflowMenu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More options") }
+                            DropdownMenu(expanded = overflowMenu, onDismissRequest = { overflowMenu = false }) {
+                                DropdownMenuItem(text = { Text("Export encrypted backup") }, onClick = {
+                                    overflowMenu = false
+                                    backupPassphrase = ""
+                                    backupDialogError = null
+                                    backupMode = "export"
+                                })
+                                DropdownMenuItem(text = { Text("Import encrypted backup") }, onClick = {
+                                    overflowMenu = false
+                                    backupPassphrase = ""
+                                    backupDialogError = null
+                                    backupMode = "import"
+                                })
+                            }
+                        }
+                    }
+                },
             )
         },
     ) { padding ->
@@ -229,6 +316,98 @@ fun MoneyNotesScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { successfulPayment = null }) { Text("Done") } },
+        )
+    }
+
+    backupMode?.let { mode ->
+        AlertDialog(
+            onDismissRequest = { backupMode = null; backupPassphrase = ""; backupDialogError = null },
+            title = { Text(if (mode == "export") "Export encrypted backup" else "Import encrypted backup") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (mode == "export") "Use a strong passphrase of at least 12 characters. You need it to restore this backup on another device."
+                        else "Enter the passphrase used to export this Money Notes backup. Import replaces the current Money Notes records.",
+                    )
+                    OutlinedTextField(
+                        value = backupPassphrase,
+                        onValueChange = { backupPassphrase = it; backupDialogError = null },
+                        label = { Text("Backup passphrase") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    backupDialogError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (backupPassphrase.length < 12) {
+                        backupDialogError = "Passphrase must contain at least 12 characters."
+                    } else if (mode == "export") {
+                        val secret = backupPassphrase.toCharArray()
+                        scope.launch {
+                            runCatching { withContext(Dispatchers.IO) { repository.exportEncryptedBackup(secret) } }
+                                .onSuccess {
+                                    pendingBackupBytes = it
+                                    backupMode = null
+                                    backupPassphrase = ""
+                                    createBackupPicker.launch("OneBox_Money_Notes_Backup.obmn")
+                                }
+                                .onFailure { error = it.message ?: "Unable to encrypt Money Notes backup." }
+                            secret.fill(Char.MIN_VALUE)
+                        }
+                    } else {
+                        backupMode = null
+                        importBackupPicker.launch(arrayOf("*/*"))
+                    }
+                }) { Text(if (mode == "export") "Create backup" else "Choose backup file") }
+            },
+            dismissButton = { TextButton(onClick = { backupMode = null; backupPassphrase = ""; backupDialogError = null }) { Text("Cancel") } },
+        )
+    }
+
+    if (confirmBackupImport) {
+        AlertDialog(
+            onDismissRequest = { confirmBackupImport = false; pendingBackupBytes = null; backupPassphrase = "" },
+            title = { Text("Replace Money Notes data?") },
+            text = { Text("The encrypted backup replaces every Money Notes record and payment history. This cannot be undone. Export a backup of current data first if you may need it.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val bytes = pendingBackupBytes
+                    val secret = backupPassphrase.toCharArray()
+                    if (bytes != null) {
+                        scope.launch {
+                            runCatching { withContext(Dispatchers.IO) { repository.importEncryptedBackup(bytes, secret) } }
+                                .onSuccess {
+                                    backupStatus = "Money Notes backup restored successfully."
+                                    pendingBackupBytes = null
+                                    backupPassphrase = ""
+                                    confirmBackupImport = false
+                                    reload()
+                                }
+                                .onFailure {
+                                    confirmBackupImport = false
+                                    pendingBackupBytes = null
+                                    backupPassphrase = ""
+                                    backupMode = "import"
+                                    backupDialogError = it.message ?: "Unable to restore encrypted Money Notes backup."
+                                }
+                            secret.fill(Char.MIN_VALUE)
+                        }
+                    }
+                }) { Text("Replace data") }
+            },
+            dismissButton = { TextButton(onClick = { confirmBackupImport = false; pendingBackupBytes = null; backupPassphrase = "" }) { Text("Cancel") } },
+        )
+    }
+
+    if (backupStatus.isNotBlank()) {
+        AlertDialog(
+            onDismissRequest = { backupStatus = "" },
+            title = { Text("Encrypted backup") },
+            text = { Text(backupStatus) },
+            confirmButton = { TextButton(onClick = { backupStatus = "" }) { Text("OK") } },
         )
     }
 
