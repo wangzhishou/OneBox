@@ -41,7 +41,7 @@ class GoldLoanInterestReminderReceiver : BroadcastReceiver() {
                 }
                 val noteId = intent?.getStringExtra(EXTRA_NOTE_ID) ?: return@launch
                 val note = repository.getAll().firstOrNull { it.id == noteId }
-                if (!isReminderEligible(note)) {
+                if (!isEnabled(context) || !isReminderEligible(note)) {
                     cancel(context, noteId)
                     return@launch
                 }
@@ -102,6 +102,7 @@ class GoldLoanInterestReminderReceiver : BroadcastReceiver() {
         private const val ACTION = "com.wanbaohe.moneynotes.GOLD_LOAN_INTEREST_DUE"
         private const val PREFS = "onebox_gold_loan_reminders"
         private const val PREF_IDS = "scheduled_note_ids"
+        private const val PREF_ENABLED = "gold_loan_interest_reminders_enabled"
 
         private fun notificationId(noteId: String): Int = 50_000 + (noteId.hashCode() and 0x3fff)
 
@@ -111,8 +112,16 @@ class GoldLoanInterestReminderReceiver : BroadcastReceiver() {
                 note.interestRateBasisPoints > 0 &&
                 note.status(LocalDate.now()) != MoneyNoteStatus.SETTLED
 
+        fun isEnabled(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_ENABLED, true)
+
+        fun setEnabled(context: Context, enabled: Boolean, notes: List<MoneyNote>) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_ENABLED, enabled).apply()
+            sync(context, notes)
+        }
+
         fun sync(context: Context, notes: List<MoneyNote>) {
-            val active = notes.filter(::isReminderEligible)
+            val active = if (isEnabled(context)) notes.filter(::isReminderEligible) else emptyList()
             val activeIds = active.map { it.id }.toSet()
             val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val previousIds = preferences.getStringSet(PREF_IDS, emptySet()).orEmpty().toSet()
@@ -122,7 +131,7 @@ class GoldLoanInterestReminderReceiver : BroadcastReceiver() {
         }
 
         private fun schedule(context: Context, note: MoneyNote) {
-            if (!isReminderEligible(note)) {
+            if (!isEnabled(context) || !isReminderEligible(note)) {
                 cancel(context, note.id)
                 return
             }
