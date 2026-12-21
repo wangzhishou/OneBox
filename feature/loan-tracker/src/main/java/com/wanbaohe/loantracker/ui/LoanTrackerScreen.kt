@@ -840,6 +840,7 @@ private fun LoanEditorDialog(
     var agreement by remember(initial) { mutableStateOf(initial?.agreementNumber.orEmpty()) }
     var loanNumber by remember(initial) { mutableStateOf(initial?.loanNumber.orEmpty()) }
     var principal by remember(initial) { mutableStateOf(initial?.originalPrincipalPaise?.let(::formatInput) ?: "") }
+    var importedPrincipal by remember(initial) { mutableStateOf("") }
     var outstanding by remember(initial) { mutableStateOf(initial?.outstandingPrincipalPaise?.let(::formatInput) ?: "") }
     var statementOutstanding by remember(initial) { mutableStateOf(initial?.statementOutstandingPaise?.let(::formatInput) ?: "") }
     var statementDate by remember(initial) { mutableStateOf(initial?.statementDate?.toString().orEmpty()) }
@@ -938,6 +939,7 @@ private fun LoanEditorDialog(
                         if (extracted.loanNumber != null) loanNumber = extracted.loanNumber
                         if (sourcePrincipal != null) {
                             principal = LoanMoney.decimalString(sourcePrincipal)
+                            importedPrincipal = LoanMoney.decimalString(sourcePrincipal)
                             val today = LocalDate.now()
                             val currentRow = result.installments.firstOrNull { !LocalDate.parse(it.date).isBefore(today) }
                             val lastPastRow = result.installments.lastOrNull { LocalDate.parse(it.date).isBefore(today) }
@@ -1010,13 +1012,13 @@ private fun LoanEditorDialog(
                 item { OutlinedTextField(lender, { lender = it; error = null }, label = { Text("Lender / Bank") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(borrower, { borrower = it }, label = { Text("Borrower name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(agreement, { agreement = it }, label = { Text("Agreement / Loan No. (primary identifier)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(loanNumber, { loanNumber = it }, label = { Text("Loan account number (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                
                 item { OutlinedTextField(principal, { principal = it; importedPrincipal = "" }, label = { Text("Loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(statementOutstanding, { statementOutstanding = it }, label = { Text("Statement outstanding principal (₹, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { LoanDateField("Statement date (optional)", statementDate) { statementDate = it } }
-                item { OutlinedTextField(emi, { emi = it }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit) }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(emi, { emi = it; importedPrincipal = "" }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(rate, { rate = it; importedPrincipal = "" }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit); importedPrincipal = "" }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 if (importedRows.isEmpty() || importedRows.any { it.dueDate.isNullOrBlank() }) {
                     item { LoanDateField(if (initial == null) "First EMI date" else "Next EMI date", firstDue) {
@@ -1129,7 +1131,7 @@ private fun LoanEditorDialog(
                             lender = lender.ifBlank { "Preview" },
                             outstandingPrincipalPaise = principalValue,
                             monthlyEmiPaise = emiValue,
-                            nextDueDate = nextDueValue,
+                            nextDueDate = dueValue,
                             annualInterestRateBasisPoints = rateValue,
                             originalPrincipalPaise = principalValue,
                             totalPayments = totalForSchedule,
