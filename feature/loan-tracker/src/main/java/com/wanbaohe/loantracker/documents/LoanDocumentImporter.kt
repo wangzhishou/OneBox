@@ -17,7 +17,7 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class LoanDocumentImportResult(
+internal data class LoanDocumentImportResult(
     val extraction: LoanDocumentExtraction,
     val installments: List<LoanDatedInstallment>,
     val warnings: List<String>,
@@ -30,7 +30,7 @@ class LoanDocumentImporter @Inject constructor(
     @ApplicationContext private val context: Context,
     private val textRecognitionService: TextRecognitionService,
 ) {
-    suspend fun read(uri: Uri): LoanDocumentImportResult = withContext(Dispatchers.IO) {
+    internal suspend fun read(uri: Uri): LoanDocumentImportResult = withContext(Dispatchers.IO) {
         val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
             val output = ByteArrayOutputStream()
             val buffer = ByteArray(8 * 1024)
