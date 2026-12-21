@@ -139,7 +139,7 @@ class GoldLoanInterestReminderReceiver : BroadcastReceiver() {
             val today = LocalDate.now()
             var dueMonth = YearMonth.from(today)
             var due = dueMonth.atDay(minOf(day, dueMonth.lengthOfMonth()))
-            if (!due.isAfter(today) || (due == today && Calendar.getInstance().get(Calendar.HOUR_OF_DAY) >= 9)) {
+            if (due.isBefore(today) || (due == today && Calendar.getInstance().get(Calendar.HOUR_OF_DAY) >= 9)) {
                 dueMonth = dueMonth.plusMonths(1)
                 due = dueMonth.atDay(minOf(day, dueMonth.lengthOfMonth()))
             }
