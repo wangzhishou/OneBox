@@ -53,6 +53,7 @@ class LoanTrackerRepository @Inject constructor(
         val rows = loan.schedule().map { row ->
             if (row.installmentNumber != installmentNumber) row else row.copy(
                 status = status ?: row.status,
+                statusManuallySet = if (status != null) true else row.statusManuallySet,
                 rescheduledDate = rescheduledDate ?: row.rescheduledDate,
                 amountOverridePaise = amountOverridePaise ?: row.amountOverridePaise,
             )
