@@ -164,8 +164,10 @@ fun LoanTrackerScreen(
                     require(result.installments.isNotEmpty()) { "The PDF did not contain a dated repayment schedule." }
                     val extracted = result.extraction
                     val today = LocalDate.now()
-                    val importedRows = result.installments.map { row ->
-                        val isPastDue = LocalDate.parse(row.date).isBefore(today)
+                    val confirmedPaidCount = target.paymentsMade.coerceIn(0, result.installments.size)
+                    val importedRows = result.installments.mapIndexed { index, row ->
+                        val explicitlyPaid = index < confirmedPaidCount
+                        val isPastDue = !explicitlyPaid && LocalDate.parse(row.date).isBefore(today)
                         LoanTrackerInstallment(
                             installmentNumber = row.installmentNumber,
                             dueDate = LocalDate.parse(row.date),
@@ -175,9 +177,13 @@ fun LoanTrackerScreen(
                             openingPrincipalPaise = row.openingBalance,
                             closingPrincipalPaise = row.closingBalance,
                             source = LoanScheduleSource.LENDER_DOCUMENT,
-                            status = if (isPastDue) LoanInstallmentStatus.OVERDUE else LoanInstallmentStatus.UPCOMING,
-                            statusManuallySet = false,
-                            paidAmountPaise = 0L,
+                            status = when {
+                                explicitlyPaid -> LoanInstallmentStatus.PAID
+                                isPastDue -> LoanInstallmentStatus.OVERDUE
+                                else -> LoanInstallmentStatus.UPCOMING
+                            },
+                            statusManuallySet = explicitlyPaid,
+                            paidAmountPaise = if (explicitlyPaid) row.amount else 0L,
                             annualRateBasisPoints = row.annualRatePercent?.let { (it * 100.0).toInt() },
                         )
                     }
