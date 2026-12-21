@@ -34,6 +34,7 @@ data class LoanTrackerInstallment(
     val closingPrincipalPaise: Long?,
     val source: LoanScheduleSource = LoanScheduleSource.ESTIMATED,
     val status: LoanInstallmentStatus = LoanInstallmentStatus.UPCOMING,
+    val statusManuallySet: Boolean = false,
     val rescheduledDate: LocalDate? = null,
     val amountOverridePaise: Long? = null,
     val paidAmountPaise: Long = 0L,
@@ -142,6 +143,7 @@ data class LoanTrackerLoan(
             val saved = savedByNumber[generated.installmentNumber] ?: return@map generated
             generated.copy(
                 status = saved.status,
+                statusManuallySet = saved.statusManuallySet,
                 rescheduledDate = saved.rescheduledDate,
                 amountOverridePaise = saved.amountOverridePaise,
                 paidAmountPaise = saved.paidAmountPaise,
@@ -157,6 +159,7 @@ data class LoanTrackerLoan(
         when {
             installment.status == LoanInstallmentStatus.PAID -> LoanInstallmentStatus.PAID
             installment.status == LoanInstallmentStatus.PARTIALLY_PAID -> LoanInstallmentStatus.PARTIALLY_PAID
+            installment.statusManuallySet -> installment.status
             installment.effectiveDate.isBefore(today) -> LoanInstallmentStatus.OVERDUE
             else -> LoanInstallmentStatus.UPCOMING
         }
@@ -198,6 +201,7 @@ object LoanTrackerMath {
             if (row.installmentNumber == installment.installmentNumber) {
                 row.copy(
                     status = if (isFullyPaid) LoanInstallmentStatus.PAID else LoanInstallmentStatus.PARTIALLY_PAID,
+                    statusManuallySet = true,
                     paidAmountPaise = paidTotal,
                 )
             } else row
