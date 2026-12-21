@@ -36,6 +36,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -669,18 +671,44 @@ private fun MoneyNoteEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { direction = MoneyNoteDirection.I_NEED_TO_PAY }) { Text(if (direction == MoneyNoteDirection.I_NEED_TO_PAY) "✓ Pay" else "Pay") }
-                    OutlinedButton(onClick = { direction = MoneyNoteDirection.I_NEED_TO_COLLECT }) { Text(if (direction == MoneyNoteDirection.I_NEED_TO_COLLECT) "✓ Collect" else "Collect") }
+                    FilterChip(
+                        selected = direction == MoneyNoteDirection.I_NEED_TO_PAY,
+                        onClick = { direction = MoneyNoteDirection.I_NEED_TO_PAY },
+                        label = { Text("I Need to Pay") },
+                        leadingIcon = { Icon(Icons.Default.ArrowUpward, null) },
+                    )
+                    FilterChip(
+                        selected = direction == MoneyNoteDirection.I_NEED_TO_COLLECT,
+                        onClick = { direction = MoneyNoteDirection.I_NEED_TO_COLLECT },
+                        label = { Text("I Need to Collect") },
+                        leadingIcon = { Icon(Icons.Default.ArrowDownward, null) },
+                    )
                 }
-                OutlinedTextField(person, { person = it }, label = { Text("Person") }, singleLine = true)
-                OutlinedTextField(principal, { principal = it }, label = { Text("Principal (₹)") }, singleLine = true)
-                OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest (%)") }, singleLine = true)
+                OutlinedTextField(person, { person = it }, label = { Text("Person") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(principal, { principal = it }, label = { Text("Principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest (%)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 MoneyNoteDateField("Start date", date) { date = it }
-                OutlinedTextField(description, { description = it }, label = { Text("Description") })
-                Text("Loan type: ${loanType.name.replace('_', ' ')}")
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MoneyNoteLoanType.entries.forEach { type ->
-                        TextButton(onClick = { loanType = type }) { Text(if (loanType == type) "✓ ${type.name}" else type.name) }
+                OutlinedTextField(description, { description = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
+                Text("Loan Type", fontWeight = FontWeight.Bold)
+                MoneyNoteLoanType.entries.chunked(2).forEach { types ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        types.forEach { type ->
+                            Card(
+                                modifier = Modifier.weight(1f).clickable { loanType = type },
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (loanType == type) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                            ) {
+                                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(moneyNoteTypeIcon(type), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                    Column(Modifier.weight(1f).padding(start = 7.dp)) {
+                                        Text(type.name.replace('_', ' '), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                                        if (loanType == type) Text("Selected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 validation?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -725,13 +753,40 @@ private fun PaymentEditorDialog(
         title = { Text("Record payment · ${note.personName}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(amount, { amount = it }, label = { Text("Amount (₹)") }, singleLine = true)
+                val balance = note.balance(LocalDate.now())
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), shape = RoundedCornerShape(14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(note.personName + " · " + note.loanType.name.replace('_', ' '), fontWeight = FontWeight.Bold)
+                        Text("Total Due: " + formatMoney(balance.totalPaise), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                        Text("Principal: " + formatMoney(balance.principalPaise) + " · Interest: " + formatMoney(balance.unpaidInterestPaise), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                OutlinedTextField(amount, { amount = it }, label = { Text("Amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 MoneyNoteDateField("Payment date", date) { date = it }
-                OutlinedTextField(remarks, { remarks = it }, label = { Text("Remarks") })
-                Text("Allocation: ${allocation.name.replace('_', ' ')}")
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedTextField(remarks, { remarks = it }, label = { Text("Remarks") }, modifier = Modifier.fillMaxWidth())
+                if (note.interestRateBasisPoints > 0) {
+                    Text("Payment Type", fontWeight = FontWeight.Bold)
                     MoneyNotePaymentAllocation.entries.forEach { type ->
-                        TextButton(onClick = { allocation = type }) { Text(if (allocation == type) "✓ ${type.name}" else type.name) }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { allocation = type }) {
+                            RadioButton(
+                                selected = allocation == type,
+                                onClick = { allocation = type },
+                            )
+                            Column {
+                                Text(
+                                    when (type) {
+                                        MoneyNotePaymentAllocation.INTEREST_ONLY -> "Interest Only"
+                                        MoneyNotePaymentAllocation.PRINCIPAL_ONLY -> "Principal Only"
+                                        MoneyNotePaymentAllocation.BOTH -> "Both (Interest First)"
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (allocation == type) FontWeight.Bold else FontWeight.Normal,
+                                )
+                                if (type == MoneyNotePaymentAllocation.BOTH) {
+                                    Text("Pays accrued interest first, then reduces principal.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
                     }
                 }
                 validation?.let { Text(it, color = MaterialTheme.colorScheme.error) }
