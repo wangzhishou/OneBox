@@ -364,6 +364,8 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.DeviceStatus -> "DeviceStatus"
     is Screen.DeadPixelTest -> "DeadPixelTest"
     is Screen.Bookkeeping -> "Bookkeeping"
+    is Screen.MoneyNotes -> "MoneyNotes"
+    is Screen.LoanTracker -> "LoanTracker"
     is Screen.HouseholdItems -> "HouseholdItems"
     is Screen.Period -> "Period"
     is Screen.HabitTracker -> "HabitTracker"
@@ -514,6 +516,8 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.Translator -> com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language
     is Screen.DocConvertDocument -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatConversion
     is Screen.Bookkeeping -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping
+    is Screen.MoneyNotes -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping
+    is Screen.LoanTracker -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLoanCalculator
     is Screen.HouseholdItems -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerCabinet
     is Screen.Period -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite
     is Screen.HabitTracker -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckCircleOutline
@@ -859,6 +863,8 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.MarkTodoRouter(),
                     Screen.Schedule(),
                     Screen.Bookkeeping(),
+                    Screen.MoneyNotes,
+                    Screen.LoanTracker,
                     Screen.HouseholdItems(),
                     Screen.Period(),
                     Screen.RecordCenter(),
@@ -924,5 +930,5 @@ internal object ScreenConstantsImpl : ScreenConstants {
         typedEntries.flatMap { it.entries }.sortedBy { it.id }
     }
 
-    override val FEATURES_COUNT = 86
+    override val FEATURES_COUNT = 88
 }
