@@ -98,6 +98,16 @@ sealed class Screen(
         description = "Track borrowed and lent money, interest and repayments locally",
     )
 
+    @Serializable
+    @SerialName("LoanTracker")
+    data object LoanTracker : Screen(
+        id = 2002,
+        title = 0,
+        subtitle = 0,
+        name = "Loan Tracker",
+        description = "Track bank loans, EMIs, outstanding balances, due dates and repayment progress locally",
+    )
+
     val isBetaFeature: Boolean by lazy { isBetaFeature() }
     val simpleName: String by lazy { simpleName() }
     val routeKey: String by lazy { routeKey() }
