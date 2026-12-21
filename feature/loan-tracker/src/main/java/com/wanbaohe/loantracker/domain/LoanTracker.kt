@@ -30,8 +30,8 @@ data class LoanTrackerInstallment(
     val amountPaise: Long,
     val principalPaise: Long,
     val interestPaise: Long,
-    val openingPrincipalPaise: Long,
-    val closingPrincipalPaise: Long,
+    val openingPrincipalPaise: Long?,
+    val closingPrincipalPaise: Long?,
     val source: LoanScheduleSource = LoanScheduleSource.ESTIMATED,
     val status: LoanInstallmentStatus = LoanInstallmentStatus.UPCOMING,
     val rescheduledDate: LocalDate? = null,
@@ -59,6 +59,19 @@ data class LoanTrackerLoan(
     val startDate: LocalDate = nextDueDate,
     val installments: List<LoanTrackerInstallment> = emptyList(),
     val payments: List<LoanTrackerPayment> = emptyList(),
+    val statementOutstandingPaise: Long? = null,
+    val statementDate: LocalDate? = null,
+    val documentAprPercent: Double? = null,
+    val documentProcessingFeePaise: Long? = null,
+    val documentTotalInterestPaise: Long? = null,
+    val documentDeclaredTotalRepaymentPaise: Long? = null,
+    val documentNetDisbursedPaise: Long? = null,
+    val documentLoanId: String? = null,
+    val documentPrepaymentCharge: String? = null,
+    val documentForeclosureCharge: String? = null,
+    val documentBounceCharge: String? = null,
+    val documentIllustrative: Boolean = false,
+    val documentWarnings: List<String> = emptyList(),
 ) {
     init {
         require(lender.isNotBlank()) { "Lender name is required" }
@@ -66,6 +79,12 @@ data class LoanTrackerLoan(
         require(monthlyEmiPaise >= 0L) { "Monthly EMI cannot be negative" }
         require(originalPrincipalPaise > 0L) { "Original principal must be greater than zero" }
         require(outstandingPrincipalPaise <= originalPrincipalPaise) { "Outstanding balance cannot exceed original principal" }
+        require(statementOutstandingPaise == null || statementOutstandingPaise >= 0L)
+        require(documentProcessingFeePaise == null || documentProcessingFeePaise >= 0L)
+        require(documentTotalInterestPaise == null || documentTotalInterestPaise >= 0L)
+        require(documentDeclaredTotalRepaymentPaise == null || documentDeclaredTotalRepaymentPaise >= 0L)
+        require(documentNetDisbursedPaise == null || documentNetDisbursedPaise >= 0L)
+        require(documentAprPercent == null || documentAprPercent.isFinite() && documentAprPercent >= 0.0)
         require(annualInterestRateBasisPoints in 0..1_000_000) { "Annual interest rate must be between 0% and 10000%" }
         require(paymentsMade >= 0)
         require(totalPayments in 0..600)
