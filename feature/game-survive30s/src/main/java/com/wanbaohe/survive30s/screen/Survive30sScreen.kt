@@ -463,6 +463,7 @@ private fun GameStage(
             modifier = Modifier.fillMaxSize(),
             onSnapshot = onSnapshot,
             translucent = true,
+            hapticsStrength = LocalSettingsState.current.hapticsStrength,
         )
     }
 }

@@ -491,4 +491,7 @@
     <string name="ai_service_hub_byok_free_hint">مجاني بمفتاح API الخاص بك</string>
     <string name="ai_service_hub_local_free_hint">النماذج المحلية المحمّلة مجانية</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">إيقاف</string>
+    <string name="vibration_strength_light">خفيف</string>
+    <string name="vibration_strength_strong">قوي</string>
 </resources>

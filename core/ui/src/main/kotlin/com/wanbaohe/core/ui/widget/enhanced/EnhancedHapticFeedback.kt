@@ -84,7 +84,7 @@ internal data class EnhancedHapticFeedback(
             HapticFeedbackType.LongPress -> {
                 when (hapticsStrength) {
                     1 -> view.vibrate()
-                    2 -> view.vibrateStrong()
+                    else -> view.vibrateStrong()
                 }
             }
 
@@ -137,17 +137,25 @@ fun HapticFeedback.longPress() = performHapticFeedback(HapticFeedbackType.LongPr
 fun rememberEnhancedHapticFeedback(hapticsStrength: Int): HapticFeedback {
     val view = LocalView.current
 
-    val haptics by remember(hapticsStrength) {
+    val haptics by remember(hapticsStrength, view) {
         derivedStateOf {
-            if (hapticsStrength == 0) EmptyHaptics
+            if (hapticsStrength <= 0) EmptyHaptics
             else EnhancedHapticFeedback(
-                hapticsStrength = hapticsStrength,
+                hapticsStrength = hapticsStrength.coerceIn(1, 2),
                 view = view
             )
         }
     }
 
     return haptics
+}
+
+fun View.performEnhancedHapticPreview(hapticsStrength: Int) {
+    if (hapticsStrength <= 0) return
+    EnhancedHapticFeedback(
+        hapticsStrength = hapticsStrength.coerceIn(1, 2),
+        view = this,
+    ).performHapticFeedback(HapticFeedbackType.LongPress)
 }
 
 fun Modifier.hapticsClickable(

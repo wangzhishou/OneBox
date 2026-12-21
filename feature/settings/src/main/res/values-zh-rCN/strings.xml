@@ -538,4 +538,7 @@
     <string name="ai_service_hub_byok_free_hint">自带 API Key 免费用</string>
     <string name="ai_service_hub_local_free_hint">本地模型下载后免费用</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">关</string>
+    <string name="vibration_strength_light">轻</string>
+    <string name="vibration_strength_strong">强</string>
 </resources>

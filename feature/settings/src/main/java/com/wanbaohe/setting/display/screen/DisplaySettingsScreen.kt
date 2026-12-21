@@ -34,9 +34,12 @@ import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -59,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,6 +84,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
+import com.wanbaohe.core.ui.widget.enhanced.performEnhancedHapticPreview
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -130,9 +135,14 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
     ) {
+        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal)
+            contentPadding = PaddingValues(
+                start = AppTheme.dimens.pageHorizontal,
+                end = AppTheme.dimens.pageHorizontal,
+                bottom = navBarBottom + OneBoxDesignSystem.blockSpacing,
+            )
         ) {
             item { Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing)) }
 
@@ -161,10 +171,9 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                         MiniProgramSettingItem()
                     }
                     ConfettiSettingItem(component)
+                    VibrationStrengthSettingItem(settingsComponent)
                 }
             }
-
-            item { Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing)) }
         }
     }
 }
@@ -621,6 +630,72 @@ fun ConfettiSettingItem(component: DisplaySettingsComponent) {
                 }
             },
             colors = AppTheme.colors.switchColors()
+        )
+    }
+}
+
+@Composable
+fun VibrationStrengthSettingItem(settingsComponent: SettingsComponent) {
+    val settingsState = LocalSettingsState.current
+    val view = LocalView.current
+    val options = remember { listOf(0, 1, 2) }
+    val selected = settingsState.hapticsStrength.coerceIn(0, 2)
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVibration,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(CoreR.string.vibration_strength),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        GlassSegmentedButtonRow(
+            options = options,
+            selectedOption = selected,
+            onOptionSelected = { strength ->
+                if (strength != selected) {
+                    settingsComponent.setVibrationStrength(strength)
+                }
+                if (strength > 0) {
+                    view.performEnhancedHapticPreview(strength)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { strength ->
+                Text(
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    text = stringResource(
+                        when (strength) {
+                            0 -> SettingsR.string.vibration_strength_off
+                            1 -> SettingsR.string.vibration_strength_light
+                            else -> SettingsR.string.vibration_strength_strong
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(end = 2.dp)
+                )
+            },
+            selectedIcon = {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp)
+                )
+            },
+            rowColor = MaterialTheme.colorScheme.surfaceContainer,
         )
     }
 }

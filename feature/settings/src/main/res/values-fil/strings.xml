@@ -493,4 +493,7 @@
     <string name="ai_service_hub_byok_free_hint">Libre gamit ang sariling API key</string>
     <string name="ai_service_hub_local_free_hint">Libre ang mga na-download na lokal na modelo</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">Naka-off</string>
+    <string name="vibration_strength_light">Mahina</string>
+    <string name="vibration_strength_strong">Malakas</string>
 </resources>

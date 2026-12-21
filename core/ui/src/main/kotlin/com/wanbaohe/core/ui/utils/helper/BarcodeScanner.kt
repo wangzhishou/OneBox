@@ -32,9 +32,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.t8rin.imagetoolbox.core.domain.model.QrType
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.utils.toQrType
 import com.t8rin.logger.makeLog
 import io.github.g00fy2.quickie.QRResult
@@ -47,7 +50,8 @@ import com.t8rin.imagetoolbox.core.utils.getString
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
 
 private class BarcodeScannerImpl(
-    private val scannerLauncher: ManagedActivityResultLauncher<ScannerConfig, QRResult>
+    private val scannerLauncher: ManagedActivityResultLauncher<ScannerConfig, QRResult>,
+    private val isHapticsEnabled: () -> Boolean,
 ) : BarcodeScanner {
 
     override fun scan(contextActivity: ComponentActivity) {
@@ -61,7 +65,7 @@ private class BarcodeScannerImpl(
                     val config = ScannerConfig.build {
                         setBarcodeFormats(listOf(BarcodeFormat.ALL_FORMATS))
                         setOverlayStringRes(R.string.scan_barcode)
-                        setHapticSuccessFeedback(true)
+                        setHapticSuccessFeedback(isHapticsEnabled())
                         setShowTorchToggle(true)
                         setShowCloseButton(true)
                         setKeepScreenOn(true)
@@ -105,7 +109,12 @@ fun rememberBarcodeScanner(
     }
 
 
+    val hapticsEnabled by rememberUpdatedState(LocalSettingsState.current.hapticsStrength > 0)
+
     return remember(scannerLauncher) {
-        BarcodeScannerImpl(scannerLauncher)
+        BarcodeScannerImpl(
+            scannerLauncher = scannerLauncher,
+            isHapticsEnabled = { hapticsEnabled },
+        )
     }
 }

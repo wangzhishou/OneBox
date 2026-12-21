@@ -479,4 +479,7 @@
     <string name="ai_service_hub_byok_free_hint">ใช้ API Key ของคุณเองฟรี</string>
     <string name="ai_service_hub_local_free_hint">ใช้โมเดลในเครื่องฟรีหลังดาวน์โหลด</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">ปิด</string>
+    <string name="vibration_strength_light">เบา</string>
+    <string name="vibration_strength_strong">แรง</string>
 </resources>

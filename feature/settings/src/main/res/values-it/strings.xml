@@ -479,4 +479,7 @@
     <string name="ai_service_hub_byok_free_hint">API Key inclusa, uso gratuito</string>
     <string name="ai_service_hub_local_free_hint">Modello locale gratuito dopo il download</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">Spenta</string>
+    <string name="vibration_strength_light">Leggera</string>
+    <string name="vibration_strength_strong">Forte</string>
 </resources>

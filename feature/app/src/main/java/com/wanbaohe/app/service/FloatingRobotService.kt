@@ -77,6 +77,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -114,6 +115,7 @@ import com.wanbaohe.common.robot.QuickLaunchAction
 import com.wanbaohe.common.robot.kiteHoldingPoseModifier
 import com.wanbaohe.common.robot.resolveKitesOnLeft
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
+import com.wanbaohe.core.ui.widget.enhanced.rememberEnhancedHapticFeedback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -542,7 +544,12 @@ class FloatingRobotService : Service() {
         val fallbackScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
         val effectiveSettings = syncedSettings ?: SettingsState.Default.toUiState()
 
-        CompositionLocalProvider(LocalSettingsState provides effectiveSettings) {
+        val customHaptics = rememberEnhancedHapticFeedback(effectiveSettings.hapticsStrength)
+
+        CompositionLocalProvider(
+            LocalSettingsState provides effectiveSettings,
+            LocalHapticFeedback provides customHaptics,
+        ) {
             MaterialTheme(colorScheme = syncedScheme ?: fallbackScheme) {
                 content()
             }
@@ -1324,9 +1331,20 @@ class FloatingRobotService : Service() {
     }
 
     private fun performHaptic(feedbackConstant: Int) {
-        if (::robotView.isInitialized) {
-            runCatching { robotView.performHapticFeedback(feedbackConstant) }
+        val strength = AssistantLiveStatusBus.activeSettingsState.value?.hapticsStrength
+            ?: SettingsState.Default.hapticsStrength
+        if (strength <= 0 || !::robotView.isInitialized) return
+        val resolvedConstant = when {
+            strength == 1 && feedbackConstant == HapticFeedbackConstants.LONG_PRESS -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    HapticFeedbackConstants.CONTEXT_CLICK
+                } else {
+                    HapticFeedbackConstants.VIRTUAL_KEY
+                }
+            }
+            else -> feedbackConstant
         }
+        runCatching { robotView.performHapticFeedback(resolvedConstant) }
     }
 
     private fun triggerBurstMotion(motion: RobotMotion, durationMs: Long) {

@@ -491,4 +491,7 @@
     <string name="ai_service_hub_byok_free_hint">Miễn phí với khóa API của riêng bạn</string>
     <string name="ai_service_hub_local_free_hint">Mô hình cục bộ đã tải đều miễn phí</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">Tắt</string>
+    <string name="vibration_strength_light">Nhẹ</string>
+    <string name="vibration_strength_strong">Mạnh</string>
 </resources>

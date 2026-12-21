@@ -493,4 +493,7 @@
     <string name="ai_service_hub_byok_free_hint">내 API 키로 무료 사용</string>
     <string name="ai_service_hub_local_free_hint">로컬 모델 다운로드 후 무료 사용</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">끄기</string>
+    <string name="vibration_strength_light">약하게</string>
+    <string name="vibration_strength_strong">강하게</string>
 </resources>

@@ -491,4 +491,7 @@
     <string name="ai_service_hub_byok_free_hint">Gratuit avec votre clé API</string>
     <string name="ai_service_hub_local_free_hint">Les modèles locaux téléchargés sont gratuits</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">Aucune</string>
+    <string name="vibration_strength_light">Légère</string>
+    <string name="vibration_strength_strong">Forte</string>
 </resources>

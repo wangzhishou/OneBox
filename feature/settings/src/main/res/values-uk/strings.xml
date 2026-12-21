@@ -479,4 +479,7 @@
     <string name="ai_service_hub_byok_free_hint">Безкоштовно з власним API-ключем</string>
     <string name="ai_service_hub_local_free_hint">Безкоштовно після завантаження локальної моделі</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">Вимк.</string>
+    <string name="vibration_strength_light">Слабка</string>
+    <string name="vibration_strength_strong">Сильна</string>
 </resources>

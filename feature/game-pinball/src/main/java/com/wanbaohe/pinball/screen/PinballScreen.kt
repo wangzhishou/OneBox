@@ -211,6 +211,7 @@ fun PinballScreen(component: PinballComponent) {
                 modifier = Modifier.fillMaxSize(),
                 onSnapshot = component::updateSnapshot,
                 translucent = true,
+                hapticsStrength = LocalSettingsState.current.hapticsStrength,
             )
         },
         foreground = {

@@ -479,4 +479,7 @@
     <string name="ai_service_hub_byok_free_hint">Własny klucz API — darmowe użytkowanie</string>
     <string name="ai_service_hub_local_free_hint">Model lokalny — darmowe użytkowanie po pobraniu</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">Wył.</string>
+    <string name="vibration_strength_light">Słabe</string>
+    <string name="vibration_strength_strong">Silne</string>
 </resources>

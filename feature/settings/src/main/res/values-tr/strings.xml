@@ -493,4 +493,7 @@
     <string name="ai_service_hub_byok_free_hint">Kendi API anahtarınla ücretsiz</string>
     <string name="ai_service_hub_local_free_hint">İndirilen yerel modeller ücretsiz</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">Kapalı</string>
+    <string name="vibration_strength_light">Hafif</string>
+    <string name="vibration_strength_strong">Güçlü</string>
 </resources>

@@ -493,4 +493,7 @@
     <string name="ai_service_hub_byok_free_hint">अपनी API कुंजी के साथ मुफ़्त</string>
     <string name="ai_service_hub_local_free_hint">डाउनलोड किए गए लोकल मॉडल मुफ़्त हैं</string>
     <string name="local_model_whisper_name">Whisper Tiny</string>
+    <string name="vibration_strength_off">बंद</string>
+    <string name="vibration_strength_light">हल्का</string>
+    <string name="vibration_strength_strong">तेज़</string>
 </resources>

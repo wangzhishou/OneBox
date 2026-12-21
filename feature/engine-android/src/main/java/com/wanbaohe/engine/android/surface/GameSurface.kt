@@ -26,9 +26,11 @@ fun GameSurface(
     modifier: Modifier = Modifier,
     onSnapshot: (EngineSnapshot) -> Unit,
     translucent: Boolean = false,
+    hapticsStrength: Int = 1,
 ) {
     val context = LocalContext.current
     val currentOnSnapshot by rememberUpdatedState(onSnapshot)
+    val currentHapticsStrength by rememberUpdatedState(hapticsStrength)
     val view: GameRenderView = remember(controller, translucent) {
         if (translucent) {
             GameTextureView(context).apply { attach(controller) }
@@ -50,7 +52,14 @@ fun GameSurface(
             currentOnSnapshot(snapshot)
             if (snapshot.eventSequence != lastHapticSequence) {
                 lastHapticSequence = snapshot.eventSequence
-                view.dispatchHaptics(snapshot.eventSequence, snapshot.eventStrength)
+                val level = currentHapticsStrength
+                if (level > 0) {
+                    val scaled = when (level) {
+                        1 -> (snapshot.eventStrength * 0.65f).coerceIn(0.05f, 1f)
+                        else -> (snapshot.eventStrength * 1.25f).coerceIn(0.1f, 1f)
+                    }
+                    view.dispatchHaptics(snapshot.eventSequence, scaled)
+                }
             }
         }
     }

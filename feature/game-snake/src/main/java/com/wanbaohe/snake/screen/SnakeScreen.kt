@@ -300,6 +300,7 @@ fun SnakeScreen(component: SnakeComponent) {
                 modifier = Modifier.fillMaxSize(),
                 onSnapshot = component::updateSnapshot,
                 translucent = true,
+                hapticsStrength = LocalSettingsState.current.hapticsStrength,
             )
         },
         foreground = {
