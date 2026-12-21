@@ -15,6 +15,16 @@ class MoneyNotesRepository @Inject constructor(
     fun getAll(): List<MoneyNote> = store.load()
 
     @Synchronized
+    fun exportEncryptedBackup(passphrase: CharArray): ByteArray = store.exportEncryptedBackup(passphrase)
+
+    @Synchronized
+    fun importEncryptedBackup(bytes: ByteArray, passphrase: CharArray) {
+        val restored = store.decryptEncryptedBackup(bytes, passphrase)
+        restored.forEach(MoneyNotesInterest::validateLedger)
+        store.save(restored)
+    }
+
+    @Synchronized
     fun upsert(note: MoneyNote) {
         MoneyNotesInterest.validateLedger(note)
         val current = store.load().toMutableList()
