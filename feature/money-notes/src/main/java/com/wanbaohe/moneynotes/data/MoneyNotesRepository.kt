@@ -16,6 +16,7 @@ class MoneyNotesRepository @Inject constructor(
 
     @Synchronized
     fun upsert(note: MoneyNote) {
+        MoneyNotesInterest.validateLedger(note)
         val current = store.load().toMutableList()
         val index = current.indexOfFirst { it.id == note.id }
         if (index < 0) current += note else current[index] = note
