@@ -17,7 +17,7 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal data class LoanDocumentImportResult(
+data class LoanDocumentImportResult(
     val extraction: LoanDocumentExtraction,
     val installments: List<LoanDatedInstallment>,
     val warnings: List<String>,
