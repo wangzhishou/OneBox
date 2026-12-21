@@ -57,7 +57,12 @@ class LoanTrackerRepository @Inject constructor(
         val index = current.indexOfFirst { it.id == loanId }
         require(index >= 0) { "Loan not found" }
         val loan = current[index]
-        val rows = loan.schedule().map { row ->
+        val existingSchedule = loan.schedule()
+        val target = existingSchedule.firstOrNull { it.installmentNumber == installmentNumber }
+            ?: error("Installment not found")
+        val isNextUnpaidInstallment = existingSchedule.firstOrNull { it.status != com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID }
+            ?.installmentNumber == installmentNumber
+        val rows = existingSchedule.map { row ->
             if (row.installmentNumber != installmentNumber) row else row.copy(
                 status = status ?: row.status,
                 statusManuallySet = if (status != null) true else row.statusManuallySet,
@@ -65,7 +70,12 @@ class LoanTrackerRepository @Inject constructor(
                 amountOverridePaise = amountOverridePaise ?: row.amountOverridePaise,
             )
         }
-        current[index] = loan.copy(installments = rows)
+        val markingCurrentInstallmentPaid = status == com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID && isNextUnpaidInstallment
+        current[index] = loan.copy(
+            installments = rows,
+            paymentsMade = if (markingCurrentInstallmentPaid) maxOf(loan.paymentsMade, installmentNumber) else loan.paymentsMade,
+            nextDueDate = if (markingCurrentInstallmentPaid) target.effectiveDate.plusMonths(1) else loan.nextDueDate,
+        )
         store.save(current)
     }
 
