@@ -52,7 +52,17 @@ class LoanEmiReminderReceiver : BroadcastReceiver() {
                 }
                 when (intent.action) {
                     ACTION_PAID -> {
-                        repository.updateInstallment(loanId, installmentNumber, LoanInstallmentStatus.PAID)
+                        if (row.remainingAmountPaise > 0L) {
+                            repository.recordPayment(
+                                loanId = loanId,
+                                installmentNumber = installmentNumber,
+                                amountPaise = row.remainingAmountPaise,
+                                date = LocalDate.now(),
+                                note = "Marked paid from EMI reminder",
+                            )
+                        } else {
+                            repository.updateInstallment(loanId, installmentNumber, LoanInstallmentStatus.PAID)
+                        }
                         LoanEmiReminderScheduler.cancel(context, loanId)
                         val updated = repository.getAll().firstOrNull { it.id == loanId }
                         if (updated != null) LoanEmiReminderScheduler.scheduleNext(context, updated)
@@ -249,16 +259,24 @@ object LoanEmiReminderScheduler {
         val pending = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val due = row.effectiveDate
         val now = LocalDate.now()
-        val alarmTime = if (due.isBefore(now)) {
-            Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 9); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        val alarmTime = Calendar.getInstance().apply {
+            if (due.isBefore(now)) {
+                set(Calendar.HOUR_OF_DAY, 9)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
                 if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
-            }
-        } else {
-            Calendar.getInstance().apply {
-                set(Calendar.YEAR, due.year); set(Calendar.MONTH, due.monthValue - 1); set(Calendar.DAY_OF_MONTH, due.dayOfMonth)
-                set(Calendar.HOUR_OF_DAY, 9); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-                if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+            } else {
+                set(Calendar.YEAR, due.year)
+                set(Calendar.MONTH, due.monthValue - 1)
+                set(Calendar.DAY_OF_MONTH, due.dayOfMonth)
+                set(Calendar.HOUR_OF_DAY, 9)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                if (timeInMillis <= System.currentTimeMillis()) {
+                    timeInMillis = System.currentTimeMillis() + 5_000L
+                }
             }
         }
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
