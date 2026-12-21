@@ -45,7 +45,7 @@ class LoanTrackerAgentTool @Inject constructor(
     override val maxResultLength = 16_000
     override val parametersSchema = ToolParameters(
         properties = mapOf(
-            "action" to ToolParameterProperty("string", "Action to perform.", enum = listOf("summary", "add_loan", "record_emi_payment", "update_installment_status", "delete_loan")),
+            "action" to ToolParameterProperty("string", "Action to perform.", enum = listOf("summary", "add_loan", "edit_loan", "record_emi_payment", "update_installment_status", "delete_loan")),
             "loanId" to ToolParameterProperty("string", "Existing loan ID."),
             "lender" to ToolParameterProperty("string", "Bank or lender name."),
             "borrowerName" to ToolParameterProperty("string", "Borrower name."),
@@ -79,6 +79,7 @@ class LoanTrackerAgentTool @Inject constructor(
             when (json.getString("action").lowercase()) {
                 "summary" -> summary(context)
                 "add_loan" -> addLoan(json, context)
+                "edit_loan" -> editLoan(json, context)
                 "record_emi_payment" -> recordPayment(json, context)
                 "update_installment_status" -> updateInstallment(json, context)
                 "delete_loan" -> deleteLoan(json, context)
@@ -160,6 +161,58 @@ class LoanTrackerAgentTool @Inject constructor(
         ) return AgentToolResult("You declined. No loan record was created.")
         withContext(Dispatchers.IO) { repository.upsert(loan) }
         return AgentToolResult("Loan record created in encrypted local storage. Loan ID: " + loan.id + "; lender: " + lender + "; outstanding principal: " + money(outstanding) + ".")
+    }
+
+    private suspend fun editLoan(json: JSONObject, context: AgentToolExecutionContext): AgentToolResult {
+        val loanId = json.getString("loanId")
+        val lender = json.optString("lender").takeIf { it.isNotBlank() }
+        val borrower = json.optString("borrowerName").takeIf { it.isNotBlank() }
+        val agreement = json.optString("agreementNumber").takeIf { it.isNotBlank() }
+        val loanNumber = json.optString("loanNumber").takeIf { it.isNotBlank() }
+        val principal = if (json.has("originalPrincipalRupees")) paise(json, "originalPrincipalRupees") else null
+        val outstanding = if (json.has("outstandingPrincipalRupees")) paise(json, "outstandingPrincipalRupees") else null
+        val emi = if (json.has("monthlyEmiRupees")) paise(json, "monthlyEmiRupees") else null
+        val rate = if (json.has("annualInterestRatePercent")) {
+            BigDecimal(json.get("annualInterestRatePercent").toString()).movePointRight(2).intValueExact()
+        } else null
+        val total = if (json.has("totalPayments")) json.getInt("totalPayments") else null
+        val paid = if (json.has("paymentsMade")) json.getInt("paymentsMade") else null
+        val start = json.optString("startDate").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+        val nextDue = json.optString("nextDueDate").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+        if (listOf(lender, borrower, agreement, loanNumber, principal, outstanding, emi, rate, total, paid, start, nextDue).all { it == null }) {
+            return AgentToolResult("Provide at least one loan field to update.", true)
+        }
+        if (!confirm(
+                context,
+                "Edit loan record?",
+                "Update loan ID " + loanId +
+                    (lender?.let { "; lender: " + it } ?: "") +
+                    (principal?.let { "; original principal: " + money(it) } ?: "") +
+                    (outstanding?.let { "; outstanding principal: " + money(it) } ?: "") +
+                    (emi?.let { "; monthly EMI: " + money(it) } ?: "") +
+                    (rate?.let { "; annual rate: " + (it / 100.0) + "%" } ?: "") +
+                    (nextDue?.let { "; next due: " + it } ?: "") +
+                    ". Existing payment history is retained. An estimated schedule may be recalculated; exact lender PDF rows are preserved. This changes encrypted local data.",
+            )
+        ) return AgentToolResult("You declined. The loan was not changed.")
+        val existing = withContext(Dispatchers.IO) { repository.getAll().firstOrNull { it.id == loanId } }
+            ?: return AgentToolResult("Loan not found. No changes were made.", true)
+        val updated = existing.copy(
+            lender = lender ?: existing.lender,
+            borrowerName = borrower ?: existing.borrowerName,
+            agreementNumber = agreement ?: existing.agreementNumber,
+            loanNumber = loanNumber ?: existing.loanNumber,
+            originalPrincipalPaise = principal ?: existing.originalPrincipalPaise,
+            outstandingPrincipalPaise = outstanding ?: existing.outstandingPrincipalPaise,
+            monthlyEmiPaise = emi ?: existing.monthlyEmiPaise,
+            annualInterestRateBasisPoints = rate ?: existing.annualInterestRateBasisPoints,
+            totalPayments = total ?: existing.totalPayments,
+            paymentsMade = paid ?: existing.paymentsMade,
+            startDate = start ?: existing.startDate,
+            nextDueDate = nextDue ?: existing.nextDueDate,
+        )
+        withContext(Dispatchers.IO) { repository.upsert(updated) }
+        return AgentToolResult("Loan " + loanId + " was updated in encrypted local storage; its payment history was retained.")
     }
 
     private suspend fun recordPayment(json: JSONObject, context: AgentToolExecutionContext): AgentToolResult {
