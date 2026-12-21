@@ -160,6 +160,7 @@ import com.wanbaohe.blog.logic.CreateFeedbackComponent
 import com.wanbaohe.bookkeeping.router.screenLogic.BookkeepingRouterComponent
 import com.wanbaohe.moneynotes.data.MoneyNotesRepository
 import com.wanbaohe.loantracker.data.LoanTrackerRepository
+import com.wanbaohe.loantracker.documents.LoanDocumentImporter
 import com.wanbaohe.recordcenter.router.screenLogic.RecordCenterRouterComponent
 import com.wanbaohe.habittracker.router.screenLogic.HabitTrackerRouterComponent
 import com.wanbaohe.calendar.router.screenLogic.CalendarRouterComponent
@@ -203,6 +204,7 @@ class ChildProvider @Inject constructor(
     internal val demoScreenProvider: DemoScreenProvider,
     private val moneyNotesRepository: MoneyNotesRepository,
     private val loanTrackerRepository: LoanTrackerRepository,
+    private val loanDocumentImporter: LoanDocumentImporter,
 
 ) {
     init {
@@ -275,6 +277,7 @@ class ChildProvider @Inject constructor(
 
         Screen.LoanTracker -> NavigationChild.LoanTracker(
             repository = loanTrackerRepository,
+            documentImporter = loanDocumentImporter,
             onBack = ::navigateBack,
         )
 
