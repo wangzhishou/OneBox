@@ -48,7 +48,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Run Money Notes and Loan Tracker unit tests
-        run: ./gradlew :feature:money-notes:testDebugUnitTest :feature:loan-tracker:testDebugUnitTest --stacktrace
+        run: ./gradlew :feature:money-notes:testArm64DebugUnitTest :feature:loan-tracker:testArm64DebugUnitTest --stacktrace
 
       - name: Assemble FOSS debug app
         run: ./gradlew :app:assembleFossArm64Debug --stacktrace
