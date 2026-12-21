@@ -807,6 +807,7 @@ private fun LoanEditorDialog(
     var importedDeclaredTotal by remember(initial) { mutableStateOf(initial?.documentDeclaredTotalRepaymentPaise) }
     var importedNetDisbursed by remember(initial) { mutableStateOf(initial?.documentNetDisbursedPaise) }
     var importedDocumentLoanId by remember(initial) { mutableStateOf(initial?.documentLoanId) }
+    var importedRepaymentEndDate by remember(initial) { mutableStateOf(initial?.documentRepaymentEndDate) }
     var importedPrepaymentCharge by remember(initial) { mutableStateOf(initial?.documentPrepaymentCharge) }
     var importedForeclosureCharge by remember(initial) { mutableStateOf(initial?.documentForeclosureCharge) }
     var importedBounceCharge by remember(initial) { mutableStateOf(initial?.documentBounceCharge) }
@@ -927,6 +928,7 @@ private fun LoanEditorDialog(
                         importedDeclaredTotal = extracted.declaredTotalRepayment
                         importedNetDisbursed = extracted.netDisbursedAmount
                         importedDocumentLoanId = extracted.loanNumber
+                        importedRepaymentEndDate = extracted.repaymentEndDate
                         importedPrepaymentCharge = extracted.prepaymentCharge
                         importedForeclosureCharge = extracted.foreclosureCharge
                         importedBounceCharge = extracted.bounceCharge
@@ -984,7 +986,7 @@ private fun LoanEditorDialog(
                     }
                 }
                 if (importedApr != null || importedProcessingFee != null || importedTotalInterest != null || importedDeclaredTotal != null ||
-                    importedNetDisbursed != null || importedDocumentLoanId != null || importedPrepaymentCharge != null ||
+                    importedNetDisbursed != null || importedDocumentLoanId != null || importedRepaymentEndDate != null || importedPrepaymentCharge != null ||
                     importedForeclosureCharge != null || importedBounceCharge != null) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -995,6 +997,7 @@ private fun LoanEditorDialog(
                             importedDeclaredTotal?.let { Text("Document-declared total repayment: " + formatMoney(it), color = loanNavy, fontSize = 11.sp) }
                             importedNetDisbursed?.let { Text("Net disbursed amount: " + formatMoney(it), color = loanNavy, fontSize = 11.sp) }
                             importedDocumentLoanId?.let { Text("Document loan ID: " + it, color = loanNavy, fontSize = 11.sp) }
+                            importedRepaymentEndDate?.let { Text("Repayment end date: " + it, color = loanNavy, fontSize = 11.sp) }
                             importedPrepaymentCharge?.let { Text("Prepayment charges: " + it, color = loanNavy, fontSize = 11.sp) }
                             importedForeclosureCharge?.let { Text("Foreclosure charges: " + it, color = loanNavy, fontSize = 11.sp) }
                             importedBounceCharge?.let { Text("Bounce charges: " + it, color = loanNavy, fontSize = 11.sp) }
@@ -1130,6 +1133,7 @@ private fun LoanEditorDialog(
                         documentDeclaredTotalRepaymentPaise = importedDeclaredTotal,
                         documentNetDisbursedPaise = importedNetDisbursed,
                         documentLoanId = importedDocumentLoanId,
+                        documentRepaymentEndDate = importedRepaymentEndDate,
                         documentPrepaymentCharge = importedPrepaymentCharge,
                         documentForeclosureCharge = importedForeclosureCharge,
                         documentBounceCharge = importedBounceCharge,
