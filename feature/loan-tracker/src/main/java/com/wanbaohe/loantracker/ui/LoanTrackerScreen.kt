@@ -816,21 +816,46 @@ private fun LoanEditorDialog(
     var pdfMessage by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val previewPrincipal = parsePaise(principal) ?: 0L
-    val previewOutstanding = parsePaise(statementOutstanding) ?: parsePaise(outstanding) ?: 0L
     val previewEmi = parsePaise(emi) ?: 0L
     val previewRate = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull() ?: 0
     val previewDueDate = runCatching { LocalDate.parse(firstDue) }.getOrNull() ?: LocalDate.now()
-    val previewStartDate = runCatching { LocalDate.parse(startDate) }.getOrNull() ?: LocalDate.now()
+    val previewPaidCount = paid.toIntOrNull() ?: 0
+    val previewTenure = tenure.toIntOrNull() ?: 0
+    val previewBaseRows = if (importedRows.isNotEmpty()) importedRows else runCatching {
+        LoanTrackerLoan(
+            lender = lender.ifBlank { "Preview" },
+            outstandingPrincipalPaise = previewPrincipal,
+            monthlyEmiPaise = previewEmi,
+            nextDueDate = previewDueDate,
+            annualInterestRateBasisPoints = previewRate,
+            originalPrincipalPaise = previewPrincipal,
+            totalPayments = previewTenure,
+            startDate = previewDueDate,
+        ).schedule()
+    }.getOrDefault(emptyList())
+    val scheduleBasedOutstanding = if (importedRows.isNotEmpty()) {
+        importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.openingPrincipalPaise
+            ?: importedRows.lastOrNull()?.closingPrincipalPaise
+            ?: previewPrincipal
+    } else {
+        previewBaseRows.getOrNull(previewPaidCount)?.openingPrincipalPaise
+            ?: previewBaseRows.lastOrNull()?.closingPrincipalPaise
+            ?: previewPrincipal
+    }
+    val previewOutstanding = parsePaise(statementOutstanding) ?: parsePaise(outstanding) ?: scheduleBasedOutstanding
+    val previewNextDue = importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.dueDate
+        ?: if (initial == null) previewDueDate.plusMonths(previewPaidCount.toLong()) else previewDueDate
+    val previewStartDate = initial?.startDate ?: previewDueDate
     val previewLoan = runCatching {
         LoanTrackerLoan(
             lender = lender.ifBlank { "Preview" },
             outstandingPrincipalPaise = previewOutstanding,
             monthlyEmiPaise = previewEmi,
-            nextDueDate = previewDueDate,
+            nextDueDate = previewNextDue,
             annualInterestRateBasisPoints = previewRate,
             originalPrincipalPaise = previewPrincipal,
-            paymentsMade = paid.toIntOrNull() ?: 0,
-            totalPayments = tenure.toIntOrNull() ?: 0,
+            paymentsMade = previewPaidCount,
+            totalPayments = previewTenure,
             startDate = previewStartDate,
         )
     }.getOrNull()
@@ -927,22 +952,23 @@ private fun LoanEditorDialog(
                         Text(if (pdfBusy) "Reading PDF…" else "Import Loan PDF")
                     }
                     if (pdfMessage.isNotBlank()) Text(pdfMessage, color = loanForest, fontSize = 11.sp)
-                    Text("Review extracted lender values. Scanned PDFs without selectable text are not imported by this reader.", color = loanSlate, fontSize = 10.sp)
+                    Text("Review extracted lender values. Scanned pages use OneBox on-device OCR when the local OCR model is available.", color = loanSlate, fontSize = 10.sp)
                 }
                 item { OutlinedTextField(lender, { lender = it; error = null }, label = { Text("Lender / Bank") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(borrower, { borrower = it }, label = { Text("Borrower name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(agreement, { agreement = it }, label = { Text("Agreement / Loan No. (primary identifier)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(loanNumber, { loanNumber = it }, label = { Text("Loan account number (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(principal, { principal = it }, label = { Text("Original loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(outstanding, { outstanding = it }, label = { Text("Outstanding balance (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(principal, { principal = it }, label = { Text("Loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(statementOutstanding, { statementOutstanding = it }, label = { Text("Statement outstanding principal (₹, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { LoanDateField("Statement date (optional)", statementDate) { statementDate = it } }
                 item { OutlinedTextField(emi, { emi = it }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit) }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { LoanDateField("Loan start date", startDate) { startDate = it } }
-                item { LoanDateField("First / next EMI date", firstDue) { firstDue = it } }
+                item { LoanDateField(if (initial == null) "First EMI date" else "Next EMI date", firstDue) {
+                    firstDue = it
+                    if (initial == null) startDate = it
+                } }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = remindersEnabled, onCheckedChange = { enabled ->
@@ -1018,7 +1044,7 @@ private fun LoanEditorDialog(
                         }
                     }
                 }
-                item { Text("Outstanding balance is saved as entered; changing EMI or rate does not silently recalculate it.", color = loanSlate, fontSize = 10.sp) }
+                item { Text("Outstanding principal is calculated from the lender schedule or repayment history. A statement balance overrides the estimate when supplied.", color = loanSlate, fontSize = 10.sp) }
                 item { error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) } }
             }
         },
@@ -1031,19 +1057,46 @@ private fun LoanEditorDialog(
                     error = "Allow notifications to enable EMI reminders, then tap Save Loan again."
                 } else {
                 val principalValue = parsePaise(principal)
-                val outstandingValue = parsePaise(outstanding)
                 val statementValue = statementOutstanding.takeIf { it.isNotBlank() }?.let(::parsePaise)
                 val emiValue = parsePaise(emi)
                 val rateValue = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull()
                 val totalValue = tenure.toIntOrNull() ?: 0
                 val paidValue = paid.toIntOrNull()
-                val startValue = runCatching { LocalDate.parse(startDate) }.getOrNull()
                 val dueValue = runCatching { LocalDate.parse(firstDue) }.getOrNull()
+                val startValue = initial?.startDate ?: dueValue
                 val statementDateValue = statementDate.takeIf { it.isNotBlank() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                val paidCountForSchedule = paidValue ?: 0
+                val totalForSchedule = totalValue
+                val baseRows = if (importedRows.isNotEmpty()) importedRows else if (principalValue != null && emiValue != null && dueValue != null && rateValue != null) {
+                    runCatching {
+                        LoanTrackerLoan(
+                            lender = lender.ifBlank { "Preview" },
+                            outstandingPrincipalPaise = principalValue,
+                            monthlyEmiPaise = emiValue,
+                            nextDueDate = nextDueValue,
+                            annualInterestRateBasisPoints = rateValue,
+                            originalPrincipalPaise = principalValue,
+                            totalPayments = totalForSchedule,
+                            startDate = startValue ?: dueValue,
+                        ).schedule()
+                    }.getOrDefault(emptyList())
+                } else emptyList()
+                val scheduleBalance = if (importedRows.isNotEmpty()) {
+                    importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.openingPrincipalPaise
+                        ?: importedRows.lastOrNull()?.closingPrincipalPaise
+                        ?: principalValue
+                } else {
+                    baseRows.getOrNull(paidCountForSchedule)?.openingPrincipalPaise
+                        ?: baseRows.lastOrNull()?.closingPrincipalPaise
+                        ?: principalValue
+                }
+                val outstandingValue = statementValue ?: parsePaise(outstanding) ?: scheduleBalance
+                val nextDueValue = importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.dueDate
+                    ?: if (initial == null && dueValue != null) dueValue.plusMonths(paidCountForSchedule.toLong()) else dueValue
                 when {
                     lender.isBlank() -> error = "Enter the lender or bank name."
                     principalValue == null || principalValue <= 0L -> error = "Enter a valid positive original principal."
-                    outstandingValue == null || outstandingValue < 0L || outstandingValue > principalValue -> error = "Outstanding balance must be between zero and original principal."
+                    outstandingValue == null || outstandingValue < 0L || outstandingValue > principalValue -> error = "Outstanding balance could not be calculated. Enter a valid statement balance."
                     statementValue != null && statementValue > principalValue -> error = "Statement outstanding principal cannot exceed original principal."
                     statementOutstanding.isNotBlank() && statementValue == null -> error = "Enter a valid statement outstanding amount."
                     statementDate.isNotBlank() && statementDateValue == null -> error = "Enter a valid statement date."
@@ -1051,12 +1104,12 @@ private fun LoanEditorDialog(
                     rateValue == null || rateValue < 0 || rateValue > 1_000_000 -> error = "Enter a valid non-negative annual interest rate."
                     totalValue !in 0..600 -> error = "Tenure must be between 1 and 600 months, or blank if unknown."
                     paidValue == null || paidValue < 0 || (totalValue > 0 && paidValue > totalValue) -> error = "EMIs paid cannot exceed total tenure."
-                    startValue == null || dueValue == null -> error = "Enter valid dates in YYYY-MM-DD format."
+                    startValue == null || dueValue == null || nextDueValue == null -> error = "Enter a valid first or next EMI date."
                     importedWarnings.isNotEmpty() && !warningsAcknowledged -> error = "Review and acknowledge the lender document warnings before saving."
                     else -> onSave(LoanTrackerLoan(
                         id = initial?.id ?: java.util.UUID.randomUUID().toString(),
                         lender = lender.trim(),
-                        outstandingPrincipalPaise = statementValue ?: outstandingValue,
+                        outstandingPrincipalPaise = outstandingValue,
                         monthlyEmiPaise = emiValue,
                         nextDueDate = dueValue,
                         annualInterestRateBasisPoints = rateValue,
