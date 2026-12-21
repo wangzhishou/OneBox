@@ -57,7 +57,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.text.NumberFormat
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Locale
 import android.Manifest
 import android.content.pm.PackageManager
@@ -483,6 +485,47 @@ fun MoneyNotesScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MoneyNoteDateField(label: String, date: String, onDateChange: (String) -> Unit) {
+    var showPicker by remember(date) { mutableStateOf(false) }
+    val initialMillis = remember(date) {
+        runCatching {
+            LocalDate.parse(date.take(10)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        }.getOrDefault(LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+    }
+    val pickerState = androidx.compose.material3.rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    OutlinedTextField(
+        value = date,
+        onValueChange = {},
+        readOnly = true,
+        label = { Text(label) },
+        trailingIcon = {
+            IconButton(onClick = { showPicker = true }) {
+                Icon(Icons.Default.MoreVert, contentDescription = "Choose date")
+            }
+        },
+        modifier = Modifier.fillMaxWidth().clickable { showPicker = true },
+        singleLine = true,
+    )
+    if (showPicker) {
+        androidx.compose.material3.DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        onDateChange(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString())
+                    }
+                    showPicker = false
+                }) { Text("Select") }
+            },
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Cancel") } },
+        ) {
+            androidx.compose.material3.DatePicker(state = pickerState)
+        }
+    }
+}
+
 @Composable
 private fun SummaryCard(title: String, amount: Long, modifier: Modifier = Modifier) {
     Card(modifier) {
@@ -520,7 +563,7 @@ private fun MoneyNoteEditorDialog(
                 OutlinedTextField(person, { person = it }, label = { Text("Person") }, singleLine = true)
                 OutlinedTextField(principal, { principal = it }, label = { Text("Principal (₹)") }, singleLine = true)
                 OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest (%)") }, singleLine = true)
-                OutlinedTextField(date, { date = it }, label = { Text("Start date (YYYY-MM-DD)") }, singleLine = true)
+                MoneyNoteDateField("Start date", date) { date = it }
                 OutlinedTextField(description, { description = it }, label = { Text("Description") })
                 Text("Loan type: ${loanType.name.replace('_', ' ')}")
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -571,7 +614,7 @@ private fun PaymentEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(amount, { amount = it }, label = { Text("Amount (₹)") }, singleLine = true)
-                OutlinedTextField(date, { date = it }, label = { Text("Payment date (YYYY-MM-DD)") }, singleLine = true)
+                MoneyNoteDateField("Payment date", date) { date = it }
                 OutlinedTextField(remarks, { remarks = it }, label = { Text("Remarks") })
                 Text("Allocation: ${allocation.name.replace('_', ' ')}")
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
