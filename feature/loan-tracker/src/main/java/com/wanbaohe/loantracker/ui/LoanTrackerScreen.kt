@@ -235,7 +235,7 @@ private fun LoanCard(loan: LoanTrackerLoan, onSelect: () -> Unit, onEdit: () -> 
     val nextInstallment = loan.schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }
     val due = nextInstallment?.effectiveDate
     val partiallyPaid = nextInstallment?.status == LoanInstallmentStatus.PARTIALLY_PAID
-    val overdue = due?.isBefore(today) == true
+    val overdue = due?.isBefore(today) == true && nextInstallment?.statusManuallySet != true
     val upcoming = due != null && !overdue && java.time.temporal.ChronoUnit.DAYS.between(today, due) <= 7
     val statusColor = if (partiallyPaid) Color(0xFF7C3AED) else if (overdue) loanRed else if (upcoming) loanOrange else loanGreen
     val statusTint = if (partiallyPaid) Color(0xFFF3E8FF) else if (overdue) Color(0xFFFEE2E2) else if (upcoming) loanAmber else loanMint
@@ -429,6 +429,7 @@ private fun InstallmentRow(row: LoanTrackerInstallment, today: LocalDate, onClic
     val status = when {
         row.status == LoanInstallmentStatus.PAID -> LoanInstallmentStatus.PAID
         row.status == LoanInstallmentStatus.PARTIALLY_PAID -> LoanInstallmentStatus.PARTIALLY_PAID
+        row.statusManuallySet -> row.status
         row.effectiveDate.isBefore(today) -> LoanInstallmentStatus.OVERDUE
         else -> LoanInstallmentStatus.UPCOMING
     }
@@ -656,6 +657,7 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                     lender.isBlank() -> error = "Enter the lender or bank name."
                     principalValue == null || principalValue <= 0L -> error = "Enter a valid positive original principal."
                     outstandingValue == null || outstandingValue < 0L || outstandingValue > principalValue -> error = "Outstanding balance must be between zero and original principal."
+                    statementValue != null && statementValue > principalValue -> error = "Statement outstanding principal cannot exceed original principal."
                     statementOutstanding.isNotBlank() && statementValue == null -> error = "Enter a valid statement outstanding amount."
                     statementDate.isNotBlank() && statementDateValue == null -> error = "Enter a valid statement date."
                     emiValue == null || emiValue <= 0L -> error = "Enter a valid positive monthly EMI."
