@@ -2803,4 +2803,6 @@
     <string name="product_ranking_price_notice">कीमत, स्टॉक और छूट Douyin उत्पाद पृष्ठ के अनुसार होंगे।</string>
     <string name="math_visualizer_title">फ़ंक्शन विज़ुअलाइज़र</string>
     <string name="math_visualizer_description">इंटरैक्टिव 2D और 3D गणित वक्र और सतहें</string>
+    <string name="constellation_title">3D नक्षत्र और राशि</string>
+    <string name="constellation_description">वास्तविक प्रकाश-वर्ष गहराई वाला फुलस्क्रीन 3D तारामंडल, राशि चक्र रिंग, युगल मिलान, 28 पूर्वी नक्षत्र, जायरो स्काई पॉइंटर और AI तारा मार्गदर्शन।</string>
 </resources>

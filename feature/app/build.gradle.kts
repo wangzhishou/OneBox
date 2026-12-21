@@ -135,6 +135,7 @@ dependencies {
     implementation(projects.feature.periodicTable)
     implementation(projects.feature.diceRoller)
     implementation(projects.feature.mathVisualizer)
+    implementation(projects.feature.constellation)
     implementation(projects.feature.ichingDivination)
     implementation(projects.feature.game2048)
     implementation(projects.feature.gamePinball)

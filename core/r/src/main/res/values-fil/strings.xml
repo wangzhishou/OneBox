@@ -2803,4 +2803,6 @@
     <string name="product_ranking_price_notice">Ang presyo, stock, at diskwento ay nakabatay sa product page sa Douyin.</string>
     <string name="math_visualizer_title">Biswalisador ng Punsiyon</string>
     <string name="math_visualizer_description">Interaktibong 2D at 3D na kurba at ibabaw</string>
+    <string name="constellation_title">3D Konstelasyon</string>
+    <string name="constellation_description">Fullscreen 3D starfield na may tunay na lalim ng light-year, zodiac ring, dual synastry, 28 Eastern Mansions, gyro sky pointer, at AI star oracle.</string>
 </resources>

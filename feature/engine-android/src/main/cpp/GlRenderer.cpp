@@ -809,6 +809,7 @@ void GlRenderer::resize(int width, int height) {
 
 void GlRenderer::destroy() {
     mathPlotRenderer_.destroy();
+    starfieldRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -922,6 +923,11 @@ void GlRenderer::drawMathPlot(const MathPlotScene& scene) {
     ensureSceneDepth();
     if (scene.transparentBackground) transparentBackground_ = true;
     mathPlotRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+}
+
+void GlRenderer::drawStarfield3D(const Starfield3DScene& scene) {
+    if (scene.transparentBackground) transparentBackground_ = true;
+    starfieldRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {

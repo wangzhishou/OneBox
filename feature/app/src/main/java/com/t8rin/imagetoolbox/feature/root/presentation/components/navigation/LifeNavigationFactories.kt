@@ -65,6 +65,7 @@ import com.wanbaohe.deadpixeltest.component.DeadPixelTestComponent
 import com.wanbaohe.periodic.PeriodicTableComponent
 import com.wanbaohe.diceroller.component.DiceRollerComponent
 import com.wanbaohe.mathvisualizer.component.MathVisualizerComponent
+import com.wanbaohe.constellation.component.ConstellationComponent
 import com.wanbaohe.iching.component.IChingDivinationComponent
 import com.wanbaohe.iching.component.IChingHistoryComponent
 import com.wanbaohe.game2048.component.Game2048Component
@@ -121,6 +122,7 @@ class LifeNavigationFactories @Inject constructor(
     val periodicTableComponentFactory: PeriodicTableComponent.Factory,
     val diceRollerComponentFactory: DiceRollerComponent.Factory,
     val mathVisualizerComponentFactory: MathVisualizerComponent.Factory,
+    val constellationComponentFactory: ConstellationComponent.Factory,
     val iChingDivinationComponentFactory: IChingDivinationComponent.Factory,
     val iChingHistoryComponentFactory: IChingHistoryComponent.Factory,
     val game2048ComponentFactory: Game2048Component.Factory,

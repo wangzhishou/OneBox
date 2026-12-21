@@ -2792,4 +2792,6 @@
     <string name="product_ranking_price_notice">価格、在庫、割引はDouyinの商品ページに表示される内容が適用されます。</string>
     <string name="math_visualizer_title">関数ビジュアライザー</string>
     <string name="math_visualizer_description">2D・3Dの数式曲線と曲面をリアルタイム可視化</string>
+    <string name="constellation_title">3D 星座・星空</string>
+    <string name="constellation_description">本物の光年奥行きを描く全画面3D星空、黄道十二宮リング、相性引力フィールド、二十八宿切替、ジャイロ星空探索、AI連動解説。</string>
 </resources>

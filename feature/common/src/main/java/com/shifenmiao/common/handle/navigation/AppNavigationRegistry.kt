@@ -766,6 +766,36 @@ object AppNavigationRegistry {
             ),
             AppNavigationTarget(
                 targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.Constellation().routeKey,
+                canonicalName = Screen.Constellation().canonicalName,
+                title = resolveText(com.shifenmiao.core.R.string.constellation_title, "Constellation 3D"),
+                description = resolveText(com.shifenmiao.core.R.string.constellation_description, ""),
+                aliases = listOf(
+                    "Constellation", "constellation", "zodiac", "horoscope", "starfield",
+                    "synastry", "28_mansions",
+                    "星座", "星座查询", "3D星空", "星盘", "星座合盘", "二十八星宿"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    targetType = AppNavigationTargetType.SCREEN,
+                    routeKey = Screen.Constellation().routeKey,
+                ),
+                screenBuilder = { params ->
+                    val sign = params["sign"]?.trim()?.takeIf { it.isNotEmpty() }
+                    val partner = params["partner"]?.trim()?.takeIf { it.isNotEmpty() }
+                    val mode = params["mode"]?.trim()?.takeIf { it.isNotEmpty() }
+                    val system = params["system"]?.trim()?.takeIf { it.isNotEmpty() }
+                    val mansion = params["mansion"]?.trim()?.toIntOrNull()
+                    Screen.Constellation(
+                        signKey = sign,
+                        partnerKey = partner,
+                        modeKey = mode,
+                        systemKey = system,
+                        mansionIndex = mansion,
+                    )
+                },
+            ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
                 routeKey = Screen.IChingDivination().routeKey,
                 canonicalName = Screen.IChingDivination().canonicalName,
                 title = resolveText(com.shifenmiao.core.R.string.iching_divination_title, "I Ching"),

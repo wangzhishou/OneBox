@@ -40,6 +40,10 @@ internal enum class BuiltInToolCatalog(
         "1140", "1049", R.string.periodic_title, R.string.periodic_description,
         "Science", "periodic table elements chemistry atom 元素周期表 化学 原子"
     ),
+    Constellation(
+        "1141", "1098", R.string.constellation_title, R.string.constellation_description,
+        "Constellation", "constellation zodiac horoscope star 3d synastry 星座 星盘 星座查询 二十八星宿 合盘"
+    ),
     ProductRanking(
         "1138", "1095", R.string.product_ranking, R.string.product_ranking_description,
         "ShoppingCart", "shopping products hot deals douyin ecommerce", recommended = 1, online = 1

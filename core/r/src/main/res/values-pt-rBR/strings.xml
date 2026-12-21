@@ -2803,4 +2803,6 @@
     <string name="product_ranking_price_notice">Preços, estoque e descontos seguem as informações da página do produto no Douyin.</string>
     <string name="math_visualizer_title">Visualizador de Funções</string>
     <string name="math_visualizer_description">Curvas e superfícies matemáticas 2D e 3D</string>
+    <string name="constellation_title">Constelações 3D</string>
+    <string name="constellation_description">Céu estrelado 3D em tela cheia com profundidade real em anos-luz, anel zodiacal, sinastria dupla, 28 mansões orientais, giroscópio e oráculo de IA.</string>
 </resources>

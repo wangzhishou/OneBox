@@ -2803,4 +2803,6 @@
     <string name="product_ranking_price_notice">Preise, Bestand und Rabatte richten sich nach der Produktseite in Douyin.</string>
     <string name="math_visualizer_title">Funktions-Visualisierer</string>
     <string name="math_visualizer_description">Interaktive 2D- und 3D-Kurven und Flächen</string>
+    <string name="constellation_title">3D-Sternbilder</string>
+    <string name="constellation_description">Vollbild-3D-Sternenhimmel mit echter Lichtjahrtiefe, Tierkreis-Ring, Partner-Synastrie, 28 östlichen Mondhäusern, Gyro-Sucher und KI-Sternenorakel.</string>
 </resources>

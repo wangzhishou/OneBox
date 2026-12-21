@@ -13,6 +13,7 @@ foreach(ONEBOX_GAME_MANIFEST IN LISTS ONEBOX_GAME_MANIFESTS)
     add_subdirectory("${ONEBOX_GAME_NATIVE_DIR}" "${CMAKE_BINARY_DIR}/${ONEBOX_GAME_NAME}")
 endforeach()
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/periodic-table/native" "${CMAKE_BINARY_DIR}/periodic-table")
+add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/constellation/native" "${CMAKE_BINARY_DIR}/constellation")
 get_property(ONEBOX_GAME_PLUGIN_TARGETS GLOBAL PROPERTY ONEBOX_GAME_PLUGIN_TARGETS)
 
 find_package(oboe REQUIRED CONFIG)
@@ -22,6 +23,7 @@ add_library(onebox_engine SHARED
         EngineAndroid.cpp
         GlRenderer.cpp
         GlMathPlotRenderer.cpp
+        GlStarfieldRenderer.cpp
         OboeAudio.cpp
 )
 

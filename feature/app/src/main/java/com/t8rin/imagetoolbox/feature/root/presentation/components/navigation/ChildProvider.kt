@@ -1418,6 +1418,20 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.Constellation -> NavigationChild.Constellation(
+            component = lifeFactories.get().constellationComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
+                initParams = com.wanbaohe.constellation.model.ConstellationInitParams(
+                    signKey = config.signKey,
+                    partnerKey = config.partnerKey,
+                    modeKey = config.modeKey,
+                    systemKey = config.systemKey,
+                    mansionIndex = config.mansionIndex,
+                ),
+            )
+        )
+
         is Screen.IChingDivination -> NavigationChild.IChingDivination(
             component = lifeFactories.get().iChingDivinationComponentFactory(
                 componentContext = componentContext,

@@ -30,6 +30,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.ImageViewer,
         Screen.Compass,
         Screen.PeriodicTable,
+        is Screen.Constellation,
         Screen.MeasurementTools -> LandscapeShellMode.ContentOnly
 
         else -> LandscapeShellMode.Standard

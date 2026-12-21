@@ -243,6 +243,8 @@ import com.wanbaohe.diceroller.component.DiceRollerComponent
 import com.wanbaohe.diceroller.screen.DiceRollerScreen
 import com.wanbaohe.mathvisualizer.component.MathVisualizerComponent
 import com.wanbaohe.mathvisualizer.screen.MathVisualizerScreen
+import com.wanbaohe.constellation.component.ConstellationComponent
+import com.wanbaohe.constellation.screen.ConstellationScreen
 import com.wanbaohe.iching.component.IChingDivinationComponent
 import com.wanbaohe.iching.component.IChingHistoryComponent
 import com.wanbaohe.iching.screen.IChingDivinationScreen
@@ -1455,6 +1457,15 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             MathVisualizerScreen(component = component)
+        }
+    }
+
+    class Constellation(
+        val component: ConstellationComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            ConstellationScreen(component = component)
         }
     }
 

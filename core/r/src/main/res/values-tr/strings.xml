@@ -2803,4 +2803,6 @@
     <string name="product_ranking_price_notice">Fiyatlar, stok ve indirimler için Douyin ürün sayfasındaki bilgiler geçerlidir.</string>
     <string name="math_visualizer_title">Fonksiyon Görselleştirici</string>
     <string name="math_visualizer_description">Etkileşimli 2B ve 3B matematik eğrileri ve yüzeyleri</string>
+    <string name="constellation_title">3D Takımyıldızlar</string>
+    <string name="constellation_description">Gerçek ışık yılı derinliğine sahip tam ekran 3D gökyüzü, zodyak halkası, ikili uyum alanı, 28 Doğu Konağı, jiroskop ve canlı yapay zekâ yorumu.</string>
 </resources>

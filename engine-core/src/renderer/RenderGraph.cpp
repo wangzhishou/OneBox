@@ -41,6 +41,12 @@ void MathPlotPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawMathPlot(scenes.front());
 }
 
+void Starfield3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Starfield3DScene>();
+    if (scenes.empty()) return;
+    backend.drawStarfield3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

@@ -1943,6 +1943,20 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("Constellation")
+    data class Constellation(
+        val signKey: String? = null,
+        val partnerKey: String? = null,
+        val modeKey: String? = null,
+        val systemKey: String? = null,
+        val mansionIndex: Int? = null,
+    ) : Screen(
+        id = 1141,
+        title = com.shifenmiao.core.R.string.constellation_title,
+        subtitle = com.shifenmiao.core.R.string.constellation_description,
+    )
+
+    @Serializable
     @SerialName("IChingDivination")
     data class IChingDivination(
         val recordId: String? = null,

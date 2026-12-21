@@ -202,4 +202,57 @@ struct MathPlotScene {
     std::vector<MathLine3DVertex> line3DVertices;
 };
 
+struct StarPoint3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float size = 1.0F;
+    float brightness = 1.0F;
+    float twinklePhase = 0.0F;
+    float spikeStrength = 0.0F;
+};
+
+struct StarLine3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float a = 1.0F;
+};
+
+struct Starfield3DScene {
+    Vec3 cameraPos{0.0F, 0.0F, 0.0F};
+    Vec3 cameraTarget{0.0F, 0.0F, -1.0F};
+    Vec3 cameraUp{0.0F, 1.0F, 0.0F};
+    float fovDegrees = 52.0F;
+    float time = 0.0F;
+    float depthFactor = 0.0F;
+    float warpFactor = 0.0F;
+    float nebulaIntensity = 1.0F;
+    float moodEnergy = 0.5F;
+    bool transparentBackground = false;
+
+    std::array<float, 4> bgColor{0.014F, 0.018F, 0.048F, 1.0F};
+    std::array<float, 4> nebulaPrimary{0.20F, 0.36F, 0.88F, 1.0F};
+    std::array<float, 4> nebulaSecondary{0.62F, 0.25F, 0.78F, 1.0F};
+    std::array<float, 4> nebulaTertiary{0.16F, 0.68F, 0.74F, 1.0F};
+
+    // 静态/半静态深空与星座主星
+    std::uint64_t starsRevision = 0;
+    std::vector<StarPoint3D> stars;
+
+    // 3D 发光星座连线 / 黄道星环 / 引力连线（GL_LINES 顶点对）
+    std::uint64_t linesRevision = 0;
+    std::vector<StarLine3D> lines;
+
+    // 动态 3D 粒子流（双人合盘引力桥 / 星云旋流 / 跃迁流光）
+    std::uint64_t particlesRevision = 0;
+    std::vector<StarPoint3D> particles;
+};
+
 }  // namespace onebox

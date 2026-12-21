@@ -2837,4 +2837,6 @@
     <string name="product_ranking_price_notice">Цены, наличие и скидки указаны на странице товара в Douyin.</string>
     <string name="math_visualizer_title">Визуализатор функций</string>
     <string name="math_visualizer_description">Интерактивные 2D и 3D кривые и поверхности</string>
+    <string name="constellation_title">3D Созвездия</string>
+    <string name="constellation_description">Полноэкранное 3D-небо с реальной глубиной в световых годах, кольцом зодиака, синастрией, 28 восточными стоянками, гироскопом и ИИ-оракулом.</string>
 </resources>

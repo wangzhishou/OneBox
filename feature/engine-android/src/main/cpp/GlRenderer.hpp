@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "GlMathPlotRenderer.hpp"
+#include "GlStarfieldRenderer.hpp"
 #include "onebox/renderer/RenderGraph.hpp"
 
 namespace onebox::android {
@@ -19,6 +20,7 @@ public:
     void clear(const Camera2D& camera) override;
     void drawDice3D(const Dice3DScene& scene) override;
     void drawMathPlot(const MathPlotScene& scene) override;
+    void drawStarfield3D(const Starfield3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -101,6 +103,7 @@ private:
     GLint diceHighlightBoostLoc_ = -1;
 
     GlMathPlotRenderer mathPlotRenderer_;
+    GlStarfieldRenderer starfieldRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

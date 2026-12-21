@@ -2739,4 +2739,6 @@
     <string name="product_ranking_price_notice">Ceny, dostępność i rabaty zależą od informacji na stronie produktu Douyin.</string>
     <string name="math_visualizer_title">Wizualizator funkcji</string>
     <string name="math_visualizer_description">Interaktywne krzywe i powierzchnie 2D i 3D</string>
+    <string name="constellation_title">Konstelacje 3D</string>
+    <string name="constellation_description">Pełnoekranowe niebo 3D z realną głębią lat świetlnych, pierścieniem zodiaku, synastrią, 28 dworami wschodnimi, żyroskopem i wyrocznią AI.</string>
 </resources>

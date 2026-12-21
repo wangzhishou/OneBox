@@ -2988,4 +2988,6 @@
     <string name="product_ranking_price_notice">Prices, stock, and discounts are subject to the Douyin product page.</string>
     <string name="math_visualizer_title">Function Visualizer</string>
     <string name="math_visualizer_description">Interactive 2D &amp; 3D math curves and surfaces</string>
+    <string name="constellation_title">3D Constellation</string>
+    <string name="constellation_description">Fullscreen 3D real light-year starfield, holographic zodiac ring, dual-sign synastry, 28 Eastern Mansions, gyro sky pointer, and live AI star oracle.</string>
 </resources>

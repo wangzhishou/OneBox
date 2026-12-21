@@ -2795,4 +2795,6 @@
     <string name="product_ranking_price_notice">商品價格、庫存及優惠以抖音詳情頁為準</string>
     <string name="math_visualizer_title">函數視覺化</string>
     <string name="math_visualizer_description">全螢幕 2D/3D 數學曲線與曲面互動引擎</string>
+    <string name="constellation_title">3D 星座星空</string>
+    <string name="constellation_description">全螢幕 3D 真實光年縱深星空、黃道十二宮星環、雙人引力合盤、東方二十八星宿、陀螺儀尋星與 AI 反向控屏解讀。</string>
 </resources>

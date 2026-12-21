@@ -724,6 +724,7 @@ object IconRegistry {
         "LoanCalculator" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLoanCalculator },
         "DiceRoller" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiceRoller },
         "MathVisualizer" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFunctions },
+        "Constellation" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar },
         "IChingDivination" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua },
         "Game2048" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGame2048 },
         "Survive30s" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSurvive30s },

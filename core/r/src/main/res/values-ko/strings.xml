@@ -2792,4 +2792,6 @@
     <string name="product_ranking_price_notice">가격, 재고 및 할인은 Douyin 상품 페이지의 정보를 따릅니다.</string>
     <string name="math_visualizer_title">함수 시각화</string>
     <string name="math_visualizer_description">인터랙티브 2D·3D 수학 곡선 및 곡면 시각화</string>
+    <string name="constellation_title">3D 별자리 천구</string>
+    <string name="constellation_description">실제 광년 깊이의 전체 화면 3D 별자리, 황도 12궁 링, 듀얼 궁합 중력장, 동양 28수 전환, 자이로 별자리 탐색, AI 실시간 연출 해설.</string>
 </resources>

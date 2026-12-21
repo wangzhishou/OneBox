@@ -94,6 +94,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDemo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineScience
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDiceRoller
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFunctions
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDocumentScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorFront
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
@@ -378,6 +379,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.PeriodicTable -> "PeriodicTable"
     is Screen.DiceRoller -> "DiceRoller"
     is Screen.MathVisualizer -> "MathVisualizer"
+    is Screen.Constellation -> "Constellation"
     is Screen.IChingDivination -> "IChingDivination"
     is Screen.IChingHistory -> "IChingHistory"
     is Screen.Teleprompter -> "Teleprompter"
@@ -549,6 +551,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.PeriodicTable -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScience
     is Screen.DiceRoller -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiceRoller
     is Screen.MathVisualizer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFunctions
+    is Screen.Constellation -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar
     is Screen.IChingDivination -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua
     is Screen.IChingHistory -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
     is Screen.Game2048 -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGame2048
@@ -924,6 +927,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.PeriodicTable,
                     Screen.DiceRoller,
                     Screen.MathVisualizer,
+                    Screen.Constellation(),
                     Screen.IChingDivination(),
                     Screen.Game2048,
                     Screen.Survive30s,

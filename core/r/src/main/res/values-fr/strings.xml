@@ -2803,4 +2803,6 @@
     <string name="product_ranking_price_notice">Les prix, stocks et remises sont ceux indiqués sur la page produit Douyin.</string>
     <string name="math_visualizer_title">Visualiseur de fonctions</string>
     <string name="math_visualizer_description">Courbes et surfaces mathématiques 2D et 3D</string>
+    <string name="constellation_title">Constellations 3D</string>
+    <string name="constellation_description">Voûte céleste 3D plein écran en années-lumière réelles, anneau zodiacal, synastrie à deux, 28 loges lunaires, viseur gyroscopique et oracle IA en direct.</string>
 </resources>

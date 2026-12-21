@@ -1,0 +1,138 @@
+package com.wanbaohe.constellation.ai
+
+import com.shifenmiao.common.ai.AIPromptExecutor
+import com.shifenmiao.common.ai.AiLanguagePrompt
+import com.wanbaohe.constellation.model.AiDirectorCue
+import com.wanbaohe.core.interfaces.constellation.BirthSkyProfile
+import com.wanbaohe.core.interfaces.constellation.ConstellationService
+import com.wanbaohe.core.interfaces.constellation.ConstellationStageMode
+import com.wanbaohe.core.interfaces.constellation.MansionProfile
+import com.wanbaohe.core.interfaces.constellation.SkySystem
+import com.wanbaohe.core.interfaces.constellation.SynastryReport
+import com.wanbaohe.core.interfaces.constellation.ZodiacProfile
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+
+/**
+ * 星座 3D 舞台页内 AI 星语解读服务：
+ * 统一走 [AIPromptExecutor] 的 MANAGED 计费与门控闭环（直连/端侧自动放行，代理自动走登录/核验/积分），
+ * 并内嵌 [ConstellationAiDirector] 实时把 AI 叙述转化为 3D 星空运镜、光年纵深、星云情绪与主星聚光指令。
+ */
+@Singleton
+class ConstellationAiService @Inject constructor(
+    private val executor: AIPromptExecutor,
+    private val constellationService: ConstellationService,
+) {
+    fun runWithAccessGate(source: String, onAllowed: () -> Unit) {
+        executor.runWithAccessGate(source = source, mode = AIPromptExecutor.EngineMode.DEFAULT, onAllowed = onAllowed)
+    }
+
+    suspend fun streamReading(
+        question: String,
+        skySystem: SkySystem,
+        mode: ConstellationStageMode,
+        activeSign: ZodiacProfile,
+        partnerSign: ZodiacProfile,
+        activeMansion: MansionProfile,
+        birthSky: BirthSkyProfile,
+        synastry: SynastryReport,
+        onCleanText: (String) -> Unit,
+        onDirectorCue: (AiDirectorCue) -> Unit,
+    ): Result<String> = try {
+        val director = ConstellationAiDirector(activeSign)
+        val systemPrompt = buildSystemPrompt(mode, skySystem)
+        val userInput = buildUserInput(
+            question = question,
+            skySystem = skySystem,
+            mode = mode,
+            activeSign = activeSign,
+            partnerSign = partnerSign,
+            activeMansion = activeMansion,
+            birthSky = birthSky,
+            synastry = synastry,
+        )
+
+        val result = executor.executeStreaming(
+            input = userInput,
+            systemPrompt = systemPrompt,
+            engineMode = AIPromptExecutor.EngineMode.DEFAULT,
+            billing = AIPromptExecutor.PromptBilling.MANAGED,
+            billingDesc = "constellation_3d_ai_oracle",
+            onDelta = { rawAccumulated ->
+                val parsed = director.processAccumulated(rawAccumulated)
+                onCleanText(parsed.cleanText)
+                parsed.newCues.forEach(onDirectorCue)
+            },
+        )
+
+        if (!result.isSuccess || result.content.isBlank()) {
+            Result.failure(IllegalStateException(result.errorMessage ?: "AI reading failed"))
+        } else {
+            val finalParsed = director.processAccumulated(result.content)
+            onCleanText(finalParsed.cleanText)
+            finalParsed.newCues.forEach(onDirectorCue)
+            Result.success(finalParsed.cleanText.trim())
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (t: Throwable) {
+        Result.failure(t)
+    }
+
+    private fun buildSystemPrompt(mode: ConstellationStageMode, skySystem: SkySystem): String {
+        val langRule = AiLanguagePrompt.outputInCurrentLanguage("all user-visible text")
+        return buildString {
+            appendLine("You are OneBox Star Oracle, a poetic yet grounded astronomy + astrology guide inside an interactive 3D celestial observatory.")
+            appendLine(langRule)
+            appendLine("Blend real astronomical facts (star light-year depth, spectral color, sky position) with insightful psychological/astrological reflection (and Eastern 28 Mansions symbolism when relevant).")
+            appendLine("Keep answers vivid, structured, concise (180–320 words), avoiding cliché fluff.")
+            appendLine()
+            appendLine("3D STAGE DIRECTOR PROTOCOL:")
+            appendLine("You can live-direct the user's 3D starfield behind this card by inserting 2 to 3 inline cue tags naturally inside your response (they are auto-hidden from the user):")
+            appendLine("- [SCENE:focus_star=0] -> spotlight the primary alpha star with a golden halo")
+            appendLine("- [SCENE:depth=0.92] -> expand stars into real 3D light-year depth parallax with a cinematic side sweep (great when mentioning light-years or perspective)")
+            appendLine("- [SCENE:mood=fire|calm|mystic|gold|electric] -> morph the 3D nebula color atmosphere")
+            if (mode == ConstellationStageMode.SYNASTRY) {
+                appendLine("- [SCENE:synastry_pulse] -> send a gravitational resonance wave across the dual-constellation particle bridge")
+            } else {
+                appendLine("- [SCENE:burst] -> radiate a subtle stardust burst from the constellation")
+            }
+            if (mode == ConstellationStageMode.ZODIAC_RING) {
+                appendLine("- [SCENE:orbit_ring] -> highlight the 360° holographic zodiac astrolabe ring")
+            }
+            if (skySystem == SkySystem.EASTERN_MANSIONS) {
+                appendLine("The user is currently viewing the Chinese 28 Mansions sky overlay; weave both the Eastern Mansion symbolism and Western sky context gracefully.")
+            }
+            appendLine("Place cues right at the moment your text mentions that star, depth, emotion, or synergy. Never explain the tag syntax to the user.")
+        }.trimEnd()
+    }
+
+    private fun buildUserInput(
+        question: String,
+        skySystem: SkySystem,
+        mode: ConstellationStageMode,
+        activeSign: ZodiacProfile,
+        partnerSign: ZodiacProfile,
+        activeMansion: MansionProfile,
+        birthSky: BirthSkyProfile,
+        synastry: SynastryReport,
+    ): String {
+        val moonSign = constellationService.zodiacByIndex(birthSky.moonSignIndex)
+        val risingSign = constellationService.zodiacByIndex(birthSky.risingSignIndex)
+        val starList = activeSign.stars.joinToString(", ") {
+            "${it.nameZh}/${it.nameEn} (${it.distanceLy} ly, ${it.spectralClass})"
+        }
+        return buildString {
+            appendLine("Stage Mode: ${mode.name} | Sky System: ${skySystem.name}")
+            appendLine("Active Zodiac: ${activeSign.symbol} ${activeSign.key} (${activeSign.element.name}, ${activeSign.modality.name}, ruler=${activeSign.rulingPlanetKey})")
+            appendLine("Real 3D Stars: $starList")
+            appendLine("Active Eastern Mansion: ${activeMansion.charZh}宿 (${activeMansion.pinyin}, ${activeMansion.symbol.name}, ${activeMansion.determinantStarZh}/${activeMansion.determinantStarEn}, ${activeMansion.distanceLy} ly)")
+            appendLine("Birth Sky: ${birthSky.year}-${birthSky.month}-${birthSky.day} ${birthSky.hour}:00 -> Sun=${constellationService.zodiacByIndex(birthSky.sunSignIndex).key}, Moon≈${moonSign.key}, Rising≈${risingSign.key}")
+            if (mode == ConstellationStageMode.SYNASTRY) {
+                appendLine("Synastry Partner: ${partnerSign.symbol} ${partnerSign.key} (${partnerSign.element.name}) | Aspect=${synastry.aspectDegrees}° (${synastry.harmonicType}) | Overall=${synastry.overallScore}/100, Chemistry=${synastry.chemistryScore}, Comm=${synastry.communicationScore}, Emotion=${synastry.emotionalScore}")
+            }
+            appendLine("User Request: ${question.ifBlank { "Give an inspiring deep reading for my current 3D constellation stage." }}")
+        }.trimEnd()
+    }
+}
