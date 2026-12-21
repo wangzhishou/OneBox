@@ -240,19 +240,7 @@ fun MoneyNotesScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Checkbox(
-                                                checked = goldRemindersEnabled,
-                                                onCheckedChange = { enabled ->
-                                                    if (enabled && Build.VERSION.SDK_INT >= 33 &&
-                                                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                                                    ) {
-                                                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                                    } else {
-                                                        goldRemindersEnabled = enabled
-                                                        GoldLoanInterestReminderReceiver.setEnabled(context, enabled, notes)
-                                                    }
-                                                },
-                                            )
+                                            Checkbox(checked = goldRemindersEnabled, onCheckedChange = null)
                                             Text("Gold Loan interest reminders")
                                         }
                                     },
