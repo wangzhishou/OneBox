@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">置顶</string>
+    <string name="home_catalog_collapse">收起</string>
+    <string name="home_catalog_unpin">取消置顶</string>
+    <string name="home_catalog_move_first">移到最前</string>
+    <string name="home_catalog_launch_screen">设为启动入口</string>
+    <string name="home_catalog_shortcut">添加到桌面</string>
+    <string name="home_catalog_actions">快捷操作</string>
+</resources>

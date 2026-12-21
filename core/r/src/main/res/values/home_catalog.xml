@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Pinned</string>
+    <string name="home_catalog_collapse">Collapse</string>
+    <string name="home_catalog_unpin">Unpin</string>
+    <string name="home_catalog_move_first">Move to top</string>
+    <string name="home_catalog_launch_screen">Set as launch screen</string>
+    <string name="home_catalog_shortcut">Add to Home screen</string>
+    <string name="home_catalog_actions">Quick actions</string>
+</resources>

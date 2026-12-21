@@ -1528,7 +1528,6 @@
     <string name="ai_execution_action_continue_execution">계속 실행</string>
     <string name="home_tab_tools">도구</string>
     <string name="home_tab_web_title">웹사이트</string>
-    <string name="home_tab_tags_manage">태그 관리</string>
     <string name="home_chip_all">전체</string>
     <string name="home_chip_close">필터 숨기기</string>
     <string name="auth_code_title">접근 검증</string>

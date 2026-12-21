@@ -1844,7 +1844,6 @@
     <!-- Home tabs (OnlineScreen) -->
     <string name="home_tab_tools">Tools</string>
     <string name="home_tab_web_title">Websites</string>
-    <string name="home_tab_tags_manage">Manage tags</string>
     <string name="home_chip_all">All</string>
     <string name="home_chip_close">Hide filters</string>
     <string name="home_category_filter">Category filter</string>

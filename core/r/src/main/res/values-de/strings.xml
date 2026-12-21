@@ -1528,7 +1528,6 @@
     <string name="ai_execution_action_continue_execution">Ausführung fortsetzen</string>
     <string name="home_tab_tools">Werkzeuge</string>
     <string name="home_tab_web_title">Websites</string>
-    <string name="home_tab_tags_manage">Tags verwalten</string>
     <string name="home_chip_all">Alle</string>
     <string name="home_chip_close">Filter ausblenden</string>
     <string name="auth_code_title">Zugriffsverifizierung</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">ปักหมุดแล้ว</string>
+    <string name="home_catalog_collapse">ย่อ</string>
+    <string name="home_catalog_unpin">เลิกปักหมุด</string>
+    <string name="home_catalog_move_first">ย้ายไปบนสุด</string>
+    <string name="home_catalog_launch_screen">ตั้งเป็นหน้าเริ่มต้น</string>
+    <string name="home_catalog_shortcut">เพิ่มในหน้าจอหลัก</string>
+    <string name="home_catalog_actions">การดำเนินการด่วน</string>
+</resources>

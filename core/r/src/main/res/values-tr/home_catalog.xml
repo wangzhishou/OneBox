@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Sabitlenenler</string>
+    <string name="home_catalog_collapse">Daralt</string>
+    <string name="home_catalog_unpin">Sabitlemeyi kaldır</string>
+    <string name="home_catalog_move_first">En üste taşı</string>
+    <string name="home_catalog_launch_screen">Açılış ekranı olarak ayarla</string>
+    <string name="home_catalog_shortcut">Ana ekrana ekle</string>
+    <string name="home_catalog_actions">Hızlı işlemler</string>
+</resources>

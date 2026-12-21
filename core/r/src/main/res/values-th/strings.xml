@@ -1821,7 +1821,6 @@
     <string name="ai_execution_action_continue_execution">ดำเนินการต่อ</string>
     <string name="home_tab_tools">เครื่องมือ</string>
     <string name="home_tab_web_title">URL</string>
-    <string name="home_tab_tags_manage">จัดการแท็ก</string>
     <string name="home_chip_all">ทั้งหมด</string>
     <string name="home_chip_close">ย่อตัวกรอง</string>
     <string name="home_category_filter">กรองตามหมวดหมู่</string>

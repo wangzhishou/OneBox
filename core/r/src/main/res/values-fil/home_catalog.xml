@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Naka-pin</string>
+    <string name="home_catalog_collapse">I-collapse</string>
+    <string name="home_catalog_unpin">I-unpin</string>
+    <string name="home_catalog_move_first">Ilipat sa itaas</string>
+    <string name="home_catalog_launch_screen">Itakda bilang unang screen</string>
+    <string name="home_catalog_shortcut">Idagdag sa Home screen</string>
+    <string name="home_catalog_actions">Mga mabilisang aksyon</string>
+</resources>

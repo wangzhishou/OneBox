@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Disematkan</string>
+    <string name="home_catalog_collapse">Ciutkan</string>
+    <string name="home_catalog_unpin">Lepas sematan</string>
+    <string name="home_catalog_move_first">Pindahkan ke paling atas</string>
+    <string name="home_catalog_launch_screen">Jadikan layar pembuka</string>
+    <string name="home_catalog_shortcut">Tambahkan ke layar utama</string>
+    <string name="home_catalog_actions">Tindakan cepat</string>
+</resources>

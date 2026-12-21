@@ -1023,7 +1023,7 @@
     <string name="file_transfer_description">透過瀏覽器存取手機檔案</string>
     <string name="cloud_storage_title">遠端儲存</string>
     <string name="cloud_storage_description">支援SMB、WebDAV、S3等協定的儲存檔案</string>
-    <string name="reorderable_category">管理分類</string>
+    <string name="reorderable_category">分類管理</string>
     <string name="reorderable_category_escription">分類新增、修改、刪除、重新命名管理。</string>
     <string name="new_add">新建</string>
     <string name="delete_category_message">即將刪除分類 %s</string>
@@ -1690,7 +1690,6 @@
     <string name="ai_execution_action_continue_execution">繼續執行</string>
     <string name="home_tab_tools">工具</string>
     <string name="home_tab_web_title">網址</string>
-    <string name="home_tab_tags_manage">標籤管理</string>
     <string name="home_chip_all">全部</string>
     <string name="home_chip_close">收合篩選</string>
     <string name="home_tab_app_title">工具</string>

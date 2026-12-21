@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">ピン留め</string>
+    <string name="home_catalog_collapse">折りたたむ</string>
+    <string name="home_catalog_unpin">ピン留めを解除</string>
+    <string name="home_catalog_move_first">先頭に移動</string>
+    <string name="home_catalog_launch_screen">起動画面に設定</string>
+    <string name="home_catalog_shortcut">ホーム画面に追加</string>
+    <string name="home_catalog_actions">クイックアクション</string>
+</resources>

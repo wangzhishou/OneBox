@@ -1821,7 +1821,6 @@
     <string name="ai_execution_action_continue_execution">Продовжити виконання</string>
     <string name="home_tab_tools">Інструмент</string>
     <string name="home_tab_web_title">URL-адреса</string>
-    <string name="home_tab_tags_manage">Керування тегами</string>
     <string name="home_chip_all">Усі</string>
     <string name="home_chip_close">Згорнути фільтри</string>
     <string name="home_category_filter">Фільтр за категоріями</string>

@@ -1528,7 +1528,6 @@
     <string name="ai_execution_action_continue_execution">Продолжить выполнение</string>
     <string name="home_tab_tools">Инструменты</string>
     <string name="home_tab_web_title">Веб-сайты</string>
-    <string name="home_tab_tags_manage">Управление тегами</string>
     <string name="home_chip_all">Все</string>
     <string name="home_chip_close">Скрыть фильтры</string>
     <string name="auth_code_title">Проверка доступа</string>

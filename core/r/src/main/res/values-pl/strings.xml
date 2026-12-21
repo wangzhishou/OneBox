@@ -1821,7 +1821,6 @@
     <string name="ai_execution_action_continue_execution">Kontynuuj</string>
     <string name="home_tab_tools">Narzędzia</string>
     <string name="home_tab_web_title">Adresy URL</string>
-    <string name="home_tab_tags_manage">Zarządzanie tagami</string>
     <string name="home_chip_all">Wszystkie</string>
     <string name="home_chip_close">Zwiń filtry</string>
     <string name="home_category_filter">Filtruj według kategorii</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Épinglés</string>
+    <string name="home_catalog_collapse">Réduire</string>
+    <string name="home_catalog_unpin">Désépingler</string>
+    <string name="home_catalog_move_first">Déplacer en tête</string>
+    <string name="home_catalog_launch_screen">Ouvrir au démarrage</string>
+    <string name="home_catalog_shortcut">Ajouter à l’écran d’accueil</string>
+    <string name="home_catalog_actions">Actions rapides</string>
+</resources>

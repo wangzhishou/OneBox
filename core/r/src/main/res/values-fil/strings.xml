@@ -1528,7 +1528,6 @@
     <string name="ai_execution_action_continue_execution">Ipagpatuloy ang pagpapatakbo</string>
     <string name="home_tab_tools">Mga Tool</string>
     <string name="home_tab_web_title">Mga Website</string>
-    <string name="home_tab_tags_manage">Pamahalaan ang mga tag</string>
     <string name="home_chip_all">Lahat</string>
     <string name="home_chip_close">Itago ang mga filter</string>
     <string name="auth_code_title">Pagpapatunay ng Access</string>

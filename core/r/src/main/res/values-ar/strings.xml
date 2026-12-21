@@ -1615,7 +1615,6 @@
     <string name="ai_execution_action_continue_execution">متابعة التنفيذ</string>
     <string name="home_tab_tools">الأدوات</string>
     <string name="home_tab_web_title">المواقع</string>
-    <string name="home_tab_tags_manage">إدارة الوسوم</string>
     <string name="home_chip_all">الكل</string>
     <string name="home_chip_close">إخفاء المرشّحات</string>
     <string name="auth_code_title">التحقق من الوصول</string>

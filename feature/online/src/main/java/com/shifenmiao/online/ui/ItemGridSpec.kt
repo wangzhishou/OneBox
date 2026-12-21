@@ -105,9 +105,10 @@ fun LazyStaggeredGridScope.catalogItems(
     count: Int,
     style: ItemListStyle,
     itemKey: (Int) -> String,
+    capsuleBatchSize: Int = CapsuleBatchSize,
     content: @Composable LazyStaggeredGridItemScope.(Int) -> Unit,
 ) {
-    val batch = if (style == ItemListStyle.Capsule) CapsuleBatchSize else 1
+    val batch = if (style == ItemListStyle.Capsule) capsuleBatchSize else 1
     items(
         count = (count + batch - 1) / batch,
         key = { itemKey(it * batch) },

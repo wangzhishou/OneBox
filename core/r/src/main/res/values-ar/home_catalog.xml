@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">المثبّتة</string>
+    <string name="home_catalog_collapse">طي</string>
+    <string name="home_catalog_unpin">إلغاء التثبيت</string>
+    <string name="home_catalog_move_first">نقل إلى الأعلى</string>
+    <string name="home_catalog_launch_screen">تعيين كشاشة بدء</string>
+    <string name="home_catalog_shortcut">إضافة إلى الشاشة الرئيسية</string>
+    <string name="home_catalog_actions">إجراءات سريعة</string>
+</resources>

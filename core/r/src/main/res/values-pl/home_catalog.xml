@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Przypięte</string>
+    <string name="home_catalog_collapse">Zwiń</string>
+    <string name="home_catalog_unpin">Odepnij</string>
+    <string name="home_catalog_move_first">Przenieś na początek</string>
+    <string name="home_catalog_launch_screen">Ustaw jako ekran początkowy</string>
+    <string name="home_catalog_shortcut">Dodaj do ekranu głównego</string>
+    <string name="home_catalog_actions">Szybkie działania</string>
+</resources>

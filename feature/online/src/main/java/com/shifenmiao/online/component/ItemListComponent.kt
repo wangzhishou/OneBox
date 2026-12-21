@@ -50,6 +50,7 @@ import com.shifenmiao.online.screen.ChipFilter
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
+import com.wanbaohe.online.home.HomeCatalogRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -70,6 +71,7 @@ class ItemListComponent @AssistedInject internal constructor(
     fileController: FileController,
     dispatchersHolder: DispatchersHolder,
     appDatabase: AppDatabase,
+    private val homeCatalog: HomeCatalogRepository,
     private val activityLogRecorder: ActivityLogRecorder,
     private val apiService: ApiService,
     private val itemSyncManager: ItemSyncManager,
@@ -185,6 +187,10 @@ class ItemListComponent @AssistedInject internal constructor(
             }
         }
     }
+
+    internal fun homeSections(listType: ListItemType) = homeCatalog.sections(listType)
+
+    internal suspend fun resolveResource(item: ItemEntity) = homeCatalog.resolveResource(item)
 
     fun getItemsFlow(
         listType: ListItemType,

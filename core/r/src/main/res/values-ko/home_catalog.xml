@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">고정됨</string>
+    <string name="home_catalog_collapse">접기</string>
+    <string name="home_catalog_unpin">고정 해제</string>
+    <string name="home_catalog_move_first">맨 위로 이동</string>
+    <string name="home_catalog_launch_screen">시작 화면으로 설정</string>
+    <string name="home_catalog_shortcut">홈 화면에 추가</string>
+    <string name="home_catalog_actions">빠른 작업</string>
+</resources>

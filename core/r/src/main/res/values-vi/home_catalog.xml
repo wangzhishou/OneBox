@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Đã ghim</string>
+    <string name="home_catalog_collapse">Thu gọn</string>
+    <string name="home_catalog_unpin">Bỏ ghim</string>
+    <string name="home_catalog_move_first">Đưa lên đầu</string>
+    <string name="home_catalog_launch_screen">Đặt làm màn hình khởi động</string>
+    <string name="home_catalog_shortcut">Thêm vào màn hình chính</string>
+    <string name="home_catalog_actions">Thao tác nhanh</string>
+</resources>

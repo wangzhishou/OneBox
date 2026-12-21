@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Закріплені</string>
+    <string name="home_catalog_collapse">Згорнути</string>
+    <string name="home_catalog_unpin">Відкріпити</string>
+    <string name="home_catalog_move_first">На початок списку</string>
+    <string name="home_catalog_launch_screen">Відкривати під час запуску</string>
+    <string name="home_catalog_shortcut">Додати на головний екран</string>
+    <string name="home_catalog_actions">Швидкі дії</string>
+</resources>

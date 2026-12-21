@@ -95,7 +95,7 @@ fun HomeTabRow(
     pagerState: PagerState,
     tabs: List<HomeTab>,
     coroutineScope: CoroutineScope,
-    onToggleCategoryFilter: () -> Unit,
+    onToggleCategoryFilter: (() -> Unit)?,
     filterExpanded: Boolean = false,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
@@ -108,9 +108,9 @@ fun HomeTabRow(
         edgePadding = AppTheme.dimens.pageHorizontal,
         indicatorShape = MaterialTheme.shapes.large,
         getTitle = { tab -> stringResource(id = tab.titleRes) },
-        onReselectCurrentTab = onToggleCategoryFilter,
+        onReselectCurrentTab = onToggleCategoryFilter.takeIf { tabs[pagerState.currentPage].hasCategoryFilter },
         getSelectedTrailingIcon = { tab ->
-            if (tab.hasCategoryFilter) Icons.Outlined.LineFilterAlt else null
+            if (onToggleCategoryFilter != null && tab.hasCategoryFilter) Icons.Outlined.LineFilterAlt else null
         },
         selectedTrailingIconContentDescription = stringResource(CoreR.string.home_category_filter),
         selectedTrailingIconTintAlpha = if (filterExpanded) 1f else 0.55f,

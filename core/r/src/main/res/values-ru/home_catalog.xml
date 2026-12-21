@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Закреплённые</string>
+    <string name="home_catalog_collapse">Свернуть</string>
+    <string name="home_catalog_unpin">Открепить</string>
+    <string name="home_catalog_move_first">В начало списка</string>
+    <string name="home_catalog_launch_screen">Открывать при запуске</string>
+    <string name="home_catalog_shortcut">Добавить на главный экран</string>
+    <string name="home_catalog_actions">Быстрые действия</string>
+</resources>

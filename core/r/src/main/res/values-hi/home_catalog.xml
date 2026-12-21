@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">पिन किए गए</string>
+    <string name="home_catalog_collapse">समेटें</string>
+    <string name="home_catalog_unpin">पिन हटाएँ</string>
+    <string name="home_catalog_move_first">सबसे ऊपर ले जाएँ</string>
+    <string name="home_catalog_launch_screen">शुरुआती स्क्रीन के रूप में सेट करें</string>
+    <string name="home_catalog_shortcut">होम स्क्रीन पर जोड़ें</string>
+    <string name="home_catalog_actions">त्वरित कार्रवाइयाँ</string>
+</resources>

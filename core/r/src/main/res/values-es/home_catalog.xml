@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Fijados</string>
+    <string name="home_catalog_collapse">Contraer</string>
+    <string name="home_catalog_unpin">Desfijar</string>
+    <string name="home_catalog_move_first">Mover al principio</string>
+    <string name="home_catalog_launch_screen">Abrir al iniciar la aplicación</string>
+    <string name="home_catalog_shortcut">Añadir a la pantalla de inicio</string>
+    <string name="home_catalog_actions">Acciones rápidas</string>
+</resources>

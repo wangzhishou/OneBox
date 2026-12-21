@@ -728,6 +728,20 @@ interface ItemEntityDao {
         categoryId: Int?,
     ): PagingSource<Int, ItemWithCategoriesAndStats>
 
+    // 紧凑首页需要完整的分类边界。只观察列表字段和用户态，点击统计变化不重建分组。
+    @Transaction
+    @Query(
+        """
+        SELECT item.* FROM item
+        LEFT JOIN item_user_state s ON s.item_id = item.id
+        WHERE item.list_type = :listType
+          AND EXISTS (SELECT 1 FROM item_category ic WHERE ic.item_id = item.id)
+        ORDER BY COALESCE(s.is_pinned, 0) DESC, COALESCE(s.pinned_at, 0) DESC,
+                 item.recommend DESC, item.updated_at DESC, item.id ASC
+        """
+    )
+    fun observeHomeCatalog(listType: Int): Flow<List<ItemWithCategories>>
+
     /**
      * chip 分类列表：在指定 listType 下，被 item 引用过的分类。
      * 替代旧版 category.listType 直接过滤；走 JOIN 推导。

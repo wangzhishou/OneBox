@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_catalog_pinned">Fixados</string>
+    <string name="home_catalog_collapse">Recolher</string>
+    <string name="home_catalog_unpin">Desafixar</string>
+    <string name="home_catalog_move_first">Mover para o topo</string>
+    <string name="home_catalog_launch_screen">Abrir ao iniciar o app</string>
+    <string name="home_catalog_shortcut">Adicionar à tela inicial</string>
+    <string name="home_catalog_actions">Ações rápidas</string>
+</resources>

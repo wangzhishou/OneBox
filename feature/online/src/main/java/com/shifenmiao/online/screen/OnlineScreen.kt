@@ -55,14 +55,8 @@ fun HomeContent(
     )
     val coroutineScope = rememberCoroutineScope()
 
-    // 紧凑布局默认显示分类，仍允许逐页收起。切换样式时恢复该样式的默认值。
-    val listStyle = LocalSettingsState.current.itemListStyle
-    var expandedFilterTabs by rememberSaveable(listStyle) {
-        mutableStateOf(
-            if (listStyle == ItemListStyle.Columns) emptyList()
-            else homeTabs.indices.filter { homeTabs[it].kind is HomeTabKind.ListByType }
-        )
-    }
+    val showFilters = LocalSettingsState.current.itemListStyle == ItemListStyle.Columns
+    var expandedFilterTabs by rememberSaveable { mutableStateOf(emptyList<Int>()) }
 
     fun setFilterExpanded(page: Int, expanded: Boolean) {
         if (expanded == (page in expandedFilterTabs)) return
@@ -77,10 +71,12 @@ fun HomeContent(
         pagerState = pagerState,
         tabs = homeTabs,
         coroutineScope = coroutineScope,
-        onToggleCategoryFilter = {
-            val page = pagerState.currentPage
-            setFilterExpanded(page, page !in expandedFilterTabs)
-        },
+        onToggleCategoryFilter = if (showFilters) {
+            {
+                val page = pagerState.currentPage
+                setFilterExpanded(page, page !in expandedFilterTabs)
+            }
+        } else null,
         filterExpanded = pagerState.currentPage in expandedFilterTabs,
     )
 
@@ -101,7 +97,7 @@ fun HomeContent(
                         itemListComponent = itemListComponent,
                         listType = ListItemType.NOTE,
                         onAiCreate = onAiCreate,
-                        chipsExpanded = index in expandedFilterTabs,
+                        chipsExpanded = showFilters && index in expandedFilterTabs,
                         onChipsExpandedChange = { expanded -> setFilterExpanded(index, expanded) },
                     )
                 }
@@ -111,7 +107,7 @@ fun HomeContent(
                 itemListComponent = itemListComponent,
                 listType = kind.listType,
                 onAiCreate = onAiCreate,
-                chipsExpanded = index in expandedFilterTabs,
+                chipsExpanded = showFilters && index in expandedFilterTabs,
                 onChipsExpandedChange = { expanded -> setFilterExpanded(index, expanded) },
             )
             is HomeTabKind.Blog -> PlaygroundScreen(

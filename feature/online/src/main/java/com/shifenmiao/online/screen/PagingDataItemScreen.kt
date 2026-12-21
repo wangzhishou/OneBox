@@ -19,8 +19,10 @@
 
 package com.shifenmiao.online.screen
 
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import com.shifenmiao.online.ui.catalogItems
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
+import com.wanbaohe.online.home.HomeSection
+import com.wanbaohe.online.home.homeSections
+import com.wanbaohe.online.home.rememberHomeActions
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -87,7 +89,6 @@ import com.shifenmiao.base.utils.NetWorkUtils
 import com.shifenmiao.common.components.LoadingNextPageItem
 import com.shifenmiao.common.components.comments.commentUidForListType
 import com.shifenmiao.common.handle.HandleEvent
-import com.shifenmiao.common.handle.LocalUrlNavigator
 import com.shifenmiao.common.sync.ManualRefreshPolicy
 import com.shifenmiao.common.sync.SyncState
 import com.shifenmiao.common.sync.SyncTimeoutException
@@ -115,7 +116,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabel
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
@@ -129,39 +130,41 @@ fun PagingDataItemScreen(
     onChipsExpandedChange: (Boolean) -> Unit = {},
 ) {
     val listStyle = LocalSettingsState.current.itemListStyle
-    val chips by itemListComponent.observeChips(listType).collectAsState(initial = emptyList())
-    var selectedChipId by rememberSaveable(listType.id) { mutableStateOf<Int?>(null) }
-
-    // 切回多列时保留正在使用的筛选，避免只显示筛选结果却看不到条件。
-    LaunchedEffect(listStyle) {
-        if (selectedChipId != null && !chipsExpanded) onChipsExpandedChange(true)
+    val grouped = listStyle != ItemListStyle.Columns
+    val chips = if (grouped) null else {
+        itemListComponent.observeChips(listType).collectAsState(initial = null).value
     }
-
-    LaunchedEffect(chips, selectedChipId) {
-        if (selectedChipId != null && chips.none { it.categoryId == selectedChipId }) {
+    var selectedChipId by rememberSaveable(listType.id) { mutableStateOf<Int?>(null) }
+    val activeChipId = selectedChipId.takeUnless { grouped }
+    LaunchedEffect(chips, activeChipId) {
+        if (chips != null && activeChipId != null && chips.none { it.categoryId == activeChipId }) {
             selectedChipId = null
         }
     }
 
-    // 同步过滤用分类 documentId（本地自增 id 不是服务端 id，仅用于本地分页查询）
-    val selectedChipDocumentId = chips.firstOrNull { it.categoryId == selectedChipId }?.documentId
-
-    val flow = remember(listType.id, selectedChipId) {
-        itemListComponent.getItemsFlow(listType, selectedChipId)
+    val selectedChipDocumentId = chips?.firstOrNull { it.categoryId == activeChipId }?.documentId
+    val pagingItems = if (grouped) null else {
+        remember(itemListComponent, listType, activeChipId) {
+            itemListComponent.getItemsFlow(listType, activeChipId)
+        }.collectAsLazyPagingItems()
     }
-    val pagingItems = flow.collectAsLazyPagingItems()
+    val sections = if (grouped) {
+        remember(itemListComponent, listType) {
+            itemListComponent.homeSections(listType)
+        }.collectAsState(initial = null).value
+    } else null
+    val itemCount = pagingItems?.itemCount ?: remember(sections) { sections?.sumOf { it.items.size } ?: 0 }
 
     // 进入页面时做一次带持久化冷却的增量同步(切 chip 不触发),新发布的条目能及时出现。
     LaunchedEffect(listType.id) {
         itemListComponent.syncOnPageEnter(listType)
     }
 
-
-    LaunchedEffect(pagingItems.itemCount) {
-        if (pagingItems.itemCount > 0) {
+    LaunchedEffect(itemCount) {
+        if (itemCount > 0) {
             StartupTrace.markOnce(
                 key = "paging_items_visible_${listType.id}",
-                stage = "PagingDataItemScreen.items_visible listType=${listType.id} count=${pagingItems.itemCount}",
+                stage = "PagingDataItemScreen.items_visible listType=${listType.id} count=$itemCount",
             )
         }
     }
@@ -170,7 +173,7 @@ fun PagingDataItemScreen(
     // 用户主动下拉刷新才需要失败提示; 与上面控制 spinner 的标记分开,
     // 因为 spinner 标记会被分页加载状态提前清掉, 不等同步结果。
     var manualRefreshFeedbackPending by remember(listType.id) { mutableStateOf(false) }
-    val isLoading = pagingItems.loadState.refresh is LoadState.Loading
+    val isLoading = pagingItems?.loadState?.refresh is LoadState.Loading || (grouped && sections == null)
     LaunchedEffect(isLoading) {
         if (!isLoading) {
             userRefreshTriggered = false
@@ -227,8 +230,8 @@ fun PagingDataItemScreen(
         onChipsExpandedChange(false)
     }
 
-    val localNavigator = LocalUrlNavigator.current
     val onNavigator = LocalOnNavigate.current
+    val onManageCategories = { onNavigator(Screen.Reorderable(type = ReorderableType.CATEGORY)) }
     val aiCreateAction = aiCreateActionFor(
         listType = listType,
         onNavigator = onNavigator,
@@ -240,23 +243,19 @@ fun PagingDataItemScreen(
 
     Column(modifier = modifier) {
         AnimatedVisibility(
-            visible = chipsExpanded,
+            visible = !grouped && chipsExpanded,
             enter = fadeIn(motionScheme.defaultEffectsSpec()) +
                 expandVertically(motionScheme.defaultSpatialSpec()),
             exit = fadeOut(motionScheme.defaultEffectsSpec()) +
                 shrinkVertically(motionScheme.defaultSpatialSpec()),
         ) {
             ChipFilterRow(
-                chips = chips,
+                chips = chips.orEmpty(),
                 selectedCategoryId = selectedChipId,
                 chipsExpanded = chipsExpanded,
                 onSelect = ::onSelectChip,
                 onClose = ::onCloseChips,
-                onManageTags = {
-                    localNavigator.navigate(
-                        Screen.Reorderable(type = ReorderableType.CATEGORY)
-                    )
-                },
+                onManageCategories = onManageCategories,
             )
         }
 
@@ -275,10 +274,12 @@ fun PagingDataItemScreen(
             },
         ) {
             when {
-                pagingItems.itemCount == 0 -> EmptyOrErrorState(
-                    pagingItems = pagingItems,
+                itemCount == 0 && (isLoading || pagingItems?.loadState?.mediator?.refresh is LoadState.Loading) ->
+                    SkeletonItemGrid(listStyle)
+
+                itemCount == 0 && !grouped -> HomeEmptyState(
                     listType = listType,
-                    isFiltered = selectedChipId != null,
+                    isFiltered = activeChipId != null,
                     onClearFilter = ::onCloseChips,
                     onManualCreate = { onNavigator(createScreen) },
                     onAiCreate = aiCreateAction,
@@ -288,9 +289,11 @@ fun PagingDataItemScreen(
                 else -> ItemGrid(
                     itemListComponent = itemListComponent,
                     pagingItems = pagingItems,
+                    sections = sections.orEmpty(),
+                    onManageCategories = onManageCategories,
                     listStyle = listStyle,
                     listType = listType,
-                    chipCategoryId = selectedChipId,
+                    chipCategoryId = activeChipId,
                     onCategoryBadgeTap = ::onCategoryBadgeTap,
                     onManualCreate = { onNavigator(createScreen) },
                     onAiCreate = aiCreateAction,
@@ -308,17 +311,17 @@ private fun ChipFilterRow(
     chipsExpanded: Boolean,
     onSelect: (Int?) -> Unit,
     onClose: () -> Unit,
-    onManageTags: () -> Unit,
+    onManageCategories: () -> Unit,
 ) {
     val allLabel = stringResource(R.string.home_chip_all)
-    val manageLabel = stringResource(R.string.home_tab_tags_manage)
+    val manageLabel = stringResource(R.string.reorderable_category)
     val closeLabel = stringResource(R.string.home_chip_close)
     val chipListState = rememberLazyListState()
 
     // 分类项横向很长，从卡片分类 badge 展开、或从别的 tab 切回来时，
     // 选中项可能在屏幕外。只在展开且尚未可见时把选中 chip 滚进视野，
     // 已经看得见就不动，避免每次展开都把整行拽回起点。
-    // item 顺序：0 = 全部，1..n = 分类，n+1 = 标签管理。
+    // item 顺序：0 = 全部，1..n = 分类，n+1 = 分类管理。
     LaunchedEffect(chipsExpanded, selectedCategoryId, chips) {
         if (!chipsExpanded) return@LaunchedEffect
         val targetIndex = if (selectedCategoryId == null) {
@@ -372,12 +375,12 @@ private fun ChipFilterRow(
                 closeLabel = closeLabel,
             )
         }
-        item(key = "chip_manage_tags", contentType = "manage_chip") {
+        item(key = "chip_manage_categories", contentType = "manage_chip") {
             CategoryFilterChip(
                 label = manageLabel,
                 selected = false,
-                onClick = onManageTags,
-                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLabel,
+                onClick = onManageCategories,
+                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCategory,
             )
         }
     }
@@ -491,35 +494,6 @@ private fun createScreenForListType(listType: ListItemType): Screen = when (list
 }
 
 @Composable
-private fun EmptyOrErrorState(
-    pagingItems: LazyPagingItems<ItemWithCategoriesAndStats>,
-    listType: ListItemType,
-    isFiltered: Boolean,
-    onClearFilter: () -> Unit,
-    onManualCreate: () -> Unit,
-    onAiCreate: () -> Unit,
-    showAiCreate: Boolean = true,
-) {
-    when {
-        // 同步/加载失败时用本地数据兜底，不弹错误提示，让用户无感知。
-        // 仍保留“新增”引导卡片，方便创建本地内容。
-        pagingItems.loadState.refresh is LoadState.Error ||
-                pagingItems.loadState.refresh is LoadState.NotLoading &&
-                pagingItems.itemCount == 0 &&
-                pagingItems.loadState.mediator?.refresh !is LoadState.Loading -> HomeEmptyState(
-            listType = listType,
-            isFiltered = isFiltered,
-            onClearFilter = onClearFilter,
-            onManualCreate = onManualCreate,
-            onAiCreate = onAiCreate,
-            showAiCreate = showAiCreate,
-        )
-
-        else -> SkeletonItemGrid(listStyle = LocalSettingsState.current.itemListStyle)
-    }
-}
-
-@Composable
 private fun SkeletonItemGrid(listStyle: ItemListStyle) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         LazyVerticalStaggeredGrid(
@@ -585,7 +559,9 @@ private fun SkeletonCard(seed: Int) {
 @Composable
 private fun ItemGrid(
     itemListComponent: ItemListComponent,
-    pagingItems: LazyPagingItems<ItemWithCategoriesAndStats>,
+    pagingItems: LazyPagingItems<ItemWithCategoriesAndStats>?,
+    sections: List<HomeSection>,
+    onManageCategories: () -> Unit,
     listStyle: ItemListStyle,
     listType: ListItemType,
     chipCategoryId: Int?,
@@ -605,16 +581,31 @@ private fun ItemGrid(
 
     val cardMaxTitleLines = 2
 
-    val headPin = remember(listType.id, chipCategoryId) { HeadPin() }
-    val headFollow = remember(listType.id, chipCategoryId) {
-        HeadFollowConnection(
-            atHead = { gridState.isAtListHead() },
-            onUserSettled = { atHead ->
-                itemListComponent.setFollowsHead(listType, chipCategoryId, atHead)
-            },
-        )
+    var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
+    val scrollModifier = if (pagingItems != null) {
+        val headPin = remember(listType.id, chipCategoryId) { HeadPin() }
+        val headFollow = remember(listType.id, chipCategoryId) {
+            HeadFollowConnection(
+                atHead = { gridState.isAtListHead() },
+                onUserSettled = { atHead ->
+                    itemListComponent.setFollowsHead(listType, chipCategoryId, atHead)
+                },
+            )
+        }
+        PinListToNewestHead(headPin, gridState, pagingItems, itemListComponent, listType, chipCategoryId)
+        Modifier.nestedScroll(headFollow)
+    } else {
+        // 贴顶时新出现的置顶组应直接可见，离开头部后仍由稳定 key 保持阅读位置。
+        val firstKey = sections.firstOrNull()?.key
+        var previousKey by remember { mutableStateOf(firstKey) }
+        SideEffect {
+            if (previousKey != firstKey && !gridState.isScrollInProgress && gridState.isAtListHead()) {
+                gridState.requestScrollToItem(0)
+            }
+            previousKey = firstKey
+        }
+        Modifier
     }
-    PinListToNewestHead(headPin, gridState, pagingItems, itemListComponent, listType, chipCategoryId)
 
     DeleteConfirmDialog(
         onDelete = {
@@ -625,6 +616,56 @@ private fun ItemGrid(
         message = stringResource(R.string.delete_item_confirm_message, deleteState.title),
     )
 
+    val card: @Composable LazyStaggeredGridItemScope.(Int, ItemWithCategoriesAndStats) -> Unit = { index, item ->
+        VerticalStaggeredCard(
+            index = index,
+            useHomeColorCycle = true,
+            modifier = if (listStyle != ItemListStyle.Columns) Modifier else Modifier
+                .animateItem()
+                .onSizeChanged { size ->
+                    if (size.height > 0) {
+                        siblingCardHeight = with(density) { size.height.toDp() }
+                    }
+                },
+            itemListComponent = itemListComponent,
+            itemWithStats = item,
+            maxTitleLines = cardMaxTitleLines,
+            commentCount = item.item.commentCount,
+            onCommentClick = item.item.documentId?.takeIf { it.isNotBlank() }?.let { documentId ->
+                {
+                    itemListComponent.showComments(
+                        documentId = documentId,
+                        itemTitle = item.item.title,
+                        uid = uidFor(listType),
+                        localItemId = item.item.id,
+                    )
+                }
+            },
+            onClick = {
+                itemListComponent.recordItemClick(item.item.id)
+                scope.launch {
+                    val resource = itemListComponent.resolveResource(item.item)
+                    HandleEvent.handleCardClick(
+                        context = context,
+                        onNavigate = onNavigator,
+                        itemWithStats = item,
+                        resource = resource,
+                    )
+                }
+            },
+            onDeleteRequest = deleteState::request,
+            onCategoryClick = if (pagingItems != null) onCategoryBadgeTap else null,
+        )
+    }
+
+    val actions = if (pagingItems == null) {
+        rememberHomeActions(
+            listType = listType,
+            onManageCategories = onManageCategories,
+            onManualCreate = onManualCreate,
+            onAiCreate = onAiCreate.takeIf { showAiCreate },
+        )
+    } else emptyList()
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
@@ -632,81 +673,47 @@ private fun ItemGrid(
             cacheWindow = cacheWindow,
             modifier = Modifier
                 .fillMaxHeight()
-                .nestedScroll(headFollow),
+                .then(scrollModifier),
             columns = itemGridSpec(listStyle, maxWidth).cells,
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
             verticalItemSpacing = AppTheme.dimens.contentGap,
             contentPadding = itemGridContentPadding(),
         ) {
-            catalogItems(
-                count = pagingItems.itemCount,
-                style = listStyle,
-                itemKey = { index -> pagingItemKey(pagingItems, index) },
-            ) { index ->
-                val item = pagingItems[index] ?: return@catalogItems
-                VerticalStaggeredCard(
-                    index = index,
-                    useHomeColorCycle = true,
-                    modifier = if (listStyle != ItemListStyle.Columns) Modifier else Modifier
-                        .animateItem()
-                        .onSizeChanged { size ->
-                            if (size.height > 0) {
-                                siblingCardHeight = with(density) { size.height.toDp() }
-                            }
-                        },
-                    itemListComponent = itemListComponent,
-                    itemWithStats = item,
-                    maxTitleLines = cardMaxTitleLines,
-                    commentCount = item.item.commentCount,
-                    onCommentClick = item.item.documentId?.takeIf { it.isNotBlank() }?.let { documentId ->
-                        {
-                            itemListComponent.showComments(
-                                documentId = documentId,
-                                itemTitle = item.item.title,
-                                uid = uidFor(listType),
-                                localItemId = item.item.id,
-                            )
-                        }
-                    },
-                    onClick = {
-                        itemListComponent.recordItemClick(item.item.id)
-                        scope.launch {
-                            val resource = com.shifenmiao.common.handle.ItemResourceResolver.resolve(
-                                appDatabase = itemListComponent.appDatabase,
-                                itemId = item.item.id,
-                                listType = item.item.listType,
-                            )
-                            HandleEvent.handleCardClick(
-                                context = context,
-                                onNavigate = onNavigator,
-                                itemWithStats = item,
-                                resource = resource,
-                            )
-                        }
-                    },
-                    onDeleteRequest = deleteState::request,
-                    onCategoryClick = onCategoryBadgeTap
+            if (pagingItems != null) {
+                items(
+                    count = pagingItems.itemCount,
+                    key = { pagingItemKey(pagingItems, it) },
+                    contentType = { listStyle },
+                ) { index ->
+                    pagingItems[index]?.let { card(index, it) }
+                }
+            } else {
+                homeSections(
+                    sections = sections,
+                    style = listStyle,
+                    collapsed = collapsed,
+                    onToggle = { key -> collapsed = if (key in collapsed) collapsed - key else collapsed + key },
+                    actions = actions,
+                    content = card,
                 )
             }
             // 加载/错误状态都不提示用户：有本地数据兜底且更新不频繁。
             // 保留 Loading 指示器，仅用于告知还有下一页在加载。
-            if (pagingItems.loadState.append is LoadState.Loading) {
+            if (pagingItems?.loadState?.append is LoadState.Loading) {
                 item(key = "append_loading", contentType = "append_loading") {
                     LoadingNextPageItem(modifier = Modifier)
                 }
             }
-            // 应用(tab)列表不需要"创建新应用"卡片，其它 tab 保留。
-            if (listType != ListItemType.NORMAL) {
+            // 仅多列保留整张创建卡片，紧凑布局的入口随快捷操作分组显示。
+            if (listStyle == ItemListStyle.Columns && listType != ListItemType.NORMAL) {
                 item(
                     key = "append_create_choice_card",
                     contentType = "append_create_choice",
-                    span = if (listStyle == ItemListStyle.Columns) StaggeredGridItemSpan.SingleLane
-                        else StaggeredGridItemSpan.FullLine,
                 ) {
                     CreateChoiceCard(
                         onManualCreate = onManualCreate,
                         onAiCreate = onAiCreate,
-                        siblingHeight = siblingCardHeight.takeIf { listStyle == ItemListStyle.Columns },
+                        siblingHeight = siblingCardHeight,
                         showAiCreate = showAiCreate,
                     )
                 }

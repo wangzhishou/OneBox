@@ -1528,7 +1528,6 @@
     <string name="ai_execution_action_continue_execution">Yürütmeye devam et</string>
     <string name="home_tab_tools">Araçlar</string>
     <string name="home_tab_web_title">Web Siteleri</string>
-    <string name="home_tab_tags_manage">Etiketleri yönet</string>
     <string name="home_chip_all">Tümü</string>
     <string name="home_chip_close">Filtreleri gizle</string>
     <string name="auth_code_title">Erişim Doğrulaması</string>

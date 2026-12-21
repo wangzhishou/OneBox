@@ -43,7 +43,7 @@ import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.base.ui.icon.BuildCustomIcon
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.base.ui.card.CardDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 
 // 胶囊按小批次换行，长列表仍由外层 Lazy 容器按需组合。
@@ -216,9 +216,7 @@ private fun CompactEntry(
             }
         }
         if (expanded && menu != null) {
-            EnhancedDropdownMenu(expanded = true, onDismissRequest = { expanded = false }) {
-                menu { expanded = false }
-            }
+            CardDropdownMenu(onDismiss = { expanded = false }, content = menu)
         }
     }
 }

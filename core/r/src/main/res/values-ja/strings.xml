@@ -1529,7 +1529,6 @@
     <string name="ai_execution_action_continue_execution">実行を続行</string>
     <string name="home_tab_tools">ツール</string>
     <string name="home_tab_web_title">ウェブサイト</string>
-    <string name="home_tab_tags_manage">タグを管理</string>
     <string name="home_chip_all">すべて</string>
     <string name="home_chip_close">フィルターを非表示</string>
     <string name="auth_code_title">アクセス認証</string>
