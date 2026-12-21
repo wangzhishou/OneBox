@@ -289,7 +289,7 @@ fun MoneyNotesScreen(
                 scope.launch {
                     runCatching { withContext(Dispatchers.IO) { repository.upsert(note) } }
                         .onSuccess {
-                        if (note.loanType == MoneyNoteLoanType.GOLD_LOAN && Build.VERSION.SDK_INT >= 33 &&
+                        if (goldRemindersEnabled && note.loanType == MoneyNoteLoanType.GOLD_LOAN && Build.VERSION.SDK_INT >= 33 &&
                             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                         ) {
                             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
