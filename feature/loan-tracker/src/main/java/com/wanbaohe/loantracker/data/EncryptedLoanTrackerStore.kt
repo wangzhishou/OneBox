@@ -8,6 +8,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.KeyStore
@@ -25,6 +29,8 @@ class EncryptedLoanTrackerStore @Inject constructor(
 ) {
     private val file = File(context.noBackupFilesDir, "loan-tracker-v1.enc")
     private val keyAlias = "onebox_loan_tracker_aes_v1"
+    private val BACKUP_MAGIC = byteArrayOf(0x4f, 0x42, 0x4c, 0x54, 0x01)
+    private val BACKUP_PBKDF2_ITERATIONS = 310_000
 
     @Synchronized
     fun load(): List<LoanTrackerLoan> {
@@ -48,6 +54,50 @@ class EncryptedLoanTrackerStore @Inject constructor(
         } catch (failure: Exception) {
             temp.delete()
             throw IllegalStateException("Unable to save encrypted Loan Tracker data", failure)
+        }
+    }
+
+    @Synchronized
+    fun exportEncryptedBackup(passphrase: CharArray): ByteArray {
+        require(passphrase.size >= 12) { "Backup passphrase must contain at least 12 characters" }
+        val salt = ByteArray(16).also(SecureRandom()::nextBytes)
+        val header = BACKUP_MAGIC
+        val derived = deriveBackupKey(passphrase, salt)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(derived, "AES"), GCMParameterSpec(128, ByteArray(12).also(SecureRandom()::nextBytes)))
+        cipher.updateAAD(header + salt)
+        val encrypted = cipher.doFinal(encode(load()).toByteArray(Charsets.UTF_8))
+        return header + salt + cipher.iv + encrypted
+    }
+
+    @Synchronized
+    fun importEncryptedBackup(bytes: ByteArray, passphrase: CharArray) {
+        require(passphrase.size >= 12) { "Backup passphrase must contain at least 12 characters" }
+        require(bytes.size >= BACKUP_MAGIC.size + 16 + 12 + 16) { "Encrypted backup is incomplete" }
+        val header = bytes.copyOfRange(0, BACKUP_MAGIC.size)
+        require(header.contentEquals(BACKUP_MAGIC)) { "Unsupported Loan Tracker backup format" }
+        val saltStart = BACKUP_MAGIC.size
+        val salt = bytes.copyOfRange(saltStart, saltStart + 16)
+        val iv = bytes.copyOfRange(saltStart + 16, saltStart + 28)
+        val ciphertext = bytes.copyOfRange(saltStart + 28, bytes.size)
+        val derived = deriveBackupKey(passphrase, salt)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(derived, "AES"), GCMParameterSpec(128, iv))
+        cipher.updateAAD(header + salt)
+        val decoded = try {
+            decode(cipher.doFinal(ciphertext).toString(Charsets.UTF_8))
+        } catch (failure: Exception) {
+            throw IllegalArgumentException("Incorrect passphrase or damaged Loan Tracker backup", failure)
+        }
+        save(decoded)
+    }
+
+    private fun deriveBackupKey(passphrase: CharArray, salt: ByteArray): ByteArray {
+        val spec = PBEKeySpec(passphrase, salt, BACKUP_PBKDF2_ITERATIONS, 256)
+        return try {
+            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
         }
     }
 
