@@ -19,9 +19,8 @@
 
 package com.shifenmiao.online.screen
 
-import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
 import com.wanbaohe.online.home.HomeSection
-import com.wanbaohe.online.home.homeSections
+import com.wanbaohe.online.home.HomeSectionGrid
 import com.wanbaohe.online.home.rememberHomeActions
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.animation.AnimatedVisibility
@@ -148,12 +147,12 @@ fun PagingDataItemScreen(
             itemListComponent.getItemsFlow(listType, activeChipId)
         }.collectAsLazyPagingItems()
     }
-    val sections = if (grouped) {
+    val catalog = if (grouped) {
         remember(itemListComponent, listType) {
-            itemListComponent.homeSections(listType)
+            itemListComponent.observeHomeCatalog(listType)
         }.collectAsState(initial = null).value
     } else null
-    val itemCount = pagingItems?.itemCount ?: remember(sections) { sections?.sumOf { it.items.size } ?: 0 }
+    val itemCount = pagingItems?.itemCount ?: catalog?.itemCount ?: 0
 
     // 进入页面时做一次带持久化冷却的增量同步(切 chip 不触发),新发布的条目能及时出现。
     LaunchedEffect(listType.id) {
@@ -173,7 +172,7 @@ fun PagingDataItemScreen(
     // 用户主动下拉刷新才需要失败提示; 与上面控制 spinner 的标记分开,
     // 因为 spinner 标记会被分页加载状态提前清掉, 不等同步结果。
     var manualRefreshFeedbackPending by remember(listType.id) { mutableStateOf(false) }
-    val isLoading = pagingItems?.loadState?.refresh is LoadState.Loading || (grouped && sections == null)
+    val isLoading = pagingItems?.loadState?.refresh is LoadState.Loading || (grouped && catalog == null)
     LaunchedEffect(isLoading) {
         if (!isLoading) {
             userRefreshTriggered = false
@@ -289,7 +288,7 @@ fun PagingDataItemScreen(
                 else -> ItemGrid(
                     itemListComponent = itemListComponent,
                     pagingItems = pagingItems,
-                    sections = sections.orEmpty(),
+                    sections = catalog?.sections.orEmpty(),
                     onManageCategories = onManageCategories,
                     listStyle = listStyle,
                     listType = listType,
@@ -573,39 +572,7 @@ private fun ItemGrid(
     val onNavigator = LocalOnNavigate.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState()
     val deleteState = rememberDeleteState()
-    val density = LocalDensity.current
-    // 最近一张普通卡片的实测高度,用于"创建新xx"引导卡与旁边卡片对齐(双列瀑布流本身不保证行高一致)
-    var siblingCardHeight by remember { mutableStateOf<Dp?>(null) }
-
-    val cardMaxTitleLines = 2
-
-    var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
-    val scrollModifier = if (pagingItems != null) {
-        val headPin = remember(listType.id, chipCategoryId) { HeadPin() }
-        val headFollow = remember(listType.id, chipCategoryId) {
-            HeadFollowConnection(
-                atHead = { gridState.isAtListHead() },
-                onUserSettled = { atHead ->
-                    itemListComponent.setFollowsHead(listType, chipCategoryId, atHead)
-                },
-            )
-        }
-        PinListToNewestHead(headPin, gridState, pagingItems, itemListComponent, listType, chipCategoryId)
-        Modifier.nestedScroll(headFollow)
-    } else {
-        // 贴顶时新出现的置顶组应直接可见，离开头部后仍由稳定 key 保持阅读位置。
-        val firstKey = sections.firstOrNull()?.key
-        var previousKey by remember { mutableStateOf(firstKey) }
-        SideEffect {
-            if (previousKey != firstKey && !gridState.isScrollInProgress && gridState.isAtListHead()) {
-                gridState.requestScrollToItem(0)
-            }
-            previousKey = firstKey
-        }
-        Modifier
-    }
 
     DeleteConfirmDialog(
         onDelete = {
@@ -616,20 +583,14 @@ private fun ItemGrid(
         message = stringResource(R.string.delete_item_confirm_message, deleteState.title),
     )
 
-    val card: @Composable LazyStaggeredGridItemScope.(Int, ItemWithCategoriesAndStats) -> Unit = { index, item ->
+    val card: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit = { index, item, modifier ->
         VerticalStaggeredCard(
             index = index,
             useHomeColorCycle = true,
-            modifier = if (listStyle != ItemListStyle.Columns) Modifier else Modifier
-                .animateItem()
-                .onSizeChanged { size ->
-                    if (size.height > 0) {
-                        siblingCardHeight = with(density) { size.height.toDp() }
-                    }
-                },
+            modifier = modifier,
             itemListComponent = itemListComponent,
             itemWithStats = item,
-            maxTitleLines = cardMaxTitleLines,
+            maxTitleLines = 2,
             commentCount = item.item.commentCount,
             onCommentClick = item.item.documentId?.takeIf { it.isNotBlank() }?.let { documentId ->
                 {
@@ -658,14 +619,36 @@ private fun ItemGrid(
         )
     }
 
-    val actions = if (pagingItems == null) {
-        rememberHomeActions(
+    if (pagingItems == null) {
+        HomeSectionGrid(
             listType = listType,
-            onManageCategories = onManageCategories,
-            onManualCreate = onManualCreate,
-            onAiCreate = onAiCreate.takeIf { showAiCreate },
+            style = listStyle,
+            sections = sections,
+            actions = rememberHomeActions(
+                listType = listType,
+                onManageCategories = onManageCategories,
+                onManualCreate = onManualCreate,
+                onAiCreate = onAiCreate.takeIf { showAiCreate },
+            ),
+            content = { index, item -> card(index, item, Modifier) },
         )
-    } else emptyList()
+        return
+    }
+
+    val gridState = rememberLazyStaggeredGridState()
+    val density = LocalDensity.current
+    // 创建卡片与最近一张普通卡片的实测高度对齐。
+    var siblingCardHeight by remember { mutableStateOf<Dp?>(null) }
+    val headPin = remember(listType.id, chipCategoryId) { HeadPin() }
+    val headFollow = remember(listType.id, chipCategoryId) {
+        HeadFollowConnection(
+            atHead = { gridState.isAtListHead() },
+            onUserSettled = { atHead ->
+                itemListComponent.setFollowsHead(listType, chipCategoryId, atHead)
+            },
+        )
+    }
+    PinListToNewestHead(headPin, gridState, pagingItems, itemListComponent, listType, chipCategoryId)
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
@@ -673,39 +656,34 @@ private fun ItemGrid(
             cacheWindow = cacheWindow,
             modifier = Modifier
                 .fillMaxHeight()
-                .then(scrollModifier),
+                .nestedScroll(headFollow),
             columns = itemGridSpec(listStyle, maxWidth).cells,
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
             verticalItemSpacing = AppTheme.dimens.contentGap,
             contentPadding = itemGridContentPadding(),
         ) {
-            if (pagingItems != null) {
-                items(
-                    count = pagingItems.itemCount,
-                    key = { pagingItemKey(pagingItems, it) },
-                    contentType = { listStyle },
-                ) { index ->
-                    pagingItems[index]?.let { card(index, it) }
+            items(
+                count = pagingItems.itemCount,
+                key = { pagingItemKey(pagingItems, it) },
+                contentType = { listStyle },
+            ) { index ->
+                pagingItems[index]?.let { item ->
+                    card(index, item, Modifier.animateItem().onSizeChanged { size ->
+                        if (size.height > 0) {
+                            siblingCardHeight = with(density) { size.height.toDp() }
+                        }
+                    })
                 }
-            } else {
-                homeSections(
-                    sections = sections,
-                    style = listStyle,
-                    collapsed = collapsed,
-                    onToggle = { key -> collapsed = if (key in collapsed) collapsed - key else collapsed + key },
-                    actions = actions,
-                    content = card,
-                )
             }
             // 加载/错误状态都不提示用户：有本地数据兜底且更新不频繁。
             // 保留 Loading 指示器，仅用于告知还有下一页在加载。
-            if (pagingItems?.loadState?.append is LoadState.Loading) {
+            if (pagingItems.loadState.append is LoadState.Loading) {
                 item(key = "append_loading", contentType = "append_loading") {
                     LoadingNextPageItem(modifier = Modifier)
                 }
             }
             // 仅多列保留整张创建卡片，紧凑布局的入口随快捷操作分组显示。
-            if (listStyle == ItemListStyle.Columns && listType != ListItemType.NORMAL) {
+            if (listType != ListItemType.NORMAL) {
                 item(
                     key = "append_create_choice_card",
                     contentType = "append_create_choice",

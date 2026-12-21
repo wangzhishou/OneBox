@@ -14,18 +14,17 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
+internal data class HomeCatalog(
+    val itemCount: Int,
+    val sections: List<HomeSection>,
+)
+
 internal data class HomeSection(
     val category: Category?,
-    val items: List<ItemWithCategoriesAndStats>,
+    val items: List<IndexedValue<ItemWithCategoriesAndStats>>,
 ) {
-    // 置顶项只在最前面的独立分组出现，取消置顶后回到原分类。
     val key = category?.let { "category_${it.id}" } ?: "pinned"
 }
-
-// Room 关联无序，跨语言用共享的 documentId 选主分类，和多列卡片的标签保持一致。
-private val primaryOrder = compareBy<Category>({ it.documentId == null }, { it.documentId }, { it.id })
-
-internal fun ItemWithCategoriesAndStats.primaryCategory() = categories.minWithOrNull(primaryOrder)
 
 internal class HomeCatalogRepository @Inject constructor(
     private val database: AppDatabase,
@@ -34,26 +33,32 @@ internal class HomeCatalogRepository @Inject constructor(
     suspend fun resolveResource(item: ItemEntity) =
         ItemResourceResolver.resolve(database, item.id, item.listType)
 
-    fun sections(type: ListItemType): Flow<List<HomeSection>> =
+    fun observe(type: ListItemType): Flow<HomeCatalog> =
         database.itemEntityDao().observeHomeCatalog(type.id)
             .distinctUntilChanged()
             .map { rows ->
-                val groups = linkedMapOf<Category?, MutableList<ItemWithCategoriesAndStats>>()
+                val groups = linkedMapOf<Category?, MutableList<IndexedValue<ItemWithCategoriesAndStats>>>()
+                var itemCount = 0
                 for (row in rows) {
                     if (!BaseUtils.isShowByIdString(row.item.miniProgramId) ||
                         BaseUtils.isHiddenId(row.item.id)
                     ) continue
                     val item = ItemWithCategoriesAndStats(row.item, row.categories, userState = row.userState)
-                    val category = if (item.isPinned) null else item.primaryCategory() ?: continue
-                    groups.getOrPut(category) { mutableListOf() }.add(item)
+                    // 同一条目在各分类和置顶组共享全局顺序，菜单的「移到最前」不能按组内位置判断。
+                    val entry = IndexedValue(itemCount++, item)
+                    if (item.isPinned) groups.getOrPut(null) { mutableListOf() }.add(entry)
+                    for (category in row.categories) {
+                        groups.getOrPut(category) { mutableListOf() }.add(entry)
+                    }
                 }
                 // 与多列的分类筛选顺序一致，组内沿用查询的置顶时间、推荐和更新时间顺序。
-                groups.map { (category, items) -> HomeSection(category, items) }
+                val sections = groups.map { (category, items) -> HomeSection(category, items) }
                     .sortedWith(
                         compareBy<HomeSection> { it.category != null }
                             .thenByDescending { it.category?.updatedAt }
                             .thenBy { it.category?.id }
                     )
+                HomeCatalog(itemCount, sections)
             }
             .flowOn(dispatchers.defaultDispatcher)
 }

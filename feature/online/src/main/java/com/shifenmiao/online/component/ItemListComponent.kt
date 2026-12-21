@@ -188,7 +188,7 @@ class ItemListComponent @AssistedInject internal constructor(
         }
     }
 
-    internal fun homeSections(listType: ListItemType) = homeCatalog.sections(listType)
+    internal fun observeHomeCatalog(listType: ListItemType) = homeCatalog.observe(listType)
 
     internal suspend fun resolveResource(item: ItemEntity) = homeCatalog.resolveResource(item)
 

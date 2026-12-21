@@ -105,23 +105,32 @@ fun LazyStaggeredGridScope.catalogItems(
     count: Int,
     style: ItemListStyle,
     itemKey: (Int) -> String,
-    capsuleBatchSize: Int = CapsuleBatchSize,
     content: @Composable LazyStaggeredGridItemScope.(Int) -> Unit,
 ) {
-    val batch = if (style == ItemListStyle.Capsule) capsuleBatchSize else 1
+    val batch = if (style == ItemListStyle.Capsule) CapsuleBatchSize else 1
     items(
         count = (count + batch - 1) / batch,
         key = { itemKey(it * batch) },
         contentType = { style },
     ) { group ->
-        val start = group * batch
-        if (batch == 1) {
-            content(start)
-        } else {
-            CompactItemGroup(minOf(batch, count - start)) { offset, _ ->
-                val index = start + offset
-                key(itemKey(index)) { content(index) }
-            }
+        CatalogItemBatch(group * batch, batch, count, itemKey) { content(it) }
+    }
+}
+
+@Composable
+internal fun CatalogItemBatch(
+    start: Int,
+    batch: Int,
+    count: Int,
+    itemKey: (Int) -> String,
+    content: @Composable (Int) -> Unit,
+) {
+    if (batch == 1) {
+        content(start)
+    } else {
+        CompactItemGroup(minOf(batch, count - start)) { offset, _ ->
+            val index = start + offset
+            key(itemKey(index)) { content(index) }
         }
     }
 }

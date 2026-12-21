@@ -43,7 +43,7 @@ import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.components.OperateBar
 import com.shifenmiao.common.handle.ItemScreenResolver
 import com.shifenmiao.core.R
-import com.wanbaohe.online.home.primaryCategory
+import com.shifenmiao.database.item.entity.Category
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.ListItemType
@@ -392,6 +392,10 @@ fun VerticalStaggeredCard(
         }
     }
 
+    // 仅多列卡片的单个标签需要选主分类。Room 关联无序，用跨语言稳定的 documentId 排序。
+    val category = remember(itemWithStats.categories) {
+        itemWithStats.categories.minWithOrNull(primaryCategoryOrder)
+    }
     GenericTonalCard(
         id = item.id,
         supportingContentColor = supportingContentColor,
@@ -417,9 +421,9 @@ fun VerticalStaggeredCard(
             OperateBar(
                 dataItem = item,
                 palette = resolvedPalette,
-                tagText = firstCategoryName(itemWithStats),
+                tagText = category?.name,
                 onTagClick = onCategoryClick?.let { handler ->
-                    { handler(firstCategoryId(itemWithStats)) }
+                    { handler(category?.id) }
                 },
                 commentCount = commentCount,
                 onCommentClick = onCommentClick,
@@ -428,8 +432,4 @@ fun VerticalStaggeredCard(
     )
 }
 
-private fun firstCategoryName(item: ItemWithCategoriesAndStats): String? =
-    item.primaryCategory()?.name
-
-private fun firstCategoryId(item: ItemWithCategoriesAndStats): Int? =
-    item.primaryCategory()?.id
+private val primaryCategoryOrder = compareBy<Category>({ it.documentId == null }, { it.documentId }, { it.id })
