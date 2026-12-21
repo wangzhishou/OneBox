@@ -501,21 +501,36 @@ abstract class FeatureDatabase : RoomDatabase() {
          */
         private fun seedMarkTodoPresets(context: Context, db: SupportSQLiteDatabase) {
             val now = System.currentTimeMillis()
-            db.execSQL(
-                """
-                INSERT OR IGNORE INTO marktodo_category
-                    (id, title, icon_key, description, color_argb, is_pinned, sort_order, created_at, updated_at)
-                VALUES (?, ?, ?, NULL, ?, 0, 0, ?, ?)
-                """.trimIndent(),
-                arrayOf<Any>(
-                    "default_theme",
-                    context.getString(R.string.marktodo_preset_category_title),
-                    "StarBorder",
-                    -7643914,
-                    now,
-                    now
-                )
+            val dueDate2027 = java.util.Calendar.getInstance().apply {
+                set(2027, java.util.Calendar.DECEMBER, 31, 0, 0, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }.timeInMillis
+
+            val presetCategories = listOf(
+                Triple("preset_2027_goals", R.string.marktodo_preset_cat_2027_title, R.string.marktodo_preset_cat_2027_desc) to "Flag",
+                Triple("preset_life_goals", R.string.marktodo_preset_cat_life_title, R.string.marktodo_preset_cat_life_desc) to "Compass",
             )
+            presetCategories.forEachIndexed { index, (meta, iconKey) ->
+                val (categoryId, titleRes, descRes) = meta
+                db.execSQL(
+                    """
+                    INSERT OR IGNORE INTO marktodo_category
+                        (id, title, icon_key, description, color_argb, is_pinned, sort_order, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, NULL, 0, ?, ?, ?)
+                    """.trimIndent(),
+                    arrayOf<Any>(
+                        categoryId,
+                        context.getString(titleRes),
+                        iconKey,
+                        context.getString(descRes),
+                        index,
+                        now,
+                        now
+                    )
+                )
+            }
+
+            // 保留收集箱引导待办
             db.execSQL(
                 """
                 INSERT OR IGNORE INTO marktodo_task
@@ -532,23 +547,95 @@ abstract class FeatureDatabase : RoomDatabase() {
                     now
                 )
             )
+
+            val tagWork = context.getString(R.string.marktodo_preset_tag_work)
+            val tagStudy = context.getString(R.string.marktodo_preset_tag_study)
+            val tagLife = context.getString(R.string.marktodo_preset_tag_life)
+            val tagHealth = context.getString(R.string.marktodo_preset_tag_health)
+            val tagTravel = context.getString(R.string.marktodo_preset_tag_travel)
+
+            val goals2027 = listOf(
+                R.string.marktodo_preset_2027_1 to tagHealth,
+                R.string.marktodo_preset_2027_2 to tagStudy,
+                R.string.marktodo_preset_2027_3 to tagStudy,
+                R.string.marktodo_preset_2027_4 to tagHealth,
+                R.string.marktodo_preset_2027_5 to tagLife,
+                R.string.marktodo_preset_2027_6 to tagTravel,
+                R.string.marktodo_preset_2027_7 to tagLife,
+                R.string.marktodo_preset_2027_8 to tagWork,
+                R.string.marktodo_preset_2027_9 to tagLife,
+                R.string.marktodo_preset_2027_10 to tagLife,
+            )
+            goals2027.forEachIndexed { index, (titleRes, tagName) ->
+                db.execSQL(
+                    """
+                    INSERT OR IGNORE INTO marktodo_task
+                        (id, category_id, title, note, start_date, due_date, has_due_time, tags, is_completed, is_starred, sort_order, created_at, updated_at, deleted_at)
+                    VALUES (?, ?, ?, NULL, ?, ?, 0, ?, 0, 0, ?, ?, ?, NULL)
+                    """.trimIndent(),
+                    arrayOf<Any?>(
+                        "preset_2027_${index + 1}",
+                        "preset_2027_goals",
+                        context.getString(titleRes),
+                        now,
+                        dueDate2027,
+                        tagName,
+                        index,
+                        now,
+                        now
+                    )
+                )
+            }
+
+            val lifeGoals = listOf(
+                R.string.marktodo_preset_life_1 to tagTravel,
+                R.string.marktodo_preset_life_2 to tagStudy,
+                R.string.marktodo_preset_life_3 to tagTravel,
+                R.string.marktodo_preset_life_4 to tagLife,
+                R.string.marktodo_preset_life_5 to tagStudy,
+                R.string.marktodo_preset_life_6 to tagLife,
+                R.string.marktodo_preset_life_7 to tagLife,
+                R.string.marktodo_preset_life_8 to tagLife,
+                R.string.marktodo_preset_life_9 to tagLife,
+                R.string.marktodo_preset_life_10 to tagLife,
+            )
+            lifeGoals.forEachIndexed { index, (titleRes, tagName) ->
+                db.execSQL(
+                    """
+                    INSERT OR IGNORE INTO marktodo_task
+                        (id, category_id, title, note, start_date, due_date, has_due_time, tags, is_completed, is_starred, sort_order, created_at, updated_at, deleted_at)
+                    VALUES (?, ?, ?, NULL, ?, NULL, 0, ?, 0, 0, ?, ?, ?, NULL)
+                    """.trimIndent(),
+                    arrayOf<Any?>(
+                        "preset_life_${index + 1}",
+                        "preset_life_goals",
+                        context.getString(titleRes),
+                        now,
+                        tagName,
+                        index,
+                        now,
+                        now
+                    )
+                )
+            }
+
             val tagNames = listOf(
-                "preset_work" to R.string.marktodo_preset_tag_work,
-                "preset_study" to R.string.marktodo_preset_tag_study,
-                "preset_life" to R.string.marktodo_preset_tag_life,
-                "preset_health" to R.string.marktodo_preset_tag_health,
-                "preset_travel" to R.string.marktodo_preset_tag_travel,
+                "preset_work" to tagWork,
+                "preset_study" to tagStudy,
+                "preset_life" to tagLife,
+                "preset_health" to tagHealth,
+                "preset_travel" to tagTravel,
             )
             // 与 feature/marktodo 的 PRESET_TAG_COLORS / PresetTagColors 保持一致
             val tagColors = listOf(-10777105, -7643914, -1292135, -15681151, -680437)
-            tagNames.forEachIndexed { index, (tagId, nameRes) ->
+            tagNames.forEachIndexed { index, (tagId, tagName) ->
                 db.execSQL(
                     """
                     INSERT OR IGNORE INTO marktodo_tag
                         (id, name, color_argb, sort_order, is_preset, created_at, updated_at)
                     VALUES (?, ?, ?, ?, 1, ?, ?)
                     """.trimIndent(),
-                    arrayOf<Any>(tagId, context.getString(nameRes), tagColors[index], index, now, now)
+                    arrayOf<Any>(tagId, tagName, tagColors[index], index, now, now)
                 )
             }
         }
