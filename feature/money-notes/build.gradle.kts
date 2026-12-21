@@ -9,6 +9,7 @@ android.namespace = "com.wanbaohe.moneynotes"
 
 dependencies {
     api(projects.core.base)
+    implementation(libs.androidxCore)
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.feature.common)
