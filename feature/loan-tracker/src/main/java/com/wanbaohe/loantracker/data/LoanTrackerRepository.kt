@@ -15,6 +15,12 @@ class LoanTrackerRepository @Inject constructor(
     fun getAll(): List<LoanTrackerLoan> = store.load()
 
     @Synchronized
+    fun exportEncryptedBackup(passphrase: CharArray): ByteArray = store.exportEncryptedBackup(passphrase)
+
+    @Synchronized
+    fun importEncryptedBackup(bytes: ByteArray, passphrase: CharArray) = store.importEncryptedBackup(bytes, passphrase)
+
+    @Synchronized
     fun upsert(loan: LoanTrackerLoan) {
         val current = store.load().toMutableList()
         val index = current.indexOfFirst { it.id == loan.id }
