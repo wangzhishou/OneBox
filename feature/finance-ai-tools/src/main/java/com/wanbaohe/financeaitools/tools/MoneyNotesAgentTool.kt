@@ -47,7 +47,7 @@ class MoneyNotesAgentTool @Inject constructor(
     override val maxResultLength = 16_000
     override val parametersSchema = ToolParameters(
         properties = mapOf(
-            "action" to ToolParameterProperty("string", "Action to perform.", enum = listOf("summary", "add_note", "record_payment", "delete_note")),
+            "action" to ToolParameterProperty("string", "Action to perform.", enum = listOf("summary", "add_note", "edit_note", "record_payment", "delete_note")),
             "noteId" to ToolParameterProperty("string", "Existing Money Note ID."),
             "direction" to ToolParameterProperty("string", "pay or collect.", enum = listOf("pay", "collect")),
             "personName" to ToolParameterProperty("string", "Person's name."),
@@ -73,6 +73,7 @@ class MoneyNotesAgentTool @Inject constructor(
             when (json.getString("action").lowercase()) {
                 "summary" -> summary(context)
                 "add_note" -> addNote(json, context)
+                "edit_note" -> editNote(json, context)
                 "record_payment" -> recordPayment(json, context)
                 "delete_note" -> deleteNote(json, context)
                 else -> AgentToolResult("Unknown Money Notes action.", true)
@@ -148,6 +149,45 @@ class MoneyNotesAgentTool @Inject constructor(
         ) return AgentToolResult("You declined. No Money Note was created.")
         withContext(Dispatchers.IO) { repository.upsert(note) }
         return AgentToolResult("Money Note created in encrypted local storage. ID: " + note.id + "; person: " + person + "; principal: " + money(principal) + ".")
+    }
+
+    private suspend fun editNote(json: JSONObject, context: AgentToolExecutionContext): AgentToolResult {
+        val noteId = json.getString("noteId")
+        val principal = if (json.has("principalRupees")) paise(json, "principalRupees") else null
+        val rate = if (json.has("interestRatePercent")) {
+            BigDecimal(json.get("interestRatePercent").toString()).movePointRight(2).intValueExact()
+        } else null
+        val startDate = json.optString("startDate").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+        val person = json.optString("personName").takeIf { it.isNotBlank() }
+        val loanType = json.optString("loanType").takeIf { it.isNotBlank() }?.let { MoneyNoteLoanType.valueOf(it.uppercase()) }
+        val description = if (json.has("description")) json.optString("description") else null
+        if (principal == null && rate == null && startDate == null && person == null && loanType == null && description == null) {
+            return AgentToolResult("Provide at least one Money Note field to update.", true)
+        }
+        if (!confirm(
+                context,
+                "Edit Money Note?",
+                "Update Money Note ID " + noteId +
+                    (person?.let { "; person: " + it } ?: "") +
+                    (principal?.let { "; principal: " + money(it) } ?: "") +
+                    (rate?.let { "; annual simple interest: " + (it / 100.0) + "%" } ?: "") +
+                    (startDate?.let { "; start date: " + it } ?: "") +
+                    (loanType?.let { "; type: " + it.name } ?: "") +
+                    ". The existing payment ledger is retained and revalidated. This changes encrypted local data.",
+            )
+        ) return AgentToolResult("You declined. The Money Note was not changed.")
+        val existing = withContext(Dispatchers.IO) { repository.getAll().firstOrNull { it.id == noteId } }
+            ?: return AgentToolResult("Money Note not found. No changes were made.", true)
+        val updated = existing.copy(
+            personName = person ?: existing.personName,
+            principalPaise = principal ?: existing.principalPaise,
+            startDate = startDate ?: existing.startDate,
+            description = description ?: existing.description,
+            interestRateBasisPoints = rate ?: existing.interestRateBasisPoints,
+            loanType = loanType ?: existing.loanType,
+        )
+        withContext(Dispatchers.IO) { repository.upsert(updated) }
+        return AgentToolResult("Money Note " + noteId + " was updated in encrypted local storage; its payment ledger was preserved.")
     }
 
     private suspend fun recordPayment(json: JSONObject, context: AgentToolExecutionContext): AgentToolResult {
