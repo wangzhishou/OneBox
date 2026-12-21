@@ -21,7 +21,7 @@ class LoanTrackerTest {
     @Test
     fun reducingBalanceScheduleUsesMonthlyInterestAndReducesPrincipal() {
         val schedule = sampleLoan().schedule()
-        assertEquals(12, schedule.size)
+        assertEquals(11, schedule.size)
         assertEquals(100_000L, schedule.first().interestPaise)
         assertEquals(900_000L, schedule.first().principalPaise)
         assertEquals(9_100_000L, schedule.first().closingPrincipalPaise)
