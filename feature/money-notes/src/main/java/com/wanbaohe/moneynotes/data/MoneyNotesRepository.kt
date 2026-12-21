@@ -20,6 +20,9 @@ class MoneyNotesRepository @Inject constructor(
     @Synchronized
     fun importEncryptedBackup(bytes: ByteArray, passphrase: CharArray) {
         val restored = store.decryptEncryptedBackup(bytes, passphrase)
+        require(restored.map { it.id }.distinct().size == restored.size) {
+            "Backup contains duplicate Money Note IDs and cannot be restored."
+        }
         restored.forEach { MoneyNotesInterest.validateLedger(it) }
         store.save(restored)
     }
