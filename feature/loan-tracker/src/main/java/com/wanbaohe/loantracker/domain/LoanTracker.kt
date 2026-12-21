@@ -169,7 +169,9 @@ data class LoanTrackerLoan(
                 annualRateBasisPoints = saved.annualRateBasisPoints ?: generated.annualRateBasisPoints,
             )
         }
-        return paidRows + merged
+        return (paidRows.filter { it.installmentNumber <= effectivePaidCount } + merged)
+            .distinctBy { it.installmentNumber }
+            .sortedBy { it.installmentNumber }
     }
 
     fun nextUnpaidDueDate(today: LocalDate = LocalDate.now()): LocalDate? =
