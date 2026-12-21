@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
@@ -502,7 +503,7 @@ private fun MoneyNoteDateField(label: String, date: String, onDateChange: (Strin
         label = { Text(label) },
         trailingIcon = {
             IconButton(onClick = { showPicker = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = "Choose date")
+                Icon(Icons.Default.CalendarMonth, contentDescription = "Choose date")
             }
         },
         modifier = Modifier.fillMaxWidth().clickable { showPicker = true },
