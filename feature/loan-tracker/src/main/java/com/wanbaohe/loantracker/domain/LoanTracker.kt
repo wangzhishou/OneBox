@@ -208,6 +208,10 @@ object LoanTrackerMath {
         require(amountPaise > 0L) { "Payment must be greater than zero" }
         require(date >= loan.startDate) { "Payment date cannot be before the loan start date" }
         require(installment.status != LoanInstallmentStatus.PAID) { "This installment is already paid" }
+        val nextUnpaidNumber = loan.schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }?.installmentNumber
+        require(nextUnpaidNumber == installment.installmentNumber) {
+            "Record EMI payments against the next unpaid installment to keep the reducing-balance schedule accurate"
+        }
         val interestAlreadyPaid = loan.payments
             .filter { it.installmentDate == installment.dueDate }
             .sumOf { it.interestPortionPaise }
