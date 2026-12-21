@@ -125,7 +125,8 @@ class EncryptedLoanTrackerStore @Inject constructor(
                 .put("documentForeclosureCharge", loan.documentForeclosureCharge ?: JSONObject.NULL)
                 .put("documentBounceCharge", loan.documentBounceCharge ?: JSONObject.NULL)
                 .put("documentIllustrative", loan.documentIllustrative)
-                .put("documentWarnings", JSONArray(loan.documentWarnings)))
+                .put("documentWarnings", JSONArray(loan.documentWarnings))
+                .put("remindersEnabled", loan.remindersEnabled))
         }
         return array.toString()
     }
@@ -197,6 +198,7 @@ class EncryptedLoanTrackerStore @Inject constructor(
                 documentWarnings = item.optJSONArray("documentWarnings")?.let { warnings ->
                     (0 until warnings.length()).map { warnings.getString(it) }
                 } ?: emptyList(),
+                remindersEnabled = item.optBoolean("remindersEnabled", true),
             )
         }
     }
