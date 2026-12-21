@@ -73,6 +73,7 @@ data class LoanTrackerLoan(
     val documentBounceCharge: String? = null,
     val documentIllustrative: Boolean = false,
     val documentWarnings: List<String> = emptyList(),
+    val remindersEnabled: Boolean = true,
 ) {
     init {
         require(lender.isNotBlank()) { "Lender name is required" }
@@ -111,7 +112,8 @@ data class LoanTrackerLoan(
         val paidRows = installments.filter { it.status == LoanInstallmentStatus.PAID }
             .sortedBy { it.installmentNumber }
         if (outstandingPrincipalPaise == 0L || monthlyEmiPaise == 0L) return paidRows
-        val maxMonths = if (totalPayments > 0) (totalPayments - paymentsMade).coerceAtLeast(0) else 600
+        val effectivePaidCount = maxOf(paymentsMade, paidRows.maxOfOrNull { it.installmentNumber } ?: 0)
+        val maxMonths = if (totalPayments > 0) (totalPayments - effectivePaidCount).coerceAtLeast(0) else 600
         if (maxMonths == 0) return paidRows
         var balance = outstandingPrincipalPaise
         val monthlyRate = BigDecimal.valueOf(annualInterestRateBasisPoints.toLong())
@@ -127,7 +129,7 @@ data class LoanTrackerLoan(
             val closing = balance - principal
             val date = nextDueDate.plusMonths(month.toLong())
             rows += LoanTrackerInstallment(
-                installmentNumber = paymentsMade + month + 1,
+                installmentNumber = effectivePaidCount + month + 1,
                 dueDate = date,
                 amountPaise = amount,
                 principalPaise = principal,
