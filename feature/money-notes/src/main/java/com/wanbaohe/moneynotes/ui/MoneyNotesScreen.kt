@@ -20,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.wanbaohe.moneynotes.data.MoneyNotesRepository
 import com.wanbaohe.moneynotes.domain.MoneyNote
@@ -57,6 +59,10 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import com.wanbaohe.moneynotes.reminders.GoldLoanInterestReminderReceiver
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,11 +88,25 @@ fun MoneyNotesScreen(
     var pendingBackupBytes by remember { mutableStateOf<ByteArray?>(null) }
     var confirmBackupImport by remember { mutableStateOf(false) }
     var backupStatus by remember { mutableStateOf("") }
+    var goldRemindersEnabled by remember { mutableStateOf(GoldLoanInterestReminderReceiver.isEnabled(context)) }
+
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            goldRemindersEnabled = true
+            GoldLoanInterestReminderReceiver.setEnabled(context, true, notes)
+        } else {
+            goldRemindersEnabled = false
+            GoldLoanInterestReminderReceiver.setEnabled(context, false, notes)
+        }
+    }
 
     fun reload() {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { repository.getAll() } }
-                .onSuccess { notes = it }
+                .onSuccess {
+                    notes = it
+                    GoldLoanInterestReminderReceiver.sync(context, it)
+                }
                 .onFailure { error = it.message ?: "Unable to read encrypted Money Notes" }
         }
     }
@@ -166,6 +186,37 @@ fun MoneyNotesScreen(
                         Box {
                             IconButton(onClick = { overflowMenu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More options") }
                             DropdownMenu(expanded = overflowMenu, onDismissRequest = { overflowMenu = false }) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Checkbox(
+                                                checked = goldRemindersEnabled,
+                                                onCheckedChange = { enabled ->
+                                                    if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                                                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                                    ) {
+                                                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                    } else {
+                                                        goldRemindersEnabled = enabled
+                                                        GoldLoanInterestReminderReceiver.setEnabled(context, enabled, notes)
+                                                    }
+                                                },
+                                            )
+                                            Text("Gold Loan interest reminders")
+                                        }
+                                    },
+                                    onClick = {
+                                        val enabled = !goldRemindersEnabled
+                                        if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        } else {
+                                            goldRemindersEnabled = enabled
+                                            GoldLoanInterestReminderReceiver.setEnabled(context, enabled, notes)
+                                        }
+                                    },
+                                )
                                 DropdownMenuItem(text = { Text("Export encrypted backup") }, onClick = {
                                     overflowMenu = false
                                     backupPassphrase = ""
@@ -237,7 +288,17 @@ fun MoneyNotesScreen(
             onSave = { note ->
                 scope.launch {
                     runCatching { withContext(Dispatchers.IO) { repository.upsert(note) } }
-                        .onSuccess { creating = false; editor = null; error = null; reload() }
+                        .onSuccess {
+                        if (note.loanType == MoneyNoteLoanType.GOLD_LOAN && Build.VERSION.SDK_INT >= 33 &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        creating = false
+                        editor = null
+                        error = null
+                        reload()
+                    }
                         .onFailure { error = it.message ?: "Unable to save record" }
                 }
             },
