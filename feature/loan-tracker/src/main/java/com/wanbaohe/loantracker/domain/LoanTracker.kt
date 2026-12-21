@@ -219,7 +219,10 @@ object LoanTrackerMath {
         }
         val paidTotal = Math.addExact(installment.paidAmountPaise, amountPaise)
         val isFullyPaid = paidTotal >= installment.effectiveAmountPaise
-        val updatedRows = loan.schedule().map { row ->
+        val currentSchedule = loan.schedule()
+        val isNextUnpaidInstallment = currentSchedule.firstOrNull { it.status != LoanInstallmentStatus.PAID }
+            ?.installmentNumber == installment.installmentNumber
+        val updatedRows = currentSchedule.map { row ->
             if (row.installmentNumber == installment.installmentNumber) {
                 row.copy(
                     status = if (isFullyPaid) LoanInstallmentStatus.PAID else LoanInstallmentStatus.PARTIALLY_PAID,
@@ -236,10 +239,15 @@ object LoanTrackerMath {
             installmentDate = installment.dueDate,
             note = note,
         )
+        var contiguousPaidCount = loan.paymentsMade
+        while (updatedRows.firstOrNull { it.installmentNumber == contiguousPaidCount + 1 }?.status == LoanInstallmentStatus.PAID) {
+            contiguousPaidCount++
+        }
+        val nextUnpaidDate = updatedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.effectiveDate
         return loan.copy(
             outstandingPrincipalPaise = (loan.outstandingPrincipalPaise - principalPaid).coerceAtLeast(0L),
-            nextDueDate = if (isFullyPaid) installment.effectiveDate.plusMonths(1) else loan.nextDueDate,
-            paymentsMade = loan.paymentsMade + if (isFullyPaid) 1 else 0,
+            nextDueDate = nextUnpaidDate ?: if (isFullyPaid) installment.effectiveDate.plusMonths(1) else loan.nextDueDate,
+            paymentsMade = contiguousPaidCount,
             installments = updatedRows,
             payments = loan.payments + payment,
         )
