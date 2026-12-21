@@ -228,20 +228,17 @@ fun FloatingRobotDragController(
                     kitesOnLeft = kitesOnLeft,
                     bubbleTipState = bubbleTipState,
                     onRobotClick = {
-                        if (isStreaming) {
+                        if (showQuickMenu) {
                             showQuickMenu = false
-                            openAiChat()
                         } else {
-                            showQuickMenu = !showQuickMenu
-                            if (showQuickMenu) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            }
+                            openAiChat()
                         }
                     },
                     onLongPress = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        showQuickMenu = false
-                        openAiChat()
+                        if (!isStreaming) {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            showQuickMenu = !showQuickMenu
+                        }
                     },
                     onCompletedBubbleClick = openAiChat,
                     modifier = Modifier

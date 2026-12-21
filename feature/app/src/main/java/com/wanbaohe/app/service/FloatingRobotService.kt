@@ -55,7 +55,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -180,9 +180,9 @@ private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {
  * 跨所有 App 的系统级悬浮助手服务（SYSTEM_ALERT_WINDOW + specialUse 前台保活）。
  *
  * 与应用内悬浮助手共享同一套视觉、手势与状态流：
- * - 单击展开 [AssistantKiteQuickMenuStage]（全量复用 [QuickLaunchAction] 的 Glass 放风筝菜单 + 全屏模糊遮罩），长按直达 AI 聊天浮层；
+ * - 单击直达 AI 聊天浮层，长按展开 [AssistantKiteQuickMenuStage]（全量复用 [QuickLaunchAction] 的 Glass 放风筝菜单 + 全屏模糊遮罩）；
  * - 独立悬浮气泡窗口复用 [AdaptiveSpeechBubble]（不挤占机器人窗口尺寸，四向自适应防出屏，实时订阅 [AssistantLiveStatusBus]）；
- * - 缓存屏幕安全尺寸、按 Choreographer 合批拖拽 IPC、支持平滑贴边半隐藏（首点探出、再点放风筝）及熄屏/贴边严格停帧省电。
+ * - 缓存屏幕安全尺寸、按 Choreographer 合批拖拽 IPC、支持平滑贴边半隐藏（首点探出、再点进对话）及熄屏/贴边严格停帧省电。
  */
 class FloatingRobotService : Service() {
     private lateinit var windowManager: WindowManager
@@ -458,12 +458,6 @@ class FloatingRobotService : Service() {
                         menuExpanded = showQuickMenu,
                         windowExpandedForMenu = menuWindowExpanded,
                         onDismissMenu = { requestCloseQuickMenu() },
-                        onOpenAiChat = {
-                            performHaptic(HapticFeedbackConstants.LONG_PRESS)
-                            requestCloseQuickMenu()
-                            triggerBurstMotion(RobotMotion.Waving, 700L)
-                            launchOneBoxAction(QuickLaunchAction.AI_CHAT)
-                        },
                         onCollapseMenuFinished = { finalizeQuickMenuCollapse() },
                         onAction = { kiteAction -> handleQuickAction(kiteAction) },
                     )
@@ -561,7 +555,6 @@ class FloatingRobotService : Service() {
         menuExpanded: Boolean,
         windowExpandedForMenu: Boolean,
         onDismissMenu: () -> Unit,
-        onOpenAiChat: () -> Unit,
         onCollapseMenuFinished: () -> Unit,
         onAction: (AssistantKiteAction) -> Unit,
     ) {
@@ -599,11 +592,10 @@ class FloatingRobotService : Service() {
                         modifier = Modifier
                             .offset { menuAnchorScreenOffset }
                             .size(COLLAPSED_SIZE_DP.dp)
-                            .combinedClickable(
+                            .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
                                 onClick = onDismissMenu,
-                                onLongClick = onOpenAiChat,
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -1038,12 +1030,11 @@ class FloatingRobotService : Service() {
                 velocityTracker = VelocityTracker.obtain().apply { addMovement(event) }
 
                 longPressRunnable = Runnable {
-                    if (!isMoving) {
+                    if (!isMoving && !AssistantLiveStatusBus.status.value.isActiveOutsideChat) {
                         longPressTriggered = true
                         performHaptic(HapticFeedbackConstants.LONG_PRESS)
-                        if (showQuickMenu) requestCloseQuickMenu()
-                        triggerBurstMotion(RobotMotion.Waving, 700L)
-                        launchOneBoxAction(QuickLaunchAction.AI_CHAT)
+                        openQuickMenu()
+                        triggerBurstMotion(RobotMotion.Waving, 650L)
                     }
                 }
                 mainHandler.postDelayed(longPressRunnable!!, LONG_PRESS_TIMEOUT_MS)
@@ -1116,15 +1107,10 @@ class FloatingRobotService : Service() {
                             scheduleIdlePeek()
                         } else if (showQuickMenu) {
                             requestCloseQuickMenu()
-                        } else if (AssistantLiveStatusBus.status.value.isActiveOutsideChat) {
-                            // AI 后台流式回答中单击直达聊天查看进度
+                        } else {
                             triggerBurstMotion(RobotMotion.Waving, 700L)
                             launchOneBoxAction(QuickLaunchAction.AI_CHAT)
                             scheduleIdlePeek()
-                        } else {
-                            performHaptic(HapticFeedbackConstants.CLOCK_TICK)
-                            openQuickMenu()
-                            triggerBurstMotion(RobotMotion.Waving, 650L)
                         }
                     } else {
                         scheduleIdlePeek()

@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +74,7 @@ private enum class RobotVisualMode {
 /**
  * 纯净的悬浮助手本体组件：
  * - 尺寸严格等于 `robotState.size`（彻底剥离气泡占位高度，避免顶部提前反弹）；
- * - 去掉 `onDoubleTap` 监听，单击 0ms 响应展开「放风筝」快捷菜单，长按直达 AI 聊天浮层；
+ * - 去掉 `onDoubleTap` 监听，单击 0ms 响应直达 AI 聊天浮层，长按展开「放风筝」快捷菜单；
  * - 说话气泡与「放风筝」快捷菜单由外层 [com.shifenmiao.common.components.FloatingRobotDragController] 作为独立浮层锚定渲染。
  */
 @Composable
@@ -210,7 +211,7 @@ fun FloatingRobot(
         }
     }
 
-    // 不绑定 onDoubleTap，确保单击 0ms 立即响应展开快捷菜单，长按直达 AI 聊天
+    // 不绑定 onDoubleTap，确保单击 0ms 立即响应直达 AI 聊天，长按展开快捷菜单
     val stableOnTap = remember(onRobotClick, bubbleTipState) {
         {
             visualMode = RobotVisualMode.Normal
@@ -320,13 +321,16 @@ private fun RobotBody(
         }
     }
 
+    val latestOnTap by rememberUpdatedState(onTap)
+    val latestOnLongPress by rememberUpdatedState(onLongPress)
+
     Box(
         modifier = Modifier
             .size(robotState.size)
-            .pointerInput(onTap, onLongPress) {
+            .pointerInput(Unit) {
                 detectTapGestures(
-                    onTap = { onTap() },
-                    onLongPress = { onLongPress() },
+                    onTap = { latestOnTap() },
+                    onLongPress = { latestOnLongPress() },
                 )
             },
         contentAlignment = Alignment.Center,
