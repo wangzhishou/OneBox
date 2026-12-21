@@ -92,7 +92,7 @@ data class LoanTrackerLoan(
             .sortedBy { it.installmentNumber }
         if (outstandingPrincipalPaise == 0L || monthlyEmiPaise == 0L) return paidRows
         val maxMonths = if (totalPayments > 0) (totalPayments - paymentsMade).coerceAtLeast(0) else 600
-        if (maxMonths == 0) return emptyList()
+        if (maxMonths == 0) return paidRows
         var balance = outstandingPrincipalPaise
         val monthlyRate = BigDecimal.valueOf(annualInterestRateBasisPoints.toLong())
             .divide(BigDecimal.valueOf(10_000L * 12L), 18, RoundingMode.HALF_UP)
@@ -132,11 +132,12 @@ data class LoanTrackerLoan(
     }
 
     fun nextUnpaidDueDate(today: LocalDate = LocalDate.now()): LocalDate? =
-        schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }?.effectiveDate
+        schedule().firstOrNull { statusFor(it, today) != LoanInstallmentStatus.PAID }?.effectiveDate
 
     fun statusFor(installment: LoanTrackerInstallment, today: LocalDate = LocalDate.now()): LoanInstallmentStatus =
         when {
             installment.status == LoanInstallmentStatus.PAID -> LoanInstallmentStatus.PAID
+            installment.status == LoanInstallmentStatus.PARTIALLY_PAID -> LoanInstallmentStatus.PARTIALLY_PAID
             installment.effectiveDate.isBefore(today) -> LoanInstallmentStatus.OVERDUE
             else -> LoanInstallmentStatus.UPCOMING
         }
@@ -148,7 +149,10 @@ object LoanTrackerMath {
             .fold(0L) { total, row -> Math.addExact(total, row.remainingAmountPaise) }
 
     fun calculateEstimatedRemainingInterest(loan: LoanTrackerLoan): Long =
-        loan.schedule().fold(0L) { total, row -> Math.addExact(total, row.interestPaise) }
+        loan.schedule().filter { it.status != LoanInstallmentStatus.PAID }.fold(0L) { total, row ->
+            val paid = loan.payments.filter { it.installmentDate == row.dueDate }.sumOf { it.interestPortionPaise }
+            Math.addExact(total, (row.interestPaise - paid).coerceAtLeast(0L))
+        }
 
     fun recordPayment(
         loan: LoanTrackerLoan,
@@ -194,4 +198,5 @@ object LoanTrackerMath {
             installments = updatedRows,
             payments = loan.payments + payment,
         )
-    }}
+    }
+}
