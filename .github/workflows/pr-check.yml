@@ -6,6 +6,8 @@ name: PR check
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [feature/money-notes]
   workflow_dispatch:
 
 concurrency:
