@@ -16,6 +16,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
@@ -44,6 +56,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -256,8 +271,20 @@ fun MoneyNotesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SummaryCard("I Need to Pay", payTotal, Modifier.weight(1f))
-                SummaryCard("I Need to Collect", collectTotal, Modifier.weight(1f))
+                SummaryCard(
+                    "I Need to Pay",
+                    payTotal,
+                    notes.count { it.direction == MoneyNoteDirection.I_NEED_TO_PAY && it.balance(today).totalPaise > 0L }.toString() + " Active",
+                    Modifier.weight(1f),
+                    Icons.Default.ArrowUpward,
+                )
+                SummaryCard(
+                    "I Need to Collect",
+                    collectTotal,
+                    notes.count { it.direction == MoneyNoteDirection.I_NEED_TO_COLLECT && it.balance(today).totalPaise > 0L }.toString() + " Active",
+                    Modifier.weight(1f),
+                    Icons.Default.ArrowDownward,
+                )
             }
             TabRow(selectedTabIndex = selectedTab) {
                 listOf("All", "Pay", "Collect", "History").forEachIndexed { index, title ->
@@ -269,24 +296,42 @@ fun MoneyNotesScreen(
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(visible, key = { it.id }) { note ->
+                        val balance = note.balance(today)
+                        val statusColor = when (note.status(today)) {
+                            MoneyNoteStatus.PENDING -> Color(0xFFB7791F)
+                            MoneyNoteStatus.PARTIALLY_PAID -> Color(0xFF8B5CF6)
+                            MoneyNoteStatus.SETTLED -> Color(0xFF15965F)
+                        }
                         Card(
                             modifier = Modifier.fillMaxWidth().clickable { selected = note },
-                            colors = CardDefaults.cardColors(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            shape = RoundedCornerShape(18.dp),
                         ) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(note.personName, style = MaterialTheme.typography.titleMedium)
-                                    Text(formatMoney(note.balance(today).totalPaise), style = MaterialTheme.typography.titleMedium)
-                                }
-                                Text("${note.loanType.name.replace('_', ' ')} · ${note.direction.name.replace("I_NEED_TO_", "")}")
-                                Text("Principal: ${formatMoney(note.balance(today).principalPaise)} · Interest: ${formatMoney(note.balance(today).unpaidInterestPaise)}")
-                                Text("Started ${note.startDate} · ${note.interestRateBasisPoints / 100.0}% p.a.")
-                                if (note.payments.isNotEmpty()) Text("${note.payments.size} payment(s) · ${note.status(today).name.replace('_', ' ')}")
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = { selected = note }) { Text("Details") }
-                                    if (note.balance(today).totalPaise > 0L) {
-                                        TextButton(onClick = { paymentTarget = note }) { Text("Record payment") }
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(14.dp)) {
+                                        Icon(moneyNoteTypeIcon(note.loanType), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(10.dp).size(23.dp))
                                     }
+                                    Column(Modifier.weight(1f).padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(note.loanType.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        Text(note.personName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("Started: " + note.startDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(formatMoney(balance.totalPaise), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Surface(color = statusColor.copy(alpha = 0.12f), shape = RoundedCornerShape(9.dp)) {
+                                            Text(note.status(today).name.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp), color = statusColor, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                }
+                                Text("Principal: " + formatMoney(balance.principalPaise) + " · Interest: " + formatMoney(balance.unpaidInterestPaise), style = MaterialTheme.typography.bodySmall)
+                                if (note.interestRateBasisPoints > 0) {
+                                    Text((note.interestRateBasisPoints / 100.0).toString() + "% per year · interest updates daily", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(onClick = { selected = note }) { Text("View details") }
+                                    Spacer(Modifier.weight(1f))
+                                    if (balance.totalPaise > 0L) TextButton(onClick = { paymentTarget = note }) { Icon(Icons.Default.Payments, null); Spacer(Modifier.width(4.dp)); Text("Record Payment") }
                                 }
                             }
                         }
@@ -323,27 +368,63 @@ fun MoneyNotesScreen(
     selected?.let { note ->
         AlertDialog(
             onDismissRequest = { selected = null },
-            title = { Text(note.personName) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Principal remaining: ${formatMoney(note.balance(today).principalPaise)}")
-                    Text("Interest due: ${formatMoney(note.balance(today).unpaidInterestPaise)}")
-                    Text("Total outstanding: ${formatMoney(note.balance(today).totalPaise)}")
-                    Text("Description: ${note.description.ifBlank { "None" }}")
-                    Text("Payment history")
-                    if (note.payments.isEmpty()) Text("No payments recorded")
-                    note.payments.sortedBy { it.date }.forEach { payment ->
-                        Text("${payment.date}: ${formatMoney(payment.amountPaise)} · ${payment.allocation.name.replace('_', ' ')} ${payment.note}")
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
+                        Icon(moneyNoteTypeIcon(note.loanType), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(9.dp))
                     }
+                    Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                        Text(note.loanType.label, fontWeight = FontWeight.Bold)
+                        Text(note.personName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { deleteTarget = note; selected = null }) { Icon(Icons.Default.Delete, "Delete money note", tint = MaterialTheme.colorScheme.error) }
+                    IconButton(onClick = { selected = null }) { Icon(Icons.Default.Close, "Close") }
                 }
             },
-            confirmButton = { TextButton(onClick = { selected = null; editor = note }) { Text("Edit") } },
-            dismissButton = {
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Total Due", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(formatMoney(note.balance(today).totalPaise), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Principal", style = MaterialTheme.typography.labelSmall)
+                                    Text(formatMoney(note.balance(today).principalPaise), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Interest", style = MaterialTheme.typography.labelSmall)
+                                    Text(formatMoney(note.balance(today).unpaidInterestPaise), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Paid", style = MaterialTheme.typography.labelSmall)
+                                    Text(formatMoney(note.payments.sumOf { it.amountPaise }), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    Text("Payment History", fontWeight = FontWeight.Bold)
+                    if (note.payments.isEmpty()) Text("No payments recorded yet.", style = MaterialTheme.typography.bodySmall)
+                    else note.payments.sortedByDescending { it.date }.forEach { payment ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF15965F), modifier = Modifier.size(18.dp))
+                            Column(Modifier.weight(1f).padding(start = 7.dp)) {
+                                Text(payment.note.ifBlank { payment.allocation.name.replace('_', ' ') }, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                Text(payment.date, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text("-" + formatMoney(payment.amountPaise), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Color(0xFF15965F))
+                        }
+                    }
+                    if (note.description.isNotBlank()) Text(note.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
                 Row {
-                    TextButton(onClick = { deleteTarget = note; selected = null }) { Text("Delete") }
-                    TextButton(onClick = { selected = null }) { Text("Close") }
+                    TextButton(onClick = { selected = null; editor = note }) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(4.dp)); Text("Edit") }
+                    if (note.balance(today).totalPaise > 0L) TextButton(onClick = { selected = null; paymentTarget = note }) { Text("Record Payment") }
                 }
             },
+            dismissButton = { TextButton(onClick = { selected = null }) { Text("Close") } },
         )
     }
 
@@ -540,13 +621,31 @@ private fun MoneyNoteDateField(label: String, date: String, onDateChange: (Strin
 }
 
 @Composable
-private fun SummaryCard(title: String, amount: Long, modifier: Modifier = Modifier) {
-    Card(modifier) {
+private fun SummaryCard(
+    title: String,
+    amount: Long,
+    caption: String,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+) {
+    Card(modifier, shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.labelMedium)
-            Text(formatMoney(amount), style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            }
+            Text(formatMoney(amount), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+private fun moneyNoteTypeIcon(type: MoneyNoteLoanType) = when (type) {
+    MoneyNoteLoanType.GOLD_LOAN -> Icons.Default.Savings
+    MoneyNoteLoanType.LOCAL_LOAN -> Icons.Default.AccountBalance
+    MoneyNoteLoanType.FAMILY_FRIENDS -> Icons.Default.People
+    MoneyNoteLoanType.OTHER -> Icons.Default.ReceiptLong
 }
 
 @Composable
@@ -561,7 +660,7 @@ private fun MoneyNoteEditorDialog(
     var date by remember(initial) { mutableStateOf(initial?.startDate?.toString() ?: LocalDate.now().toString()) }
     var description by remember(initial) { mutableStateOf(initial?.description.orEmpty()) }
     var direction by remember(initial) { mutableStateOf(initial?.direction ?: MoneyNoteDirection.I_NEED_TO_PAY) }
-    var loanType by remember(initial) { mutableStateOf(initial?.loanType ?: MoneyNoteLoanType.OTHER) }
+    var loanType by remember(initial) { mutableStateOf(initial?.loanType ?: MoneyNoteLoanType.GOLD_LOAN) }
     var validation by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
