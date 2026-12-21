@@ -237,6 +237,8 @@ import com.wanbaohe.deadpixeltest.component.DeadPixelTestComponent
 import com.wanbaohe.deadpixeltest.screen.DeadPixelTestScreen
 import com.wanbaohe.decisionwheel.component.DecisionWheelRouterComponent
 import com.wanbaohe.decisionwheel.screen.DecisionWheelRouterScreen
+import com.wanbaohe.periodic.PeriodicTableComponent
+import com.wanbaohe.periodic.PeriodicTableScreen
 import com.wanbaohe.diceroller.component.DiceRollerComponent
 import com.wanbaohe.diceroller.screen.DiceRollerScreen
 import com.wanbaohe.iching.component.IChingDivinationComponent
@@ -1429,6 +1431,11 @@ sealed interface NavigationChild {
         override fun Content() {
             com.wanbaohe.productranking.presentation.ProductRankingContent(component = component)
         }
+    }
+
+    class PeriodicTable(private val component: PeriodicTableComponent) : NavigationChild {
+        @Composable
+        override fun Content() = PeriodicTableScreen(component)
     }
 
     class DiceRoller(

@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Tabel periodik</string>
+    <string name="periodic_description">Jelajahi 118 unsur, kulit elektron, dan fase</string>
+    <string name="periodic_family">Kategori</string>
+    <string name="periodic_phase">Fase</string>
+    <string name="periodic_negativity">Elektronegativitas</string>
+    <string name="periodic_radius">Jari-jari atom</string>
+    <string name="periodic_ionization">Energi ionisasi</string>
+    <string name="periodic_mass">Massa atom</string>
+    <string name="periodic_shells">Kulit elektron</string>
+    <string name="periodic_melting">Titik lebur</string>
+    <string name="periodic_boiling">Titik didih</string>
+    <string name="periodic_sublimation">Titik sublimasi</string>
+    <string name="periodic_period">Periode</string>
+    <string name="periodic_group">Golongan</string>
+    <string name="periodic_overview">Ikhtisar</string>
+    <string name="periodic_hint">Nama, simbol, atau nomor atom</string>
+    <string name="periodic_empty">Tidak ada hasil</string>
+    <string name="periodic_details">Detail</string>
+    <string-array name="periodic_families">
+        <item>Semua</item>
+        <item>Logam alkali</item>
+        <item>Alkali tanah</item>
+        <item>Logam transisi</item>
+        <item>Logam pascatransisi</item>
+        <item>Metaloid</item>
+        <item>Nonlogam</item>
+        <item>Halogen</item>
+        <item>Gas mulia</item>
+        <item>Lantanida</item>
+        <item>Aktinida</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Padat</item>
+        <item>Cair</item>
+        <item>Gas</item>
+        <item>Tidak diketahui</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>hidrogen</item>
+        <item>helium</item>
+        <item>litium</item>
+        <item>berilium</item>
+        <item>boron</item>
+        <item>karbon</item>
+        <item>nitrogen</item>
+        <item>oksigen</item>
+        <item>fluorin</item>
+        <item>neon</item>
+        <item>natrium</item>
+        <item>magnesium</item>
+        <item>aluminium</item>
+        <item>silikon</item>
+        <item>fosforus</item>
+        <item>belerang</item>
+        <item>klorin</item>
+        <item>argon</item>
+        <item>kalium</item>
+        <item>kalsium</item>
+        <item>skandium</item>
+        <item>titanium</item>
+        <item>vanadium</item>
+        <item>kromium</item>
+        <item>mangan</item>
+        <item>besi</item>
+        <item>kobalt</item>
+        <item>nikel</item>
+        <item>tembaga</item>
+        <item>seng</item>
+        <item>galium</item>
+        <item>germanium</item>
+        <item>arsen</item>
+        <item>selenium</item>
+        <item>bromin</item>
+        <item>kripton</item>
+        <item>rubidium</item>
+        <item>stronsium</item>
+        <item>itrium</item>
+        <item>zirkonium</item>
+        <item>niobium</item>
+        <item>molibdenum</item>
+        <item>teknesium</item>
+        <item>rutenium</item>
+        <item>rodium</item>
+        <item>paladium</item>
+        <item>perak</item>
+        <item>kadmium</item>
+        <item>indium</item>
+        <item>timah</item>
+        <item>antimon</item>
+        <item>telurium</item>
+        <item>iodin</item>
+        <item>xenon</item>
+        <item>sesium</item>
+        <item>barium</item>
+        <item>lantanum</item>
+        <item>serium</item>
+        <item>praseodimium</item>
+        <item>neodimium</item>
+        <item>prometium</item>
+        <item>samarium</item>
+        <item>europium</item>
+        <item>gadolinium</item>
+        <item>terbium</item>
+        <item>disprosium</item>
+        <item>holmium</item>
+        <item>erbium</item>
+        <item>tulium</item>
+        <item>iterbium</item>
+        <item>lutesium</item>
+        <item>hafnium</item>
+        <item>tantalum</item>
+        <item>wolfram</item>
+        <item>renium</item>
+        <item>osmium</item>
+        <item>iridium</item>
+        <item>platina</item>
+        <item>emas</item>
+        <item>raksa</item>
+        <item>talium</item>
+        <item>timbal</item>
+        <item>bismut</item>
+        <item>polonium</item>
+        <item>astatin</item>
+        <item>radon</item>
+        <item>fransium</item>
+        <item>radium</item>
+        <item>aktinium</item>
+        <item>torium</item>
+        <item>protaktinium</item>
+        <item>uranium</item>
+        <item>neptunium</item>
+        <item>plutonium</item>
+        <item>amerisium</item>
+        <item>kurium</item>
+        <item>berkelium</item>
+        <item>kalifornium</item>
+        <item>einsteinium</item>
+        <item>fermium</item>
+        <item>mendelevium</item>
+        <item>nobelium</item>
+        <item>lawrensium</item>
+        <item>ruterfordium</item>
+        <item>dubnium</item>
+        <item>seaborgium</item>
+        <item>bohrium</item>
+        <item>hasium</item>
+        <item>meitnerium</item>
+        <item>darmstadtium</item>
+        <item>roentgenium</item>
+        <item>kopernisium</item>
+        <item>nihonium</item>
+        <item>flerovium</item>
+        <item>moskovium</item>
+        <item>livermorium</item>
+        <item>tenesin</item>
+        <item>oganeson</item>
+    </string-array>
+</resources>

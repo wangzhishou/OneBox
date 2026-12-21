@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">ตารางธาตุ</string>
+    <string name="periodic_description">สำรวจธาตุ 118 ชนิด ชั้นอิเล็กตรอน และสถานะ</string>
+    <string name="periodic_family">หมวดหมู่</string>
+    <string name="periodic_phase">สถานะ</string>
+    <string name="periodic_negativity">อิเล็กโทรเนกาติวิตี</string>
+    <string name="periodic_radius">รัศมีอะตอม</string>
+    <string name="periodic_ionization">พลังงานไอออไนเซชัน</string>
+    <string name="periodic_mass">มวลอะตอม</string>
+    <string name="periodic_shells">ชั้นอิเล็กตรอน</string>
+    <string name="periodic_melting">จุดหลอมเหลว</string>
+    <string name="periodic_boiling">จุดเดือด</string>
+    <string name="periodic_sublimation">จุดระเหิด</string>
+    <string name="periodic_period">คาบ</string>
+    <string name="periodic_group">หมู่</string>
+    <string name="periodic_overview">ภาพรวม</string>
+    <string name="periodic_hint">ชื่อ สัญลักษณ์ หรือเลขอะตอม</string>
+    <string name="periodic_empty">ไม่พบผลลัพธ์</string>
+    <string name="periodic_details">รายละเอียด</string>
+    <string-array name="periodic_families">
+        <item>ทั้งหมด</item>
+        <item>โลหะแอลคาไล</item>
+        <item>โลหะแอลคาไลน์เอิร์ท</item>
+        <item>โลหะทรานซิชัน</item>
+        <item>โลหะหลังทรานซิชัน</item>
+        <item>กึ่งโลหะ</item>
+        <item>อโลหะ</item>
+        <item>แฮโลเจน</item>
+        <item>แก๊สมีตระกูล</item>
+        <item>แลนทาไนด์</item>
+        <item>แอกทิไนด์</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>ของแข็ง</item>
+        <item>ของเหลว</item>
+        <item>แก๊ส</item>
+        <item>ไม่ทราบ</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>ไฮโดรเจน</item>
+        <item>ฮีเลียม</item>
+        <item>ลิเทียม</item>
+        <item>เบริลเลียม</item>
+        <item>โบรอน</item>
+        <item>คาร์บอน</item>
+        <item>ไนโตรเจน</item>
+        <item>ออกซิเจน</item>
+        <item>ฟลูออรีน</item>
+        <item>นีออน</item>
+        <item>โซเดียม</item>
+        <item>แมกนีเซียม</item>
+        <item>อะลูมิเนียม</item>
+        <item>ซิลิคอน</item>
+        <item>ฟอสฟอรัส</item>
+        <item>กำมะถัน</item>
+        <item>คลอรีน</item>
+        <item>อาร์กอน</item>
+        <item>โพแทสเซียม</item>
+        <item>แคลเซียม</item>
+        <item>สแกนเดียม</item>
+        <item>ไทเทเนียม</item>
+        <item>วาเนเดียม</item>
+        <item>โครเมียม</item>
+        <item>แมงกานีส</item>
+        <item>เหล็ก</item>
+        <item>โคบอลต์</item>
+        <item>นิกเกิล</item>
+        <item>ทองแดง</item>
+        <item>สังกะสี</item>
+        <item>แกลเลียม</item>
+        <item>เจอร์เมเนียม</item>
+        <item>สารหนู</item>
+        <item>ซีลีเนียม</item>
+        <item>โบรมีน</item>
+        <item>คริปทอน</item>
+        <item>รูบิเดียม</item>
+        <item>สตรอนเชียม</item>
+        <item>อิตเทรียม</item>
+        <item>เซอร์โคเนียม</item>
+        <item>ไนโอเบียม</item>
+        <item>โมลิบดีนัม</item>
+        <item>เทคนีเชียม</item>
+        <item>รูทีเนียม</item>
+        <item>โรเดียม</item>
+        <item>แพลเลเดียม</item>
+        <item>เงิน</item>
+        <item>แคดเมียม</item>
+        <item>อินเดียม</item>
+        <item>ดีบุก</item>
+        <item>พลวง</item>
+        <item>เทลลูเรียม</item>
+        <item>ไอโอดีน</item>
+        <item>ซีนอน</item>
+        <item>ซีเซียม</item>
+        <item>แบเรียม</item>
+        <item>แลนทานัม</item>
+        <item>ซีเรียม</item>
+        <item>เพรซีโอดิเมียม</item>
+        <item>นีโอดิเมียม</item>
+        <item>โพรมีเทียม</item>
+        <item>ซาแมเรียม</item>
+        <item>ยูโรเพียม</item>
+        <item>แกโดลิเนียม</item>
+        <item>เทอร์เบียม</item>
+        <item>ดิสโพรเซียม</item>
+        <item>โฮลเมียม</item>
+        <item>เออร์เบียม</item>
+        <item>ทูเลียม</item>
+        <item>อิตเทอร์เบียม</item>
+        <item>ลูทีเทียม</item>
+        <item>แฮฟเนียม</item>
+        <item>แทนทาลัม</item>
+        <item>ทังสเตน</item>
+        <item>รีเนียม</item>
+        <item>ออสเมียม</item>
+        <item>อิริเดียม</item>
+        <item>แพลทินัม</item>
+        <item>ทองคำ</item>
+        <item>ปรอท</item>
+        <item>แทลเลียม</item>
+        <item>ตะกั่ว</item>
+        <item>บิสมัท</item>
+        <item>พอโลเนียม</item>
+        <item>แอสทาทีน</item>
+        <item>เรดอน</item>
+        <item>แฟรนเซียม</item>
+        <item>เรเดียม</item>
+        <item>แอกทิเนียม</item>
+        <item>ทอเรียม</item>
+        <item>โพรแทกทิเนียม</item>
+        <item>ยูเรเนียม</item>
+        <item>เนปทูเนียม</item>
+        <item>พลูโทเนียม</item>
+        <item>อะเมริเซียม</item>
+        <item>คูเรียม</item>
+        <item>เบอร์คีเลียม</item>
+        <item>แคลิฟอร์เนียม</item>
+        <item>ไอน์สไตเนียม</item>
+        <item>เฟอร์เมียม</item>
+        <item>เมนเดลีเวียม</item>
+        <item>โนเบเลียม</item>
+        <item>ลอว์เรนเซียม</item>
+        <item>รัทเทอร์ฟอร์เดียม</item>
+        <item>ดุบเนียม</item>
+        <item>ซีบอร์เกียม</item>
+        <item>โบห์เรียม</item>
+        <item>ฮัสเซียม</item>
+        <item>ไมต์เนเรียม</item>
+        <item>ดาร์มสตัดเทียม</item>
+        <item>เรินต์เกเนียม</item>
+        <item>โคเปอร์นิเซียม</item>
+        <item>นิโฮเนียม</item>
+        <item>ฟลิโรเวียม</item>
+        <item>มอสโกเวียม</item>
+        <item>ลิเวอร์มอเรียม</item>
+        <item>เทนเนสซีน</item>
+        <item>โอกาเนสซอน</item>
+    </string-array>
+</resources>

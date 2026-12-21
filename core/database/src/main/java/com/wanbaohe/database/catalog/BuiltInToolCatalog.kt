@@ -17,7 +17,7 @@
  * limitations under the License.
  */
 
-package com.wanbaohe.database.product
+package com.wanbaohe.database.catalog
 
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -25,17 +25,33 @@ import com.shifenmiao.core.R
 import com.shifenmiao.model.Source
 import com.shifenmiao.model.channel.FlavorType
 
-internal object ProductRankingCatalog {
-    private const val SCREEN = "1138"
-    private const val CATEGORY_ANCHOR_SCREEN = "1095"
+/** Inherit localized categories from an existing tool until a CMS item is available. */
+internal enum class BuiltInToolCatalog(
+    val screen: String,
+    private val anchorScreen: String,
+    private val title: Int,
+    private val description: Int,
+    private val icon: String,
+    private val keywords: String,
+    private val recommended: Int = 0,
+    private val online: Int = 0,
+) {
+    PeriodicTable(
+        "1140", "1049", R.string.periodic_title, R.string.periodic_description,
+        "Science", "periodic table elements chemistry atom 元素周期表 化学 原子"
+    ),
+    ProductRanking(
+        "1138", "1095", R.string.product_ranking, R.string.product_ranking_description,
+        "ShoppingCart", "shopping products hot deals douyin ecommerce", recommended = 1, online = 1
+    );
 
     fun ensure(db: SupportSQLiteDatabase, context: Context) {
-        if (FlavorType.fromName().isOverseas) return
+        if (this == ProductRanking && FlavorType.fromName().isOverseas) return
         val query = """
             SELECT 1 FROM item anchor
             JOIN item_category anchor_category ON anchor_category.item_id = anchor.id
-            WHERE anchor.list_type = 1 AND anchor.mini_program_id = '$CATEGORY_ANCHOR_SCREEN'
-            AND NOT EXISTS (SELECT 1 FROM item WHERE list_type = 1 AND mini_program_id = '$SCREEN')
+            WHERE anchor.list_type = 1 AND anchor.mini_program_id = '$anchorScreen'
+            AND NOT EXISTS (SELECT 1 FROM item WHERE list_type = 1 AND mini_program_id = '$screen')
             LIMIT 1
         """.trimIndent()
         if (!db.query(query).use { it.moveToFirst() }) return
@@ -46,14 +62,14 @@ internal object ProductRankingCatalog {
                 """
                 INSERT INTO item (source, list_type, title, description, url, mini_program_id,
                     placeholder, icon_name, keywords, recommend, is_online, created_at, updated_at)
-                SELECT ?, 1, ?, ?, '', '$SCREEN', '', 'ShoppingCart',
-                    'shopping products hot deals douyin ecommerce', 1, 1, ?, ?
-                WHERE NOT EXISTS (SELECT 1 FROM item WHERE list_type = 1 AND mini_program_id = '$SCREEN')
+                SELECT ?, 1, ?, ?, '', '$screen', '', ?, ?, ?, ?, ?, ?
+                WHERE NOT EXISTS (SELECT 1 FROM item WHERE list_type = 1 AND mini_program_id = '$screen')
                 """.trimIndent(),
                 arrayOf<Any>(
                     Source.SYSTEM.value,
-                    context.getString(R.string.product_ranking),
-                    context.getString(R.string.product_ranking_description),
+                    context.getString(title),
+                    context.getString(description),
+                    icon, keywords, recommended, online,
                     now,
                     now,
                 ),
@@ -61,10 +77,10 @@ internal object ProductRankingCatalog {
             db.execSQL(
                 """
                 INSERT OR IGNORE INTO item_category (item_id, category_id, created_at)
-                SELECT product.id, anchor_category.category_id, ? FROM item product
-                JOIN item anchor ON anchor.mini_program_id = '$CATEGORY_ANCHOR_SCREEN' AND anchor.list_type = 1
+                SELECT tool.id, anchor_category.category_id, ? FROM item tool
+                JOIN item anchor ON anchor.mini_program_id = '$anchorScreen' AND anchor.list_type = 1
                 JOIN item_category anchor_category ON anchor_category.item_id = anchor.id
-                WHERE product.mini_program_id = '$SCREEN' AND product.source = ? AND product.list_type = 1
+                WHERE tool.mini_program_id = '$screen' AND tool.source = ? AND tool.list_type = 1
                 """.trimIndent(),
                 arrayOf<Any>(now, Source.SYSTEM.value),
             )

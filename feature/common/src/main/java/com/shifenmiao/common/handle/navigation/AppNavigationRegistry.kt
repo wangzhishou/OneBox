@@ -168,6 +168,10 @@ object AppNavigationRegistry {
     private val extraScreenTargets: List<AppNavigationTarget>
         get() = HomeTabKey.entries.map(::homeTabTarget) + listOf(
             staticScreen(
+                screen = Screen.PeriodicTable,
+                aliases = listOf("periodic_table", "periodic-table", "元素周期表", "元素週期表"),
+            ),
+            staticScreen(
                 screen = Screen.Pinball,
                 aliases = listOf("pinball", "aurora_pinball", "弹球", "极光弹球"),
             ),

@@ -1400,6 +1400,10 @@ class ChildProvider @Inject constructor(
             appComponent = appComponent
         )
 
+        is Screen.PeriodicTable -> NavigationChild.PeriodicTable(
+            lifeFactories.get().periodicTableComponentFactory(componentContext, ::navigateBack)
+        )
+
         is Screen.DiceRoller -> NavigationChild.DiceRoller(
             diceRollerComponent = lifeFactories.get().diceRollerComponentFactory(
                 componentContext = componentContext,

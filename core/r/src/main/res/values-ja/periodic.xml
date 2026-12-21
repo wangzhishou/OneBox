@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">元素周期表</string>
+    <string name="periodic_description">118 元素の電子殻と状態変化を探索</string>
+    <string name="periodic_family">分類</string>
+    <string name="periodic_phase">物質の状態</string>
+    <string name="periodic_negativity">電気陰性度</string>
+    <string name="periodic_radius">原子半径</string>
+    <string name="periodic_ionization">イオン化エネルギー</string>
+    <string name="periodic_mass">原子質量</string>
+    <string name="periodic_shells">電子殻</string>
+    <string name="periodic_melting">融点</string>
+    <string name="periodic_boiling">沸点</string>
+    <string name="periodic_sublimation">昇華点</string>
+    <string name="periodic_period">周期</string>
+    <string name="periodic_group">族</string>
+    <string name="periodic_overview">全体表示</string>
+    <string name="periodic_hint">名称、記号、原子番号</string>
+    <string name="periodic_empty">該当なし</string>
+    <string name="periodic_details">詳細</string>
+    <string-array name="periodic_families">
+        <item>すべて</item>
+        <item>アルカリ金属</item>
+        <item>アルカリ土類金属</item>
+        <item>遷移金属</item>
+        <item>典型金属</item>
+        <item>半金属</item>
+        <item>非金属</item>
+        <item>ハロゲン</item>
+        <item>希ガス</item>
+        <item>ランタノイド</item>
+        <item>アクチノイド</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>固体</item>
+        <item>液体</item>
+        <item>気体</item>
+        <item>不明</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>水素</item>
+        <item>ヘリウム</item>
+        <item>リチウム</item>
+        <item>ベリリウム</item>
+        <item>ホウ素</item>
+        <item>炭素</item>
+        <item>窒素</item>
+        <item>酸素</item>
+        <item>フッ素</item>
+        <item>ネオン</item>
+        <item>ナトリウム</item>
+        <item>マグネシウム</item>
+        <item>アルミニウム</item>
+        <item>ケイ素</item>
+        <item>リン</item>
+        <item>硫黄</item>
+        <item>塩素</item>
+        <item>アルゴン</item>
+        <item>カリウム</item>
+        <item>カルシウム</item>
+        <item>スカンジウム</item>
+        <item>チタン</item>
+        <item>バナジウム</item>
+        <item>クロム</item>
+        <item>マンガン</item>
+        <item>鉄</item>
+        <item>コバルト</item>
+        <item>ニッケル</item>
+        <item>銅</item>
+        <item>亜鉛</item>
+        <item>ガリウム</item>
+        <item>ゲルマニウム</item>
+        <item>ヒ素</item>
+        <item>セレン</item>
+        <item>臭素</item>
+        <item>クリプトン</item>
+        <item>ルビジウム</item>
+        <item>ストロンチウム</item>
+        <item>イットリウム</item>
+        <item>ジルコニウム</item>
+        <item>ニオブ</item>
+        <item>モリブデン</item>
+        <item>テクネチウム</item>
+        <item>ルテニウム</item>
+        <item>ロジウム</item>
+        <item>パラジウム</item>
+        <item>銀</item>
+        <item>カドミウム</item>
+        <item>インジウム</item>
+        <item>スズ</item>
+        <item>アンチモン</item>
+        <item>テルル</item>
+        <item>ヨウ素</item>
+        <item>キセノン</item>
+        <item>セシウム</item>
+        <item>バリウム</item>
+        <item>ランタン</item>
+        <item>セリウム</item>
+        <item>プラセオジム</item>
+        <item>ネオジム</item>
+        <item>プロメチウム</item>
+        <item>サマリウム</item>
+        <item>ユウロピウム</item>
+        <item>ガドリニウム</item>
+        <item>テルビウム</item>
+        <item>ジスプロシウム</item>
+        <item>ホルミウム</item>
+        <item>エルビウム</item>
+        <item>ツリウム</item>
+        <item>イッテルビウム</item>
+        <item>ルテチウム</item>
+        <item>ハフニウム</item>
+        <item>タンタル</item>
+        <item>タングステン</item>
+        <item>レニウム</item>
+        <item>オスミウム</item>
+        <item>イリジウム</item>
+        <item>白金</item>
+        <item>金</item>
+        <item>水銀</item>
+        <item>タリウム</item>
+        <item>鉛</item>
+        <item>ビスマス</item>
+        <item>ポロニウム</item>
+        <item>アスタチン</item>
+        <item>ラドン</item>
+        <item>フランシウム</item>
+        <item>ラジウム</item>
+        <item>アクチニウム</item>
+        <item>トリウム</item>
+        <item>プロトアクチニウム</item>
+        <item>ウラン</item>
+        <item>ネプツニウム</item>
+        <item>プルトニウム</item>
+        <item>アメリシウム</item>
+        <item>キュリウム</item>
+        <item>バークリウム</item>
+        <item>カリホルニウム</item>
+        <item>アインスタイニウム</item>
+        <item>フェルミウム</item>
+        <item>メンデレビウム</item>
+        <item>ノーベリウム</item>
+        <item>ローレンシウム</item>
+        <item>ラザホージウム</item>
+        <item>ドブニウム</item>
+        <item>シーボーギウム</item>
+        <item>ボーリウム</item>
+        <item>ハッシウム</item>
+        <item>マイトネリウム</item>
+        <item>ダームスタチウム</item>
+        <item>レントゲニウム</item>
+        <item>コペルニシウム</item>
+        <item>ニホニウム</item>
+        <item>フレロビウム</item>
+        <item>モスコビウム</item>
+        <item>リバモリウム</item>
+        <item>テネシン</item>
+        <item>オガネソン</item>
+    </string-array>
+</resources>

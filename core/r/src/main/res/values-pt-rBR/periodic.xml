@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Tabela periódica</string>
+    <string name="periodic_description">Explore 118 elementos, camadas eletrônicas e fases</string>
+    <string name="periodic_family">Famílias</string>
+    <string name="periodic_phase">Fase</string>
+    <string name="periodic_negativity">Eletronegatividade</string>
+    <string name="periodic_radius">Raio atômico</string>
+    <string name="periodic_ionization">Energia de ionização</string>
+    <string name="periodic_mass">Massa atômica</string>
+    <string name="periodic_shells">Camadas eletrônicas</string>
+    <string name="periodic_melting">Ponto de fusão</string>
+    <string name="periodic_boiling">Ponto de ebulição</string>
+    <string name="periodic_sublimation">Ponto de sublimação</string>
+    <string name="periodic_period">Período</string>
+    <string name="periodic_group">Grupo</string>
+    <string name="periodic_overview">Visão geral</string>
+    <string name="periodic_hint">Nome, símbolo ou número atômico</string>
+    <string name="periodic_empty">Nenhum resultado</string>
+    <string name="periodic_details">Detalhes</string>
+    <string-array name="periodic_families">
+        <item>Todos</item>
+        <item>Metais alcalinos</item>
+        <item>Alcalino-terrosos</item>
+        <item>Metais de transição</item>
+        <item>Metais pós-transição</item>
+        <item>Semimetais</item>
+        <item>Não metais</item>
+        <item>Halogênios</item>
+        <item>Gases nobres</item>
+        <item>Lantanídeos</item>
+        <item>Actinídeos</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Sólido</item>
+        <item>Líquido</item>
+        <item>Gás</item>
+        <item>Desconhecido</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>hidrogénio</item>
+        <item>hélio</item>
+        <item>lítio</item>
+        <item>berílio</item>
+        <item>boro</item>
+        <item>carbono</item>
+        <item>azoto</item>
+        <item>oxigénio</item>
+        <item>flúor</item>
+        <item>néon</item>
+        <item>sódio</item>
+        <item>magnésio</item>
+        <item>alumínio</item>
+        <item>silício</item>
+        <item>fósforo</item>
+        <item>enxofre</item>
+        <item>cloro</item>
+        <item>árgon</item>
+        <item>potássio</item>
+        <item>cálcio</item>
+        <item>escândio</item>
+        <item>titânio</item>
+        <item>vanádio</item>
+        <item>cromo</item>
+        <item>manganês</item>
+        <item>ferro</item>
+        <item>cobalto</item>
+        <item>níquel</item>
+        <item>cobre</item>
+        <item>zinco</item>
+        <item>gálio</item>
+        <item>germânio</item>
+        <item>arsénio</item>
+        <item>selénio</item>
+        <item>bromo</item>
+        <item>crípton</item>
+        <item>rubídio</item>
+        <item>estrôncio</item>
+        <item>ítrio</item>
+        <item>zircónio</item>
+        <item>nióbio</item>
+        <item>molibdénio</item>
+        <item>tecnécio</item>
+        <item>ruténio</item>
+        <item>ródio</item>
+        <item>paládio</item>
+        <item>prata</item>
+        <item>cádmio</item>
+        <item>índio</item>
+        <item>estanho</item>
+        <item>antimónio</item>
+        <item>telúrio</item>
+        <item>iodo</item>
+        <item>xenón</item>
+        <item>césio</item>
+        <item>bário</item>
+        <item>lantânio</item>
+        <item>cério</item>
+        <item>praseodímio</item>
+        <item>neodímio</item>
+        <item>promécio</item>
+        <item>samário</item>
+        <item>európio</item>
+        <item>gadolínio</item>
+        <item>térbio</item>
+        <item>disprósio</item>
+        <item>hólmio</item>
+        <item>érbio</item>
+        <item>túlio</item>
+        <item>itérbio</item>
+        <item>lutécio</item>
+        <item>háfnio</item>
+        <item>tântalo</item>
+        <item>tungsténio</item>
+        <item>rénio</item>
+        <item>ósmio</item>
+        <item>irídio</item>
+        <item>platina</item>
+        <item>ouro</item>
+        <item>mercúrio</item>
+        <item>tálio</item>
+        <item>chumbo</item>
+        <item>bismuto</item>
+        <item>polónio</item>
+        <item>astato</item>
+        <item>radão</item>
+        <item>frâncio</item>
+        <item>rádio</item>
+        <item>actínio</item>
+        <item>tório</item>
+        <item>protactínio</item>
+        <item>urânio</item>
+        <item>neptúnio</item>
+        <item>plutónio</item>
+        <item>amerício</item>
+        <item>cúrio</item>
+        <item>berquélio</item>
+        <item>califórnio</item>
+        <item>einsténio</item>
+        <item>férmio</item>
+        <item>mendelévio</item>
+        <item>nobélio</item>
+        <item>laurêncio</item>
+        <item>rutherfórdio</item>
+        <item>dúbnio</item>
+        <item>seabórgio</item>
+        <item>bóhrio</item>
+        <item>hássio</item>
+        <item>meitnério</item>
+        <item>darmstácio</item>
+        <item>roentgénio</item>
+        <item>copernício</item>
+        <item>niónio</item>
+        <item>fleróvio</item>
+        <item>moscóvio</item>
+        <item>livermório</item>
+        <item>tenessínio</item>
+        <item>oganésson</item>
+    </string-array>
+</resources>

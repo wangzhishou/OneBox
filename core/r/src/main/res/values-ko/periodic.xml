@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">원소 주기율표</string>
+    <string name="periodic_description">118개 원소의 전자 껍질과 상태 변화 탐색</string>
+    <string name="periodic_family">분류</string>
+    <string name="periodic_phase">상태</string>
+    <string name="periodic_negativity">전기 음성도</string>
+    <string name="periodic_radius">원자 반지름</string>
+    <string name="periodic_ionization">이온화 에너지</string>
+    <string name="periodic_mass">원자 질량</string>
+    <string name="periodic_shells">전자 껍질</string>
+    <string name="periodic_melting">녹는점</string>
+    <string name="periodic_boiling">끓는점</string>
+    <string name="periodic_sublimation">승화점</string>
+    <string name="periodic_period">주기</string>
+    <string name="periodic_group">족</string>
+    <string name="periodic_overview">전체 보기</string>
+    <string name="periodic_hint">이름, 기호 또는 원자 번호</string>
+    <string name="periodic_empty">결과 없음</string>
+    <string name="periodic_details">상세 정보</string>
+    <string-array name="periodic_families">
+        <item>전체</item>
+        <item>알칼리 금속</item>
+        <item>알칼리 토금속</item>
+        <item>전이 금속</item>
+        <item>전이후 금속</item>
+        <item>준금속</item>
+        <item>비금속</item>
+        <item>할로젠</item>
+        <item>비활성 기체</item>
+        <item>란타넘족</item>
+        <item>악티늄족</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>고체</item>
+        <item>액체</item>
+        <item>기체</item>
+        <item>알 수 없음</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>수소</item>
+        <item>헬륨</item>
+        <item>리튬</item>
+        <item>베릴륨</item>
+        <item>붕소</item>
+        <item>탄소</item>
+        <item>질소</item>
+        <item>산소</item>
+        <item>플루오린</item>
+        <item>네온</item>
+        <item>나트륨</item>
+        <item>마그네슘</item>
+        <item>알루미늄</item>
+        <item>규소</item>
+        <item>인</item>
+        <item>황</item>
+        <item>염소</item>
+        <item>아르곤</item>
+        <item>칼륨</item>
+        <item>칼슘</item>
+        <item>스칸듐</item>
+        <item>타이타늄</item>
+        <item>바나듐</item>
+        <item>크로뮴</item>
+        <item>망가니즈</item>
+        <item>철</item>
+        <item>코발트</item>
+        <item>니켈</item>
+        <item>구리</item>
+        <item>아연</item>
+        <item>갈륨</item>
+        <item>저마늄</item>
+        <item>비소</item>
+        <item>셀레늄</item>
+        <item>브로민</item>
+        <item>크립톤</item>
+        <item>루비듐</item>
+        <item>스트론튬</item>
+        <item>이트륨</item>
+        <item>지르코늄</item>
+        <item>나이오븀</item>
+        <item>몰리브데넘</item>
+        <item>테크네튬</item>
+        <item>루테늄</item>
+        <item>로듐</item>
+        <item>팔라듐</item>
+        <item>은</item>
+        <item>카드뮴</item>
+        <item>인듐</item>
+        <item>주석</item>
+        <item>안티모니</item>
+        <item>텔루륨</item>
+        <item>아이오딘</item>
+        <item>제논</item>
+        <item>세슘</item>
+        <item>바륨</item>
+        <item>란타넘</item>
+        <item>세륨</item>
+        <item>프라세오디뮴</item>
+        <item>네오디뮴</item>
+        <item>프로메튬</item>
+        <item>사마륨</item>
+        <item>유로퓸</item>
+        <item>가돌리늄</item>
+        <item>터븀</item>
+        <item>디스프로슘</item>
+        <item>홀뮴</item>
+        <item>어븀</item>
+        <item>툴륨</item>
+        <item>이터븀</item>
+        <item>루테튬</item>
+        <item>하프늄</item>
+        <item>탄탈럼</item>
+        <item>텅스텐</item>
+        <item>레늄</item>
+        <item>오스뮴</item>
+        <item>이리듐</item>
+        <item>백금</item>
+        <item>금</item>
+        <item>수은</item>
+        <item>탈륨</item>
+        <item>납</item>
+        <item>비스무트</item>
+        <item>폴로늄</item>
+        <item>아스타틴</item>
+        <item>라돈</item>
+        <item>프랑슘</item>
+        <item>라듐</item>
+        <item>악티늄</item>
+        <item>토륨</item>
+        <item>프로탁티늄</item>
+        <item>우라늄</item>
+        <item>넵투늄</item>
+        <item>플루토늄</item>
+        <item>아메리슘</item>
+        <item>퀴륨</item>
+        <item>버클륨</item>
+        <item>캘리포늄</item>
+        <item>아인슈타이늄</item>
+        <item>페르뮴</item>
+        <item>멘델레븀</item>
+        <item>노벨륨</item>
+        <item>로렌슘</item>
+        <item>러더포듐</item>
+        <item>더브늄</item>
+        <item>시보귬</item>
+        <item>보륨</item>
+        <item>하슘</item>
+        <item>마이트너륨</item>
+        <item>다름슈타튬</item>
+        <item>뢴트게늄</item>
+        <item>코페르니슘</item>
+        <item>니호늄</item>
+        <item>플레로븀</item>
+        <item>모스코븀</item>
+        <item>리버모륨</item>
+        <item>테네신</item>
+        <item>오가네손</item>
+    </string-array>
+</resources>

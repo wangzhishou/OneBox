@@ -21,7 +21,7 @@ package com.shifenmiao.database
 
 import com.shifenmiao.database.ai.EditorAiUsage
 import com.wanbaohe.database.weiqi.WeiqiCatalog
-import com.wanbaohe.database.product.ProductRankingCatalog
+import com.wanbaohe.database.catalog.BuiltInToolCatalog
 import com.shifenmiao.database.ai.EditorAiUsageDao
 
 import android.content.Context
@@ -396,7 +396,7 @@ abstract class AppDatabase : RoomDatabase() {
                                             }
                                         }
                                     ensureWeiqiEntry(db)
-                                    ensureProductRankingEntry(db)
+                                    ensureBuiltInTools(db)
                                 } catch (e: Exception) {
                                     if (db.isOpen) {
                                         db.close()
@@ -411,7 +411,7 @@ abstract class AppDatabase : RoomDatabase() {
                             CoroutineScope(Dispatchers.IO).launch {
                                 try {
                                     ensureWeiqiEntry(db)
-                                    ensureProductRankingEntry(db)
+                                    ensureBuiltInTools(db)
                                     val dbVersion = SYSTEM_PRESET_VERSION.toString()
                                     val lastVersion = AppSharedStorage.loadSystemPresetVersion()
                                     if (lastVersion != dbVersion) {
@@ -446,9 +446,11 @@ abstract class AppDatabase : RoomDatabase() {
                                 .onFailure { Log.e("AppDatabase", "Unable to add the offline Go entry", it) }
                         }
 
-                        private fun ensureProductRankingEntry(db: SupportSQLiteDatabase) {
-                            runCatching { ProductRankingCatalog.ensure(db, context) }
-                                .onFailure { Log.e("AppDatabase", "Unable to add the product ranking entry", it) }
+                        private fun ensureBuiltInTools(db: SupportSQLiteDatabase) {
+                            BuiltInToolCatalog.entries.forEach { tool ->
+                                runCatching { tool.ensure(db, context) }
+                                    .onFailure { Log.e("AppDatabase", "Unable to add $tool entry", it) }
+                            }
                         }
 
                         private fun ensureBundledSkills(db: SupportSQLiteDatabase, ctx: Context) {

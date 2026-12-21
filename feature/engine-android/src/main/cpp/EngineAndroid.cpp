@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <condition_variable>
 #include <cstring>
 #include <memory>
 #include <mutex>
@@ -34,6 +35,7 @@ public:
 
     ~RenderRuntime() {
         running_ = false;
+        requestFrame();
         if (thread_.joinable()) thread_.join();
         if (window_) ANativeWindow_release(window_);
         JNIEnv* env = nullptr;
@@ -50,6 +52,16 @@ public:
     void resize(int width, int height) {
         width_ = std::max(1, width);
         height_ = std::max(1, height);
+        requestFrame();
+    }
+
+    void requestFrame() {
+        if (!engine_.context().supportsIdle) return;
+        {
+            std::lock_guard lock(frameMutex_);
+            frameRequested_ = true;
+        }
+        frameReady_.notify_one();
     }
 
 private:
@@ -115,6 +127,14 @@ private:
         auto previous = std::chrono::steady_clock::now();
         double accumulator = 0.0;
         while (running_) {
+            if (engine_.context().idle) {
+                std::unique_lock lock(frameMutex_);
+                frameReady_.wait(lock, [this] { return frameRequested_ || !running_; });
+                if (!running_) break;
+                frameRequested_ = false;
+                previous = std::chrono::steady_clock::now();
+                accumulator = fixedStep;
+            }
             const auto now = std::chrono::steady_clock::now();
             const double frameSeconds = std::min(0.05, std::chrono::duration<double>(now - previous).count());
             previous = now;
@@ -149,6 +169,9 @@ private:
     jobject activity_ = nullptr;
     std::atomic<int> width_;
     std::atomic<int> height_;
+    std::mutex frameMutex_;
+    std::condition_variable frameReady_;
+    bool frameRequested_ = true;
     std::atomic<bool> running_{true};
     std::thread thread_;
 };
@@ -158,7 +181,7 @@ public:
     explicit NativeHandle(std::unique_ptr<IGame> game)
         : engine_(std::make_unique<Engine>(std::move(game))), audio_(engine_->audioEvents()) {
         engine_->start();
-        audio_.start();
+        if (engine_->context().audioEnabled) audio_.start();
     }
 
     ~NativeHandle() {
@@ -173,7 +196,7 @@ public:
             std::lock_guard lock(mutex_);
             if (window) runtime_ = std::make_unique<RenderRuntime>(*engine_, window, env, activity);
         }
-        if (window && !paused_.load(std::memory_order_acquire)) {
+        if (engine_->context().audioEnabled && window && !paused_.load(std::memory_order_acquire)) {
             std::lock_guard audioLock(audioMutex_);
             audio_.start();
         }
@@ -192,7 +215,7 @@ public:
 
     void setPaused(bool paused) {
         paused_.store(paused, std::memory_order_release);
-        engine_->dispatch(Command{
+        dispatch(Command{
             static_cast<std::uint32_t>(paused ? CommonCommand::Pause : CommonCommand::Resume),
             0,
             {},
@@ -202,13 +225,20 @@ public:
             audio_.stop();
         } else {
             std::lock_guard lock(mutex_);
-            if (runtime_) audio_.start();
+            if (engine_->context().audioEnabled && runtime_) audio_.start();
         }
     }
 
     void resize(int width, int height) {
         std::lock_guard lock(mutex_);
         if (runtime_) runtime_->resize(width, height);
+    }
+
+    void dispatch(const Command& command) {
+        if (engine_->dispatch(command) && engine_->context().supportsIdle) {
+            std::lock_guard lock(mutex_);
+            if (runtime_) runtime_->requestFrame();
+        }
     }
 
     Engine& engine() { return *engine_; }
@@ -297,7 +327,7 @@ Java_com_wanbaohe_engine_android_EngineNative_nativeDispatchCommand(
             env->GetByteArrayRegion(payload, 0, length, reinterpret_cast<jbyte*>(command.payload.data()));
         }
     }
-    target->engine().dispatch(command);
+    target->dispatch(command);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL

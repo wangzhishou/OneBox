@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Tableau périodique</string>
+    <string name="periodic_description">Explorez 118 éléments, leurs couches électroniques et leurs phases</string>
+    <string name="periodic_family">Familles</string>
+    <string name="periodic_phase">Phase</string>
+    <string name="periodic_negativity">Électronégativité</string>
+    <string name="periodic_radius">Rayon atomique</string>
+    <string name="periodic_ionization">Énergie d’ionisation</string>
+    <string name="periodic_mass">Masse atomique</string>
+    <string name="periodic_shells">Couches électroniques</string>
+    <string name="periodic_melting">Point de fusion</string>
+    <string name="periodic_boiling">Point d’ébullition</string>
+    <string name="periodic_sublimation">Point de sublimation</string>
+    <string name="periodic_period">Période</string>
+    <string name="periodic_group">Groupe</string>
+    <string name="periodic_overview">Vue globale</string>
+    <string name="periodic_hint">Nom, symbole ou numéro atomique</string>
+    <string name="periodic_empty">Aucun résultat</string>
+    <string name="periodic_details">Détails</string>
+    <string-array name="periodic_families">
+        <item>Tous</item>
+        <item>Métaux alcalins</item>
+        <item>Alcalino-terreux</item>
+        <item>Métaux de transition</item>
+        <item>Métaux pauvres</item>
+        <item>Métalloïdes</item>
+        <item>Non-métaux</item>
+        <item>Halogènes</item>
+        <item>Gaz nobles</item>
+        <item>Lanthanides</item>
+        <item>Actinides</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Solide</item>
+        <item>Liquide</item>
+        <item>Gaz</item>
+        <item>Inconnu</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>hydrogène</item>
+        <item>hélium</item>
+        <item>lithium</item>
+        <item>béryllium</item>
+        <item>bore</item>
+        <item>carbone</item>
+        <item>azote</item>
+        <item>oxygène</item>
+        <item>fluor</item>
+        <item>néon</item>
+        <item>sodium</item>
+        <item>magnésium</item>
+        <item>aluminium</item>
+        <item>silicium</item>
+        <item>phosphore</item>
+        <item>soufre</item>
+        <item>chlore</item>
+        <item>argon</item>
+        <item>potassium</item>
+        <item>calcium</item>
+        <item>scandium</item>
+        <item>titane</item>
+        <item>vanadium</item>
+        <item>chrome</item>
+        <item>manganèse</item>
+        <item>fer</item>
+        <item>cobalt</item>
+        <item>nickel</item>
+        <item>cuivre</item>
+        <item>zinc</item>
+        <item>gallium</item>
+        <item>germanium</item>
+        <item>arsenic</item>
+        <item>sélénium</item>
+        <item>brome</item>
+        <item>krypton</item>
+        <item>rubidium</item>
+        <item>strontium</item>
+        <item>yttrium</item>
+        <item>zirconium</item>
+        <item>niobium</item>
+        <item>molybdène</item>
+        <item>technétium</item>
+        <item>ruthénium</item>
+        <item>rhodium</item>
+        <item>palladium</item>
+        <item>argent</item>
+        <item>cadmium</item>
+        <item>indium</item>
+        <item>étain</item>
+        <item>antimoine</item>
+        <item>tellure</item>
+        <item>iode</item>
+        <item>xénon</item>
+        <item>césium</item>
+        <item>baryum</item>
+        <item>lanthane</item>
+        <item>cérium</item>
+        <item>praséodyme</item>
+        <item>néodyme</item>
+        <item>prométhium</item>
+        <item>samarium</item>
+        <item>europium</item>
+        <item>gadolinium</item>
+        <item>terbium</item>
+        <item>dysprosium</item>
+        <item>holmium</item>
+        <item>erbium</item>
+        <item>thulium</item>
+        <item>ytterbium</item>
+        <item>lutécium</item>
+        <item>hafnium</item>
+        <item>tantale</item>
+        <item>tungstène</item>
+        <item>rhénium</item>
+        <item>osmium</item>
+        <item>iridium</item>
+        <item>platine</item>
+        <item>or</item>
+        <item>mercure</item>
+        <item>thallium</item>
+        <item>plomb</item>
+        <item>bismuth</item>
+        <item>polonium</item>
+        <item>astate</item>
+        <item>radon</item>
+        <item>francium</item>
+        <item>radium</item>
+        <item>actinium</item>
+        <item>thorium</item>
+        <item>protactinium</item>
+        <item>uranium</item>
+        <item>neptunium</item>
+        <item>plutonium</item>
+        <item>américium</item>
+        <item>curium</item>
+        <item>berkélium</item>
+        <item>californium</item>
+        <item>einsteinium</item>
+        <item>fermium</item>
+        <item>mendélévium</item>
+        <item>nobélium</item>
+        <item>lawrencium</item>
+        <item>rutherfordium</item>
+        <item>dubnium</item>
+        <item>seaborgium</item>
+        <item>bohrium</item>
+        <item>hassium</item>
+        <item>meitnérium</item>
+        <item>darmstadtium</item>
+        <item>roentgenium</item>
+        <item>copernicium</item>
+        <item>nihonium</item>
+        <item>flérovium</item>
+        <item>moscovium</item>
+        <item>livermorium</item>
+        <item>tennesse</item>
+        <item>oganesson</item>
+    </string-array>
+</resources>

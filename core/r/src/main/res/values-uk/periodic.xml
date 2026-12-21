@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Періодична таблиця</string>
+    <string name="periodic_description">118 елементів, електронні оболонки та фазові переходи</string>
+    <string name="periodic_family">Родини</string>
+    <string name="periodic_phase">Фаза</string>
+    <string name="periodic_negativity">Електронегативність</string>
+    <string name="periodic_radius">Атомний радіус</string>
+    <string name="periodic_ionization">Енергія іонізації</string>
+    <string name="periodic_mass">Атомна маса</string>
+    <string name="periodic_shells">Електронні оболонки</string>
+    <string name="periodic_melting">Температура плавлення</string>
+    <string name="periodic_boiling">Температура кипіння</string>
+    <string name="periodic_sublimation">Температура сублімації</string>
+    <string name="periodic_period">Період</string>
+    <string name="periodic_group">Група</string>
+    <string name="periodic_overview">Огляд</string>
+    <string name="periodic_hint">Назва, символ або атомний номер</string>
+    <string name="periodic_empty">Збігів немає</string>
+    <string name="periodic_details">Докладніше</string>
+    <string-array name="periodic_families">
+        <item>Усі</item>
+        <item>Лужні метали</item>
+        <item>Лужноземельні метали</item>
+        <item>Перехідні метали</item>
+        <item>Постперехідні метали</item>
+        <item>Напівметали</item>
+        <item>Неметали</item>
+        <item>Галогени</item>
+        <item>Благородні гази</item>
+        <item>Лантаноїди</item>
+        <item>Актиноїди</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Тверде</item>
+        <item>Рідке</item>
+        <item>Газ</item>
+        <item>Невідомо</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>водень</item>
+        <item>гелій</item>
+        <item>літій</item>
+        <item>берилій</item>
+        <item>бор</item>
+        <item>вуглець</item>
+        <item>азот</item>
+        <item>кисень</item>
+        <item>фтор</item>
+        <item>неон</item>
+        <item>натрій</item>
+        <item>магній</item>
+        <item>алюміній</item>
+        <item>кремній</item>
+        <item>фосфор</item>
+        <item>сірка</item>
+        <item>хлор</item>
+        <item>аргон</item>
+        <item>калій</item>
+        <item>кальцій</item>
+        <item>скандій</item>
+        <item>титан</item>
+        <item>ванадій</item>
+        <item>хром</item>
+        <item>манган</item>
+        <item>залізо</item>
+        <item>кобальт</item>
+        <item>нікель</item>
+        <item>мідь</item>
+        <item>цинк</item>
+        <item>галій</item>
+        <item>германій</item>
+        <item>арсен</item>
+        <item>селен</item>
+        <item>бром</item>
+        <item>криптон</item>
+        <item>рубідій</item>
+        <item>стронцій</item>
+        <item>ітрій</item>
+        <item>цирконій</item>
+        <item>ніобій</item>
+        <item>молібден</item>
+        <item>технецій</item>
+        <item>рутеній</item>
+        <item>родій</item>
+        <item>паладій</item>
+        <item>срібло</item>
+        <item>кадмій</item>
+        <item>індій</item>
+        <item>олово</item>
+        <item>стибій</item>
+        <item>телур</item>
+        <item>йод</item>
+        <item>ксенон</item>
+        <item>цезій</item>
+        <item>барій</item>
+        <item>лантан</item>
+        <item>церій</item>
+        <item>празеодим</item>
+        <item>неодим</item>
+        <item>прометій</item>
+        <item>самарій</item>
+        <item>європій</item>
+        <item>гадоліній</item>
+        <item>тербій</item>
+        <item>диспрозій</item>
+        <item>гольмій</item>
+        <item>ербій</item>
+        <item>тулій</item>
+        <item>ітербій</item>
+        <item>лютецій</item>
+        <item>гафній</item>
+        <item>тантал</item>
+        <item>вольфрам</item>
+        <item>реній</item>
+        <item>осмій</item>
+        <item>іридій</item>
+        <item>платина</item>
+        <item>золото</item>
+        <item>ртуть</item>
+        <item>талій</item>
+        <item>свинець</item>
+        <item>бісмут</item>
+        <item>полоній</item>
+        <item>астат</item>
+        <item>радон</item>
+        <item>францій</item>
+        <item>радій</item>
+        <item>актиній</item>
+        <item>торій</item>
+        <item>протактиній</item>
+        <item>уран</item>
+        <item>нептуній</item>
+        <item>плутоній</item>
+        <item>америцій</item>
+        <item>кюрій</item>
+        <item>берклій</item>
+        <item>каліфорній</item>
+        <item>ейнштейній</item>
+        <item>фермій</item>
+        <item>менделєвій</item>
+        <item>нобелій</item>
+        <item>лоуренсій</item>
+        <item>резерфордій</item>
+        <item>дубній</item>
+        <item>сіборгій</item>
+        <item>борій</item>
+        <item>гасій</item>
+        <item>мейтнерій</item>
+        <item>дармштадтій</item>
+        <item>рентгеній</item>
+        <item>коперницій</item>
+        <item>ніхоній</item>
+        <item>флеровій</item>
+        <item>московій</item>
+        <item>ліверморій</item>
+        <item>теннессин</item>
+        <item>оганесон</item>
+    </string-array>
+</resources>

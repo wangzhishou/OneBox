@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Bảng tuần hoàn</string>
+    <string name="periodic_description">Khám phá 118 nguyên tố, lớp electron và trạng thái</string>
+    <string name="periodic_family">Phân loại</string>
+    <string name="periodic_phase">Trạng thái</string>
+    <string name="periodic_negativity">Độ âm điện</string>
+    <string name="periodic_radius">Bán kính nguyên tử</string>
+    <string name="periodic_ionization">Năng lượng ion hóa</string>
+    <string name="periodic_mass">Khối lượng nguyên tử</string>
+    <string name="periodic_shells">Lớp electron</string>
+    <string name="periodic_melting">Điểm nóng chảy</string>
+    <string name="periodic_boiling">Điểm sôi</string>
+    <string name="periodic_sublimation">Điểm thăng hoa</string>
+    <string name="periodic_period">Chu kỳ</string>
+    <string name="periodic_group">Nhóm</string>
+    <string name="periodic_overview">Toàn cảnh</string>
+    <string name="periodic_hint">Tên, ký hiệu hoặc số nguyên tử</string>
+    <string name="periodic_empty">Không có kết quả</string>
+    <string name="periodic_details">Chi tiết</string>
+    <string-array name="periodic_families">
+        <item>Tất cả</item>
+        <item>Kim loại kiềm</item>
+        <item>Kim loại kiềm thổ</item>
+        <item>Kim loại chuyển tiếp</item>
+        <item>Kim loại hậu chuyển tiếp</item>
+        <item>Á kim</item>
+        <item>Phi kim</item>
+        <item>Halogen</item>
+        <item>Khí hiếm</item>
+        <item>Họ Lantan</item>
+        <item>Họ Actini</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Rắn</item>
+        <item>Lỏng</item>
+        <item>Khí</item>
+        <item>Chưa rõ</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>hydro</item>
+        <item>heli</item>
+        <item>lithi</item>
+        <item>beryli</item>
+        <item>bor</item>
+        <item>carbon</item>
+        <item>nitơ</item>
+        <item>oxy</item>
+        <item>fluor</item>
+        <item>neon</item>
+        <item>natri</item>
+        <item>magnesi</item>
+        <item>nhôm</item>
+        <item>silic</item>
+        <item>phosphor</item>
+        <item>lưu huỳnh</item>
+        <item>chlor</item>
+        <item>agon</item>
+        <item>kali</item>
+        <item>calci</item>
+        <item>scandi</item>
+        <item>titan</item>
+        <item>vanadi</item>
+        <item>chromi</item>
+        <item>mangan</item>
+        <item>sắt</item>
+        <item>cobalt</item>
+        <item>niken</item>
+        <item>đồng</item>
+        <item>kẽm</item>
+        <item>gali</item>
+        <item>gecmani</item>
+        <item>asen</item>
+        <item>selen</item>
+        <item>brom</item>
+        <item>krypton</item>
+        <item>rubidi</item>
+        <item>stronti</item>
+        <item>yttri</item>
+        <item>zirconi</item>
+        <item>niobi</item>
+        <item>molypden</item>
+        <item>tecneti</item>
+        <item>rutheni</item>
+        <item>rhodi</item>
+        <item>paladi</item>
+        <item>bạc</item>
+        <item>cadmi</item>
+        <item>indi</item>
+        <item>thiếc</item>
+        <item>antimon</item>
+        <item>telua</item>
+        <item>iod</item>
+        <item>xenon</item>
+        <item>xêsi</item>
+        <item>bari</item>
+        <item>lantan</item>
+        <item>xeri</item>
+        <item>praseodymi</item>
+        <item>neodymi</item>
+        <item>promethi</item>
+        <item>samari</item>
+        <item>europi</item>
+        <item>gadolini</item>
+        <item>terbi</item>
+        <item>dysprosi</item>
+        <item>holmi</item>
+        <item>erbi</item>
+        <item>thuli</item>
+        <item>ytterbi</item>
+        <item>luteti</item>
+        <item>hafni</item>
+        <item>tantali</item>
+        <item>vonfram</item>
+        <item>rheni</item>
+        <item>osmi</item>
+        <item>iridi</item>
+        <item>platin</item>
+        <item>vàng</item>
+        <item>thủy ngân</item>
+        <item>tali</item>
+        <item>chì</item>
+        <item>bitmut</item>
+        <item>poloni</item>
+        <item>astatin</item>
+        <item>radon</item>
+        <item>franxi</item>
+        <item>radi</item>
+        <item>actini</item>
+        <item>thori</item>
+        <item>protactini</item>
+        <item>urani</item>
+        <item>neptuni</item>
+        <item>plutoni</item>
+        <item>americi</item>
+        <item>curium</item>
+        <item>berkeli</item>
+        <item>californi</item>
+        <item>einsteini</item>
+        <item>fermi</item>
+        <item>mendelevi</item>
+        <item>nobeli</item>
+        <item>lawrenci</item>
+        <item>rutherfordi</item>
+        <item>dubni</item>
+        <item>seaborgi</item>
+        <item>bohri</item>
+        <item>hassi</item>
+        <item>meitneri</item>
+        <item>darmstadti</item>
+        <item>roentgeni</item>
+        <item>copernixi</item>
+        <item>nihoni</item>
+        <item>flerovi</item>
+        <item>moscovi</item>
+        <item>livermori</item>
+        <item>tennessine</item>
+        <item>oganesson</item>
+    </string-array>
+</resources>

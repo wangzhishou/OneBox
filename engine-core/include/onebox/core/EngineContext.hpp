@@ -57,6 +57,10 @@ public:
     SystemScheduler& systems() { return systems_; }
     WorkerThread& worker() { return worker_; }
 
+    // Set capabilities during onAttach. Only the render thread changes idle.
+    bool audioEnabled = true;
+    bool supportsIdle = false;
+    bool idle = false;
     float elapsedSeconds = 0.0F;
     Vec2 gravity{0.0F, 0.0F};
 

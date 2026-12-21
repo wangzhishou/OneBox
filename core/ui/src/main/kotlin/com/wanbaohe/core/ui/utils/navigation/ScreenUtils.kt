@@ -91,6 +91,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeadPixelTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDecisionWheel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteExif
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDemo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScience
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDiceRoller
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDocumentScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorFront
@@ -373,6 +374,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.HouseholdItems -> "HouseholdItems"
     is Screen.Period -> "Period"
     is Screen.HabitTracker -> "HabitTracker"
+    is Screen.PeriodicTable -> "PeriodicTable"
     is Screen.DiceRoller -> "DiceRoller"
     is Screen.IChingDivination -> "IChingDivination"
     is Screen.IChingHistory -> "IChingHistory"
@@ -542,6 +544,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.SpeedTest -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpeedTest
     is Screen.UnitConverter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnitConverter
     is Screen.LoanCalculator -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLoanCalculator
+    is Screen.PeriodicTable -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScience
     is Screen.DiceRoller -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiceRoller
     is Screen.IChingDivination -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua
     is Screen.IChingHistory -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
@@ -915,6 +918,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.SpeedTest,
                     Screen.UnitConverter(),
                     Screen.LoanCalculator,
+                    Screen.PeriodicTable,
                     Screen.DiceRoller,
                     Screen.IChingDivination(),
                     Screen.Game2048,

@@ -62,6 +62,7 @@ import com.wanbaohe.appmanager.component.AppManagerComponent
 import com.wanbaohe.devicestatus.component.DeviceStatusComponent
 import com.wanbaohe.measurement.component.MeasurementComponent
 import com.wanbaohe.deadpixeltest.component.DeadPixelTestComponent
+import com.wanbaohe.periodic.PeriodicTableComponent
 import com.wanbaohe.diceroller.component.DiceRollerComponent
 import com.wanbaohe.iching.component.IChingDivinationComponent
 import com.wanbaohe.iching.component.IChingHistoryComponent
@@ -116,6 +117,7 @@ class LifeNavigationFactories @Inject constructor(
     val scheduleComponentFactory: ScheduleComponent.Factory,
     val markTodoRouterComponentFactory: MarkTodoRouterComponent.Factory,
     val unitConverterComponentFactory: UnitConverterComponent.Factory,
+    val periodicTableComponentFactory: PeriodicTableComponent.Factory,
     val diceRollerComponentFactory: DiceRollerComponent.Factory,
     val iChingDivinationComponentFactory: IChingDivinationComponent.Factory,
     val iChingHistoryComponentFactory: IChingHistoryComponent.Factory,

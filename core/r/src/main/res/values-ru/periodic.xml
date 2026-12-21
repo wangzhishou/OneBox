@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Периодическая таблица</string>
+    <string name="periodic_description">118 элементов, электронные оболочки и фазовые переходы</string>
+    <string name="periodic_family">Семейства</string>
+    <string name="periodic_phase">Фаза</string>
+    <string name="periodic_negativity">Электроотрицательность</string>
+    <string name="periodic_radius">Атомный радиус</string>
+    <string name="periodic_ionization">Энергия ионизации</string>
+    <string name="periodic_mass">Атомная масса</string>
+    <string name="periodic_shells">Электронные оболочки</string>
+    <string name="periodic_melting">Температура плавления</string>
+    <string name="periodic_boiling">Температура кипения</string>
+    <string name="periodic_sublimation">Температура сублимации</string>
+    <string name="periodic_period">Период</string>
+    <string name="periodic_group">Группа</string>
+    <string name="periodic_overview">Обзор</string>
+    <string name="periodic_hint">Название, символ или атомный номер</string>
+    <string name="periodic_empty">Нет совпадений</string>
+    <string name="periodic_details">Подробнее</string>
+    <string-array name="periodic_families">
+        <item>Все</item>
+        <item>Щелочные металлы</item>
+        <item>Щёлочноземельные металлы</item>
+        <item>Переходные металлы</item>
+        <item>Постпереходные металлы</item>
+        <item>Полуметаллы</item>
+        <item>Неметаллы</item>
+        <item>Галогены</item>
+        <item>Благородные газы</item>
+        <item>Лантаноиды</item>
+        <item>Актиноиды</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Твёрдое</item>
+        <item>Жидкое</item>
+        <item>Газ</item>
+        <item>Неизвестно</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>водород</item>
+        <item>гелий</item>
+        <item>литий</item>
+        <item>бериллий</item>
+        <item>бор</item>
+        <item>углерод</item>
+        <item>азот</item>
+        <item>кислород</item>
+        <item>фтор</item>
+        <item>неон</item>
+        <item>натрий</item>
+        <item>магний</item>
+        <item>алюминий</item>
+        <item>кремний</item>
+        <item>фосфор</item>
+        <item>сера</item>
+        <item>хлор</item>
+        <item>аргон</item>
+        <item>калий</item>
+        <item>кальций</item>
+        <item>скандий</item>
+        <item>титан</item>
+        <item>ванадий</item>
+        <item>хром</item>
+        <item>марганец</item>
+        <item>железо</item>
+        <item>кобальт</item>
+        <item>никель</item>
+        <item>медь</item>
+        <item>цинк</item>
+        <item>галлий</item>
+        <item>германий</item>
+        <item>мышьяк</item>
+        <item>селен</item>
+        <item>бром</item>
+        <item>криптон</item>
+        <item>рубидий</item>
+        <item>стронций</item>
+        <item>иттрий</item>
+        <item>цирконий</item>
+        <item>ниобий</item>
+        <item>молибден</item>
+        <item>технеций</item>
+        <item>рутений</item>
+        <item>родий</item>
+        <item>палладий</item>
+        <item>серебро</item>
+        <item>кадмий</item>
+        <item>индий</item>
+        <item>олово</item>
+        <item>сурьма</item>
+        <item>теллур</item>
+        <item>иод</item>
+        <item>ксенон</item>
+        <item>цезий</item>
+        <item>барий</item>
+        <item>лантан</item>
+        <item>церий</item>
+        <item>празеодим</item>
+        <item>неодим</item>
+        <item>прометий</item>
+        <item>самарий</item>
+        <item>европий</item>
+        <item>гадолиний</item>
+        <item>тербий</item>
+        <item>диспрозий</item>
+        <item>гольмий</item>
+        <item>эрбий</item>
+        <item>тулий</item>
+        <item>иттербий</item>
+        <item>лютеций</item>
+        <item>гафний</item>
+        <item>тантал</item>
+        <item>вольфрам</item>
+        <item>рений</item>
+        <item>осмий</item>
+        <item>иридий</item>
+        <item>платина</item>
+        <item>золото</item>
+        <item>ртуть</item>
+        <item>таллий</item>
+        <item>свинец</item>
+        <item>висмут</item>
+        <item>полоний</item>
+        <item>астат</item>
+        <item>радон</item>
+        <item>франций</item>
+        <item>радий</item>
+        <item>актиний</item>
+        <item>торий</item>
+        <item>протактиний</item>
+        <item>уран</item>
+        <item>нептуний</item>
+        <item>плутоний</item>
+        <item>америций</item>
+        <item>кюрий</item>
+        <item>берклий</item>
+        <item>калифорний</item>
+        <item>эйнштейний</item>
+        <item>фермий</item>
+        <item>менделевий</item>
+        <item>нобелий</item>
+        <item>лоуренсий</item>
+        <item>резерфордий</item>
+        <item>дубний</item>
+        <item>сиборгий</item>
+        <item>борий</item>
+        <item>хассий</item>
+        <item>мейтнерий</item>
+        <item>дармштадтий</item>
+        <item>рентгений</item>
+        <item>коперниций</item>
+        <item>нихоний</item>
+        <item>флеровий</item>
+        <item>московий</item>
+        <item>ливерморий</item>
+        <item>теннессин</item>
+        <item>оганесон</item>
+    </string-array>
+</resources>

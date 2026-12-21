@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Talaan ng mga elemento</string>
+    <string name="periodic_description">Tuklasin ang 118 elemento, mga suson ng elektron at estado</string>
+    <string name="periodic_family">Mga uri</string>
+    <string name="periodic_phase">Estado</string>
+    <string name="periodic_negativity">Elektronegatibidad</string>
+    <string name="periodic_radius">Radius ng atomo</string>
+    <string name="periodic_ionization">Enerhiya ng ionisasyon</string>
+    <string name="periodic_mass">Masa ng atomo</string>
+    <string name="periodic_shells">Mga suson ng elektron</string>
+    <string name="periodic_melting">Punto ng pagkatunaw</string>
+    <string name="periodic_boiling">Punto ng pagkulo</string>
+    <string name="periodic_sublimation">Punto ng sublimasyon</string>
+    <string name="periodic_period">Panahon</string>
+    <string name="periodic_group">Pangkat</string>
+    <string name="periodic_overview">Kabuuan</string>
+    <string name="periodic_hint">Pangalan, simbolo o bilang atomiko</string>
+    <string name="periodic_empty">Walang resulta</string>
+    <string name="periodic_details">Mga detalye</string>
+    <string-array name="periodic_families">
+        <item>Lahat</item>
+        <item>Metal na alkali</item>
+        <item>Metal na alkalinong lupa</item>
+        <item>Metal na transisyon</item>
+        <item>Iba pang metal</item>
+        <item>Metaloid</item>
+        <item>Di-metal</item>
+        <item>Haloheno</item>
+        <item>Marangal na gas</item>
+        <item>Lantanido</item>
+        <item>Aktinido</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Solido</item>
+        <item>Likido</item>
+        <item>Gas</item>
+        <item>Hindi alam</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>hidroheno</item>
+        <item>Helyo</item>
+        <item>lityo</item>
+        <item>berilyo</item>
+        <item>Boron</item>
+        <item>Karbon</item>
+        <item>Nitroheno</item>
+        <item>Oksiheno</item>
+        <item>plurina</item>
+        <item>neon</item>
+        <item>sodyo</item>
+        <item>magnesyo</item>
+        <item>aluminyo</item>
+        <item>silicon</item>
+        <item>posporo</item>
+        <item>asupre</item>
+        <item>kloro</item>
+        <item>argon</item>
+        <item>potasyo</item>
+        <item>Kalsiyo</item>
+        <item>iskandiyo</item>
+        <item>titanyo</item>
+        <item>banadyo</item>
+        <item>kromyo</item>
+        <item>mangganeso</item>
+        <item>bakal</item>
+        <item>Kobalto</item>
+        <item>nickel</item>
+        <item>copper</item>
+        <item>zinc</item>
+        <item>gallium</item>
+        <item>germanium</item>
+        <item>arseniko</item>
+        <item>selenium</item>
+        <item>bromo</item>
+        <item>krypton</item>
+        <item>rubidium</item>
+        <item>estronsiyo</item>
+        <item>yttrium</item>
+        <item>zirconium</item>
+        <item>niobium</item>
+        <item>molibdenum</item>
+        <item>technetium</item>
+        <item>ruthenium</item>
+        <item>rhodium</item>
+        <item>palladium</item>
+        <item>pilak</item>
+        <item>kadmiyo</item>
+        <item>indium</item>
+        <item>tin</item>
+        <item>Antimonyo</item>
+        <item>teluryo</item>
+        <item>yodo</item>
+        <item>henon</item>
+        <item>sesyo</item>
+        <item>Baryo</item>
+        <item>lantano</item>
+        <item>seryo</item>
+        <item>praseodimyo</item>
+        <item>neodimyo</item>
+        <item>prometyo</item>
+        <item>samaryo</item>
+        <item>europyo</item>
+        <item>gadolinyo</item>
+        <item>terbiyo</item>
+        <item>disprosiyo</item>
+        <item>holmiyo</item>
+        <item>erbiyo</item>
+        <item>tulyo</item>
+        <item>ytterbium</item>
+        <item>lutesyo</item>
+        <item>hapniyo</item>
+        <item>tantalo</item>
+        <item>tungsten</item>
+        <item>renyo</item>
+        <item>osmiyo</item>
+        <item>iridiyo</item>
+        <item>platino</item>
+        <item>ginto</item>
+        <item>asoge</item>
+        <item>talyo</item>
+        <item>tingga</item>
+        <item>Bismuto</item>
+        <item>polonyo</item>
+        <item>astatino</item>
+        <item>radon</item>
+        <item>pransyo</item>
+        <item>radyo</item>
+        <item>aktinyo</item>
+        <item>toryo</item>
+        <item>protaktinyo</item>
+        <item>uranyo</item>
+        <item>neptunyo</item>
+        <item>plutonyo</item>
+        <item>amerisyo</item>
+        <item>kuryo</item>
+        <item>berkelyo</item>
+        <item>kalipornyo</item>
+        <item>einsteinyo</item>
+        <item>permiyo</item>
+        <item>mendelebiyo</item>
+        <item>nobelyo</item>
+        <item>lawrensiyo</item>
+        <item>ruterpordiyo</item>
+        <item>dubniyo</item>
+        <item>seaborgyo</item>
+        <item>boryo</item>
+        <item>hasyo</item>
+        <item>meitneryo</item>
+        <item>darmstadtyo</item>
+        <item>roentgenyo</item>
+        <item>kopernisiyo</item>
+        <item>nihonyo</item>
+        <item>flerovyo</item>
+        <item>moscovium</item>
+        <item>livermoryo</item>
+        <item>teneso</item>
+        <item>oganeson</item>
+    </string-array>
+</resources>

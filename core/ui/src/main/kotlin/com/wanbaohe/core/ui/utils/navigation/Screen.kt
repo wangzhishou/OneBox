@@ -1919,6 +1919,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("PeriodicTable")
+    data object PeriodicTable : Screen(
+        id = 1140,
+        title = com.shifenmiao.core.R.string.periodic_title,
+        subtitle = com.shifenmiao.core.R.string.periodic_description,
+    )
+
+    @Serializable
     @SerialName("DiceRoller")
     data object DiceRoller : Screen(
         id = 1054,

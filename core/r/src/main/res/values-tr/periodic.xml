@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Periyodik tablo</string>
+    <string name="periodic_description">118 elementi, elektron katmanlarını ve hâlleri keşfedin</string>
+    <string name="periodic_family">Aileler</string>
+    <string name="periodic_phase">Hâl</string>
+    <string name="periodic_negativity">Elektronegatiflik</string>
+    <string name="periodic_radius">Atom yarıçapı</string>
+    <string name="periodic_ionization">İyonlaşma enerjisi</string>
+    <string name="periodic_mass">Atom kütlesi</string>
+    <string name="periodic_shells">Elektron katmanları</string>
+    <string name="periodic_melting">Erime noktası</string>
+    <string name="periodic_boiling">Kaynama noktası</string>
+    <string name="periodic_sublimation">Süblimleşme noktası</string>
+    <string name="periodic_period">Periyot</string>
+    <string name="periodic_group">Grup</string>
+    <string name="periodic_overview">Genel görünüm</string>
+    <string name="periodic_hint">Ad, simge veya atom numarası</string>
+    <string name="periodic_empty">Eşleşme yok</string>
+    <string name="periodic_details">Ayrıntılar</string>
+    <string-array name="periodic_families">
+        <item>Tümü</item>
+        <item>Alkali metaller</item>
+        <item>Toprak alkali metaller</item>
+        <item>Geçiş metalleri</item>
+        <item>Geçiş sonrası metaller</item>
+        <item>Yarı metaller</item>
+        <item>Ametaller</item>
+        <item>Halojenler</item>
+        <item>Soy gazlar</item>
+        <item>Lantanitler</item>
+        <item>Aktinitler</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Katı</item>
+        <item>Sıvı</item>
+        <item>Gaz</item>
+        <item>Bilinmiyor</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>hidrojen</item>
+        <item>Helyum</item>
+        <item>lityum</item>
+        <item>berilyum</item>
+        <item>bor</item>
+        <item>karbon</item>
+        <item>azot</item>
+        <item>oksijen</item>
+        <item>flor</item>
+        <item>neon</item>
+        <item>sodyum</item>
+        <item>magnezyum</item>
+        <item>alüminyum</item>
+        <item>silisyum</item>
+        <item>fosfor</item>
+        <item>kükürt</item>
+        <item>klor</item>
+        <item>argon</item>
+        <item>potasyum</item>
+        <item>Kalsiyum</item>
+        <item>skandiyum</item>
+        <item>titanyum</item>
+        <item>vanadyum</item>
+        <item>krom</item>
+        <item>mangan</item>
+        <item>demir</item>
+        <item>Kobalt</item>
+        <item>nikel</item>
+        <item>bakır</item>
+        <item>çinko</item>
+        <item>galyum</item>
+        <item>germanyum</item>
+        <item>arsenik</item>
+        <item>selenyum</item>
+        <item>Brom</item>
+        <item>kripton</item>
+        <item>rubidyum</item>
+        <item>stronsiyum</item>
+        <item>itriyum</item>
+        <item>zirkonyum</item>
+        <item>niobyum</item>
+        <item>molibden</item>
+        <item>teknesyum</item>
+        <item>rutenyum</item>
+        <item>rodyum</item>
+        <item>paladyum</item>
+        <item>gümüş</item>
+        <item>kadmiyum</item>
+        <item>indiyum</item>
+        <item>kalay</item>
+        <item>antimon</item>
+        <item>tellür</item>
+        <item>iyot</item>
+        <item>ksenon</item>
+        <item>sezyum</item>
+        <item>baryum</item>
+        <item>lantan</item>
+        <item>seryum</item>
+        <item>praseodim</item>
+        <item>neodimyum</item>
+        <item>prometyum</item>
+        <item>samaryum</item>
+        <item>evropiyum</item>
+        <item>gadolinyum</item>
+        <item>terbiyum</item>
+        <item>disprozyum</item>
+        <item>holmiyum</item>
+        <item>erbiyum</item>
+        <item>tulyum</item>
+        <item>iterbiyum</item>
+        <item>lutesyum</item>
+        <item>hafniyum</item>
+        <item>tantal</item>
+        <item>tungsten</item>
+        <item>renyum</item>
+        <item>osmiyum</item>
+        <item>iridyum</item>
+        <item>platin</item>
+        <item>altın</item>
+        <item>cıva</item>
+        <item>talyum</item>
+        <item>kurşun</item>
+        <item>Bizmut</item>
+        <item>polonyum</item>
+        <item>astatin</item>
+        <item>radon</item>
+        <item>fransiyum</item>
+        <item>radyum</item>
+        <item>aktinyum</item>
+        <item>toryum</item>
+        <item>protaktinyum</item>
+        <item>uranyum</item>
+        <item>neptünyum</item>
+        <item>plütonyum</item>
+        <item>amerikyum</item>
+        <item>küriyum</item>
+        <item>berkelyum</item>
+        <item>kaliforniyum</item>
+        <item>aynştaynyum</item>
+        <item>fermiyum</item>
+        <item>mendelevyum</item>
+        <item>nobelyum</item>
+        <item>lavrensiyum</item>
+        <item>rutherfordiyum</item>
+        <item>dubniyum</item>
+        <item>seaborgiyum</item>
+        <item>bohriyum</item>
+        <item>hassiyum</item>
+        <item>meitneriyum</item>
+        <item>darmstadtiyum</item>
+        <item>röntgenyum</item>
+        <item>kopernikyum</item>
+        <item>nihonyum</item>
+        <item>flerovyum</item>
+        <item>moskovyum</item>
+        <item>livermoryum</item>
+        <item>tennesin</item>
+        <item>oganesson</item>
+    </string-array>
+</resources>

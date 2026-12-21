@@ -29,6 +29,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.ImagePreview,
         is Screen.ImageViewer,
         Screen.Compass,
+        Screen.PeriodicTable,
         Screen.MeasurementTools -> LandscapeShellMode.ContentOnly
 
         else -> LandscapeShellMode.Standard

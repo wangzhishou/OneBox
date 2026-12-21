@@ -12,6 +12,7 @@ foreach(ONEBOX_GAME_MANIFEST IN LISTS ONEBOX_GAME_MANIFESTS)
     get_filename_component(ONEBOX_GAME_NAME "${ONEBOX_GAME_DIR}" NAME)
     add_subdirectory("${ONEBOX_GAME_NATIVE_DIR}" "${CMAKE_BINARY_DIR}/${ONEBOX_GAME_NAME}")
 endforeach()
+add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/periodic-table/native" "${CMAKE_BINARY_DIR}/periodic-table")
 get_property(ONEBOX_GAME_PLUGIN_TARGETS GLOBAL PROPERTY ONEBOX_GAME_PLUGIN_TARGETS)
 
 find_package(oboe REQUIRED CONFIG)

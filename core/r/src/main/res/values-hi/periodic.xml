@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">आवर्त सारणी</string>
+    <string name="periodic_description">118 तत्वों के इलेक्ट्रॉन कोश और अवस्थाएँ देखें</string>
+    <string name="periodic_family">श्रेणियाँ</string>
+    <string name="periodic_phase">अवस्था</string>
+    <string name="periodic_negativity">विद्युत ऋणात्मकता</string>
+    <string name="periodic_radius">परमाणु त्रिज्या</string>
+    <string name="periodic_ionization">आयनन ऊर्जा</string>
+    <string name="periodic_mass">परमाणु द्रव्यमान</string>
+    <string name="periodic_shells">इलेक्ट्रॉन कोश</string>
+    <string name="periodic_melting">गलनांक</string>
+    <string name="periodic_boiling">क्वथनांक</string>
+    <string name="periodic_sublimation">ऊर्ध्वपातन बिंदु</string>
+    <string name="periodic_period">आवर्त</string>
+    <string name="periodic_group">समूह</string>
+    <string name="periodic_overview">संपूर्ण दृश्य</string>
+    <string name="periodic_hint">नाम, प्रतीक या परमाणु क्रमांक</string>
+    <string name="periodic_empty">कोई मिलान नहीं</string>
+    <string name="periodic_details">विवरण</string>
+    <string-array name="periodic_families">
+        <item>सभी</item>
+        <item>क्षार धातुएँ</item>
+        <item>क्षारीय मृदा धातुएँ</item>
+        <item>संक्रमण धातुएँ</item>
+        <item>संक्रमणोत्तर धातुएँ</item>
+        <item>उपधातुएँ</item>
+        <item>अधातुएँ</item>
+        <item>हैलोजन</item>
+        <item>उत्कृष्ट गैसें</item>
+        <item>लैंथेनाइड</item>
+        <item>ऐक्टिनाइड</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>ठोस</item>
+        <item>द्रव</item>
+        <item>गैस</item>
+        <item>अज्ञात</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>उदजन</item>
+        <item>यानाति</item>
+        <item>लघ्वातु</item>
+        <item>विडूर</item>
+        <item>टांकण</item>
+        <item>प्रांगार</item>
+        <item>नाइट्रोजन</item>
+        <item>ऑक्सीजन</item>
+        <item>फ्लोरीन</item>
+        <item>नियोन</item>
+        <item>सोडियम</item>
+        <item>मैग्नेशियम तत्त्व</item>
+        <item>एल्युमिनियम</item>
+        <item>सिलिकॉन</item>
+        <item>फास्फोरस</item>
+        <item>गंधक</item>
+        <item>क्लोरीन</item>
+        <item>आर्गन</item>
+        <item>पोटैशिय</item>
+        <item>कैल्शियम</item>
+        <item>स्कैण्डियम</item>
+        <item>टाइटेनियम</item>
+        <item>वनेडियम</item>
+        <item>क्रोमियम</item>
+        <item>मैंगनीज़</item>
+        <item>लोहा</item>
+        <item>कोबाल्ट</item>
+        <item>निकल</item>
+        <item>ताम्र</item>
+        <item>जस्ता</item>
+        <item>गैलियम</item>
+        <item>जर्मेनियम</item>
+        <item>आर्सेनिक</item>
+        <item>सेलेनियम</item>
+        <item>ब्रोमीन</item>
+        <item>क्रिप्टन</item>
+        <item>रुबिडियम</item>
+        <item>स्ट्रोन्सियम</item>
+        <item>इट्रियम</item>
+        <item>जर्कोनियम</item>
+        <item>नायोबियम</item>
+        <item>मोलिब्डेनम</item>
+        <item>टेक्निशियम</item>
+        <item>रुथेनियम</item>
+        <item>रोडियम</item>
+        <item>पलेडियम</item>
+        <item>चाँदी</item>
+        <item>कैडमियम</item>
+        <item>इण्डियम</item>
+        <item>टिन</item>
+        <item>ऐन्टिमोनी</item>
+        <item>टेलुरियम</item>
+        <item>आयोडिन</item>
+        <item>ज़ेनान</item>
+        <item>सीज़ियम</item>
+        <item>बेरियम</item>
+        <item>लैन्थनम</item>
+        <item>सीरियम</item>
+        <item>प्रासियोडाइमियम</item>
+        <item>नियोडाइमियम</item>
+        <item>प्रोमीथियम</item>
+        <item>सैमरियम</item>
+        <item>युरोपियम</item>
+        <item>गैडोलिनियम</item>
+        <item>टर्बियम</item>
+        <item>डिसप्रोसियम</item>
+        <item>होल्मियम</item>
+        <item>अर्बियम</item>
+        <item>थुलियम</item>
+        <item>इटरबियम</item>
+        <item>लुटीशियम</item>
+        <item>हाफ्नियम</item>
+        <item>टैंटेलम</item>
+        <item>टंगस्टन</item>
+        <item>रीनियम</item>
+        <item>ओस्मियम</item>
+        <item>इरीडियम</item>
+        <item>प्लैटिनम</item>
+        <item>सोना</item>
+        <item>पारा</item>
+        <item>थैलियम</item>
+        <item>सीसा</item>
+        <item>बिस्मथ</item>
+        <item>पोलोनियम</item>
+        <item>ऐस्टाटीन</item>
+        <item>रेडॉन</item>
+        <item>क्षुद्रातु</item>
+        <item>तेजातु</item>
+        <item>ऐक्टिनियम</item>
+        <item>थोरियम</item>
+        <item>प्रोटैक्टीनियम</item>
+        <item>यूरेनियम</item>
+        <item>नेप्टूनियम</item>
+        <item>प्लूटोनियम</item>
+        <item>अमेरिशियम</item>
+        <item>क्यूरियम</item>
+        <item>बर्केलियम</item>
+        <item>कैलीफोर्नियम</item>
+        <item>आइंस्टीनियम</item>
+        <item>फर्मीयम</item>
+        <item>मेण्डेलीवियम</item>
+        <item>नोबेलियम</item>
+        <item>लोरेनसियम</item>
+        <item>रदरफोर्डियम</item>
+        <item>डब्नियम</item>
+        <item>सीबोर्गियम</item>
+        <item>बोरियम</item>
+        <item>हैसियम</item>
+        <item>मेइट्नेरियम</item>
+        <item>डार्म्स्टेडशियम</item>
+        <item>रेन्टजेनियम</item>
+        <item>कोपरनिसियम</item>
+        <item>उनउनट्रियम</item>
+        <item>फ़्लेरोवियम</item>
+        <item>मोस्कोवियम</item>
+        <item>लिवरमोरियम</item>
+        <item>टेनेसीन</item>
+        <item>ओगेनोसॉन</item>
+    </string-array>
+</resources>

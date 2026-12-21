@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">الجدول الدوري</string>
+    <string name="periodic_description">استكشف 118 عنصرًا وأغلفة الإلكترونات وحالات المادة</string>
+    <string name="periodic_family">الفئات</string>
+    <string name="periodic_phase">الحالة</string>
+    <string name="periodic_negativity">السالبية الكهربائية</string>
+    <string name="periodic_radius">نصف القطر الذري</string>
+    <string name="periodic_ionization">طاقة التأين</string>
+    <string name="periodic_mass">الكتلة الذرية</string>
+    <string name="periodic_shells">أغلفة الإلكترونات</string>
+    <string name="periodic_melting">درجة الانصهار</string>
+    <string name="periodic_boiling">درجة الغليان</string>
+    <string name="periodic_sublimation">درجة التسامي</string>
+    <string name="periodic_period">الدورة</string>
+    <string name="periodic_group">المجموعة</string>
+    <string name="periodic_overview">نظرة عامة</string>
+    <string name="periodic_hint">الاسم أو الرمز أو العدد الذري</string>
+    <string name="periodic_empty">لا توجد نتائج</string>
+    <string name="periodic_details">التفاصيل</string>
+    <string-array name="periodic_families">
+        <item>الكل</item>
+        <item>فلزات قلوية</item>
+        <item>فلزات قلوية ترابية</item>
+        <item>فلزات انتقالية</item>
+        <item>فلزات بعد انتقالية</item>
+        <item>أشباه فلزات</item>
+        <item>لافلزات</item>
+        <item>هالوجينات</item>
+        <item>غازات نبيلة</item>
+        <item>لانثانيدات</item>
+        <item>أكتينيدات</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>صلب</item>
+        <item>سائل</item>
+        <item>غاز</item>
+        <item>غير معروف</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>هيدروجين</item>
+        <item>هيليوم</item>
+        <item>ليثيوم</item>
+        <item>بيريليوم</item>
+        <item>بورون</item>
+        <item>كربون</item>
+        <item>نيتروجين</item>
+        <item>أكسجين</item>
+        <item>فلور</item>
+        <item>نيون</item>
+        <item>صوديوم</item>
+        <item>مغنسيوم</item>
+        <item>ألومنيوم</item>
+        <item>سيليكون</item>
+        <item>فسفور</item>
+        <item>كبريت</item>
+        <item>كلور</item>
+        <item>أرغون</item>
+        <item>بوتاسيوم</item>
+        <item>كالسيوم</item>
+        <item>سكانديوم</item>
+        <item>تيتانيوم</item>
+        <item>فاناديوم</item>
+        <item>كروم</item>
+        <item>منغنيز</item>
+        <item>حديد</item>
+        <item>كوبالت</item>
+        <item>نيكل</item>
+        <item>نحاس</item>
+        <item>زنك</item>
+        <item>غاليوم</item>
+        <item>جرمانيوم</item>
+        <item>زرنيخ</item>
+        <item>سيلينيوم</item>
+        <item>بروم</item>
+        <item>كريبتون</item>
+        <item>روبيديوم</item>
+        <item>سترونتيوم</item>
+        <item>إتريوم</item>
+        <item>زركونيوم</item>
+        <item>نيوبيوم</item>
+        <item>موليبدنوم</item>
+        <item>تكنيشيوم</item>
+        <item>روثينيوم</item>
+        <item>روديوم</item>
+        <item>بلاديوم</item>
+        <item>فضة</item>
+        <item>كادميوم</item>
+        <item>إنديوم</item>
+        <item>قصدير</item>
+        <item>إثمد</item>
+        <item>تيلوريوم</item>
+        <item>يود</item>
+        <item>زينون</item>
+        <item>سيزيوم</item>
+        <item>باريوم</item>
+        <item>لانثانوم</item>
+        <item>سيريوم</item>
+        <item>براسوديميوم</item>
+        <item>نيوديميوم</item>
+        <item>بروميثيوم</item>
+        <item>ساماريوم</item>
+        <item>يوروبيوم</item>
+        <item>غادولينيوم</item>
+        <item>تربيوم</item>
+        <item>ديسبروسيوم</item>
+        <item>هولميوم</item>
+        <item>إربيوم</item>
+        <item>ثوليوم</item>
+        <item>إتيربيوم</item>
+        <item>لوتيشيوم</item>
+        <item>هافنيوم</item>
+        <item>تانتالوم</item>
+        <item>تنجستن</item>
+        <item>رينيوم</item>
+        <item>أوزميوم</item>
+        <item>إريديوم</item>
+        <item>بلاتين</item>
+        <item>ذهب</item>
+        <item>زئبق</item>
+        <item>ثاليوم</item>
+        <item>رصاص</item>
+        <item>بزموت</item>
+        <item>بولونيوم</item>
+        <item>أستاتين</item>
+        <item>رادون</item>
+        <item>فرانسيوم</item>
+        <item>راديوم</item>
+        <item>أكتينيوم</item>
+        <item>ثوريوم</item>
+        <item>بروتكتينيوم</item>
+        <item>يورانيوم</item>
+        <item>نبتونيوم</item>
+        <item>بلوتونيوم</item>
+        <item>أمريسيوم</item>
+        <item>كوريوم</item>
+        <item>بركيليوم</item>
+        <item>كاليفورنيوم</item>
+        <item>أينشتاينيوم</item>
+        <item>فيرميوم</item>
+        <item>مندليفيوم</item>
+        <item>نوبليوم</item>
+        <item>لورنسيوم</item>
+        <item>رذرفورديوم</item>
+        <item>دوبنيوم</item>
+        <item>سيبورغيوم</item>
+        <item>بوريوم</item>
+        <item>هاسيوم</item>
+        <item>مايتنريوم</item>
+        <item>دارمشتاتيوم</item>
+        <item>رونتجينيوم</item>
+        <item>كوبرنيسيوم</item>
+        <item>نيهونيوم</item>
+        <item>فليروفيوم</item>
+        <item>موسكوفيوم</item>
+        <item>ليفرموريوم</item>
+        <item>تينيسين</item>
+        <item>أوغانيسون</item>
+    </string-array>
+</resources>

@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Periodensystem</string>
+    <string name="periodic_description">118 Elemente, Elektronenschalen und Phasen erkunden</string>
+    <string name="periodic_family">Familien</string>
+    <string name="periodic_phase">Phase</string>
+    <string name="periodic_negativity">Elektronegativität</string>
+    <string name="periodic_radius">Atomradius</string>
+    <string name="periodic_ionization">Ionisierungsenergie</string>
+    <string name="periodic_mass">Atommasse</string>
+    <string name="periodic_shells">Elektronenschalen</string>
+    <string name="periodic_melting">Schmelzpunkt</string>
+    <string name="periodic_boiling">Siedepunkt</string>
+    <string name="periodic_sublimation">Sublimationspunkt</string>
+    <string name="periodic_period">Periode</string>
+    <string name="periodic_group">Gruppe</string>
+    <string name="periodic_overview">Übersicht</string>
+    <string name="periodic_hint">Name, Symbol oder Ordnungszahl</string>
+    <string name="periodic_empty">Keine Treffer</string>
+    <string name="periodic_details">Details</string>
+    <string-array name="periodic_families">
+        <item>Alle</item>
+        <item>Alkalimetalle</item>
+        <item>Erdalkalimetalle</item>
+        <item>Übergangsmetalle</item>
+        <item>Weitere Metalle</item>
+        <item>Halbmetalle</item>
+        <item>Nichtmetalle</item>
+        <item>Halogene</item>
+        <item>Edelgase</item>
+        <item>Lanthanoide</item>
+        <item>Actinoide</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Fest</item>
+        <item>Flüssig</item>
+        <item>Gasförmig</item>
+        <item>Unbekannt</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>Wasserstoff</item>
+        <item>Helium</item>
+        <item>Lithium</item>
+        <item>Beryllium</item>
+        <item>Bor</item>
+        <item>Kohlenstoff</item>
+        <item>Stickstoff</item>
+        <item>Sauerstoff</item>
+        <item>Fluor</item>
+        <item>Neon</item>
+        <item>Natrium</item>
+        <item>Magnesium</item>
+        <item>Aluminium</item>
+        <item>Silicium</item>
+        <item>Phosphor</item>
+        <item>Schwefel</item>
+        <item>Chlor</item>
+        <item>Argon</item>
+        <item>Kalium</item>
+        <item>Calcium</item>
+        <item>Scandium</item>
+        <item>Titan</item>
+        <item>Vanadium</item>
+        <item>Chrom</item>
+        <item>Mangan</item>
+        <item>Eisen</item>
+        <item>Cobalt</item>
+        <item>Nickel</item>
+        <item>Kupfer</item>
+        <item>Zink</item>
+        <item>Gallium</item>
+        <item>Germanium</item>
+        <item>Arsen</item>
+        <item>Selen</item>
+        <item>Brom</item>
+        <item>Krypton</item>
+        <item>Rubidium</item>
+        <item>Strontium</item>
+        <item>Yttrium</item>
+        <item>Zirconium</item>
+        <item>Niob</item>
+        <item>Molybdän</item>
+        <item>Technetium</item>
+        <item>Ruthenium</item>
+        <item>Rhodium</item>
+        <item>Palladium</item>
+        <item>Silber</item>
+        <item>Cadmium</item>
+        <item>Indium</item>
+        <item>Zinn</item>
+        <item>Antimon</item>
+        <item>Tellur</item>
+        <item>Iod</item>
+        <item>Xenon</item>
+        <item>Caesium</item>
+        <item>Barium</item>
+        <item>Lanthan</item>
+        <item>Cer</item>
+        <item>Praseodym</item>
+        <item>Neodym</item>
+        <item>Promethium</item>
+        <item>Samarium</item>
+        <item>Europium</item>
+        <item>Gadolinium</item>
+        <item>Terbium</item>
+        <item>Dysprosium</item>
+        <item>Holmium</item>
+        <item>Erbium</item>
+        <item>Thulium</item>
+        <item>Ytterbium</item>
+        <item>Lutetium</item>
+        <item>Hafnium</item>
+        <item>Tantal</item>
+        <item>Wolfram</item>
+        <item>Rhenium</item>
+        <item>Osmium</item>
+        <item>Iridium</item>
+        <item>Platin</item>
+        <item>Gold</item>
+        <item>Quecksilber</item>
+        <item>Thallium</item>
+        <item>Blei</item>
+        <item>Bismut</item>
+        <item>Polonium</item>
+        <item>Astat</item>
+        <item>Radon</item>
+        <item>Francium</item>
+        <item>Radium</item>
+        <item>Actinium</item>
+        <item>Thorium</item>
+        <item>Protactinium</item>
+        <item>Uran</item>
+        <item>Neptunium</item>
+        <item>Plutonium</item>
+        <item>Americium</item>
+        <item>Curium</item>
+        <item>Berkelium</item>
+        <item>Californium</item>
+        <item>Einsteinium</item>
+        <item>Fermium</item>
+        <item>Mendelevium</item>
+        <item>Nobelium</item>
+        <item>Lawrencium</item>
+        <item>Rutherfordium</item>
+        <item>Dubnium</item>
+        <item>Seaborgium</item>
+        <item>Bohrium</item>
+        <item>Hassium</item>
+        <item>Meitnerium</item>
+        <item>Darmstadtium</item>
+        <item>Roentgenium</item>
+        <item>Copernicium</item>
+        <item>Nihonium</item>
+        <item>Flerovium</item>
+        <item>Moscovium</item>
+        <item>Livermorium</item>
+        <item>Tenness</item>
+        <item>Oganesson</item>
+    </string-array>
+</resources>

@@ -132,6 +132,7 @@ dependencies {
     implementation(projects.feature.calendar)
     implementation(projects.feature.schedule)
     implementation(projects.feature.deadPixelTest)
+    implementation(projects.feature.periodicTable)
     implementation(projects.feature.diceRoller)
     implementation(projects.feature.ichingDivination)
     implementation(projects.feature.game2048)

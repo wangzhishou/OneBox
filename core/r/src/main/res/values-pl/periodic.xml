@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">Układ okresowy</string>
+    <string name="periodic_description">Poznaj 118 pierwiastków, powłoki elektronowe i fazy</string>
+    <string name="periodic_family">Rodziny</string>
+    <string name="periodic_phase">Faza</string>
+    <string name="periodic_negativity">Elektroujemność</string>
+    <string name="periodic_radius">Promień atomowy</string>
+    <string name="periodic_ionization">Energia jonizacji</string>
+    <string name="periodic_mass">Masa atomowa</string>
+    <string name="periodic_shells">Powłoki elektronowe</string>
+    <string name="periodic_melting">Temperatura topnienia</string>
+    <string name="periodic_boiling">Temperatura wrzenia</string>
+    <string name="periodic_sublimation">Temperatura sublimacji</string>
+    <string name="periodic_period">Okres</string>
+    <string name="periodic_group">Grupa</string>
+    <string name="periodic_overview">Przegląd</string>
+    <string name="periodic_hint">Nazwa, symbol lub liczba atomowa</string>
+    <string name="periodic_empty">Brak wyników</string>
+    <string name="periodic_details">Szczegóły</string>
+    <string-array name="periodic_families">
+        <item>Wszystkie</item>
+        <item>Litowce</item>
+        <item>Berylowce</item>
+        <item>Metale przejściowe</item>
+        <item>Metale bloku p</item>
+        <item>Półmetale</item>
+        <item>Niemetale</item>
+        <item>Fluorowce</item>
+        <item>Gazy szlachetne</item>
+        <item>Lantanowce</item>
+        <item>Aktynowce</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>Stały</item>
+        <item>Ciekły</item>
+        <item>Gaz</item>
+        <item>Nieznany</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>wodór</item>
+        <item>hel</item>
+        <item>lit</item>
+        <item>beryl</item>
+        <item>bor</item>
+        <item>węgiel</item>
+        <item>azot</item>
+        <item>tlen</item>
+        <item>fluor</item>
+        <item>neon</item>
+        <item>sód</item>
+        <item>magnez</item>
+        <item>glin</item>
+        <item>krzem</item>
+        <item>fosfor</item>
+        <item>siarka</item>
+        <item>chlor</item>
+        <item>argon</item>
+        <item>potas</item>
+        <item>wapń</item>
+        <item>skand</item>
+        <item>tytan</item>
+        <item>wanad</item>
+        <item>chrom</item>
+        <item>mangan</item>
+        <item>żelazo</item>
+        <item>kobalt</item>
+        <item>nikiel</item>
+        <item>miedź</item>
+        <item>cynk</item>
+        <item>gal</item>
+        <item>german</item>
+        <item>arsen</item>
+        <item>selen</item>
+        <item>brom</item>
+        <item>krypton</item>
+        <item>rubid</item>
+        <item>stront</item>
+        <item>itr</item>
+        <item>cyrkon</item>
+        <item>niob</item>
+        <item>molibden</item>
+        <item>technet</item>
+        <item>ruten</item>
+        <item>rod</item>
+        <item>pallad</item>
+        <item>srebro</item>
+        <item>kadm</item>
+        <item>ind</item>
+        <item>cyna</item>
+        <item>antymon</item>
+        <item>tellur</item>
+        <item>jod</item>
+        <item>ksenon</item>
+        <item>cez</item>
+        <item>bar</item>
+        <item>lantan</item>
+        <item>cer</item>
+        <item>prazeodym</item>
+        <item>neodym</item>
+        <item>promet</item>
+        <item>samar</item>
+        <item>europ</item>
+        <item>gadolin</item>
+        <item>terb</item>
+        <item>dysproz</item>
+        <item>holm</item>
+        <item>erb</item>
+        <item>tul</item>
+        <item>iterb</item>
+        <item>lutet</item>
+        <item>hafn</item>
+        <item>tantal</item>
+        <item>wolfram</item>
+        <item>ren</item>
+        <item>osm</item>
+        <item>iryd</item>
+        <item>platyna</item>
+        <item>złoto</item>
+        <item>rtęć</item>
+        <item>tal</item>
+        <item>ołów</item>
+        <item>bizmut</item>
+        <item>polon</item>
+        <item>astat</item>
+        <item>radon</item>
+        <item>frans</item>
+        <item>rad</item>
+        <item>aktyn</item>
+        <item>tor</item>
+        <item>protaktyn</item>
+        <item>uran</item>
+        <item>neptun</item>
+        <item>pluton</item>
+        <item>ameryk</item>
+        <item>kiur</item>
+        <item>berkel</item>
+        <item>kaliforn</item>
+        <item>einstein</item>
+        <item>ferm</item>
+        <item>mendelew</item>
+        <item>nobel</item>
+        <item>lorens</item>
+        <item>rutherford</item>
+        <item>dubn</item>
+        <item>seaborg</item>
+        <item>bohr</item>
+        <item>has</item>
+        <item>meitner</item>
+        <item>darmsztadt</item>
+        <item>roentgen</item>
+        <item>kopernik</item>
+        <item>nihon</item>
+        <item>flerow</item>
+        <item>moskow</item>
+        <item>liwermor</item>
+        <item>tenes</item>
+        <item>oganeson</item>
+    </string-array>
+</resources>

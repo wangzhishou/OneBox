@@ -1,0 +1,159 @@
+<resources>
+    <string name="periodic_title">元素周期表</string>
+    <string name="periodic_description">探索 118 种元素、电子层与物态变化</string>
+    <string name="periodic_family">元素分类</string>
+    <string name="periodic_phase">温度相态</string>
+    <string name="periodic_negativity">电负性</string>
+    <string name="periodic_radius">原子半径</string>
+    <string name="periodic_ionization">电离能</string>
+    <string name="periodic_mass">原子质量</string>
+    <string name="periodic_shells">电子层排布</string>
+    <string name="periodic_melting">熔点</string>
+    <string name="periodic_boiling">沸点</string>
+    <string name="periodic_sublimation">升华点</string>
+    <string name="periodic_period">周期</string>
+    <string name="periodic_group">族</string>
+    <string name="periodic_overview">全景</string>
+    <string name="periodic_hint">名称、符号或原子序数</string>
+    <string name="periodic_empty">无匹配元素</string>
+    <string name="periodic_details">详情</string>
+    <string-array name="periodic_families">
+        <item>全部</item>
+        <item>碱金属</item>
+        <item>碱土金属</item>
+        <item>过渡金属</item>
+        <item>后过渡金属</item>
+        <item>类金属</item>
+        <item>非金属</item>
+        <item>卤素</item>
+        <item>稀有气体</item>
+        <item>镧系</item>
+        <item>锕系</item>
+    </string-array>
+    <string-array name="periodic_phases">
+        <item>固态</item>
+        <item>液态</item>
+        <item>气态</item>
+        <item>未知</item>
+    </string-array>
+    <string-array name="periodic_names">
+        <item>氢</item>
+        <item>氦</item>
+        <item>锂</item>
+        <item>铍</item>
+        <item>硼</item>
+        <item>碳</item>
+        <item>氮</item>
+        <item>氧</item>
+        <item>氟</item>
+        <item>氖</item>
+        <item>钠</item>
+        <item>镁</item>
+        <item>铝</item>
+        <item>硅</item>
+        <item>磷</item>
+        <item>硫</item>
+        <item>氯</item>
+        <item>氩</item>
+        <item>钾</item>
+        <item>钙</item>
+        <item>钪</item>
+        <item>钛</item>
+        <item>钒</item>
+        <item>铬</item>
+        <item>锰</item>
+        <item>铁</item>
+        <item>钴</item>
+        <item>镍</item>
+        <item>铜</item>
+        <item>锌</item>
+        <item>镓</item>
+        <item>锗</item>
+        <item>砷</item>
+        <item>硒</item>
+        <item>溴</item>
+        <item>氪</item>
+        <item>铷</item>
+        <item>锶</item>
+        <item>钇</item>
+        <item>锆</item>
+        <item>铌</item>
+        <item>钼</item>
+        <item>锝</item>
+        <item>钌</item>
+        <item>铑</item>
+        <item>钯</item>
+        <item>银</item>
+        <item>镉</item>
+        <item>铟</item>
+        <item>锡</item>
+        <item>锑</item>
+        <item>碲</item>
+        <item>碘</item>
+        <item>氙</item>
+        <item>铯</item>
+        <item>钡</item>
+        <item>镧</item>
+        <item>铈</item>
+        <item>镨</item>
+        <item>钕</item>
+        <item>钷</item>
+        <item>钐</item>
+        <item>铕</item>
+        <item>钆</item>
+        <item>铽</item>
+        <item>镝</item>
+        <item>钬</item>
+        <item>铒</item>
+        <item>铥</item>
+        <item>镱</item>
+        <item>镥</item>
+        <item>铪</item>
+        <item>钽</item>
+        <item>钨</item>
+        <item>铼</item>
+        <item>锇</item>
+        <item>铱</item>
+        <item>铂</item>
+        <item>金</item>
+        <item>汞</item>
+        <item>铊</item>
+        <item>铅</item>
+        <item>铋</item>
+        <item>钋</item>
+        <item>砹</item>
+        <item>氡</item>
+        <item>钫</item>
+        <item>镭</item>
+        <item>锕</item>
+        <item>钍</item>
+        <item>镤</item>
+        <item>铀</item>
+        <item>镎</item>
+        <item>钚</item>
+        <item>镅</item>
+        <item>锔</item>
+        <item>锫</item>
+        <item>锎</item>
+        <item>锿</item>
+        <item>镄</item>
+        <item>钔</item>
+        <item>锘</item>
+        <item>铹</item>
+        <item>𬬻</item>
+        <item>𬭊</item>
+        <item>𬭳</item>
+        <item>𬭛</item>
+        <item>𬭶</item>
+        <item>鿏</item>
+        <item>𫟼</item>
+        <item>𬬭</item>
+        <item>鿔</item>
+        <item>鿭</item>
+        <item>𫓧</item>
+        <item>镆</item>
+        <item>𫟷</item>
+        <item>鿬</item>
+        <item>鿫</item>
+    </string-array>
+</resources>
