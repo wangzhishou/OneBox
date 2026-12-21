@@ -1,0 +1,615 @@
+package com.wanbaohe.loantracker.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.wanbaohe.loantracker.data.LoanTrackerRepository
+import com.wanbaohe.loantracker.domain.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val loanNavy = Color(0xFF0E1C36)
+private val loanSlate = Color(0xFF7A869A)
+private val loanForest = Color(0xFF006644)
+private val loanGreen = Color(0xFF00A86B)
+private val loanOrange = Color(0xFFFF7A00)
+private val loanRed = Color(0xFFDC2626)
+private val loanMint = Color(0xFFE3F9ED)
+private val loanAmber = Color(0xFFFFF3E5)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? = null) {
+    val scope = rememberCoroutineScope()
+    var loans by remember { mutableStateOf<List<LoanTrackerLoan>>(emptyList()) }
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<LoanTrackerLoan?>(null) }
+    var deleteTarget by remember { mutableStateOf<LoanTrackerLoan?>(null) }
+    var actionTarget by remember { mutableStateOf<Pair<LoanTrackerLoan, LoanTrackerInstallment>?>(null) }
+    var paymentTarget by remember { mutableStateOf<Pair<LoanTrackerLoan, LoanTrackerInstallment>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun reload() {
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { repository.getAll() } }
+                .onSuccess { loans = it }
+                .onFailure { error = it.message ?: "Unable to read encrypted Loan Tracker data" }
+        }
+    }
+    fun mutate(block: suspend () -> Unit, after: () -> Unit = {}) {
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { block() } }
+                .onSuccess { error = null; after(); reload() }
+                .onFailure { error = it.message ?: "Loan Tracker operation failed" }
+        }
+    }
+    LaunchedEffect(repository) { reload() }
+    val selected = loans.firstOrNull { it.id == selectedId }
+
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(selected?.lender ?: "Loan Tracker") },
+            navigationIcon = {
+                if (selected != null) IconButton(onClick = { selectedId = null }) { Icon(Icons.Default.ArrowBack, "Back to loans") }
+                else if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Back") }
+            },
+            actions = {
+                if (selected == null) IconButton(onClick = { creating = true }) { Icon(Icons.Default.Add, "Add Loan") }
+                else IconButton(onClick = { editing = selected }) { Icon(Icons.Default.Edit, "Edit loan") }
+            },
+        )
+    }) { padding ->
+        if (selected == null) {
+            LoanListContent(
+                loans = loans,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                onAdd = { creating = true },
+                onSelect = { selectedId = it.id },
+                onEdit = { editing = it },
+                onDelete = { deleteTarget = it },
+            )
+        } else {
+            LoanDetailsContent(
+                loan = selected,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                onInstallment = { actionTarget = selected to it },
+            )
+        }
+    }
+
+    if (creating || editing != null) {
+        LoanEditorDialog(editing, onDismiss = { creating = false; editing = null }) { loan ->
+            mutate({ repository.upsert(loan) }) {
+                creating = false
+                editing = null
+                selectedId = loan.id
+            }
+        }
+    }
+    deleteTarget?.let { loan ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Delete loan?") },
+            text = { Text("Delete " + loan.lender + " and its saved installment and payment history? This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    mutate({ repository.delete(loan.id) }) { deleteTarget = null; selectedId = null }
+                }) { Text("Delete", color = loanRed) }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
+        )
+    }
+    actionTarget?.let { (loan, row) ->
+        InstallmentActionsDialog(
+            row = row,
+            onDismiss = { actionTarget = null },
+            onPaid = { actionTarget = null; paymentTarget = loan to row },
+            onStatus = { status ->
+                mutate({ repository.updateInstallment(loan.id, row.installmentNumber, status) }) { actionTarget = null }
+            },
+            onReschedule = { date ->
+                mutate({ repository.updateInstallment(loan.id, row.installmentNumber, rescheduledDate = date) }) { actionTarget = null }
+            },
+            onAmount = { amount ->
+                mutate({ repository.updateInstallment(loan.id, row.installmentNumber, amountOverridePaise = amount) }) { actionTarget = null }
+            },
+        )
+    }
+    paymentTarget?.let { (loan, row) ->
+        LoanPaymentDialog(loan, row, onDismiss = { paymentTarget = null }) { amount, date, note ->
+            mutate({ repository.recordPayment(loan.id, row.installmentNumber, amount, date, note) }) { paymentTarget = null }
+        }
+    }
+    error?.let { message ->
+        AlertDialog(onDismissRequest = { error = null }, title = { Text("Loan Tracker") }, text = { Text(message) },
+            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } })
+    }
+}
+
+@Composable
+private fun LoanListContent(
+    loans: List<LoanTrackerLoan>,
+    modifier: Modifier,
+    onAdd: () -> Unit,
+    onSelect: (LoanTrackerLoan) -> Unit,
+    onEdit: (LoanTrackerLoan) -> Unit,
+    onDelete: (LoanTrackerLoan) -> Unit,
+) {
+    LazyColumn(
+        modifier = modifier.background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Your loans, clearly under control", color = loanSlate, fontSize = 12.sp)
+                }
+                Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = loanForest),
+                    shape = RoundedCornerShape(24.dp), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
+                    Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Add Loan", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("TOTAL OUTSTANDING", color = loanSlate, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(formatMoney(loans.sumOf { it.outstandingPrincipalPaise }), color = loanNavy, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Text(loans.size.toString() + " loans tracked", color = loanSlate, fontSize = 11.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("MONTHLY COMMITMENT", color = loanSlate, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(formatMoney(loans.sumOf { it.monthlyEmiPaise }), color = loanForest, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        if (loans.isEmpty()) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Box(Modifier.size(58.dp).clip(CircleShape).background(loanMint), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.AccountBalance, null, tint = loanForest, modifier = Modifier.size(28.dp))
+                        }
+                        Text("No loans added yet", color = loanNavy, fontWeight = FontWeight.Bold)
+                        Text("Add your first loan to track its EMI, repayment progress and outstanding balance.", color = loanSlate, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = loanForest)) { Text("Add Loan") }
+                    }
+                }
+            }
+        } else {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Your loans", fontSize = 18.sp, color = loanNavy, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(loans.size.toString() + " total", fontSize = 11.sp, color = loanSlate)
+                }
+            }
+            items(loans, key = { it.id }) { loan ->
+                LoanCard(loan, onSelect = { onSelect(loan) }, onEdit = { onEdit(loan) }, onDelete = { onDelete(loan) })
+            }
+            item { Text("Tap a card to view details. Use the three-dot menu for loan actions. Progress is estimated from saved balances.", color = loanSlate, fontSize = 10.sp) }
+        }
+    }
+}
+
+@Composable
+private fun LoanCard(loan: LoanTrackerLoan, onSelect: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+    var menu by remember(loan.id) { mutableStateOf(false) }
+    val today = LocalDate.now()
+    val due = loan.schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }?.effectiveDate
+    val overdue = due?.isBefore(today) == true
+    val upcoming = due != null && !overdue && java.time.temporal.ChronoUnit.DAYS.between(today, due) <= 7
+    val statusColor = if (overdue) loanRed else if (upcoming) loanOrange else loanGreen
+    val statusTint = if (overdue) Color(0xFFFEE2E2) else if (upcoming) loanAmber else loanMint
+    val statusText = if (overdue) "Overdue" else if (upcoming) "Upcoming" else "On Track"
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(2.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clip(CircleShape).background(loanMint), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.AccountBalance, null, tint = loanForest, modifier = Modifier.size(23.dp))
+                }
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(loan.lender, color = loanNavy, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                    Text(formatMoney(loan.originalPrincipalPaise) + " · " +
+                        if (loan.annualInterestRateBasisPoints > 0) (loan.annualInterestRateBasisPoints / 100.0).toString() + "%" else "Rate not set",
+                        color = loanSlate, fontSize = 11.sp, maxLines = 1)
+                }
+                Box {
+                    IconButton(onClick = { menu = true }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.MoreVert, "Loan actions", tint = loanSlate) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text("Edit loan") }, onClick = { menu = false; onEdit() }, leadingIcon = { Icon(Icons.Default.Edit, null) })
+                        DropdownMenuItem(text = { Text("Delete loan") }, onClick = { menu = false; onDelete() }, leadingIcon = { Icon(Icons.Default.Delete, null) })
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(formatMoney(loan.monthlyEmiPaise), color = loanNavy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("/month", color = loanSlate, fontSize = 11.sp)
+                }
+                Surface(color = statusTint, shape = RoundedCornerShape(50)) {
+                    Text(statusText, Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = statusColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            LinearProgressIndicator(progress = { loan.progress }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                color = Color(0xFF00C853), trackColor = Color(0xFFE2E8F0))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text((loan.progress * 100).toInt().toString() + "% paid", color = loanForest, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.weight(1f))
+                Text(formatMoney(loan.outstandingPrincipalPaise) + " left", color = loanNavy, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Divider(color = Color(0xFFE9EEF5))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.CalendarMonth, null, tint = loanForest, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Next due · " + (due?.format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)) ?: "No unpaid EMI"),
+                    color = loanSlate, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                Text("View details", color = loanForest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Icon(Icons.Default.ChevronRight, null, tint = loanForest, modifier = Modifier.size(17.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoanDetailsContent(loan: LoanTrackerLoan, modifier: Modifier, onInstallment: (LoanTrackerInstallment) -> Unit) {
+    var section by remember(loan.id) { mutableIntStateOf(0) }
+    var bankAmount by remember(loan.id) { mutableStateOf("") }
+    var bankDate by remember(loan.id) { mutableStateOf("") }
+    var compare by remember(loan.id) { mutableStateOf(false) }
+    val schedule = loan.schedule()
+    val pending = LoanTrackerMath.calculatePendingTotal(schedule)
+    val interest = LoanTrackerMath.calculateEstimatedRemainingInterest(loan)
+    val today = LocalDate.now()
+    val nextDue = schedule.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.effectiveDate
+    LazyColumn(modifier = modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(vertical = 14.dp)) {
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Loan Details & EMI Schedule", color = loanNavy, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    if (loan.borrowerName.isNotBlank()) Text("Borrower: " + loan.borrowerName, color = loanSlate, fontSize = 12.sp)
+                    if (loan.agreementNumber.isNotBlank() || loan.loanNumber.isNotBlank()) {
+                        Text("Agreement / Loan No.: " + listOf(loan.agreementNumber, loan.loanNumber).filter { it.isNotBlank() }.joinToString(" · "), color = loanSlate, fontSize = 12.sp)
+                    }
+                    Text(loan.lender, color = loanSlate, fontSize = 12.sp)
+                    Divider()
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        DetailMetric("MONTHLY EMI", formatMoney(loan.monthlyEmiPaise), Modifier.weight(1f))
+                        DetailMetric("TOTAL INTEREST*", formatMoney(interest), Modifier.weight(1f))
+                        DetailMetric("TOTAL PENDING EMI", formatMoney(pending), Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = loanForest), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("OUTSTANDING BALANCE", color = Color.White.copy(alpha = .78f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(formatMoney(loan.outstandingPrincipalPaise), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text((loan.progress * 100).toInt().toString() + "% repaid · " + loan.paymentsMade + " EMI(s) paid", color = Color.White.copy(alpha = .85f), fontSize = 11.sp)
+                    Text("Next due · " + (nextDue?.format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)) ?: "No unpaid EMI"), color = Color.White.copy(alpha = .85f), fontSize = 11.sp)
+                }
+            }
+        }
+        item {
+            TabRow(selectedTabIndex = section) {
+                listOf("Overview", "Schedule", "Bank Verify").forEachIndexed { index, label ->
+                    Tab(selected = section == index, onClick = { section = index }, text = { Text(label, fontSize = 11.sp) })
+                }
+            }
+        }
+        if (section == 0) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("Loan overview", color = loanNavy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        OverviewRow("Original principal", formatMoney(loan.originalPrincipalPaise))
+                        OverviewRow("Outstanding principal", formatMoney(loan.outstandingPrincipalPaise))
+                        OverviewRow("Annual interest rate", if (loan.annualInterestRateBasisPoints == 0) "Not set" else (loan.annualInterestRateBasisPoints / 100.0).toString() + "%")
+                        OverviewRow("Loan start date", loan.startDate.toString())
+                        OverviewRow("First / next EMI date", loan.nextDueDate.toString())
+                        OverviewRow("Tenure", if (loan.totalPayments > 0) loan.totalPayments.toString() + " months" else "Not set")
+                        OverviewRow("EMIs paid", loan.paymentsMade.toString())
+                        OverviewRow("EMIs remaining", if (loan.totalPayments > 0) (loan.totalPayments - loan.paymentsMade).coerceAtLeast(0).toString() else "Not set")
+                        OverviewRow("Estimated remaining interest", formatMoney(interest))
+                        OverviewRow("Estimated remaining EMI total", formatMoney(pending))
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Payment history", color = loanNavy, fontWeight = FontWeight.Bold)
+                        if (loan.payments.isEmpty()) Text("No payments recorded yet", color = loanSlate, fontSize = 12.sp)
+                        loan.payments.sortedByDescending { it.date }.forEach { payment ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(payment.date.toString(), color = loanNavy, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                    Text("Principal " + formatMoney(payment.principalReductionPaise) + " · Interest " + formatMoney(payment.interestPortionPaise), color = loanSlate, fontSize = 10.sp)
+                                    if (payment.note.isNotBlank()) Text(payment.note, color = loanSlate, fontSize = 10.sp)
+                                }
+                                Text(formatMoney(payment.amountPaise), color = loanForest, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (section == 1) {
+            item {
+                Text("EMI Schedule", color = loanNavy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Estimated from outstanding principal, EMI and annual interest rate. Verify against your lender schedule.", color = loanSlate, fontSize = 11.sp)
+            }
+            if (schedule.isEmpty()) {
+                item { Text("No schedule available. Check the outstanding balance, monthly EMI, interest rate and tenure.", color = loanSlate, fontSize = 12.sp) }
+            } else {
+                items(schedule, key = { it.installmentNumber }) { row ->
+                    InstallmentRow(row, today) { onInstallment(row) }
+                }
+            }
+            if (loan.monthlyEmiPaise > 0L && loan.monthlyEmiPaise <= loan.monthlyInterestPaise && loan.outstandingPrincipalPaise > 0L) {
+                item { Text("EMI may not cover interest. The balance may not reduce unless the EMI or rate changes.", color = loanRed, fontSize = 11.sp) }
+            }
+        }
+        if (section == 2) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Compare a bank-statement installment", color = loanNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Enter the EMI amount and date exactly as shown on your lender statement. This is a manual comparison, not a bank connection or document authentication.", color = loanSlate, fontSize = 11.sp)
+                        OutlinedTextField(bankAmount, { bankAmount = it; compare = false }, label = { Text("Bank EMI amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(bankDate, { bankDate = it; compare = false }, label = { Text("Bank EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        Button(onClick = { compare = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = loanForest)) { Text("Compare installment") }
+                        if (compare) {
+                            val amount = parsePaise(bankAmount)
+                            val date = runCatching { LocalDate.parse(bankDate.trim()) }.getOrNull()
+                            val expected = schedule.firstOrNull()?.effectiveAmountPaise
+                            val valid = amount != null && date != null
+                            val amountMatches = amount != null && expected != null && amount == expected
+                            val dateMatches = date != null && nextDue != null && date == nextDue
+                            Text(
+                                if (!valid) "Unable to compare: enter a valid amount and date."
+                                else if (amountMatches && dateMatches) "Amount and date match the current Loan Tracker schedule."
+                                else "Difference found: " + listOfNotNull(if (!amountMatches) "amount differs" else null, if (!dateMatches) "date differs" else null).joinToString("; ") + ".",
+                                color = if (valid && amountMatches && dateMatches) loanForest else loanOrange,
+                                fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InstallmentRow(row: LoanTrackerInstallment, today: LocalDate, onClick: () -> Unit) {
+    val status = if (row.status == LoanInstallmentStatus.PAID) LoanInstallmentStatus.PAID
+        else if (row.effectiveDate.isBefore(today)) LoanInstallmentStatus.OVERDUE else LoanInstallmentStatus.UPCOMING
+    val color = when (status) { LoanInstallmentStatus.PAID -> loanForest; LoanInstallmentStatus.OVERDUE -> loanRed; LoanInstallmentStatus.UPCOMING -> loanOrange }
+    val tint = when (status) { LoanInstallmentStatus.PAID -> loanMint; LoanInstallmentStatus.OVERDUE -> Color(0xFFFFE4E6); LoanInstallmentStatus.UPCOMING -> loanAmber }
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(15.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1.05f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(row.effectiveDate.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)), color = loanNavy, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                Text("Principal " + formatMoney(row.principalPaise) + " · Interest " + formatMoney(row.interestPaise), color = loanSlate, fontSize = 9.sp)
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(formatMoney(row.effectiveAmountPaise), color = loanNavy, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("EMI " + row.installmentNumber, color = loanSlate, fontSize = 9.sp)
+            }
+            Box(Modifier.weight(.85f), contentAlignment = Alignment.CenterEnd) {
+                Surface(color = tint, shape = RoundedCornerShape(50)) {
+                    Text(status.name.lowercase().replaceFirstChar { it.uppercase() }, Modifier.padding(horizontal = 8.dp, vertical = 6.dp), color = color, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, onSave: (LoanTrackerLoan) -> Unit) {
+    var lender by remember(initial) { mutableStateOf(initial?.lender.orEmpty()) }
+    var borrower by remember(initial) { mutableStateOf(initial?.borrowerName.orEmpty()) }
+    var agreement by remember(initial) { mutableStateOf(initial?.agreementNumber.orEmpty()) }
+    var loanNumber by remember(initial) { mutableStateOf(initial?.loanNumber.orEmpty()) }
+    var principal by remember(initial) { mutableStateOf(initial?.originalPrincipalPaise?.let(::formatInput) ?: "") }
+    var outstanding by remember(initial) { mutableStateOf(initial?.outstandingPrincipalPaise?.let(::formatInput) ?: "") }
+    var emi by remember(initial) { mutableStateOf(initial?.monthlyEmiPaise?.let(::formatInput) ?: "") }
+    var rate by remember(initial) { mutableStateOf(initial?.annualInterestRateBasisPoints?.let { (it / 100.0).toString() } ?: "") }
+    var tenure by remember(initial) { mutableStateOf(initial?.totalPayments?.takeIf { it > 0 }?.toString().orEmpty()) }
+    var paid by remember(initial) { mutableStateOf(initial?.paymentsMade?.toString() ?: "0") }
+    var firstDue by remember(initial) { mutableStateOf(initial?.nextDueDate?.toString() ?: LocalDate.now().plusMonths(1).toString()) }
+    var startDate by remember(initial) { mutableStateOf(initial?.startDate?.toString() ?: LocalDate.now().toString()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "Add Loan" else "Edit Loan / EMI") },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(480.dp)) {
+                item { Text("Set up your loan and EMI tracking", color = loanSlate, fontSize = 12.sp) }
+                item { OutlinedTextField(lender, { lender = it; error = null }, label = { Text("Lender / Bank") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(borrower, { borrower = it }, label = { Text("Borrower name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(agreement, { agreement = it }, label = { Text("Agreement / Loan No. (primary identifier)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(loanNumber, { loanNumber = it }, label = { Text("Loan account number (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(principal, { principal = it }, label = { Text("Original loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(outstanding, { outstanding = it }, label = { Text("Outstanding balance (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(emi, { emi = it }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest rate (%)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit) }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(startDate, { startDate = it }, label = { Text("Loan start date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(firstDue, { firstDue = it }, label = { Text("First / next EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { Text("Outstanding balance is saved exactly as entered; changing EMI or rate does not silently recalculate it.", color = loanSlate, fontSize = 10.sp) }
+                item { error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) } }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val principalValue = parsePaise(principal)
+                val outstandingValue = parsePaise(outstanding)
+                val emiValue = parsePaise(emi)
+                val rateValue = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull()
+                val totalValue = tenure.toIntOrNull() ?: 0
+                val paidValue = paid.toIntOrNull()
+                val startValue = runCatching { LocalDate.parse(startDate) }.getOrNull()
+                val dueValue = runCatching { LocalDate.parse(firstDue) }.getOrNull()
+                when {
+                    lender.isBlank() -> error = "Enter the lender or bank name."
+                    principalValue == null || principalValue <= 0L -> error = "Enter a valid positive original principal."
+                    outstandingValue == null || outstandingValue < 0L || outstandingValue > principalValue -> error = "Outstanding balance must be between zero and original principal."
+                    emiValue == null || emiValue <= 0L -> error = "Enter a valid positive monthly EMI."
+                    rateValue == null || rateValue < 0 || rateValue > 1_000_000 -> error = "Enter a valid non-negative annual interest rate."
+                    totalValue !in 0..600 -> error = "Tenure must be between 1 and 600 months, or blank if unknown."
+                    paidValue == null || paidValue < 0 || (totalValue > 0 && paidValue > totalValue) -> error = "EMIs paid cannot exceed total tenure."
+                    startValue == null || dueValue == null -> error = "Enter valid dates in YYYY-MM-DD format."
+                    else -> onSave(LoanTrackerLoan(
+                        id = initial?.id ?: java.util.UUID.randomUUID().toString(),
+                        lender = lender.trim(),
+                        outstandingPrincipalPaise = outstandingValue,
+                        monthlyEmiPaise = emiValue,
+                        nextDueDate = dueValue,
+                        annualInterestRateBasisPoints = rateValue,
+                        originalPrincipalPaise = principalValue,
+                        paymentsMade = paidValue,
+                        totalPayments = totalValue,
+                        borrowerName = borrower.trim(),
+                        agreementNumber = agreement.trim(),
+                        loanNumber = loanNumber.trim(),
+                        startDate = startValue,
+                        installments = initial?.installments.orEmpty(),
+                        payments = initial?.payments.orEmpty(),
+                    ))
+                }
+            }) { Text("Save Loan") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun InstallmentActionsDialog(
+    row: LoanTrackerInstallment,
+    onDismiss: () -> Unit,
+    onPaid: () -> Unit,
+    onStatus: (LoanInstallmentStatus) -> Unit,
+    onReschedule: (LocalDate) -> Unit,
+    onAmount: (Long) -> Unit,
+) {
+    var date by remember(row.installmentNumber) { mutableStateOf(row.effectiveDate.toString()) }
+    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.effectiveAmountPaise)) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("EMI " + row.installmentNumber) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Original due date: " + row.dueDate, color = loanSlate, fontSize = 12.sp)
+                OutlinedTextField(date, { date = it }, label = { Text("Rescheduled date (YYYY-MM-DD)") }, singleLine = true)
+                OutlinedTextField(amount, { amount = it }, label = { Text("EMI amount override (₹)") }, singleLine = true)
+            }
+        },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = onPaid) { Text("Record payment") }
+                TextButton(onClick = { runCatching { LocalDate.parse(date) }.getOrNull()?.let(onReschedule) }) { Text("Save rescheduled date") }
+                TextButton(onClick = { parsePaise(amount)?.takeIf { it > 0L }?.let(onAmount) }) { Text("Save EMI amount") }
+                TextButton(onClick = { onStatus(LoanInstallmentStatus.OVERDUE) }) { Text("Mark overdue") }
+                TextButton(onClick = { onStatus(LoanInstallmentStatus.UPCOMING) }) { Text("Mark upcoming") }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+@Composable
+private fun LoanPaymentDialog(loan: LoanTrackerLoan, row: LoanTrackerInstallment, onDismiss: () -> Unit, onSave: (Long, LocalDate, String) -> Unit) {
+    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.effectiveAmountPaise)) }
+    var date by remember { mutableStateOf(LocalDate.now().toString()) }
+    var note by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Record EMI payment") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(loan.lender + " · EMI " + row.installmentNumber, color = loanSlate, fontSize = 12.sp)
+                OutlinedTextField(amount, { amount = it; error = null }, label = { Text("Payment amount (₹)") }, singleLine = true)
+                OutlinedTextField(date, { date = it; error = null }, label = { Text("Payment date (YYYY-MM-DD)") }, singleLine = true)
+                OutlinedTextField(note, { note = it }, label = { Text("Notes (optional)") })
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val parsedAmount = parsePaise(amount)
+                val parsedDate = runCatching { LocalDate.parse(date) }.getOrNull()
+                when {
+                    parsedAmount == null || parsedAmount <= 0L -> error = "Enter a valid positive payment amount."
+                    parsedDate == null -> error = "Enter a valid payment date."
+                    parsedDate.isAfter(LocalDate.now()) -> error = "Payment date cannot be in the future."
+                    parsedDate.isBefore(loan.startDate) -> error = "Payment date cannot be before the loan start date."
+                    else -> onSave(parsedAmount, parsedDate, note.trim())
+                }
+            }) { Text("Save payment") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun DetailMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, color = loanSlate, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(value, color = loanForest, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun OverviewRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), color = loanSlate, fontSize = 12.sp)
+        Text(value, color = loanNavy, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private fun parsePaise(raw: String): Long? = runCatching {
+    BigDecimal(raw.trim().replace(",", "")).movePointRight(2).longValueExact()
+}.getOrNull()
+
+private fun formatInput(paise: Long): String = BigDecimal.valueOf(paise, 2).toPlainString()
+
+private fun formatMoney(paise: Long): String =
+    NumberFormat.getCurrencyInstance(Locale("en", "IN")).format(paise / 100.0)
