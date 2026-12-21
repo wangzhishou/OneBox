@@ -196,7 +196,7 @@ class LoanTrackerAgentTool @Inject constructor(
         val loanId = json.getString("loanId")
         val installmentNumber = json.getInt("installmentNumber")
         val status = LoanInstallmentStatus.valueOf(json.getString("status").uppercase())
-        val rescheduledDate = json.optString("rescheduledDate").takeIf { it.isNotBlank() }?.let(LocalDate::parse)
+        val rescheduledDate = json.optString("rescheduledDate").takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
         val override = if (json.has("amountOverrideRupees")) paise(json, "amountOverrideRupees") else null
         if (!confirm(
                 context,
