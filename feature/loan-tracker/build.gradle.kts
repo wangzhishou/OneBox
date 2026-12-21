@@ -13,6 +13,7 @@ dependencies {
     api(projects.core.theme)
     api(projects.feature.common)
     implementation(libs.pdfbox)
+    implementation(libs.androidxCore)
     implementation(libs.kotlinx.coroutines.core)
     testImplementation("junit:junit:4.13.2")
 }
