@@ -1033,7 +1033,39 @@ private fun LoanEditorDialog(
                 item { OutlinedTextField(emi, { emi = it; importedPrincipal = "" }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(rate, { rate = it; importedPrincipal = "" }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit); importedPrincipal = "" }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item {
+                    OutlinedTextField(
+                        paid,
+                        { value ->
+                            paid = value.filter(Char::isDigit)
+                            if (importedRows.isNotEmpty()) {
+                                val confirmedPaidCount = (paid.toIntOrNull() ?: 0).coerceIn(0, importedRows.size)
+                                importedRows = importedRows.mapIndexed { index, row ->
+                                    val explicitlyPaid = index < confirmedPaidCount
+                                    val overdue = !explicitlyPaid && row.effectiveDate.isBefore(LocalDate.now())
+                                    row.copy(
+                                        status = when {
+                                            explicitlyPaid -> LoanInstallmentStatus.PAID
+                                            overdue -> LoanInstallmentStatus.OVERDUE
+                                            else -> LoanInstallmentStatus.UPCOMING
+                                        },
+                                        statusManuallySet = explicitlyPaid,
+                                        paidAmountPaise = if (explicitlyPaid) row.effectiveAmountPaise else 0L,
+                                    )
+                                }
+                                if (statementOutstanding.isBlank()) {
+                                    val balance = importedRows.getOrNull(confirmedPaidCount)?.openingPrincipalPaise
+                                        ?: importedRows.lastOrNull()?.closingPrincipalPaise
+                                        ?: parsePaise(principal)
+                                    outstanding = balance?.let(::formatInput).orEmpty()
+                                }
+                            }
+                        },
+                        label = { Text("EMIs already paid") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (importedRows.isEmpty() || importedRows.any { it.dueDate.isNullOrBlank() }) {
                     item { LoanDateField(if (initial == null) "First EMI date" else "Next EMI date", firstDue) {
                         firstDue = it
@@ -1134,6 +1166,7 @@ private fun LoanEditorDialog(
                 val rateValue = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull()
                 val totalValue = tenure.toIntOrNull() ?: 0
                 val paidValue = paid.toIntOrNull()
+                val maximumPaidCount = if (totalValue > 0) totalValue else importedRows.size
                 val dueValue = runCatching { LocalDate.parse(firstDue) }.getOrNull()
                 val startValue = initial?.startDate ?: runCatching { LocalDate.parse(startDate) }.getOrNull() ?: dueValue
                 val statementDateValue = statementDate.takeIf { it.isNotBlank() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -1175,7 +1208,7 @@ private fun LoanEditorDialog(
                     emiValue == null || emiValue <= 0L -> error = "Enter a valid positive monthly EMI."
                     rateValue == null || rateValue < 0 || rateValue > 1_000_000 -> error = "Enter a valid non-negative annual interest rate."
                     totalValue !in 0..600 -> error = "Tenure must be between 1 and 600 months, or blank if unknown."
-                    paidValue == null || paidValue < 0 || (totalValue > 0 && paidValue > totalValue) -> error = "EMIs paid cannot exceed total tenure."
+                    paidValue == null || paidValue < 0 || (maximumPaidCount > 0 && paidValue > maximumPaidCount) -> error = "EMIs paid cannot exceed the available repayment schedule."
                     startValue == null || dueValue == null || nextDueValue == null -> error = "Enter a valid first or next EMI date."
                     importedWarnings.isNotEmpty() && !warningsAcknowledged -> error = "Review and acknowledge the lender document warnings before saving."
                     else -> onSave(LoanTrackerLoan(
