@@ -6,10 +6,6 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
@@ -19,7 +15,8 @@ package com.wanbaohe.textstudio.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,10 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
@@ -51,6 +49,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCodeEditor
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDataObject
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
@@ -58,13 +57,9 @@ import com.wanbaohe.core.text.format.IndentStyle
 import com.wanbaohe.core.text.format.JsonFormatter
 import com.wanbaohe.core.text.format.TextFormatResult
 import com.wanbaohe.core.text.format.YamlFormatter
-import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
-import com.wanbaohe.core.ui.widget.glass.GlassButton
-import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.textstudio.component.FormatToolMode
 import com.wanbaohe.textstudio.component.TextStudioComponent
@@ -82,7 +77,7 @@ internal fun FormatTabContent(
     val scope = rememberCoroutineScope()
     val inputState = rememberTextFieldState(initialText = state.initialText)
     var mode by rememberSaveable { mutableStateOf(FormatToolMode.JSON) }
-    var indent by rememberSaveable { mutableStateOf(IndentStyle.TWO_SPACES) }
+    var indent by rememberSaveable { mutableStateOf(IndentStyle.FOUR_SPACES) }
     var sortKeys by rememberSaveable { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
@@ -112,13 +107,14 @@ internal fun FormatTabContent(
     val validStatus = stringResource(R.string.text_studio_format_valid)
     val lineColFormat = stringResource(R.string.text_studio_error_line_col)
 
-    fun applyTransform(block: (String) -> TextFormatResult, replaceInput: Boolean = true) {
+    fun applyTransform(block: (String) -> TextFormatResult, onSuccessMode: FormatToolMode? = null) {
         val raw = inputState.text.toString()
         scope.launch {
             val result = withContext(Dispatchers.Default) { block(raw) }
             when (result) {
                 is TextFormatResult.Success -> {
-                    if (replaceInput) inputState.replaceAll(result.text)
+                    inputState.replaceAll(result.text)
+                    if (onSuccessMode != null) mode = onSuccessMode
                     errorMessage = null
                     statusMessage = validStatus
                 }
@@ -135,80 +131,139 @@ internal fun FormatTabContent(
         }
     }
 
-    DataSelector(
-        value = mode,
-        onValueChange = {
+    // 1. 顶部 JSON / YAML 分段胶囊
+    GlassSegmentedButtonRow(
+        options = FormatToolMode.entries,
+        selectedOption = mode,
+        onOptionSelected = {
             mode = it
             errorMessage = null
             statusMessage = null
         },
-        entries = FormatToolMode.entries,
-        title = null,
-        titleIcon = null,
-        itemContentText = { it.name },
-        canExpand = false,
-        wrapItems = true,
-        behaveAsContainer = false,
-        contentPadding = PaddingValues(0.dp),
+        rowShape = ThemeCorners(50),
+        buttonShape = ThemeCorners(50),
+        rowBorderWidth = 0.dp,
+        buttonBorderWidth = 0.dp,
+        buttonHeight = 42.dp,
+        selectedIcon = {
+            Icon(
+                imageVector = Icons.Outlined.Check,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+        },
+        label = {
+            Text(
+                text = it.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        modifier = Modifier.fillMaxWidth(),
     )
+
+    // 2. 缩进选择 + 键排序开关
+    val twoLabel = stringResource(R.string.text_studio_indent_2)
+    val fourLabel = stringResource(R.string.text_studio_indent_4)
+    val tabLabel = stringResource(R.string.text_studio_indent_tab)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val twoLabel = stringResource(R.string.text_studio_indent_2)
-        val fourLabel = stringResource(R.string.text_studio_indent_4)
-        val tabLabel = stringResource(R.string.text_studio_indent_tab)
-        DataSelector(
-            value = indent,
-            onValueChange = { indent = it },
-            entries = IndentStyle.entries,
-            title = null,
-            titleIcon = null,
-            itemContentText = {
-                when (it) {
+        FlexBox(
+            modifier = Modifier.weight(1f),
+            config = {
+                wrap(FlexWrap.Wrap)
+                columnGap(6.dp)
+                rowGap(6.dp)
+            },
+        ) {
+            IndentStyle.entries.forEach { styleOption ->
+                val label = when (styleOption) {
                     IndentStyle.TWO_SPACES -> twoLabel
                     IndentStyle.FOUR_SPACES -> fourLabel
                     IndentStyle.TAB -> tabLabel
                 }
-            },
-            canExpand = false,
-            wrapItems = true,
-            behaveAsContainer = false,
-            contentPadding = PaddingValues(0.dp),
-            modifier = Modifier.weight(1f),
-        )
+                StudioPillChip(
+                    selected = indent == styleOption,
+                    label = label,
+                    onClick = { indent = styleOption },
+                )
+            }
+        }
         if (mode == FormatToolMode.JSON) {
-            GlassFilterChip(
-                selected = sortKeys,
-                onClick = { sortKeys = !sortKeys },
-                label = { Text(stringResource(R.string.text_studio_sort_keys)) },
+            StudioLabelSwitch(
+                label = stringResource(R.string.text_studio_sort_keys),
+                checked = sortKeys,
+                onCheckedChange = { sortKeys = it },
             )
         }
     }
 
-    GlassOutlinedTextField(
-        state = inputState,
-        label = { Text(stringResource(R.string.text_studio_input_placeholder)) },
-        textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 7, maxHeightInLines = 16),
-        isError = errorMessage != null,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    // 3. 输入卡片（内嵌等宽代码区 + 语法着色 + 右下角实时字数）
+    val palette = rememberStudioSyntaxPalette()
+    val syntaxTransformation = remember(mode, palette) {
+        createFormatSyntaxTransformation(isJson = mode == FormatToolMode.JSON, palette = palette)
+    }
+    val hasContent = inputState.text.isNotBlank()
+    val charCount = inputState.text.length
 
+    StudioSectionCard {
+        StudioCardHeader(title = stringResource(R.string.text_studio_input_title)) {
+            StudioCircleIconButton(
+                icon = Icons.Outlined.LineContentPaste,
+                contentDescription = stringResource(R.string.text_studio_paste),
+                onClick = {
+                    component.readClipboardText()?.let {
+                        inputState.replaceAll(it)
+                        errorMessage = null
+                        statusMessage = null
+                    }
+                },
+            )
+            StudioCircleIconButton(
+                icon = Icons.Outlined.LineClear,
+                contentDescription = stringResource(R.string.clear),
+                enabled = inputState.text.isNotEmpty(),
+                onClick = {
+                    inputState.replaceAll("")
+                    errorMessage = null
+                    statusMessage = null
+                },
+            )
+        }
+
+        val charCountText = if (charCount > 0) {
+            stringResource(R.string.text_studio_char_count, formatGroupedNumber(charCount))
+        } else {
+            null
+        }
+        StudioCodeEditorField(
+            state = inputState,
+            placeholder = stringResource(R.string.text_studio_input_placeholder),
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 7, maxHeightInLines = 16),
+            isError = errorMessage != null,
+            outputTransformation = syntaxTransformation,
+            footerText = charCountText,
+        )
+    }
+
+    // 错误与语法有效状态
     StudioErrorBanner(errorMessage)
     if (statusMessage != null && errorMessage == null) {
         GlassSurface(
             style = GlassStyle.Thin,
             color = MaterialTheme.colorScheme.primaryContainer,
-            shape = ThemeCorners(12.dp),
+            shape = ThemeCorners(14.dp),
+            borderWidth = 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineCheckCircleOutline,
@@ -225,108 +280,154 @@ internal fun FormatTabContent(
         }
     }
 
-    StudioActionFlexRow {
-        GlassButton(
-            onClick = {
-                applyTransform({ raw ->
-                    when (mode) {
-                        FormatToolMode.JSON -> JsonFormatter.format(raw, indent = indent, sortKeys = sortKeys)
-                        FormatToolMode.YAML -> YamlFormatter.format(raw, indentSpaces = indent.spaceWidth)
-                    }
-                })
-            },
-            enabled = inputState.text.isNotBlank(),
+    // 4. 主操作通栏胶囊 + 双列次操作胶囊
+    StudioPrimaryButton(
+        icon = Icons.Outlined.LineDataObject,
+        label = stringResource(R.string.text_studio_format),
+        enabled = hasContent,
+        onClick = {
+            applyTransform({ raw ->
+                when (mode) {
+                    FormatToolMode.JSON -> JsonFormatter.format(raw, indent = indent, sortKeys = sortKeys)
+                    FormatToolMode.YAML -> YamlFormatter.format(raw, indentSpaces = indent.spaceWidth)
+                }
+            })
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    if (mode == FormatToolMode.JSON) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            StudioButtonContent(Icons.Outlined.LineAutoFix, stringResource(R.string.text_studio_format))
-        }
-        if (mode == FormatToolMode.JSON) {
-            GlassTonalButton(
+            StudioSecondaryPillButton(
+                icon = Icons.Outlined.LineCompress,
+                label = stringResource(R.string.text_studio_minify),
+                enabled = hasContent,
                 onClick = { applyTransform(JsonFormatter::minify) },
-                enabled = inputState.text.isNotBlank(),
-            ) {
-                StudioButtonContent(Icons.Outlined.LineCompress, stringResource(R.string.text_studio_minify))
-            }
-            GlassTonalButton(
+                modifier = Modifier.weight(1f),
+            )
+            StudioSecondaryPillButton(
+                icon = Icons.Outlined.LineSwapHoriz,
+                label = stringResource(R.string.text_studio_to_yaml),
+                enabled = hasContent,
                 onClick = {
-                    applyTransform({ raw -> JsonFormatter.toYaml(raw, indent.spaceWidth) })
-                    mode = FormatToolMode.YAML
+                    applyTransform(
+                        block = { raw -> JsonFormatter.toYaml(raw, indent.spaceWidth) },
+                        onSuccessMode = FormatToolMode.YAML,
+                    )
                 },
-                enabled = inputState.text.isNotBlank(),
-            ) {
-                StudioButtonContent(Icons.Outlined.LineSwapHoriz, stringResource(R.string.text_studio_to_yaml))
-            }
-            GlassTonalButton(
-                onClick = { applyTransform(JsonFormatter::escape) },
-                enabled = inputState.text.isNotBlank(),
-            ) {
-                StudioButtonContent(Icons.Outlined.LineAutoFix, stringResource(R.string.text_studio_escape))
-            }
-            GlassTonalButton(
-                onClick = { applyTransform(JsonFormatter::unescape) },
-                enabled = inputState.text.isNotBlank(),
-            ) {
-                StudioButtonContent(Icons.Outlined.LineAutoFix, stringResource(R.string.text_studio_unescape))
-            }
-        } else {
-            GlassTonalButton(
-                onClick = {
-                    applyTransform({ raw -> YamlFormatter.toJson(raw, indent = indent, sortKeys = sortKeys) })
-                    mode = FormatToolMode.JSON
-                },
-                enabled = inputState.text.isNotBlank(),
-            ) {
-                StudioButtonContent(Icons.Outlined.LineSwapHoriz, stringResource(R.string.text_studio_to_json))
-            }
+                modifier = Modifier.weight(1f),
+            )
         }
+    } else {
+        StudioSecondaryPillButton(
+            icon = Icons.Outlined.LineSwapHoriz,
+            label = stringResource(R.string.text_studio_to_json),
+            enabled = hasContent,
+            onClick = {
+                applyTransform(
+                    block = { raw -> YamlFormatter.toJson(raw, indent = indent, sortKeys = sortKeys) },
+                    onSuccessMode = FormatToolMode.JSON,
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 
-    StudioActionFlexRow {
-        GlassTonalButton(
-            onClick = {
-                component.readClipboardText()?.let {
-                    inputState.replaceAll(it)
-                    errorMessage = null
-                    statusMessage = null
-                }
+    // 5. 底部「文本处理」卡片（转义 / 反转义 / 代码编辑器 + 粘贴 / 导入文件 / 复制 / 分享）
+    StudioSectionCard {
+        StudioCardHeader(title = stringResource(R.string.text_studio_text_processing))
+
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                columnGap(8.dp)
+                rowGap(8.dp)
             },
         ) {
-            StudioButtonContent(Icons.Outlined.LineContentPaste, stringResource(R.string.text_studio_paste))
+            if (mode == FormatToolMode.JSON) {
+                StudioSecondaryPillButton(
+                    icon = Icons.Outlined.LineAutoFix,
+                    label = stringResource(R.string.text_studio_escape),
+                    enabled = hasContent,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    style = GlassStyle.Thin,
+                    onClick = { applyTransform(JsonFormatter::escape) },
+                )
+                StudioSecondaryPillButton(
+                    icon = Icons.Outlined.LineAutoFix,
+                    label = stringResource(R.string.text_studio_unescape),
+                    enabled = hasContent,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    style = GlassStyle.Thin,
+                    onClick = { applyTransform(JsonFormatter::unescape) },
+                )
+            }
+            StudioSecondaryPillButton(
+                icon = Icons.Outlined.LineCodeEditor,
+                label = stringResource(R.string.text_studio_open_code_editor),
+                enabled = hasContent,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                style = GlassStyle.Thin,
+                onClick = {
+                    val ext = if (mode == FormatToolMode.JSON) "json" else "yaml"
+                    component.openInCodeEditor(inputState.text.toString(), ext)
+                },
+            )
         }
-        GlassTonalButton(
-            onClick = { openFileLauncher.launch(arrayOf("text/*", "application/json", "*/*")) },
+
+        GlassSurface(
+            style = GlassStyle.Thin,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = ThemeCorners(14.dp),
+            borderWidth = 0.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            StudioButtonContent(Icons.Outlined.LineFileOpen, stringResource(R.string.text_studio_import_file))
-        }
-        GlassTonalButton(
-            onClick = { component.copyText(inputState.text.toString()) },
-            enabled = inputState.text.isNotBlank(),
-        ) {
-            StudioButtonContent(Icons.Outlined.LineCopy, stringResource(R.string.copy))
-        }
-        GlassTonalButton(
-            onClick = {
-                val ext = if (mode == FormatToolMode.JSON) "json" else "yaml"
-                component.openInCodeEditor(inputState.text.toString(), ext)
-            },
-            enabled = inputState.text.isNotBlank(),
-        ) {
-            StudioButtonContent(Icons.Outlined.LineCodeEditor, stringResource(R.string.text_studio_open_code_editor))
-        }
-        GlassTonalButton(
-            onClick = { component.shareText(inputState.text.toString()) },
-            enabled = inputState.text.isNotBlank(),
-        ) {
-            StudioButtonContent(Icons.Outlined.LineShare, stringResource(R.string.text_studio_share))
-        }
-        GlassTonalButton(
-            onClick = {
-                inputState.replaceAll("")
-                errorMessage = null
-                statusMessage = null
-            },
-            enabled = inputState.text.isNotEmpty(),
-        ) {
-            StudioButtonContent(Icons.Outlined.LineClear, stringResource(R.string.clear))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                StudioQuickActionItem(
+                    icon = Icons.Outlined.LineContentPaste,
+                    label = stringResource(R.string.text_studio_paste),
+                    onClick = {
+                        component.readClipboardText()?.let {
+                            inputState.replaceAll(it)
+                            errorMessage = null
+                            statusMessage = null
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                StudioQuickActionItem(
+                    icon = Icons.Outlined.LineFileOpen,
+                    label = stringResource(R.string.text_studio_import_file),
+                    onClick = { openFileLauncher.launch(arrayOf("text/*", "application/json", "*/*")) },
+                    modifier = Modifier.weight(1f),
+                )
+                StudioQuickActionItem(
+                    icon = Icons.Outlined.LineCopy,
+                    label = stringResource(R.string.copy),
+                    enabled = hasContent,
+                    onClick = { component.copyText(inputState.text.toString()) },
+                    modifier = Modifier.weight(1f),
+                )
+                StudioQuickActionItem(
+                    icon = Icons.Outlined.LineShare,
+                    label = stringResource(R.string.text_studio_share),
+                    enabled = hasContent,
+                    onClick = { component.shareText(inputState.text.toString()) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

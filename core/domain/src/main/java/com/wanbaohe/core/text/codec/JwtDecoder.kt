@@ -50,6 +50,9 @@ data class JwtClaimSummary(
     val notBeforeFormatted: String?,
     val expiresAtFormatted: String?,
     val expirationStatus: JwtExpirationStatus,
+    val issuedAtEpoch: Long? = null,
+    val notBeforeEpoch: Long? = null,
+    val expiresAtEpoch: Long? = null,
 )
 
 data class DecodedJwt(
@@ -114,6 +117,9 @@ object JwtDecoder {
                 notBeforeFormatted = nbf?.let { formatEpoch(it, zoneId) },
                 expiresAtFormatted = exp?.let { formatEpoch(it, zoneId) },
                 expirationStatus = status,
+                issuedAtEpoch = iat,
+                notBeforeEpoch = nbf,
+                expiresAtEpoch = exp,
             ),
         )
     }

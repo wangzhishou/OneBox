@@ -77,6 +77,12 @@ object TextBatchProcessor {
     fun trimLines(input: String): String =
         splitLines(input).joinToString("\n") { it.trim() }
 
+    /** 将每行内连续的空格或制表符合并为单个空格，保留行结构。 */
+    fun collapseSpaces(input: String): String =
+        splitLines(input).joinToString("\n") { line ->
+            line.replace(MULTI_SPACE_REGEX, " ")
+        }
+
     fun removeBlankLines(input: String): String =
         splitLines(input).filter { it.isNotBlank() }.joinToString("\n")
 
@@ -87,6 +93,29 @@ object TextBatchProcessor {
         return lines.mapIndexed { idx, line ->
             "${(startAt + idx).toString().padStart(width, ' ')}. $line"
         }.joinToString("\n")
+    }
+
+    /** 按稳定流水线顺序一次性应用多项批量转换。 */
+    fun applyPipeline(
+        input: String,
+        trimLines: Boolean = false,
+        collapseSpaces: Boolean = false,
+        removeBlankLines: Boolean = false,
+        deduplicate: Boolean = false,
+        ignoreCaseDedupe: Boolean = false,
+        sortMode: LineSortMode? = null,
+        caseMode: TextCaseMode? = null,
+        addLineNumbers: Boolean = false,
+    ): String {
+        var current = input
+        if (trimLines) current = trimLines(current)
+        if (collapseSpaces) current = collapseSpaces(current)
+        if (removeBlankLines) current = removeBlankLines(current)
+        if (deduplicate) current = deduplicateLines(current, ignoreCase = ignoreCaseDedupe)
+        if (sortMode != null) current = sortLines(current, sortMode)
+        if (caseMode != null) current = convertCase(current, caseMode)
+        if (addLineNumbers) current = addLineNumbers(current)
+        return current
     }
 
     fun convertCase(input: String, mode: TextCaseMode): String = when (mode) {
@@ -117,6 +146,7 @@ object TextBatchProcessor {
         }
     }
 
+    private val MULTI_SPACE_REGEX = Regex("""[ \t]{2,}""")
     private val IDENT_SPLIT = Regex("""([a-z0-9])([A-Z])|([A-Z]+)([A-Z][a-z])""")
 
     private fun tokenizeIdentifier(line: String): List<String> {

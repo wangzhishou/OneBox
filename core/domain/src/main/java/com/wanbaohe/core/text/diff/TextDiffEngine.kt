@@ -17,6 +17,7 @@
 package com.wanbaohe.core.text.diff
 
 import java.util.Locale
+import kotlin.math.roundToInt
 
 enum class DiffLineKind {
     UNCHANGED,
@@ -52,7 +53,47 @@ data class TextDiffResult(
     val oldLineCount: Int = 0,
     val newLineCount: Int = 0,
     val usedFallback: Boolean = false,
-)
+) {
+    /** 文本相似度百分比（0..100），综合未变更行与行内公共片段计算。 */
+    val similarityPercent: Int by lazy(LazyThreadSafetyMode.NONE) {
+        if (addedCount == 0 && removedCount == 0) return@lazy 100
+        if (oldLineCount == 0 || newLineCount == 0) return@lazy 0
+        var sameChars = 0.0
+        var oldChars = 0.0
+        var newChars = 0.0
+        for (line in lines) {
+            val weight = line.text.length + 1
+            when (line.kind) {
+                DiffLineKind.UNCHANGED -> {
+                    sameChars += weight
+                    oldChars += weight
+                    newChars += weight
+                }
+
+                DiffLineKind.REMOVED -> {
+                    oldChars += weight
+                    // 行内未强调部分代表与配对新增行共享的公共子串（两侧各计 0.5）
+                    if (line.spans.size > 1) {
+                        for (span in line.spans) {
+                            if (!span.emphasized) sameChars += span.text.length * 0.5
+                        }
+                    }
+                }
+
+                DiffLineKind.ADDED -> {
+                    newChars += weight
+                    if (line.spans.size > 1) {
+                        for (span in line.spans) {
+                            if (!span.emphasized) sameChars += span.text.length * 0.5
+                        }
+                    }
+                }
+            }
+        }
+        val denom = oldChars + newChars
+        if (denom <= 0.0) 100 else ((2.0 * sameChars / denom) * 100.0).roundToInt().coerceIn(0, 99)
+    }
+}
 
 /**
  * 纯 Kotlin Myers 行级 + 行内字符级文本 Diff 引擎（零第三方依赖）。

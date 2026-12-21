@@ -46,6 +46,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPasteGo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDataObject
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSort
 import com.wanbaohe.core.text.codec.SniffedTextKind
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -98,7 +99,7 @@ fun TextStudioScreen(component: TextStudioComponent) {
         actions = {
             GlassIconButton(onClick = component::inspectClipboard) {
                 Icon(
-                    imageVector = Icons.Outlined.LineContentPasteGo,
+                    imageVector = Icons.Outlined.LineScan,
                     contentDescription = stringResource(R.string.text_studio_paste_and_parse),
                 )
             }
@@ -141,8 +142,8 @@ fun TextStudioScreen(component: TextStudioComponent) {
                             .weight(1f)
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         when (state.activeTab) {
                             TextStudioTab.FORMAT -> FormatTabContent(component, state)
