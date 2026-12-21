@@ -18,6 +18,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.text.NumberFormat
+import java.util.Locale
 import java.time.ZoneId
 import java.util.Calendar
 import javax.inject.Inject
@@ -108,11 +110,17 @@ class LoanEmiReminderReceiver : BroadcastReceiver() {
                 },
             )
         }
+        val formattedAmount = NumberFormat.getCurrencyInstance(Locale("en", "IN")).format(amountPaise / 100.0)
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val contentPending = launchIntent?.let {
+            PendingIntent.getActivity(context, id, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setContentText(message + " Amount: " + formattedAmount)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message + " Amount: " + formattedAmount))
+            .setContentIntent(contentPending)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
         if (showActions) {
