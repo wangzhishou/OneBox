@@ -557,7 +557,9 @@ private fun InstallmentActionsDialog(
         },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onPaid) { Text("Record payment") }
+                if (row.status != LoanInstallmentStatus.PAID) {
+                    TextButton(onClick = onPaid) { Text("Record payment") }
+                }
                 TextButton(onClick = { runCatching { LocalDate.parse(date) }.getOrNull()?.let(onReschedule) }) { Text("Save rescheduled date") }
                 TextButton(onClick = { parsePaise(amount)?.takeIf { it > 0L }?.let(onAmount) }) { Text("Save EMI amount") }
                 TextButton(onClick = { onStatus(LoanInstallmentStatus.OVERDUE) }) { Text("Mark overdue") }
