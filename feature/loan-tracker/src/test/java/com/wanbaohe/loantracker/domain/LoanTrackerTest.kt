@@ -56,6 +56,24 @@ class LoanTrackerTest {
     }
 
     @Test
+    fun partialEmiPaymentDoesNotAdvanceDueDateOrCountInstallmentAsPaid() {
+        val loan = sampleLoan()
+        val first = loan.schedule().first()
+        val updated = LoanTrackerMath.recordPayment(
+            loan = loan,
+            installment = first,
+            amountPaise = 50_000L,
+            date = first.dueDate,
+            note = "Partial payment",
+        )
+        assertEquals(0, updated.paymentsMade)
+        assertEquals(loan.nextDueDate, updated.nextDueDate)
+        assertEquals(LoanInstallmentStatus.PARTIALLY_PAID, updated.schedule().first().status)
+        assertEquals(950_000L, updated.schedule().first().remainingAmountPaise)
+        assertEquals(loan.outstandingPrincipalPaise, updated.outstandingPrincipalPaise)
+    }
+
+    @Test
     fun pendingTotalExcludesPaidInstallments() {
         val rows = sampleLoan().schedule()
         val changed = rows.mapIndexed { index, row ->
