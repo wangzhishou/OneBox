@@ -29,7 +29,7 @@ internal object DefaultPointsRewarder : PointsRewarder {
     override fun reward(points: Int) {
         BaseUtils.rewardPoints(
             points = points,
-            desc = "赚积分小游戏奖励",
+            desc = "Mini-game points reward",
             source = "robot_game_survival_100s",
             bizId = "",
             showToast = true

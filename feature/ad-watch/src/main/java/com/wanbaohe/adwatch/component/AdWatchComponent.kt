@@ -335,7 +335,7 @@ class AdWatchComponent @AssistedInject internal constructor(
 
     private companion object {
         const val SOURCE = "ad_watch"
-        const val REWARD_DESC = "观看激励广告奖励"
+        const val REWARD_DESC = "Rewarded ad completion reward"
         const val KEY_PENDING = "pending_points"
         const val SERVER_SYNC_TIMEOUT_MS = 8_000L
         val SSV_POLL_BACKOFF_MS = longArrayOf(0L, 1500L, 3000L, 5000L)

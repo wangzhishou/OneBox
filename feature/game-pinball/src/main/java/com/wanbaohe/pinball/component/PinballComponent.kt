@@ -161,7 +161,7 @@ class PinballComponent @AssistedInject internal constructor(
                 source = REWARD_SOURCE,
                 bindingKey = REWARD_SOURCE,
                 points = points,
-                desc = "通关解压弹球全部8关奖励",
+                desc = "Pinball 8-stage clear reward",
                 proofPayload = proofPayload,
                 showToast = true,
                 onSuccess = {

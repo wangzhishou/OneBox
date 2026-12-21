@@ -194,6 +194,7 @@ private fun PlayerBarItem(
             contentAlignment = if (mirrored) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (mirrored) Arrangement.End else Arrangement.Start,
                 content = { content() },

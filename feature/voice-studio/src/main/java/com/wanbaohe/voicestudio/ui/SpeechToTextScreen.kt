@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -128,8 +129,9 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
                 ) {
                     val size = state.fileStatus.sizeHintBytes?.let { Formatter.formatShortFileSize(context, it) }
                     ButtonIconText(
-                        Icons.Outlined.LineUpload,
-                        listOfNotNull(stringResource(R.string.voice_studio_download), size).joinToString(" · "),
+                        icon = Icons.Outlined.LineUpload,
+                        label = listOfNotNull(stringResource(R.string.voice_studio_download), size).joinToString(" · "),
+                        maxLines = 2,
                     )
                 }
                 else -> Unit
@@ -206,10 +208,10 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
 }
 
 @Composable
-internal fun ButtonIconText(icon: ImageVector, label: String) {
+internal fun ButtonIconText(icon: ImageVector, label: String, maxLines: Int = 1) {
     Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
     Spacer(modifier = Modifier.width(6.dp))
-    Text(text = label, maxLines = 1)
+    Text(text = label, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 /** 独立订阅音量流, 避免高频 RMS 触发整页重组 */

@@ -4,7 +4,7 @@
     <string name="weiqi_description">9, 13 या 19 लाइनों पर खेलें, बाज़ी दोबारा देखें और SGF फ़ाइलें साझा करें।</string>
     <string name="weiqi_size">बोर्ड का आकार</string>
     <string name="weiqi_komi">कोमी</string>
-    <string name="weiqi_handicap">बढ़त</string>
+    <string name="weiqi_handicap">हैंडीकैप</string>
     <string name="weiqi_pass">पास</string>
     <string name="weiqi_count">गिनती</string>
     <string name="weiqi_dead">मृत समूहों को छुएँ। दोनों परिणाम की पुष्टि करें या खेल जारी रखें।</string>

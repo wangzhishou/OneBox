@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_bazi_favorable_fmt">%1$s और %2$s अनुकूल</string>
+    <string name="calendar_career_fair">स्थिर</string>
+    <string name="calendar_career_good">अनुकूल</string>
+    <string name="calendar_career_top">मज़बूत</string>
+    <string name="calendar_chinese_hour_fmt">%1$s प्रहर</string>
+    <string name="calendar_chong_animal_ganzhi_fmt">%1$s (%2$s)</string>
+    <string name="calendar_chong_fmt">टकराव %1$s</string>
+    <string name="calendar_day_master_fmt">%1$s दिन स्वामी</string>
+    <string name="calendar_era_date_full">%1$s %2$d · %3$s</string>
+    <string name="calendar_ganzhi_day_fmt">%1$s दिन</string>
+    <string name="calendar_ganzhi_hour_fmt">%1$s प्रहर</string>
+    <string name="calendar_ganzhi_month_fmt">%1$s माह</string>
+    <string name="calendar_ganzhi_pair_fmt">%1$s %2$s</string>
+    <string name="calendar_ganzhi_summary_fmt">%1$s · %2$s · %3$s</string>
+    <string name="calendar_ganzhi_year_fmt">%1$s वर्ष</string>
+    <string name="calendar_holiday_badge_rest">अवकाश</string>
+    <string name="calendar_jianchu_day_fmt">%1$s दिन</string>
+    <string name="calendar_leap_month_fmt">अधिक %1$s</string>
+    <string name="calendar_list_separator">", "</string>
+    <string name="calendar_luck_auspicious">शुभ</string>
+    <string name="calendar_luck_inauspicious">अशुभ</string>
+    <string name="calendar_lunar_compact_day">%1$d</string>
+    <string name="calendar_lunar_compact_leap_month">अ%1$d</string>
+    <string name="calendar_lunar_compact_month">मा%1$d</string>
+    <string name="calendar_lunar_daily_strip_fmt">चंद्र माह %1$d, दिन %2$d</string>
+    <string name="calendar_lunar_daily_strip_leap_fmt">चंद्र अधिक माह %1$d, दिन %2$d</string>
+    <string name="calendar_lunar_month_day_inline">%1$s %2$s</string>
+    <string name="calendar_sha_fmt">अशुभ दिशा %1$s</string>
+    <string name="calendar_share_lunar_banner_fmt">%1$s · %2$s</string>
+    <string name="calendar_share_zodiac_year_fmt">%1$s वर्ष</string>
+    <string name="calendar_star28_fmt">%1$s नक्षत्र</string>
+    <string name="calendar_taishen_fmt">%1$s · %2$s</string>
+    <string name="calendar_tao_full_chronicle">ताओ संवत %1$d · %2$s · %3$s · %4$s · %5$s · %6$s</string>
+    <string name="calendar_tianshen_black_path">कृष्ण पथ</string>
+    <string name="calendar_tianshen_yellow_path">शुक्ल पथ</string>
+    <string name="calendar_xiu_with_luck_fmt">%1$s (%2$s)</string>
+
+    <string-array name="calendar_all_festival_names">
+        <item>नव वर्ष दिवस</item>
+        <item>वैलेंटाइन डे</item>
+        <item>महिला दिवस</item>
+        <item>वृक्षारोपण दिवस</item>
+        <item>उपभोक्ता अधिकार दिवस</item>
+        <item>अप्रैल फूल दिवस</item>
+        <item>पृथ्वी दिवस</item>
+        <item>मज़दूर दिवस</item>
+        <item>युवा दिवस</item>
+        <item>नर्स दिवस</item>
+        <item>बाल दिवस</item>
+        <item>पर्यावरण दिवस</item>
+        <item>सीपीसी स्थापना दिवस</item>
+        <item>सेना दिवस</item>
+        <item>विजय दिवस</item>
+        <item>शिक्षक दिवस</item>
+        <item>राष्ट्रीय दिवस</item>
+        <item>हैलोवीन</item>
+        <item>ऑल सेंट्स डे</item>
+        <item>सिंगल्स डे</item>
+        <item>राष्ट्रीय स्मृति दिवस</item>
+        <item>क्रिसमस पूर्व संध्या</item>
+        <item>क्रिसमस</item>
+        <item>नव वर्ष पूर्व संध्या</item>
+        <item>छात्र सुरक्षा दिवस</item>
+        <item>मातृ दिवस</item>
+        <item>पितृ दिवस</item>
+        <item>थैंक्सगिविंग</item>
+        <item>ब्लैक फ्राइडे</item>
+        <item>वसंत उत्सव</item>
+        <item>लालटेन उत्सव</item>
+        <item>ड्रैगन हेड दिवस</item>
+        <item>शांगसी उत्सव</item>
+        <item>चिंगमिंग उत्सव</item>
+        <item>ड्रैगन बोट उत्सव</item>
+        <item>चीशी उत्सव</item>
+        <item>भूत उत्सव</item>
+        <item>मध्य-शरद उत्सव</item>
+        <item>डबल नाइंथ उत्सव</item>
+        <item>शीत वस्त्र दिवस</item>
+        <item>लोअर युआन उत्सव</item>
+        <item>लाबा उत्सव</item>
+        <item>छोटा नव वर्ष</item>
+        <item>चंद्र नव वर्ष पूर्व संध्या</item>
+        <item>राष्ट्रीय व मध्य-शरद</item>
+    </string-array>
+    <string-array name="calendar_all_festival_short_names">
+        <item>नव वर्ष</item>
+        <item>वैलेंटाइन</item>
+        <item>महिला दि.</item>
+        <item>वृक्षारोपण</item>
+        <item>उपभोक्ता</item>
+        <item>अप्रैल फूल</item>
+        <item>पृथ्वी दि.</item>
+        <item>मज़दूर दि.</item>
+        <item>युवा दि.</item>
+        <item>नर्स दि.</item>
+        <item>बाल दि.</item>
+        <item>पर्यावरण</item>
+        <item>सीपीसी दि.</item>
+        <item>सेना दि.</item>
+        <item>विजय दि.</item>
+        <item>शिक्षक दि.</item>
+        <item>राष्ट्र दि.</item>
+        <item>हैलोवीन</item>
+        <item>ऑल सेंट्स</item>
+        <item>सिंगल्स</item>
+        <item>स्मृति दि.</item>
+        <item>क्रिस. ईव</item>
+        <item>क्रिसमस</item>
+        <item>नव वर्ष ईव</item>
+        <item>सुरक्षा दि.</item>
+        <item>मातृ दि.</item>
+        <item>पितृ दि.</item>
+        <item>थैंक्सगि.</item>
+        <item>ब्लैक फ्रा.</item>
+        <item>वसंत उत्सव</item>
+        <item>लालटेन</item>
+        <item>ड्रैगन हेड</item>
+        <item>शांगसी</item>
+        <item>चिंगमिंग</item>
+        <item>ड्रैगन बोट</item>
+        <item>चीशी</item>
+        <item>भूत उत्सव</item>
+        <item>मध्य-शरद</item>
+        <item>डबल नाइंथ</item>
+        <item>शीत वस्त्र</item>
+        <item>लोअर युआन</item>
+        <item>लाबा</item>
+        <item>छोटा नव.</item>
+        <item>चंद्र ईव</item>
+        <item>रा. मध्य-श.</item>
+    </string-array>
+    <string-array name="calendar_l10n_solar_term_names">
+        <item>वसंत आरंभ</item>
+        <item>वर्षा जल</item>
+        <item>कीट जागरण</item>
+        <item>वसंत विषुव</item>
+        <item>चिंगमिंग</item>
+        <item>अनाज वर्षा</item>
+        <item>ग्रीष्म आरंभ</item>
+        <item>अनाज अंकुरण</item>
+        <item>अनाज पकना</item>
+        <item>ग्रीष्म संक्रांति</item>
+        <item>लघु ग्रीष्म</item>
+        <item>महा ग्रीष्म</item>
+        <item>शरद आरंभ</item>
+        <item>ग्रीष्म समाप्ति</item>
+        <item>श्वेत ओस</item>
+        <item>शरद विषुव</item>
+        <item>शीत ओस</item>
+        <item>पाला पड़ना</item>
+        <item>शीत आरंभ</item>
+        <item>लघु हिमपात</item>
+        <item>महा हिमपात</item>
+        <item>शीत संक्रांति</item>
+        <item>लघु शीत</item>
+        <item>महा शीत</item>
+    </string-array>
+    <string-array name="calendar_solar_term_short_names">
+        <item>वसंत आरंभ</item>
+        <item>वर्षा जल</item>
+        <item>कीट जाग.</item>
+        <item>वसंत विषु.</item>
+        <item>चिंगमिंग</item>
+        <item>अनाज वर्षा</item>
+        <item>ग्रीष्म आर.</item>
+        <item>अनाज अंकु.</item>
+        <item>अनाज पक.</item>
+        <item>ग्रीष्म सं.</item>
+        <item>लघु ग्री.</item>
+        <item>महा ग्री.</item>
+        <item>शरद आरंभ</item>
+        <item>ग्रीष्म अं.</item>
+        <item>श्वेत ओस</item>
+        <item>शरद विषु.</item>
+        <item>शीत ओस</item>
+        <item>पाला</item>
+        <item>शीत आरंभ</item>
+        <item>लघु हिम.</item>
+        <item>महा हिम.</item>
+        <item>शीत संक्रां.</item>
+        <item>लघु शीत</item>
+        <item>महा शीत</item>
+    </string-array>
+    <string-array name="calendar_l10n_zodiac_animals">
+        <item>चूहा</item>
+        <item>बैल</item>
+        <item>बाघ</item>
+        <item>खरगोश</item>
+        <item>ड्रैगन</item>
+        <item>साँप</item>
+        <item>घोड़ा</item>
+        <item>बकरी</item>
+        <item>बंदर</item>
+        <item>मुर्गा</item>
+        <item>कुत्ता</item>
+        <item>सूअर</item>
+    </string-array>
+    <string-array name="calendar_elements">
+        <item>काष्ठ</item>
+        <item>अग्नि</item>
+        <item>पृथ्वी</item>
+        <item>धातु</item>
+        <item>जल</item>
+    </string-array>
+    <string-array name="calendar_directions">
+        <item>उत्तर</item>
+        <item>उत्तर-पूर्व</item>
+        <item>पूर्व</item>
+        <item>दक्षिण-पूर्व</item>
+        <item>दक्षिण</item>
+        <item>दक्षिण-पश्चिम</item>
+        <item>पश्चिम</item>
+        <item>उत्तर-पश्चिम</item>
+        <item>केंद्र</item>
+    </string-array>
+    <string-array name="calendar_lunar_month_names">
+        <item>माह 1</item>
+        <item>माह 2</item>
+        <item>माह 3</item>
+        <item>माह 4</item>
+        <item>माह 5</item>
+        <item>माह 6</item>
+        <item>माह 7</item>
+        <item>माह 8</item>
+        <item>माह 9</item>
+        <item>माह 10</item>
+        <item>माह 11</item>
+        <item>माह 12</item>
+    </string-array>
+    <string-array name="calendar_lunar_month_short_names">
+        <item>मा1</item>
+        <item>मा2</item>
+        <item>मा3</item>
+        <item>मा4</item>
+        <item>मा5</item>
+        <item>मा6</item>
+        <item>मा7</item>
+        <item>मा8</item>
+        <item>मा9</item>
+        <item>मा10</item>
+        <item>मा11</item>
+        <item>मा12</item>
+    </string-array>
+    <string-array name="calendar_lunar_day_names">
+        <item>दिन 1</item>
+        <item>दिन 2</item>
+        <item>दिन 3</item>
+        <item>दिन 4</item>
+        <item>दिन 5</item>
+        <item>दिन 6</item>
+        <item>दिन 7</item>
+        <item>दिन 8</item>
+        <item>दिन 9</item>
+        <item>दिन 10</item>
+        <item>दिन 11</item>
+        <item>दिन 12</item>
+        <item>दिन 13</item>
+        <item>दिन 14</item>
+        <item>दिन 15</item>
+        <item>दिन 16</item>
+        <item>दिन 17</item>
+        <item>दिन 18</item>
+        <item>दिन 19</item>
+        <item>दिन 20</item>
+        <item>दिन 21</item>
+        <item>दिन 22</item>
+        <item>दिन 23</item>
+        <item>दिन 24</item>
+        <item>दिन 25</item>
+        <item>दिन 26</item>
+        <item>दिन 27</item>
+        <item>दिन 28</item>
+        <item>दिन 29</item>
+        <item>दिन 30</item>
+    </string-array>
+    <string-array name="calendar_yiji_names">
+        <item>पूजा-अर्चना</item>
+        <item>प्रार्थना</item>
+        <item>संतान कामना</item>
+        <item>प्राण प्रतिष्ठा</item>
+        <item>मूर्ति चित्रण</item>
+        <item>धार्मिक उपवास</item>
+        <item>ताओ अनुष्ठान</item>
+        <item>स्नान</item>
+        <item>देव धन्यवाद</item>
+        <item>मंदिर निर्माण</item>
+        <item>चूल्हा पूजा</item>
+        <item>धूप जलाना</item>
+        <item>भूमि धन्यवाद</item>
+        <item>अग्नि स्थानांतरण</item>
+        <item>नक्काशी</item>
+        <item>विवाह</item>
+        <item>सगाई</item>
+        <item>सगाई उपहार</item>
+        <item>विवाह पूछताछ</item>
+        <item>दामाद ग्रहण</item>
+        <item>मायके आगमन</item>
+        <item>पलंग स्थापना</item>
+        <item>मच्छरदानी लगाना</item>
+        <item>उपनयन संस्कार</item>
+        <item>औपचारिक गठबंधन</item>
+        <item>गोद लेना / भर्ती</item>
+        <item>सिलाई</item>
+        <item>चेहरा सँवारना</item>
+        <item>वधू शृंगार</item>
+        <item>समाधि मरम्मत</item>
+        <item>अस्थि उत्खनन</item>
+        <item>समाधि भूमिपूजन</item>
+        <item>अंतिम संस्कार</item>
+        <item>शिलालेख स्थापना</item>
+        <item>शोक वस्त्र धारण</item>
+        <item>शोक समाप्ति</item>
+        <item>जीवित समाधि तैयारी</item>
+        <item>ताबूत निर्माण</item>
+        <item>शव ताबूत में रखना</item>
+        <item>ताबूत स्थानांतरण</item>
+        <item>सर्व कल्याण पूजा</item>
+        <item>गृह प्रवेश</item>
+        <item>धूपदानी स्थापना</item>
+        <item>द्वार स्थापना</item>
+        <item>नवीनीकरण</item>
+        <item>नींव रखना</item>
+        <item>भूमिपूजन</item>
+        <item>छत शहतीर रखना</item>
+        <item>स्तंभ खड़ा करना</item>
+        <item>कुआँ व तालाब खोदना</item>
+        <item>बाँध व जल निकासी</item>
+        <item>ध्वस्तीकरण</item>
+        <item>मकान गिराना</item>
+        <item>दीवार गिराना</item>
+        <item>दीवार मरम्मत</item>
+        <item>शहतीर हेतु लकड़ी काटना</item>
+        <item>चूल्हा निर्माण</item>
+        <item>शुद्धिकरण</item>
+        <item>स्तंभ छिद्र करना</item>
+        <item>पर्दा ढाँचा निर्माण</item>
+        <item>छत व मुँडेर निर्माण</item>
+        <item>शौचालय निर्माण</item>
+        <item>अन्नागार निर्माण</item>
+        <item>छेद बंद करना</item>
+        <item>सड़क समतल करना</item>
+        <item>पुल निर्माण</item>
+        <item>शौचालय बनवाना</item>
+        <item>तटबंध निर्माण</item>
+        <item>तालाब खोदना</item>
+        <item>पेड़ काटना</item>
+        <item>नहर खोदना</item>
+        <item>कुआँ खोदना</item>
+        <item>घर की सफाई</item>
+        <item>जल प्रवाह छोड़ना</item>
+        <item>मकान निर्माण</item>
+        <item>छत शिखर जोड़ना</item>
+        <item>पशुशाला निर्माण</item>
+        <item>द्वार मरम्मत</item>
+        <item>स्तंभ आधार रखना</item>
+        <item>छत शहतीर बनाना</item>
+        <item>दीवार प्लास्टर</item>
+        <item>मचान लगाना</item>
+        <item>शुभारंभ</item>
+        <item>साइनबोर्ड लगाना</item>
+        <item>धन प्राप्ति</item>
+        <item>धन अर्जन</item>
+        <item>अन्नागार खोलना</item>
+        <item>वाहन खरीदना</item>
+        <item>संपत्ति खरीदना</item>
+        <item>भर्ती करना</item>
+        <item>माल भेजना</item>
+        <item>मशीन स्थापना</item>
+        <item>वाहन निर्माण</item>
+        <item>बुनाई</item>
+        <item>मदिरा निर्माण</item>
+        <item>रंगाई</item>
+        <item>धातु गलाना</item>
+        <item>नाव निर्माण</item>
+        <item>शहद निकालना</item>
+        <item>वृक्षारोपण</item>
+        <item>मछली पकड़ना</item>
+        <item>जाल बुनना</item>
+        <item>पशुपालन</item>
+        <item>चक्की स्थापना</item>
+        <item>शिल्प सीखना</item>
+        <item>विद्यालय प्रवेश</item>
+        <item>बाल कटाना</item>
+        <item>रोगी से मिलना</item>
+        <item>विशिष्ट जन भेंट</item>
+        <item>नौकायन</item>
+        <item>जल पार करना</item>
+        <item>एक्यूपंक्चर</item>
+        <item>यात्रा</item>
+        <item>निवास परिवर्तन</item>
+        <item>अलग निवास</item>
+        <item>मुंडन</item>
+        <item>नाखून काटना</item>
+        <item>पशु क्रय</item>
+        <item>पकड़ना</item>
+        <item>शिकार</item>
+        <item>पशु प्रशिक्षण</item>
+        <item>परिजन भेंट</item>
+        <item>पदभार ग्रहण</item>
+        <item>चिकित्सक परामर्श</item>
+        <item>चिकित्सा उपचार</item>
+        <item>मुकदमेबाज़ी</item>
+        <item>नींव व खुदाई</item>
+        <item>मकान व दीवार गिराना</item>
+        <item>छत डालना</item>
+        <item>गोदाम निर्माण</item>
+        <item>अनुबंध व व्यापार</item>
+        <item>व्यापार</item>
+        <item>अनुबंध हस्ताक्षर</item>
+        <item>मशीन लगाना</item>
+        <item>मित्र भेंट</item>
+        <item>चिकित्सा सहायता</item>
+        <item>सभी कार्य वर्जित</item>
+        <item>अन्य कार्य वर्जित</item>
+        <item>अंत्येष्टि</item>
+        <item>चींटी उन्मूलन</item>
+        <item>घर वापसी</item>
+        <item>कोई नहीं</item>
+    </string-array>
+</resources>

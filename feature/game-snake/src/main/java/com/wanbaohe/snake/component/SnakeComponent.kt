@@ -233,7 +233,7 @@ class SnakeComponent @AssistedInject internal constructor(
                 source = source,
                 bindingKey = source,
                 points = points,
-                desc = "贪吃蛇达成长度里程碑奖励",
+                desc = "Snake length milestone reward",
                 proofPayload = proofPayload,
                 showToast = true,
                 onSuccess = {

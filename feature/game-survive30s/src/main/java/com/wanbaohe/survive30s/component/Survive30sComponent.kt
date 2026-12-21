@@ -221,7 +221,7 @@ class Survive30sComponent @AssistedInject internal constructor(
             source = REWARD_SOURCE,
             bindingKey = REWARD_SOURCE,
             points = winPoints,
-            desc = "通关躲避30秒游戏奖励",
+            desc = "Survive 30s clear reward",
             proofPayload = proofPayload,
             showToast = true,
         )
