@@ -95,6 +95,9 @@ class EncryptedLoanTrackerStore @Inject constructor(
         } finally {
             derived.fill(0)
         }
+        require(decoded.map { it.id }.distinct().size == decoded.size) {
+            "Backup contains duplicate loan IDs and cannot be restored."
+        }
         save(decoded)
     }
 
