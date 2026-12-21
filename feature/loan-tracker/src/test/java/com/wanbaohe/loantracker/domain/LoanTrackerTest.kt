@@ -128,6 +128,8 @@ class LoanTrackerTest {
         assertEquals(LoanInstallmentStatus.PAID, schedule.first { it.installmentNumber == 2 }.status)
         assertEquals(1, schedule.first { it.status != LoanInstallmentStatus.PAID }.installmentNumber)
         assertTrue(schedule.any { it.installmentNumber == 3 })
+        assertEquals(schedule.size, schedule.map { it.installmentNumber }.distinct().size)
+        assertEquals(schedule.sumOf { it.remainingAmountPaise }, LoanTrackerMath.calculatePendingTotal(schedule))
     }
 
     @Test
