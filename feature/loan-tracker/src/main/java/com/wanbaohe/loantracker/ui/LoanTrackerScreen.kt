@@ -1015,7 +1015,7 @@ private fun LoanEditorDialog(
                 
                 item { OutlinedTextField(principal, { principal = it; importedPrincipal = "" }, label = { Text("Loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(statementOutstanding, { statementOutstanding = it }, label = { Text("Statement outstanding principal (₹, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { LoanDateField("Statement date (optional)", statementDate) { statementDate = it } }
+                if (statementDate.isNotBlank()) item { Text("Statement date: " + statementDate, color = loanSlate, fontSize = 11.sp) }
                 item { OutlinedTextField(emi, { emi = it; importedPrincipal = "" }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(rate, { rate = it; importedPrincipal = "" }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit); importedPrincipal = "" }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
