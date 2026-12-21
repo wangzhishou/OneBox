@@ -38,6 +38,7 @@ data class LoanTrackerInstallment(
     val rescheduledDate: LocalDate? = null,
     val amountOverridePaise: Long? = null,
     val paidAmountPaise: Long = 0L,
+    val annualRateBasisPoints: Int? = null,
 ) {
     val effectiveDate: LocalDate get() = rescheduledDate ?: dueDate
     val effectiveAmountPaise: Long get() = amountOverridePaise ?: amountPaise
@@ -136,6 +137,7 @@ data class LoanTrackerLoan(
                 interestPaise = interest,
                 openingPrincipalPaise = balance,
                 closingPrincipalPaise = closing,
+                annualRateBasisPoints = annualInterestRateBasisPoints,
             )
             balance = closing
             month++
@@ -149,6 +151,7 @@ data class LoanTrackerLoan(
                 rescheduledDate = saved.rescheduledDate,
                 amountOverridePaise = saved.amountOverridePaise,
                 paidAmountPaise = saved.paidAmountPaise,
+                annualRateBasisPoints = saved.annualRateBasisPoints ?: generated.annualRateBasisPoints,
             )
         }
         return paidRows + merged
