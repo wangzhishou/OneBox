@@ -81,6 +81,7 @@ class EncryptedLoanTrackerStore @Inject constructor(
                     .put("closingPrincipalPaise", row.closingPrincipalPaise ?: JSONObject.NULL)
                     .put("source", row.source.name)
                     .put("status", row.status.name)
+                    .put("statusManuallySet", row.statusManuallySet)
                     .put("rescheduledDate", row.rescheduledDate?.toString() ?: JSONObject.NULL)
                     .put("amountOverridePaise", row.amountOverridePaise ?: JSONObject.NULL)
                     .put("paidAmountPaise", row.paidAmountPaise))
@@ -146,6 +147,7 @@ class EncryptedLoanTrackerStore @Inject constructor(
                     closingPrincipalPaise = if (row.isNull("closingPrincipalPaise")) null else row.optLong("closingPrincipalPaise"),
                     source = LoanScheduleSource.valueOf(row.optString("source", LoanScheduleSource.ESTIMATED.name)),
                     status = LoanInstallmentStatus.valueOf(row.optString("status", LoanInstallmentStatus.UPCOMING.name)),
+                    statusManuallySet = row.optBoolean("statusManuallySet", false),
                     rescheduledDate = row.optString("rescheduledDate").takeIf { it.isNotBlank() && it != "null" }?.let(LocalDate::parse),
                     amountOverridePaise = if (row.isNull("amountOverridePaise")) null else row.optLong("amountOverridePaise"),
                     paidAmountPaise = row.optLong("paidAmountPaise", 0L),
