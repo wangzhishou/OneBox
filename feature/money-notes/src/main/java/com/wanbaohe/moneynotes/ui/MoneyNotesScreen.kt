@@ -512,7 +512,13 @@ fun MoneyNotesScreen(
                     Text("Total outstanding: ${formatMoney(balance.totalPaise)}")
                 }
             },
-            confirmButton = { TextButton(onClick = { successfulPayment = null }) { Text("Done") } },
+            confirmButton = {
+                TextButton(onClick = {
+                    selected = updated
+                    successfulPayment = null
+                }) { Text("View Details") }
+            },
+            dismissButton = { TextButton(onClick = { successfulPayment = null }) { Text("Done") } },
         )
     }
 
