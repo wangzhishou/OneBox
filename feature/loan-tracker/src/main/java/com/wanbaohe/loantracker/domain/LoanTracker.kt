@@ -113,7 +113,11 @@ data class LoanTrackerLoan(
         val paidRows = installments.filter { it.status == LoanInstallmentStatus.PAID }
             .sortedBy { it.installmentNumber }
         if (outstandingPrincipalPaise == 0L || monthlyEmiPaise == 0L) return paidRows
-        val effectivePaidCount = maxOf(paymentsMade, paidRows.maxOfOrNull { it.installmentNumber } ?: 0)
+        var contiguousPaidCount = 0
+        while (installments.firstOrNull { it.installmentNumber == contiguousPaidCount + 1 }?.status == LoanInstallmentStatus.PAID) {
+            contiguousPaidCount++
+        }
+        val effectivePaidCount = maxOf(paymentsMade, contiguousPaidCount)
         val maxMonths = if (totalPayments > 0) (totalPayments - effectivePaidCount).coerceAtLeast(0) else 600
         if (maxMonths == 0) return paidRows
         var balance = outstandingPrincipalPaise
