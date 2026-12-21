@@ -116,9 +116,7 @@ data class LoanTrackerLoan(
     }
 
     fun nextUnpaidDueDate(today: LocalDate = LocalDate.now()): LocalDate? =
-        schedule().firstOrNull { row ->
-            row.status != LoanInstallmentStatus.PAID && (row.rescheduledDate ?: row.dueDate).let { !it.isBefore(today) || it.isBefore(today) }
-        }?.effectiveDate
+        schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }?.effectiveDate
 
     fun statusFor(installment: LoanTrackerInstallment, today: LocalDate = LocalDate.now()): LoanInstallmentStatus =
         when {
@@ -149,9 +147,6 @@ object LoanTrackerMath {
         val interestPaid = minOf(amountPaise, interestDue)
         val principalPaid = minOf((amountPaise - interestPaid).coerceAtLeast(0L), loan.outstandingPrincipalPaise)
         require(principalPaid + interestPaid <= amountPaise)
-        val updatedRows = loan.schedule().map {
-            if (it.installmentNumber == installment.installmentNumber) it.copy(status = LoanInstallmentStatus.PAID) else it
-        }
         val payment = LoanTrackerPayment(
             date = date,
             amountPaise = amountPaise,
@@ -162,8 +157,10 @@ object LoanTrackerMath {
         )
         return loan.copy(
             outstandingPrincipalPaise = (loan.outstandingPrincipalPaise - principalPaid).coerceAtLeast(0L),
+            monthlyEmiPaise = loan.monthlyEmiPaise,
+            nextDueDate = installment.effectiveDate.plusMonths(1),
             paymentsMade = loan.paymentsMade + 1,
-            installments = updatedRows,
+            installments = emptyList(),
             payments = loan.payments + payment,
         )
     }
