@@ -31,7 +31,7 @@ class LoanEmiReminderReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-                    repository.getAll().forEach { LoanEmiReminderScheduler.scheduleNext(context, it) }
+                    LoanEmiReminderScheduler.sync(context, repository.getAll())
                     return@launch
                 }
                 val loanId = intent.getStringExtra(EXTRA_LOAN_ID) ?: return@launch
@@ -200,11 +200,28 @@ class LoanEmiReminderReceiver : BroadcastReceiver() {
 }
 
 object LoanEmiReminderScheduler {
+    private const val PREFS = "onebox_loan_tracker_reminders"
+    private const val PREF_ENABLED = "emi_reminders_enabled"
+
+    fun isEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_ENABLED, true)
+
+    fun setEnabled(context: Context, enabled: Boolean, loans: List<com.wanbaohe.loantracker.domain.LoanTrackerLoan>) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_ENABLED, enabled).apply()
+        sync(context, loans)
+    }
+
+    fun sync(context: Context, loans: List<com.wanbaohe.loantracker.domain.LoanTrackerLoan>) {
+        loans.forEach { loan ->
+            if (isEnabled(context) && loan.remindersEnabled) scheduleNext(context, loan) else cancel(context, loan.id)
+        }
+    }
+
     fun notificationId(loanId: String): Int = (loanId.hashCode() and 0x3fffffff).coerceAtLeast(1)
 
     fun scheduleNext(context: Context, loan: com.wanbaohe.loantracker.domain.LoanTrackerLoan) {
         cancel(context, loan.id)
-        if (!loan.remindersEnabled) return
+        if (!isEnabled(context) || !loan.remindersEnabled) return
         val row = loan.schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID } ?: return
         val id = notificationId(loan.id)
         val intent = Intent(context, LoanEmiReminderReceiver::class.java).apply {
