@@ -3,7 +3,7 @@
  * Original project license: Apache License 2.0.
  * Source: https://github.com/Joe-cell-ai/MoneyLog-Finance-Tracker
  */
-package com.openfinanceai
+package com.wanbaohe.loantracker.documents
 
 /** Every monetary field is stored as integer paise, never rounded rupees. */
 internal data class LoanDocumentScheduleRow(
