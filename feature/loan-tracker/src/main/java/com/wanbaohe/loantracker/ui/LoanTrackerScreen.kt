@@ -367,6 +367,19 @@ private fun LoanDetailsContent(loan: LoanTrackerLoan, modifier: Modifier, onInst
                         OverviewRow("EMIs remaining", if (loan.totalPayments > 0) (loan.totalPayments - loan.paymentsMade).coerceAtLeast(0).toString() else "Not set")
                         OverviewRow("Estimated remaining interest", formatMoney(interest))
                         OverviewRow("Estimated remaining EMI total", formatMoney(pending))
+                        loan.statementOutstandingPaise?.let { OverviewRow("Statement outstanding principal", formatMoney(it)) }
+                        loan.statementDate?.let { OverviewRow("Statement date", it.toString()) }
+                        loan.documentAprPercent?.let { OverviewRow("Document APR", it.toString() + "%") }
+                        loan.documentProcessingFeePaise?.let { OverviewRow("Processing fee", formatMoney(it)) }
+                        loan.documentTotalInterestPaise?.let { OverviewRow("Stated total interest", formatMoney(it)) }
+                        loan.documentDeclaredTotalRepaymentPaise?.let { OverviewRow("Declared total repayment", formatMoney(it)) }
+                        loan.documentNetDisbursedPaise?.let { OverviewRow("Net disbursed amount", formatMoney(it)) }
+                        loan.documentLoanId?.let { OverviewRow("Document loan ID", it) }
+                        loan.documentPrepaymentCharge?.let { OverviewRow("Prepayment charges", it) }
+                        loan.documentForeclosureCharge?.let { OverviewRow("Foreclosure charges", it) }
+                        loan.documentBounceCharge?.let { OverviewRow("Bounce charges", it) }
+                        if (loan.documentIllustrative) Text("Illustrative schedule only — confirm the final schedule with the lender.", color = loanOrange, fontSize = 10.sp)
+                        loan.documentWarnings.forEach { Text("• " + it, color = Color(0xFF9A5B00), fontSize = 10.sp) }
                     }
                 }
             }
@@ -392,7 +405,7 @@ private fun LoanDetailsContent(loan: LoanTrackerLoan, modifier: Modifier, onInst
         if (section == 1) {
             item {
                 Text("EMI Schedule", color = loanNavy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Estimated from outstanding principal, EMI and annual interest rate. Verify against your lender schedule.", color = loanSlate, fontSize = 11.sp)
+                Text(if (schedule.any { it.source == LoanScheduleSource.LENDER_DOCUMENT }) "Exact values copied from the lender PDF. Verify the document with your lender." else "Estimated from outstanding principal, EMI and annual interest rate. Verify against your lender schedule.", color = loanSlate, fontSize = 11.sp)
             }
             if (schedule.isEmpty()) {
                 item { Text("No schedule available. Check the outstanding balance, monthly EMI, interest rate and tenure.", color = loanSlate, fontSize = 12.sp) }
@@ -462,6 +475,14 @@ private fun InstallmentRow(row: LoanTrackerInstallment, today: LocalDate, onClic
             Column(Modifier.weight(1.05f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(row.effectiveDate.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)), color = loanNavy, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                 Text("Principal " + formatMoney(row.principalPaise) + " · Interest " + formatMoney(row.interestPaise), color = loanSlate, fontSize = 9.sp)
+                if (row.source == LoanScheduleSource.LENDER_DOCUMENT) {
+                    val balances = listOfNotNull(
+                        row.openingPrincipalPaise?.let { "Opening " + formatMoney(it) },
+                        row.closingPrincipalPaise?.let { "Closing " + formatMoney(it) },
+                    )
+                    if (balances.isNotEmpty()) Text(balances.joinToString(" · "), color = loanSlate, fontSize = 8.sp)
+                    row.annualRateBasisPoints?.let { Text("Rate " + (it / 100.0).toString() + "%", color = loanSlate, fontSize = 8.sp) }
+                }
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(formatMoney(row.remainingAmountPaise), color = loanNavy, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -512,7 +533,9 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
     var pdfMessage by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) {
+        if (granted) {
+            remindersEnabled = true
+        } else {
             remindersEnabled = false
             error = "Notification permission is required for EMI reminders. You can enable it in Android app settings."
         }
