@@ -70,11 +70,15 @@ class LoanTrackerRepository @Inject constructor(
                 amountOverridePaise = amountOverridePaise ?: row.amountOverridePaise,
             )
         }
-        val markingCurrentInstallmentPaid = status == com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID && isNextUnpaidInstallment
+        var contiguousPaidCount = loan.paymentsMade
+        while (rows.firstOrNull { it.installmentNumber == contiguousPaidCount + 1 }?.status == com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID) {
+            contiguousPaidCount++
+        }
+        val nextUnpaidDate = rows.firstOrNull { it.status != com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID }?.effectiveDate
         current[index] = loan.copy(
             installments = rows,
-            paymentsMade = if (markingCurrentInstallmentPaid) maxOf(loan.paymentsMade, installmentNumber) else loan.paymentsMade,
-            nextDueDate = if (markingCurrentInstallmentPaid) target.effectiveDate.plusMonths(1) else loan.nextDueDate,
+            paymentsMade = contiguousPaidCount,
+            nextDueDate = nextUnpaidDate ?: loan.nextDueDate,
         )
         store.save(current)
     }
