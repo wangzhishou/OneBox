@@ -53,7 +53,11 @@ private val loanAmber = Color(0xFFFFF3E5)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? = null) {
+fun LoanTrackerScreen(
+    repository: LoanTrackerRepository,
+    documentImporter: LoanDocumentImporter,
+    onBack: (() -> Unit)? = null,
+) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var loans by remember { mutableStateOf<List<LoanTrackerLoan>>(emptyList()) }
@@ -144,7 +148,7 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
             bankPdfMessage = "Reading and validating lender PDF…"
             scope.launch {
                 runCatching {
-                    val result = LoanDocumentImporter.read(context, uri)
+                    val result = documentImporter.read(uri)
                     require(result.installments.isNotEmpty()) { "The PDF did not contain a dated repayment schedule." }
                     val extracted = result.extraction
                     val today = LocalDate.now()
@@ -261,7 +265,7 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
     }
 
     if (creating || editing != null) {
-        LoanEditorDialog(editing, onDismiss = { creating = false; editing = null }) { loan ->
+        LoanEditorDialog(editing, documentImporter, onDismiss = { creating = false; editing = null }) { loan ->
             mutate({ repository.upsert(loan) }) {
                 creating = false
                 editing = null
@@ -770,7 +774,12 @@ private fun InstallmentRow(row: LoanTrackerInstallment, today: LocalDate, onClic
 }
 
 @Composable
-private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, onSave: (LoanTrackerLoan) -> Unit) {
+private fun LoanEditorDialog(
+    initial: LoanTrackerLoan?,
+    documentImporter: LoanDocumentImporter,
+    onDismiss: () -> Unit,
+    onSave: (LoanTrackerLoan) -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var lender by remember(initial) { mutableStateOf(initial?.lender.orEmpty()) }
@@ -841,7 +850,7 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
             pdfMessage = "Reading and validating lender PDF…"
             error = null
             scope.launch {
-                runCatching { LoanDocumentImporter.read(context, uri) }
+                runCatching { documentImporter.read(uri) }
                     .onSuccess { result ->
                         val extracted = result.extraction
                         val sourcePrincipal = extracted.principal ?: extracted.scheduleRows.firstOrNull()?.openingPrincipal
