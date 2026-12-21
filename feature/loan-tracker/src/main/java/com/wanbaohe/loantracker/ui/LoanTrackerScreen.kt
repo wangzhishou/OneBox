@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
@@ -64,6 +65,13 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
     var paymentTarget by remember { mutableStateOf<Pair<LoanTrackerLoan, LoanTrackerInstallment>?>(null) }
     var importTargetLoan by remember { mutableStateOf<LoanTrackerLoan?>(null) }
     var bankPdfMessage by remember { mutableStateOf("") }
+    var overflowMenu by remember { mutableStateOf(false) }
+    var backupMode by remember { mutableStateOf<String?>(null) }
+    var backupPassphrase by remember { mutableStateOf("") }
+    var backupDialogError by remember { mutableStateOf<String?>(null) }
+    var pendingBackupBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var confirmBackupImport by remember { mutableStateOf(false) }
+    var backupStatus by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
     fun reload() {
@@ -83,6 +91,53 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
                 .onFailure { error = it.message ?: "Loan Tracker operation failed" }
         }
     }
+    val createBackupPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val bytes = pendingBackupBytes
+        if (uri != null && bytes != null) {
+            scope.launch {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                            ?: error("Unable to create the selected backup file.")
+                    }
+                }.onSuccess {
+                    pendingBackupBytes = null
+                    backupStatus = "Encrypted Loan Tracker backup exported successfully."
+                }.onFailure { error = it.message ?: "Unable to write the encrypted backup." }
+            }
+        } else if (uri == null) {
+            pendingBackupBytes = null
+        }
+    }
+    val importBackupPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            val output = java.io.ByteArrayOutputStream()
+                            val buffer = ByteArray(8 * 1024)
+                            var total = 0
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= 50 * 1024 * 1024) { "Backup exceeds the 50 MB import limit." }
+                                output.write(buffer, 0, count)
+                            }
+                            output.toByteArray()
+                        } ?: error("Unable to read the selected backup file.")
+                    }
+                }.onSuccess {
+                    pendingBackupBytes = it
+                    confirmBackupImport = true
+                }.onFailure { error = it.message ?: "Unable to read the encrypted backup." }
+            }
+        } else {
+            backupPassphrase = ""
+        }
+    }
+
     val bankPdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val target = importTargetLoan
         if (uri != null && target != null) {
@@ -162,6 +217,23 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
             actions = {
                 if (selected == null) IconButton(onClick = { creating = true }) { Icon(Icons.Default.Add, "Add Loan") }
                 else IconButton(onClick = { editing = selected }) { Icon(Icons.Default.Edit, "Edit loan") }
+                Box {
+                    IconButton(onClick = { overflowMenu = true }) { Icon(Icons.Default.MoreVert, "More options") }
+                    DropdownMenu(expanded = overflowMenu, onDismissRequest = { overflowMenu = false }) {
+                        DropdownMenuItem(text = { Text("Export encrypted backup") }, onClick = {
+                            overflowMenu = false
+                            backupPassphrase = ""
+                            backupDialogError = null
+                            backupMode = "export"
+                        })
+                        DropdownMenuItem(text = { Text("Import encrypted backup") }, onClick = {
+                            overflowMenu = false
+                            backupPassphrase = ""
+                            backupDialogError = null
+                            backupMode = "import"
+                        })
+                    }
+                }
             },
         )
     }) { padding ->
@@ -235,6 +307,96 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
             mutate({ repository.recordPayment(loan.id, row.installmentNumber, amount, date, note) }) { paymentTarget = null }
         }
     }
+    backupMode?.let { mode ->
+        AlertDialog(
+            onDismissRequest = { backupMode = null; backupPassphrase = ""; backupDialogError = null },
+            title = { Text(if (mode == "export") "Export encrypted backup" else "Import encrypted backup") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (mode == "export") "Choose a strong passphrase with at least 12 characters. You will need this exact passphrase to restore the backup on another device."
+                        else "Enter the passphrase used when this backup was exported. Import replaces all current Loan Tracker records.",
+                        color = loanSlate,
+                        fontSize = 12.sp,
+                    )
+                    OutlinedTextField(
+                        value = backupPassphrase,
+                        onValueChange = { backupPassphrase = it; backupDialogError = null },
+                        label = { Text("Backup passphrase") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    backupDialogError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (backupPassphrase.length < 12) {
+                        backupDialogError = "Passphrase must contain at least 12 characters."
+                    } else if (mode == "export") {
+                        val secret = backupPassphrase.toCharArray()
+                        scope.launch {
+                            runCatching { withContext(Dispatchers.IO) { repository.exportEncryptedBackup(secret) } }
+                                .onSuccess {
+                                    pendingBackupBytes = it
+                                    backupMode = null
+                                    backupDialogError = null
+                                    createBackupPicker.launch("OneBox_Loan_Tracker_Backup.oblt")
+                                }
+                                .onFailure { error = it.message ?: "Unable to encrypt Loan Tracker backup." }
+                            secret.fill(Char.MIN_VALUE)
+                        }
+                    } else {
+                        backupMode = null
+                        importBackupPicker.launch(arrayOf("*/*"))
+                    }
+                }) { Text(if (mode == "export") "Create backup" else "Choose backup file") }
+            },
+            dismissButton = { TextButton(onClick = { backupMode = null; backupPassphrase = ""; backupDialogError = null }) { Text("Cancel") } },
+        )
+    }
+
+    if (confirmBackupImport) {
+        AlertDialog(
+            onDismissRequest = { confirmBackupImport = false; pendingBackupBytes = null; backupPassphrase = "" },
+            title = { Text("Replace Loan Tracker data?") },
+            text = { Text("The encrypted backup replaces every current loan, installment and payment record. This cannot be undone. Export a backup of current data first if you may need it.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val bytes = pendingBackupBytes
+                    val secret = backupPassphrase.toCharArray()
+                    if (bytes != null) {
+                        scope.launch {
+                            runCatching { withContext(Dispatchers.IO) { repository.importEncryptedBackup(bytes, secret) } }
+                                .onSuccess {
+                                    backupStatus = "Loan Tracker backup restored successfully."
+                                    pendingBackupBytes = null
+                                    backupPassphrase = ""
+                                    confirmBackupImport = false
+                                    reload()
+                                }
+                                .onFailure { error = it.message ?: "Unable to restore encrypted backup." }
+                            secret.fill(Char.MIN_VALUE)
+                        }
+                    }
+                }) { Text("Replace data", color = loanRed) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmBackupImport = false; pendingBackupBytes = null; backupPassphrase = "" }) { Text("Cancel") }
+            },
+        )
+    }
+
+    if (backupStatus.isNotBlank()) {
+        AlertDialog(
+            onDismissRequest = { backupStatus = "" },
+            title = { Text("Encrypted backup") },
+            text = { Text(backupStatus) },
+            confirmButton = { TextButton(onClick = { backupStatus = "" }) { Text("OK") } },
+        )
+    }
+
     error?.let { message ->
         AlertDialog(onDismissRequest = { error = null }, title = { Text("Loan Tracker") }, text = { Text(message) },
             confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } })
