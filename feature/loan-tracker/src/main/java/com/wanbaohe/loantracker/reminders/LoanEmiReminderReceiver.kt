@@ -116,15 +116,27 @@ class LoanEmiReminderReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
         if (showActions) {
-            builder.addAction(0, "Paid", actionIntent(context, ACTION_PAID, loanId, installmentNumber, id, 30_000 + id))
-            builder.addAction(0, "Yet to Pay", actionIntent(context, ACTION_YET_TO_PAY, loanId, installmentNumber, id, 31_000 + id))
-            builder.addAction(0, "Overdue", actionIntent(context, ACTION_OVERDUE, loanId, installmentNumber, id, 32_000 + id))
+            builder.addAction(0, "Paid", actionIntent(context, ACTION_PAID, loanId, installmentNumber, lender, amountPaise, id, 30_000 + id))
+            builder.addAction(0, "Yet to Pay", actionIntent(context, ACTION_YET_TO_PAY, loanId, installmentNumber, lender, amountPaise, id, 31_000 + id))
+            builder.addAction(0, "Overdue", actionIntent(context, ACTION_OVERDUE, loanId, installmentNumber, lender, amountPaise, id, 32_000 + id))
         }
         manager.notify(id, builder.build())
     }
 
-    private fun actionIntent(context: Context, action: String, loanId: String, installment: Int, id: Int, requestCode: Int): PendingIntent {
-        val intent = reminderIntent(context, action, loanId, installment, id)
+    private fun actionIntent(
+        context: Context,
+        action: String,
+        loanId: String,
+        installment: Int,
+        lender: String,
+        amountPaise: Long,
+        id: Int,
+        requestCode: Int,
+    ): PendingIntent {
+        val intent = reminderIntent(context, action, loanId, installment, id).apply {
+            putExtra(EXTRA_LENDER, lender)
+            putExtra(EXTRA_AMOUNT, amountPaise)
+        }
         return PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
