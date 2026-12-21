@@ -33,6 +33,9 @@
     <!-- 移除微信客户端可见性 query (海外用户无微信)，保留语音/TTS、相册与应用管理所需的通用 intent 查询 -->
     <queries>
         <package android:name="com.tencent.mm" tools:node="remove" />
+        <intent>
+            <action android:name="com.google.android.gms.mlkit.ACTION_SCAN_DOCUMENT" />
+        </intent>
     </queries>
 
     <!-- 移除 Google Play 严格审查/被拒的权限 -->
