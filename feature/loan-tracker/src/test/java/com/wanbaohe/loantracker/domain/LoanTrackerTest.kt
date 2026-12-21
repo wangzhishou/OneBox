@@ -52,7 +52,8 @@ class LoanTrackerTest {
         assertEquals(1, updated.payments.size)
         assertEquals(900_000L, updated.payments.single().principalReductionPaise)
         assertEquals(100_000L, updated.payments.single().interestPortionPaise)
-        assertEquals(2, updated.schedule().first().installmentNumber)
+        assertEquals(LoanInstallmentStatus.PAID, updated.schedule().first().status)
+        assertEquals(2, updated.schedule().first { it.status != LoanInstallmentStatus.PAID }.installmentNumber)
     }
 
     @Test
