@@ -28,6 +28,7 @@ data class ProductRankingEnvelope(
 
 @Serializable
 data class ProductRankingPageDto(
+    val provider: String = "csj",
     val page: Int = 1,
     val hasMore: Boolean = false,
     val products: List<ProductDto> = emptyList(),
@@ -35,6 +36,7 @@ data class ProductRankingPageDto(
 
 @Serializable
 data class ProductDto(
+    val provider: String = "csj",
     val id: String = "",
     val title: String = "",
     val cover: String = "",
@@ -50,6 +52,7 @@ data class ProductDto(
 
 @Serializable
 data class ProductLinkRequest(
+    val provider: String = "csj",
     val productUrl: String,
     val productExt: String,
 )
@@ -61,6 +64,7 @@ data class ProductLinkEnvelope(
 
 @Serializable
 data class ProductLinkDto(
+    val provider: String = "csj",
     val deepLink: String = "",
     val shareLink: String = "",
 )

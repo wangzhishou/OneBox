@@ -98,7 +98,7 @@ class ProductRankingComponent @AssistedInject internal constructor(
                     .onSuccess { result ->
                         if (requestIds[tab] != requestId) return@onSuccess
                         states[tab] = ProductTabState(
-                            products = result.products.distinctBy(Product::id),
+                            products = result.products.distinctBy(Product::stableId),
                             page = result.page,
                             hasMore = result.hasMore,
                             initialized = true,
@@ -136,9 +136,9 @@ class ProductRankingComponent @AssistedInject internal constructor(
                     .onSuccess { result ->
                         if (requestIds[tab] != requestId) return@onSuccess
                         val latest = state(tab)
-                        val knownIds = latest.products.mapTo(HashSet(), Product::id)
+                        val knownIds = latest.products.mapTo(HashSet(), Product::stableId)
                         states[tab] = latest.copy(
-                            products = latest.products + result.products.filterNot { it.id in knownIds },
+                            products = latest.products + result.products.filterNot { it.stableId in knownIds },
                             page = result.page,
                             hasMore = result.hasMore,
                             appendError = false,
@@ -162,7 +162,7 @@ class ProductRankingComponent @AssistedInject internal constructor(
         onOpen: (ProductLink) -> Unit,
     ) {
         if (openingProductId != null) return
-        openingProductId = product.id
+        openingProductId = product.stableId
         componentScope.launch {
             try {
                 productRankingService.createProductLink(product)

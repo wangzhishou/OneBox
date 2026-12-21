@@ -25,6 +25,7 @@ import com.shifenmiao.network.api.ApiService
 import com.wanbaohe.productranking.domain.ProductRankingService
 import com.wanbaohe.productranking.domain.model.Product
 import com.wanbaohe.productranking.domain.model.ProductLink
+import com.wanbaohe.productranking.domain.model.ProductProvider
 import com.wanbaohe.productranking.domain.model.ProductRankingPage
 import com.wanbaohe.productranking.domain.model.ProductRankingTab
 import kotlinx.coroutines.CancellationException
@@ -40,11 +41,20 @@ internal class DefaultProductRankingService @Inject constructor(
     override suspend fun fetchProducts(
         tab: ProductRankingTab,
         page: Int,
+        provider: ProductProvider,
     ): Result<ProductRankingPage> = runProductRequest {
-        val response = apiService.fetchProductRanking(tab = tab.apiValue, page = page)
+        val response = apiService.fetchProductRanking(
+            provider = provider.apiValue,
+            tab = tab.apiValue,
+            page = page,
+        )
         if (!response.isSuccessful) throw IOException("Product ranking HTTP ${response.code()}")
         val data = response.body()?.data ?: throw IOException("Empty product ranking response")
+        if (ProductProvider.fromApiValue(data.provider) != provider) {
+            throw IOException("Unexpected product provider")
+        }
         ProductRankingPage(
+            provider = provider,
             page = data.page,
             hasMore = data.hasMore,
             products = data.products.mapNotNull(ProductDto::toDomain),
@@ -54,6 +64,7 @@ internal class DefaultProductRankingService @Inject constructor(
     override suspend fun createProductLink(product: Product): Result<ProductLink> = runProductRequest {
         val response = apiService.createProductLink(
             ProductLinkRequest(
+                provider = product.provider.apiValue,
                 productUrl = product.detailUrl,
                 productExt = product.ext,
             )
@@ -63,7 +74,14 @@ internal class DefaultProductRankingService @Inject constructor(
         if (data.deepLink.isBlank() && data.shareLink.isBlank()) {
             throw IOException("Product link response contains no usable link")
         }
-        ProductLink(deepLink = data.deepLink, shareLink = data.shareLink)
+        if (ProductProvider.fromApiValue(data.provider) != product.provider) {
+            throw IOException("Unexpected product link provider")
+        }
+        ProductLink(
+            provider = product.provider,
+            deepLink = data.deepLink,
+            shareLink = data.shareLink,
+        )
     }
 
     private suspend fun <T> runProductRequest(block: suspend () -> T): Result<T> {
@@ -78,8 +96,10 @@ internal class DefaultProductRankingService @Inject constructor(
 }
 
 private fun ProductDto.toDomain(): Product? {
+    val productProvider = ProductProvider.fromApiValue(provider) ?: return null
     if (id.isBlank() || title.isBlank() || cover.isBlank() || detailUrl.isBlank()) return null
     return Product(
+        provider = productProvider,
         id = id,
         title = title,
         cover = cover,

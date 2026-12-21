@@ -118,24 +118,24 @@ fun ProductRankingContent(
 }
 
 private fun openProductLink(context: Context, link: ProductLink): Boolean {
-    val deepLink = link.deepLink.trim()
-    if (deepLink.startsWith("snssdk1128://")) {
-        val opened = runCatching {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, deepLink.toUri()).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-        }.isSuccess
-        if (opened) return true
+    val deepLink = link.deepLink.trim().toUri()
+    val deepLinkScheme = deepLink.scheme?.lowercase()
+    if (deepLinkScheme != null && deepLinkScheme in link.provider.deepLinkSchemes &&
+        context.openUri(deepLink.toString())
+    ) {
+        return true
     }
-    val shareLink = link.shareLink.trim()
-    if (!shareLink.startsWith("https://")) return false
-    return runCatching {
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW, shareLink.toUri()).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        )
-    }.isSuccess
+    val shareLink = link.shareLink.trim().toUri()
+    if (!shareLink.scheme.equals("https", ignoreCase = true) || shareLink.host.isNullOrBlank()) {
+        return false
+    }
+    return context.openUri(shareLink.toString())
 }
+
+private fun Context.openUri(uri: String): Boolean = runCatching {
+    startActivity(
+        Intent(Intent.ACTION_VIEW, uri.toUri()).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    )
+}.isSuccess

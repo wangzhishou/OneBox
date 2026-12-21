@@ -247,6 +247,7 @@ interface ApiService {
 
     @GET("api/product-rankings")
     suspend fun fetchProductRanking(
+        @Query("provider") provider: String = "csj",
         @Query("tab") tab: String,
         @Query("page") page: Int,
         @Query("pageSize") pageSize: Int = 20,

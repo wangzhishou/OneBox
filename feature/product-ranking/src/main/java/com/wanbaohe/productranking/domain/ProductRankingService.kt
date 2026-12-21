@@ -21,6 +21,7 @@ package com.wanbaohe.productranking.domain
 
 import com.wanbaohe.productranking.domain.model.Product
 import com.wanbaohe.productranking.domain.model.ProductLink
+import com.wanbaohe.productranking.domain.model.ProductProvider
 import com.wanbaohe.productranking.domain.model.ProductRankingPage
 import com.wanbaohe.productranking.domain.model.ProductRankingTab
 
@@ -28,6 +29,7 @@ internal interface ProductRankingService {
     suspend fun fetchProducts(
         tab: ProductRankingTab,
         page: Int,
+        provider: ProductProvider = ProductProvider.CSJ,
     ): Result<ProductRankingPage>
 
     suspend fun createProductLink(product: Product): Result<ProductLink>

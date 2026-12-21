@@ -27,8 +27,22 @@ enum class ProductRankingTab(val apiValue: String) {
     TODAY("today"),
 }
 
+enum class ProductProvider(
+    val apiValue: String,
+    val deepLinkSchemes: Set<String>,
+) {
+    CSJ(apiValue = "csj", deepLinkSchemes = setOf("snssdk1128"));
+
+    companion object {
+        fun fromApiValue(value: String): ProductProvider? = entries.find {
+            it.apiValue == value.trim().lowercase()
+        }
+    }
+}
+
 @Immutable
 data class Product(
+    val provider: ProductProvider,
     val id: String,
     val title: String,
     val cover: String,
@@ -41,6 +55,8 @@ data class Product(
     val postFree: Boolean,
     val rank: Int,
 ) {
+    val stableId: String = "${provider.apiValue}:$id"
+
     val displayPrice: Long
         get() = couponPrice.takeIf { it > 0 } ?: price
 
@@ -50,6 +66,7 @@ data class Product(
 
 @Immutable
 data class ProductRankingPage(
+    val provider: ProductProvider,
     val page: Int,
     val hasMore: Boolean,
     val products: List<Product>,
@@ -57,6 +74,7 @@ data class ProductRankingPage(
 
 @Immutable
 data class ProductLink(
+    val provider: ProductProvider,
     val deepLink: String,
     val shareLink: String,
 )

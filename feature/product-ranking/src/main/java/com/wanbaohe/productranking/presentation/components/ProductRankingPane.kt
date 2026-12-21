@@ -127,13 +127,13 @@ internal fun ProductRankingPane(
                 ) {
                     items(
                         items = state.products,
-                        key = Product::id,
+                        key = Product::stableId,
                         contentType = { "product_card" },
                     ) { product ->
                         ProductCard(
                             product = product,
                             showRank = tab == ProductRankingTab.TODAY,
-                            isOpening = openingProductId == product.id,
+                            isOpening = openingProductId == product.stableId,
                             onClick = { onProductClick(product) },
                         )
                     }
