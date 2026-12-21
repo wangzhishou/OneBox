@@ -19,7 +19,7 @@ class MoneyNotesInterestTest {
     )
 
     @Test
-    fun annualRateAccruesDailyAndExcludesStartAndAsOfDates() {
+    fun annualRateAccruesOnStartDateAndExcludesAsOfDate() {
         val balance = MoneyNotesInterest.calculate(note(), LocalDate.parse("2026-11-01"))
         assertEquals(9_000_000L, balance.principalPaise)
         assertEquals(11_466L, balance.unpaidInterestPaise)
