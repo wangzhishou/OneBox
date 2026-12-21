@@ -28,7 +28,8 @@ class LoanTrackerRepository @Inject constructor(
                     previous.monthlyEmiPaise != loan.monthlyEmiPaise ||
                     previous.annualInterestRateBasisPoints != loan.annualInterestRateBasisPoints ||
                     previous.nextDueDate != loan.nextDueDate
-            current[index] = if (financialTermsChanged) loan.copy(installments = emptyList()) else loan
+            val hasExactLenderSchedule = loan.installments.any { it.source == com.wanbaohe.loantracker.domain.LoanScheduleSource.LENDER_DOCUMENT }
+            current[index] = if (financialTermsChanged && !hasExactLenderSchedule) loan.copy(installments = emptyList()) else loan
         }
         store.save(current)
     }
