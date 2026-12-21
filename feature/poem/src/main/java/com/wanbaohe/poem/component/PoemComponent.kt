@@ -285,7 +285,7 @@ class PoemComponent @AssistedInject internal constructor(
                             runCatching {
                                 BaseUtils.consumePoints(
                                     degree = BaseUtils.tokenToPoints(tokens),
-                                    desc = "诗朗诵",
+                                    desc = "Poem recitation TTS",
                                     source = "poem_recite",
                                 )
                             }
