@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -354,7 +355,7 @@ fun MoneyNotesScreen(
                                     backupPassphrase = ""
                                     createBackupPicker.launch("OneBox_Money_Notes_Backup.obmn")
                                 }
-                                .onFailure { error = it.message ?: "Unable to encrypt Money Notes backup." }
+                                .onFailure { error = it.message ?: "Unable to encrypt Money Notes backup."; backupPassphrase = "" }
                             secret.fill(Char.MIN_VALUE)
                         }
                     } else {
