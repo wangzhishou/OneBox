@@ -62,6 +62,8 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
     var deleteTarget by remember { mutableStateOf<LoanTrackerLoan?>(null) }
     var actionTarget by remember { mutableStateOf<Pair<LoanTrackerLoan, LoanTrackerInstallment>?>(null) }
     var paymentTarget by remember { mutableStateOf<Pair<LoanTrackerLoan, LoanTrackerInstallment>?>(null) }
+    var importTargetLoan by remember { mutableStateOf<LoanTrackerLoan?>(null) }
+    var bankPdfMessage by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
     fun reload() {
@@ -81,6 +83,68 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
                 .onFailure { error = it.message ?: "Loan Tracker operation failed" }
         }
     }
+    val bankPdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val target = importTargetLoan
+        if (uri != null && target != null) {
+            bankPdfMessage = "Reading and validating lender PDF…"
+            scope.launch {
+                runCatching {
+                    val result = LoanDocumentImporter.read(context, uri)
+                    require(result.installments.isNotEmpty()) { "The PDF did not contain a dated repayment schedule." }
+                    val extracted = result.extraction
+                    val importedRows = result.installments.map { row ->
+                        LoanTrackerInstallment(
+                            installmentNumber = row.installmentNumber,
+                            dueDate = LocalDate.parse(row.date),
+                            amountPaise = row.amount,
+                            principalPaise = row.principal,
+                            interestPaise = row.interest,
+                            openingPrincipalPaise = row.openingBalance,
+                            closingPrincipalPaise = row.closingBalance,
+                            source = LoanScheduleSource.LENDER_DOCUMENT,
+                            annualRateBasisPoints = row.annualRatePercent?.let { (it * 100.0).toInt() },
+                        )
+                    }
+                    val today = LocalDate.now()
+                    val pastCount = LoanPaidInstallmentPolicy.countPastDue(result.installments, today)
+                    val currentRow = result.installments.firstOrNull { !LocalDate.parse(it.date).isBefore(today) }
+                    val lastPastRow = result.installments.lastOrNull { LocalDate.parse(it.date).isBefore(today) }
+                    val derivedBalance = currentRow?.openingBalance ?: lastPastRow?.closingBalance ?: target.outstandingPrincipalPaise
+                    val principalValue = extracted.principal ?: target.originalPrincipalPaise
+                    require(derivedBalance <= principalValue) { "Imported schedule outstanding principal exceeds the original principal." }
+                    val nextDue = importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.dueDate ?: importedRows.first().dueDate
+                    val updated = target.copy(
+                        outstandingPrincipalPaise = derivedBalance,
+                        originalPrincipalPaise = principalValue,
+                        monthlyEmiPaise = extracted.emi ?: target.monthlyEmiPaise,
+                        annualInterestRateBasisPoints = extracted.annualInterestRate?.let { (it * 100.0).toInt() } ?: target.annualInterestRateBasisPoints,
+                        totalPayments = extracted.tenureMonths ?: importedRows.size,
+                        paymentsMade = pastCount,
+                        nextDueDate = nextDue,
+                        installments = importedRows,
+                        documentAprPercent = extracted.apr ?: target.documentAprPercent,
+                        documentProcessingFeePaise = extracted.processingFee ?: target.documentProcessingFeePaise,
+                        documentTotalInterestPaise = extracted.totalInterest ?: target.documentTotalInterestPaise,
+                        documentDeclaredTotalRepaymentPaise = extracted.declaredTotalRepayment ?: target.documentDeclaredTotalRepaymentPaise,
+                        documentNetDisbursedPaise = extracted.netDisbursedAmount ?: target.documentNetDisbursedPaise,
+                        documentLoanId = extracted.loanNumber ?: target.documentLoanId,
+                        documentPrepaymentCharge = extracted.prepaymentCharge ?: target.documentPrepaymentCharge,
+                        documentForeclosureCharge = extracted.foreclosureCharge ?: target.documentForeclosureCharge,
+                        documentBounceCharge = extracted.bounceCharge ?: target.documentBounceCharge,
+                        documentIllustrative = extracted.illustrativeSchedule,
+                        documentWarnings = result.warnings,
+                    )
+                    withContext(Dispatchers.IO) { repository.upsert(updated) }
+                    result
+                }.onSuccess { result ->
+                    bankPdfMessage = "Imported and validated " + result.installments.size + " exact lender schedule rows from a " + result.pageCount + "-page PDF."
+                    importTargetLoan = null
+                    reload()
+                }.onFailure { bankPdfMessage = it.message ?: "Unable to import lender schedule." }
+            }
+        }
+    }
+
     LaunchedEffect(repository) { reload() }
     val selected = loans.firstOrNull { it.id == selectedId }
 
@@ -111,6 +175,11 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
                 loan = selected,
                 modifier = Modifier.fillMaxSize().padding(padding),
                 onInstallment = { actionTarget = selected to it },
+                onImportSchedule = {
+                    importTargetLoan = selected
+                    bankPdfPicker.launch(arrayOf("application/pdf"))
+                },
+                pdfMessage = bankPdfMessage,
             )
         }
     }
@@ -305,7 +374,13 @@ private fun LoanCard(loan: LoanTrackerLoan, onSelect: () -> Unit, onEdit: () -> 
 }
 
 @Composable
-private fun LoanDetailsContent(loan: LoanTrackerLoan, modifier: Modifier, onInstallment: (LoanTrackerInstallment) -> Unit) {
+private fun LoanDetailsContent(
+    loan: LoanTrackerLoan,
+    modifier: Modifier,
+    onInstallment: (LoanTrackerInstallment) -> Unit,
+    onImportSchedule: () -> Unit,
+    pdfMessage: String,
+) {
     var section by remember(loan.id) { mutableIntStateOf(0) }
     var bankAmount by remember(loan.id) { mutableStateOf("") }
     var bankDate by remember(loan.id) { mutableStateOf("") }
@@ -423,7 +498,13 @@ private fun LoanDetailsContent(loan: LoanTrackerLoan, modifier: Modifier, onInst
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(18.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("Compare a bank-statement installment", color = loanNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("Enter the EMI amount and date exactly as shown on your lender statement. This is a manual comparison, not a bank connection or document authentication.", color = loanSlate, fontSize = 11.sp)
+                        Text("Upload your lender EMI schedule PDF or enter the amount and date shown on the bank statement. This is not a bank connection or document authentication.", color = loanSlate, fontSize = 11.sp)
+                        OutlinedButton(onClick = onImportSchedule, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.PictureAsPdf, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Upload EMI Schedule PDF")
+                        }
+                        if (pdfMessage.isNotBlank()) Text(pdfMessage, color = loanForest, fontSize = 11.sp)
                         OutlinedTextField(bankAmount, { bankAmount = it; compare = false }, label = { Text("Bank EMI amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(bankDate, { bankDate = it; compare = false }, label = { Text("Bank EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         Button(onClick = { compare = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = loanForest)) { Text("Compare installment") }
