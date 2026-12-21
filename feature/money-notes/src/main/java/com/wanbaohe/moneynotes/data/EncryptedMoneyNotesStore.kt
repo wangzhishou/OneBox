@@ -77,11 +77,16 @@ class EncryptedMoneyNotesStore @Inject constructor(
         require(passphrase.size >= 12) { "Backup passphrase must contain at least 12 characters" }
         val salt = ByteArray(16).also(SecureRandom()::nextBytes)
         val iv = ByteArray(12).also(SecureRandom()::nextBytes)
-        val cipher = Cipher.getInstance(transformation)
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(deriveBackupKey(passphrase, salt), "AES"), GCMParameterSpec(128, iv))
-        cipher.updateAAD(BACKUP_MAGIC + salt)
-        val encrypted = cipher.doFinal(encode(load()).toByteArray(Charsets.UTF_8))
-        return BACKUP_MAGIC + salt + iv + encrypted
+        val derived = deriveBackupKey(passphrase, salt)
+        return try {
+            val cipher = Cipher.getInstance(transformation)
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(derived, "AES"), GCMParameterSpec(128, iv))
+            cipher.updateAAD(BACKUP_MAGIC + salt)
+            val encrypted = cipher.doFinal(encode(load()).toByteArray(Charsets.UTF_8))
+            BACKUP_MAGIC + salt + iv + encrypted
+        } finally {
+            derived.fill(0)
+        }
     }
 
     @Synchronized
