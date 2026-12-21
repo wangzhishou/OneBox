@@ -104,7 +104,7 @@ fun LoanTrackerScreen(
                 runCatching {
                     withContext(Dispatchers.IO) {
                         context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                            ?: error("Unable to create the selected backup file.")
+                            ?: kotlin.error("Unable to create the selected backup file.")
                     }
                 }.onSuccess {
                     pendingBackupBytes = null
@@ -132,7 +132,7 @@ fun LoanTrackerScreen(
                                 output.write(buffer, 0, count)
                             }
                             output.toByteArray()
-                        } ?: error("Unable to read the selected backup file.")
+                        } ?: kotlin.error("Unable to read the selected backup file.")
                     }
                 }.onSuccess {
                     pendingBackupBytes = it
@@ -347,10 +347,11 @@ fun LoanTrackerScreen(
                                 .onSuccess {
                                     pendingBackupBytes = it
                                     backupMode = null
+                                    backupPassphrase = ""
                                     backupDialogError = null
                                     createBackupPicker.launch("OneBox_Loan_Tracker_Backup.oblt")
                                 }
-                                .onFailure { error = it.message ?: "Unable to encrypt Loan Tracker backup." }
+                                .onFailure { error = it.message ?: "Unable to encrypt Loan Tracker backup."; backupPassphrase = "" }
                             secret.fill(Char.MIN_VALUE)
                         }
                     } else {
@@ -382,7 +383,13 @@ fun LoanTrackerScreen(
                                     confirmBackupImport = false
                                     reload()
                                 }
-                                .onFailure { error = it.message ?: "Unable to restore encrypted backup." }
+                                .onFailure {
+                                    confirmBackupImport = false
+                                    pendingBackupBytes = null
+                                    backupPassphrase = ""
+                                    backupMode = "import"
+                                    backupDialogError = it.message ?: "Unable to restore encrypted backup."
+                                }
                             secret.fill(Char.MIN_VALUE)
                         }
                     }
