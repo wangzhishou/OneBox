@@ -20,7 +20,7 @@ class MoneyNotesRepository @Inject constructor(
     @Synchronized
     fun importEncryptedBackup(bytes: ByteArray, passphrase: CharArray) {
         val restored = store.decryptEncryptedBackup(bytes, passphrase)
-        restored.forEach(MoneyNotesInterest::validateLedger)
+        restored.forEach { MoneyNotesInterest.validateLedger(it) }
         store.save(restored)
     }
 
