@@ -245,6 +245,23 @@ fun LoanTrackerScreen(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = remindersEnabled, onCheckedChange = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("EMI reminders")
+                                }
+                            },
+                            onClick = {
+                                overflowMenu = false
+                                val enable = !remindersEnabled
+                                if (enable && Build.VERSION.SDK_INT >= 33 &&
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    remindersEnabled = enable
+                                    LoanEmiReminderScheduler.setEnabled(context, enable, loans)
+                                }
+                            },
+                        )
                         DropdownMenuItem(text = { Text("Export encrypted backup") }, onClick = {
                             overflowMenu = false
                             backupPassphrase = ""
@@ -1042,7 +1059,7 @@ private fun LoanEditorDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (importedRows.isEmpty() || importedRows.any { it.dueDate.isNullOrBlank() }) {
+                if (importedRows.isEmpty()) {
                     item { LoanDateField(if (initial == null) "First EMI date" else "Next EMI date", firstDue) {
                         firstDue = it
                         if (initial == null) startDate = it
