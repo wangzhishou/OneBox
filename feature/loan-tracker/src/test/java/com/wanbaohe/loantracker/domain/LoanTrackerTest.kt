@@ -2,6 +2,7 @@ package com.wanbaohe.loantracker.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -135,22 +136,18 @@ class LoanTrackerTest {
 
 
     @Test
-    fun payingLaterInstallmentDoesNotSkipEarlierUnpaidInstallment() {
+    fun payingLaterInstallmentIsRejectedUntilEarlierInstallmentIsPaid() {
         val loan = sampleLoan()
         val second = loan.schedule().first { it.installmentNumber == 2 }
-        val updated = LoanTrackerMath.recordPayment(
-            loan = loan,
-            installment = second,
-            amountPaise = second.amountPaise,
-            date = second.dueDate,
-            note = "Out-of-order payment",
-        )
-        assertEquals(0, updated.paymentsMade)
-        assertEquals(loan.nextDueDate, updated.nextDueDate)
-        val schedule = updated.schedule()
-        assertEquals(1, schedule.first { it.status != LoanInstallmentStatus.PAID }.installmentNumber)
-        assertEquals(LoanInstallmentStatus.PAID, schedule.first { it.installmentNumber == 2 }.status)
-        assertEquals(schedule.size, schedule.map { it.installmentNumber }.distinct().size)
+        assertThrows(IllegalArgumentException::class.java) {
+            LoanTrackerMath.recordPayment(
+                loan = loan,
+                installment = second,
+                amountPaise = second.amountPaise,
+                date = second.dueDate,
+                note = "Out-of-order payment",
+            )
+        }
     }
 
     @Test
