@@ -202,7 +202,7 @@ fun LoanTrackerScreen(
                     withContext(Dispatchers.IO) { repository.upsert(updated) }
                     result
                 }.onSuccess { result ->
-                    bankPdfMessage = "Imported and validated " + result.installments.size + " exact lender schedule rows from a " + result.pageCount + "-page PDF."
+                    bankPdfMessage = "Imported and validated " + result.installments.size + " lender schedule rows from a " + result.pageCount + "-page PDF." + if (result.usedOnDeviceOcr) " OneBox on-device OCR was used." else ""
                     importTargetLoan = null
                     reload()
                 }.onFailure { bankPdfMessage = it.message ?: "Unable to import lender schedule." }
@@ -488,8 +488,13 @@ private fun LoanCard(loan: LoanTrackerLoan, onSelect: () -> Unit, onEdit: () -> 
     val nextInstallment = loan.schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }
     val due = nextInstallment?.effectiveDate
     val partiallyPaid = nextInstallment?.status == LoanInstallmentStatus.PARTIALLY_PAID
-    val overdue = due?.isBefore(today) == true && nextInstallment?.statusManuallySet != true
-    val upcoming = due != null && !overdue && java.time.temporal.ChronoUnit.DAYS.between(today, due) <= 7
+    val overdue = nextInstallment?.let {
+        if (it.statusManuallySet) it.status == LoanInstallmentStatus.OVERDUE else it.effectiveDate.isBefore(today)
+    } == true
+    val upcoming = nextInstallment?.let {
+        if (it.statusManuallySet) it.status == LoanInstallmentStatus.UPCOMING
+        else !it.effectiveDate.isBefore(today) && java.time.temporal.ChronoUnit.DAYS.between(today, it.effectiveDate) <= 7
+    } == true
     val statusColor = if (partiallyPaid) Color(0xFF7C3AED) else if (overdue) loanRed else if (upcoming) loanOrange else loanGreen
     val statusTint = if (partiallyPaid) Color(0xFFF3E8FF) else if (overdue) Color(0xFFFEE2E2) else if (upcoming) loanAmber else loanMint
     val statusText = if (partiallyPaid) "Partially Paid" else if (overdue) "Overdue" else if (upcoming) "Upcoming" else "On Track"
@@ -610,7 +615,7 @@ private fun LoanDetailsContent(
                         OverviewRow("Original principal", formatMoney(loan.originalPrincipalPaise))
                         OverviewRow("Outstanding principal", formatMoney(loan.outstandingPrincipalPaise))
                         OverviewRow("Annual interest rate", if (loan.annualInterestRateBasisPoints == 0) "Not set" else (loan.annualInterestRateBasisPoints / 100.0).toString() + "%")
-                        OverviewRow("Loan start date", loan.startDate.toString())
+                        OverviewRow("First EMI / loan start date", loan.startDate.toString())
                         OverviewRow("First / next EMI date", loan.nextDueDate.toString())
                         OverviewRow("Tenure", if (loan.totalPayments > 0) loan.totalPayments.toString() + " months" else "Not set")
                         OverviewRow("EMIs paid", loan.paymentsMade.toString())
@@ -708,7 +713,7 @@ private fun LoanDetailsContent(
                         if (compare) {
                             val amount = parsePaise(bankAmount)
                             val date = runCatching { LocalDate.parse(bankDate.trim()) }.getOrNull()
-                            val expected = schedule.firstOrNull()?.remainingAmountPaise
+                            val expected = schedule.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.remainingAmountPaise
                             val valid = amount != null && date != null
                             val amountMatches = amount != null && expected != null && amount == expected
                             val dateMatches = date != null && nextDue != null && date == nextDue
@@ -933,7 +938,7 @@ private fun LoanEditorDialog(
                         importedForeclosureCharge = extracted.foreclosureCharge
                         importedBounceCharge = extracted.bounceCharge
                         importedIllustrative = extracted.illustrativeSchedule
-                        pdfMessage = "Imported " + result.installments.size + " dated schedule row(s) from " + result.pageCount + "-page PDF. Review every extracted value before saving."
+                        pdfMessage = "Imported " + result.installments.size + " dated schedule row(s) from " + result.pageCount + "-page PDF." + (if (result.usedOnDeviceOcr) " OneBox on-device OCR was used." else "") + " Review every extracted value before saving."
                     }
                     .onFailure { pdfMessage = it.message ?: "Unable to import this PDF." }
                 pdfBusy = false
