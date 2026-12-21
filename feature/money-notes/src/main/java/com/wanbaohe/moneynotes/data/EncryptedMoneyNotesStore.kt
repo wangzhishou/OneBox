@@ -3,11 +3,12 @@ package com.wanbaohe.moneynotes.data
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.util.Base64
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.KeyStore
 import java.time.LocalDate
 import javax.crypto.Cipher
@@ -52,13 +53,16 @@ class EncryptedMoneyNotesStore @Inject constructor(
         val output = cipher.iv + encrypted
         val temporary = File(file.parentFile, file.name + ".tmp")
         temporary.writeBytes(output)
-        if (file.exists() && !file.delete()) {
+        try {
+            Files.move(
+                temporary.toPath(),
+                file.toPath(),
+                StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING,
+            )
+        } catch (failure: Exception) {
             temporary.delete()
-            error("Unable to replace encrypted Money Notes file")
-        }
-        if (!temporary.renameTo(file)) {
-            temporary.delete()
-            error("Unable to commit encrypted Money Notes file")
+            throw IllegalStateException("Unable to commit encrypted Money Notes file", failure)
         }
     }
 
