@@ -82,15 +82,15 @@ class MoneyNotesInterestTest {
     }
 
     @Test
-    fun paymentOnStartDateIsAppliedWithoutAccruingInterest() {
+    fun paymentOnStartDateAppliesBeforeTheFirstAccrualDay() {
         val payment = MoneyNotePayment(
             amountPaise = 1_000_000L,
             date = LocalDate.parse("2026-10-01"),
             allocation = MoneyNotePaymentAllocation.PRINCIPAL_ONLY,
         )
-        val balance = MoneyNotesInterest.calculate(note(listOf(payment)), LocalDate.parse("2026-10-01"))
+        val balance = MoneyNotesInterest.calculate(note(listOf(payment)), LocalDate.parse("2026-10-02"))
         assertEquals(8_000_000L, balance.principalPaise)
-        assertEquals(0L, balance.unpaidInterestPaise)
+        assertEquals(329L, balance.unpaidInterestPaise)
     }
 
     @Test
