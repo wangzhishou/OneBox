@@ -54,3 +54,11 @@ jobs:
 
       - name: Assemble FOSS debug app
         run: ./gradlew :app:assembleFossArm64Debug --stacktrace
+
+      - name: Upload FOSS ARM64 debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneBox-foss-arm64-debug
+          path: app/build/outputs/apk/foss/arm64/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
