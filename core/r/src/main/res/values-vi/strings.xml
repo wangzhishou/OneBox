@@ -2636,6 +2636,11 @@
     <string name="voice_studio_history_source_mic">Micrô</string>
     <string name="voice_studio_history_source_file">Tệp phương tiện</string>
     <string name="voice_studio_history_empty_all">Chưa có lịch sử</string>
+    <string name="voice_studio_tap_to_record">Chạm để bắt đầu ghi âm</string>
+    <string name="voice_studio_live_transcript">Chuyển lời nói trực tiếp</string>
+    <string name="voice_studio_transcript_placeholder">Bản chép lời của bạn sẽ hiển thị tại đây.</string>
+    <string name="voice_studio_tts_text_label">Văn bản</string>
+    <string name="voice_studio_tts_placeholder">Nhập hoặc dán văn bản cần đọc.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Xưởng Văn Bản</string>

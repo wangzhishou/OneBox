@@ -2834,6 +2834,11 @@
     <string name="voice_studio_history_source_mic">Microphone</string>
     <string name="voice_studio_history_source_file">Media file</string>
     <string name="voice_studio_history_empty_all">No history yet</string>
+    <string name="voice_studio_tap_to_record">Tap to start recording</string>
+    <string name="voice_studio_live_transcript">Live transcript</string>
+    <string name="voice_studio_transcript_placeholder">Your transcription will appear here.</string>
+    <string name="voice_studio_tts_text_label">Text</string>
+    <string name="voice_studio_tts_placeholder">Enter or paste text to speak.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Text Studio</string>

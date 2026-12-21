@@ -2540,6 +2540,11 @@
     <string name="voice_studio_history_source_mic">Microfono</string>
     <string name="voice_studio_history_source_file">File multimediale</string>
     <string name="voice_studio_history_empty_all">Nessuna cronologia</string>
+    <string name="voice_studio_tap_to_record">Tocca per iniziare a registrare</string>
+    <string name="voice_studio_live_transcript">Trascrizione in tempo reale</string>
+    <string name="voice_studio_transcript_placeholder">La tua trascrizione apparirà qui.</string>
+    <string name="voice_studio_tts_text_label">Testo</string>
+    <string name="voice_studio_tts_placeholder">Inserisci o incolla il testo da leggere.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Studio Testo</string>

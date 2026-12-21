@@ -2798,6 +2798,11 @@
     <string name="voice_studio_history_source_mic">麦克风</string>
     <string name="voice_studio_history_source_file">音视频文件</string>
     <string name="voice_studio_history_empty_all">暂无历史记录</string>
+    <string name="voice_studio_tap_to_record">点击开始录音</string>
+    <string name="voice_studio_live_transcript">实时转写</string>
+    <string name="voice_studio_transcript_placeholder">转写结果将显示在这里</string>
+    <string name="voice_studio_tts_text_label">文本</string>
+    <string name="voice_studio_tts_placeholder">输入或粘贴要朗读的文本</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">文本工坊</string>

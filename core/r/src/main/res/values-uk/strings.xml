@@ -2540,6 +2540,11 @@
     <string name="voice_studio_history_source_mic">Мікрофон</string>
     <string name="voice_studio_history_source_file">Медіафайл</string>
     <string name="voice_studio_history_empty_all">Історія поки порожня</string>
+    <string name="voice_studio_tap_to_record">Торкніться, щоб почати запис</string>
+    <string name="voice_studio_live_transcript">Розшифрування наживо</string>
+    <string name="voice_studio_transcript_placeholder">Тут з\'явиться розпізнаний текст.</string>
+    <string name="voice_studio_tts_text_label">Текст</string>
+    <string name="voice_studio_tts_placeholder">Введіть або вставте текст для озвучення.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Текстова студія</string>

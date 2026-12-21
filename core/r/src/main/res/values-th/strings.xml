@@ -2540,6 +2540,11 @@
     <string name="voice_studio_history_source_mic">ไมโครโฟน</string>
     <string name="voice_studio_history_source_file">ไฟล์สื่อ</string>
     <string name="voice_studio_history_empty_all">ยังไม่มีประวัติ</string>
+    <string name="voice_studio_tap_to_record">แตะเพื่อเริ่มบันทึกเสียง</string>
+    <string name="voice_studio_live_transcript">ถอดเสียงแบบเรียลไทม์</string>
+    <string name="voice_studio_transcript_placeholder">ข้อความที่ถอดเสียงจะปรากฏที่นี่</string>
+    <string name="voice_studio_tts_text_label">ข้อความ</string>
+    <string name="voice_studio_tts_placeholder">ป้อนหรือวางข้อความที่ต้องการให้อ่าน</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">สตูดิโอข้อความ</string>

@@ -2638,6 +2638,11 @@
     <string name="voice_studio_history_source_mic">マイク</string>
     <string name="voice_studio_history_source_file">メディアファイル</string>
     <string name="voice_studio_history_empty_all">履歴はまだありません</string>
+    <string name="voice_studio_tap_to_record">タップして録音を開始</string>
+    <string name="voice_studio_live_transcript">リアルタイム文字起こし</string>
+    <string name="voice_studio_transcript_placeholder">文字起こしの結果がここに表示されます。</string>
+    <string name="voice_studio_tts_text_label">テキスト</string>
+    <string name="voice_studio_tts_placeholder">読み上げるテキストを入力または貼り付け</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">テキスト工房</string>

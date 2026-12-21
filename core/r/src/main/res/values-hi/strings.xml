@@ -2649,6 +2649,11 @@
     <string name="voice_studio_history_source_mic">माइक्रोफ़ोन</string>
     <string name="voice_studio_history_source_file">मीडिया फ़ाइल</string>
     <string name="voice_studio_history_empty_all">अभी कोई इतिहास नहीं</string>
+    <string name="voice_studio_tap_to_record">रिकॉर्डिंग शुरू करने के लिए टैप करें</string>
+    <string name="voice_studio_live_transcript">लाइव ट्रांसक्रिप्ट</string>
+    <string name="voice_studio_transcript_placeholder">आपका ट्रांसक्रिप्शन यहाँ दिखाई देगा।</string>
+    <string name="voice_studio_tts_text_label">टेक्स्ट</string>
+    <string name="voice_studio_tts_placeholder">बोलने के लिए टेक्स्ट दर्ज करें या पेस्ट करें।</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">टेक्स्ट स्टूडियो</string>

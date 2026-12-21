@@ -2683,6 +2683,11 @@
     <string name="voice_studio_history_source_mic">Микрофон</string>
     <string name="voice_studio_history_source_file">Медиафайл</string>
     <string name="voice_studio_history_empty_all">История пока пуста</string>
+    <string name="voice_studio_tap_to_record">Нажмите, чтобы начать запись</string>
+    <string name="voice_studio_live_transcript">Расшифровка в реальном времени</string>
+    <string name="voice_studio_transcript_placeholder">Здесь появится распознанный текст.</string>
+    <string name="voice_studio_tts_text_label">Текст</string>
+    <string name="voice_studio_tts_placeholder">Введите или вставьте текст для озвучивания.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Текстовая студия</string>

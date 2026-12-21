@@ -2649,6 +2649,11 @@
     <string name="voice_studio_history_source_mic">Mikrofon</string>
     <string name="voice_studio_history_source_file">Medya dosyası</string>
     <string name="voice_studio_history_empty_all">Henüz geçmiş yok</string>
+    <string name="voice_studio_tap_to_record">Kaydı başlatmak için dokunun</string>
+    <string name="voice_studio_live_transcript">Canlı döküm</string>
+    <string name="voice_studio_transcript_placeholder">Metin dökümünüz burada görünecek.</string>
+    <string name="voice_studio_tts_text_label">Metin</string>
+    <string name="voice_studio_tts_placeholder">Seslendirilecek metni yazın veya yapıştırın.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Metin Stüdyosu</string>

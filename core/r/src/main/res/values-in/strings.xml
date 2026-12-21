@@ -2638,6 +2638,11 @@
     <string name="voice_studio_history_source_mic">Mikrofon</string>
     <string name="voice_studio_history_source_file">File media</string>
     <string name="voice_studio_history_empty_all">Belum ada riwayat</string>
+    <string name="voice_studio_tap_to_record">Ketuk untuk mulai merekam</string>
+    <string name="voice_studio_live_transcript">Transkrip langsung</string>
+    <string name="voice_studio_transcript_placeholder">Hasil transkripsi Anda akan muncul di sini.</string>
+    <string name="voice_studio_tts_text_label">Teks</string>
+    <string name="voice_studio_tts_placeholder">Masukkan atau tempel teks untuk dibacakan.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Studio Teks</string>

@@ -2649,6 +2649,11 @@
     <string name="voice_studio_history_source_mic">Mikropono</string>
     <string name="voice_studio_history_source_file">Media file</string>
     <string name="voice_studio_history_empty_all">Wala pang kasaysayan</string>
+    <string name="voice_studio_tap_to_record">I-tap upang magsimulang mag-record</string>
+    <string name="voice_studio_live_transcript">Live na transkrip</string>
+    <string name="voice_studio_transcript_placeholder">Lalabas dito ang iyong transkripsyon.</string>
+    <string name="voice_studio_tts_text_label">Teksto</string>
+    <string name="voice_studio_tts_placeholder">Maglagay o mag-paste ng tekstong babasahin.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Text Studio</string>

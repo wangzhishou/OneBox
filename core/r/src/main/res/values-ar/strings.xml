@@ -2711,6 +2711,11 @@
     <string name="voice_studio_history_source_mic">الميكروفون</string>
     <string name="voice_studio_history_source_file">ملف وسائط</string>
     <string name="voice_studio_history_empty_all">لا يوجد سجل بعد</string>
+    <string name="voice_studio_tap_to_record">انقر لبدء التسجيل</string>
+    <string name="voice_studio_live_transcript">النسخ المباشر</string>
+    <string name="voice_studio_transcript_placeholder">سيظهر النص المحوّل هنا.</string>
+    <string name="voice_studio_tts_text_label">النص</string>
+    <string name="voice_studio_tts_placeholder">أدخل النص أو الصقه للقراءة.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">استوديو النصوص</string>

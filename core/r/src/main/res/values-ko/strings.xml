@@ -2638,6 +2638,11 @@
     <string name="voice_studio_history_source_mic">마이크</string>
     <string name="voice_studio_history_source_file">미디어 파일</string>
     <string name="voice_studio_history_empty_all">기록이 없습니다</string>
+    <string name="voice_studio_tap_to_record">탭하여 녹음 시작</string>
+    <string name="voice_studio_live_transcript">실시간 받아쓰기</string>
+    <string name="voice_studio_transcript_placeholder">변환된 텍스트가 여기에 표시됩니다.</string>
+    <string name="voice_studio_tts_text_label">텍스트</string>
+    <string name="voice_studio_tts_placeholder">읽을 텍스트를 입력하거나 붙여넣으세요.</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">텍스트 스튜디오</string>

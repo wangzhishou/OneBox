@@ -2641,6 +2641,11 @@
     <string name="voice_studio_history_source_mic">麥克風</string>
     <string name="voice_studio_history_source_file">音視訊檔案</string>
     <string name="voice_studio_history_empty_all">尚無歷史紀錄</string>
+    <string name="voice_studio_tap_to_record">點擊開始錄音</string>
+    <string name="voice_studio_live_transcript">即時轉寫</string>
+    <string name="voice_studio_transcript_placeholder">轉寫結果將顯示在這裡</string>
+    <string name="voice_studio_tts_text_label">文字</string>
+    <string name="voice_studio_tts_placeholder">輸入或貼上要朗讀的文字</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">文字工坊</string>
