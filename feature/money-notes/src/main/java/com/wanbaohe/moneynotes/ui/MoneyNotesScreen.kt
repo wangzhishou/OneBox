@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Wallet
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
@@ -220,13 +223,18 @@ fun MoneyNotesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Money Notes") },
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("Money Notes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                        Text("Borrowed and lent money, all in one place", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
                 navigationIcon = {
-                    if (onBack != null) TextButton(onClick = onBack) { Text("Back") }
+                    if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Back") }
                 },
                 actions = {
                     Row {
-                        TextButton(onClick = { creating = true }) { Text("Add") }
+                        IconButton(onClick = { creating = true }) { Icon(Icons.Default.Payments, contentDescription = "Add money note", tint = MaterialTheme.colorScheme.primary) }
                         Box {
                             IconButton(onClick = { overflowMenu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More options") }
                             DropdownMenu(expanded = overflowMenu, onDismissRequest = { overflowMenu = false }) {
@@ -291,6 +299,8 @@ fun MoneyNotesScreen(
                     notes.count { it.direction == MoneyNoteDirection.I_NEED_TO_PAY && it.balance(today).totalPaise > 0L }.toString() + " Active",
                     Modifier.weight(1f),
                     Icons.Default.ArrowUpward,
+                    MaterialTheme.colorScheme.secondaryContainer,
+                    MaterialTheme.colorScheme.primary,
                 )
                 SummaryCard(
                     "I Need to Collect",
@@ -298,6 +308,8 @@ fun MoneyNotesScreen(
                     notes.count { it.direction == MoneyNoteDirection.I_NEED_TO_COLLECT && it.balance(today).totalPaise > 0L }.toString() + " Active",
                     Modifier.weight(1f),
                     Icons.Default.ArrowDownward,
+                    Color(0xFFE5F6EC),
+                    Color(0xFF169B69),
                 )
             }
             TabRow(selectedTabIndex = selectedTab) {
@@ -504,7 +516,7 @@ fun MoneyNotesScreen(
         val balance = updated.balance(today)
         AlertDialog(
             onDismissRequest = { successfulPayment = null },
-            title = { Text("Payment recorded") },
+            title = { Text("Payment Successful!") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Paid: ${formatMoney(payment.amountPaise)} on ${payment.date}")
@@ -667,16 +679,19 @@ private fun SummaryCard(
     caption: String,
     modifier: Modifier = Modifier,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    backgroundColor: Color,
+    accentColor: Color,
 ) {
-    Card(modifier, shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(5.dp))
-                Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+    Surface(modifier, color = backgroundColor, shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f), shape = CircleShape) {
+                    Icon(icon, null, tint = accentColor, modifier = Modifier.padding(7.dp).size(17.dp))
+                }
+                Text(title, color = accentColor, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             }
-            Text(formatMoney(amount), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(formatMoney(amount), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(caption, color = accentColor, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -714,7 +729,10 @@ private fun MoneyNoteEditorDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (initial == null) "Add Money Note" else "Edit Money Note") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = direction == MoneyNoteDirection.I_NEED_TO_PAY,
@@ -729,11 +747,18 @@ private fun MoneyNoteEditorDialog(
                         leadingIcon = { Icon(Icons.Default.ArrowDownward, null) },
                     )
                 }
-                OutlinedTextField(person, { person = it }, label = { Text("Person") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(principal, { principal = it; validation = null }, label = { Text("Principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                OutlinedTextField(rate, { rate = it; validation = null }, label = { Text("Annual interest (%)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(
+                    person,
+                    { person = it; validation = null },
+                    label = { Text(if (direction == MoneyNoteDirection.I_NEED_TO_PAY) "Person / Lender *" else "Person / Borrower *") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(principal, { principal = it.filter { ch -> ch.isDigit() || ch == '.' }; validation = null }, label = { Text("Principal Amount (₹) *") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(rate, { rate = it.filter { ch -> ch.isDigit() || ch == '.' }; validation = null }, label = { Text("Interest Rate (% per year)") }, placeholder = { Text("0 for no interest") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                Text("Interest accrues daily using the annual rate and remaining principal.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 MoneyNoteDateField("Start date", date) { date = it }
-                OutlinedTextField(description, { description = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(description, { description = it }, label = { Text("Description (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 Text("Loan Type", fontWeight = FontWeight.Bold)
                 MoneyNoteLoanType.entries.chunked(2).forEach { types ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -804,9 +829,12 @@ private fun PaymentEditorDialog(
     var validation by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Record payment · ${note.personName}") },
+        title = { Text("Record Payment") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 val balance = note.balance(LocalDate.now())
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), shape = RoundedCornerShape(14.dp)) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -815,9 +843,9 @@ private fun PaymentEditorDialog(
                         Text("Principal: " + formatMoney(balance.principalPaise) + " · Interest: " + formatMoney(balance.unpaidInterestPaise), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                OutlinedTextField(amount, { amount = it; validation = null }, label = { Text("Amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(amount, { amount = it.filter { ch -> ch.isDigit() || ch == '.' }; validation = null }, label = { Text("Amount (₹) *") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 MoneyNoteDateField("Payment date", date) { date = it }
-                OutlinedTextField(remarks, { remarks = it }, label = { Text("Remarks") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(remarks, { remarks = it }, label = { Text("Remarks (optional)") }, modifier = Modifier.fillMaxWidth())
                 if (note.interestRateBasisPoints > 0) {
                     Text("Payment Type", fontWeight = FontWeight.Bold)
                     MoneyNotePaymentAllocation.entries.forEach { type ->
