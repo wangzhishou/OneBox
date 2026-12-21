@@ -31,7 +31,6 @@ import com.wanbaohe.loantracker.data.LoanTrackerRepository
 import com.wanbaohe.loantracker.domain.*
 import com.wanbaohe.loantracker.documents.LoanDocumentImporter
 import com.wanbaohe.loantracker.documents.LoanMoney
-import com.wanbaohe.loantracker.documents.LoanPaidInstallmentPolicy
 import com.wanbaohe.loantracker.reminders.LoanEmiReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -165,9 +164,8 @@ fun LoanTrackerScreen(
                     require(result.installments.isNotEmpty()) { "The PDF did not contain a dated repayment schedule." }
                     val extracted = result.extraction
                     val today = LocalDate.now()
-                    val pastCount = LoanPaidInstallmentPolicy.countPastDue(result.installments, today)
-                    val importedRows = result.installments.mapIndexed { index, row ->
-                        val isPastDue = index < pastCount
+                    val importedRows = result.installments.map { row ->
+                        val isPastDue = LocalDate.parse(row.date).isBefore(today)
                         LoanTrackerInstallment(
                             installmentNumber = row.installmentNumber,
                             dueDate = LocalDate.parse(row.date),
@@ -177,15 +175,15 @@ fun LoanTrackerScreen(
                             openingPrincipalPaise = row.openingBalance,
                             closingPrincipalPaise = row.closingBalance,
                             source = LoanScheduleSource.LENDER_DOCUMENT,
-                            status = if (isPastDue) LoanInstallmentStatus.PAID else LoanInstallmentStatus.UPCOMING,
-                            statusManuallySet = isPastDue,
-                            paidAmountPaise = if (isPastDue) row.amount else 0L,
+                            status = if (isPastDue) LoanInstallmentStatus.OVERDUE else LoanInstallmentStatus.UPCOMING,
+                            statusManuallySet = false,
+                            paidAmountPaise = 0L,
                             annualRateBasisPoints = row.annualRatePercent?.let { (it * 100.0).toInt() },
                         )
                     }
-                    val currentRow = result.installments.firstOrNull { !LocalDate.parse(it.date).isBefore(today) }
-                    val lastPastRow = result.installments.lastOrNull { LocalDate.parse(it.date).isBefore(today) }
-                    val derivedBalance = currentRow?.openingBalance ?: lastPastRow?.closingBalance ?: target.outstandingPrincipalPaise
+                    // A past due date is not proof that the borrower paid that installment.
+                    // Preserve the user's current balance and payment count; never invent payments from dates.
+                    val derivedBalance = target.outstandingPrincipalPaise
                     val principalValue = extracted.principal ?: target.originalPrincipalPaise
                     require(derivedBalance <= principalValue) { "Imported schedule outstanding principal exceeds the original principal." }
                     val nextDue = importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.dueDate ?: importedRows.last().dueDate
@@ -195,7 +193,7 @@ fun LoanTrackerScreen(
                         monthlyEmiPaise = extracted.emi ?: target.monthlyEmiPaise,
                         annualInterestRateBasisPoints = extracted.annualInterestRate?.let { (it * 100.0).toInt() } ?: target.annualInterestRateBasisPoints,
                         totalPayments = extracted.tenureMonths?.takeIf { it > 0 } ?: importedRows.size,
-                        paymentsMade = pastCount,
+                        paymentsMade = target.paymentsMade,
                         nextDueDate = nextDue,
                         installments = importedRows,
                         documentAprPercent = extracted.apr ?: target.documentAprPercent,
