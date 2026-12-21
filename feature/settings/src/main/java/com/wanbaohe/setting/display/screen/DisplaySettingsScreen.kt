@@ -166,6 +166,7 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     GlobalAppearanceSettingItem()
                     PointsSettingItem()
                     QuickSettingItem(component.appComponentProxy)
+                    DisableRobotSettingItem(component.appComponentProxy)
                     // 微信小程序开关仅国内渠道有意义, 海外(google/foss)隐藏
                     if (!FlavorType.fromName().isOverseas) {
                         MiniProgramSettingItem()
@@ -747,58 +748,40 @@ fun DebugEnvironmentSettingItem(appComponent: AppComponent) {
 @Composable
 fun DisableRobotSettingItem(appComponent: AppComponent) {
     val isDisableRobot by AppSharedStorage.isDisableRobot.collectAsState()
-    Column(
+    // isDisableRobot = true 表示隐藏悬浮球, Switch 选中态对应「开启/显示」
+    val isEnabled = !isDisableRobot
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = stringResource(R.string.profile_item_disable_robot),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        val options = listOf(
-            stringResource(R.string.dispaly),
-            stringResource(R.string.hide)
+        Icon(
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        // isDisableRobot 是 StateFlow 驱动, 选中态直接派生, 外部改写后能即时联动
-        val selected = if (isDisableRobot) options[1] else options[0]
-        GlassSegmentedButtonRow(
-            options = options,
-            selectedOption = selected,
-            onOptionSelected = { label ->
-                if (label != selected) {
-                    appComponent.setDisableRobot(label == options[1])
+        Text(
+            text = stringResource(R.string.profile_item_disable_robot),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+        GlassSwitch(
+            checked = isEnabled,
+            onCheckedChange = { enabled ->
+                appComponent.setDisableRobot(!enabled)
+            },
+            thumbContent = {
+                if (isEnabled) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
-            label = { label ->
-                Text(
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(end = 2.dp)
-                )
-            },
-            selectedIcon = {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp)
-                )
-            },
-            rowColor = MaterialTheme.colorScheme.surfaceContainer,
+            colors = AppTheme.colors.switchColors()
         )
     }
 }
@@ -970,51 +953,56 @@ fun FontSizeQuickSettingItem() {
         }
     }
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = stringResource(R.string.profile_item_font_size),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-        AnimatedContent(
-            targetState = sliderValue,
-            transitionSpec = {
-                fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec)
-            }, label = "FontSizeQuickScaleValue"
-        ) { value ->
-            Text(
-                // 1.0 即"默认(跟随系统)"
-                text = value.takeIf { it != 1f }?.toString()?.trimTrailingZero()
-                    ?: stringResource(CoreR.string.defaultt),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Text(
+                text = stringResource(R.string.profile_item_font_size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            AnimatedContent(
+                targetState = sliderValue,
+                transitionSpec = {
+                    fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec)
+                }, label = "FontSizeQuickScaleValue"
+            ) { value ->
+                Text(
+                    // 1.0 即"默认(跟随系统)"
+                    text = value.takeIf { it != 1f }?.toString()?.trimTrailingZero()
+                        ?: stringResource(CoreR.string.defaultt),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-    }
 
-    GlassCustomSlider(
-        modifier = Modifier.padding(vertical = 0.dp),
-        value = sliderValue,
-        onValueChange = {
-            sliderValue = it.roundToTwoDigits()
-        },
-        valueRange = SettingsState.FONT_SCALE_RANGE,
-        onValueChangeFinished = {
-            onValueChange(sliderValue)
-        },
-        steps = SettingsState.FONT_SCALE_SLIDER_STEPS,
-    )
+        GlassCustomSlider(
+            modifier = Modifier.fillMaxWidth(),
+            value = sliderValue,
+            onValueChange = {
+                sliderValue = it.roundToTwoDigits()
+            },
+            valueRange = SettingsState.FONT_SCALE_RANGE,
+            onValueChangeFinished = {
+                onValueChange(sliderValue)
+            },
+            steps = SettingsState.FONT_SCALE_SLIDER_STEPS,
+        )
+    }
 }
 
 @Composable
