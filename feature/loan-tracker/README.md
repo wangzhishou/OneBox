@@ -14,6 +14,7 @@ Loan Tracker is a separate OneBox feature ported against the Loans and EMIs work
 - Full and partial EMI payments. Payments are allocated to accrued installment interest first, then principal; partial payments retain the unpaid balance.
 - Monthly local EMI reminders with Paid, Yet to Pay, Overdue and follow-up actions; reminders can be disabled per loan.
 - Passphrase-encrypted backup export/import. Import validates the complete backup before replacing existing records.
+- OneBox AI tool `loan_tracker` supports summary, add, edit, EMI payment recording, installment status updates and delete. Every read and write waits for an explicit interactive approval; loan data is shared with the current AI model only after the user approves.
 - AES-256-GCM encrypted local file storage. The key is non-exportable in Android Keystore; ciphertext is kept in `noBackupFilesDir`.
 
 ## Calculation and storage rules
