@@ -12,4 +12,5 @@ dependencies {
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.feature.common)
+    testImplementation("junit:junit:4.13.2")
 }
