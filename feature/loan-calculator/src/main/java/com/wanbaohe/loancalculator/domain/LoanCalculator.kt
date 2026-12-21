@@ -20,7 +20,9 @@
 package com.wanbaohe.loancalculator.domain
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import com.wanbaohe.loancalculator.R
+import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
@@ -31,12 +33,6 @@ enum class RepaymentMethod(
     @StringRes val labelRes: Int,
     @StringRes val descriptionRes: Int,
 ) {
-    /** 等本等息：每月还固定本金 + 固定利息（按总利息平摊） */
-    EQUAL_INSTALLMENT(
-        R.string.loan_method_equal_installment,
-        R.string.loan_method_equal_installment_desc,
-    ),
-
     /** 等额本息：每月还款额相同，本金逐月递增，利息逐月递减 */
     EQUAL_PAYMENT(
         R.string.loan_method_equal_payment,
@@ -49,6 +45,12 @@ enum class RepaymentMethod(
         R.string.loan_method_equal_principal_desc,
     ),
 
+    /** 等本等息：每月还固定本金 + 固定利息（常见于消费分期，真实年化显著高于名义利率） */
+    EQUAL_INSTALLMENT(
+        R.string.loan_method_equal_installment,
+        R.string.loan_method_equal_installment_desc,
+    ),
+
     /** 先息后本：每月只还利息，到期一次性还清全部本金 */
     INTEREST_FIRST(
         R.string.loan_method_interest_first,
@@ -58,12 +60,8 @@ enum class RepaymentMethod(
 
 /**
  * 单期还款数据（金额精度：分）
- * @param month        期数（从1开始）
- * @param payment      本期月还款总额（分）
- * @param principal    本期还本金（分）
- * @param interest     本期还利息（分）
- * @param remaining    还款后剩余本金（分）
  */
+@Immutable
 data class InstallmentItem(
     val month: Int,
     val payment: Long,
@@ -74,125 +72,188 @@ data class InstallmentItem(
 
 /**
  * 贷款计算结果（金额精度：分）
- * @param method           还款方式
- * @param totalLoan        贷款总额（分）
- * @param totalRepayment   还款总额（分）
- * @param totalInterest    总利息（分）
- * @param firstPayment     首月还款（分）
- * @param lastPayment      末月还款（分，等额本息/先息后本与首月相同）
- * @param schedule         逐期还款明细
  */
+@Immutable
 data class LoanResult(
     val method: RepaymentMethod,
+    val termMonths: Int,
+    val nominalAnnualRatePct: Double,
+    val effectiveAnnualRatePct: Double,
     val totalLoan: Long,
     val totalRepayment: Long,
     val totalInterest: Long,
     val firstPayment: Long,
     val lastPayment: Long,
+    val monthlyDecrease: Long,
     val schedule: List<InstallmentItem>,
 )
 
 /**
- * 贷款核心计算器（纯函数，无副作用）
- *
- * 所有金额参数以"分"为单位传入，内部也以分计算后四舍五入，避免浮点误差。
+ * 等额本息 vs 等额本金 速比结果
+ */
+@Immutable
+data class LoanMethodComparison(
+    val equalPaymentFirstMonth: Long,
+    val equalPaymentTotalInterest: Long,
+    val equalPrincipalFirstMonth: Long,
+    val equalPrincipalTotalInterest: Long,
+    val interestSavedByPrincipal: Long,
+)
+
+/**
+ * 贷款核心计算器（纯函数，无副作用，全部分单位精度）
  */
 object LoanCalculator {
 
-    /**
-     * 执行贷款计算
-     * @param principalFen  贷款金额（分）
-     * @param termMonths    还款期数（月）
-     * @param annualRatePct 年利率（百分比，如 4.9 表示 4.9%）
-     * @param method        还款方式
-     */
     fun calculate(
         principalFen: Long,
         termMonths: Int,
         annualRatePct: Double,
         method: RepaymentMethod,
-    ): LoanResult = when (method) {
-        RepaymentMethod.EQUAL_INSTALLMENT -> calcEqualInstallment(principalFen, termMonths, annualRatePct)
-        RepaymentMethod.EQUAL_PAYMENT     -> calcEqualPayment(principalFen, termMonths, annualRatePct)
-        RepaymentMethod.EQUAL_PRINCIPAL   -> calcEqualPrincipal(principalFen, termMonths, annualRatePct)
-        RepaymentMethod.INTEREST_FIRST    -> calcInterestFirst(principalFen, termMonths, annualRatePct)
+    ): LoanResult {
+        require(principalFen > 0L && termMonths > 0 && annualRatePct >= 0.0)
+        return when (method) {
+            RepaymentMethod.EQUAL_INSTALLMENT -> calcEqualInstallment(principalFen, termMonths, annualRatePct)
+            RepaymentMethod.EQUAL_PAYMENT -> calcEqualPayment(principalFen, termMonths, annualRatePct)
+            RepaymentMethod.EQUAL_PRINCIPAL -> calcEqualPrincipal(principalFen, termMonths, annualRatePct)
+            RepaymentMethod.INTEREST_FIRST -> calcInterestFirst(principalFen, termMonths, annualRatePct)
+        }
     }
 
-    // ── 等本等息 ─────────────────────────────────────────────────────────────────
+    /**
+     * 快速对比等额本息与等额本金
+     */
+    fun comparePaymentVsPrincipal(
+        principalFen: Long,
+        termMonths: Int,
+        annualRatePct: Double,
+    ): LoanMethodComparison {
+        val equalPayment = calcEqualPayment(principalFen, termMonths, annualRatePct)
+        val equalPrincipal = calcEqualPrincipal(principalFen, termMonths, annualRatePct)
+        return LoanMethodComparison(
+            equalPaymentFirstMonth = equalPayment.firstPayment,
+            equalPaymentTotalInterest = equalPayment.totalInterest,
+            equalPrincipalFirstMonth = equalPrincipal.firstPayment,
+            equalPrincipalTotalInterest = equalPrincipal.totalInterest,
+            interestSavedByPrincipal = (equalPayment.totalInterest - equalPrincipal.totalInterest).coerceAtLeast(0L),
+        )
+    }
+
+    /**
+     * 通过牛顿迭代 + 二分兜底计算固定每期还款的真实年化利率（IRR × 12，百分比）。
+     * 用于揭示「等本等息」分期的实际资金成本。
+     */
+    fun calcEffectiveAnnualRatePct(
+        principal: Double,
+        monthlyPayment: Double,
+        termMonths: Int,
+    ): Double {
+        if (principal <= 0.0 || termMonths <= 0) return 0.0
+        if (monthlyPayment * termMonths <= principal) return 0.0
+        if (termMonths == 1) {
+            return ((monthlyPayment - principal) / principal) * 12.0 * 100.0
+        }
+
+        var low = 0.0
+        var high = 5.0 // 月利率上限 500%
+        repeat(80) {
+            val mid = (low + high) / 2.0
+            val pv = presentValueOfAnnuity(monthlyPayment, mid, termMonths)
+            if (pv > principal) {
+                low = mid
+            } else {
+                high = mid
+            }
+            if (abs(high - low) < 1e-10) return@repeat
+        }
+        return ((low + high) / 2.0) * 12.0 * 100.0
+    }
+
+    private fun presentValueOfAnnuity(payment: Double, monthlyRate: Double, months: Int): Double {
+        if (monthlyRate <= 0.0) return payment * months
+        return payment * (1.0 - (1.0 + monthlyRate).pow(-months)) / monthlyRate
+    }
+
     private fun calcEqualInstallment(
         principalFen: Long,
         termMonths: Int,
         annualRatePct: Double,
     ): LoanResult {
         val monthlyRate = annualRatePct / 100.0 / 12.0
-        // 每月固定本金
-        val monthlyPrincipal = (principalFen.toDouble() / termMonths).roundToLong()
-        // 每月固定利息（按本金 × 月利率）
+        val basePrincipal = (principalFen.toDouble() / termMonths).roundToLong()
         val monthlyInterest = (principalFen.toDouble() * monthlyRate).roundToLong()
-        val monthlyPayment = monthlyPrincipal + monthlyInterest
 
-        val schedule = (1..termMonths).map { month ->
-            val remaining = principalFen - monthlyPrincipal * month
-            InstallmentItem(
-                month = month,
-                payment = monthlyPayment,
-                principal = monthlyPrincipal,
-                interest = monthlyInterest,
-                remaining = remaining.coerceAtLeast(0L),
+        var remaining = principalFen
+        val schedule = ArrayList<InstallmentItem>(termMonths)
+        for (month in 1..termMonths) {
+            val actualPrincipal = if (month == termMonths) remaining else basePrincipal
+            val payment = actualPrincipal + monthlyInterest
+            remaining = (remaining - actualPrincipal).coerceAtLeast(0L)
+            schedule.add(
+                InstallmentItem(
+                    month = month,
+                    payment = payment,
+                    principal = actualPrincipal,
+                    interest = monthlyInterest,
+                    remaining = remaining,
+                )
             )
         }
 
-        val totalRepayment = monthlyPayment * termMonths
+        val totalRepayment = schedule.sumOf { it.payment }
+        val avgPayment = totalRepayment.toDouble() / termMonths
+        val effectiveApr = calcEffectiveAnnualRatePct(
+            principal = principalFen.toDouble(),
+            monthlyPayment = avgPayment,
+            termMonths = termMonths,
+        )
         return LoanResult(
             method = RepaymentMethod.EQUAL_INSTALLMENT,
+            termMonths = termMonths,
+            nominalAnnualRatePct = annualRatePct,
+            effectiveAnnualRatePct = effectiveApr,
             totalLoan = principalFen,
             totalRepayment = totalRepayment,
-            totalInterest = totalRepayment - principalFen,
-            firstPayment = monthlyPayment,
-            lastPayment = monthlyPayment,
+            totalInterest = (totalRepayment - principalFen).coerceAtLeast(0L),
+            firstPayment = schedule.first().payment,
+            lastPayment = schedule.last().payment,
+            monthlyDecrease = 0L,
             schedule = schedule,
         )
     }
 
-    // ── 等额本息 ─────────────────────────────────────────────────────────────────
     private fun calcEqualPayment(
         principalFen: Long,
         termMonths: Int,
         annualRatePct: Double,
     ): LoanResult {
-        val monthlyRate = annualRatePct / 100.0 / 12.0
+        val r = annualRatePct / 100.0 / 12.0
         val p = principalFen.toDouble()
-        val r = monthlyRate
-        val n = termMonths
-
-        // 月供公式：P × r × (1+r)^n / ((1+r)^n - 1)
-        val factor = (1 + r).pow(n)
         val monthlyPayment = if (r == 0.0) {
-            p / n
+            p / termMonths
         } else {
-            p * r * factor / (factor - 1)
+            val factor = (1.0 + r).pow(termMonths)
+            p * r * factor / (factor - 1.0)
         }
-        val monthlyPaymentFen = monthlyPayment.roundToLong()
 
         var remaining = principalFen
-        val schedule = mutableListOf<InstallmentItem>()
+        val schedule = ArrayList<InstallmentItem>(termMonths)
         for (month in 1..termMonths) {
             val interestFen = (remaining.toDouble() * r).roundToLong()
             val principalFenItem = if (month == termMonths) {
-                // 最后一期：还清剩余本金（修正浮点累积误差）
                 remaining
             } else {
-                (monthlyPayment - interestFen.toDouble()).roundToLong()
+                (monthlyPayment - interestFen.toDouble()).roundToLong().coerceIn(0L, remaining)
             }
             val actualPayment = principalFenItem + interestFen
-            remaining -= principalFenItem
+            remaining = (remaining - principalFenItem).coerceAtLeast(0L)
             schedule.add(
                 InstallmentItem(
                     month = month,
                     payment = actualPayment,
                     principal = principalFenItem,
                     interest = interestFen,
-                    remaining = remaining.coerceAtLeast(0L),
+                    remaining = remaining,
                 )
             )
         }
@@ -200,56 +261,66 @@ object LoanCalculator {
         val totalRepayment = schedule.sumOf { it.payment }
         return LoanResult(
             method = RepaymentMethod.EQUAL_PAYMENT,
+            termMonths = termMonths,
+            nominalAnnualRatePct = annualRatePct,
+            effectiveAnnualRatePct = annualRatePct,
             totalLoan = principalFen,
             totalRepayment = totalRepayment,
-            totalInterest = totalRepayment - principalFen,
+            totalInterest = (totalRepayment - principalFen).coerceAtLeast(0L),
             firstPayment = schedule.first().payment,
             lastPayment = schedule.last().payment,
+            monthlyDecrease = 0L,
             schedule = schedule,
         )
     }
 
-    // ── 等额本金 ─────────────────────────────────────────────────────────────────
     private fun calcEqualPrincipal(
         principalFen: Long,
         termMonths: Int,
         annualRatePct: Double,
     ): LoanResult {
         val monthlyRate = annualRatePct / 100.0 / 12.0
-        // 每月固定还本金
-        val monthlyPrincipal = (principalFen.toDouble() / termMonths).roundToLong()
+        val basePrincipal = (principalFen.toDouble() / termMonths).roundToLong()
 
         var remaining = principalFen
-        val schedule = mutableListOf<InstallmentItem>()
+        val schedule = ArrayList<InstallmentItem>(termMonths)
         for (month in 1..termMonths) {
             val interestFen = (remaining.toDouble() * monthlyRate).roundToLong()
-            val actualPrincipal = if (month == termMonths) remaining else monthlyPrincipal
+            val actualPrincipal = if (month == termMonths) remaining else basePrincipal
             val payment = actualPrincipal + interestFen
-            remaining -= actualPrincipal
+            remaining = (remaining - actualPrincipal).coerceAtLeast(0L)
             schedule.add(
                 InstallmentItem(
                     month = month,
                     payment = payment,
                     principal = actualPrincipal,
                     interest = interestFen,
-                    remaining = remaining.coerceAtLeast(0L),
+                    remaining = remaining,
                 )
             )
         }
 
         val totalRepayment = schedule.sumOf { it.payment }
+        val monthlyDecrease = if (schedule.size >= 2) {
+            (schedule[0].payment - schedule[1].payment).coerceAtLeast(0L)
+        } else {
+            0L
+        }
         return LoanResult(
             method = RepaymentMethod.EQUAL_PRINCIPAL,
+            termMonths = termMonths,
+            nominalAnnualRatePct = annualRatePct,
+            effectiveAnnualRatePct = annualRatePct,
             totalLoan = principalFen,
             totalRepayment = totalRepayment,
-            totalInterest = totalRepayment - principalFen,
+            totalInterest = (totalRepayment - principalFen).coerceAtLeast(0L),
             firstPayment = schedule.first().payment,
             lastPayment = schedule.last().payment,
+            monthlyDecrease = monthlyDecrease,
             schedule = schedule,
         )
     }
 
-    // ── 先息后本 ─────────────────────────────────────────────────────────────────
     private fun calcInterestFirst(
         principalFen: Long,
         termMonths: Int,
@@ -260,29 +331,29 @@ object LoanCalculator {
 
         val schedule = (1..termMonths).map { month ->
             val isLastMonth = month == termMonths
-            // 最后一期归还全部本金 + 利息；其余期只还利息
             val principal = if (isLastMonth) principalFen else 0L
-            val payment = principal + monthlyInterest
-            val remaining = if (isLastMonth) 0L else principalFen
             InstallmentItem(
                 month = month,
-                payment = payment,
+                payment = principal + monthlyInterest,
                 principal = principal,
                 interest = monthlyInterest,
-                remaining = remaining,
+                remaining = if (isLastMonth) 0L else principalFen,
             )
         }
 
         val totalRepayment = schedule.sumOf { it.payment }
         return LoanResult(
             method = RepaymentMethod.INTEREST_FIRST,
+            termMonths = termMonths,
+            nominalAnnualRatePct = annualRatePct,
+            effectiveAnnualRatePct = annualRatePct,
             totalLoan = principalFen,
             totalRepayment = totalRepayment,
-            totalInterest = totalRepayment - principalFen,
+            totalInterest = (totalRepayment - principalFen).coerceAtLeast(0L),
             firstPayment = schedule.first().payment,
             lastPayment = schedule.last().payment,
+            monthlyDecrease = 0L,
             schedule = schedule,
         )
     }
 }
-

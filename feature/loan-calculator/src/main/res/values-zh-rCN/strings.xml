@@ -1,40 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ OneBox is a free AI agent and toolbox for Android
-  ~ Copyright (c) 2026 zhishouwang(网址兽)
-  ~
-  ~ Origin: OneBox original work, not derived from ImageToolbox
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
-  ~
-  ~ You should have received a copy of the Apache License
-  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
-  -->
-
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <!-- 贷款计算器 -->
     <string name="loan_calc_title">贷款计算器</string>
     <string name="loan_calc_amount_label">贷款金额</string>
     <string name="loan_calc_amount_hint">请输入金额</string>
     <string name="loan_calc_term_label">贷款期数</string>
-    <string name="loan_calc_term_hint">选择</string>
     <string name="loan_calc_rate_label">年利率（%）</string>
     <string name="loan_calc_rate_hint">请输入年利率</string>
     <string name="loan_calc_monthly_rate_label">月利率（%）</string>
     <string name="loan_calc_monthly_rate_hint">请输入月利率</string>
     <string name="loan_calc_method_label">还款方式</string>
-    <string name="loan_calc_method_hint">选择</string>
-    <string name="loan_calc_start">开始计算</string>
-    <string name="loan_calc_cancel">取消</string>
-
-    <!-- 还款方式 -->
     <string name="loan_method_equal_installment">等本等息</string>
     <string name="loan_method_equal_installment_desc">月供、本金、利息每月相同</string>
     <string name="loan_method_equal_payment">等额本息</string>
@@ -43,8 +17,6 @@
     <string name="loan_method_equal_principal_desc">月供每月递减，本金每月相同，利息每月递减</string>
     <string name="loan_method_interest_first">先息后本</string>
     <string name="loan_method_interest_first_desc">每月还固定利息，到期还全部本金</string>
-
-    <!-- 计算结果 -->
     <string name="loan_result_monthly_payment">月均还款</string>
     <string name="loan_result_total_interest">总利息</string>
     <string name="loan_result_total_repayment">还款总额</string>
@@ -54,12 +26,6 @@
     <string name="loan_result_principal_col">本金</string>
     <string name="loan_result_interest_col">利息</string>
     <string name="loan_result_remaining_col">剩余本金</string>
-    <string name="loan_input_error_amount">请输入有效的贷款金额</string>
-    <string name="loan_input_error_term">请选择贷款期数</string>
-    <string name="loan_input_error_rate">请输入有效的年利率</string>
-    <string name="loan_input_error_method">请选择还款方式</string>
-
-    <!-- 期数选择 -->
     <plurals name="loan_term_months">
         <item quantity="other">%1$d 个月</item>
     </plurals>
@@ -68,6 +34,105 @@
     </plurals>
     <string name="loan_term_years">%1$s（%2$s）</string>
     <string name="loan_term_years_months">%1$s%2$s</string>
-    <string name="loan_term_picker_title">选择贷款期数</string>
+    <string name="finance_calc_title">财务计算器</string>
+    <string name="finance_tab_loan">贷款</string>
+    <string name="finance_tab_savings">储蓄</string>
+    <string name="finance_tab_decision">决策对比</string>
+    <string name="finance_menu_more">更多选项</string>
+    <string name="finance_fill_sample">填入示例</string>
+    <string name="finance_reset_current">重置当前页</string>
+    <string name="finance_term_months_hint">输入月数</string>
+    <string name="finance_unit_months">个月</string>
+    <string name="finance_info_title">计算口径说明</string>
+    <string name="finance_info_loan_title">贷款与真实年化（IRR）</string>
+    <string name="finance_info_loan_body">金额统一按分精确结算，尾期自动配平。选择「等本等息」分期时，系统会同步通过内部收益率（IRR）反算实际年化利率。</string>
+    <string name="finance_info_savings_title">储蓄与复利</string>
+    <string name="finance_info_savings_body">关闭收益开关时按纯本金测算；开启后默认按月复利，支持切换月末存入（下月起计息）与月初存入（当月起计息）。</string>
+    <string name="finance_info_decision_title">决策对比</string>
+    <string name="finance_info_decision_body">「提前还贷 vs 理财」在同等剩余期限内比较省下的等额本息利息与闲钱按月复利的收益，并给出盈亏平衡年化收益率。</string>
+    <string name="finance_disclaimer">测算结果仅供参考，不代表银行或金融机构实际扣款与到账记录。</string>
+    <string name="loan_rate_mode_annual">年利率</string>
+    <string name="loan_rate_mode_monthly">月利率</string>
+    <string name="loan_action_to_prepay_compare">测算提前还贷</string>
+    <string name="loan_empty_title">实时测算贷款方案</string>
+    <string name="loan_empty_subtitle">输入金额、期数与利率，月供和总利息将实时更新。</string>
+    <string name="loan_first_payment_decrease_hint">首月还款，此后每月递减 %1$s</string>
+    <string name="loan_last_payment_hint">前期每月仅还利息，末月连本带息 %1$s</string>
+    <string name="loan_irr_warning">等本等息名义年化 %1$s，折合实际年化约 %2$s。</string>
+    <string name="loan_quick_compare_title">等额本息 vs 等额本金速比</string>
+    <string name="loan_compare_interest_inline">总利息 %1$s</string>
+    <string name="loan_compare_interest_saved">少付利息 %1$s</string>
+    <string name="savings_mode_monthly_deposit">每月存多少</string>
+    <string name="savings_mode_time_to_goal">多久能攒够</string>
+    <string name="savings_mode_final_amount">能攒多少钱</string>
+    <string name="savings_timing_end_of_month">月末存入</string>
+    <string name="savings_timing_start_of_month">月初存入</string>
+    <string name="savings_subtitle">为想做的事，攒一笔钱</string>
+    <string name="savings_target_amount_label">目标金额</string>
+    <string name="savings_amount_hint">请输入金额</string>
+    <string name="savings_initial_deposit_label">已有存款</string>
+    <string name="savings_initial_hint">选填，默认为 0</string>
+    <string name="savings_monthly_deposit_label">每月存入</string>
+    <string name="savings_term_label">计划期限</string>
+    <string name="savings_include_return_label">计入假设收益</string>
+    <string name="savings_include_return_desc">按月复利估算理财或存款收益</string>
+    <string name="savings_annual_return_label">预期年化收益率（%）</string>
+    <string name="savings_annual_return_hint">例如 2.5</string>
+    <string name="savings_action_to_loan">差额转算贷款</string>
+    <string name="savings_schedule_title">攒钱进度</string>
+    <string name="savings_col_deposit">当月存入</string>
+    <string name="savings_col_interest">当月收益</string>
+    <string name="savings_col_balance">累计余额</string>
+    <string name="savings_disclaimer">默认不计收益、按月末存入。计划进度仅根据已有金额测算，不代表实际银行到账记录，也不会自动扣款。</string>
+    <string name="savings_empty_title">制定你的储蓄计划</string>
+    <string name="savings_empty_subtitle">填写目标、存款或期限，实时测算所需月存额与复利收益。</string>
+    <string name="savings_unreachable_title">当前方案难以达标</string>
+    <string name="savings_unreachable_desc">请提高每月存入金额或开启预期收益，以便在合理期限内达成目标。</string>
+    <string name="savings_already_reached">已达成目标</string>
+    <string name="savings_already_reached_desc">已有存款已满足当前目标金额</string>
+    <string name="savings_monthly_caption">连续存 %1$s 即可达成目标</string>
+    <string name="savings_eta_caption">预计 %1$s 达成目标</string>
+    <string name="savings_final_caption">%1$s 后预计总金额</string>
+    <string name="savings_metric_total_contributed">累计本金投入</string>
+    <string name="savings_metric_total_interest">累计预期收益</string>
+    <string name="savings_legend_initial">已有存款</string>
+    <string name="savings_legend_added">新增投入</string>
+    <string name="savings_legend_interest">复利收益</string>
+    <string name="decision_scenario_title">选择对比场景</string>
+    <string name="decision_scenario_prepay_vs_invest">提前还贷 vs 理财</string>
+    <string name="decision_scenario_installment_vs_save">分期先买 vs 攒钱全款</string>
+    <string name="decision_prepay_shorten_term">缩短年限</string>
+    <string name="decision_prepay_reduce_payment">减少月供</string>
+    <string name="decision_prepay_empty_title">闲钱该还贷还是理财？</string>
+    <string name="decision_prepay_empty_subtitle">输入闲钱、剩余贷款与预期理财收益率，实时算出净差额与盈亏平衡点。</string>
+    <string name="decision_load_from_loan">载入贷款页参数</string>
+    <string name="decision_verdict_prepay_wins">提前还贷更划算</string>
+    <string name="decision_verdict_invest_wins">留钱理财更划算</string>
+    <string name="decision_verdict_tie">两种方案基本持平</string>
+    <string name="decision_net_advantage_value">净优 %1$s</string>
+    <string name="decision_breakeven_hint">理财年化需达 %1$s 才能追平还贷省息</string>
+    <string name="decision_metric_prepay_saved">提前还贷省息</string>
+    <string name="decision_metric_invest_profit">同等期限理财收益</string>
+    <string name="decision_shorten_term_effect">月供基本不变，预计缩短还款 %1$s</string>
+    <string name="decision_reduce_payment_effect">月供将由 %1$s 降至 %2$s</string>
+    <string name="decision_legend_prepay">还贷省息</string>
+    <string name="decision_legend_invest">理财收益</string>
+    <string name="decision_extra_cash_label">可用闲钱</string>
+    <string name="decision_remaining_principal_label">剩余贷款本金</string>
+    <string name="decision_remaining_months_label">剩余还款期数</string>
+    <string name="decision_loan_rate_label">贷款年利率（%）</string>
+    <string name="decision_invest_rate_label">理财年化（%）</string>
+    <string name="decision_buy_empty_title">现在分期还是攒钱全款？</string>
+    <string name="decision_buy_empty_subtitle">输入商品价格、分期费率与每月预算，看清真实成本与时间差。</string>
+    <string name="decision_buy_verdict_label">攒钱全款综合少花</string>
+    <string name="decision_buy_budget_needed">请填写每月预算以测算攒钱所需时间</string>
+    <string name="decision_buy_can_pay_cash_now">已有存款已足够直接全款购买</string>
+    <string name="decision_buy_time_tradeoff">需攒 %1$s，当前分期真实年化约 %2$s</string>
+    <string name="decision_buy_installment_interest">分期总利息</string>
+    <string name="decision_buy_monthly_payment">分期月供</string>
+    <string name="decision_buy_price_label">商品总价</string>
+    <string name="decision_buy_installment_months_label">分期期数</string>
+    <string name="decision_buy_monthly_budget_label">每月可支配预算</string>
+    <string name="decision_buy_installment_rate_label">分期年化（%）</string>
+    <string name="decision_buy_savings_rate_label">攒钱年化（%）</string>
 </resources>
-

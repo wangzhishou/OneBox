@@ -1,37 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ OneBox is a free AI agent and toolbox for Android
-  ~ Copyright (c) 2026 zhishouwang(网址兽)
-  ~
-  ~ Origin: OneBox original work, not derived from ImageToolbox
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
-  ~
-  ~ You should have received a copy of the Apache License
-  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
-  -->
-
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="loan_calc_title">대출 계산기</string>
     <string name="loan_calc_amount_label">대출 금액</string>
     <string name="loan_calc_amount_hint">금액을 입력해 주세요.</string>
     <string name="loan_calc_term_label">대출 기간</string>
-    <string name="loan_calc_term_hint">선택</string>
     <string name="loan_calc_rate_label">연 이자율 (%)</string>
     <string name="loan_calc_rate_hint">연 이자율 입력</string>
     <string name="loan_calc_monthly_rate_label">월 이자율 (%)</string>
     <string name="loan_calc_monthly_rate_hint">월 이자율 입력</string>
     <string name="loan_calc_method_label">상환 방법</string>
-    <string name="loan_calc_method_hint">선택</string>
-    <string name="loan_calc_start">계산 시작</string>
-    <string name="loan_calc_cancel">취소</string>
     <string name="loan_method_equal_installment">원금·이자 균등</string>
     <string name="loan_method_equal_installment_desc">월 상환액, 원금, 이자가 매월 동일</string>
     <string name="loan_method_equal_payment">원리금 균등</string>
@@ -49,10 +26,6 @@
     <string name="loan_result_principal_col">원금</string>
     <string name="loan_result_interest_col">이자</string>
     <string name="loan_result_remaining_col">잔여 원금</string>
-    <string name="loan_input_error_amount">유효한 대출 금액을 입력해 주세요</string>
-    <string name="loan_input_error_term">대출 기간을 선택해 주세요</string>
-    <string name="loan_input_error_rate">유효한 연이자율을 입력하세요</string>
-    <string name="loan_input_error_method">상환 방식을 선택하세요.</string>
     <plurals name="loan_term_months">
         <item quantity="other">%1$d개월</item>
     </plurals>
@@ -61,5 +34,105 @@
     </plurals>
     <string name="loan_term_years">%1$s (%2$s)</string>
     <string name="loan_term_years_months">%1$s %2$s</string>
-    <string name="loan_term_picker_title">대출 기간 선택</string>
+    <string name="finance_calc_title">금융 계산기</string>
+    <string name="finance_tab_loan">대출</string>
+    <string name="finance_tab_savings">저축</string>
+    <string name="finance_tab_decision">의사결정 비교</string>
+    <string name="finance_menu_more">더보기</string>
+    <string name="finance_fill_sample">예시 채우기</string>
+    <string name="finance_reset_current">현재 탭 초기화</string>
+    <string name="finance_term_months_hint">개월 수 입력</string>
+    <string name="finance_unit_months">개월</string>
+    <string name="finance_info_title">계산 기준 안내</string>
+    <string name="finance_info_loan_title">Loan &amp; Effective APR (IRR)</string>
+    <string name="finance_info_loan_body">Amounts are computed in minor units with final-installment rounding balance. For flat-rate installments, the true effective APR (IRR) is calculated automatically.</string>
+    <string name="finance_info_savings_title">Savings &amp; Compounding</string>
+    <string name="finance_info_savings_body">Calculates pure principal when return is off; when enabled, compounds monthly with either end-of-month or start-of-month deposits.</string>
+    <string name="finance_info_decision_title">Decision Compare</string>
+    <string name="finance_info_decision_body">Prepay vs. Invest compares equal-payment loan interest saved against monthly compounded investment profit over the same remaining term and computes the breakeven yield.</string>
+    <string name="finance_disclaimer">Estimates are for reference only and do not represent actual bank charges, statements, or automatic debits.</string>
+    <string name="loan_rate_mode_annual">연이율</string>
+    <string name="loan_rate_mode_monthly">월이율</string>
+    <string name="loan_action_to_prepay_compare">중도상환 비교</string>
+    <string name="loan_empty_title">Live Loan Estimate</string>
+    <string name="loan_empty_subtitle">Enter amount, term, and rate to see monthly payments and total interest instantly.</string>
+    <string name="loan_first_payment_decrease_hint">First month; decreases by %1$s/mo</string>
+    <string name="loan_last_payment_hint">Interest-only until final payment of %1$s</string>
+    <string name="loan_irr_warning">Nominal %1$s flat rate equals about %2$s effective APR.</string>
+    <string name="loan_quick_compare_title">Equal Payment vs. Equal Principal</string>
+    <string name="loan_compare_interest_inline">Interest %1$s</string>
+    <string name="loan_compare_interest_saved">Saves %1$s</string>
+    <string name="savings_mode_monthly_deposit">월 저축액</string>
+    <string name="savings_mode_time_to_goal">목표 달성 기간</string>
+    <string name="savings_mode_final_amount">예상 만기 금액</string>
+    <string name="savings_timing_end_of_month">월말 납입</string>
+    <string name="savings_timing_start_of_month">월초 납입</string>
+    <string name="savings_subtitle">목표를 위한 저축 계획</string>
+    <string name="savings_target_amount_label">목표 금액</string>
+    <string name="savings_amount_hint">Enter amount</string>
+    <string name="savings_initial_deposit_label">보유 저축액</string>
+    <string name="savings_initial_hint">Optional, defaults to 0</string>
+    <string name="savings_monthly_deposit_label">월 납입액</string>
+    <string name="savings_term_label">계획 기간</string>
+    <string name="savings_include_return_label">예상 수익 포함</string>
+    <string name="savings_include_return_desc">Estimate monthly compounded yield</string>
+    <string name="savings_annual_return_label">Expected annual return (%)</string>
+    <string name="savings_annual_return_hint">e.g. 2.5</string>
+    <string name="savings_action_to_loan">차액 대출 계산</string>
+    <string name="savings_schedule_title">저축 진행표</string>
+    <string name="savings_col_deposit">Deposit</string>
+    <string name="savings_col_interest">Return</string>
+    <string name="savings_col_balance">Balance</string>
+    <string name="savings_disclaimer">Excludes return and assumes end-of-month deposits by default. Progress is estimated only and does not trigger bank transfers.</string>
+    <string name="savings_empty_title">Plan Your Savings</string>
+    <string name="savings_empty_subtitle">Enter a goal, deposit, or duration to estimate monthly savings and compounded returns.</string>
+    <string name="savings_unreachable_title">Goal not reachable</string>
+    <string name="savings_unreachable_desc">Increase the monthly deposit or expected return to reach your goal within a realistic horizon.</string>
+    <string name="savings_already_reached">Goal reached</string>
+    <string name="savings_already_reached_desc">Your current savings already cover this target</string>
+    <string name="savings_monthly_caption">Save consistently for %1$s</string>
+    <string name="savings_eta_caption">Estimated completion: %1$s</string>
+    <string name="savings_final_caption">Projected total after %1$s</string>
+    <string name="savings_metric_total_contributed">Total contributed</string>
+    <string name="savings_metric_total_interest">Estimated return</string>
+    <string name="savings_legend_initial">Initial</string>
+    <string name="savings_legend_added">Added</string>
+    <string name="savings_legend_interest">Return</string>
+    <string name="decision_scenario_title">비교 시나리오</string>
+    <string name="decision_scenario_prepay_vs_invest">중도상환 vs 투자</string>
+    <string name="decision_scenario_installment_vs_save">할부 구매 vs 모아 일시불</string>
+    <string name="decision_prepay_shorten_term">기간 단축</string>
+    <string name="decision_prepay_reduce_payment">월 상환액 감소</string>
+    <string name="decision_prepay_empty_title">Prepay Loan or Invest?</string>
+    <string name="decision_prepay_empty_subtitle">Compare loan interest saved against compounded investment profit and find the breakeven yield.</string>
+    <string name="decision_load_from_loan">Load from Loan</string>
+    <string name="decision_verdict_prepay_wins">중도상환이 유리</string>
+    <string name="decision_verdict_invest_wins">투자가 유리</string>
+    <string name="decision_verdict_tie">거의 동일</string>
+    <string name="decision_net_advantage_value">+%1$s advantage</string>
+    <string name="decision_breakeven_hint">Invest needs %1$s APR to match prepaying</string>
+    <string name="decision_metric_prepay_saved">Interest saved</string>
+    <string name="decision_metric_invest_profit">Invest profit</string>
+    <string name="decision_shorten_term_effect">Keeps payment similar; shortens term by %1$s</string>
+    <string name="decision_reduce_payment_effect">Monthly payment drops from %1$s to %2$s</string>
+    <string name="decision_legend_prepay">Interest saved</string>
+    <string name="decision_legend_invest">Invest profit</string>
+    <string name="decision_extra_cash_label">Available cash</string>
+    <string name="decision_remaining_principal_label">Remaining loan principal</string>
+    <string name="decision_remaining_months_label">Remaining term</string>
+    <string name="decision_loan_rate_label">Loan APR (%)</string>
+    <string name="decision_invest_rate_label">Invest APR (%)</string>
+    <string name="decision_buy_empty_title">Finance Now or Save Up?</string>
+    <string name="decision_buy_empty_subtitle">Compare installment cost and effective APR against saving monthly to pay in full.</string>
+    <string name="decision_buy_verdict_label">Saving up saves in total</string>
+    <string name="decision_buy_budget_needed">Enter a monthly budget to estimate saving time</string>
+    <string name="decision_buy_can_pay_cash_now">Current savings already cover the full price</string>
+    <string name="decision_buy_time_tradeoff">Takes %1$s to save; installment APR is ~%2$s</string>
+    <string name="decision_buy_installment_interest">Installment interest</string>
+    <string name="decision_buy_monthly_payment">Monthly installment</string>
+    <string name="decision_buy_price_label">Item price</string>
+    <string name="decision_buy_installment_months_label">Installment term</string>
+    <string name="decision_buy_monthly_budget_label">Monthly budget</string>
+    <string name="decision_buy_installment_rate_label">Installment rate (%)</string>
+    <string name="decision_buy_savings_rate_label">Savings APR (%)</string>
 </resources>
