@@ -1,0 +1,66 @@
+package com.wanbaohe.loantracker.data
+
+import com.wanbaohe.loantracker.domain.LoanTrackerLoan
+import com.wanbaohe.loantracker.domain.LoanTrackerInstallment
+import com.wanbaohe.loantracker.domain.LoanTrackerMath
+import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class LoanTrackerRepository @Inject constructor(
+    private val store: EncryptedLoanTrackerStore,
+) {
+    @Synchronized
+    fun getAll(): List<LoanTrackerLoan> = store.load()
+
+    @Synchronized
+    fun upsert(loan: LoanTrackerLoan) {
+        val current = store.load().toMutableList()
+        val index = current.indexOfFirst { it.id == loan.id }
+        if (index < 0) current += loan else current[index] = loan
+        store.save(current)
+    }
+
+    @Synchronized
+    fun delete(id: String) {
+        store.save(store.load().filterNot { it.id == id })
+    }
+
+    @Synchronized
+    fun updateInstallment(
+        loanId: String,
+        installmentNumber: Int,
+        status: com.wanbaohe.loantracker.domain.LoanInstallmentStatus? = null,
+        rescheduledDate: LocalDate? = null,
+        amountOverridePaise: Long? = null,
+    ) {
+        val current = store.load().toMutableList()
+        val index = current.indexOfFirst { it.id == loanId }
+        require(index >= 0) { "Loan not found" }
+        val loan = current[index]
+        val rows = loan.schedule().map { row ->
+            if (row.installmentNumber != installmentNumber) row else row.copy(
+                status = status ?: row.status,
+                rescheduledDate = rescheduledDate ?: row.rescheduledDate,
+                amountOverridePaise = amountOverridePaise ?: row.amountOverridePaise,
+            )
+        }
+        current[index] = loan.copy(installments = rows)
+        store.save(current)
+    }
+
+    @Synchronized
+    fun recordPayment(loanId: String, installmentNumber: Int, amountPaise: Long, date: LocalDate, note: String = "") {
+        val current = store.load().toMutableList()
+        val index = current.indexOfFirst { it.id == loanId }
+        require(index >= 0) { "Loan not found" }
+        val loan = current[index]
+        val installment = loan.schedule().firstOrNull { it.installmentNumber == installmentNumber }
+            ?: error("Installment not found")
+        require(installment.status != com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID) { "This installment is already marked as paid" }
+        require(date <= LocalDate.now()) { "Payment date cannot be in the future" }
+        current[index] = LoanTrackerMath.recordPayment(loan, installment, amountPaise, date, note)
+        store.save(current)
+    }
+}
