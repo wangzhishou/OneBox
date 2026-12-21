@@ -59,6 +59,8 @@ fun MoneyNotesScreen(
     var editor by remember { mutableStateOf<MoneyNote?>(null) }
     var creating by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<MoneyNote?>(null) }
+    var deleteTarget by remember { mutableStateOf<MoneyNote?>(null) }
+    var successfulPayment by remember { mutableStateOf<Pair<MoneyNote, MoneyNotePayment>?>(null) }
     var paymentTarget by remember { mutableStateOf<MoneyNote?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -174,16 +176,28 @@ fun MoneyNotesScreen(
             confirmButton = { TextButton(onClick = { selected = null; editor = note }) { Text("Edit") } },
             dismissButton = {
                 Row {
-                    TextButton(onClick = {
-                        scope.launch {
-                            runCatching { withContext(Dispatchers.IO) { repository.delete(note.id) } }
-                                .onSuccess { selected = null; reload() }
-                                .onFailure { error = it.message }
-                        }
-                    }) { Text("Delete") }
+                    TextButton(onClick = { deleteTarget = note; selected = null }) { Text("Delete") }
                     TextButton(onClick = { selected = null }) { Text("Close") }
                 }
             },
+        )
+    }
+
+    deleteTarget?.let { note ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Delete Money Note?") },
+            text = { Text("Delete the record for ${note.personName} and its complete payment history? This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        runCatching { withContext(Dispatchers.IO) { repository.delete(note.id) } }
+                            .onSuccess { deleteTarget = null; reload() }
+                            .onFailure { error = it.message ?: "Unable to delete record" }
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
         )
     }
 
@@ -194,10 +208,27 @@ fun MoneyNotesScreen(
             onSave = { payment ->
                 scope.launch {
                     runCatching { withContext(Dispatchers.IO) { repository.recordPayment(note.id, payment) } }
-                        .onSuccess { paymentTarget = null; reload() }
+                        .onSuccess { successfulPayment = note.copy(payments = note.payments + payment) to payment; paymentTarget = null; reload() }
                         .onFailure { error = it.message ?: "Unable to record payment" }
                 }
             },
+        )
+    }
+
+    successfulPayment?.let { (updated, payment) ->
+        val balance = updated.balance(today)
+        AlertDialog(
+            onDismissRequest = { successfulPayment = null },
+            title = { Text("Payment recorded") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Paid: ${formatMoney(payment.amountPaise)} on ${payment.date}")
+                    Text("Remaining principal: ${formatMoney(balance.principalPaise)}")
+                    Text("Interest due: ${formatMoney(balance.unpaidInterestPaise)}")
+                    Text("Total outstanding: ${formatMoney(balance.totalPaise)}")
+                }
+            },
+            confirmButton = { TextButton(onClick = { successfulPayment = null }) { Text("Done") } },
         )
     }
 
