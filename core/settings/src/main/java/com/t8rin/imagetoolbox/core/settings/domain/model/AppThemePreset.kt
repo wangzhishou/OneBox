@@ -78,7 +78,7 @@ data class AppThemePreset(
         /** 组件圆角缩放上限(200%) */
         const val MAX_CORNER_RADIUS_SCALE = 2f
 
-        /** 锐紫单色种子：四色全同 #A63AE1，配 0% 直角与实心无背景。 */
+        /** 锐紫的主色、次要色和第三色共用同一颗种子。 */
         private const val SHARP_VIOLET_SEED = 0xFFA63AE1
 
         /** 云线主题壁纸（R2 `themes/cloud-pastel.webp`） */
@@ -156,7 +156,7 @@ data class AppThemePreset(
         )
 
         /**
-         * 3. 锐紫：四色全同 #A63AE1 + 0% 直角 + 实心无玻璃无背景，极简利落风格。
+         * 3. 锐紫：白底搭配 #A63AE1，保留直角，关闭玻璃与渐变。
          */
         val SharpViolet = AppThemePreset(
             id = "builtin_sharp_violet",
@@ -165,7 +165,7 @@ data class AppThemePreset(
                 primary   = SHARP_VIOLET_SEED,
                 secondary = SHARP_VIOLET_SEED,
                 tertiary  = SHARP_VIOLET_SEED,
-                surface   = SHARP_VIOLET_SEED,
+                surface   = 0xFFFFFFFF,
             ),
             nightMode = NightMode.System,
             isDynamicColors = false,
