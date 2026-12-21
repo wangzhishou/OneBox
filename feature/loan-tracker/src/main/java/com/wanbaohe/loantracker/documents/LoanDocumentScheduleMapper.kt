@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter
  * A UI-ready instalment. Financial values are copied from the source PDF row;
  * this mapper never recomputes principal, interest, EMI, or balances.
  */
-internal data class LoanDatedInstallment(
+data class LoanDatedInstallment(
     val date: String,
     val amount: Long,
     val installmentNumber: Int,
