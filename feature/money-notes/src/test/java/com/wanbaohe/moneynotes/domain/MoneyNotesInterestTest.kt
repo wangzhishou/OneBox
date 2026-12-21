@@ -19,16 +19,16 @@ class MoneyNotesInterestTest {
     )
 
     @Test
-    fun annualRateAccruesOnStartDateAndExcludesAsOfDate() {
+    fun annualRateAccruesFromStartDateAndExcludesAsOfDate() {
         val balance = MoneyNotesInterest.calculate(note(), LocalDate.parse("2026-11-01"))
         assertEquals(9_000_000L, balance.principalPaise)
-        assertEquals(11_096L, balance.unpaidInterestPaise)
+        assertEquals(11_466L, balance.unpaidInterestPaise)
     }
 
     @Test
     fun interestOnlyPaymentDoesNotReducePrincipal() {
         val payment = MoneyNotePayment(
-            amountPaise = 11_096L,
+            amountPaise = 11_466L,
             date = LocalDate.parse("2026-11-01"),
             allocation = MoneyNotePaymentAllocation.INTEREST_ONLY,
         )
@@ -46,7 +46,7 @@ class MoneyNotesInterestTest {
         )
         val balance = MoneyNotesInterest.calculate(note(listOf(payment)), LocalDate.parse("2026-11-01"))
         assertEquals(8_000_000L, balance.principalPaise)
-        assertEquals(10_110L, balance.unpaidInterestPaise)
+        assertEquals(10_808L, balance.unpaidInterestPaise)
     }
 
     @Test
@@ -67,7 +67,6 @@ class MoneyNotesInterestTest {
         }
     }
 
-    
     @Test
     fun paymentOnStartDateIsAppliedWithoutAccruingInterest() {
         val payment = MoneyNotePayment(
@@ -81,10 +80,10 @@ class MoneyNotesInterestTest {
     }
 
     @Test
-    fun firstAccrualDayIsTheDayAfterStartDate() {
-        val balance = MoneyNotesInterest.calculate(note(), LocalDate.parse("2026-10-02"))
-        assertEquals(0L, balance.unpaidInterestPaise)
-        val nextDay = MoneyNotesInterest.calculate(note(), LocalDate.parse("2026-10-03"))
+    fun firstAccrualDayIsTheStartDateAndAsOfDateIsExcluded() {
+        val startDate = MoneyNotesInterest.calculate(note(), LocalDate.parse("2026-10-01"))
+        assertEquals(0L, startDate.unpaidInterestPaise)
+        val nextDay = MoneyNotesInterest.calculate(note(), LocalDate.parse("2026-10-02"))
         assertEquals(370L, nextDay.unpaidInterestPaise)
     }
 
@@ -96,7 +95,7 @@ class MoneyNotesInterestTest {
             allocation = MoneyNotePaymentAllocation.BOTH,
         )
         val balance = MoneyNotesInterest.calculate(note(listOf(payment)), LocalDate.parse("2026-10-16"))
-        assertEquals(8_985_178L, balance.principalPaise)
+        assertEquals(8_985_548L, balance.principalPaise)
         assertEquals(0L, balance.unpaidInterestPaise)
     }
 }
