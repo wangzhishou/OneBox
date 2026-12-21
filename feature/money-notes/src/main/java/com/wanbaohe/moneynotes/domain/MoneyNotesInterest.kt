@@ -83,7 +83,7 @@ object MoneyNotesInterest {
         // This prevents a newly entered backdated payment from making a later
         // already-recorded repayment exceed the balance that existed that day.
         val ordered = (note.payments + payment)
-            .sortedWith(compareBy<MoneyNotePayment> { it.date }.thenBy { it.id })
+            .sortedBy { it.date }
         var prefix = note.copy(payments = emptyList())
         ordered.forEach { entry ->
             require(!entry.date.isAfter(asOf)) { "Payment date cannot be in the future" }
