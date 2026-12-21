@@ -141,6 +141,11 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
                 ) {
+                    // 列表样式 / 显示字体 / 文字大小 是高频操作, 提到最上面;
+                    // 主题预设与日夜模式在顶栏调色盘弹窗里也有入口, 放后面不影响到达
+                    ItemListStyleSetting()
+                    FontFamilySettingSection()
+                    FontSizeSettingSection(settingsComponent)
                     StartEntrySettingItem()
                     ThemePresetSelector(
                         onNavigateToThemeSettings = {
@@ -155,9 +160,6 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     if (!FlavorType.fromName().isOverseas) {
                         MiniProgramSettingItem()
                     }
-                    ItemListStyleSetting()
-                    FontFamilySettingSection()
-                    FontSizeSettingSection(settingsComponent)
                     ConfettiSettingItem(component)
                 }
             }
