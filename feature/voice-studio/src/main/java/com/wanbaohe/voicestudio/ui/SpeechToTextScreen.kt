@@ -41,13 +41,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexJustifyContent
 import androidx.compose.foundation.layout.FlexWrap
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -101,8 +99,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
@@ -113,6 +109,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextFieldVisualPreset
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
+import com.wanbaohe.core.ui.widget.system.SelectorField
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SttProviderType
 import com.wanbaohe.voicestudio.component.VoiceStudioComponent
@@ -135,8 +132,6 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
     val context = LocalContext.current
     val recognition = component.recognition
     var micPermanentlyDenied by remember { mutableStateOf(false) }
-    var languageSheetVisible by remember { mutableStateOf(false) }
-    var providerSheetVisible by remember { mutableStateOf(false) }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -156,30 +151,32 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
         if (it != null) component.deliver(false, it)
     }
 
-    // 顶部轻态上下文栏：识别语种 + 当前识别引擎（左对齐，与原型一致）
-    FlexBox(
+    // 顶部下拉选择器：识别语种 + 识别引擎
+    val sttProviderEntries = remember(state.sttProviders, state.selectedSttProvider) {
+        state.sttProviders.map { it.providerType }.ifEmpty { listOf(state.selectedSttProvider) }
+    }
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        config = {
-            wrap(FlexWrap.Wrap)
-            justifyContent(FlexJustifyContent.Start)
-            columnGap(8.dp)
-            rowGap(8.dp)
-        },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        StudioContextChip(
-            icon = Icons.Outlined.LinePublic,
-            label = sttLanguageLabel(state.sttLanguageTag),
-            onClick = { languageSheetVisible = true },
+        SelectorField(
+            selected = state.sttLanguageTag,
+            options = STT_LANGUAGE_OPTIONS,
+            optionLabel = { sttLanguageLabel(it) },
+            onSelect = recognition::selectLanguage,
+            leadingIcon = Icons.Outlined.LinePublic,
             enabled = !state.isRecognizing,
+            modifier = Modifier.weight(1f),
         )
-        StudioContextChip(
-            icon = Icons.Outlined.LineSettings,
-            label = sttProviderLabel(state.selectedSttProvider),
-            onClick = {
-                if (state.sttProviders.size > 1) providerSheetVisible = true
-                else component.selectTab(VoiceStudioTab.SETTINGS)
-            },
+        SelectorField(
+            selected = state.selectedSttProvider,
+            options = sttProviderEntries,
+            optionLabel = { sttProviderLabel(it) },
+            onSelect = recognition::select,
+            leadingIcon = Icons.Outlined.LineSettings,
             enabled = !state.isRecognizing,
+            modifier = Modifier.weight(1f),
         )
     }
 
@@ -284,55 +281,6 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
             title = stringResource(R.string.voice_studio_import_media),
             subtitle = stringResource(R.string.voice_studio_import),
             onClick = { picker.launch(arrayOf("audio/*", "video/*")) },
-        )
-    }
-
-    val sttProviderEntries = remember(state.sttProviders) {
-        state.sttProviders.map { it.providerType }
-    }
-    EnhancedModalBottomSheet(
-        visible = providerSheetVisible,
-        onDismiss = { providerSheetVisible = it },
-        title = stringResource(R.string.voice_studio_tab_stt),
-    ) {
-        DataSelector(
-            value = state.selectedSttProvider,
-            onValueChange = {
-                recognition.select(it)
-                providerSheetVisible = false
-            },
-            entries = sttProviderEntries,
-            title = null,
-            titleIcon = null,
-            itemContentText = { type -> sttProviderLabel(type) },
-            canExpand = false,
-            wrapItems = true,
-            behaveAsContainer = false,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            modifier = Modifier.navigationBarsPadding(),
-        )
-    }
-
-    EnhancedModalBottomSheet(
-        visible = languageSheetVisible,
-        onDismiss = { languageSheetVisible = it },
-        title = stringResource(R.string.voice_studio_language_auto),
-    ) {
-        DataSelector(
-            value = state.sttLanguageTag,
-            onValueChange = {
-                recognition.selectLanguage(it)
-                languageSheetVisible = false
-            },
-            entries = STT_LANGUAGE_OPTIONS,
-            title = null,
-            titleIcon = null,
-            itemContentText = { tag -> sttLanguageLabel(tag) },
-            canExpand = false,
-            wrapItems = true,
-            behaveAsContainer = false,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            modifier = Modifier.navigationBarsPadding(),
         )
     }
 }
