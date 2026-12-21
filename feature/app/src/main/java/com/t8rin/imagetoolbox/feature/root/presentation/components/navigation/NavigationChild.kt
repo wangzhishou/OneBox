@@ -212,6 +212,8 @@ import com.wanbaohe.blog.screen.FeedbackScreen
 import com.wanbaohe.bookkeeping.router.BookkeepingRouterScreen
 import com.wanbaohe.moneynotes.data.MoneyNotesRepository
 import com.wanbaohe.moneynotes.ui.MoneyNotesScreen
+import com.wanbaohe.loantracker.data.LoanTrackerRepository
+import com.wanbaohe.loantracker.ui.LoanTrackerScreen
 import com.wanbaohe.bookkeeping.router.screenLogic.BookkeepingRouterComponent
 import com.wanbaohe.recordcenter.router.RecordCenterRouterScreen
 import com.wanbaohe.recordcenter.router.screenLogic.RecordCenterRouterComponent
@@ -307,6 +309,14 @@ sealed interface NavigationChild {
     ) : NavigationChild {
         @Composable
         override fun Content() = MoneyNotesScreen(repository = repository, onBack = onBack)
+    }
+
+    class LoanTracker(
+        private val repository: LoanTrackerRepository,
+        private val onBack: () -> Unit,
+    ) : NavigationChild {
+        @Composable
+        override fun Content() = LoanTrackerScreen(repository = repository, onBack = onBack)
     }
 
     class Cipher(private val component: CipherComponent) : NavigationChild {
