@@ -40,7 +40,10 @@ object MoneyNotesInterest {
             .filter { !it.date.isAfter(asOf) }
             .sortedBy { it.date }
             .forEach { payment ->
-                if (payment.date.isAfter(cursor)) accrueUntil(payment.date)
+                if (!payment.date.isBefore(cursor)) {
+                    accrueUntil(payment.date)
+                    cursor = payment.date.plusDays(1)
+                }
                 var remaining = payment.amountPaise
                 when (payment.allocation) {
                     MoneyNotePaymentAllocation.INTEREST_ONLY -> {
