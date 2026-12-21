@@ -78,14 +78,25 @@ object MoneyNotesInterest {
         require(payment.amountPaise > 0L) { "Payment amount must be greater than zero" }
         require(!payment.date.isAfter(asOf)) { "Payment date cannot be in the future" }
         require(!payment.date.isBefore(note.startDate)) { "Payment date cannot be before the loan start date" }
-        val before = note.balance(payment.date)
-        when (payment.allocation) {
-            MoneyNotePaymentAllocation.INTEREST_ONLY ->
-                require(payment.amountPaise <= before.unpaidInterestPaise) { "Payment exceeds accrued interest" }
-            MoneyNotePaymentAllocation.PRINCIPAL_ONLY ->
-                require(payment.amountPaise <= before.principalPaise) { "Payment exceeds remaining principal" }
-            MoneyNotePaymentAllocation.BOTH ->
-                require(payment.amountPaise <= before.totalPaise) { "Payment exceeds the total outstanding amount" }
+
+        // Validate the complete chronological ledger, not only the new payment.
+        // This prevents a newly entered backdated payment from making a later
+        // already-recorded repayment exceed the balance that existed that day.
+        val ordered = (note.payments + payment)
+            .sortedWith(compareBy<MoneyNotePayment> { it.date }.thenBy { it.id })
+        var prefix = note.copy(payments = emptyList())
+        ordered.forEach { entry ->
+            require(!entry.date.isAfter(asOf)) { "Payment date cannot be in the future" }
+            val before = prefix.balance(entry.date)
+            when (entry.allocation) {
+                MoneyNotePaymentAllocation.INTEREST_ONLY ->
+                    require(entry.amountPaise <= before.unpaidInterestPaise) { "Payment exceeds accrued interest" }
+                MoneyNotePaymentAllocation.PRINCIPAL_ONLY ->
+                    require(entry.amountPaise <= before.principalPaise) { "Payment exceeds remaining principal" }
+                MoneyNotePaymentAllocation.BOTH ->
+                    require(entry.amountPaise <= before.totalPaise) { "Payment exceeds the total outstanding amount" }
+            }
+            prefix = prefix.copy(payments = prefix.payments + entry)
         }
     }
 }
