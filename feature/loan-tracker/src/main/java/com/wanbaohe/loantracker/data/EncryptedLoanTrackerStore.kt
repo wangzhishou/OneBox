@@ -82,7 +82,8 @@ class EncryptedLoanTrackerStore @Inject constructor(
                     .put("source", row.source.name)
                     .put("status", row.status.name)
                     .put("rescheduledDate", row.rescheduledDate?.toString() ?: JSONObject.NULL)
-                    .put("amountOverridePaise", row.amountOverridePaise ?: JSONObject.NULL))
+                    .put("amountOverridePaise", row.amountOverridePaise ?: JSONObject.NULL)
+                    .put("paidAmountPaise", row.paidAmountPaise))
             }
             val payments = JSONArray()
             loan.payments.forEach { payment ->
@@ -134,6 +135,7 @@ class EncryptedLoanTrackerStore @Inject constructor(
                     status = LoanInstallmentStatus.valueOf(row.optString("status", LoanInstallmentStatus.UPCOMING.name)),
                     rescheduledDate = row.optString("rescheduledDate").takeIf { it.isNotBlank() && it != "null" }?.let(LocalDate::parse),
                     amountOverridePaise = if (row.isNull("amountOverridePaise")) null else row.optLong("amountOverridePaise"),
+                    paidAmountPaise = row.optLong("paidAmountPaise", 0L),
                 )
             }
             val paymentArray = item.optJSONArray("payments") ?: JSONArray()
