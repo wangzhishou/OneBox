@@ -244,31 +244,7 @@ fun LoanTrackerScreen(
                         DropdownMenuItem(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(checked = remindersEnabled, onCheckedChange = { enabled ->
-                                        if (enabled && Build.VERSION.SDK_INT >= 33 &&
-                                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                                        ) {
-                                            reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                        } else {
-                                            remindersEnabled = enabled
-                                            LoanEmiReminderScheduler.setEnabled(context, enabled, loans)
-                                        }
-                                    })
-                                    Text("EMI reminders")
-                                }
-                            },
-                            onClick = {
-                                val enabled = !remindersEnabled
-                                if (enabled && Build.VERSION.SDK_INT >= 33 &&
-                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                } else {
-                                    remindersEnabled = enabled
-                                    LoanEmiReminderScheduler.setEnabled(context, enabled, loans)
-                                }
-                            },
-                        )
+                                    Checkbox(checked = remindersEnabled, onCheckedChange = null)
                         DropdownMenuItem(text = { Text("Export encrypted backup") }, onClick = {
                             overflowMenu = false
                             backupPassphrase = ""
