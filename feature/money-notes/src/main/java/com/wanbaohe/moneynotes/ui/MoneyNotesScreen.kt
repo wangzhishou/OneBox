@@ -313,7 +313,7 @@ fun MoneyNotesScreen(
                                         Icon(moneyNoteTypeIcon(note.loanType), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(10.dp).size(23.dp))
                                     }
                                     Column(Modifier.weight(1f).padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Text(note.loanType.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        Text(note.loanType.name.replace('_', ' '), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         Text(note.personName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text("Started: " + note.startDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
@@ -374,7 +374,7 @@ fun MoneyNotesScreen(
                         Icon(moneyNoteTypeIcon(note.loanType), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(9.dp))
                     }
                     Column(Modifier.weight(1f).padding(start = 9.dp)) {
-                        Text(note.loanType.label, fontWeight = FontWeight.Bold)
+                        Text(note.loanType.name.replace('_', ' '), fontWeight = FontWeight.Bold)
                         Text(note.personName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { deleteTarget = note; selected = null }) { Icon(Icons.Default.Delete, "Delete money note", tint = MaterialTheme.colorScheme.error) }
@@ -410,7 +410,7 @@ fun MoneyNotesScreen(
                             Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF15965F), modifier = Modifier.size(18.dp))
                             Column(Modifier.weight(1f).padding(start = 7.dp)) {
                                 Text(payment.note.ifBlank { payment.allocation.name.replace('_', ' ') }, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                                Text(payment.date, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(payment.date.toString(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text("-" + formatMoney(payment.amountPaise), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Color(0xFF15965F))
                         }
