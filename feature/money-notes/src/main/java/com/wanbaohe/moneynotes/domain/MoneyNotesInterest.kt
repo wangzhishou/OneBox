@@ -78,15 +78,19 @@ object MoneyNotesInterest {
         require(payment.amountPaise > 0L) { "Payment amount must be greater than zero" }
         require(!payment.date.isAfter(asOf)) { "Payment date cannot be in the future" }
         require(!payment.date.isBefore(note.startDate)) { "Payment date cannot be before the loan start date" }
+        validateLedger(note.copy(payments = note.payments + payment), asOf)
+    }
 
-        // Validate the complete chronological ledger, not only the new payment.
-        // This prevents a newly entered backdated payment from making a later
-        // already-recorded repayment exceed the balance that existed that day.
-        val ordered = (note.payments + payment)
-            .sortedBy { it.date }
+    fun validateLedger(
+        note: MoneyNote,
+        asOf: LocalDate = LocalDate.now(),
+    ) {
+        val ordered = note.payments.sortedBy { it.date }
         var prefix = note.copy(payments = emptyList())
         ordered.forEach { entry ->
+            require(entry.amountPaise > 0L) { "Payment amount must be greater than zero" }
             require(!entry.date.isAfter(asOf)) { "Payment date cannot be in the future" }
+            require(!entry.date.isBefore(note.startDate)) { "Payment date cannot be before the loan start date" }
             val before = prefix.balance(entry.date)
             when (entry.allocation) {
                 MoneyNotePaymentAllocation.INTEREST_ONLY ->
