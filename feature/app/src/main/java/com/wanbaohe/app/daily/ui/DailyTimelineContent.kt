@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,15 +58,15 @@ import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneAll
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHealing
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioUnchecked
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
 import com.wanbaohe.app.daily.model.DailyFilterType
 import com.wanbaohe.app.daily.model.DailyHabitItem
@@ -243,14 +244,14 @@ private fun DailyTimelinePendingBar(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.LineRadioUnchecked,
+                            imageVector = Icons.Outlined.LineCheckBoxBlank,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                         Text(
                             text = todo.title,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = dailyItemTitleStyle(),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -340,20 +341,20 @@ private fun DailyTimelineCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AppTheme.dimens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
                 text = labelForTimelineKind(entry.kind),
-                style = MaterialTheme.typography.labelSmall,
-                color = contentColor,
+                style = dailyMetaLabelStyle(),
+                color = contentColor.copy(alpha = 0.7f),
                 maxLines = 1,
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 val todoItem = entry.todoItem
                 val iconBoxShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
@@ -363,7 +364,7 @@ private fun DailyTimelineCard(
                             if (todoItem != null) Modifier.minimumInteractiveComponentSize()
                             else Modifier
                         )
-                        .size(40.dp)
+                        .size(36.dp)
                         .clip(iconBoxShape)
                         .glassRegular(
                             shape = iconBoxShape,
@@ -384,16 +385,17 @@ private fun DailyTimelineCard(
                     Icon(
                         imageVector = iconForTimelineEntry(entry),
                         contentDescription = todoItem?.let { entry.title },
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(DailyCheckIconSize),
                         tint = iconTint,
                     )
                 }
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     val isDoneTodo = entry.kind == DailyTimelineKind.TODO && entry.isCompleted
+                    val contentAlpha = dailyItemContentAlpha(isDoneTodo)
                     val displayTitle = if (entry.kind == DailyTimelineKind.LIFETIME) {
                         localizedPresetEventName(entry.title, entry.isPresetCountdown)
                     } else {
@@ -401,26 +403,17 @@ private fun DailyTimelineCard(
                     }
                     Text(
                         text = displayTitle,
-                        style = (if (isDoneTodo) {
-                            MaterialTheme.typography.bodyLarge
-                        } else {
-                            MaterialTheme.typography.bodyLargeEmphasized
-                        }).copy(
-                            textDecoration = if (isDoneTodo) {
-                                TextDecoration.LineThrough
-                            } else {
-                                TextDecoration.None
-                            },
-                        ),
-                        color = contentColor,
+                        style = dailyItemTitleStyle(),
+                        color = contentColor.copy(alpha = contentAlpha),
+                        textDecoration = if (isDoneTodo) TextDecoration.LineThrough else null,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (!entry.subtitle.isNullOrBlank()) {
                         Text(
                             text = entry.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = contentColor,
+                            style = dailyItemNoteStyle(),
+                            color = contentColor.copy(alpha = dailyItemNoteAlpha(isDoneTodo)),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -430,7 +423,7 @@ private fun DailyTimelineCard(
                 if (!entry.highlightText.isNullOrBlank()) {
                     Text(
                         text = entry.highlightText,
-                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        style = dailyItemTitleStyle().copy(fontWeight = FontWeight.Medium),
                         color = when {
                             entry.isPositiveHighlight -> MaterialTheme.colorScheme.primary
                             entry.isNegativeHighlight -> contentColor
@@ -443,7 +436,7 @@ private fun DailyTimelineCard(
                         imageVector = Icons.Outlined.LineChevronRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = contentColor,
+                        tint = contentColor.copy(alpha = 0.65f),
                     )
                 }
             }
@@ -524,9 +517,9 @@ private fun themeForTimelineKind(kind: DailyTimelineKind): SectionTheme = when (
 private fun iconForTimelineEntry(entry: DailyTimelineEntry): ImageVector = when (entry.kind) {
     DailyTimelineKind.HABIT -> Icons.Outlined.LineDoneAll
     DailyTimelineKind.TODO -> if (entry.isCompleted) {
-        Icons.Outlined.LineCheckCircleOutline
+        Icons.Outlined.CheckCircle
     } else {
-        Icons.Outlined.LineRadioUnchecked
+        Icons.Outlined.LineCheckBoxBlank
     }
     DailyTimelineKind.SCHEDULE -> Icons.Outlined.LineSchedule
     DailyTimelineKind.BOOKKEEPING -> Icons.Outlined.LineBookkeeping

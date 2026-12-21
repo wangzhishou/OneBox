@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,7 +42,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -50,11 +50,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.lifetime.util.localizedPresetEventName
@@ -63,10 +69,12 @@ import com.shifenmiao.model.money.MoneyFormat
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccessTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneAll
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHealing
@@ -74,8 +82,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineHourglass
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLifetime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioUnchecked
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
+import kotlin.math.roundToInt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineToday
 import com.wanbaohe.app.daily.model.DailyBookkeepingSummary
 import com.wanbaohe.app.daily.model.DailyCountdownItem
@@ -335,11 +343,7 @@ private fun DailyHabitsCard(
                         )
                         Text(
                             text = habit.name,
-                            style = if (habit.isChecked) {
-                                MaterialTheme.typography.labelLargeEmphasized
-                            } else {
-                                MaterialTheme.typography.bodyMedium
-                            },
+                            style = dailyItemTitleStyle(),
                             color = contentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -391,6 +395,8 @@ private fun DailyTodoScheduleCard(
             } else {
                 formatMillisToTime(event.startMillis)
             }
+            val titleStyle = dailyItemTitleStyle()
+            val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
             val rowShape = ThemeCorners(14.dp)
             Row(
                 modifier = Modifier
@@ -403,29 +409,35 @@ private fun DailyTodoScheduleCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenSchedule(event.startMillis) }
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineSchedule,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = dailyFirstLineCenterAligned(titleStyle)
+                        .size(DailyCheckIconSize),
+                    tint = contentColor.copy(alpha = 0.72f),
                 )
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .alignBy(FirstBaseline),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
                     Text(
                         text = event.title,
-                        style = MaterialTheme.typography.bodyLargeEmphasized,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        maxLines = 1,
+                        style = titleStyle,
+                        color = contentColor,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (!event.location.isNullOrBlank()) {
                         Text(
                             text = event.location,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            style = dailyItemNoteStyle(),
+                            color = contentColor.copy(alpha = 0.65f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -433,15 +445,24 @@ private fun DailyTodoScheduleCard(
                 }
                 Text(
                     text = timeLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    style = dailyMetaLabelStyle(),
+                    color = contentColor.copy(alpha = 0.72f),
                     maxLines = 1,
+                    modifier = Modifier.alignBy(FirstBaseline),
                 )
             }
         }
 
         todos.forEach { todo ->
             val rowShape = ThemeCorners(14.dp)
+            val contentAlpha = dailyItemContentAlpha(todo.isCompleted)
+            val titleStyle = dailyItemTitleStyle()
+            val contentColor = MaterialTheme.colorScheme.onSurface
+            val checkTint = when {
+                todo.isCompleted -> contentColor.copy(alpha = dailyCheckAlpha(true))
+                todo.priority >= 2 -> MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
+                else -> contentColor.copy(alpha = dailyCheckAlpha(false))
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -453,14 +474,14 @@ private fun DailyTodoScheduleCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenTodoDetail(todo) }
-                    .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(start = 6.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Box(
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .size(40.dp)
+                    modifier = dailyFirstLineCenterAligned(titleStyle)
+                        .compactVerticalLayout(DailyCheckIconSize)
+                        .size(DailyCheckTouchSize)
                         .clip(ThemeCorners(percent = 50))
                         .clickable(role = Role.Checkbox) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -470,43 +491,35 @@ private fun DailyTodoScheduleCard(
                 ) {
                     Icon(
                         imageVector = if (todo.isCompleted) {
-                            Icons.Outlined.LineCheckCircleOutline
+                            Icons.Outlined.CheckCircle
                         } else {
-                            Icons.Outlined.LineRadioUnchecked
+                            Icons.Outlined.LineCheckBoxBlank
                         },
                         contentDescription = todo.title,
-                        modifier = Modifier.size(20.dp),
-                        tint = when {
-                            todo.isCompleted -> MaterialTheme.colorScheme.primary
-                            todo.priority >= 2 -> MaterialTheme.colorScheme.error
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        modifier = Modifier.size(DailyCheckIconSize),
+                        tint = checkTint,
                     )
                 }
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .alignBy(FirstBaseline),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
                     Text(
                         text = todo.title,
-                        style = (if (todo.isCompleted) {
-                            MaterialTheme.typography.bodyLarge
-                        } else {
-                            MaterialTheme.typography.bodyLargeEmphasized
-                        }).copy(
-                            textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
-                        ),
-                        color = if (todo.isCompleted) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
+                        style = titleStyle,
+                        color = contentColor.copy(alpha = contentAlpha),
+                        textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else null,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (!todo.note.isNullOrBlank()) {
                         Text(
                             text = todo.note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = dailyItemNoteStyle(),
+                            color = contentColor.copy(alpha = dailyItemNoteAlpha(todo.isCompleted)),
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -515,37 +528,38 @@ private fun DailyTodoScheduleCard(
 
                 if (todo.isOverdue) {
                     Box(
-                        modifier = Modifier
+                        modifier = dailyFirstLineCenterAligned(titleStyle)
                             .glassBackground(
                                 style = GlassStyle.Medium,
                                 shape = ThemeCorners(8.dp),
                                 color = MaterialTheme.colorScheme.errorContainer,
                                 borderWidth = 0.dp,
                             )
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
                     ) {
                         Text(
                             text = stringResource(CoreR.string.daily_todo_overdue),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = dailyMetaLabelStyle(),
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             maxLines = 1,
                         )
                     }
                 } else if (todo.hasDueTime && todo.dueDateMillis != null) {
                     Row(
+                        modifier = dailyFirstLineCenterAligned(titleStyle),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.LineAccessTime,
                             contentDescription = null,
                             modifier = Modifier.size(12.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = contentColor.copy(alpha = 0.7f * contentAlpha),
                         )
                         Text(
                             text = formatMillisToTime(todo.dueDateMillis),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = dailyMetaLabelStyle(),
+                            color = contentColor.copy(alpha = 0.7f * contentAlpha),
                             maxLines = 1,
                         )
                     }
@@ -736,13 +750,13 @@ private fun DailyWeightHealthCard(
                     ) {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = dailyItemNoteStyle(),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
                             maxLines = 1,
                         )
                         Text(
                             text = valDisplay,
-                            style = MaterialTheme.typography.titleSmallEmphasized,
+                            style = dailyItemTitleStyle().copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                         )
@@ -840,6 +854,7 @@ private fun DailyBookkeepingCard(
                 BookkeepingRecordType.EXCLUDED -> MaterialTheme.colorScheme.onSurfaceVariant
             }
             val rowShape = ThemeCorners(14.dp)
+            val contentColor = MaterialTheme.colorScheme.onSurface
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -851,39 +866,45 @@ private fun DailyBookkeepingCard(
                         borderWidth = 0.dp,
                     )
                     .clickable(onClick = onOpenBookkeeping)
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
                     Text(
                         text = rec.categoryName,
-                        style = MaterialTheme.typography.bodyLargeEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = dailyItemTitleStyle(),
+                        color = contentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (!rec.note.isNullOrBlank()) {
                         Text(
                             text = rec.note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = dailyItemNoteStyle(),
+                            color = contentColor.copy(alpha = dailyItemNoteAlpha()),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
-                Column(horizontalAlignment = Alignment.End) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
                     Text(
                         text = sign + MoneyFormat.amount(rec.amountCents, currency),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        style = dailyItemTitleStyle().copy(fontWeight = FontWeight.Medium),
                         color = amountColor,
                         maxLines = 1,
                     )
                     Text(
                         text = formatMillisToTime(rec.happenedAt),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = dailyMetaLabelStyle(),
+                        color = contentColor.copy(alpha = 0.65f),
                         maxLines = 1,
                     )
                 }
@@ -896,8 +917,8 @@ private fun DailyBookkeepingCard(
                     CoreR.string.daily_bookkeeping_more_count,
                     summary.records.size - visibleRecords.size,
                 ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                 modifier = Modifier
                     .clip(ThemeCorners(8.dp))
                     .clickable(onClick = onOpenBookkeeping)
@@ -931,6 +952,7 @@ private fun DailyNotesCard(
 
         notes.forEach { note ->
             val rowShape = ThemeCorners(14.dp)
+            val contentColor = MaterialTheme.colorScheme.onSurface
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -942,8 +964,8 @@ private fun DailyNotesCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenNote(note) }
-                    .padding(AppTheme.dimens.cardContentPadding),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -952,8 +974,8 @@ private fun DailyNotesCard(
                 ) {
                     Text(
                         text = note.title,
-                        style = MaterialTheme.typography.bodyLargeEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = dailyItemTitleStyle(),
+                        color = contentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
@@ -962,22 +984,22 @@ private fun DailyNotesCard(
                         Icon(
                             imageVector = Icons.Outlined.LineLock,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp),
+                            tint = contentColor.copy(alpha = 0.65f),
                         )
                     }
                     Text(
                         text = formatMillisToTime(note.updatedAt),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = dailyMetaLabelStyle(),
+                        color = contentColor.copy(alpha = 0.65f),
                         maxLines = 1,
                     )
                 }
                 if (note.preview.isNotBlank() && !note.requiresAuth) {
                     Text(
                         text = note.preview,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = dailyItemNoteStyle(),
+                        color = contentColor.copy(alpha = dailyItemNoteAlpha()),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1034,19 +1056,19 @@ private fun DailyLifetimeCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenCountdown(cd.id) }
-                    .padding(AppTheme.dimens.cardContentPadding),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     imageVector = if (cd.isToday) Icons.Outlined.LineCelebration else Icons.Outlined.LineHourglass,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(DailyCheckIconSize),
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     text = localizedPresetEventName(cd.name, cd.isPreset),
-                    style = MaterialTheme.typography.bodyLargeEmphasized,
+                    style = dailyItemTitleStyle(),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1060,11 +1082,11 @@ private fun DailyLifetimeCard(
                             color = badgeBg,
                             borderWidth = 0.dp,
                         )
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
                 ) {
                     Text(
                         text = statusText,
-                        style = MaterialTheme.typography.labelSmallEmphasized,
+                        style = dailyMetaLabelStyle(),
                         color = badgeFg,
                         maxLines = 1,
                     )
@@ -1209,9 +1231,9 @@ private fun DailySectionContainer(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
-            // 分组之间靠顶距拉开：与组内 12dp 形成清晰归属感
+            // 分组之间靠顶距拉开：与组内 8dp 形成清晰归属感
             .padding(top = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         content()
     }
@@ -1282,6 +1304,56 @@ private fun DailyCardAddButton(
         )
     }
 }
+
+internal val DailyCheckIconSize: Dp = 18.dp
+private val DailyCheckTouchSize: Dp = 36.dp
+private const val DAILY_FIRST_LINE_GLYPH_CENTER_RATIO = 0.37f
+
+/** 与待办事项卡片列表对齐的正文标题样式（14sp 常规体）。 */
+@Composable
+internal fun dailyItemTitleStyle(): TextStyle = MaterialTheme.typography.bodyMedium
+
+/** 与待办事项卡片列表对齐的备注/副文案样式（11sp 淡色）。 */
+@Composable
+internal fun dailyItemNoteStyle(): TextStyle = MaterialTheme.typography.labelSmall
+
+/** 与待办事项对齐的元信息小号字（时间、逾期、倒数日等，labelSmall × 0.85）。 */
+@Composable
+internal fun dailyMetaLabelStyle(): TextStyle =
+    MaterialTheme.typography.labelSmall.copy(
+        fontSize = MaterialTheme.typography.labelSmall.fontSize * 0.85f,
+    )
+
+internal fun dailyItemContentAlpha(isCompleted: Boolean = false): Float =
+    if (isCompleted) 0.45f else 1f
+
+internal fun dailyItemNoteAlpha(isCompleted: Boolean = false): Float =
+    0.55f * dailyItemContentAlpha(isCompleted)
+
+internal fun dailyCheckAlpha(isCompleted: Boolean): Float =
+    if (isCompleted) 0.45f else 0.68f
+
+@Composable
+internal fun RowScope.dailyFirstLineCenterAligned(
+    textStyle: TextStyle,
+    modifier: Modifier = Modifier,
+): Modifier {
+    val glyphCenterAboveBaselinePx = with(LocalDensity.current) {
+        textStyle.fontSize.toPx() * DAILY_FIRST_LINE_GLYPH_CENTER_RATIO
+    }
+    return modifier.alignBy { measured ->
+        (measured.measuredHeight / 2f + glyphCenterAboveBaselinePx).roundToInt()
+    }
+}
+
+private fun Modifier.compactVerticalLayout(reportedHeight: Dp): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val layoutHeight = reportedHeight.roundToPx().coerceAtMost(placeable.height)
+        layout(placeable.width, layoutHeight) {
+            placeable.placeRelative(0, (layoutHeight - placeable.height) / 2)
+        }
+    }
 
 internal fun formatMillisToTime(millis: Long): String {
     return Instant.ofEpochMilli(millis)
