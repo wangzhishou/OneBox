@@ -132,6 +132,26 @@ class LoanTrackerTest {
         assertEquals(schedule.sumOf { it.remainingAmountPaise }, LoanTrackerMath.calculatePendingTotal(schedule))
     }
 
+
+    @Test
+    fun payingLaterInstallmentDoesNotSkipEarlierUnpaidInstallment() {
+        val loan = sampleLoan()
+        val second = loan.schedule().first { it.installmentNumber == 2 }
+        val updated = LoanTrackerMath.recordPayment(
+            loan = loan,
+            installment = second,
+            amountPaise = second.amountPaise,
+            date = second.dueDate,
+            note = "Out-of-order payment",
+        )
+        assertEquals(0, updated.paymentsMade)
+        assertEquals(loan.nextDueDate, updated.nextDueDate)
+        val schedule = updated.schedule()
+        assertEquals(1, schedule.first { it.status != LoanInstallmentStatus.PAID }.installmentNumber)
+        assertEquals(LoanInstallmentStatus.PAID, schedule.first { it.installmentNumber == 2 }.status)
+        assertEquals(schedule.size, schedule.map { it.installmentNumber }.distinct().size)
+    }
+
     @Test
     fun progressIsClampedAndReflectsPrincipalReduction() {
         val loan = sampleLoan().copy(outstandingPrincipalPaise = 2_500_000L)
