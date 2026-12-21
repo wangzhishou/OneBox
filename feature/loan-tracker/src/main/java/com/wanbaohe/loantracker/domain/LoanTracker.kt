@@ -5,7 +5,7 @@ import java.math.RoundingMode
 import java.time.LocalDate
 import java.util.UUID
 
-enum class LoanInstallmentStatus { UPCOMING, OVERDUE, PAID }
+enum class LoanInstallmentStatus { UPCOMING, PARTIALLY_PAID, OVERDUE, PAID }
 enum class LoanScheduleSource { ESTIMATED, LENDER_DOCUMENT }
 
 data class LoanTrackerPayment(
@@ -36,9 +36,11 @@ data class LoanTrackerInstallment(
     val status: LoanInstallmentStatus = LoanInstallmentStatus.UPCOMING,
     val rescheduledDate: LocalDate? = null,
     val amountOverridePaise: Long? = null,
+    val paidAmountPaise: Long = 0L,
 ) {
     val effectiveDate: LocalDate get() = rescheduledDate ?: dueDate
     val effectiveAmountPaise: Long get() = amountOverridePaise ?: amountPaise
+    val remainingAmountPaise: Long get() = (effectiveAmountPaise - paidAmountPaise).coerceAtLeast(0L)
 }
 
 data class LoanTrackerLoan(
@@ -69,7 +71,7 @@ data class LoanTrackerLoan(
         require(totalPayments in 0..600)
         require(totalPayments == 0 || paymentsMade <= totalPayments) { "Paid installments cannot exceed loan tenure" }
         require(installments.map { it.installmentNumber }.distinct().size == installments.size)
-        require(installments.all { it.amountPaise >= 0L && it.principalPaise >= 0L && it.interestPaise >= 0L })
+        require(installments.all { it.amountPaise >= 0L && it.principalPaise >= 0L && it.interestPaise >= 0L && it.paidAmountPaise >= 0L })
     }
 
     val progress: Float
@@ -83,8 +85,12 @@ data class LoanTrackerLoan(
             .longValueExact()
 
     fun schedule(): List<LoanTrackerInstallment> {
-        if (installments.isNotEmpty()) return installments.sortedBy { it.installmentNumber }
-        if (outstandingPrincipalPaise == 0L || monthlyEmiPaise == 0L) return emptyList()
+        if (installments.any { it.source == LoanScheduleSource.LENDER_DOCUMENT }) {
+            return installments.sortedBy { it.installmentNumber }
+        }
+        val paidRows = installments.filter { it.status == LoanInstallmentStatus.PAID }
+            .sortedBy { it.installmentNumber }
+        if (outstandingPrincipalPaise == 0L || monthlyEmiPaise == 0L) return paidRows
         val maxMonths = if (totalPayments > 0) (totalPayments - paymentsMade).coerceAtLeast(0) else 600
         if (maxMonths == 0) return emptyList()
         var balance = outstandingPrincipalPaise
@@ -112,7 +118,17 @@ data class LoanTrackerLoan(
             balance = closing
             month++
         }
-        return rows
+        val savedByNumber = installments.associateBy { it.installmentNumber }
+        val merged = rows.map { generated ->
+            val saved = savedByNumber[generated.installmentNumber] ?: return@map generated
+            generated.copy(
+                status = saved.status,
+                rescheduledDate = saved.rescheduledDate,
+                amountOverridePaise = saved.amountOverridePaise,
+                paidAmountPaise = saved.paidAmountPaise,
+            )
+        }
+        return paidRows + merged
     }
 
     fun nextUnpaidDueDate(today: LocalDate = LocalDate.now()): LocalDate? =
@@ -129,7 +145,7 @@ data class LoanTrackerLoan(
 object LoanTrackerMath {
     fun calculatePendingTotal(installments: List<LoanTrackerInstallment>): Long =
         installments.filter { it.status != LoanInstallmentStatus.PAID }
-            .fold(0L) { total, row -> Math.addExact(total, row.effectiveAmountPaise) }
+            .fold(0L) { total, row -> Math.addExact(total, row.remainingAmountPaise) }
 
     fun calculateEstimatedRemainingInterest(loan: LoanTrackerLoan): Long =
         loan.schedule().fold(0L) { total, row -> Math.addExact(total, row.interestPaise) }
@@ -143,10 +159,26 @@ object LoanTrackerMath {
     ): LoanTrackerLoan {
         require(amountPaise > 0L) { "Payment must be greater than zero" }
         require(date >= loan.startDate) { "Payment date cannot be before the loan start date" }
-        val interestDue = installment.interestPaise
-        val interestPaid = minOf(amountPaise, interestDue)
+        require(installment.status != LoanInstallmentStatus.PAID) { "This installment is already paid" }
+        val interestAlreadyPaid = loan.payments
+            .filter { it.installmentDate == installment.dueDate }
+            .sumOf { it.interestPortionPaise }
+        val interestRemaining = (installment.interestPaise - interestAlreadyPaid).coerceAtLeast(0L)
+        val interestPaid = minOf(amountPaise, interestRemaining)
         val principalPaid = minOf((amountPaise - interestPaid).coerceAtLeast(0L), loan.outstandingPrincipalPaise)
-        require(principalPaid + interestPaid <= amountPaise)
+        require(Math.addExact(interestPaid, principalPaid) == amountPaise) {
+            "Payment exceeds the remaining principal and interest"
+        }
+        val paidTotal = Math.addExact(installment.paidAmountPaise, amountPaise)
+        val isFullyPaid = paidTotal >= installment.effectiveAmountPaise
+        val updatedRows = loan.schedule().map { row ->
+            if (row.installmentNumber == installment.installmentNumber) {
+                row.copy(
+                    status = if (isFullyPaid) LoanInstallmentStatus.PAID else LoanInstallmentStatus.PARTIALLY_PAID,
+                    paidAmountPaise = paidTotal,
+                )
+            } else row
+        }
         val payment = LoanTrackerPayment(
             date = date,
             amountPaise = amountPaise,
@@ -157,11 +189,9 @@ object LoanTrackerMath {
         )
         return loan.copy(
             outstandingPrincipalPaise = (loan.outstandingPrincipalPaise - principalPaid).coerceAtLeast(0L),
-            monthlyEmiPaise = loan.monthlyEmiPaise,
-            nextDueDate = installment.effectiveDate.plusMonths(1),
-            paymentsMade = loan.paymentsMade + 1,
-            installments = emptyList(),
+            nextDueDate = if (isFullyPaid) installment.effectiveDate.plusMonths(1) else loan.nextDueDate,
+            paymentsMade = loan.paymentsMade + if (isFullyPaid) 1 else 0,
+            installments = updatedRows,
             payments = loan.payments + payment,
         )
-    }
-}
+    }}
