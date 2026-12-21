@@ -1,0 +1,54 @@
+name: Finance feature check
+
+on:
+  push:
+    branches:
+      - feature/money-notes
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: finance-feature-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  finance-tests-and-foss-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set Swap Space
+        shell: bash
+        run: |
+          set -euo pipefail
+          SWAP=/mnt/ghswap.img
+          if ! swapon --show=NAME --noheadings | grep -qx "$SWAP"; then
+            sudo dd if=/dev/zero of="$SWAP" bs=1M count=10240 status=none
+            sudo chmod 600 "$SWAP"
+            sudo mkswap "$SWAP" >/dev/null
+            sudo swapon "$SWAP"
+          fi
+          free -h
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run Money Notes and Loan Tracker unit tests
+        run: ./gradlew :feature:money-notes:testDebugUnitTest :feature:loan-tracker:testDebugUnitTest --stacktrace
+
+      - name: Assemble FOSS debug app
+        run: ./gradlew :app:assembleFossArm64Debug --stacktrace
