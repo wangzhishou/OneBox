@@ -37,6 +37,7 @@ private const val CMD_SET_BIRTH_PLANETS = 260
 private const val CMD_AI_DIRECTOR_CUE = 261
 private const val CMD_SET_AUDIO_ENABLED = 262
 private const val CMD_RESET_CAMERA = 263
+private const val CMD_SET_THEME = 264
 
 /**
  * 全屏 C++ 3D 星座星空页面主组件：
@@ -236,6 +237,10 @@ class ConstellationComponent @AssistedInject internal constructor(
 
     fun resetCamera() {
         engineController.dispatch(CMD_RESET_CAMERA)
+    }
+
+    fun updateThemePayload(payload: ByteArray) {
+        engineController.dispatchPayload(CMD_SET_THEME, payload)
     }
 
     fun toggleAudio() {

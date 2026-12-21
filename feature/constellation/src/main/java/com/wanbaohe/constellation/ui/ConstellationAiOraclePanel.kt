@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -28,7 +27,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,19 +41,15 @@ import com.wanbaohe.core.interfaces.constellation.SkySystem
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-
-private val OracleText = Color(0xFFF3F6FF)
-private val OracleSubtle = Color(0xFFB8C6E8)
-private val OracleGold = Color(0xFFFFD882)
 
 /**
- * 半透明悬浮液态玻璃 AI 星语解读浮层：
- * 仅占据屏幕下半区，保持上方 3D 星空舞台全实时可见，方便用户直观看到 AI 反向控屏效果。
+ * 半透明悬浮液态玻璃 AI 星语解读浮层（全量跟随当前系统主题配色）：
+ * 仅占据屏幕下半区，保持上方 3D 星空舞台全实时可见，方便直观看到 AI 反向控屏效果。
  */
 @Composable
 internal fun ConstellationAiOraclePanel(
     state: ConstellationUiState,
+    harmony: ConstellationThemeHarmony,
     onAsk: (String) -> Unit,
     onStop: () -> Unit,
     onClose: () -> Unit,
@@ -63,6 +57,7 @@ internal fun ConstellationAiOraclePanel(
 ) {
     val inputState = rememberTextFieldState()
     val scrollState = rememberScrollState()
+    val colorScheme = MaterialTheme.colorScheme
 
     LaunchedEffect(state.aiAnswer) {
         if (state.aiStreaming) {
@@ -109,14 +104,14 @@ internal fun ConstellationAiOraclePanel(
                     Icon(
                         imageVector = Icons.Outlined.LineAutoFix,
                         contentDescription = null,
-                        tint = OracleGold,
+                        tint = colorScheme.tertiary,
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
                         text = stringResource(R.string.constellation_ai_oracle_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = OracleText,
+                        color = colorScheme.onSurface,
                     )
                 }
                 GlassIconButton(
@@ -128,12 +123,11 @@ internal fun ConstellationAiOraclePanel(
                     Icon(
                         imageVector = Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.constellation_close),
-                        tint = OracleText,
+                        tint = colorScheme.onSurface,
                     )
                 }
             }
 
-            // 场景化快捷星语芯片
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(quickPrompts, key = { it }) { prompt ->
                     StarGlassPanel(
@@ -147,14 +141,13 @@ internal fun ConstellationAiOraclePanel(
                         Text(
                             text = prompt,
                             style = MaterialTheme.typography.labelMedium,
-                            color = OracleText,
+                            color = colorScheme.onSurface,
                             maxLines = 1,
                         )
                     }
                 }
             }
 
-            // 流式回答区域
             if (state.aiAnswer.isNotBlank() || state.aiStreaming || state.aiError != null) {
                 StarGlassPanel(
                     style = GlassStyle.Thin,
@@ -169,24 +162,23 @@ internal fun ConstellationAiOraclePanel(
                             state.aiError != null -> Text(
                                 text = state.aiError,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
+                                color = colorScheme.error,
                             )
                             state.aiAnswer.isBlank() && state.aiStreaming -> Text(
                                 text = stringResource(R.string.constellation_ai_thinking),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = OracleSubtle,
+                                color = colorScheme.onSurfaceVariant,
                             )
                             else -> Text(
                                 text = state.aiAnswer,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = OracleText,
+                                color = colorScheme.onSurface,
                             )
                         }
                     }
                 }
             }
 
-            // 自由追问输入框（使用现代 TextFieldState API）
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -200,7 +192,7 @@ internal fun ConstellationAiOraclePanel(
                         Text(
                             text = stringResource(R.string.constellation_ai_input_hint),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = OracleSubtle,
+                            color = colorScheme.onSurfaceVariant,
                         )
                     },
                 )
@@ -218,7 +210,7 @@ internal fun ConstellationAiOraclePanel(
                     Icon(
                         imageVector = if (state.aiStreaming) Icons.Outlined.LineClose else Icons.Outlined.LineSend,
                         contentDescription = stringResource(R.string.constellation_ai_send),
-                        tint = OracleGold,
+                        tint = colorScheme.primary,
                     )
                 }
             }

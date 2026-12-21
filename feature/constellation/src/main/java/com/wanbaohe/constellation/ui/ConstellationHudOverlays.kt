@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,20 +46,23 @@ import com.wanbaohe.core.interfaces.constellation.MansionProfile
 import com.wanbaohe.core.interfaces.constellation.SkySystem
 import com.wanbaohe.core.interfaces.constellation.ZodiacProfile
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import java.util.Locale
-
-private val StarlightText = Color(0xFFF3F6FF)
-private val StarlightSubtle = Color(0xFFB8C6E8)
-private val StarGold = Color(0xFFFFD882)
 
 @Composable
 internal fun CelestialStageHeader(
     state: ConstellationUiState,
+    harmony: ConstellationThemeHarmony,
+    onHeaderClick: () -> Unit,
     onFocusStar: (Int, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isChinese = Locale.getDefault().language.startsWith("zh")
+    val colorScheme = MaterialTheme.colorScheme
+    val primaryText = colorScheme.onSurface
+    val subtleText = colorScheme.onSurfaceVariant
+    val accentColor = colorScheme.primary
+    val tertiaryColor = colorScheme.tertiary
+
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -70,6 +71,9 @@ internal fun CelestialStageHeader(
             style = GlassStyle.Thin,
             shape = RoundedCornerShape(22.dp),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier
+                .clip(RoundedCornerShape(22.dp))
+                .clickable(onClick = onHeaderClick),
         ) {
             if (state.skySystem == SkySystem.EASTERN_MANSIONS && state.mode != ConstellationStageMode.SYNASTRY) {
                 val m = state.activeMansion
@@ -81,21 +85,21 @@ internal fun CelestialStageHeader(
                         text = m.charZh,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        color = StarGold,
+                        color = accentColor,
                     )
                     Column {
                         Text(
                             text = if (isChinese) "${m.charZh}宿 · ${m.determinantStarZh}" else "${m.pinyin} (${m.charZh}) · ${m.determinantStarEn}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = StarlightText,
+                            color = primaryText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "${stringResource(fourSymbolLabelRes(m.symbol))} · ${stringResource(R.string.constellation_ly_format, m.distanceLy)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = StarlightSubtle,
+                            color = subtleText,
                             maxLines = 1,
                         )
                     }
@@ -108,14 +112,14 @@ internal fun CelestialStageHeader(
                     Icon(
                         imageVector = zodiacLineIcon(state.activeSign.index),
                         contentDescription = null,
-                        tint = StarGold,
+                        tint = harmony.primary,
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
                         text = "${stringResource(zodiacNameRes(state.activeSign.index))} × ${stringResource(zodiacNameRes(state.partnerSign.index))}",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = StarlightText,
+                        color = primaryText,
                         maxLines = 1,
                     )
                     StarGlassPanel(
@@ -127,7 +131,7 @@ internal fun CelestialStageHeader(
                             text = "${state.synastry.overallScore}%",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = StarGold,
+                            color = tertiaryColor,
                         )
                     }
                 }
@@ -140,7 +144,7 @@ internal fun CelestialStageHeader(
                     Icon(
                         imageVector = zodiacLineIcon(sign.index),
                         contentDescription = null,
-                        tint = StarGold,
+                        tint = accentColor,
                         modifier = Modifier.size(24.dp),
                     )
                     Column {
@@ -148,14 +152,14 @@ internal fun CelestialStageHeader(
                             text = "${stringResource(zodiacNameRes(sign.index))} · ${stringResource(elementLabelRes(sign.element))}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = StarlightText,
+                            color = primaryText,
                             maxLines = 1,
                         )
                         val alphaLabel = if (isChinese) sign.alphaStar.nameZh else sign.alphaStar.nameEn
                         Text(
                             text = "${sign.startMonth}/${sign.startDay}–${sign.endMonth}/${sign.endDay} · $alphaLabel (${stringResource(R.string.constellation_ly_format, sign.alphaStar.distanceLy)})",
                             style = MaterialTheme.typography.labelMedium,
-                            color = StarlightSubtle,
+                            color = subtleText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -164,7 +168,7 @@ internal fun CelestialStageHeader(
             }
         }
 
-        // 单星座模式下可点击的真实主星光年胶囊条（点一下 C++ 3D 聚光灯锁星 + 播星铃）
+        // 单星座模式下可点击的真实主星光年胶囊条
         if (state.mode == ConstellationStageMode.CONSTELLATION && state.skySystem == SkySystem.WESTERN_ZODIAC) {
             Spacer(modifier = Modifier.height(8.dp))
             LazyRow(
@@ -191,13 +195,13 @@ internal fun CelestialStageHeader(
                             Icon(
                                 imageVector = Icons.Outlined.LineStar,
                                 contentDescription = null,
-                                tint = if (focused) StarGold else StarlightSubtle,
+                                tint = if (focused) accentColor else subtleText,
                                 modifier = Modifier.size(12.dp),
                             )
                             Text(
                                 text = "$starName · ${star.distanceLy} ly",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (focused) StarGold else StarlightText,
+                                color = if (focused) accentColor else primaryText,
                                 maxLines = 1,
                             )
                         }
@@ -214,14 +218,17 @@ internal fun CelestialStageHeader(
         ) {
             state.aiDirectorStatus?.let { status ->
                 Spacer(modifier = Modifier.height(8.dp))
-                AiDirectorBadge(status = status)
+                AiDirectorBadge(status = status, accentColor = tertiaryColor)
             }
         }
     }
 }
 
 @Composable
-private fun AiDirectorBadge(status: AiDirectorStatus) {
+private fun AiDirectorBadge(
+    status: AiDirectorStatus,
+    accentColor: androidx.compose.ui.graphics.Color,
+) {
     val label = when (val cue = status.cue) {
         is AiDirectorCue.FocusStar -> stringResource(R.string.constellation_ai_cue_focus_star, cue.label)
         is AiDirectorCue.MorphDepth -> stringResource(R.string.constellation_ai_cue_depth, (cue.targetDepth * 100).toInt())
@@ -244,14 +251,14 @@ private fun AiDirectorBadge(status: AiDirectorStatus) {
             Icon(
                 imageVector = Icons.Outlined.LineAutoFix,
                 contentDescription = null,
-                tint = StarGold,
+                tint = accentColor,
                 modifier = Modifier.size(14.dp),
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
-                color = StarGold,
+                color = accentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -260,11 +267,12 @@ private fun AiDirectorBadge(status: AiDirectorStatus) {
 }
 
 /**
- * 陀螺仪免摄像头寻星准星 + 实时锁定星座/星宿卡片
+ * 陀螺仪免摄像头寻星准星 + 实时锁定星座/星宿卡片（跟随主题色与互补色）
  */
 @Composable
 internal fun GyroSkyReticleOverlay(
     skySystem: SkySystem,
+    harmony: ConstellationThemeHarmony,
     lockedZodiac: ZodiacProfile,
     lockedMansion: MansionProfile,
     lockedAngleDeg: Float,
@@ -272,6 +280,7 @@ internal fun GyroSkyReticleOverlay(
     modifier: Modifier = Modifier,
 ) {
     val isChinese = Locale.getDefault().language.startsWith("zh")
+    val colorScheme = MaterialTheme.colorScheme
     val isLocked = lockedAngleDeg < 22f
     Column(
         modifier = modifier,
@@ -283,7 +292,7 @@ internal fun GyroSkyReticleOverlay(
         ) {
             Canvas(modifier = Modifier.size(112.dp)) {
                 val center = Offset(size.width / 2f, size.height / 2f)
-                val ringColor = if (isLocked) StarGold.copy(alpha = 0.85f) else StarlightSubtle.copy(alpha = 0.45f)
+                val ringColor = if (isLocked) harmony.complementary else harmony.primary.copy(alpha = 0.65f)
                 drawCircle(color = ringColor, radius = size.minDimension * 0.44f, style = Stroke(width = 1.5.dp.toPx()))
                 drawCircle(color = ringColor.copy(alpha = 0.35f), radius = size.minDimension * 0.22f, style = Stroke(width = 1.dp.toPx()))
                 val tick = 10.dp.toPx()
@@ -292,7 +301,7 @@ internal fun GyroSkyReticleOverlay(
                 drawLine(ringColor, Offset(center.x + gap, center.y), Offset(center.x + gap + tick, center.y), strokeWidth = 1.5.dp.toPx())
                 drawLine(ringColor, Offset(center.x, center.y - gap - tick), Offset(center.x, center.y - gap), strokeWidth = 1.5.dp.toPx())
                 drawLine(ringColor, Offset(center.x, center.y + gap), Offset(center.x, center.y + gap + tick), strokeWidth = 1.5.dp.toPx())
-                drawCircle(color = ringColor, radius = 2.5.dp.toPx(), center = center)
+                drawCircle(color = harmony.inverted, radius = 2.5.dp.toPx(), center = center)
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
@@ -312,7 +321,7 @@ internal fun GyroSkyReticleOverlay(
                     Icon(
                         imageVector = zodiacLineIcon(lockedZodiac.index),
                         contentDescription = null,
-                        tint = StarGold,
+                        tint = harmony.complementary,
                         modifier = Modifier.size(20.dp),
                     )
                     Column {
@@ -320,12 +329,12 @@ internal fun GyroSkyReticleOverlay(
                             text = stringResource(zodiacNameRes(lockedZodiac.index)),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = StarlightText,
+                            color = colorScheme.onSurface,
                         )
                         Text(
                             text = stringResource(R.string.constellation_gyro_tap_inspect),
                             style = MaterialTheme.typography.labelSmall,
-                            color = StarlightSubtle,
+                            color = colorScheme.onSurfaceVariant,
                         )
                     }
                 } else {
@@ -333,7 +342,7 @@ internal fun GyroSkyReticleOverlay(
                         text = lockedMansion.charZh,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = StarGold,
+                        color = harmony.complementary,
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                     Column {
@@ -341,12 +350,12 @@ internal fun GyroSkyReticleOverlay(
                             text = if (isChinese) "${lockedMansion.charZh}宿 · ${lockedMansion.determinantStarZh}" else "${lockedMansion.pinyin} · ${lockedMansion.determinantStarEn}",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = StarlightText,
+                            color = colorScheme.onSurface,
                         )
                         Text(
                             text = stringResource(R.string.constellation_gyro_tap_inspect),
                             style = MaterialTheme.typography.labelSmall,
-                            color = StarlightSubtle,
+                            color = colorScheme.onSurfaceVariant,
                         )
                     }
                 }

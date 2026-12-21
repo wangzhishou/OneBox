@@ -223,6 +223,7 @@ struct StarLine3D {
     float g = 1.0F;
     float b = 1.0F;
     float a = 1.0F;
+    float width = 2.0F;
 };
 
 struct Starfield3DScene {
@@ -235,12 +236,14 @@ struct Starfield3DScene {
     float warpFactor = 0.0F;
     float nebulaIntensity = 1.0F;
     float moodEnergy = 0.5F;
+    float isDarkTheme = 1.0F;
     bool transparentBackground = false;
 
     std::array<float, 4> bgColor{0.014F, 0.018F, 0.048F, 1.0F};
     std::array<float, 4> nebulaPrimary{0.20F, 0.36F, 0.88F, 1.0F};
     std::array<float, 4> nebulaSecondary{0.62F, 0.25F, 0.78F, 1.0F};
     std::array<float, 4> nebulaTertiary{0.16F, 0.68F, 0.74F, 1.0F};
+    std::array<float, 4> invertedCoreColor{1.0F, 0.99F, 0.96F, 1.0F};
 
     // 静态/半静态深空与星座主星
     std::uint64_t starsRevision = 0;

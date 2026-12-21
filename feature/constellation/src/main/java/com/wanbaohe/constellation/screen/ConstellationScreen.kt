@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,9 +34,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,7 +59,6 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMoon
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
@@ -69,9 +71,11 @@ import com.wanbaohe.constellation.model.ConstellationUiState
 import com.wanbaohe.constellation.ui.BirthSkyPickerSheet
 import com.wanbaohe.constellation.ui.CelestialStageHeader
 import com.wanbaohe.constellation.ui.ConstellationAiOraclePanel
+import com.wanbaohe.constellation.ui.ConstellationThemeHarmony
 import com.wanbaohe.constellation.ui.GyroSkyReticleOverlay
 import com.wanbaohe.constellation.ui.StarGlassPanel
 import com.wanbaohe.constellation.ui.SynastryPartnerSheet
+import com.wanbaohe.constellation.ui.ZodiacQuickPickerSheet
 import com.wanbaohe.constellation.ui.fourSymbolLabelRes
 import com.wanbaohe.constellation.ui.harmonicLabelRes
 import com.wanbaohe.constellation.ui.zodiacLineIcon
@@ -84,22 +88,13 @@ import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.engine.android.surface.GameSurface
 import kotlin.math.abs
 
-private val StageLightText = Color(0xFFF3F6FF)
-private val StageSubtleText = Color(0xFFB8C6E8)
-private val StageGold = Color(0xFFFFD882)
-
 /**
  * 全屏 C++ 3D 星座查询与星象舞台：
- * - 真实 3D 光年纵深视差（拖动旋转破开二维投影）
- * - 360° 全息黄道十二宫星环与出生星历落位
- * - 双人引力合盘 3D 粒子共振桥
- * - 东方二十八星宿一键切换
- * - 陀螺仪免摄像头寻星
- * - AI 反向控屏联动
+ * - 动态跟随应用主题色与深浅色（主色 / 互补色 / 反色 / 三角色实时同步至 C++ 着色器）
+ * - 真实 3D 光年纵深视差 / 360° 全息黄道星环 / 双人引力合盘 / 二十八星宿 / 陀螺仪寻星 / AI 反向控屏
  */
 @Composable
 fun ConstellationScreen(
@@ -108,6 +103,14 @@ fun ConstellationScreen(
     val state by component.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
     val immersiveState = rememberImmersiveModeState()
+    val colorScheme = MaterialTheme.colorScheme
+    val harmony = remember(colorScheme) { ConstellationThemeHarmony.fromColorScheme(colorScheme) }
+    var showQuickZodiacPicker by remember { mutableStateOf(false) }
+
+    // 主题色或深浅色变化时实时同步 主色/互补色/反色/三角色 到 C++ 3D 渲染管线
+    LaunchedEffect(harmony) {
+        component.updateThemePayload(harmony.toNativePayload())
+    }
 
     BackHandler {
         when {
@@ -138,12 +141,11 @@ fun ConstellationScreen(
         colors = topAppBarColors().copy(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
-            titleContentColor = StageLightText,
-            navigationIconContentColor = StageLightText,
-            actionIconContentColor = StageLightText,
+            titleContentColor = colorScheme.onSurface,
+            navigationIconContentColor = colorScheme.onSurface,
+            actionIconContentColor = colorScheme.onSurface,
         ),
         actions = {
-            // 西方十二宫 <-> 东方二十八星宿切换
             GlassIconButton(onClick = component::toggleSkySystem) {
                 Icon(
                     imageVector = if (state.skySystem == SkySystem.EASTERN_MANSIONS) {
@@ -152,23 +154,21 @@ fun ConstellationScreen(
                         Icons.Outlined.LineStar
                     },
                     contentDescription = stringResource(R.string.constellation_toggle_sky_system),
-                    tint = if (state.skySystem == SkySystem.EASTERN_MANSIONS) StageGold else StageLightText,
+                    tint = if (state.skySystem == SkySystem.EASTERN_MANSIONS) colorScheme.primary else colorScheme.onSurface,
                 )
             }
-            // 出生时刻星图
             GlassIconButton(onClick = { component.setBirthSheetVisible(true) }) {
                 Icon(
                     imageVector = Icons.Outlined.LineCalendar,
                     contentDescription = stringResource(R.string.constellation_birth_sky_title),
-                    tint = StageLightText,
+                    tint = colorScheme.onSurface,
                 )
             }
-            // 星铃音效开关
             GlassIconButton(onClick = component::toggleAudio) {
                 Icon(
                     imageVector = if (state.audioEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
                     contentDescription = stringResource(R.string.constellation_toggle_audio),
-                    tint = StageLightText,
+                    tint = colorScheme.onSurface,
                 )
             }
         },
@@ -178,7 +178,7 @@ fun ConstellationScreen(
                     controller = component.engineController,
                     modifier = Modifier.fillMaxSize(),
                     onSnapshot = component::updateSnapshot,
-                    translucent = false,
+                    translucent = true,
                     handleTouchInView = false,
                 )
 
@@ -196,7 +196,6 @@ fun ConstellationScreen(
             }
         },
         foreground = {
-            // 顶部悬浮星象信息与主星光年条
             AnimatedVisibility(
                 visible = !immersiveState.isImmersive,
                 enter = fadeIn() + slideInVertically { -it / 2 },
@@ -208,16 +207,24 @@ fun ConstellationScreen(
             ) {
                 CelestialStageHeader(
                     state = state,
+                    harmony = harmony,
+                    onHeaderClick = {
+                        if (state.mode == ConstellationStageMode.SYNASTRY) {
+                            component.setSynastryPickerVisible(true)
+                        } else {
+                            showQuickZodiacPicker = true
+                        }
+                    },
                     onFocusStar = component::focusStarManually,
                 )
             }
 
-            // 陀螺仪寻星中心准星与实时锁星卡片
             if (state.mode == ConstellationStageMode.GYRO_SKY) {
                 val lockedZodiac = component.allZodiacs[state.lockedSignIndex.coerceIn(0, 11)]
                 val lockedMansion = component.allMansions[state.lockedMansionIndex.coerceIn(0, 27)]
                 GyroSkyReticleOverlay(
                     skySystem = state.skySystem,
+                    harmony = harmony,
                     lockedZodiac = lockedZodiac,
                     lockedMansion = lockedMansion,
                     lockedAngleDeg = state.lockedAngleDeg,
@@ -233,7 +240,6 @@ fun ConstellationScreen(
                 )
             }
 
-            // 底部控制舱 或 半透明悬浮 AI 星语面板
             AnimatedVisibility(
                 visible = !immersiveState.isImmersive,
                 enter = fadeIn() + slideInVertically { it / 2 },
@@ -246,6 +252,7 @@ fun ConstellationScreen(
                 if (state.aiSheetVisible) {
                     ConstellationAiOraclePanel(
                         state = state,
+                        harmony = harmony,
                         onAsk = component::triggerAiReading,
                         onStop = component::stopAiReading,
                         onClose = { component.setAiSheetVisible(false) },
@@ -253,6 +260,7 @@ fun ConstellationScreen(
                 } else {
                     ConstellationBottomDock(
                         state = state,
+                        harmony = harmony,
                         allZodiacs = component.allZodiacs,
                         allMansions = component.allMansions,
                         onSelectMode = component::setMode,
@@ -283,11 +291,20 @@ fun ConstellationScreen(
         onDismiss = { component.setSynastryPickerVisible(false) },
         onSelectPartner = component::selectPartnerSign,
     )
+
+    ZodiacQuickPickerSheet(
+        visible = showQuickZodiacPicker,
+        currentSign = state.activeSign,
+        allZodiacs = component.allZodiacs,
+        onDismiss = { showQuickZodiacPicker = false },
+        onSelectSign = component::selectSign,
+    )
 }
 
 @Composable
 private fun ConstellationBottomDock(
     state: ConstellationUiState,
+    harmony: ConstellationThemeHarmony,
     allZodiacs: List<ZodiacProfile>,
     allMansions: List<MansionProfile>,
     onSelectMode: (ConstellationStageMode) -> Unit,
@@ -298,6 +315,7 @@ private fun ConstellationBottomDock(
     onSwapSynastry: () -> Unit,
     onOpenAiOracle: () -> Unit,
 ) {
+    val colorScheme = MaterialTheme.colorScheme
     val availableModes = if (state.gyroAvailable) {
         ConstellationStageMode.entries
     } else {
@@ -308,7 +326,6 @@ private fun ConstellationBottomDock(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // 上层动态上下文条：3D 纵深滑条 / 双人合盘卡片 / 黄道出生三巨头摘要
         when (state.mode) {
             ConstellationStageMode.CONSTELLATION -> {
                 StarGlassPanel(
@@ -325,7 +342,7 @@ private fun ConstellationBottomDock(
                         Text(
                             text = stringResource(R.string.constellation_depth_label),
                             style = MaterialTheme.typography.labelMedium,
-                            color = StageSubtleText,
+                            color = colorScheme.onSurfaceVariant,
                         )
                         GlassCustomSlider(
                             value = state.depthFactor,
@@ -337,7 +354,7 @@ private fun ConstellationBottomDock(
                             text = "${(state.depthFactor * 100).toInt()}%",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = StageGold,
+                            color = colorScheme.primary,
                         )
                     }
                 }
@@ -346,6 +363,7 @@ private fun ConstellationBottomDock(
             ConstellationStageMode.SYNASTRY -> {
                 SynastryDockCard(
                     state = state,
+                    harmony = harmony,
                     onPickPartner = onOpenPartnerPicker,
                     onSwap = onSwapSynastry,
                 )
@@ -372,7 +390,7 @@ private fun ConstellationBottomDock(
                                 stringResource(zodiacNameRes(sky.risingSignIndex)),
                             ),
                             style = MaterialTheme.typography.labelMedium,
-                            color = StageLightText,
+                            color = colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
@@ -381,7 +399,7 @@ private fun ConstellationBottomDock(
                         Text(
                             text = "${sky.year}.${sky.month}.${sky.day}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = StageGold,
+                            color = colorScheme.primary,
                         )
                     }
                 }
@@ -390,7 +408,6 @@ private fun ConstellationBottomDock(
             ConstellationStageMode.GYRO_SKY -> Unit
         }
 
-        // 十二宫或二十八星宿横向快速切换条
         if (state.mode != ConstellationStageMode.GYRO_SKY) {
             if (state.skySystem == SkySystem.EASTERN_MANSIONS && state.mode == ConstellationStageMode.CONSTELLATION) {
                 LazyRow(
@@ -412,12 +429,12 @@ private fun ConstellationBottomDock(
                                     text = m.charZh,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) StageGold else StageLightText,
+                                    color = if (selected) colorScheme.primary else colorScheme.onSurface,
                                 )
                                 Text(
                                     text = stringResource(fourSymbolLabelRes(m.symbol)).take(2),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = StageSubtleText,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -445,14 +462,14 @@ private fun ConstellationBottomDock(
                                 Icon(
                                     imageVector = zodiacLineIcon(z.index),
                                     contentDescription = null,
-                                    tint = if (selected) StageGold else StageLightText,
+                                    tint = if (selected) colorScheme.primary else colorScheme.onSurface,
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Text(
                                     text = stringResource(zodiacNameRes(z.index)),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (selected) StageGold else StageLightText,
+                                    color = if (selected) colorScheme.primary else colorScheme.onSurface,
                                     maxLines = 1,
                                 )
                             }
@@ -462,7 +479,6 @@ private fun ConstellationBottomDock(
             }
         }
 
-        // 底部主模式切换 + AI 星语按钮
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -487,7 +503,7 @@ private fun ConstellationBottomDock(
                     Text(
                         text = stringResource(labelRes),
                         style = MaterialTheme.typography.labelMedium,
-                        color = StageLightText,
+                        color = colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -508,14 +524,14 @@ private fun ConstellationBottomDock(
                     Icon(
                         imageVector = Icons.Outlined.LineAutoFix,
                         contentDescription = null,
-                        tint = StageGold,
+                        tint = colorScheme.tertiary,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
                         text = stringResource(R.string.constellation_ai_short),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = StageGold,
+                        color = colorScheme.tertiary,
                         maxLines = 1,
                     )
                 }
@@ -527,10 +543,12 @@ private fun ConstellationBottomDock(
 @Composable
 private fun SynastryDockCard(
     state: ConstellationUiState,
+    harmony: ConstellationThemeHarmony,
     onPickPartner: () -> Unit,
     onSwap: () -> Unit,
 ) {
     val report = state.synastry
+    val colorScheme = MaterialTheme.colorScheme
     StarGlassPanel(
         style = GlassStyle.Medium,
         shape = RoundedCornerShape(20.dp),
@@ -546,7 +564,7 @@ private fun SynastryDockCard(
                 Text(
                     text = "${stringResource(harmonicLabelRes(report.harmonicType))} · ${report.aspectDegrees}°",
                     style = MaterialTheme.typography.labelMedium,
-                    color = StageGold,
+                    color = colorScheme.tertiary,
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -567,13 +585,13 @@ private fun SynastryDockCard(
                             Icon(
                                 imageVector = Icons.Outlined.LineFavorite,
                                 contentDescription = null,
-                                tint = StageGold,
+                                tint = colorScheme.tertiary,
                                 modifier = Modifier.size(13.dp),
                             )
                             Text(
                                 text = stringResource(R.string.constellation_change_partner),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = StageLightText,
+                                color = colorScheme.onSurface,
                             )
                         }
                     }
@@ -581,7 +599,7 @@ private fun SynastryDockCard(
                         Icon(
                             imageVector = Icons.Outlined.LineSwapHoriz,
                             contentDescription = stringResource(R.string.constellation_swap_signs),
-                            tint = StageLightText,
+                            tint = colorScheme.onSurface,
                         )
                     }
                 }
@@ -600,6 +618,7 @@ private fun SynastryDockCard(
 
 @Composable
 private fun SynastryMetric(label: String, score: Int) {
+    val colorScheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -607,13 +626,13 @@ private fun SynastryMetric(label: String, score: Int) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = StageSubtleText,
+            color = colorScheme.onSurfaceVariant,
         )
         Text(
             text = "$score",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = StageLightText,
+            color = colorScheme.onSurface,
         )
     }
 }

@@ -46,6 +46,7 @@ private:
     GLuint lineVbo_ = 0;
     std::uint64_t uploadedLinesRev_ = 0;
     GLsizei lineVertexCount_ = 0;
+    std::vector<float> lineExpanded_;
 
     GLuint particleVao_ = 0;
     GLuint particleVbo_ = 0;
@@ -61,6 +62,8 @@ private:
     GLint nebTimeLoc_ = -1;
     GLint nebIntensityLoc_ = -1;
     GLint nebWarpLoc_ = -1;
+    GLint nebIsDarkLoc_ = -1;
+    GLint nebTransparentLoc_ = -1;
     GLint nebBgColorLoc_ = -1;
     GLint nebPrimaryLoc_ = -1;
     GLint nebSecondaryLoc_ = -1;
@@ -71,14 +74,19 @@ private:
     GLint starTimeLoc_ = -1;
     GLint starPixelScaleLoc_ = -1;
     GLint starWarpLoc_ = -1;
+    GLint starIsDarkLoc_ = -1;
+    GLint starCoreColorLoc_ = -1;
 
     // Line uniforms
     GLint lineViewProjLoc_ = -1;
+    GLint lineViewportLoc_ = -1;
+    GLint linePixelRatioLoc_ = -1;
 
     // Particle uniforms
     GLint partViewProjLoc_ = -1;
     GLint partTimeLoc_ = -1;
     GLint partPixelScaleLoc_ = -1;
+    GLint partIsDarkLoc_ = -1;
 };
 
 }  // namespace onebox::android
