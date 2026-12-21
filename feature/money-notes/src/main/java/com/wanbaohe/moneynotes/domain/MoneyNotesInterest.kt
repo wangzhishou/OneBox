@@ -31,9 +31,9 @@ object MoneyNotesInterest {
 
         var principal = note.principalPaise
         var accruedInterest = BigDecimal.ZERO
-        // The start date and as-of date are excluded: accrual begins on the day
-        // after startDate and stops before asOf. Payments on startDate still apply.
-        var cursor = note.startDate.plusDays(1)
+        // Accrual begins on startDate and stops before asOf. A payment dated
+        // startDate is applied before any interest accrues for that date.
+        var cursor = note.startDate
 
         fun accrueUntil(exclusiveEnd: LocalDate) {
             while (cursor.isBefore(exclusiveEnd)) {
