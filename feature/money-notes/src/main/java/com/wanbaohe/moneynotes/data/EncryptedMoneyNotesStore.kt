@@ -10,6 +10,10 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.KeyStore
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 import java.time.LocalDate
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -32,6 +36,8 @@ class EncryptedMoneyNotesStore @Inject constructor(
     private val file = File(context.noBackupFilesDir, "money-notes-v1.enc")
     private val keyAlias = "onebox_money_notes_aes_v1"
     private val transformation = "AES/GCM/NoPadding"
+    private val BACKUP_MAGIC = byteArrayOf(0x4f, 0x42, 0x4d, 0x4e, 0x01)
+    private val BACKUP_PBKDF2_ITERATIONS = 310_000
 
     @Synchronized
     fun load(): List<MoneyNote> {
@@ -63,6 +69,49 @@ class EncryptedMoneyNotesStore @Inject constructor(
         } catch (failure: Exception) {
             temporary.delete()
             throw IllegalStateException("Unable to commit encrypted Money Notes file", failure)
+        }
+    }
+
+    @Synchronized
+    fun exportEncryptedBackup(passphrase: CharArray): ByteArray {
+        require(passphrase.size >= 12) { "Backup passphrase must contain at least 12 characters" }
+        val salt = ByteArray(16).also(SecureRandom()::nextBytes)
+        val iv = ByteArray(12).also(SecureRandom()::nextBytes)
+        val cipher = Cipher.getInstance(transformation)
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(deriveBackupKey(passphrase, salt), "AES"), GCMParameterSpec(128, iv))
+        cipher.updateAAD(BACKUP_MAGIC + salt)
+        val encrypted = cipher.doFinal(encode(load()).toByteArray(Charsets.UTF_8))
+        return BACKUP_MAGIC + salt + iv + encrypted
+    }
+
+    @Synchronized
+    fun decryptEncryptedBackup(bytes: ByteArray, passphrase: CharArray): List<MoneyNote> {
+        require(passphrase.size >= 12) { "Backup passphrase must contain at least 12 characters" }
+        require(bytes.size >= BACKUP_MAGIC.size + 16 + 12 + 16) { "Encrypted backup is incomplete" }
+        val header = bytes.copyOfRange(0, BACKUP_MAGIC.size)
+        require(header.contentEquals(BACKUP_MAGIC)) { "Unsupported Money Notes backup format" }
+        val salt = bytes.copyOfRange(BACKUP_MAGIC.size, BACKUP_MAGIC.size + 16)
+        val iv = bytes.copyOfRange(BACKUP_MAGIC.size + 16, BACKUP_MAGIC.size + 28)
+        val ciphertext = bytes.copyOfRange(BACKUP_MAGIC.size + 28, bytes.size)
+        val derived = deriveBackupKey(passphrase, salt)
+        val cipher = Cipher.getInstance(transformation)
+        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(derived, "AES"), GCMParameterSpec(128, iv))
+        cipher.updateAAD(header + salt)
+        return try {
+            decode(cipher.doFinal(ciphertext).toString(Charsets.UTF_8))
+        } catch (failure: Exception) {
+            throw IllegalArgumentException("Incorrect passphrase or damaged Money Notes backup", failure)
+        } finally {
+            derived.fill(0)
+        }
+    }
+
+    private fun deriveBackupKey(passphrase: CharArray, salt: ByteArray): ByteArray {
+        val spec = PBEKeySpec(passphrase, salt, BACKUP_PBKDF2_ITERATIONS, 256)
+        return try {
+            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
         }
     }
 
