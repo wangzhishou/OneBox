@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
@@ -293,10 +294,27 @@ fun MoneyNotesScreen(
                     Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(title) })
                 }
             }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (selectedTab == 3) "Payment History" else "My Money Notes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(visible.size.toString() + " records", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (visible.isEmpty()) {
-                Text("No money notes in this tab. Tap Add to create your first record.")
+                Card(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
+                            Icon(Icons.Default.Wallet, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(15.dp).size(30.dp))
+                        }
+                        Text(if (selectedTab == 3) "No payment history yet" else "No money notes yet", fontWeight = FontWeight.Bold)
+                        Text("Add a note to track borrowed or lent money and repayments.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button(onClick = { creating = true }) { Text("Add Money Note") }
+                    }
+                }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
                     items(visible, key = { it.id }) { note ->
                         val balance = note.balance(today)
                         val statusColor = when (note.status(today)) {
@@ -315,7 +333,7 @@ fun MoneyNotesScreen(
                                         Icon(moneyNoteTypeIcon(note.loanType), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(10.dp).size(23.dp))
                                     }
                                     Column(Modifier.weight(1f).padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Text(note.loanType.name.replace('_', ' '), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        Text(moneyNoteTypeLabel(note.loanType), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         Text(note.personName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text("Started: " + note.startDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
@@ -335,6 +353,15 @@ fun MoneyNotesScreen(
                                     Spacer(Modifier.weight(1f))
                                     if (balance.totalPaise > 0L) TextButton(onClick = { paymentTarget = note }) { Icon(Icons.Default.Payments, null); Spacer(Modifier.width(4.dp)); Text("Record Payment") }
                                 }
+                            }
+                        }
+                    }
+                    item {
+                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.History, null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Your Money Notes and payment records stay on this device. Encrypted backups can be exported from the menu.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -376,7 +403,7 @@ fun MoneyNotesScreen(
                         Icon(moneyNoteTypeIcon(note.loanType), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(9.dp))
                     }
                     Column(Modifier.weight(1f).padding(start = 9.dp)) {
-                        Text(note.loanType.name.replace('_', ' '), fontWeight = FontWeight.Bold)
+                        Text(moneyNoteTypeLabel(note.loanType), fontWeight = FontWeight.Bold)
                         Text(note.personName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { deleteTarget = note; selected = null }) { Icon(Icons.Default.Delete, "Delete money note", tint = MaterialTheme.colorScheme.error) }
@@ -641,6 +668,13 @@ private fun SummaryCard(
             Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+private fun moneyNoteTypeLabel(type: MoneyNoteLoanType): String = when (type) {
+    MoneyNoteLoanType.GOLD_LOAN -> "Gold Loan"
+    MoneyNoteLoanType.LOCAL_LOAN -> "Local Loan"
+    MoneyNoteLoanType.FAMILY_FRIENDS -> "Family / Friends"
+    MoneyNoteLoanType.OTHER -> "Other"
 }
 
 private fun moneyNoteTypeIcon(type: MoneyNoteLoanType) = when (type) {
