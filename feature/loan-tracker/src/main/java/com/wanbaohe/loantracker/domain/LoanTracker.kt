@@ -20,7 +20,7 @@ data class LoanTrackerPayment(
     init {
         require(amountPaise > 0L) { "Payment amount must be positive" }
         require(principalReductionPaise >= 0L && interestPortionPaise >= 0L)
-        require(Math.addExact(principalReductionPaise, interestPortionPaise) <= amountPaise)
+        require(Math.addExact(principalReductionPaise, interestPortionPaise) == amountPaise)
     }
 }
 
@@ -43,6 +43,16 @@ data class LoanTrackerInstallment(
     val effectiveDate: LocalDate get() = rescheduledDate ?: dueDate
     val effectiveAmountPaise: Long get() = amountOverridePaise ?: amountPaise
     val remainingAmountPaise: Long get() = (effectiveAmountPaise - paidAmountPaise).coerceAtLeast(0L)
+
+    init {
+        require(installmentNumber > 0)
+        require(amountPaise >= 0L && principalPaise >= 0L && interestPaise >= 0L)
+        require(openingPrincipalPaise == null || openingPrincipalPaise >= 0L)
+        require(closingPrincipalPaise == null || closingPrincipalPaise >= 0L)
+        require(amountOverridePaise == null || amountOverridePaise > 0L)
+        require(paidAmountPaise >= 0L)
+        require(annualRateBasisPoints == null || annualRateBasisPoints in 0..1_000_000)
+    }
 }
 
 data class LoanTrackerLoan(
@@ -83,7 +93,7 @@ data class LoanTrackerLoan(
         require(monthlyEmiPaise >= 0L) { "Monthly EMI cannot be negative" }
         require(originalPrincipalPaise > 0L) { "Original principal must be greater than zero" }
         require(outstandingPrincipalPaise <= originalPrincipalPaise) { "Outstanding balance cannot exceed original principal" }
-        require(statementOutstandingPaise == null || statementOutstandingPaise >= 0L)
+        require(statementOutstandingPaise == null || statementOutstandingPaise in 0L..originalPrincipalPaise)
         require(documentProcessingFeePaise == null || documentProcessingFeePaise >= 0L)
         require(documentTotalInterestPaise == null || documentTotalInterestPaise >= 0L)
         require(documentDeclaredTotalRepaymentPaise == null || documentDeclaredTotalRepaymentPaise >= 0L)
@@ -94,7 +104,7 @@ data class LoanTrackerLoan(
         require(totalPayments in 0..600)
         require(totalPayments == 0 || paymentsMade <= totalPayments) { "Paid installments cannot exceed loan tenure" }
         require(installments.map { it.installmentNumber }.distinct().size == installments.size)
-        require(installments.all { it.amountPaise >= 0L && it.principalPaise >= 0L && it.interestPaise >= 0L && it.paidAmountPaise >= 0L })
+        require(installments.all { it.installmentNumber > 0 })
     }
 
     val progress: Float
