@@ -81,6 +81,7 @@ import com.wanbaohe.moneynotes.domain.MoneyNoteLoanType
 import com.wanbaohe.moneynotes.domain.MoneyNotePayment
 import com.wanbaohe.moneynotes.domain.MoneyNotePaymentAllocation
 import com.wanbaohe.moneynotes.domain.MoneyNoteStatus
+import com.wanbaohe.moneynotes.domain.MoneyNoteStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
