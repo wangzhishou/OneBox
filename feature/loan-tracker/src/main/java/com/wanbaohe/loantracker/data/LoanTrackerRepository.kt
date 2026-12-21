@@ -60,6 +60,20 @@ class LoanTrackerRepository @Inject constructor(
         val existingSchedule = loan.schedule()
         val target = existingSchedule.firstOrNull { it.installmentNumber == installmentNumber }
             ?: error("Installment not found")
+        if (status == com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID &&
+            target.status != com.wanbaohe.loantracker.domain.LoanInstallmentStatus.PAID &&
+            target.remainingAmountPaise > 0L
+        ) {
+            current[index] = LoanTrackerMath.recordPayment(
+                loan = loan,
+                installment = target,
+                amountPaise = target.remainingAmountPaise,
+                date = LocalDate.now(),
+                note = "Marked paid",
+            )
+            store.save(current)
+            return
+        }
         val rows = existingSchedule.map { row ->
             if (row.installmentNumber != installmentNumber) row else row.copy(
                 status = status ?: row.status,
