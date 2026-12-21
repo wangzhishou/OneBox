@@ -42,7 +42,6 @@ object MoneyNotesInterest {
             .forEach { payment ->
                 if (!payment.date.isBefore(cursor)) {
                     accrueUntil(payment.date)
-                    cursor = payment.date.plusDays(1)
                 }
                 var remaining = payment.amountPaise
                 when (payment.allocation) {
