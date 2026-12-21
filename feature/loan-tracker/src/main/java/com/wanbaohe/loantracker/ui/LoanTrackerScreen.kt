@@ -241,7 +241,7 @@ fun LoanTrackerScreen(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = remindersEnabled, onCheckedChange = { enabled ->
-                                        if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                                        if (enabled && LoanEmiReminderScheduler.isEnabled(context) && Build.VERSION.SDK_INT >= 33 &&
                                             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                                         ) {
                                             reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -1106,7 +1106,7 @@ private fun LoanEditorDialog(
             TextButton(onClick = {
                 val hasNotificationPermission = Build.VERSION.SDK_INT < 33 ||
                     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-                if (remindersEnabled && !hasNotificationPermission) {
+                if (remindersEnabled && LoanEmiReminderScheduler.isEnabled(context) && !hasNotificationPermission) {
                     notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     error = "Allow notifications to enable EMI reminders, then tap Save Loan again."
                 } else {
