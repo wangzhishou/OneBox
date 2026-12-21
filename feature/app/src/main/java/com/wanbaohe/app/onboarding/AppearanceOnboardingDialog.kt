@@ -26,8 +26,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -144,7 +143,8 @@ fun AppearanceOnboardingDialog(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            // 轻遮罩不糊背景，保持背后首页列表清晰可见
+            // 轻遮罩不糊背景，保持背后首页列表清晰可见；
+            // 仅静默拦截触摸防穿透，不响应点空白关闭，避免滑动首页时刚弹出就被误关。
             AnimatedVisibility(
                 visibleState = transitionState,
                 enter = fadeIn(effectsSpec),
@@ -154,11 +154,13 @@ fun AppearanceOnboardingDialog(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.14f))
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = completeOnboarding,
-                        ),
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    awaitPointerEvent().changes.forEach { it.consume() }
+                                }
+                            }
+                        },
                 )
             }
 
@@ -187,12 +189,6 @@ fun AppearanceOnboardingDialog(
                             } else {
                                 Modifier.background(MaterialTheme.colorScheme.surfaceContainer, cardShape)
                             }
-                        )
-                        // 拦截卡片区域点击，避免透传到外层 scrim
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = {},
                         )
                         .padding(horizontal = 20.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
