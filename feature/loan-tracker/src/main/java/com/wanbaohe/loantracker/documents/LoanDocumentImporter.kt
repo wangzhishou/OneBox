@@ -17,8 +17,19 @@ data class LoanDocumentImportResult(
 
 object LoanDocumentImporter {
     suspend fun read(context: Context, uri: Uri): LoanDocumentImportResult = withContext(Dispatchers.IO) {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw IllegalArgumentException("Could not read the selected PDF. Please choose it again.")
+        val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= 50 * 1024 * 1024) { "PDF exceeds the 50 MB import limit." }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        } ?: throw IllegalArgumentException("Could not read the selected PDF. Please choose it again.")
         require(bytes.size >= 8 && bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII).startsWith("%PDF-")) {
             "This file is not a readable PDF."
         }
@@ -28,6 +39,7 @@ object LoanDocumentImporter {
             require(document.numberOfPages in 1..300) { "The PDF has an unsupported page count." }
             PDFTextStripper().apply { setSortByPosition(true) }.getText(document) to document.numberOfPages
         }
+        require(extractedText.length <= 3 * 1024 * 1024) { "The extracted PDF text exceeds the supported import size." }
         require(!LoanPdfTextQuality.needsOcr(extractedText)) {
             "This PDF appears to be scanned or does not contain readable loan schedule text. Select a text-searchable lender PDF."
         }
