@@ -220,8 +220,6 @@ object LoanTrackerMath {
         val paidTotal = Math.addExact(installment.paidAmountPaise, amountPaise)
         val isFullyPaid = paidTotal >= installment.effectiveAmountPaise
         val currentSchedule = loan.schedule()
-        val isNextUnpaidInstallment = currentSchedule.firstOrNull { it.status != LoanInstallmentStatus.PAID }
-            ?.installmentNumber == installment.installmentNumber
         val updatedRows = currentSchedule.map { row ->
             if (row.installmentNumber == installment.installmentNumber) {
                 row.copy(
