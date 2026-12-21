@@ -2525,6 +2525,8 @@
     <string name="wallpapers">Обои</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Установить как обои</string>
+    <string name="set_as_app_theme">Установить как тему приложения</string>
+    <string name="image_theme_name">Тема из изображения %1$d</string>
     <string name="device_wallpapers_export">Экспорт с устройства</string>
     <string name="wallpaper_orientation_portrait">Вертикальные</string>
     <string name="wallpaper_orientation_landscape">Горизонтальные</string>

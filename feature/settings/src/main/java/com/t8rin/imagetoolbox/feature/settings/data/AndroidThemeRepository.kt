@@ -23,24 +23,33 @@
 
 package com.t8rin.imagetoolbox.feature.settings.data
 
+import android.net.Uri
 import com.shifenmiao.database.theme.dao.ThemePresetDao
 import com.shifenmiao.database.theme.entity.ThemePresetEntity
 import com.t8rin.imagetoolbox.core.domain.coroutines.AppScope
+import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.settings.domain.ThemeRepository
 import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class AndroidThemeRepository @Inject constructor(
     private val themePresetDao: ThemePresetDao,
+    private val storage: AppStorageRegistry,
+    private val dispatchers: DispatchersHolder,
     appScope: AppScope,
 ) : ThemeRepository {
 
@@ -64,14 +73,38 @@ class AndroidThemeRepository @Inject constructor(
 
     override suspend fun saveUserTheme(preset: AppThemePreset) {
         // upsert 时保留原创建时间, 避免编辑后 createdAt 被重置成当前时间
-        val existingCreatedAt = themePresetDao.getById(preset.id)?.createdAt
+        val existing = themePresetDao.getById(preset.id)
         themePresetDao.upsert(
-            preset.toEntity(createdAt = existingCreatedAt ?: System.currentTimeMillis())
+            preset.toEntity(createdAt = existing?.createdAt ?: System.currentTimeMillis())
         )
+        if (existing?.customBackgroundImageUri != preset.customBackgroundImageUri) {
+            deleteUnusedBackground(existing?.customBackgroundImageUri)
+        }
     }
 
     override suspend fun deleteUserTheme(id: String) {
+        val background = themePresetDao.getById(id)?.customBackgroundImageUri
         themePresetDao.deleteById(id)
+        deleteUnusedBackground(background)
+    }
+
+    // 复制的主题共用背景文件。只回收主题目录中已无预设引用的文件，绝不删除用户原图。
+    private suspend fun deleteUnusedBackground(source: String?) {
+        if (source == null) return
+        val uri = Uri.parse(source)
+        if (uri.scheme != "file") return
+        val name = uri.lastPathSegment ?: return
+        if (!name.startsWith("user_") || !name.endsWith(".webp") || '/' in name) return
+        try {
+            withContext(dispatchers.ioDispatcher) {
+                val file = storage.file(StorageDirectory.THEME_BACKGROUNDS, name, createParent = false)
+                if (Uri.fromFile(file) == uri && !themePresetDao.usesBackground(source)) {
+                    file.delete()
+                }
+            }
+        } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
+        }
     }
 
     private fun ThemePresetEntity.toDomain(): AppThemePreset = AppThemePreset(

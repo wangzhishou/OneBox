@@ -39,6 +39,9 @@ interface ThemePresetDao {
     @Query("SELECT * FROM theme_preset WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): ThemePresetEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM theme_preset WHERE custom_bg_image_uri = :uri)")
+    suspend fun usesBackground(uri: String): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: ThemePresetEntity)
 

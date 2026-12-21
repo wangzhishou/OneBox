@@ -2385,6 +2385,8 @@
     <string name="wallpapers">Шпалери</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Установити як шпалери</string>
+    <string name="set_as_app_theme">Установити як тему застосунку</string>
+    <string name="image_theme_name">Тема із зображення %1$d</string>
     <string name="device_wallpapers_export">Експорт із пристрою</string>
     <string name="wallpaper_orientation_portrait">Вертикальні</string>
     <string name="wallpaper_orientation_landscape">Горизонтальні</string>

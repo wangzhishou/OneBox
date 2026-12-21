@@ -2478,6 +2478,8 @@
     <string name="wallpapers">Hình nền</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Đặt làm hình nền</string>
+    <string name="set_as_app_theme">Đặt làm chủ đề ứng dụng</string>
+    <string name="image_theme_name">Chủ đề từ ảnh %1$d</string>
     <string name="device_wallpapers_export">Xuất từ thiết bị</string>
     <string name="wallpaper_orientation_portrait">Dọc</string>
     <string name="wallpaper_orientation_landscape">Ngang</string>

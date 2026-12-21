@@ -2491,6 +2491,8 @@
     <string name="wallpapers">Duvar kağıtları</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Duvar kağıdı olarak ayarla</string>
+    <string name="set_as_app_theme">Uygulama teması olarak ayarla</string>
+    <string name="image_theme_name">Görsel teması %1$d</string>
     <string name="device_wallpapers_export">Cihazdan Dışa Aktar</string>
     <string name="wallpaper_orientation_portrait">Dikey</string>
     <string name="wallpaper_orientation_landscape">Yatay</string>

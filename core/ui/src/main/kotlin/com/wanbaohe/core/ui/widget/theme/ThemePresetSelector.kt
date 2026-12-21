@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -146,7 +147,6 @@ fun ThemePresetSelector(
     val settingsManager = LocalSettingsManager.current
     val themeRepository = LocalThemeRepository.current
     val scope = rememberCoroutineScope()
-    val listState = rememberLazyListState()
 
     val allThemes by themeRepository.observeAllThemes()
         .collectAsStateWithLifecycle(initialValue = themeRepository.themesSnapshot)
@@ -154,32 +154,6 @@ fun ThemePresetSelector(
 
     // 删除确认状态
     var pendingDeletePreset by remember { mutableStateOf<AppThemePreset?>(null) }
-
-    // 行内第 0 项是“新建主题”卡片，因此主题索引需要 +1。
-    val selectedIndexInRow = remember(activeThemeId, allThemes) {
-        val themeIndex = allThemes.indexOfFirst { it.id == activeThemeId }
-        if (themeIndex >= 0) themeIndex + 1 else -1
-    }
-
-    LaunchedEffect(selectedIndexInRow) {
-        if (selectedIndexInRow < 0) return@LaunchedEffect
-        // 选中项已经完整露出来就不动,避免一进页面把「新建」顶出屏幕。
-        snapshotFlow { listState.layoutInfo }
-            .first { it.visibleItemsInfo.isNotEmpty() }
-        val info = listState.layoutInfo
-        val item = info.visibleItemsInfo.find { it.index == selectedIndexInRow }
-        val fullyVisible = item != null &&
-            item.offset >= info.viewportStartOffset &&
-            item.offset + item.size <= info.viewportEndOffset
-        if (!fullyVisible) {
-            listState.animateScrollToItem(selectedIndexInRow)
-        }
-    }
-
-    val shadowRoom = if (
-        LocalSettingsState.current.drawContainerShadows &&
-        LocalSettingsState.current.isGlassAlphaEnabled
-    ) 12.dp else 0.dp
 
     Column(modifier = modifier) {
         // ── 标题行 ──
@@ -229,43 +203,18 @@ fun ThemePresetSelector(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // ── 横向滚动主题卡片。停靠时按整张卡片对齐,名字不会停在半个词上。──
-        val reserveActions = remember(allThemes) { allThemes.any { !it.isBuiltin } }
-        LazyRow(
-            state = listState,
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(CARD_SPACING),
-            flingBehavior = rememberSnapFlingBehavior(listState),
-        ) {
-            item {
-                Box(Modifier.padding(vertical = shadowRoom)) {
-                    CreateThemeCard(
-                        reserveActions = reserveActions,
-                        onClick = {
-                            onNavigateToThemeSettings?.invoke()
-                        }
-                    )
+        ThemePresetRow(
+            allThemes = allThemes,
+            activeThemeId = activeThemeId,
+            onCreate = { onNavigateToThemeSettings?.invoke() },
+            onSelect = { preset ->
+                scope.launch {
+                    settingsManager.applyThemePreset(preset)
+                    settingsManager.setNightMode(preset.nightMode)
                 }
-            }
-            items(allThemes, key = { it.id }) { preset ->
-                ThemePresetCard(
-                    modifier = Modifier.padding(vertical = shadowRoom),
-                    reserveActions = reserveActions,
-                    preset = preset,
-                    isSelected = preset.id == activeThemeId,
-                    onClick = {
-                        scope.launch {
-                            settingsManager.applyThemePreset(preset)
-                            // 点选预设 = 连它自带的日夜模式一起切过去
-                            settingsManager.setNightMode(preset.nightMode)
-                        }
-                    },
-                    onDelete = if (!preset.isBuiltin) {
-                        { pendingDeletePreset = preset }
-                    } else null,
-                )
-            }
-        }
+            },
+            onDelete = { pendingDeletePreset = it },
+        )
     }
 
     // ── 删除确认弹窗 ──
@@ -306,12 +255,77 @@ fun ThemePresetSelector(
     }
 }
 
+/** 主题快捷选择和完整设置页共用，新建图片主题后自动定位到选中卡片。 */
+@Composable
+fun ThemePresetRow(
+    allThemes: List<AppThemePreset>,
+    activeThemeId: String,
+    onCreate: () -> Unit,
+    onSelect: (AppThemePreset) -> Unit,
+    onDelete: (AppThemePreset) -> Unit,
+    modifier: Modifier = Modifier,
+    onCopy: ((AppThemePreset) -> Unit)? = null,
+) {
+    val listState = rememberLazyListState()
+    // 行内第 0 项是“新建主题”卡片，因此主题索引需要 +1。
+    val selectedIndexInRow = remember(activeThemeId, allThemes) {
+        val themeIndex = allThemes.indexOfFirst { it.id == activeThemeId }
+        if (themeIndex >= 0) themeIndex + 1 else -1
+    }
+
+    LaunchedEffect(selectedIndexInRow) {
+        if (selectedIndexInRow < 0) return@LaunchedEffect
+        // 选中项已经完整露出来就不动,避免一进页面把「新建」顶出屏幕。
+        snapshotFlow { listState.layoutInfo }
+            .first { it.visibleItemsInfo.isNotEmpty() }
+        val info = listState.layoutInfo
+        val item = info.visibleItemsInfo.find { it.index == selectedIndexInRow }
+        val fullyVisible = item != null &&
+            item.offset >= info.viewportStartOffset &&
+            item.offset + item.size <= info.viewportEndOffset
+        if (!fullyVisible) {
+            listState.animateScrollToItem(selectedIndexInRow)
+        }
+    }
+
+    val shadowRoom = if (
+        LocalSettingsState.current.drawContainerShadows &&
+        LocalSettingsState.current.isGlassAlphaEnabled
+    ) 12.dp else 0.dp
+
+    val reserveActions = onCopy != null || remember(allThemes) { allThemes.any { !it.isBuiltin } }
+    LazyRow(
+        state = listState,
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(CARD_SPACING),
+        flingBehavior = rememberSnapFlingBehavior(listState),
+        cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) },
+    ) {
+        item(key = "create", contentType = "create") {
+            Box(Modifier.padding(vertical = shadowRoom)) {
+                CreateThemeCard(reserveActions = reserveActions, onClick = onCreate)
+            }
+        }
+        items(allThemes, key = { it.id }, contentType = { "preset" }) { preset ->
+            ThemePresetCard(
+                modifier = Modifier.padding(vertical = shadowRoom),
+                reserveActions = reserveActions,
+                preset = preset,
+                isSelected = preset.id == activeThemeId,
+                onClick = { onSelect(preset) },
+                onDelete = if (!preset.isBuiltin) ({ onDelete(preset) }) else null,
+                onCopy = onCopy?.let { copy -> { copy(preset) } },
+            )
+        }
+    }
+}
+
 // ══════════════════════════════════════════════════════════════
 //  主题预设卡片（内部组件）
 // ══════════════════════════════════════════════════════════════
 
 @Composable
-fun ThemePresetCard(
+private fun ThemePresetCard(
     modifier: Modifier = Modifier,
     preset: AppThemePreset,
     isSelected: Boolean,
@@ -453,7 +467,7 @@ private fun ThemePalette(scheme: ColorScheme, isSelected: Boolean) {
 }
 
 @Composable
-fun CreateThemeCard(reserveActions: Boolean = true, onClick: () -> Unit) {
+private fun CreateThemeCard(reserveActions: Boolean = true, onClick: () -> Unit) {
     val label = stringResource(R.string.theme_preset_create)
     val cardWidth = rememberCardWidth(label)
     val cardHeight = rememberCardHeight(reserveActions)

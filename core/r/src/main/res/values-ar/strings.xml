@@ -2553,6 +2553,8 @@
     <string name="wallpapers">خلفيات</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">تعيين كخلفية</string>
+    <string name="set_as_app_theme">تعيين كمظهر للتطبيق</string>
+    <string name="image_theme_name">مظهر من صورة %1$d</string>
     <string name="device_wallpapers_export">تصدير من الجهاز</string>
     <string name="wallpaper_orientation_portrait">عمودي</string>
     <string name="wallpaper_orientation_landscape">أفقي</string>

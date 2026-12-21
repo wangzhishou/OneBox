@@ -135,6 +135,7 @@ fun ImageViewerScreen(
         onEdit = imageViewerComponent::editImage,
         onShare = imageViewerComponent::shareImage,
         onSetWallpaper = imageViewerComponent::setWallpaper,
+        onSetAppTheme = imageViewerComponent::setAppTheme,
     )
 }
 

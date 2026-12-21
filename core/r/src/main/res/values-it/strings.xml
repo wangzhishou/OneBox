@@ -2385,6 +2385,8 @@
     <string name="wallpapers">Sfondi</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Imposta come sfondo</string>
+    <string name="set_as_app_theme">Imposta come tema dell’app</string>
+    <string name="image_theme_name">Tema da immagine %1$d</string>
     <string name="device_wallpapers_export">Esporta dispositivo</string>
     <string name="wallpaper_orientation_portrait">Verticale</string>
     <string name="wallpaper_orientation_landscape">Orizzontale</string>

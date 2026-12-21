@@ -2681,6 +2681,8 @@
     <string name="wallpapers">Wallpapers</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Set as wallpaper</string>
+    <string name="set_as_app_theme">Set as app theme</string>
+    <string name="image_theme_name">Image theme %1$d</string>
     <string name="device_wallpapers_export">Device Export</string>
     <string name="wallpaper_orientation_portrait">Portrait</string>
     <string name="wallpaper_orientation_landscape">Landscape</string>

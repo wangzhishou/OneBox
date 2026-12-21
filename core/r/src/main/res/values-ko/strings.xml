@@ -2480,6 +2480,8 @@
     <string name="wallpapers">배경화면</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">배경화면으로 설정</string>
+    <string name="set_as_app_theme">앱 테마로 설정</string>
+    <string name="image_theme_name">이미지 테마 %1$d</string>
     <string name="device_wallpapers_export">기기 내보내기</string>
     <string name="wallpaper_orientation_portrait">세로</string>
     <string name="wallpaper_orientation_landscape">가로</string>

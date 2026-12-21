@@ -2491,6 +2491,8 @@
     <string name="wallpapers">Papéis de parede</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Definir como papel de parede</string>
+    <string name="set_as_app_theme">Definir como tema do app</string>
+    <string name="image_theme_name">Tema de imagem %1$d</string>
     <string name="device_wallpapers_export">Exportar dispositivo</string>
     <string name="wallpaper_orientation_portrait">Retrato</string>
     <string name="wallpaper_orientation_landscape">Paisagem</string>

@@ -2480,6 +2480,8 @@
     <string name="wallpapers">Wallpaper</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Jadikan wallpaper</string>
+    <string name="set_as_app_theme">Jadikan tema aplikasi</string>
+    <string name="image_theme_name">Tema gambar %1$d</string>
     <string name="device_wallpapers_export">Ekspor Perangkat</string>
     <string name="wallpaper_orientation_portrait">Potret</string>
     <string name="wallpaper_orientation_landscape">Lanskap</string>

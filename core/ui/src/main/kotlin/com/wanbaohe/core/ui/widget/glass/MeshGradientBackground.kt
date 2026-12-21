@@ -103,6 +103,26 @@ fun MeshGradientBackground(
                                 .background(overlayColor)
                         )
                     }
+                    // 顶部与底部柔化渐变面纱：护住状态栏、顶栏标题与底栏导航可读性，同时保留画面主体通透。
+                    if (rawAlpha > 0f) {
+                        val edgeVeilBrush = remember(surfaceColor, isDark, rawAlpha) {
+                            val edgeBase = if (isDark) lerp(Color.Black, surfaceColor, 0.25f) else surfaceColor
+                            val strength = rawAlpha.coerceIn(0.25f, 1f)
+                            val topAlpha = (if (isDark) 0.36f else 0.44f) * strength
+                            val bottomAlpha = (if (isDark) 0.32f else 0.36f) * strength
+                            Brush.verticalGradient(
+                                0.0f to edgeBase.copy(alpha = topAlpha),
+                                0.18f to Color.Transparent,
+                                0.82f to Color.Transparent,
+                                1.0f to edgeBase.copy(alpha = bottomAlpha),
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(edgeVeilBrush)
+                        )
+                    }
                 }
 
                 if (shouldRenderMeshGradient) {

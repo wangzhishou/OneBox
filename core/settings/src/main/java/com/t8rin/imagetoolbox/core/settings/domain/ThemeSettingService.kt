@@ -67,6 +67,9 @@ interface ThemeSettingService {
 
     suspend fun setGlassBorderAlpha(alpha: Float)
 
+    /** 从查看器当前图片分析明暗、主色与复杂度，创建并启用独立的用户主题。 */
+    suspend fun createAndApplyImageTheme(source: String): AppThemePreset
+
     suspend fun saveUserTheme(preset: AppThemePreset)
 
     suspend fun deleteUserTheme(id: String)

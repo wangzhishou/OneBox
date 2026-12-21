@@ -2483,6 +2483,8 @@
     <string name="wallpapers">桌布</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">設為桌布</string>
+    <string name="set_as_app_theme">設為 App 主題</string>
+    <string name="image_theme_name">圖片主題 %1$d</string>
     <string name="device_wallpapers_export">本機匯出</string>
     <string name="wallpaper_orientation_portrait">直式</string>
     <string name="wallpaper_orientation_landscape">橫式</string>

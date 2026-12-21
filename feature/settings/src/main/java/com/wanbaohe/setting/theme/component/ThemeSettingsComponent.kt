@@ -175,13 +175,23 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
     }
 
     fun deletePreset(id: String) {
-        val presetName = allThemes.value.find { it.id == id }?.localizedName() ?: ""
+        val target = allThemes.value.find { it.id == id }
+        val presetName = target?.localizedName() ?: ""
+        val deletedBackground = target?.customBackgroundImageUri
         componentScope.launch {
             try {
                 themeSettingService.deleteUserTheme(id)
                 val mode = _editMode.value
                 if (mode is ThemeEditMode.EditingUser && mode.sourcePreset.id == id) {
                     selectPresetForEditing(AppThemePreset.Default)
+                } else if (
+                    mode is ThemeEditMode.CreatingNew &&
+                    deletedBackground != null &&
+                    _editingDraft.value?.customBackgroundImageUri == deletedBackground &&
+                    themeSettingService.listThemes().none { it.customBackgroundImageUri == deletedBackground }
+                ) {
+                    // 未保存副本引用了已被回收的背景图时同步清掉，避免预览裂图或保存失效路径。
+                    updateDraftCustomBackgroundUri(null)
                 }
                 _events.send(ThemeSettingsEvent.DeleteSuccess(presetName))
             } catch (_: Exception) {

@@ -63,6 +63,11 @@ enum class StorageDirectory(
         relativePath = "signatures",
         includedInUserBackup = true,
     ),
+    THEME_BACKGROUNDS(
+        tier = StorageTier.USER_DATA,
+        relativePath = "theme-backgrounds",
+        includedInUserBackup = true,
+    ),
     CUSTOM_FONTS(
         tier = StorageTier.USER_DATA,
         relativePath = "customFonts",

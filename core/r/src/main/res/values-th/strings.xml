@@ -2385,6 +2385,8 @@
     <string name="wallpapers">วอลเปเปอร์</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">ตั้งเป็นวอลเปเปอร์</string>
+    <string name="set_as_app_theme">ตั้งเป็นธีมแอป</string>
+    <string name="image_theme_name">ธีมจากรูปภาพ %1$d</string>
     <string name="device_wallpapers_export">ส่งออกจากเครื่อง</string>
     <string name="wallpaper_orientation_portrait">แนวตั้ง</string>
     <string name="wallpaper_orientation_landscape">แนวนอน</string>

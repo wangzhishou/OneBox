@@ -27,7 +27,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -123,8 +122,7 @@ import com.wanbaohe.core.ui.widget.palette_selection.getTitle
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
-import com.wanbaohe.core.ui.widget.theme.CreateThemeCard
-import com.wanbaohe.core.ui.widget.theme.ThemePresetCard
+import com.wanbaohe.core.ui.widget.theme.ThemePresetRow
 import com.wanbaohe.core.ui.widget.theme.displayName
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
@@ -265,31 +263,20 @@ fun ThemeSettingsScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-                ) {
-                    CreateThemeCard(onClick = { component.startCreateTheme() })
-                    allThemes.forEach { preset ->
-                        ThemePresetCard(
-                            preset = preset,
-                            isSelected = preset.id == activeThemeId,
-                            onClick = {
-                                if (hasUnsavedChanges && preset.id != activeThemeId) {
-                                    pendingSelectPreset = preset
-                                } else {
-                                    component.selectPresetForEditing(preset)
-                                }
-                            },
-                            onDelete = if (!preset.isBuiltin) {
-                                { pendingDeletePreset = preset }
-                            } else null,
-                            onCopy = { component.startCopyTheme(preset) },
-                        )
-                    }
-                }
+                ThemePresetRow(
+                    allThemes = allThemes,
+                    activeThemeId = activeThemeId,
+                    onCreate = component::startCreateTheme,
+                    onSelect = { preset ->
+                        if (hasUnsavedChanges && preset.id != activeThemeId) {
+                            pendingSelectPreset = preset
+                        } else {
+                            component.selectPresetForEditing(preset)
+                        }
+                    },
+                    onDelete = { pendingDeletePreset = it },
+                    onCopy = component::startCopyTheme,
+                )
             }
 
             val draft = editingDraft
@@ -494,7 +481,7 @@ fun ThemeSettingsScreen(
             pendingDeletePreset = null
         },
         title = stringResource(R.string.theme_delete_confirm_title),
-        message = stringResource(R.string.theme_delete_confirm_message),
+        message = stringResource(R.string.theme_delete_confirm_message, pendingDeletePreset?.name.orEmpty()),
         showDoNotAskAgain = false
     )
 

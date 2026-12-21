@@ -21,17 +21,19 @@ package com.wanbaohe.imageviewer.screenLogic
 
 import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
 import android.os.Environment
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.model.image.ImageViewerInfo
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.settings.domain.ThemeSettingService
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.imageviewer.data.ViewerImageService
+import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -47,15 +49,21 @@ class ImageViewerComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val imageViewerInfo: ImageViewerInfo?,
     @Assisted val onGoBack: () -> Unit,
-    @Assisted val onEditImage: (Uri) -> Unit,
+    @Assisted private val onNavigate: (Screen) -> Unit,
     @ApplicationContext private val applicationContext: Context,
     private val imageService: ViewerImageService,
+    private val themeService: Lazy<ThemeSettingService>,
     dispatchersHolder: DispatchersHolder
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     fun shareImage(source: String) = prepareImage { imageService.share(source) }
 
     fun setWallpaper(source: String) = prepareImage { imageService.openWallpaperPreview(source) }
+
+    fun setAppTheme(source: String) = prepareImage {
+        themeService.get().createAndApplyImageTheme(source)
+        onNavigate(Screen.ThemeSettings)
+    }
 
     private fun prepareImage(action: suspend () -> Unit) {
         if (isImageLoading) return
@@ -81,7 +89,7 @@ class ImageViewerComponent @AssistedInject internal constructor(
      * 跳图层创作编辑当前图片(仅本地图片入口会调到这,网络图先下载)
      */
     fun editImage(imageUrl: String) {
-        onEditImage(imageUrl.toUri())
+        onNavigate(Screen.MarkupLayers(imageUrl.toUri()))
     }
 
     fun downloadImage(imageUrl: String) {
@@ -160,7 +168,7 @@ class ImageViewerComponent @AssistedInject internal constructor(
             componentContext: ComponentContext,
             imageViewerInfo: ImageViewerInfo?,
             onGoBack: () -> Unit,
-            onEditImage: (Uri) -> Unit,
+            onNavigate: (Screen) -> Unit,
         ): ImageViewerComponent
     }
 }

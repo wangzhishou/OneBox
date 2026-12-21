@@ -2491,6 +2491,8 @@
     <string name="wallpapers">वॉलपेपर</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">वॉलपेपर के रूप में सेट करें</string>
+    <string name="set_as_app_theme">ऐप की थीम के रूप में सेट करें</string>
+    <string name="image_theme_name">तस्वीर की थीम %1$d</string>
     <string name="device_wallpapers_export">डिवाइस से निर्यात</string>
     <string name="wallpaper_orientation_portrait">पोर्ट्रेट</string>
     <string name="wallpaper_orientation_landscape">लैंडस्केप</string>

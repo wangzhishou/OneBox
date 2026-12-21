@@ -2430,6 +2430,8 @@
     <string name="wallpapers">Tapety</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">Ustaw jako tapetę</string>
+    <string name="set_as_app_theme">Ustaw jako motyw aplikacji</string>
+    <string name="image_theme_name">Motyw z obrazu %1$d</string>
     <string name="device_wallpapers_export">Eksport z urządzenia</string>
     <string name="wallpaper_orientation_portrait">Pionowe</string>
     <string name="wallpaper_orientation_landscape">Poziome</string>

@@ -2645,6 +2645,8 @@
     <string name="wallpapers">壁纸</string>
     <string name="image_source_bing">Bing</string>
     <string name="set_as_wallpaper">设为壁纸</string>
+    <string name="set_as_app_theme">设为 App 主题</string>
+    <string name="image_theme_name">图片主题 %1$d</string>
     <string name="device_wallpapers_export">本机导出</string>
     <string name="wallpaper_orientation_portrait">竖屏</string>
     <string name="wallpaper_orientation_landscape">横屏</string>

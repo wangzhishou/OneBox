@@ -35,6 +35,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWallpapersExport
 import com.wanbaohe.common.ui.ImageSourceTag
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
@@ -51,6 +52,7 @@ internal fun ImageActionsSheet(
     onEdit: (String) -> Unit,
     onShare: (String) -> Unit,
     onSetWallpaper: (String) -> Unit,
+    onSetAppTheme: (String) -> Unit,
 ) {
     val network = URLUtil.isNetworkUrl(source)
     fun perform(action: (String) -> Unit) {
@@ -86,8 +88,14 @@ internal fun ImageActionsSheet(
             PreferenceItem(
                 title = stringResource(OneBoxRes.string.set_as_wallpaper),
                 startIcon = Icons.Outlined.LineWallpapersExport,
-                shape = ShapeDefaults.bottom,
+                shape = ShapeDefaults.center,
                 onClick = { perform(onSetWallpaper) },
+            )
+            PreferenceItem(
+                title = stringResource(OneBoxRes.string.set_as_app_theme),
+                startIcon = Icons.Outlined.LineTheme,
+                shape = ShapeDefaults.bottom,
+                onClick = { perform(onSetAppTheme) },
             )
         }
     }

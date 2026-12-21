@@ -337,6 +337,7 @@ object ActivityLogNavigator {
     // ── 通用回退：根据 screenRoute 查 Screen 枚举 ──
     private fun resolveByScreenRoute(entry: ActivityLogEntry): Screen? {
         val screenId = entry.screenRoute.toIntOrNull() ?: return null
+        if (screenId == Screen.ThemeSettings.id) return Screen.ThemeSettings
         return Screen.entries.find { it.id == screenId }
     }
 

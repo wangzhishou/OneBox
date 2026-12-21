@@ -34,7 +34,9 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
 import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
+import com.wanbaohe.setting.theme.data.ImageThemeCreator
 import com.wanbaohe.settings.R
+import dagger.Lazy
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,6 +45,7 @@ import javax.inject.Singleton
 class ThemeSettingServiceImpl @Inject constructor(
     private val themeRepository: ThemeRepository,
     private val settingsManager: SettingsManager,
+    private val imageThemeCreator: Lazy<ImageThemeCreator>,
 ) : ThemeSettingService {
 
     override suspend fun getCurrentTheme(): AppThemePreset {
@@ -150,6 +153,9 @@ class ThemeSettingServiceImpl @Inject constructor(
     /** 修改使配置偏离了已存预设: 应用时改写为自定义哨兵 id, 避免选择器高亮与实际配色脱节 */
     private fun AppThemePreset.asCustomTheme(): AppThemePreset =
         if (id == AppThemePreset.CUSTOM_ID) this else copy(id = AppThemePreset.CUSTOM_ID)
+
+    override suspend fun createAndApplyImageTheme(source: String): AppThemePreset =
+        imageThemeCreator.get().create(source)
 
     override suspend fun saveUserTheme(preset: AppThemePreset) {
         themeRepository.saveUserTheme(preset)
