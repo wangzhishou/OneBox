@@ -15,13 +15,15 @@ object MoneyNotesInterest {
     private val denominator = BigDecimal.valueOf(10_000L * 365L)
 
     fun calculate(note: MoneyNote, asOf: LocalDate = LocalDate.now()): MoneyNoteBalance {
-        if (!asOf.isAfter(note.startDate)) {
+        if (asOf.isBefore(note.startDate)) {
             return MoneyNoteBalance(note.principalPaise, 0L)
         }
 
         var principal = note.principalPaise
         var accruedInterest = BigDecimal.ZERO
-        var cursor = note.startDate
+        // The start date and as-of date are excluded: accrual begins on the day
+        // after startDate and stops before asOf. Payments on startDate still apply.
+        var cursor = note.startDate.plusDays(1)
 
         fun accrueUntil(exclusiveEnd: LocalDate) {
             while (cursor.isBefore(exclusiveEnd)) {
@@ -38,8 +40,7 @@ object MoneyNotesInterest {
             .filter { !it.date.isAfter(asOf) }
             .sortedBy { it.date }
             .forEach { payment ->
-                if (payment.date.isBefore(cursor)) return@forEach
-                accrueUntil(payment.date)
+                if (payment.date.isAfter(cursor)) accrueUntil(payment.date)
                 var remaining = payment.amountPaise
                 when (payment.allocation) {
                     MoneyNotePaymentAllocation.INTEREST_ONLY -> {
