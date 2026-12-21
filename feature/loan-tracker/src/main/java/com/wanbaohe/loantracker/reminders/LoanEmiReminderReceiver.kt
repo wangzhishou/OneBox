@@ -150,7 +150,7 @@ class LoanEmiReminderReceiver : BroadcastReceiver() {
     private fun reminderIntent(context: Context, action: String, loanId: String, installment: Int, id: Int): Intent =
         Intent(context, LoanEmiReminderReceiver::class.java).apply {
             this.action = action
-            data = Uri.parse("onebox-loan-reminder://" + loanId + "/" + installment + "/" + action)
+            data = Uri.parse("onebox-loan-reminder://" + loanId + if (action == ACTION_DUE) "" else "/followup")
             putExtra(EXTRA_LOAN_ID, loanId)
             putExtra(EXTRA_INSTALLMENT, installment)
             putExtra(EXTRA_NOTIFICATION_ID, id)
@@ -197,7 +197,7 @@ object LoanEmiReminderScheduler {
         val id = notificationId(loan.id)
         val intent = Intent(context, LoanEmiReminderReceiver::class.java).apply {
             action = "com.wanbaohe.loantracker.EMI_DUE"
-            data = Uri.parse("onebox-loan-reminder://" + loan.id + "/" + row.installmentNumber + "/due")
+            data = Uri.parse("onebox-loan-reminder://" + loan.id)
             putExtra("loanId", loan.id)
             putExtra("installmentNumber", row.installmentNumber)
             putExtra("lender", loan.lender)
