@@ -25,6 +25,9 @@ object MoneyNotesInterest {
                 .coerceAtMost(note.principalPaise)
             return MoneyNoteBalance((note.principalPaise - paid).coerceAtLeast(0L), 0L)
         }
+        if (!asOf.isAfter(note.startDate)) {
+            return MoneyNoteBalance(note.principalPaise, 0L)
+        }
 
         var principal = note.principalPaise
         var accruedInterest = BigDecimal.ZERO
