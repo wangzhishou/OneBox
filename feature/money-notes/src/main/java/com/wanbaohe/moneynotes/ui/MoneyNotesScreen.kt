@@ -55,12 +55,15 @@ import com.wanbaohe.moneynotes.domain.MoneyNotePayment
 import com.wanbaohe.moneynotes.domain.MoneyNotePaymentAllocation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.Duration
 import java.util.Locale
 import android.Manifest
 import android.content.pm.PackageManager
@@ -163,8 +166,17 @@ fun MoneyNotesScreen(
     }
 
     LaunchedEffect(repository) { reload() }
+    var interestRefreshDay by remember { mutableStateOf(LocalDate.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = ZonedDateTime.now()
+            val nextDay = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+            delay(Duration.between(now, nextDay).toMillis().coerceAtLeast(1_000L))
+            interestRefreshDay = LocalDate.now()
+        }
+    }
 
-    val today = LocalDate.now()
+    val today = interestRefreshDay
     val payTotal = notes.filter { it.direction == MoneyNoteDirection.I_NEED_TO_PAY }
         .sumOf { it.balance(today).totalPaise }
     val collectTotal = notes.filter { it.direction == MoneyNoteDirection.I_NEED_TO_COLLECT }
