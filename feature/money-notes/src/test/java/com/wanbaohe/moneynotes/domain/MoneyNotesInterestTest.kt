@@ -1,6 +1,7 @@
 package com.wanbaohe.moneynotes.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.LocalDate
 
@@ -46,6 +47,24 @@ class MoneyNotesInterestTest {
         val balance = MoneyNotesInterest.calculate(note(listOf(payment)), LocalDate.parse("2026-11-01"))
         assertEquals(8_000_000L, balance.principalPaise)
         assert(balance.unpaidInterestPaise in 10_700L..10_900L)
+    }
+
+    @Test
+    fun backdatedPaymentCannotMakeLaterRecordedPaymentExceedBalance() {
+        val laterPayment = MoneyNotePayment(
+            amountPaise = 8_000_000L,
+            date = LocalDate.parse("2026-10-25"),
+            allocation = MoneyNotePaymentAllocation.PRINCIPAL_ONLY,
+        )
+        val existing = note(payments = listOf(laterPayment))
+        val backdated = MoneyNotePayment(
+            amountPaise = 8_500_000L,
+            date = LocalDate.parse("2026-10-16"),
+            allocation = MoneyNotePaymentAllocation.PRINCIPAL_ONLY,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            MoneyNotesInterest.validatePayment(existing, backdated, LocalDate.parse("2026-11-01"))
+        }
     }
 
     @Test
