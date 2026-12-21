@@ -938,11 +938,15 @@ private fun LoanEditorDialog(
                         if (sourcePrincipal != null) {
                             principal = LoanMoney.decimalString(sourcePrincipal)
                             importedPrincipal = LoanMoney.decimalString(sourcePrincipal)
-                            val today = LocalDate.now()
-                            val currentRow = result.installments.firstOrNull { !LocalDate.parse(it.date).isBefore(today) }
-                            val lastPastRow = result.installments.lastOrNull { LocalDate.parse(it.date).isBefore(today) }
-                            val currentBalance = currentRow?.openingBalance ?: lastPastRow?.closingBalance ?: sourcePrincipal
-                            outstanding = LoanMoney.decimalString(currentBalance)
+                            if (outstanding.isBlank()) {
+                                val confirmedPaidCount = (paid.toIntOrNull() ?: initial?.paymentsMade ?: 0)
+                                    .coerceIn(0, result.installments.size)
+                                val balanceAfterConfirmedPayments =
+                                    result.installments.getOrNull(confirmedPaidCount)?.openingBalance
+                                        ?: result.installments.lastOrNull()?.closingBalance
+                                        ?: sourcePrincipal
+                                outstanding = LoanMoney.decimalString(balanceAfterConfirmedPayments)
+                            }
                         }
                         if (extracted.emi != null) emi = LoanMoney.decimalString(extracted.emi)
                         if (extracted.annualInterestRate != null) rate = extracted.annualInterestRate.toString()
@@ -951,9 +955,11 @@ private fun LoanEditorDialog(
                         if (extracted.repaymentStartDate != null) startDate = extracted.repaymentStartDate
                         result.installments.firstOrNull()?.date?.let { firstDue = it }
                         if (result.installments.isNotEmpty()) {
-                            val paidCount = LoanPaidInstallmentPolicy.countPastDue(result.installments, LocalDate.now())
+                            val confirmedPaidCount = (paid.toIntOrNull() ?: initial?.paymentsMade ?: 0)
+                                .coerceIn(0, result.installments.size)
                             importedRows = result.installments.mapIndexed { index, row ->
-                                val isPastDue = index < paidCount
+                                val explicitlyMarkedPaid = index < confirmedPaidCount
+                                val isOverdue = !explicitlyMarkedPaid && LocalDate.parse(row.date).isBefore(LocalDate.now())
                                 LoanTrackerInstallment(
                                     installmentNumber = row.installmentNumber,
                                     dueDate = LocalDate.parse(row.date),
@@ -963,13 +969,17 @@ private fun LoanEditorDialog(
                                     openingPrincipalPaise = row.openingBalance,
                                     closingPrincipalPaise = row.closingBalance,
                                     source = LoanScheduleSource.LENDER_DOCUMENT,
-                                    status = if (isPastDue) LoanInstallmentStatus.PAID else LoanInstallmentStatus.UPCOMING,
-                                    statusManuallySet = isPastDue,
-                                    paidAmountPaise = if (isPastDue) row.amount else 0L,
+                                    status = when {
+                                        explicitlyMarkedPaid -> LoanInstallmentStatus.PAID
+                                        isOverdue -> LoanInstallmentStatus.OVERDUE
+                                        else -> LoanInstallmentStatus.UPCOMING
+                                    },
+                                    statusManuallySet = explicitlyMarkedPaid,
+                                    paidAmountPaise = if (explicitlyMarkedPaid) row.amount else 0L,
                                     annualRateBasisPoints = row.annualRatePercent?.let { (it * 100.0).toInt() },
                                 )
                             }
-                            paid = paidCount.toString()
+                            paid = confirmedPaidCount.toString()
                         }
                         importedWarnings = result.warnings
                         warningsAcknowledged = result.warnings.isEmpty()
