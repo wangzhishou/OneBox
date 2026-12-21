@@ -18,6 +18,13 @@ object MoneyNotesInterest {
         if (asOf.isBefore(note.startDate)) {
             return MoneyNoteBalance(note.principalPaise, 0L)
         }
+        if (note.interestRateBasisPoints <= 0) {
+            val paid = note.payments
+                .filter { !it.date.isBefore(note.startDate) && !it.date.isAfter(asOf) }
+                .sumOf { it.amountPaise }
+                .coerceAtMost(note.principalPaise)
+            return MoneyNoteBalance((note.principalPaise - paid).coerceAtLeast(0L), 0L)
+        }
 
         var principal = note.principalPaise
         var accruedInterest = BigDecimal.ZERO
@@ -95,13 +102,17 @@ object MoneyNotesInterest {
             require(!entry.date.isAfter(asOf)) { "Payment date cannot be in the future" }
             require(!entry.date.isBefore(note.startDate)) { "Payment date cannot be before the loan start date" }
             val before = prefix.balance(entry.date)
-            when (entry.allocation) {
-                MoneyNotePaymentAllocation.INTEREST_ONLY ->
-                    require(entry.amountPaise <= before.unpaidInterestPaise) { "Payment exceeds accrued interest" }
-                MoneyNotePaymentAllocation.PRINCIPAL_ONLY ->
-                    require(entry.amountPaise <= before.principalPaise) { "Payment exceeds remaining principal" }
-                MoneyNotePaymentAllocation.BOTH ->
-                    require(entry.amountPaise <= before.totalPaise) { "Payment exceeds the total outstanding amount" }
+            if (note.interestRateBasisPoints <= 0) {
+                require(entry.amountPaise <= before.principalPaise) { "Payment exceeds remaining principal" }
+            } else {
+                when (entry.allocation) {
+                    MoneyNotePaymentAllocation.INTEREST_ONLY ->
+                        require(entry.amountPaise <= before.unpaidInterestPaise) { "Payment exceeds accrued interest" }
+                    MoneyNotePaymentAllocation.PRINCIPAL_ONLY ->
+                        require(entry.amountPaise <= before.principalPaise) { "Payment exceeds remaining principal" }
+                    MoneyNotePaymentAllocation.BOTH ->
+                        require(entry.amountPaise <= before.totalPaise) { "Payment exceeds the total outstanding amount" }
+                }
             }
             prefix = prefix.copy(payments = prefix.payments + entry)
         }
