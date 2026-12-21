@@ -389,7 +389,10 @@ private fun LoanDetailsContent(
     var bankAmount by remember(loan.id) { mutableStateOf("") }
     var bankDate by remember(loan.id) { mutableStateOf("") }
     var compare by remember(loan.id) { mutableStateOf(false) }
+    var selectedScheduleYear by remember(loan.id) { mutableIntStateOf(LocalDate.now().year) }
     val schedule = loan.schedule()
+    val scheduleYears = schedule.map { it.effectiveDate.year }.distinct().sorted()
+    if (scheduleYears.isNotEmpty() && selectedScheduleYear !in scheduleYears) selectedScheduleYear = scheduleYears.first()
     val pending = LoanTrackerMath.calculatePendingTotal(schedule)
     val interest = LoanTrackerMath.calculateEstimatedRemainingInterest(loan)
     val today = LocalDate.now()
@@ -489,7 +492,29 @@ private fun LoanDetailsContent(
             if (schedule.isEmpty()) {
                 item { Text("No schedule available. Check the outstanding balance, monthly EMI, interest rate and tenure.", color = loanSlate, fontSize = 12.sp) }
             } else {
-                items(schedule, key = { it.installmentNumber }) { row ->
+                if (scheduleYears.size > 1) {
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            scheduleYears.forEach { year ->
+                                val selectedYear = selectedScheduleYear == year
+                                Surface(
+                                    onClick = { selectedScheduleYear = year },
+                                    color = if (selectedYear) loanForest else MaterialTheme.colorScheme.surface,
+                                    shape = RoundedCornerShape(14.dp),
+                                ) {
+                                    Text(
+                                        year.toString(),
+                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
+                                        color = if (selectedYear) Color.White else loanNavy,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.sp,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                items(schedule.filter { it.effectiveDate.year == selectedScheduleYear }, key = { it.installmentNumber }) { row ->
                     InstallmentRow(row, today) { onInstallment(row) }
                 }
             }
@@ -617,6 +642,28 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
     var pdfBusy by remember { mutableStateOf(false) }
     var pdfMessage by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val previewPrincipal = parsePaise(principal) ?: 0L
+    val previewOutstanding = parsePaise(statementOutstanding) ?: parsePaise(outstanding) ?: 0L
+    val previewEmi = parsePaise(emi) ?: 0L
+    val previewRate = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull() ?: 0
+    val previewDueDate = runCatching { LocalDate.parse(firstDue) }.getOrNull() ?: LocalDate.now()
+    val previewStartDate = runCatching { LocalDate.parse(startDate) }.getOrNull() ?: LocalDate.now()
+    val previewLoan = runCatching {
+        LoanTrackerLoan(
+            lender = lender.ifBlank { "Preview" },
+            outstandingPrincipalPaise = previewOutstanding,
+            monthlyEmiPaise = previewEmi,
+            nextDueDate = previewDueDate,
+            annualInterestRateBasisPoints = previewRate,
+            originalPrincipalPaise = previewPrincipal,
+            paymentsMade = paid.toIntOrNull() ?: 0,
+            totalPayments = tenure.toIntOrNull() ?: 0,
+            startDate = previewStartDate,
+        )
+    }.getOrNull()
+    val previewRows = if (importedRows.isNotEmpty()) importedRows else previewLoan?.schedule().orEmpty()
+    val previewPending = LoanTrackerMath.calculatePendingTotal(previewRows)
+    val previewInterest = previewRows.filter { it.status != LoanInstallmentStatus.PAID }.sumOf { it.interestPaise }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             remindersEnabled = true
@@ -780,6 +827,20 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(checked = warningsAcknowledged, onCheckedChange = { warningsAcknowledged = it })
                                 Text("I reviewed these source conflicts and understand the schedule may be illustrative.", color = loanNavy, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+                if (previewLoan != null && previewPrincipal > 0L && previewOutstanding <= previewPrincipal && previewEmi > 0L) {
+                    item {
+                        Card(colors = CardDefaults.cardColors(containerColor = loanMint), shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Estimated loan summary", color = loanForest, fontWeight = FontWeight.Bold)
+                                OverviewRow("Original principal", formatMoney(previewPrincipal))
+                                OverviewRow("Outstanding principal", formatMoney(previewOutstanding))
+                                OverviewRow("EMIs remaining", if ((tenure.toIntOrNull() ?: 0) > 0) ((tenure.toInt() - (paid.toIntOrNull() ?: 0)).coerceAtLeast(0)).toString() else previewRows.size.toString())
+                                OverviewRow("Total remaining EMI payments", formatMoney(previewPending))
+                                OverviewRow(if (importedRows.isNotEmpty()) "Remaining interest from PDF" else "Estimated remaining interest", formatMoney(previewInterest))
                             }
                         }
                     }
