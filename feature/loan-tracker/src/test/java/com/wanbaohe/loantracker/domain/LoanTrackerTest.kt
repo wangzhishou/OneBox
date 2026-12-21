@@ -83,6 +83,53 @@ class LoanTrackerTest {
     }
 
     @Test
+    fun lenderDocumentSchedulePreservesExactRowsAndDates() {
+        val exactRows = listOf(
+            LoanTrackerInstallment(
+                installmentNumber = 1,
+                dueDate = LocalDate.parse("2027-01-05"),
+                amountPaise = 1_234_567L,
+                principalPaise = 1_100_000L,
+                interestPaise = 134_567L,
+                openingPrincipalPaise = 10_000_000L,
+                closingPrincipalPaise = 8_900_000L,
+                source = LoanScheduleSource.LENDER_DOCUMENT,
+                annualRateBasisPoints = 950,
+            ),
+            LoanTrackerInstallment(
+                installmentNumber = 2,
+                dueDate = LocalDate.parse("2027-02-05"),
+                amountPaise = 1_234_567L,
+                principalPaise = 1_110_000L,
+                interestPaise = 124_567L,
+                openingPrincipalPaise = 8_900_000L,
+                closingPrincipalPaise = 7_790_000L,
+                source = LoanScheduleSource.LENDER_DOCUMENT,
+                annualRateBasisPoints = 900,
+            ),
+        )
+        val loan = sampleLoan().copy(installments = exactRows)
+        assertEquals(exactRows, loan.schedule())
+        assertEquals(950, loan.schedule().first().annualRateBasisPoints)
+        assertEquals(LocalDate.parse("2027-02-05"), loan.schedule().last().dueDate)
+    }
+
+    @Test
+    fun nonContiguousPaidRowDoesNotSkipEarlierUnpaidInstallment() {
+        val rows = sampleLoan().schedule().map { row ->
+            if (row.installmentNumber == 2) row.copy(
+                status = LoanInstallmentStatus.PAID,
+                statusManuallySet = true,
+                paidAmountPaise = row.amountPaise,
+            ) else row
+        }
+        val schedule = sampleLoan().copy(installments = rows).schedule()
+        assertEquals(LoanInstallmentStatus.UPCOMING, schedule.first { it.installmentNumber == 1 }.status)
+        assertEquals(LoanInstallmentStatus.PAID, schedule.first { it.installmentNumber == 2 }.status)
+        assertEquals(3, schedule.first { it.status != LoanInstallmentStatus.PAID }.installmentNumber.takeIf { it > 1 } ?: 1)
+    }
+
+    @Test
     fun progressIsClampedAndReflectsPrincipalReduction() {
         val loan = sampleLoan().copy(outstandingPrincipalPaise = 2_500_000L)
         assertEquals(0.75f, loan.progress)
