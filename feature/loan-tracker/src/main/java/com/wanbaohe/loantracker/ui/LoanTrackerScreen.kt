@@ -1,5 +1,8 @@
 package com.wanbaohe.loantracker.ui
 
+import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,8 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.wanbaohe.loantracker.data.LoanTrackerRepository
 import com.wanbaohe.loantracker.domain.*
+import com.wanbaohe.loantracker.documents.LoanDocumentImporter
+import com.wanbaohe.loantracker.documents.LoanMoney
+import com.wanbaohe.loantracker.documents.LoanPaidInstallmentPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -458,38 +465,178 @@ private fun InstallmentRow(row: LoanTrackerInstallment, today: LocalDate, onClic
 
 @Composable
 private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, onSave: (LoanTrackerLoan) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var lender by remember(initial) { mutableStateOf(initial?.lender.orEmpty()) }
     var borrower by remember(initial) { mutableStateOf(initial?.borrowerName.orEmpty()) }
     var agreement by remember(initial) { mutableStateOf(initial?.agreementNumber.orEmpty()) }
     var loanNumber by remember(initial) { mutableStateOf(initial?.loanNumber.orEmpty()) }
     var principal by remember(initial) { mutableStateOf(initial?.originalPrincipalPaise?.let(::formatInput) ?: "") }
     var outstanding by remember(initial) { mutableStateOf(initial?.outstandingPrincipalPaise?.let(::formatInput) ?: "") }
+    var statementOutstanding by remember(initial) { mutableStateOf(initial?.statementOutstandingPaise?.let(::formatInput) ?: "") }
+    var statementDate by remember(initial) { mutableStateOf(initial?.statementDate?.toString().orEmpty()) }
     var emi by remember(initial) { mutableStateOf(initial?.monthlyEmiPaise?.let(::formatInput) ?: "") }
     var rate by remember(initial) { mutableStateOf(initial?.annualInterestRateBasisPoints?.let { (it / 100.0).toString() } ?: "") }
     var tenure by remember(initial) { mutableStateOf(initial?.totalPayments?.takeIf { it > 0 }?.toString().orEmpty()) }
     var paid by remember(initial) { mutableStateOf(initial?.paymentsMade?.toString() ?: "0") }
     var firstDue by remember(initial) { mutableStateOf(initial?.nextDueDate?.toString() ?: LocalDate.now().plusMonths(1).toString()) }
     var startDate by remember(initial) { mutableStateOf(initial?.startDate?.toString() ?: LocalDate.now().toString()) }
+    var importedRows by remember(initial) { mutableStateOf(initial?.installments.orEmpty()) }
+    var importedWarnings by remember(initial) { mutableStateOf(initial?.documentWarnings.orEmpty()) }
+    var importedApr by remember(initial) { mutableStateOf(initial?.documentAprPercent) }
+    var importedProcessingFee by remember(initial) { mutableStateOf(initial?.documentProcessingFeePaise) }
+    var importedTotalInterest by remember(initial) { mutableStateOf(initial?.documentTotalInterestPaise) }
+    var importedDeclaredTotal by remember(initial) { mutableStateOf(initial?.documentDeclaredTotalRepaymentPaise) }
+    var importedNetDisbursed by remember(initial) { mutableStateOf(initial?.documentNetDisbursedPaise) }
+    var importedDocumentLoanId by remember(initial) { mutableStateOf(initial?.documentLoanId) }
+    var importedPrepaymentCharge by remember(initial) { mutableStateOf(initial?.documentPrepaymentCharge) }
+    var importedForeclosureCharge by remember(initial) { mutableStateOf(initial?.documentForeclosureCharge) }
+    var importedBounceCharge by remember(initial) { mutableStateOf(initial?.documentBounceCharge) }
+    var importedIllustrative by remember(initial) { mutableStateOf(initial?.documentIllustrative ?: false) }
+    var warningsAcknowledged by remember(initial) { mutableStateOf(initial?.documentWarnings.isNullOrEmpty()) }
+    var pdfBusy by remember { mutableStateOf(false) }
+    var pdfMessage by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+
+    val pdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            pdfBusy = true
+            pdfMessage = "Reading and validating lender PDF…"
+            error = null
+            scope.launch {
+                runCatching { LoanDocumentImporter.read(context, uri) }
+                    .onSuccess { result ->
+                        val extracted = result.extraction
+                        val sourcePrincipal = extracted.principal ?: extracted.scheduleRows.firstOrNull()?.openingPrincipal
+                        if (extracted.lender != null) lender = extracted.lender
+                        if (extracted.borrowerName != null) borrower = extracted.borrowerName
+                        if (extracted.loanNumber != null) loanNumber = extracted.loanNumber
+                        if (sourcePrincipal != null) {
+                            principal = LoanMoney.decimalString(sourcePrincipal)
+                            val today = LocalDate.now()
+                            val currentRow = result.installments.firstOrNull { !LocalDate.parse(it.date).isBefore(today) }
+                            val lastPastRow = result.installments.lastOrNull { LocalDate.parse(it.date).isBefore(today) }
+                            val currentBalance = currentRow?.openingBalance ?: lastPastRow?.closingBalance ?: sourcePrincipal
+                            outstanding = LoanMoney.decimalString(currentBalance)
+                        }
+                        if (extracted.emi != null) emi = LoanMoney.decimalString(extracted.emi)
+                        if (extracted.annualInterestRate != null) rate = extracted.annualInterestRate.toString()
+                        if (extracted.tenureMonths != null) tenure = extracted.tenureMonths.toString()
+                        else if (result.installments.isNotEmpty()) tenure = result.installments.size.toString()
+                        if (extracted.repaymentStartDate != null) startDate = extracted.repaymentStartDate
+                        result.installments.firstOrNull()?.date?.let { firstDue = it }
+                        if (result.installments.isNotEmpty()) {
+                            importedRows = result.installments.map { row ->
+                                LoanTrackerInstallment(
+                                    installmentNumber = row.installmentNumber,
+                                    dueDate = LocalDate.parse(row.date),
+                                    amountPaise = row.amount,
+                                    principalPaise = row.principal,
+                                    interestPaise = row.interest,
+                                    openingPrincipalPaise = row.openingBalance,
+                                    closingPrincipalPaise = row.closingBalance,
+                                    source = LoanScheduleSource.LENDER_DOCUMENT,
+                                )
+                            }
+                            paid = LoanPaidInstallmentPolicy.countPastDue(result.installments, LocalDate.now()).toString()
+                        }
+                        importedWarnings = result.warnings
+                        warningsAcknowledged = result.warnings.isEmpty()
+                        importedApr = extracted.apr
+                        importedProcessingFee = extracted.processingFee
+                        importedTotalInterest = extracted.totalInterest
+                        importedDeclaredTotal = extracted.declaredTotalRepayment
+                        importedNetDisbursed = extracted.netDisbursedAmount
+                        importedDocumentLoanId = extracted.loanNumber
+                        importedPrepaymentCharge = extracted.prepaymentCharge
+                        importedForeclosureCharge = extracted.foreclosureCharge
+                        importedBounceCharge = extracted.bounceCharge
+                        importedIllustrative = extracted.illustrativeSchedule
+                        pdfMessage = "Imported " + result.installments.size + " dated schedule row(s) from " + result.pageCount + "-page PDF. Review every extracted value before saving."
+                    }
+                    .onFailure { pdfMessage = it.message ?: "Unable to import this PDF." }
+                pdfBusy = false
+            }
+        }
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (initial == null) "Add Loan" else "Edit Loan / EMI") },
         text = {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(480.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(520.dp)) {
                 item { Text("Set up your loan and EMI tracking", color = loanSlate, fontSize = 12.sp) }
+                item {
+                    OutlinedButton(onClick = { pdfPicker.launch(arrayOf("application/pdf")) }, enabled = !pdfBusy, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.PictureAsPdf, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (pdfBusy) "Reading PDF…" else "Import Loan PDF")
+                    }
+                    if (pdfMessage.isNotBlank()) Text(pdfMessage, color = loanForest, fontSize = 11.sp)
+                    Text("Review extracted lender values. Scanned PDFs without selectable text are not imported by this reader.", color = loanSlate, fontSize = 10.sp)
+                }
                 item { OutlinedTextField(lender, { lender = it; error = null }, label = { Text("Lender / Bank") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(borrower, { borrower = it }, label = { Text("Borrower name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(agreement, { agreement = it }, label = { Text("Agreement / Loan No. (primary identifier)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(loanNumber, { loanNumber = it }, label = { Text("Loan account number (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(principal, { principal = it }, label = { Text("Original loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(outstanding, { outstanding = it }, label = { Text("Outstanding balance (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(statementOutstanding, { statementOutstanding = it }, label = { Text("Statement outstanding principal (₹, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(statementDate, { statementDate = it }, label = { Text("Statement date (YYYY-MM-DD, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(emi, { emi = it }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest rate (%)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit) }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(startDate, { startDate = it }, label = { Text("Loan start date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(firstDue, { firstDue = it }, label = { Text("First / next EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { Text("Outstanding balance is saved exactly as entered; changing EMI or rate does not silently recalculate it.", color = loanSlate, fontSize = 10.sp) }
+                if (importedApr != null || importedProcessingFee != null || importedTotalInterest != null || importedDeclaredTotal != null ||
+                    importedNetDisbursed != null || importedDocumentLoanId != null || importedPrepaymentCharge != null ||
+                    importedForeclosureCharge != null || importedBounceCharge != null) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Additional figures extracted from lender document", color = loanNavy, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            importedApr?.let { Text("APR: " + it + "%", color = loanNavy, fontSize = 11.sp) }
+                            importedProcessingFee?.let { Text("Processing fee: " + formatMoney(it), color = loanNavy, fontSize = 11.sp) }
+                            importedTotalInterest?.let { Text("Stated total interest: " + formatMoney(it), color = loanNavy, fontSize = 11.sp) }
+                            importedDeclaredTotal?.let { Text("Document-declared total repayment: " + formatMoney(it), color = loanNavy, fontSize = 11.sp) }
+                            importedNetDisbursed?.let { Text("Net disbursed amount: " + formatMoney(it), color = loanNavy, fontSize = 11.sp) }
+                            importedDocumentLoanId?.let { Text("Document loan ID: " + it, color = loanNavy, fontSize = 11.sp) }
+                            importedPrepaymentCharge?.let { Text("Prepayment charges: " + it, color = loanNavy, fontSize = 11.sp) }
+                            importedForeclosureCharge?.let { Text("Foreclosure charges: " + it, color = loanNavy, fontSize = 11.sp) }
+                            importedBounceCharge?.let { Text("Bounce charges: " + it, color = loanNavy, fontSize = 11.sp) }
+                        }
+                    }
+                }
+                if (importedRows.isNotEmpty()) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("Repayment rows extracted from PDF (" + importedRows.size + ")", color = loanNavy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            if (importedIllustrative) Text("Illustrative schedule only — not a final disbursement-based schedule.", color = loanOrange, fontSize = 10.sp)
+                            importedRows.take(12).forEach { row ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("EMI " + row.installmentNumber + " · " + row.dueDate, color = loanNavy, fontSize = 9.sp, modifier = Modifier.weight(1.3f))
+                                    Text("P " + formatMoney(row.principalPaise), color = loanSlate, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                                    Text("I " + formatMoney(row.interestPaise), color = loanSlate, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                                    Text(formatMoney(row.amountPaise), color = loanNavy, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            if (importedRows.size > 12) Text("Showing first 12 rows. All " + importedRows.size + " rows are saved.", color = loanSlate, fontSize = 10.sp)
+                        }
+                    }
+                }
+                if (importedWarnings.isNotEmpty()) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("Document conflicts — review required", color = Color(0xFF9A5B00), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            importedWarnings.forEach { Text("• " + it, color = Color(0xFF7C4A03), fontSize = 10.sp) }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = warningsAcknowledged, onCheckedChange = { warningsAcknowledged = it })
+                                Text("I reviewed these source conflicts and understand the schedule may be illustrative.", color = loanNavy, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+                item { Text("Outstanding balance is saved as entered; changing EMI or rate does not silently recalculate it.", color = loanSlate, fontSize = 10.sp) }
                 item { error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) } }
             }
         },
@@ -497,25 +644,30 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
             TextButton(onClick = {
                 val principalValue = parsePaise(principal)
                 val outstandingValue = parsePaise(outstanding)
+                val statementValue = statementOutstanding.takeIf { it.isNotBlank() }?.let(::parsePaise)
                 val emiValue = parsePaise(emi)
                 val rateValue = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull()
                 val totalValue = tenure.toIntOrNull() ?: 0
                 val paidValue = paid.toIntOrNull()
                 val startValue = runCatching { LocalDate.parse(startDate) }.getOrNull()
                 val dueValue = runCatching { LocalDate.parse(firstDue) }.getOrNull()
+                val statementDateValue = statementDate.takeIf { it.isNotBlank() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                 when {
                     lender.isBlank() -> error = "Enter the lender or bank name."
                     principalValue == null || principalValue <= 0L -> error = "Enter a valid positive original principal."
                     outstandingValue == null || outstandingValue < 0L || outstandingValue > principalValue -> error = "Outstanding balance must be between zero and original principal."
+                    statementOutstanding.isNotBlank() && statementValue == null -> error = "Enter a valid statement outstanding amount."
+                    statementDate.isNotBlank() && statementDateValue == null -> error = "Enter a valid statement date."
                     emiValue == null || emiValue <= 0L -> error = "Enter a valid positive monthly EMI."
                     rateValue == null || rateValue < 0 || rateValue > 1_000_000 -> error = "Enter a valid non-negative annual interest rate."
                     totalValue !in 0..600 -> error = "Tenure must be between 1 and 600 months, or blank if unknown."
                     paidValue == null || paidValue < 0 || (totalValue > 0 && paidValue > totalValue) -> error = "EMIs paid cannot exceed total tenure."
                     startValue == null || dueValue == null -> error = "Enter valid dates in YYYY-MM-DD format."
+                    importedWarnings.isNotEmpty() && !warningsAcknowledged -> error = "Review and acknowledge the lender document warnings before saving."
                     else -> onSave(LoanTrackerLoan(
                         id = initial?.id ?: java.util.UUID.randomUUID().toString(),
                         lender = lender.trim(),
-                        outstandingPrincipalPaise = outstandingValue,
+                        outstandingPrincipalPaise = statementValue ?: outstandingValue,
                         monthlyEmiPaise = emiValue,
                         nextDueDate = dueValue,
                         annualInterestRateBasisPoints = rateValue,
@@ -526,8 +678,21 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                         agreementNumber = agreement.trim(),
                         loanNumber = loanNumber.trim(),
                         startDate = startValue,
-                        installments = initial?.installments.orEmpty(),
+                        installments = importedRows,
                         payments = initial?.payments.orEmpty(),
+                        statementOutstandingPaise = statementValue,
+                        statementDate = statementDateValue,
+                        documentAprPercent = importedApr,
+                        documentProcessingFeePaise = importedProcessingFee,
+                        documentTotalInterestPaise = importedTotalInterest,
+                        documentDeclaredTotalRepaymentPaise = importedDeclaredTotal,
+                        documentNetDisbursedPaise = importedNetDisbursed,
+                        documentLoanId = importedDocumentLoanId,
+                        documentPrepaymentCharge = importedPrepaymentCharge,
+                        documentForeclosureCharge = importedForeclosureCharge,
+                        documentBounceCharge = importedBounceCharge,
+                        documentIllustrative = importedIllustrative,
+                        documentWarnings = importedWarnings,
                     ))
                 }
             }) { Text("Save Loan") }
