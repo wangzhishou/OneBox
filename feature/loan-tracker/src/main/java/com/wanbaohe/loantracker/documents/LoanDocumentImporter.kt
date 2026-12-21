@@ -51,16 +51,14 @@ class LoanDocumentImporter @Inject constructor(
         try {
             pdfFile.writeBytes(bytes)
             PDFBoxResourceLoader.init(context.applicationContext)
-            val pageTexts: List<String>
-            val pageCount: Int
-            PDDocument.load(pdfFile).use { document ->
+            val (pageTexts, pageCount) = PDDocument.load(pdfFile).use { document ->
                 require(!document.isEncrypted) { "Password-protected PDFs are not supported. Choose an unlocked PDF." }
                 require(document.numberOfPages in 1..300) { "The PDF has an unsupported page count." }
-                pageCount = document.numberOfPages
-                pageTexts = PDFTextStripper().apply {
+                val pages = PDFTextStripper().apply {
                     setSortByPosition(true)
                     setPageEnd("\u000C")
                 }.getText(document).split('\u000C').take(document.numberOfPages)
+                pages to document.numberOfPages
             }
             require(pageTexts.sumOf { it.length } <= 3 * 1024 * 1024) {
                 "The extracted PDF text exceeds the supported import size."
