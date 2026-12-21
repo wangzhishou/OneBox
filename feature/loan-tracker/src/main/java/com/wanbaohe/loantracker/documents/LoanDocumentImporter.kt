@@ -1,22 +1,36 @@
 package com.wanbaohe.loantracker.documents
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.os.ParcelFileDescriptor
+import com.shifenmiao.interfaces.ocr.TextRecognitionService
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
 
 data class LoanDocumentImportResult(
     val extraction: LoanDocumentExtraction,
     val installments: List<LoanDatedInstallment>,
     val warnings: List<String>,
     val pageCount: Int,
+    val usedOnDeviceOcr: Boolean,
 )
 
-object LoanDocumentImporter {
-    suspend fun read(context: Context, uri: Uri): LoanDocumentImportResult = withContext(Dispatchers.IO) {
+@Singleton
+class LoanDocumentImporter @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val textRecognitionService: TextRecognitionService,
+) {
+    suspend fun read(uri: Uri): LoanDocumentImportResult = withContext(Dispatchers.IO) {
         val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
             val output = ByteArrayOutputStream()
             val buffer = ByteArray(8 * 1024)
@@ -33,63 +47,132 @@ object LoanDocumentImporter {
         require(bytes.size >= 8 && bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII).startsWith("%PDF-")) {
             "This file is not a readable PDF."
         }
-        PDFBoxResourceLoader.init(context.applicationContext)
-        val (extractedText, pageCount) = PDDocument.load(bytes).use { document ->
-            require(!document.isEncrypted) { "Password-protected PDFs are not supported. Choose an unlocked PDF." }
-            require(document.numberOfPages in 1..300) { "The PDF has an unsupported page count." }
-            PDFTextStripper().apply { setSortByPosition(true) }.getText(document) to document.numberOfPages
-        }
-        require(extractedText.length <= 3 * 1024 * 1024) { "The extracted PDF text exceeds the supported import size." }
-        require(!LoanPdfTextQuality.needsOcr(extractedText)) {
-            "This PDF appears to be scanned or does not contain readable loan schedule text. Select a text-searchable lender PDF."
-        }
-        val extraction = LoanDocumentParser.parse(extractedText)
-        require(extraction.principal != null || extraction.scheduleRows.isNotEmpty()) {
-            "No loan principal or repayment schedule could be extracted from this PDF."
-        }
-        val mapped = LoanDocumentScheduleMapper.map(extraction.scheduleRows, extraction.repaymentStartDate)
-        val warnings = extraction.warnings.toMutableList()
-        if (extraction.scheduleRows.isNotEmpty() && mapped.size != extraction.scheduleRows.size) {
-            warnings += "Repayment rows were found, but reliable installment dates could not be mapped. Enter the first due date from the lender document."
-        }
-        if (mapped.isNotEmpty()) {
-            val rows = extraction.scheduleRows.map { row ->
-                FinancialScheduleRow(
-                    installmentNumber = row.installmentNumber,
-                    dueDate = row.dueDate,
-                    openingBalance = row.openingPrincipal,
-                    installmentAmount = row.installment,
-                    principal = row.principal,
-                    interest = row.interest,
-                    closingBalance = row.closingPrincipal,
-                )
+        val pdfFile = File.createTempFile("onebox-loan-document-", ".pdf", context.cacheDir)
+        try {
+            pdfFile.writeBytes(bytes)
+            PDFBoxResourceLoader.init(context.applicationContext)
+            val pageTexts: List<String>
+            val pageCount: Int
+            PDDocument.load(pdfFile).use { document ->
+                require(!document.isEncrypted) { "Password-protected PDFs are not supported. Choose an unlocked PDF." }
+                require(document.numberOfPages in 1..300) { "The PDF has an unsupported page count." }
+                pageCount = document.numberOfPages
+                pageTexts = PDFTextStripper().apply {
+                    setSortByPosition(true)
+                    setPageEnd("\u000C")
+                }.getText(document).split('\u000C').take(document.numberOfPages)
             }
-            val validation = LoanFinancialValidator.validate(
-                rows = rows,
-                declaredTenure = extraction.tenureMonths,
-                declaredPrincipal = extraction.principal,
-                declaredInterest = extraction.totalInterest,
-                declaredRepayment = extraction.declaredTotalRepayment.takeUnless { extraction.illustrativeSchedule },
-                processingFee = extraction.processingFee,
-            )
-            require(validation.accepted) {
-                "PDF schedule failed exact financial reconciliation. Nothing was imported: " + validation.errors.joinToString(" ")
+            require(pageTexts.sumOf { it.length } <= 3 * 1024 * 1024) {
+                "The extracted PDF text exceeds the supported import size."
             }
-            warnings += validation.warnings
-            if (extraction.illustrativeSchedule && extraction.declaredTotalRepayment != null) {
-                val scheduleTotal = LoanMoney.sumPaise(extraction.scheduleRows.map { it.installment })
-                if (scheduleTotal != extraction.declaredTotalRepayment) {
-                    warnings += "Illustrative schedule instalments total " + LoanMoney.formatPaise(scheduleTotal) +
-                        ", while the KFS declares " + LoanMoney.formatPaise(extraction.declaredTotalRepayment) +
-                        ". Both source figures are preserved; this is not a verified final repayment schedule."
+
+            val warnings = mutableListOf<String>()
+            var usedOcr = false
+            val needsOcrPages = pageTexts.indices.filter { LoanPdfTextQuality.needsOcr(pageTexts[it]) }
+            if (needsOcrPages.isNotEmpty() && !textRecognitionService.isModelReady()) {
+                textRecognitionService.prepareModel { }.getOrElse { failure ->
+                    warnings += "On-device OCR model could not be prepared: " + (failure.message ?: "unknown error")
                 }
             }
+
+            val mergedPages = pageTexts.toMutableList()
+            if (textRecognitionService.isModelReady()) {
+                val descriptor = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                descriptor.use { fileDescriptor ->
+                    PdfRenderer(fileDescriptor).use { renderer ->
+                        for (pageIndex in needsOcrPages) {
+                            val page = renderer.openPage(pageIndex)
+                            val bitmap = try {
+                                val scale = minOf(1.5f, 2000f / maxOf(page.width, page.height).toFloat())
+                                Bitmap.createBitmap(
+                                    (page.width * scale).toInt().coerceAtLeast(1),
+                                    (page.height * scale).toInt().coerceAtLeast(1),
+                                    Bitmap.Config.ARGB_8888,
+                                ).also { rendered ->
+                                    page.render(rendered, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                }
+                            } finally {
+                                page.close()
+                            }
+                            val imageFile = File.createTempFile("onebox-loan-page-", ".png", context.cacheDir)
+                            try {
+                                imageFile.outputStream().use { output ->
+                                    require(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                                        "Could not prepare PDF page for on-device OCR."
+                                    }
+                                }
+                                val recognized = textRecognitionService.recognizeText(Uri.fromFile(imageFile)).getOrElse { failure ->
+                                    warnings += "Page " + (pageIndex + 1) + ": on-device OCR failed: " + (failure.message ?: "unknown error")
+                                    ""
+                                }
+                                val selected = LoanPdfTextQuality.chooseBest(pageTexts[pageIndex], recognized)
+                                mergedPages[pageIndex] = selected
+                                if (selected == recognized && recognized.isNotBlank()) usedOcr = true
+                                if (LoanPdfTextQuality.score(selected) < 20) {
+                                    warnings += "Page " + (pageIndex + 1) + ": OCR returned very little loan or schedule text. Review this page."
+                                }
+                            } finally {
+                                bitmap.recycle()
+                                imageFile.delete()
+                            }
+                        }
+                    }
+                }
+            } else if (needsOcrPages.isNotEmpty()) {
+                warnings += "Some pages are scanned and could not be read because the on-device OCR model is unavailable."
+            }
+
+            val extractedText = mergedPages.joinToString("\n\n")
+            val extraction = LoanDocumentParser.parse(extractedText)
+            require(extraction.principal != null || extraction.scheduleRows.isNotEmpty()) {
+                "No loan principal or repayment schedule could be extracted from this PDF."
+            }
+            val mapped = LoanDocumentScheduleMapper.map(extraction.scheduleRows, extraction.repaymentStartDate)
+            if (extraction.scheduleRows.isNotEmpty() && mapped.size != extraction.scheduleRows.size) {
+                warnings += "Repayment rows were found, but reliable installment dates could not be mapped. Enter the first due date from the lender document."
+            }
+            if (mapped.isNotEmpty()) {
+                val rows = extraction.scheduleRows.map { row ->
+                    FinancialScheduleRow(
+                        installmentNumber = row.installmentNumber,
+                        dueDate = row.dueDate,
+                        openingBalance = row.openingPrincipal,
+                        installmentAmount = row.installment,
+                        principal = row.principal,
+                        interest = row.interest,
+                        closingBalance = row.closingPrincipal,
+                    )
+                }
+                val validation = LoanFinancialValidator.validate(
+                    rows = rows,
+                    declaredTenure = extraction.tenureMonths,
+                    declaredPrincipal = extraction.principal,
+                    declaredInterest = extraction.totalInterest,
+                    declaredRepayment = extraction.declaredTotalRepayment.takeUnless { extraction.illustrativeSchedule },
+                    processingFee = extraction.processingFee,
+                )
+                require(validation.accepted) {
+                    "PDF schedule failed exact financial reconciliation. Nothing was imported: " + validation.errors.joinToString(" ")
+                }
+                warnings += validation.warnings
+                if (extraction.illustrativeSchedule && extraction.declaredTotalRepayment != null) {
+                    val scheduleTotal = LoanMoney.sumPaise(extraction.scheduleRows.map { it.installment })
+                    if (scheduleTotal != extraction.declaredTotalRepayment) {
+                        warnings += "Illustrative schedule instalments total " + LoanMoney.formatPaise(scheduleTotal) +
+                            ", while the KFS declares " + LoanMoney.formatPaise(extraction.declaredTotalRepayment) +
+                            ". Both source figures are preserved; this is not a verified final repayment schedule."
+                    }
+                }
+            }
+            LoanDocumentImportResult(
+                extraction = extraction,
+                installments = mapped,
+                warnings = (warnings + extraction.warnings).distinct(),
+                pageCount = pageCount,
+                usedOnDeviceOcr = usedOcr,
+            )
+        } finally {
+            pdfFile.delete()
         }
-        LoanDocumentImportResult(
-            extraction = extraction,
-            installments = mapped,
-            warnings = warnings.distinct(),
-            pageCount = pageCount,
-        )
     }
 }
