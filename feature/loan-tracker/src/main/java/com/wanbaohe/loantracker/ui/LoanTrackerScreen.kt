@@ -38,7 +38,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.text.NumberFormat
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -701,7 +703,7 @@ private fun LoanDetailsContent(
                         }
                         if (pdfMessage.isNotBlank()) Text(pdfMessage, color = loanForest, fontSize = 11.sp)
                         OutlinedTextField(bankAmount, { bankAmount = it; compare = false }, label = { Text("Bank EMI amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(bankDate, { bankDate = it; compare = false }, label = { Text("Bank EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        LoanDateField("Bank EMI date", bankDate) { bankDate = it; compare = false }
                         Button(onClick = { compare = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = loanForest)) { Text("Compare installment") }
                         if (compare) {
                             val amount = parsePaise(bankAmount)
@@ -934,13 +936,13 @@ private fun LoanEditorDialog(
                 item { OutlinedTextField(principal, { principal = it }, label = { Text("Original loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(outstanding, { outstanding = it }, label = { Text("Outstanding balance (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(statementOutstanding, { statementOutstanding = it }, label = { Text("Statement outstanding principal (₹, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(statementDate, { statementDate = it }, label = { Text("Statement date (YYYY-MM-DD, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { LoanDateField("Statement date (optional)", statementDate) { statementDate = it } }
                 item { OutlinedTextField(emi, { emi = it }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit) }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(startDate, { startDate = it }, label = { Text("Loan start date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(firstDue, { firstDue = it }, label = { Text("First / next EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { LoanDateField("Loan start date", startDate) { startDate = it } }
+                item { LoanDateField("First / next EMI date", firstDue) { firstDue = it } }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = remindersEnabled, onCheckedChange = { enabled ->
@@ -1107,7 +1109,7 @@ private fun InstallmentActionsDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Original due date: " + row.dueDate, color = loanSlate, fontSize = 12.sp)
-                OutlinedTextField(date, { date = it }, label = { Text("Rescheduled date (YYYY-MM-DD)") }, singleLine = true)
+                LoanDateField("Rescheduled date", date) { date = it }
                 OutlinedTextField(amount, { amount = it }, label = { Text("EMI amount override (₹)") }, singleLine = true)
             }
         },
@@ -1139,7 +1141,7 @@ private fun LoanPaymentDialog(loan: LoanTrackerLoan, row: LoanTrackerInstallment
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(loan.lender + " · EMI " + row.installmentNumber, color = loanSlate, fontSize = 12.sp)
                 OutlinedTextField(amount, { amount = it; error = null }, label = { Text("Payment amount (₹)") }, singleLine = true)
-                OutlinedTextField(date, { date = it; error = null }, label = { Text("Payment date (YYYY-MM-DD)") }, singleLine = true)
+                LoanDateField("Payment date", date) { date = it; error = null }
                 OutlinedTextField(note, { note = it }, label = { Text("Notes (optional)") })
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
             }
@@ -1159,6 +1161,47 @@ private fun LoanPaymentDialog(loan: LoanTrackerLoan, row: LoanTrackerInstallment
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LoanDateField(label: String, date: String, onDateChange: (String) -> Unit) {
+    var showPicker by remember(date) { mutableStateOf(false) }
+    val initialMillis = remember(date) {
+        runCatching {
+            LocalDate.parse(date.take(10)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        }.getOrDefault(LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+    }
+    val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    OutlinedTextField(
+        value = date,
+        onValueChange = {},
+        readOnly = true,
+        label = { Text(label) },
+        trailingIcon = {
+            IconButton(onClick = { showPicker = true }) {
+                Icon(Icons.Default.CalendarMonth, contentDescription = "Choose date")
+            }
+        },
+        modifier = Modifier.fillMaxWidth().clickable { showPicker = true },
+        singleLine = true,
+    )
+    if (showPicker) {
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        onDateChange(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString())
+                    }
+                    showPicker = false
+                }) { Text("Select") }
+            },
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Cancel") } },
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
 }
 
 @Composable
