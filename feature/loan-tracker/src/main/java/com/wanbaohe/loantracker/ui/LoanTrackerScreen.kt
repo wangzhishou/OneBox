@@ -225,12 +225,14 @@ private fun LoanListContent(
 private fun LoanCard(loan: LoanTrackerLoan, onSelect: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     var menu by remember(loan.id) { mutableStateOf(false) }
     val today = LocalDate.now()
-    val due = loan.schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }?.effectiveDate
+    val nextInstallment = loan.schedule().firstOrNull { it.status != LoanInstallmentStatus.PAID }
+    val due = nextInstallment?.effectiveDate
+    val partiallyPaid = nextInstallment?.status == LoanInstallmentStatus.PARTIALLY_PAID
     val overdue = due?.isBefore(today) == true
     val upcoming = due != null && !overdue && java.time.temporal.ChronoUnit.DAYS.between(today, due) <= 7
-    val statusColor = if (overdue) loanRed else if (upcoming) loanOrange else loanGreen
-    val statusTint = if (overdue) Color(0xFFFEE2E2) else if (upcoming) loanAmber else loanMint
-    val statusText = if (overdue) "Overdue" else if (upcoming) "Upcoming" else "On Track"
+    val statusColor = if (partiallyPaid) Color(0xFF7C3AED) else if (overdue) loanRed else if (upcoming) loanOrange else loanGreen
+    val statusTint = if (partiallyPaid) Color(0xFFF3E8FF) else if (overdue) Color(0xFFFEE2E2) else if (upcoming) loanAmber else loanMint
+    val statusText = if (partiallyPaid) "Partially Paid" else if (overdue) "Overdue" else if (upcoming) "Upcoming" else "On Track"
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(2.dp)) {
@@ -396,7 +398,7 @@ private fun LoanDetailsContent(loan: LoanTrackerLoan, modifier: Modifier, onInst
                         if (compare) {
                             val amount = parsePaise(bankAmount)
                             val date = runCatching { LocalDate.parse(bankDate.trim()) }.getOrNull()
-                            val expected = schedule.firstOrNull()?.effectiveAmountPaise
+                            val expected = schedule.firstOrNull()?.remainingAmountPaise
                             val valid = amount != null && date != null
                             val amountMatches = amount != null && expected != null && amount == expected
                             val dateMatches = date != null && nextDue != null && date == nextDue
@@ -544,7 +546,7 @@ private fun InstallmentActionsDialog(
     onAmount: (Long) -> Unit,
 ) {
     var date by remember(row.installmentNumber) { mutableStateOf(row.effectiveDate.toString()) }
-    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.remainingAmountPaise)) }
+    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.effectiveAmountPaise)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("EMI " + row.installmentNumber) },
@@ -572,7 +574,7 @@ private fun InstallmentActionsDialog(
 
 @Composable
 private fun LoanPaymentDialog(loan: LoanTrackerLoan, row: LoanTrackerInstallment, onDismiss: () -> Unit, onSave: (Long, LocalDate, String) -> Unit) {
-    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.effectiveAmountPaise)) }
+    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.remainingAmountPaise)) }
     var date by remember { mutableStateOf(LocalDate.now().toString()) }
     var note by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
