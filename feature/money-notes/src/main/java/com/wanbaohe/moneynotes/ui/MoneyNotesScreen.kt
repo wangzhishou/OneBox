@@ -812,7 +812,7 @@ private fun PaymentEditorDialog(
                         Text("Principal: " + formatMoney(balance.principalPaise) + " · Interest: " + formatMoney(balance.unpaidInterestPaise), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                OutlinedTextField(amount, { amount = it }, label = { Text("Amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(amount, { amount = it; validation = null }, label = { Text("Amount (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 MoneyNoteDateField("Payment date", date) { date = it }
                 OutlinedTextField(remarks, { remarks = it }, label = { Text("Remarks") }, modifier = Modifier.fillMaxWidth())
                 if (note.interestRateBasisPoints > 0) {
