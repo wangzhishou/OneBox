@@ -63,11 +63,15 @@ class EncryptedLoanTrackerStore @Inject constructor(
         val salt = ByteArray(16).also(SecureRandom()::nextBytes)
         val header = BACKUP_MAGIC
         val derived = deriveBackupKey(passphrase, salt)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(derived, "AES"), GCMParameterSpec(128, ByteArray(12).also(SecureRandom()::nextBytes)))
-        cipher.updateAAD(header + salt)
-        val encrypted = cipher.doFinal(encode(load()).toByteArray(Charsets.UTF_8))
-        return header + salt + cipher.iv + encrypted
+        return try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(derived, "AES"), GCMParameterSpec(128, ByteArray(12).also(SecureRandom()::nextBytes)))
+            cipher.updateAAD(header + salt)
+            val encrypted = cipher.doFinal(encode(load()).toByteArray(Charsets.UTF_8))
+            header + salt + cipher.iv + encrypted
+        } finally {
+            derived.fill(0)
+        }
     }
 
     @Synchronized
@@ -88,6 +92,8 @@ class EncryptedLoanTrackerStore @Inject constructor(
             decode(cipher.doFinal(ciphertext).toString(Charsets.UTF_8))
         } catch (failure: Exception) {
             throw IllegalArgumentException("Incorrect passphrase or damaged Loan Tracker backup", failure)
+        } finally {
+            derived.fill(0)
         }
         save(decoded)
     }
