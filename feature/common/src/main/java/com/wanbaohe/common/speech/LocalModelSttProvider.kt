@@ -33,6 +33,7 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
@@ -146,33 +147,39 @@ class LocalModelSttProvider @Inject constructor(
         val session = LiveMicSession(recorder = recorder, finishSignal = finishSignal)
         activeMicSessions[sessionId] = session
 
-        var pcmBytes = 0L
+        val pcmBytes = AtomicLong(0L)
+        val streamLock = Any()
         var output: BufferedOutputStream? = null
         try {
             withContext(Dispatchers.IO) {
                 val stream = BufferedOutputStream(FileOutputStream(tempWav))
                 // 预留 44 字节 WAV 头，录音结束后回填长度与 PCM 格式头
                 stream.write(ByteArray(WAV_HEADER_SIZE))
-                output = stream
+                synchronized(streamLock) {
+                    output = stream
+                }
             }
             recorder.start(
                 onChunk = { chunk ->
-                    val currentOut = output ?: return@start
-                    if (pcmBytes >= MAX_LIVE_MIC_BYTES) {
-                        finishSignal.complete(true)
-                        return@start
-                    }
-                    val writable = minOf(chunk.size.toLong(), MAX_LIVE_MIC_BYTES - pcmBytes).toInt()
-                    if (writable > 0) {
-                        runCatching {
-                            currentOut.write(chunk, 0, writable)
-                            pcmBytes += writable
-                        }.onFailure {
-                            finishSignal.complete(false)
+                    synchronized(streamLock) {
+                        val currentOut = output ?: return@start
+                        val currentBytes = pcmBytes.get()
+                        if (currentBytes >= MAX_LIVE_MIC_BYTES) {
+                            finishSignal.complete(true)
+                            return@start
                         }
-                    }
-                    if (pcmBytes >= MAX_LIVE_MIC_BYTES) {
-                        finishSignal.complete(true)
+                        val writable = minOf(chunk.size.toLong(), MAX_LIVE_MIC_BYTES - currentBytes).toInt()
+                        if (writable > 0) {
+                            runCatching {
+                                currentOut.write(chunk, 0, writable)
+                                pcmBytes.addAndGet(writable.toLong())
+                            }.onFailure {
+                                finishSignal.complete(false)
+                            }
+                        }
+                        if (pcmBytes.get() >= MAX_LIVE_MIC_BYTES) {
+                            finishSignal.complete(true)
+                        }
                     }
                 },
                 onRms = { rms ->
@@ -184,19 +191,22 @@ class LocalModelSttProvider @Inject constructor(
             val shouldTranscribe = finishSignal.await()
             withContext(Dispatchers.IO) {
                 recorder.stop()
-                runCatching { output?.flush() }
-                runCatching { output?.close() }
-                output = null
+                synchronized(streamLock) {
+                    try { output?.flush() } catch (_: Exception) {}
+                    try { output?.close() } catch (_: Exception) {}
+                    output = null
+                }
             }
             activeMicSessions.remove(sessionId)
 
             if (!shouldTranscribe) return@channelFlow
-            if (pcmBytes <= 0L) {
+            val recordedBytes = pcmBytes.get()
+            if (recordedBytes <= 0L) {
                 send(SttEvent.Error("No speech recorded"))
                 return@channelFlow
             }
             withContext(Dispatchers.IO) {
-                writeWavHeader(tempWav, pcmBytes)
+                writeWavHeader(tempWav, recordedBytes)
             }
             transcribeWav(
                 sessionId = sessionId,
@@ -211,7 +221,10 @@ class LocalModelSttProvider @Inject constructor(
         } finally {
             activeMicSessions.remove(sessionId)
             recorder.stop()
-            runCatching { output?.close() }
+            synchronized(streamLock) {
+                try { output?.close() } catch (_: Exception) {}
+                output = null
+            }
             tempWav.delete()
         }
     }

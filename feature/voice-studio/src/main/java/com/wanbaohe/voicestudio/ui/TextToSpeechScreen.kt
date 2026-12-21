@@ -89,11 +89,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
 import com.wanbaohe.core.ui.widget.media.CompactAudioPlayerCard
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.SelectorField
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SpeechVoiceOption
 import com.wanbaohe.voicestudio.component.Playback
 import com.wanbaohe.voicestudio.component.VoiceStudioComponent
-import com.wanbaohe.voicestudio.component.VoiceStudioTab
 import com.wanbaohe.voicestudio.component.VoiceStudioUiState
 import java.util.Locale
 import kotlin.math.abs
@@ -131,27 +131,38 @@ internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStu
         indexedVoices.firstOrNull { it.option.id == state.selectedVoiceId }?.label ?: systemDefaultLabel
     }
 
-    // 顶部轻态上下文栏：当前音色 + 当前合成引擎
-    FlexBox(
+    val ttsProviderEntries = remember(state.ttsProviders, state.selectedTtsProvider) {
+        state.ttsProviders
+            .sortedByDescending { it.type == TTSProviderType.SYSTEM }
+            .map { it.type }
+            .ifEmpty { listOf(state.selectedTtsProvider) }
+    }
+
+    // 顶部并排选择器：左侧音色（打开可搜索弹窗，外观与 SelectorField 对齐）+ 右侧合成引擎下拉
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        config = {
-            wrap(FlexWrap.Wrap)
-            justifyContent(FlexJustifyContent.Start)
-            columnGap(8.dp)
-            rowGap(8.dp)
-        },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         if (ready) {
-            StudioContextChip(
+            val canPickVoice = indexedVoices.size > 1
+            StudioSelectorTrigger(
                 icon = Icons.Outlined.LineTune,
                 label = "${stringResource(R.string.voice_studio_voice)} · $currentVoiceLabel",
                 onClick = { voiceSheetVisible = true },
+                enabled = canPickVoice && !state.isSynthesizing,
+                showArrow = canPickVoice,
+                modifier = Modifier.weight(1f),
             )
         }
-        StudioContextChip(
-            icon = Icons.Outlined.LineSettings,
-            label = ttsProviderLabel(state.selectedTtsProvider),
-            onClick = { component.selectTab(VoiceStudioTab.SETTINGS) },
+        SelectorField(
+            selected = state.selectedTtsProvider,
+            options = ttsProviderEntries,
+            optionLabel = { ttsProviderLabel(it) },
+            onSelect = { component.selectTtsProvider(it) },
+            leadingIcon = Icons.Outlined.LineSettings,
+            enabled = !state.isSynthesizing,
+            modifier = Modifier.weight(1f),
         )
     }
 
@@ -530,13 +541,6 @@ private fun AudioResultCard(component: VoiceStudioComponent, path: String, size:
             }
         },
     )
-}
-
-@Composable
-private fun ttsProviderLabel(type: TTSProviderType): String = when (type) {
-    TTSProviderType.SYSTEM -> stringResource(R.string.ai_input_system)
-    TTSProviderType.MIMO -> "MiMo"
-    TTSProviderType.OPENAI_COMPATIBLE -> "OpenAI"
 }
 
 private data class IndexedVoice(

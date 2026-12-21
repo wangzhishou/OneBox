@@ -54,6 +54,7 @@ class StudioRecognition(
     val rmsLevel = _rmsLevel.asStateFlow()
 
     private var listening = false
+    private var explicitSelection = false
     private var task: Job? = null
     private var checking: Job? = null
     @Volatile private var active: Pair<SttProviderType, String>? = null
@@ -74,9 +75,18 @@ class StudioRecognition(
                         SttProviderType.CLOUD -> 2
                     }
                 }
-            // 不将系统录音静默切换到云端；但若用户已持久化或选中云端且可用，则保持。
-            val selected = state.value.selectedSttProvider.takeIf { t -> mic.any { it.providerType == t } }
-                ?: SttProviderType.SYSTEM
+            val current = state.value.selectedSttProvider
+            val inMic = mic.any { it.providerType == current }
+            // 当前引擎不在本渠道列表（如切回国内渠道/云端关闭），或非手动切换且系统服务不可用时，自动回落到已就绪引擎
+            val selected = when {
+                !inMic -> mic.firstOrNull { statuses[it.providerType] == SpeechEngineStatus.Ready }?.providerType
+                    ?: mic.firstOrNull()?.providerType
+                    ?: SttProviderType.SYSTEM
+                !explicitSelection && statuses[current] is SpeechEngineStatus.Unavailable ->
+                    mic.firstOrNull { statuses[it.providerType] == SpeechEngineStatus.Ready }?.providerType
+                        ?: current
+                else -> current
+            }
             val file = providers.firstOrNull { it.supportsAudioFile }?.providerType
             state.update { it.copy(sttProviders = mic, selectedSttProvider = selected,
                 sttStatus = statuses[selected], fileStatus = statuses[file]) }
@@ -85,6 +95,7 @@ class StudioRecognition(
     }
 
     fun select(type: SttProviderType) {
+        explicitSelection = true
         cancel()
         state.update { it.copy(selectedSttProvider = type, sttStatus = null, sttError = null) }
         onPersistProvider(type)

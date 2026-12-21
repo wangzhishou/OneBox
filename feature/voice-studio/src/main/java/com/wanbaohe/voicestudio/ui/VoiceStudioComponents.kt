@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,7 +37,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
+import com.shifenmiao.model.tts.TTSProviderType
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -44,6 +47,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.model.speech.SttProviderType
 
 @Composable
@@ -54,6 +58,67 @@ internal fun sttProviderLabel(type: SttProviderType): String = stringResource(
         SttProviderType.SYSTEM -> R.string.ai_input_system
     }
 )
+
+@Composable
+internal fun ttsProviderLabel(type: TTSProviderType): String = when (type) {
+    TTSProviderType.SYSTEM -> stringResource(R.string.ai_input_system)
+    TTSProviderType.MIMO -> "MiMo"
+    TTSProviderType.OPENAI_COMPATIBLE -> "OpenAI"
+}
+
+/** 与 [com.wanbaohe.core.ui.widget.system.SelectorField] 视觉完全对齐的触发条，用于底部搜索列表等弹窗场景 */
+@Composable
+internal fun StudioSelectorTrigger(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    showArrow: Boolean = true,
+    style: GlassStyle = OneBoxDesignSystem.rowGlassStyle,
+) {
+    GlassSurface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth(),
+        style = style,
+        shape = OneBoxDesignSystem.listRowShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 52.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (showArrow) {
+                Icon(
+                    imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
 
 @Composable
 internal fun studioCardShape(): Shape = AutoCornersShape(20.dp)
