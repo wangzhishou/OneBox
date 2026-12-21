@@ -6,7 +6,7 @@
 package com.wanbaohe.loantracker.documents
 
 /** Every monetary field is stored as integer paise, never rounded rupees. */
-internal data class LoanDocumentScheduleRow(
+data class LoanDocumentScheduleRow(
     val installmentNumber: Int,
     val openingPrincipal: Long,
     val principal: Long,
@@ -18,7 +18,7 @@ internal data class LoanDocumentScheduleRow(
 )
 
 /** Every monetary field is stored as integer paise, never rounded rupees. */
-internal data class LoanDocumentExtraction(
+data class LoanDocumentExtraction(
     val lender: String? = null,
     val loanNumber: String? = null,
     val borrowerName: String? = null,
