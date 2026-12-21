@@ -48,7 +48,7 @@ class EncryptedMoneyNotesStore @Inject constructor(
         val ciphertext = bytes.copyOfRange(12, bytes.size)
         val cipher = Cipher.getInstance(transformation)
         cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, nonce))
-        return decode(cipher.doFinal(ciphertext))
+        return decode(cipher.doFinal(ciphertext).toString(Charsets.UTF_8))
     }
 
     @Synchronized
