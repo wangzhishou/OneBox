@@ -417,10 +417,24 @@ private fun LoanDetailsContent(loan: LoanTrackerLoan, modifier: Modifier, onInst
 
 @Composable
 private fun InstallmentRow(row: LoanTrackerInstallment, today: LocalDate, onClick: () -> Unit) {
-    val status = if (row.status == LoanInstallmentStatus.PAID) LoanInstallmentStatus.PAID
-        else if (row.effectiveDate.isBefore(today)) LoanInstallmentStatus.OVERDUE else LoanInstallmentStatus.UPCOMING
-    val color = when (status) { LoanInstallmentStatus.PAID -> loanForest; LoanInstallmentStatus.OVERDUE -> loanRed; LoanInstallmentStatus.UPCOMING -> loanOrange }
-    val tint = when (status) { LoanInstallmentStatus.PAID -> loanMint; LoanInstallmentStatus.OVERDUE -> Color(0xFFFFE4E6); LoanInstallmentStatus.UPCOMING -> loanAmber }
+    val status = when {
+        row.status == LoanInstallmentStatus.PAID -> LoanInstallmentStatus.PAID
+        row.status == LoanInstallmentStatus.PARTIALLY_PAID -> LoanInstallmentStatus.PARTIALLY_PAID
+        row.effectiveDate.isBefore(today) -> LoanInstallmentStatus.OVERDUE
+        else -> LoanInstallmentStatus.UPCOMING
+    }
+    val color = when (status) {
+        LoanInstallmentStatus.PAID -> loanForest
+        LoanInstallmentStatus.PARTIALLY_PAID -> Color(0xFF7C3AED)
+        LoanInstallmentStatus.OVERDUE -> loanRed
+        LoanInstallmentStatus.UPCOMING -> loanOrange
+    }
+    val tint = when (status) {
+        LoanInstallmentStatus.PAID -> loanMint
+        LoanInstallmentStatus.PARTIALLY_PAID -> Color(0xFFF3E8FF)
+        LoanInstallmentStatus.OVERDUE -> Color(0xFFFFE4E6)
+        LoanInstallmentStatus.UPCOMING -> loanAmber
+    }
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(15.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1.05f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -428,7 +442,7 @@ private fun InstallmentRow(row: LoanTrackerInstallment, today: LocalDate, onClic
                 Text("Principal " + formatMoney(row.principalPaise) + " · Interest " + formatMoney(row.interestPaise), color = loanSlate, fontSize = 9.sp)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(formatMoney(row.effectiveAmountPaise), color = loanNavy, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(formatMoney(row.remainingAmountPaise), color = loanNavy, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text("EMI " + row.installmentNumber, color = loanSlate, fontSize = 9.sp)
             }
             Box(Modifier.weight(.85f), contentAlignment = Alignment.CenterEnd) {
@@ -530,7 +544,7 @@ private fun InstallmentActionsDialog(
     onAmount: (Long) -> Unit,
 ) {
     var date by remember(row.installmentNumber) { mutableStateOf(row.effectiveDate.toString()) }
-    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.effectiveAmountPaise)) }
+    var amount by remember(row.installmentNumber) { mutableStateOf(formatInput(row.remainingAmountPaise)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("EMI " + row.installmentNumber) },
