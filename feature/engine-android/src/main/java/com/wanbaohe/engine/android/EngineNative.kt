@@ -7,6 +7,7 @@ internal object EngineNative {
     external fun nativeSurfaceChanged(handle: Long, width: Int, height: Int)
     external fun nativeSurfaceDestroyed(handle: Long)
     external fun nativeDispatchCommand(handle: Long, type: Int, payload: ByteArray?)
+    external fun nativeDispatchPayload(handle: Long, type: Int, payload: ByteArray?)
     external fun nativeReadSnapshot(handle: Long, buffer: java.nio.ByteBuffer): Boolean
     external fun nativeSetPaused(handle: Long, paused: Boolean)
 }

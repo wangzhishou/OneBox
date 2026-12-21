@@ -73,6 +73,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDecisionWheel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteExif
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDemo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDiceRoller
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFunctions
 import com.t8rin.imagetoolbox.core.resources.icons.TaijiBagua
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDocumentScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
@@ -722,6 +723,7 @@ object IconRegistry {
         "UnitConverter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnitConverter },
         "LoanCalculator" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLoanCalculator },
         "DiceRoller" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiceRoller },
+        "MathVisualizer" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFunctions },
         "IChingDivination" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua },
         "Game2048" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGame2048 },
         "Survive30s" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSurvive30s },

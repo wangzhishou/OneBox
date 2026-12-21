@@ -2801,4 +2801,6 @@
     <string name="product_ranking_link_failed">Ürün açılamadı. Daha sonra tekrar deneyin.</string>
     <string name="product_ranking_open_failed">Bu ürünü açabilecek bir uygulama yok.</string>
     <string name="product_ranking_price_notice">Fiyatlar, stok ve indirimler için Douyin ürün sayfasındaki bilgiler geçerlidir.</string>
+    <string name="math_visualizer_title">Fonksiyon Görselleştirici</string>
+    <string name="math_visualizer_description">Etkileşimli 2B ve 3B matematik eğrileri ve yüzeyleri</string>
 </resources>

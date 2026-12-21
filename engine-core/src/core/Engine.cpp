@@ -27,6 +27,15 @@ void Engine::update(float deltaSeconds) {
     Command command{};
     while (commands_.pop(command)) game_->onCommand(context_, command);
 
+    {
+        std::lock_guard lock(payloadMutex_);
+        drainPayloads_.swap(pendingPayloads_);
+    }
+    for (const auto& msg : drainPayloads_) {
+        game_->onPayload(context_, msg.type, msg.data.data(), msg.data.size());
+    }
+    drainPayloads_.clear();
+
     context_.elapsedSeconds += deltaSeconds;
     for (const auto system : systems_.prePhysics()) system(context_, deltaSeconds);
     spatialGridSystem(context_, deltaSeconds);
@@ -37,6 +46,14 @@ void Engine::update(float deltaSeconds) {
 
 bool Engine::dispatch(const Command& command) {
     return commands_.push(command);
+}
+
+void Engine::dispatchPayload(std::uint32_t type, std::vector<std::uint8_t> data) {
+    std::lock_guard lock(payloadMutex_);
+    if (pendingPayloads_.size() >= 64U) {
+        pendingPayloads_.erase(pendingPayloads_.begin());
+    }
+    pendingPayloads_.push_back(PayloadMessage{type, std::move(data)});
 }
 
 }  // namespace onebox

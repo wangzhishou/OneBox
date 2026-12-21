@@ -4,6 +4,7 @@
 
 #include <vector>
 
+#include "GlMathPlotRenderer.hpp"
 #include "onebox/renderer/RenderGraph.hpp"
 
 namespace onebox::android {
@@ -17,6 +18,7 @@ public:
     void destroy();
     void clear(const Camera2D& camera) override;
     void drawDice3D(const Dice3DScene& scene) override;
+    void drawMathPlot(const MathPlotScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -62,6 +64,7 @@ private:
     GLint compBloomLoc_ = -1;
     GLint compBloomStrengthLoc_ = -1;
     GLint compExposureLoc_ = -1;
+    GLint compTransparentLoc_ = -1;
     GLuint vao_ = 0;
     GLuint emptyVao_ = 0;
     GLuint quadBuffer_ = 0;
@@ -97,11 +100,13 @@ private:
     GLint diceIsDarkLoc_ = -1;
     GLint diceHighlightBoostLoc_ = -1;
 
+    GlMathPlotRenderer mathPlotRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;
     bool alignWorldToTop_ = false;
     bool fillViewport_ = false;
+    bool transparentBackground_ = false;
 };
 
 }  // namespace onebox::android

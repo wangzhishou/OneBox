@@ -2801,4 +2801,6 @@
     <string name="product_ranking_link_failed">Hindi mabuksan ang produkto. Subukang muli mamaya.</string>
     <string name="product_ranking_open_failed">Walang available na app para buksan ang produktong ito.</string>
     <string name="product_ranking_price_notice">Ang presyo, stock, at diskwento ay nakabatay sa product page sa Douyin.</string>
+    <string name="math_visualizer_title">Biswalisador ng Punsiyon</string>
+    <string name="math_visualizer_description">Interaktibong 2D at 3D na kurba at ibabaw</string>
 </resources>

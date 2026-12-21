@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <vector>
 
 #include "onebox/math/Math3D.hpp"
 #include "onebox/math/Vec2.hpp"
@@ -94,6 +95,111 @@ struct Dice3DScene {
     float isDarkTheme = 0.0F;
     std::uint32_t diceCount = 0;
     std::array<Dice3DInstance, kMaxDice> dice{};
+};
+
+struct MathSurfaceVertex {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float nx = 0.0F;
+    float ny = 1.0F;
+    float nz = 0.0F;
+    float u = 0.0F;
+    float v = 0.0F;
+    float scalar = 0.5F;
+};
+
+struct MathTubeVertex {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float nx = 0.0F;
+    float ny = 1.0F;
+    float nz = 0.0F;
+    float t = 0.0F;
+    float colorIndex = 0.0F;
+};
+
+struct MathCurve2DVertex {
+    float x = 0.0F;
+    float y = 0.0F;
+    float nx = 0.0F;
+    float ny = 1.0F;
+    float side = 0.0F;
+    float progress = 0.0F;
+    float colorIndex = 0.0F;
+};
+
+struct MathLine3DVertex {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float a = 1.0F;
+};
+
+struct MathPlotScene {
+    static constexpr std::size_t kMaxCurveColors = 4;
+
+    bool is3D = true;
+    // 0 = Aurora (实体极光+细网格), 1 = Hologram (半透明全息发光), 2 = Wireframe (精密线框)
+    std::uint32_t surfaceStyle = 0U;
+    bool showGrid = true;
+    bool showAxes = true;
+    bool transparentBackground = true;
+    float time = 0.0F;
+    float isDarkTheme = 1.0F;
+
+    // 动态跟随系统主题颜色
+    std::array<float, 4> bgColor{0.05F, 0.06F, 0.10F, 1.0F};
+    std::array<float, 4> surfaceColor{0.09F, 0.11F, 0.16F, 1.0F};
+    std::array<float, 4> primaryColor{0.42F, 0.65F, 1.0F, 1.0F};
+    std::array<float, 4> secondaryColor{0.58F, 0.48F, 0.96F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.24F, 0.84F, 0.78F, 1.0F};
+    std::array<float, 4> gridColor{0.50F, 0.56F, 0.68F, 0.28F};
+    std::array<float, 4> axisColor{0.82F, 0.86F, 0.95F, 0.80F};
+    std::array<std::array<float, 4>, kMaxCurveColors> curveColors{{
+        {0.42F, 0.65F, 1.0F, 1.0F},
+        {0.24F, 0.84F, 0.78F, 1.0F},
+        {0.88F, 0.52F, 0.92F, 1.0F},
+        {0.96F, 0.72F, 0.34F, 1.0F},
+    }};
+
+    // 2D 相机：center2D 为视口中心世界坐标，halfExtentY2D 为半纵轴世界范围
+    Vec2 center2D{0.0F, 0.0F};
+    float halfExtentY2D = 5.5F;
+    float gridStep2D = 1.0F;
+
+    // 3D 相机
+    Vec3 cameraPos{4.8F, 3.6F, 5.4F};
+    Vec3 cameraTarget{0.0F, 0.0F, 0.0F};
+    Vec3 cameraUp{0.0F, 1.0F, 0.0F};
+    float fovDegrees = 42.0F;
+    float gridPlaneY = -1.65F;
+    float gridRadius = 6.5F;
+    float surfaceGridDensityU = 24.0F;
+    float surfaceGridDensityV = 24.0F;
+
+    // 3D 曲面几何
+    std::uint64_t surfaceRevision = 0;
+    std::vector<MathSurfaceVertex> surfaceVertices;
+    std::vector<std::uint32_t> surfaceIndices;
+
+    // 3D 曲线管几何
+    std::uint64_t tubeRevision = 0;
+    std::vector<MathTubeVertex> tubeVertices;
+    std::vector<std::uint32_t> tubeIndices;
+
+    // 2D 发光曲线带几何
+    std::uint64_t curve2DRevision = 0;
+    std::vector<MathCurve2DVertex> curve2DVertices;
+    std::vector<std::uint32_t> curve2DIndices;
+
+    // 3D 辅助轴线几何
+    std::uint64_t line3DRevision = 0;
+    std::vector<MathLine3DVertex> line3DVertices;
 };
 
 }  // namespace onebox

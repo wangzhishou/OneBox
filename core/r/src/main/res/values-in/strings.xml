@@ -2790,4 +2790,6 @@
     <string name="product_ranking_link_failed">Gagal membuka produk. Coba lagi nanti.</string>
     <string name="product_ranking_open_failed">Tidak ada aplikasi yang dapat membuka produk ini.</string>
     <string name="product_ranking_price_notice">Harga, stok, dan diskon mengikuti halaman produk Douyin.</string>
+    <string name="math_visualizer_title">Visualisasi Fungsi</string>
+    <string name="math_visualizer_description">Kurva dan permukaan matematika 2D &amp; 3D interaktif</string>
 </resources>

@@ -2790,4 +2790,6 @@
     <string name="product_ranking_link_failed">상품을 열지 못했습니다. 나중에 다시 시도하세요.</string>
     <string name="product_ranking_open_failed">이 상품을 열 수 있는 앱이 없습니다.</string>
     <string name="product_ranking_price_notice">가격, 재고 및 할인은 Douyin 상품 페이지의 정보를 따릅니다.</string>
+    <string name="math_visualizer_title">함수 시각화</string>
+    <string name="math_visualizer_description">인터랙티브 2D·3D 수학 곡선 및 곡면 시각화</string>
 </resources>

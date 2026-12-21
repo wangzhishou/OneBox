@@ -70,6 +70,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalculate
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCasino
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFunctions
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinball
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnakeGame
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
@@ -783,6 +784,10 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
         getString(R.string.noise_meter),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,
     ) { Screen.NoiseMeter },
+    DemoNavigationEntry(
+        getString(R.string.math_visualizer_title),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFunctions,
+    ) { Screen.MathVisualizer },
     DemoNavigationEntry(
         getString(R.string.a2ui_screen),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDashboardCustomize,

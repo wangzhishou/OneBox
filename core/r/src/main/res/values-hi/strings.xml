@@ -2801,4 +2801,6 @@
     <string name="product_ranking_link_failed">उत्पाद नहीं खुल सका। बाद में फिर कोशिश करें।</string>
     <string name="product_ranking_open_failed">इस उत्पाद को खोलने के लिए कोई ऐप उपलब्ध नहीं है।</string>
     <string name="product_ranking_price_notice">कीमत, स्टॉक और छूट Douyin उत्पाद पृष्ठ के अनुसार होंगे।</string>
+    <string name="math_visualizer_title">फ़ंक्शन विज़ुअलाइज़र</string>
+    <string name="math_visualizer_description">इंटरैक्टिव 2D और 3D गणित वक्र और सतहें</string>
 </resources>

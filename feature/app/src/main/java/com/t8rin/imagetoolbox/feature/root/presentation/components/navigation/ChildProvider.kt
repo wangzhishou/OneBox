@@ -1411,6 +1411,13 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.MathVisualizer -> NavigationChild.MathVisualizer(
+            component = lifeFactories.get().mathVisualizerComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack
+            )
+        )
+
         is Screen.IChingDivination -> NavigationChild.IChingDivination(
             component = lifeFactories.get().iChingDivinationComponentFactory(
                 componentContext = componentContext,

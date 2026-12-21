@@ -2950,4 +2950,6 @@
     <string name="product_ranking_link_failed">无法打开商品，请稍后重试</string>
     <string name="product_ranking_open_failed">未找到可打开商品的应用</string>
     <string name="product_ranking_price_notice">商品价格、库存及优惠以抖音详情页为准</string>
+    <string name="math_visualizer_title">函数可视化</string>
+    <string name="math_visualizer_description">全屏 2D/3D 数学曲线与曲面交互引擎</string>
 </resources>

@@ -2692,4 +2692,6 @@
     <string name="product_ranking_link_failed">Impossibile aprire il prodotto. Riprova più tardi.</string>
     <string name="product_ranking_open_failed">Nessuna app disponibile per aprire questo prodotto.</string>
     <string name="product_ranking_price_notice">Prezzi, disponibilità e sconti fanno fede alla pagina del prodotto Douyin.</string>
+    <string name="math_visualizer_title">Visualizzatore di funzioni</string>
+    <string name="math_visualizer_description">Curve e superfici matematiche 2D e 3D</string>
 </resources>

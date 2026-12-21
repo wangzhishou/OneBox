@@ -119,13 +119,15 @@ private:
         RenderGraph graph;
         graph.addPass(std::make_unique<ClearPass>());
         graph.addPass(std::make_unique<Dice3DPass>());
+        graph.addPass(std::make_unique<MathPlotPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));
 
         constexpr double fixedStep = 1.0 / 120.0;
         auto previous = std::chrono::steady_clock::now();
-        double accumulator = 0.0;
+        // 首帧立刻执行一次 update，确保 Surface 刚就绪时就能消费全部待处理指令与场景切换
+        double accumulator = fixedStep;
         while (running_) {
             if (engine_.context().idle) {
                 std::unique_lock lock(frameMutex_);
@@ -345,6 +347,27 @@ Java_com_wanbaohe_engine_android_EngineNative_nativeReadSnapshot(
     const onebox::StateSnapshot snapshot = target->engine().context().snapshots().read();
     std::memcpy(address, &snapshot, sizeof(snapshot));
     return JNI_TRUE;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_wanbaohe_engine_android_EngineNative_nativeDispatchPayload(
+    JNIEnv* env,
+    jobject,
+    jlong value,
+    jint type,
+    jbyteArray payload
+) {
+    auto* target = handle(value);
+    if (!target) return;
+    std::vector<std::uint8_t> bytes;
+    if (payload) {
+        const jsize length = env->GetArrayLength(payload);
+        if (length > 0) {
+            bytes.resize(static_cast<std::size_t>(length));
+            env->GetByteArrayRegion(payload, 0, length, reinterpret_cast<jbyte*>(bytes.data()));
+        }
+    }
+    target->engine().dispatchPayload(static_cast<std::uint32_t>(type), std::move(bytes));
 }
 
 extern "C" JNIEXPORT void JNICALL

@@ -1935,6 +1935,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("MathVisualizer")
+    data object MathVisualizer : Screen(
+        id = 1139,
+        title = com.shifenmiao.core.R.string.math_visualizer_title,
+        subtitle = com.shifenmiao.core.R.string.math_visualizer_description,
+    )
+
+    @Serializable
     @SerialName("IChingDivination")
     data class IChingDivination(
         val recordId: String? = null,

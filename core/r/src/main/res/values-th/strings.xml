@@ -2692,4 +2692,6 @@
     <string name="product_ranking_link_failed">เปิดสินค้าไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
     <string name="product_ranking_open_failed">ไม่มีแอปที่สามารถเปิดสินค้านี้ได้</string>
     <string name="product_ranking_price_notice">ราคา สต็อก และส่วนลดเป็นไปตามหน้าสินค้าใน Douyin</string>
+    <string name="math_visualizer_title">แสดงภาพฟังก์ชัน</string>
+    <string name="math_visualizer_description">กราฟเส้นโค้งและพื้นผิวคณิตศาสตร์ 2D และ 3D</string>
 </resources>

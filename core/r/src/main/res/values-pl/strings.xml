@@ -2737,4 +2737,6 @@
     <string name="product_ranking_link_failed">Nie udało się otworzyć produktu. Spróbuj ponownie później.</string>
     <string name="product_ranking_open_failed">Brak aplikacji do otwarcia tego produktu.</string>
     <string name="product_ranking_price_notice">Ceny, dostępność i rabaty zależą od informacji na stronie produktu Douyin.</string>
+    <string name="math_visualizer_title">Wizualizator funkcji</string>
+    <string name="math_visualizer_description">Interaktywne krzywe i powierzchnie 2D i 3D</string>
 </resources>

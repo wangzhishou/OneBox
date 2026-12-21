@@ -15,6 +15,7 @@ import com.wanbaohe.engine.android.haptics.GameHaptics
 
 class GameTextureView(context: Context) : TextureView(context), TextureView.SurfaceTextureListener, GameRenderView {
     private var controller: EngineController? = null
+    private var handleTouchInView: Boolean = true
     private val haptics = GameHaptics(context)
     private var renderSurface: Surface? = null
 
@@ -30,6 +31,10 @@ class GameTextureView(context: Context) : TextureView(context), TextureView.Surf
 
     fun attach(controller: EngineController) {
         this.controller = controller
+    }
+
+    fun setHandleTouchInView(enabled: Boolean) {
+        handleTouchInView = enabled
     }
 
     override fun dispatchHaptics(eventSequence: Int, strength: Float) {
@@ -76,6 +81,7 @@ class GameTextureView(context: Context) : TextureView(context), TextureView.Surf
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!handleTouchInView) return false
         if (width == 0 || height == 0) return false
         val type = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> EngineCommands.POINTER_DOWN

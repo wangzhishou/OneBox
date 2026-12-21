@@ -2835,4 +2835,6 @@
     <string name="product_ranking_link_failed">Не удалось открыть товар. Повторите попытку позже.</string>
     <string name="product_ranking_open_failed">Нет приложения для открытия этого товара.</string>
     <string name="product_ranking_price_notice">Цены, наличие и скидки указаны на странице товара в Douyin.</string>
+    <string name="math_visualizer_title">Визуализатор функций</string>
+    <string name="math_visualizer_description">Интерактивные 2D и 3D кривые и поверхности</string>
 </resources>

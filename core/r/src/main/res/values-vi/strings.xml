@@ -2788,4 +2788,6 @@
     <string name="product_ranking_link_failed">Không thể mở sản phẩm. Vui lòng thử lại sau.</string>
     <string name="product_ranking_open_failed">Không có ứng dụng nào có thể mở sản phẩm này.</string>
     <string name="product_ranking_price_notice">Giá, tồn kho và ưu đãi tuân theo trang sản phẩm trên Douyin.</string>
+    <string name="math_visualizer_title">Trực quan hóa hàm số</string>
+    <string name="math_visualizer_description">Đường cong và mặt toán học 2D &amp; 3D tương tác</string>
 </resources>

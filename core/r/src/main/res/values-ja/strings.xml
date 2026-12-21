@@ -2790,4 +2790,6 @@
     <string name="product_ranking_link_failed">商品を開けませんでした。しばらくしてから再試行してください。</string>
     <string name="product_ranking_open_failed">この商品を開けるアプリがありません。</string>
     <string name="product_ranking_price_notice">価格、在庫、割引はDouyinの商品ページに表示される内容が適用されます。</string>
+    <string name="math_visualizer_title">関数ビジュアライザー</string>
+    <string name="math_visualizer_description">2D・3Dの数式曲線と曲面をリアルタイム可視化</string>
 </resources>

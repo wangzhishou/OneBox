@@ -17,6 +17,7 @@ class GameSurfaceView(context: Context) : SurfaceView(context), SurfaceHolder.Ca
         get() = this
 
     private var controller: EngineController? = null
+    private var handleTouchInView: Boolean = true
     private val haptics = GameHaptics(context)
 
     init {
@@ -27,6 +28,10 @@ class GameSurfaceView(context: Context) : SurfaceView(context), SurfaceHolder.Ca
 
     fun attach(controller: EngineController) {
         this.controller = controller
+    }
+
+    fun setHandleTouchInView(enabled: Boolean) {
+        handleTouchInView = enabled
     }
 
     override fun dispatchHaptics(eventSequence: Int, strength: Float) {
@@ -58,6 +63,7 @@ class GameSurfaceView(context: Context) : SurfaceView(context), SurfaceHolder.Ca
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!handleTouchInView) return false
         if (width == 0 || height == 0) return false
         val type = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> EngineCommands.POINTER_DOWN

@@ -241,6 +241,8 @@ import com.wanbaohe.periodic.PeriodicTableComponent
 import com.wanbaohe.periodic.PeriodicTableScreen
 import com.wanbaohe.diceroller.component.DiceRollerComponent
 import com.wanbaohe.diceroller.screen.DiceRollerScreen
+import com.wanbaohe.mathvisualizer.component.MathVisualizerComponent
+import com.wanbaohe.mathvisualizer.screen.MathVisualizerScreen
 import com.wanbaohe.iching.component.IChingDivinationComponent
 import com.wanbaohe.iching.component.IChingHistoryComponent
 import com.wanbaohe.iching.screen.IChingDivinationScreen
@@ -1444,6 +1446,15 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             DiceRollerScreen(component = diceRollerComponent)
+        }
+    }
+
+    class MathVisualizer(
+        val component: MathVisualizerComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            MathVisualizerScreen(component = component)
         }
     }
 

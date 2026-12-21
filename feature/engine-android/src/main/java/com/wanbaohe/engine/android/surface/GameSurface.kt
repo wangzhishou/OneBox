@@ -27,16 +27,32 @@ fun GameSurface(
     onSnapshot: (EngineSnapshot) -> Unit,
     translucent: Boolean = false,
     hapticsStrength: Int = 1,
+    handleTouchInView: Boolean = true,
+    onViewReady: ((View) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val currentOnSnapshot by rememberUpdatedState(onSnapshot)
     val currentHapticsStrength by rememberUpdatedState(hapticsStrength)
+    val currentOnViewReady by rememberUpdatedState(onViewReady)
     val view: GameRenderView = remember(controller, translucent) {
         if (translucent) {
-            GameTextureView(context).apply { attach(controller) }
+            GameTextureView(context).apply {
+                attach(controller)
+                setHandleTouchInView(handleTouchInView)
+            }
         } else {
-            GameSurfaceView(context).apply { attach(controller) }
+            GameSurfaceView(context).apply {
+                attach(controller)
+                setHandleTouchInView(handleTouchInView)
+            }
         }
+    }
+    LaunchedEffect(view, handleTouchInView) {
+        when (view) {
+            is GameSurfaceView -> view.setHandleTouchInView(handleTouchInView)
+            is GameTextureView -> view.setHandleTouchInView(handleTouchInView)
+        }
+        currentOnViewReady?.invoke(view.androidView)
     }
     AndroidView(
         factory = { view.androidView },

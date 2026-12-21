@@ -35,6 +35,12 @@ void Dice3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawDice3D(scenes.front());
 }
 
+void MathPlotPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<MathPlotScene>();
+    if (scenes.empty()) return;
+    backend.drawMathPlot(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

@@ -2863,4 +2863,6 @@
     <string name="product_ranking_link_failed">تعذر فتح المنتج. حاول مرة أخرى لاحقا.</string>
     <string name="product_ranking_open_failed">لا يوجد تطبيق متاح لفتح هذا المنتج.</string>
     <string name="product_ranking_price_notice">تخضع الأسعار والمخزون والخصومات لما هو معروض في صفحة منتج Douyin.</string>
+    <string name="math_visualizer_title">عارض الدوال</string>
+    <string name="math_visualizer_description">منحنيات وأسطح رياضية ثنائية وثلاثية الأبعاد</string>
 </resources>

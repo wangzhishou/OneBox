@@ -135,10 +135,11 @@ in vec2 vUv;
 uniform sampler2D uTexture;
 out vec4 fragColor;
 void main() {
-    vec3 color = texture(uTexture, vUv).rgb;
+    vec4 sampleVal = texture(uTexture, vUv);
+    vec3 color = sampleVal.rgb;
     float brightness = max(color.r, max(color.g, color.b));
     float contribution = max(brightness - 0.48, 0.0) / max(brightness, 0.001);
-    fragColor = vec4(color * contribution, 1.0);
+    fragColor = vec4(color * contribution * sampleVal.a, 1.0);
 }
 )";
 
@@ -165,10 +166,25 @@ uniform sampler2D uTexture;
 uniform sampler2D uBloom;
 uniform float uBloomStrength;
 uniform float uExposure;
+uniform float uTransparentBg;
 out vec4 fragColor;
 void main() {
     vec4 sceneSample = texture(uTexture, vUv);
     vec3 bloom = uBloomStrength > 0.001 ? texture(uBloom, vUv).rgb * uBloomStrength : vec3(0.0);
+    if (uTransparentBg > 0.5) {
+        // 透明画布输出标准 Premultiplied Alpha，无暗角黑框、无透明黑边
+        vec3 color = sceneSample.rgb + bloom * 0.75;
+        if (uExposure > 0.0) {
+            // 对预乘色彩在安全范围内做柔和色调映射，保持 rgb <= alpha
+            vec3 mapped = vec3(1.0) - exp(-color * uExposure);
+            color = mapped;
+        }
+        float bloomAlpha = clamp(max(bloom.r, max(bloom.g, bloom.b)) * 0.85, 0.0, 1.0);
+        float outAlpha = clamp(sceneSample.a + bloomAlpha * (1.0 - sceneSample.a), 0.0, 1.0);
+        color = min(clamp(color, 0.0, 1.0), vec3(outAlpha));
+        fragColor = vec4(color, outAlpha);
+        return;
+    }
     vec2 centered = vUv * 2.0 - 1.0;
     float vignette = (uExposure > 0.0 || uBloomStrength > 0.001)
         ? (1.0 - dot(centered, centered) * 0.16)
@@ -597,6 +613,7 @@ bool GlRenderer::initialize(int width, int height) {
     compBloomLoc_ = glGetUniformLocation(compositeProgram_, "uBloom");
     compBloomStrengthLoc_ = glGetUniformLocation(compositeProgram_, "uBloomStrength");
     compExposureLoc_ = glGetUniformLocation(compositeProgram_, "uExposure");
+    compTransparentLoc_ = glGetUniformLocation(compositeProgram_, "uTransparentBg");
 
     glGenVertexArrays(1, &vao_);
     glGenVertexArrays(1, &emptyVao_);
@@ -673,7 +690,7 @@ void GlRenderer::ensureSceneDepth() {
     }
     glGenRenderbuffers(1, &sceneDepthRb_);
     glBindRenderbuffer(GL_RENDERBUFFER, sceneDepthRb_);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, width_, height_);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width_, height_);
     glBindFramebuffer(GL_FRAMEBUFFER, scene_.framebuffer);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, sceneDepthRb_);
     glBindRenderbuffer(GL_RENDERBUFFER, 0);
@@ -791,6 +808,7 @@ void GlRenderer::resize(int width, int height) {
 }
 
 void GlRenderer::destroy() {
+    mathPlotRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -815,6 +833,7 @@ void GlRenderer::clear(const Camera2D& camera) {
     bloomStrength_ = camera.bloomStrength;
     alignWorldToTop_ = camera.alignWorldToTop;
     fillViewport_ = camera.fillViewport;
+    transparentBackground_ = camera.clearColor[3] < 0.99F;
     glBindFramebuffer(GL_FRAMEBUFFER, scene_.framebuffer);
     glViewport(0, 0, width_, height_);
     glDisable(GL_DEPTH_TEST);
@@ -897,6 +916,12 @@ void GlRenderer::drawDice3D(const Dice3DScene& scene) {
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+}
+
+void GlRenderer::drawMathPlot(const MathPlotScene& scene) {
+    ensureSceneDepth();
+    if (scene.transparentBackground) transparentBackground_ = true;
+    mathPlotRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {
@@ -988,6 +1013,7 @@ void GlRenderer::postProcess(bool bloomEnabled) {
     glUseProgram(compositeProgram_);
     glUniform1f(compBloomStrengthLoc_, runBloom ? bloomStrength_ : 0.0F);
     glUniform1f(compExposureLoc_, toneMappingExposure_);
+    glUniform1f(compTransparentLoc_, transparentBackground_ ? 1.0F : 0.0F);
     if (runBloom) {
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, bloomA_.texture);

@@ -37,6 +37,10 @@ class EngineController(gameId: String) : Closeable {
         if (handle != 0L) EngineNative.nativeDispatchCommand(handle, type, payload)
     }
 
+    fun dispatchPayload(type: Int, payload: ByteArray? = null) {
+        if (handle != 0L) EngineNative.nativeDispatchPayload(handle, type, payload)
+    }
+
     fun dispatchPointer(type: Int, normalizedX: Float, normalizedY: Float) {
         val payload = commandBuffer.apply {
             clear()

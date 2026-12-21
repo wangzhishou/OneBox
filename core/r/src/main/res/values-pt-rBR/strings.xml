@@ -2801,4 +2801,6 @@
     <string name="product_ranking_link_failed">Não foi possível abrir o produto. Tente novamente mais tarde.</string>
     <string name="product_ranking_open_failed">Nenhum app disponível para abrir este produto.</string>
     <string name="product_ranking_price_notice">Preços, estoque e descontos seguem as informações da página do produto no Douyin.</string>
+    <string name="math_visualizer_title">Visualizador de Funções</string>
+    <string name="math_visualizer_description">Curvas e superfícies matemáticas 2D e 3D</string>
 </resources>

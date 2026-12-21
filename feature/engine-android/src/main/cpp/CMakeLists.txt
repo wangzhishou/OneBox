@@ -21,6 +21,7 @@ find_package(games-frame-pacing REQUIRED CONFIG)
 add_library(onebox_engine SHARED
         EngineAndroid.cpp
         GlRenderer.cpp
+        GlMathPlotRenderer.cpp
         OboeAudio.cpp
 )
 

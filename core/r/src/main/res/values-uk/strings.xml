@@ -2692,4 +2692,6 @@
     <string name="product_ranking_link_failed">Не вдалося відкрити товар. Спробуйте пізніше.</string>
     <string name="product_ranking_open_failed">Немає застосунку для відкриття цього товару.</string>
     <string name="product_ranking_price_notice">Ціни, наявність і знижки залежать від інформації на сторінці товару Douyin.</string>
+    <string name="math_visualizer_title">Візуалізатор функцій</string>
+    <string name="math_visualizer_description">Інтерактивні 2D і 3D криві та поверхні</string>
 </resources>

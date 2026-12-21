@@ -2986,4 +2986,6 @@
     <string name="product_ranking_link_failed">Failed to open this product. Try again later.</string>
     <string name="product_ranking_open_failed">No app is available to open this product.</string>
     <string name="product_ranking_price_notice">Prices, stock, and discounts are subject to the Douyin product page.</string>
+    <string name="math_visualizer_title">Function Visualizer</string>
+    <string name="math_visualizer_description">Interactive 2D &amp; 3D math curves and surfaces</string>
 </resources>
