@@ -21,6 +21,7 @@ package com.shifenmiao.database.data_draft
 
 import com.shifenmiao.database.data_draft.dao.DataDraftDao
 import com.shifenmiao.database.data_draft.entity.DataDraftEntity
+import com.shifenmiao.storage.AppSharedStorage
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -153,7 +154,13 @@ class DataDraftHelper @Inject constructor(
             Json.encodeToString(ids.toList())
 
         fun decodeCategoryIds(json: String): Set<Int> = try {
-            Json.decodeFromString<List<Int>>(json).toSet()
+            val ids = Json.decodeFromString<List<Int>>(json)
+            val remap = runCatching { AppSharedStorage.loadLegacyCategoryIdRemap() }.getOrDefault(emptyMap())
+            if (remap.isEmpty()) {
+                ids.toSet()
+            } else {
+                ids.mapTo(linkedSetOf()) { id -> remap[id] ?: id }
+            }
         } catch (_: Exception) {
             emptySet()
         }

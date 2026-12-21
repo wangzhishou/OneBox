@@ -380,29 +380,75 @@ interface ItemEntityDao {
 
     // ── Category CRUD ────────────────────────────────────────────────────
 
-    @Query("SELECT * FROM category WHERE name = :name LIMIT 1")
+    @Query("SELECT * FROM category WHERE name = :name ORDER BY CASE WHEN source = 1 THEN 0 ELSE 1 END ASC, id ASC LIMIT 1")
     suspend fun getCategoryByName(name: String): Category?
+
+    @Query("SELECT * FROM category WHERE name = :name AND source = :source LIMIT 1")
+    suspend fun getCategoryByNameAndSource(name: String, source: Source): Category?
 
     @Query("SELECT * FROM category WHERE document_id = :documentId LIMIT 1")
     suspend fun getCategoryByDocumentId(documentId: String): Category?
 
+    @Query("SELECT * FROM category WHERE document_id = :documentId AND source = :source LIMIT 1")
+    suspend fun getCategoryByDocumentIdAndSource(documentId: String, source: Source): Category?
+
+    /**
+     * 写入或解析分类并返回本地 id。
+     *
+     * 写入权边界：
+     * - [updateMetadata] = true（仅 `/api/categories/sync` 权威来源）：更新名称、`canEdit`、`sortOrder`、`updatedAt`，
+     *   且仅在目标行原 `document_id` 为空时回填 `document_id`，绝不覆写另一条已有非空 `document_id` 的行。
+     * - [updateMetadata] = false（`/api/item-lists/sync` 嵌套分类引用）：只负责按 `(document_id, source)` 或
+     *   `(name, source)` 查找已有分类并建关联，不覆写已同步的分类名称、`canEdit`、`sortOrder`、`updatedAt`
+     *   （避免条目接口命中旧缓存时把刚更新的新分类名改回旧名）；仅当本地不存在时补建。
+     */
     @Transaction
-    suspend fun upsertCategory(category: Category): Int {
+    suspend fun upsertCategory(category: Category, updateMetadata: Boolean = false): Int {
+        val validDocumentId = category.documentId?.takeIf { it.isNotBlank() }
+
+        if (!updateMetadata) {
+            val byDocumentId = validDocumentId?.let { getCategoryByDocumentIdAndSource(it, category.source) }
+            if (byDocumentId != null) {
+                return byDocumentId.id
+            }
+            val byName = getCategoryByNameAndSource(category.name, category.source)
+            if (byName != null) {
+                if (byName.documentId.isNullOrBlank() && validDocumentId != null) {
+                    backfillCategoryDocumentIdIfBlank(byName.id, validDocumentId)
+                }
+                return byName.id
+            }
+            return insertCategory(category.copy(id = 0)).toInt()
+        }
+
+        // 严格按 source 隔离匹配，防止远端分类同步撞上用户自建同名 LOCAL 分类。
         // 优先按 document_id(跨语种稳定标识)复用同一行,让不同语种名落到同一条记录,
         // 切换语言后分类关联不会分裂成两套 id。但 category 表有 unique(name, source):
-        // 若命中行的名称与目标名不同、且目标名已被另一行占用(存量库已存在双语种行),
-        // 改回按名匹配,避免 UPDATE 撞唯一索引。
-        val byDocumentId = category.documentId?.takeIf { it.isNotBlank() }
-            ?.let { getCategoryByDocumentId(it) }
-            ?.takeIf { it.name == category.name || getCategoryByName(category.name) == null }
-        val existing = byDocumentId ?: getCategoryByName(category.name)
+        // 若命中行的名称与目标名不同、且目标名已被同 source 另一行占用(存量库已存在双语种行),
+        // 改回按 (name, source) 匹配,避免 UPDATE 撞唯一索引。
+        val byDocumentIdRaw = validDocumentId
+            ?.let { getCategoryByDocumentIdAndSource(it, category.source) }
+        val byDocumentId = byDocumentIdRaw?.takeIf {
+            it.name == category.name ||
+                getCategoryByNameAndSource(category.name, category.source) == null
+        }
+        val existing = byDocumentId ?: getCategoryByNameAndSource(category.name, category.source)
         return if (existing != null) {
+            // 默认仅允许原 document_id 为空时回填，防止名称撞车回退时覆写另一条有效分类的 document_id。
+            // 特例自愈：历史 FOSS 渠道中文包曾误打包国内「开源与 API」(cvm6hr...) 种子，
+            // 当本地尚无海外 document_id(pfuf6r...) 时允许原地纠正为海外权威 document_id。
+            val allowDocumentIdOverwrite = byDocumentIdRaw == null &&
+                existing.source == Source.REMOTE &&
+                existing.documentId == DOMESTIC_OPEN_SOURCE_CATEGORY_DOC_ID &&
+                validDocumentId == OVERSEAS_OPEN_SOURCE_CATEGORY_DOC_ID
             updateCategoryFromSync(
                 id = existing.id,
                 name = category.name,
                 canEdit = category.canEdit,
                 updatedAt = category.updatedAt,
-                documentId = category.documentId,
+                documentId = validDocumentId,
+                allowDocumentIdOverwrite = allowDocumentIdOverwrite,
+                sortOrder = category.sortOrder,
             )
             existing.id
         } else {
@@ -413,10 +459,24 @@ interface ItemEntityDao {
     @Query(
         """
         UPDATE category SET
+            document_id = :documentId
+        WHERE id = :id AND (document_id IS NULL OR document_id = '')
+        """
+    )
+    suspend fun backfillCategoryDocumentIdIfBlank(id: Int, documentId: String): Int
+
+    @Query(
+        """
+        UPDATE category SET
             name = :name,
             can_edit = :canEdit,
             updated_at = :updatedAt,
-            document_id = COALESCE(:documentId, document_id)
+            document_id = CASE
+                WHEN :allowDocumentIdOverwrite = 1 AND :documentId IS NOT NULL THEN :documentId
+                WHEN (document_id IS NULL OR document_id = '') THEN :documentId
+                ELSE document_id
+            END,
+            sort_order = COALESCE(:sortOrder, sort_order)
         WHERE id = :id
         """
     )
@@ -426,7 +486,35 @@ interface ItemEntityDao {
         canEdit: Boolean,
         updatedAt: Long,
         documentId: String?,
+        allowDocumentIdOverwrite: Boolean,
+        sortOrder: Int?,
     ): Int
+
+    @Query("SELECT COUNT(*) FROM item_category WHERE category_id = :categoryId")
+    suspend fun countItemsInCategory(categoryId: Int): Int
+
+    @Query("DELETE FROM category WHERE id = :categoryId")
+    suspend fun deleteCategoryById(categoryId: Int): Int
+
+    /**
+     * 安全清理服务端已下架的 REMOTE 分类：
+     * 仅当该分类在 `item_category` 中完全没有任何条目引用（无论 REMOTE、LOCAL 还是 SYSTEM）时才删除。
+     * 避免先于条目重归类删除导致单归属工具失去全部关联并从首页消失，也保护用户自建内容与外键约束。
+     *
+     * @return `true` 表示该分类已不存在或已成功删除（可移出待删队列）；`false` 表示仍有引用，需延后重试。
+     */
+    @Transaction
+    suspend fun deleteRemoteCategoryIfEmpty(documentId: String): Boolean {
+        val existing = getCategoryByDocumentIdAndSource(documentId, Source.REMOTE) ?: return true
+        if (countItemsInCategory(existing.id) > 0) return false
+        deleteCategoryById(existing.id)
+        return true
+    }
+
+    companion object {
+        private const val DOMESTIC_OPEN_SOURCE_CATEGORY_DOC_ID = "cvm6hrsoibhivuo9rvtp4p2g"
+        private const val OVERSEAS_OPEN_SOURCE_CATEGORY_DOC_ID = "pfuf6rd8qfz2f8u5s3f67zn4"
+    }
 
     @Update
     suspend fun updateCategory(category: Category): Int
@@ -571,13 +659,17 @@ interface ItemEntityDao {
     ): Int {
         val localItemId = upsertItemFromSync(itemWithCategories.item)
 
-        // 1) 清空旧 item_category 关联
-        deleteItemCategoryCrossRefByItemId(localItemId)
-        itemWithCategories.categories.forEach { category ->
-            val categoryId = upsertCategory(category)
-            insertItemCategoryCrossRef(
-                ItemCategoryCrossRef(itemId = localItemId, categoryId = categoryId)
-            )
+        // 1) 仅当服务端返回非空分类时才清空并重写 item_category 关联：
+        //    与下方 agent/prompt/data 的防空误删策略一致，避免服务端偶发分类查询异常下发空数组时
+        //    清空本地已有分类关联，导致已发布内置工具因 INNER JOIN / EXISTS 从首页消失。
+        if (itemWithCategories.categories.isNotEmpty()) {
+            deleteItemCategoryCrossRefByItemId(localItemId)
+            itemWithCategories.categories.forEach { category ->
+                val categoryId = upsertCategory(category)
+                insertItemCategoryCrossRef(
+                    ItemCategoryCrossRef(itemId = localItemId, categoryId = categoryId)
+                )
+            }
         }
 
         // 2) 处理 agent 资源
@@ -753,16 +845,16 @@ interface ItemEntityDao {
         INNER JOIN item_category ic ON ic.category_id = c.id
         INNER JOIN item i ON i.id = ic.item_id
         WHERE i.list_type = :listType
-        ORDER BY c.updated_at DESC, c.id ASC
+        ORDER BY CASE WHEN c.sort_order > 0 THEN 0 ELSE 1 END ASC, c.sort_order ASC, c.updated_at DESC, c.id ASC
     """
     )
     fun observeCategoriesUsedByListType(listType: Int): Flow<List<Category>>
 
     /**
      * 兜底：listType 下没有任何 item 时也要有分类可显示，
-     * 用所有分类按更新时间倒序展示。
+     * 优先按 sort_order 升序，未配置（0）时回退更新时间倒序。
      */
-    @Query("SELECT * FROM category ORDER BY updated_at DESC, id ASC")
+    @Query("SELECT * FROM category ORDER BY CASE WHEN sort_order > 0 THEN 0 ELSE 1 END ASC, sort_order ASC, updated_at DESC, id ASC")
     fun observeAllCategoriesForChips(): Flow<List<Category>>
 
     @Transaction

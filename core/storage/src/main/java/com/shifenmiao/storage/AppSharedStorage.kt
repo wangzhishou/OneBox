@@ -75,6 +75,8 @@ object AppSharedStorage {
     private const val PALETTE_TRANSPARENT_SEEDED = "palette_transparent_seeded"
     private const val ONBOARDING_APPEARANCE_VERSION = "onboarding_appearance_version"
     private const val ONBOARDING_HINT_FLAGS = "onboarding_hint_flags"
+    private const val PENDING_CATEGORY_DELETIONS = "pending_category_deletions"
+    private const val LEGACY_CATEGORY_ID_REMAP = "legacy_category_id_remap"
 
     /** 当前首次外观定制引导版本；大改版需要重新引导时递增即可 */
     const val CURRENT_ONBOARDING_APPEARANCE_VERSION = 1
@@ -299,6 +301,53 @@ object AppSharedStorage {
     }
 
     /**
+     * 服务端已下架（publishedAt <= 0）但当时仍有条目引用而暂缓删除的分类 document_id 集合。
+     * 按语言隔离；后续任意同步解绑引用后由 ItemSyncManager 延迟清理。
+     */
+    fun loadPendingCategoryDeletions(): Set<String> {
+        return localeMmkv.decodeStringSet(PENDING_CATEGORY_DELETIONS, emptySet())
+            ?.filterTo(linkedSetOf()) { it.isNotBlank() }
+            ?: emptySet()
+    }
+
+    fun savePendingCategoryDeletions(documentIds: Set<String>) {
+        if (documentIds.isEmpty()) {
+            localeMmkv.removeValueForKey(PENDING_CATEGORY_DELETIONS)
+        } else {
+            localeMmkv.encode(PENDING_CATEGORY_DELETIONS, documentIds)
+        }
+    }
+
+    /**
+     * 记录 145 → 162 历史重复分类归并产生的 `legacyId -> canonicalId` 映射（按语言隔离），
+     * 供 FeatureDatabase 草稿恢复时把旧分类 ID 透明映射到规范分类 ID，避免草稿丢分类。
+     */
+    fun saveLegacyCategoryIdRemap(remap: Map<Int, Int>) {
+        if (remap.isEmpty()) return
+        val merged = loadLegacyCategoryIdRemap().toMutableMap()
+        merged.putAll(remap)
+        val encoded = merged.entries.joinToString(",") { (oldId, newId) -> "$oldId:$newId" }
+        localeMmkv.encode(LEGACY_CATEGORY_ID_REMAP, encoded)
+    }
+
+    fun loadLegacyCategoryIdRemap(): Map<Int, Int> {
+        val raw = localeMmkv.decodeString(LEGACY_CATEGORY_ID_REMAP, "").orEmpty()
+        if (raw.isBlank()) return emptyMap()
+        val result = mutableMapOf<Int, Int>()
+        raw.split(",").forEach { pair ->
+            val parts = pair.split(":")
+            if (parts.size == 2) {
+                val oldId = parts[0].toIntOrNull()
+                val newId = parts[1].toIntOrNull()
+                if (oldId != null && newId != null && oldId != newId) {
+                    result[oldId] = newId
+                }
+            }
+        }
+        return result
+    }
+
+    /**
      * 清空条目/分类的同步水位线与全量同步时间戳。
      * 用于 App 版本升级后强制全量重拉：服务端按 version_code 过滤条目，
      * 新版本才可见的条目其 updatedAt 可能早于本地水位线，增量同步永远拉不到。
@@ -308,7 +357,8 @@ object AppSharedStorage {
         val shouldClear: (String) -> Boolean = { key ->
             key.startsWith(ITEMS_LAST_SYNC_AT) ||
                 key == CATEGORIES_LAST_SYNC_AT ||
-                key == FULL_SYNC_LAST_AT
+                key == FULL_SYNC_LAST_AT ||
+                key == PENDING_CATEGORY_DELETIONS
         }
         val syncKeys = localeMmkv.allKeys()?.filter(shouldClear)?.toTypedArray()
         if (!syncKeys.isNullOrEmpty()) {

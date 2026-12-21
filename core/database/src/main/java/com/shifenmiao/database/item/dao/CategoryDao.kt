@@ -24,18 +24,26 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import com.shifenmiao.database.item.entity.Category
+import com.shifenmiao.model.Source
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoryDao {
-    @Query("SELECT * FROM category ORDER BY updated_at DESC, id ASC")
+    @Query("SELECT * FROM category ORDER BY CASE WHEN sort_order > 0 THEN 0 ELSE 1 END ASC, sort_order ASC, updated_at DESC, id ASC")
     fun getAllCategories(): Flow<List<Category>>
 
-    @Query("SELECT * FROM category ORDER BY updated_at DESC, id ASC")
+    @Query("SELECT * FROM category ORDER BY CASE WHEN sort_order > 0 THEN 0 ELSE 1 END ASC, sort_order ASC, updated_at DESC, id ASC")
     suspend fun getAllCategoriesList(): List<Category>
 
-    @Query("SELECT * FROM category WHERE name = :name LIMIT 1")
+    /**
+     * 按名称查找分类：当同名 LOCAL 与 REMOTE 共存时固定优先返回 LOCAL（source = 1），
+     * 其次按 id 升序，消除 SQLite 无 ORDER BY LIMIT 1 的不确定性。
+     */
+    @Query("SELECT * FROM category WHERE name = :name ORDER BY CASE WHEN source = 1 THEN 0 ELSE 1 END ASC, id ASC LIMIT 1")
     suspend fun getCategoryByName(name: String): Category?
+
+    @Query("SELECT * FROM category WHERE name = :name AND source = :source LIMIT 1")
+    suspend fun getCategoryByNameAndSource(name: String, source: Source): Category?
 
     @Query("SELECT * FROM category WHERE id = :id")
     suspend fun getCategoryById(id: Int): Category?
@@ -65,7 +73,7 @@ interface CategoryDao {
      */
     @Transaction
     suspend fun insertOrUpdateCategory(category: Category): Long {
-        val existing = getCategoryByName(category.name)
+        val existing = getCategoryByNameAndSource(category.name, category.source)
         return if (existing != null) {
             updateCategoryFromSync(
                 id = existing.id,

@@ -227,7 +227,8 @@ class UrlBookmarkServiceImpl @Inject constructor(
     private suspend fun createCategoryInternal(name: String): Long {
         val trimmed = name.trim()
         require(trimmed.isNotEmpty()) { "分类名不能为空" }
-        categoryDao.getCategoryByName(trimmed)?.let { return it.id.toLong() }
+        // 严格按 Source.LOCAL 隔离，避免用户自建书签夹或历史书签迁移撞上同名 REMOTE 分类（导致不可改名/删除或随远端变名）
+        categoryDao.getCategoryByNameAndSource(trimmed, Source.LOCAL)?.let { return it.id.toLong() }
         return categoryDao.insert(
             Category(name = trimmed, canEdit = true, source = Source.LOCAL)
         )
@@ -240,8 +241,8 @@ class UrlBookmarkServiceImpl @Inject constructor(
         val category = categoryDao.getCategoryById(categoryId.toInt()) ?: return false
         if (!category.canModify) return false
         // category 表有 unique(name, source)，改名撞上已有本地分类时拒绝
-        val conflict = categoryDao.getCategoryByName(trimmed)
-        if (conflict != null && conflict.id != category.id && conflict.source == Source.LOCAL) {
+        val conflict = categoryDao.getCategoryByNameAndSource(trimmed, Source.LOCAL)
+        if (conflict != null && conflict.id != category.id) {
             return false
         }
         categoryDao.updateCategoryName(category.id, trimmed)
@@ -276,10 +277,10 @@ class UrlBookmarkServiceImpl @Inject constructor(
         }
     }
 
-    /** 默认分类：复用全局「未分类」（笔记同款兜底），找不到才创建。 */
+    /** 默认分类：复用全局本地「未分类」（笔记同款兜底），找不到才创建。 */
     private suspend fun ensureDefaultCategory(): Long {
         val name = AppContext.getString(R.string.note_default_category)
-        categoryDao.getCategoryByName(name)?.let { return it.id.toLong() }
+        categoryDao.getCategoryByNameAndSource(name, Source.LOCAL)?.let { return it.id.toLong() }
         return categoryDao.insert(
             Category(name = name, canEdit = true, source = Source.LOCAL)
         )

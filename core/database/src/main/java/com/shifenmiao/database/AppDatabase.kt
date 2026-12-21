@@ -138,7 +138,7 @@ import java.io.InputStreamReader
         ConversationMemoryPolicyEntity::class,
         EditorAiUsage::class,
     ],
-    version = 145
+    version = 162
 )
 @TypeConverters(Converters::class, SourceTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -347,6 +347,7 @@ abstract class AppDatabase : RoomDatabase() {
                         *Release143Migrations.app,
                         *Release144Migrations.app,
                         *Release145Migrations.app,
+                        *Release162Migrations.app,
                     )
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {
@@ -386,6 +387,7 @@ abstract class AppDatabase : RoomDatabase() {
                                                             }
                                                         }
                                                     }
+                                                    Release162Migrations.consolidateLegacyRemoteCategories(db)
                                                     db.setTransactionSuccessful()
                                                 } finally {
                                                     db.endTransaction()

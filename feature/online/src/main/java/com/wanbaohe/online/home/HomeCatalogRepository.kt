@@ -51,10 +51,12 @@ internal class HomeCatalogRepository @Inject constructor(
                         groups.getOrPut(category) { mutableListOf() }.add(entry)
                     }
                 }
-                // 与多列的分类筛选顺序一致，组内沿用查询的置顶时间、推荐和更新时间顺序。
+                // 与多列的分类筛选顺序一致：优先按服务端 sort_order 升序（> 0），未配置时回退更新时间倒序。
                 val sections = groups.map { (category, items) -> HomeSection(category, items) }
                     .sortedWith(
                         compareBy<HomeSection> { it.category != null }
+                            .thenBy { (it.category?.sortOrder ?: 0) <= 0 }
+                            .thenBy { it.category?.sortOrder ?: 0 }
                             .thenByDescending { it.category?.updatedAt }
                             .thenBy { it.category?.id }
                     )

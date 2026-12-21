@@ -23,7 +23,6 @@ import com.shifenmiao.model.search.ItemKeywordDefaults
 import androidx.room.withTransaction
 import com.shifenmiao.base.utils.CoreUtils
 import com.shifenmiao.common.BuildConfig
-import com.shifenmiao.core.constants.Constants
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.database.item.entity.Category
 import com.shifenmiao.database.utils.DataBaseUtils
@@ -31,7 +30,6 @@ import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.Source
 import com.shifenmiao.model.channel.HiddenItemFilter
 import com.shifenmiao.model.datasource.DataItemRemoteDataSource
-import com.shifenmiao.model.datasource.SyncResult
 import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -70,8 +68,14 @@ class ItemSyncManager @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
 
     private val syncStates = mutableMapOf<SyncKey, MutableStateFlow<SyncState>>()
-    private val syncLocks = mutableMapOf<SyncKey, Mutex>()
-    private val categoriesSyncLock = Mutex()
+
+    /**
+     * 统一目录同步互斥锁：串行化读水位 → 网络拉取 → 单事务落库 → 推进水位的完整过程
+     * （网络请求仍在 Room 事务外执行），彻底防止全量同步与单页同步交叉导致旧响应覆盖新数据。
+     */
+    private val catalogSyncMutex = Mutex()
+    private val pageEnterInFlight = mutableSetOf<Int>()
+    private val pageEnterRetryAfterMs = mutableMapOf<Int, Long>()
     private val appLaunchSyncCalled = AtomicBoolean(false)
 
     /**
@@ -84,15 +88,34 @@ class ItemSyncManager @Inject constructor(
         syncStates.getOrPut(SyncKey(listType.id, categoryDocumentId)) { MutableStateFlow(SyncState.Idle) }
     }
 
-    private fun getLock(listType: ListItemType, categoryDocumentId: String?): Mutex = synchronized(syncLocks) {
-        syncLocks.getOrPut(SyncKey(listType.id, categoryDocumentId)) { Mutex() }
-    }
-
     private data class SyncKey(val listType: Int, val categoryDocumentId: String?)
 
+    private data class CategorySyncPayload(
+        val activeCategories: List<Category>,
+        val deletedDocumentIds: List<String>,
+        val serverTime: String?,
+    )
+
+    private data class ItemSyncPayload(
+        val listType: ListItemType,
+        val categoryDocumentId: String?,
+        val items: List<com.shifenmiao.model.DataItem>,
+        val serverTime: String?,
+    )
+
+    private data class SyncOutcome(
+        val categoriesSynced: Boolean,
+    )
+
     private companion object {
+        /** 同步接口单页拉取条数：单次覆盖当前各 listType 全部条目，单 MySQL 事务返回，避免 OFFSET 跨页漂移。 */
+        const val SYNC_PAGE_SIZE = 200
+
         /** 页面进入同步的默认冷却时间：1 天，可被 RemoteConfig 覆盖。 */
         const val DEFAULT_PAGE_ENTER_SYNC_COOLDOWN_MS = 24 * 60 * 60 * 1000L
+
+        /** 进页同步失败/超时后的内存退避时长，避免断网时切 Tab 频繁重试，同时不消耗 24h 持久冷却。 */
+        const val PAGE_ENTER_FAILURE_BACKOFF_MS = 30_000L
 
         /** 用户可见同步（下拉刷新/进页同步）的超时：断网时 TCP 连接可能长时间挂起不报错。 */
         const val VISIBLE_SYNC_TIMEOUT_MS = 10_000L
@@ -101,16 +124,17 @@ class ItemSyncManager @Inject constructor(
     /**
      * 在后台触发指定列表类型的增量同步（会同步一次分类）。
      * 手动刷新场景，强制走网络。
+     * 超时计时在获取 [catalogSyncMutex] 之后启动，避免排队等锁时提前超时并覆写正在运行同步的状态。
      */
     fun sync(listType: ListItemType, categoryDocumentId: String? = null) {
         scope.launch(ioDispatcher) {
-            try {
-                withTimeout(VISIBLE_SYNC_TIMEOUT_MS) {
-                    syncInternal(listType, categoryDocumentId, syncCategories = true, forceRefresh = true)
-                }
-            } catch (_: TimeoutCancellationException) {
-                markSyncTimeout(listType, categoryDocumentId)
-            }
+            syncInternal(
+                listType = listType,
+                categoryDocumentId = categoryDocumentId,
+                syncCategories = true,
+                forceRefresh = true,
+                timeoutMs = VISIBLE_SYNC_TIMEOUT_MS,
+            )
         }
     }
 
@@ -119,7 +143,7 @@ class ItemSyncManager @Inject constructor(
      */
     suspend fun syncAndAwait(listType: ListItemType, categoryDocumentId: String? = null): Result<Unit> {
         return withContext(ioDispatcher) {
-            syncInternal(listType, categoryDocumentId, syncCategories = true, forceRefresh = true)
+            syncInternal(listType, categoryDocumentId, syncCategories = true, forceRefresh = true).map { }
         }
     }
 
@@ -183,32 +207,61 @@ class ItemSyncManager @Inject constructor(
     }
 
     /**
-     * 进入列表页时触发一次增量同步（水位线协议，成本低，且不同步分类）。
+     * 进入列表页时触发一次增量同步（水位线协议，成本低，同时增量同步分类以防分类名与条目归属撕裂）。
      *
      * 冷却只按 listType 维度并持久化到 MMKV：切 chip 不触发，杀进程/冷启动
      * 也不会重复刷新；冷却时长由 RemoteConfig `pageEnterSyncIntervalSeconds`
      * 控制（默认 1 天），内容更新频率低时可在服务端调大。
+     *
+     * 仅在分类与条目全部同步成功后才持久化冷却时间戳；失败或超时只记短内存退避，
+     * 不提前消耗默认 24 小时的进页同步机会。
      */
     fun syncOnPageEnter(listType: ListItemType) {
         // 同意隐私政策前首页已在后台组合,此处也必须先挡掉
         if (CoreUtils.isShowPrivacyPolicyDialog()) return
         val now = System.currentTimeMillis()
         if (now - AppSharedStorage.loadPageEnterSyncAt(listType.id) < getPageEnterCooldownMs()) return
-        AppSharedStorage.savePageEnterSyncAt(listType.id, now)
-        scope.launch(ioDispatcher) {
-            try {
-                withTimeout(VISIBLE_SYNC_TIMEOUT_MS) {
-                    syncInternal(listType, categoryDocumentId = null, syncCategories = false, forceRefresh = true)
-                }
-            } catch (_: TimeoutCancellationException) {
-                markSyncTimeout(listType, categoryDocumentId = null)
+        // 若已有同步（例如启动全量同步 syncAll）正在加载当前 listType，直接复用该同步结果，
+        // 不排队重复拉取，也不消耗 24h 冷却。
+        if (catalogSyncMutex.isLocked && syncStateFlow(listType, categoryDocumentId = null).value is SyncState.Loading) {
+            return
+        }
+        val acquired = synchronized(pageEnterInFlight) {
+            val retryAfter = pageEnterRetryAfterMs[listType.id] ?: 0L
+            if (now < retryAfter || !pageEnterInFlight.add(listType.id)) {
+                false
+            } else {
+                true
             }
         }
-    }
-
-    /** 超时后把状态复位为 Error, 否则下拉刷新 spinner 会一直挂到网络恢复才收敛。 */
-    private fun markSyncTimeout(listType: ListItemType, categoryDocumentId: String?) {
-        syncStateFlow(listType, categoryDocumentId).value = SyncState.Error(SyncTimeoutException())
+        if (!acquired) return
+        scope.launch(ioDispatcher) {
+            try {
+                val result = syncInternal(
+                    listType = listType,
+                    categoryDocumentId = null,
+                    syncCategories = true,
+                    forceRefresh = true,
+                    timeoutMs = VISIBLE_SYNC_TIMEOUT_MS,
+                )
+                val finishedAt = System.currentTimeMillis()
+                val fullySucceeded = result.getOrNull()?.categoriesSynced == true
+                if (fullySucceeded) {
+                    AppSharedStorage.savePageEnterSyncAt(listType.id, finishedAt)
+                    synchronized(pageEnterInFlight) {
+                        pageEnterRetryAfterMs.remove(listType.id)
+                    }
+                } else {
+                    synchronized(pageEnterInFlight) {
+                        pageEnterRetryAfterMs[listType.id] = finishedAt + PAGE_ENTER_FAILURE_BACKOFF_MS
+                    }
+                }
+            } finally {
+                synchronized(pageEnterInFlight) {
+                    pageEnterInFlight.remove(listType.id)
+                }
+            }
+        }
     }
 
     private fun getPageEnterCooldownMs(): Long {
@@ -221,20 +274,52 @@ class ItemSyncManager @Inject constructor(
     }
 
     /**
-     * 依次同步所有列表类型。分类只会被同步一次。
+     * 依次拉取分类与全部列表类型（Tools / Websites / Prompt / Agent）的完整分页，
+     * 全部拉取成功后再通过单个 Room 事务原子落库，避免分页中断或跨 Tab 新旧混合态。
+     * 统一受 [catalogSyncMutex] 保护；任一步骤异常、取消或事务失败时，统一恢复全部已进入 Loading 的列表状态。
      *
      * @param forceRefresh 是否强制走网络，绕过 HTTP 缓存。
      */
     suspend fun syncAll(forceRefresh: Boolean = false): Result<Unit> = withContext(ioDispatcher) {
-        runCatching {
-            syncCategories(forceRefresh)
-            listOf(
-                ListItemType.NORMAL,
-                ListItemType.HTML,
-                ListItemType.PROMPT,
-                ListItemType.AGENT,
-            ).forEach { listType ->
-                syncInternal(listType, categoryDocumentId = null, syncCategories = false, forceRefresh = forceRefresh).getOrThrow()
+        val listTypes = listOf(
+            ListItemType.NORMAL,
+            ListItemType.HTML,
+            ListItemType.PROMPT,
+            ListItemType.AGENT,
+        )
+        catalogSyncMutex.withLock {
+            val loadingFlows = mutableListOf<MutableStateFlow<SyncState>>()
+            try {
+                CoreUtils.awaitPrivacyPolicyAccepted()
+                val categoryPayload = fetchCategories(forceRefresh)
+                val itemPayloads = listTypes.map { listType ->
+                    val stateFlow = syncStateFlow(listType, categoryDocumentId = null)
+                    stateFlow.value = SyncState.Loading(page = 1, totalPage = null)
+                    loadingFlows += stateFlow
+                    fetchAllItemPages(listType, categoryDocumentId = null, forceRefresh = forceRefresh)
+                }
+                val pendingDeletions = mergePendingCategoryDeletions(categoryPayload)
+                var remainingPending: Set<String> = emptySet()
+                appDatabase.withTransaction {
+                    applyCategoryUpsertsInTransaction(categoryPayload)
+                    itemPayloads.forEach { payload ->
+                        applyItemsInTransaction(payload.items)
+                    }
+                    remainingPending = applyCategoryDeletionsInTransaction(pendingDeletions)
+                }
+                AppSharedStorage.savePendingCategoryDeletions(remainingPending)
+                saveCategoriesWatermarkIfNewer(categoryPayload.serverTime)
+                itemPayloads.forEach { payload ->
+                    saveItemsWatermarkIfNewer(payload.listType, payload.categoryDocumentId, payload.serverTime)
+                    syncStateFlow(payload.listType, payload.categoryDocumentId).value = SyncState.Success
+                }
+                Result.success(Unit)
+            } catch (error: CancellationException) {
+                loadingFlows.forEach { it.value = SyncState.Idle }
+                throw error
+            } catch (error: Throwable) {
+                loadingFlows.forEach { it.value = SyncState.Error(error) }
+                Result.failure(error)
             }
         }
     }
@@ -244,78 +329,134 @@ class ItemSyncManager @Inject constructor(
         categoryDocumentId: String?,
         syncCategories: Boolean,
         forceRefresh: Boolean,
-    ): Result<Unit> {
+        timeoutMs: Long? = null,
+    ): Result<SyncOutcome> {
         val stateFlow = syncStateFlow(listType, categoryDocumentId)
-        val lock = getLock(listType, categoryDocumentId)
-        return lock.withLock {
-            runCatching {
+        return catalogSyncMutex.withLock {
+            var markedLoading = false
+            try {
                 // 隐私政策未同意时阻塞，避免发出网络请求；同意后自动继续。
                 CoreUtils.awaitPrivacyPolicyAccepted()
-                // 已经有另一个协程在同步同一维度，直接返回，避免重复跑完整分页。
-                if (stateFlow.value is SyncState.Loading) return@withLock Result.success(Unit)
                 stateFlow.value = SyncState.Loading(page = 1, totalPage = null)
-                if (syncCategories) {
-                    syncCategories(forceRefresh)
+                markedLoading = true
+
+                // 超时仅计算拿到锁之后的实际网络拉取阶段，不把等锁时间算进 10 秒超时，
+                // 且在锁内统一维护 stateFlow，不会踩踏并发运行的 syncAll 状态。
+                val (categoryPayload, itemPayload) = if (timeoutMs != null) {
+                    withTimeout(timeoutMs) {
+                        fetchSingleTabPayloads(listType, categoryDocumentId, syncCategories, forceRefresh)
+                    }
+                } else {
+                    fetchSingleTabPayloads(listType, categoryDocumentId, syncCategories, forceRefresh)
                 }
-                syncItems(listType, categoryDocumentId, forceRefresh)
+
+                val pendingDeletions = mergePendingCategoryDeletions(categoryPayload)
+                var remainingPending: Set<String> = emptySet()
+
+                appDatabase.withTransaction {
+                    categoryPayload?.let { applyCategoryUpsertsInTransaction(it) }
+                    applyItemsInTransaction(itemPayload.items)
+                    remainingPending = applyCategoryDeletionsInTransaction(pendingDeletions)
+                }
+
+                AppSharedStorage.savePendingCategoryDeletions(remainingPending)
+                categoryPayload?.let { saveCategoriesWatermarkIfNewer(it.serverTime) }
+                saveItemsWatermarkIfNewer(listType, categoryDocumentId, itemPayload.serverTime)
                 stateFlow.value = SyncState.Success
+                Result.success(SyncOutcome(categoriesSynced = !syncCategories || categoryPayload != null))
+            } catch (_: TimeoutCancellationException) {
+                val timeoutError = SyncTimeoutException()
+                if (markedLoading) {
+                    stateFlow.value = SyncState.Error(timeoutError)
+                }
+                Result.failure(timeoutError)
+            } catch (error: CancellationException) {
+                if (markedLoading) {
+                    stateFlow.value = SyncState.Idle
+                }
+                throw error
+            } catch (error: Throwable) {
+                if (markedLoading) {
+                    stateFlow.value = SyncState.Error(error)
+                }
+                Result.failure(error)
+            }
+        }
+    }
+
+    private suspend fun fetchSingleTabPayloads(
+        listType: ListItemType,
+        categoryDocumentId: String?,
+        syncCategories: Boolean,
+        forceRefresh: Boolean,
+    ): Pair<CategorySyncPayload?, ItemSyncPayload> {
+        // 分类请求偶发失败时记录日志但不阻断本次条目同步；
+        // 拉取成功的分类与全部分页条目在同一个 Room 事务里原子落库。
+        val categoryPayload = if (syncCategories) {
+            runCatching {
+                fetchCategories(forceRefresh)
             }.onFailure { error ->
                 if (error is CancellationException) throw error
-                stateFlow.value = SyncState.Error(error)
-            }
+                makeLog { "syncCategories failed, continue syncing items: ${error.message}" }
+            }.getOrNull()
+        } else {
+            null
         }
+        val itemPayload = fetchAllItemPages(listType, categoryDocumentId, forceRefresh)
+        return categoryPayload to itemPayload
     }
 
-    private suspend fun syncCategories(forceRefresh: Boolean) {
-        // 隐私政策未同意时阻塞，避免发出网络请求；同意后自动继续。
-        CoreUtils.awaitPrivacyPolicyAccepted()
-        categoriesSyncLock.withLock {
-            val lastSyncAt = AppSharedStorage.loadCategoriesLastSyncAt()
-            val result = remoteDataSource.syncCategories(
-                updatedAfter = SyncTimeUtils.formatTimestamp(lastSyncAt),
-                forceRefresh = forceRefresh,
+    private suspend fun fetchCategories(forceRefresh: Boolean): CategorySyncPayload {
+        val lastSyncAt = AppSharedStorage.loadCategoriesLastSyncAt()
+        val result = remoteDataSource.syncCategories(
+            updatedAfter = SyncTimeUtils.formatTimestamp(lastSyncAt),
+            forceRefresh = forceRefresh,
+        )
+        val now = System.currentTimeMillis()
+        val activeCategories = mutableListOf<Category>()
+        val deletedDocumentIds = mutableListOf<String>()
+        result.data.data.forEach { category ->
+            val documentId = category.documentId?.takeIf { it.isNotBlank() }
+            val publishedAt = category.publishedAt
+            // 服务端 /api/categories/sync 对已取消发布的分类下发 publishedAt = 0 作为删除信号。
+            if (publishedAt != null && publishedAt <= 0L) {
+                if (documentId != null) {
+                    deletedDocumentIds += documentId
+                }
+                return@forEach
+            }
+            val name = category.name.takeIf { it.isNotBlank() } ?: return@forEach
+            activeCategories += Category(
+                id = 0,
+                name = name,
+                canEdit = category.canEdit,
+                source = Source.REMOTE,
+                updatedAt = now,
+                documentId = documentId,
+                sortOrder = category.order,
             )
-            applyCategoryResult(result)
         }
+        return CategorySyncPayload(
+            activeCategories = activeCategories,
+            deletedDocumentIds = deletedDocumentIds,
+            serverTime = result.serverTime,
+        )
     }
 
-    private suspend fun applyCategoryResult(result: SyncResult<com.shifenmiao.model.CategoryList>) {
-        val categories = result.data.data
-        if (categories.isEmpty()) {
-            result.serverTime?.let { AppSharedStorage.saveCategoriesLastSyncAt(SyncTimeUtils.parseIsoTime(it)) }
-            return
-        }
-        appDatabase.withTransaction {
-            categories.forEach { category ->
-                // Category.listType 已删除；同步协议不再依赖 publishedAt 字段判定删除
-                // 简单策略：直接 upsert。如果未来需要"未发布即删除"语义，
-                // 在 SyncResult.meta 或专门的 deleted_ids 字段里下发。
-                val name = category.name.takeIf { it.isNotBlank() } ?: return@forEach
-                appDatabase.itemEntityDao().upsertCategory(
-                    Category(
-                        id = 0,
-                        name = name,
-                        canEdit = category.canEdit,
-                        source = Source.REMOTE,
-                        updatedAt = System.currentTimeMillis(),
-                        documentId = category.documentId?.takeIf { it.isNotBlank() },
-                    )
-                )
-            }
-        }
-        result.serverTime?.let { AppSharedStorage.saveCategoriesLastSyncAt(SyncTimeUtils.parseIsoTime(it)) }
-    }
-
-    private suspend fun syncItems(
+    private suspend fun fetchAllItemPages(
         listType: ListItemType,
         categoryDocumentId: String?,
         forceRefresh: Boolean,
-    ) {
+    ): ItemSyncPayload {
         val lastSyncAt = AppSharedStorage.loadItemsLastSyncAt(listType.id, categoryDocumentId)
         val stateFlow = syncStateFlow(listType, categoryDocumentId)
+        val allItems = mutableListOf<com.shifenmiao.model.DataItem>()
         var page = 1
-        var totalPage: Int? = null
+        var sawMultiplePages = false
+        var expectedTotal: Int? = null
+        var totalDrifted = false
         var endOfPaginationReached = false
+        var firstPageServerTime: String? = null
         var lastServerTime: String? = null
         while (!endOfPaginationReached) {
             val result = remoteDataSource.syncDataItems(
@@ -323,43 +464,128 @@ class ItemSyncManager @Inject constructor(
                 categoryDocumentId = categoryDocumentId,
                 pageNumber = page,
                 updatedAfter = SyncTimeUtils.formatTimestamp(lastSyncAt),
-                pageSize = Constants.PAGE_SIZE,
+                pageSize = SYNC_PAGE_SIZE,
                 forceRefresh = forceRefresh,
             )
+            if (firstPageServerTime == null) {
+                firstPageServerTime = result.serverTime
+            }
             lastServerTime = result.serverTime
             val response = result.data
-            totalPage = response.meta.pagination.pageCount
+            val pagination = response.meta.pagination
+            val totalPage = pagination.pageCount
+            if (page > 1 || totalPage > 1) {
+                sawMultiplePages = true
+            }
+            if (expectedTotal == null) {
+                expectedTotal = pagination.total
+            } else if (pagination.total != expectedTotal) {
+                totalDrifted = true
+            }
             stateFlow.value = SyncState.Loading(page, totalPage)
-            applyItemResult(response.data)
-            endOfPaginationReached = response.data.isEmpty() || page >= totalPage
+            allItems += response.data
+            // 仅以 page >= totalPage（或 totalPage <= 0）判结束：服务端后置版本过滤可能导致中间某页返回空数组，
+            // 不能因单页为空提前中断而跳过后续页面。
+            endOfPaginationReached = totalPage <= 0 || page >= totalPage
             page++
         }
-        lastServerTime?.let {
-            AppSharedStorage.saveItemsLastSyncAt(listType.id, categoryDocumentId, SyncTimeUtils.parseIsoTime(it))
+        // 多页拉取期间如果服务端发生并发增删（total 漂移）或 OFFSET 移动导致跨页重复返回同一条目，
+        // 拒绝本次落库与水位推进；仅比较返回集合自身是否重复，不受服务端版本后置过滤条数差异影响。
+        if (sawMultiplePages) {
+            val uniqueKeys = allItems.mapTo(hashSetOf()) { item ->
+                item.documentId?.takeIf { it.isNotBlank() } ?: "id:${item.id}"
+            }
+            if (totalDrifted || uniqueKeys.size != allItems.size) {
+                throw SyncWindowDriftException(
+                    "Sync window drifted for listType=${listType.id}: initialTotal=$expectedTotal, fetched=${allItems.size}, unique=${uniqueKeys.size}"
+                )
+            }
+        }
+        return ItemSyncPayload(
+            listType = listType,
+            categoryDocumentId = categoryDocumentId,
+            items = allItems,
+            // 多页时取第 1 页 serverTime 作为保守水位下界，确保分页期间新产生的变更在下次增量同步时不会被跳过。
+            serverTime = firstPageServerTime ?: lastServerTime,
+        )
+    }
+
+    /**
+     * 合并历史暂缓清理的下架分类队列与本次新收到的下架信号；
+     * 若某分类本次重新出现在活跃列表中（服务端重新发布），则立即移出待删队列。
+     */
+    private fun mergePendingCategoryDeletions(categoryPayload: CategorySyncPayload?): Set<String> {
+        val pending = AppSharedStorage.loadPendingCategoryDeletions().toMutableSet()
+        if (categoryPayload != null) {
+            categoryPayload.deletedDocumentIds.forEach { pending += it }
+            categoryPayload.activeCategories.forEach { active ->
+                active.documentId?.takeIf { it.isNotBlank() }?.let { pending -= it }
+            }
+        }
+        return pending
+    }
+
+    private suspend fun applyCategoryUpsertsInTransaction(payload: CategorySyncPayload) {
+        if (payload.activeCategories.isEmpty()) return
+        val dao = appDatabase.itemEntityDao()
+        payload.activeCategories.forEach { category ->
+            dao.upsertCategory(category = category, updateMetadata = true)
         }
     }
 
-    private suspend fun applyItemResult(dataItems: List<com.shifenmiao.model.DataItem>) {
-        if (dataItems.isEmpty()) return
-        appDatabase.withTransaction {
-            dataItems.forEach { dataItem ->
-                // 只删除远程条目；本地用户创建的内容（source = LOCAL）不受影响。
-                // 渠道写死隐藏的条目（如 foss 的「广告看看看」）同样走删除分支，
-                // 既不下发也清掉本地残留，避免旧版同步过的数据留在这条渠道上。
-                if (dataItem.publishedAt.isNullOrBlank() || HiddenItemFilter.isHidden(dataItem.miniProgramId)) {
-                    // 同步主键 documentId 优先，空时降级数字 id（Go 下发的 tombstone 两种都带）
-                    appDatabase.itemEntityDao().deleteItemByDocumentId(
-                        documentId = dataItem.documentId,
-                        remoteId = dataItem.id.takeIf { it > 0 },
-                        source = Source.REMOTE,
-                    )
-                } else {
-                    // item + categories + agent/prompt/data 资源统一写入，link 由 DAO 内部按 listType 决定。
-                    val itemWithRelation = DataBaseUtils.dataItemToItemWithRelation(dataItem)
-                    appDatabase.itemEntityDao()
-                        .insertItemWithCategoriesFromSync(itemWithRelation, appDatabase.itemDataDao())
-                }
+    /**
+     * 尝试清理全部待删分类；返回仍有条目引用而未能删除的 document_id 集合，供后续同步继续延迟清理。
+     */
+    private suspend fun applyCategoryDeletionsInTransaction(pendingDocumentIds: Set<String>): Set<String> {
+        if (pendingDocumentIds.isEmpty()) return emptySet()
+        val dao = appDatabase.itemEntityDao()
+        val remaining = linkedSetOf<String>()
+        pendingDocumentIds.forEach { documentId ->
+            if (!dao.deleteRemoteCategoryIfEmpty(documentId)) {
+                remaining += documentId
             }
+        }
+        return remaining
+    }
+
+    private suspend fun applyItemsInTransaction(dataItems: List<com.shifenmiao.model.DataItem>) {
+        if (dataItems.isEmpty()) return
+        val itemDao = appDatabase.itemEntityDao()
+        val itemDataDao = appDatabase.itemDataDao()
+        dataItems.forEach { dataItem ->
+            // 只删除远程条目；本地用户创建的内容（source = LOCAL）不受影响。
+            // 渠道写死隐藏的条目（如 foss 的「广告看看看」）同样走删除分支，
+            // 既不下发也清掉本地残留，避免旧版同步过的数据留在这条渠道上。
+            if (dataItem.publishedAt.isNullOrBlank() || HiddenItemFilter.isHidden(dataItem.miniProgramId)) {
+                // 同步主键 documentId 优先，空时降级数字 id（Go 下发的 tombstone 两种都带）
+                itemDao.deleteItemByDocumentId(
+                    documentId = dataItem.documentId,
+                    remoteId = dataItem.id.takeIf { it > 0 },
+                    source = Source.REMOTE,
+                )
+            } else {
+                // item + categories + agent/prompt/data 资源统一写入，link 由 DAO 内部按 listType 决定。
+                val itemWithRelation = DataBaseUtils.dataItemToItemWithRelation(dataItem)
+                itemDao.insertItemWithCategoriesFromSync(itemWithRelation, itemDataDao)
+            }
+        }
+    }
+
+    private fun saveCategoriesWatermarkIfNewer(serverTime: String?) {
+        val parsed = serverTime?.let { SyncTimeUtils.parseIsoTime(it) } ?: return
+        if (parsed > AppSharedStorage.loadCategoriesLastSyncAt()) {
+            AppSharedStorage.saveCategoriesLastSyncAt(parsed)
+        }
+    }
+
+    private fun saveItemsWatermarkIfNewer(
+        listType: ListItemType,
+        categoryDocumentId: String?,
+        serverTime: String?,
+    ) {
+        val parsed = serverTime?.let { SyncTimeUtils.parseIsoTime(it) } ?: return
+        if (parsed > AppSharedStorage.loadItemsLastSyncAt(listType.id, categoryDocumentId)) {
+            AppSharedStorage.saveItemsLastSyncAt(listType.id, categoryDocumentId, parsed)
         }
     }
 }
@@ -376,3 +602,6 @@ sealed interface SyncState {
 
 /** 用户可见同步超时的标记异常, UI 据此展示"网络异常"提示。 */
 class SyncTimeoutException : Exception()
+
+/** 多页同步期间服务端发生并发写入导致窗口漂移时的可重试异常。 */
+class SyncWindowDriftException(message: String) : Exception(message)

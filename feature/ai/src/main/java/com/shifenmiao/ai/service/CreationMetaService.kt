@@ -134,9 +134,9 @@ class CreationMetaService @Inject constructor(
             canEdit = true,
             source = Source.LOCAL,
         )
-        categoryDao.insertOrUpdateCategory(category)
+        val insertedId = categoryDao.insertOrUpdateCategory(category)
         return CategoryResolution(
-            category = categoryDao.getCategoryByName(normalizedName) ?: category,
+            category = categoryDao.getCategoryById(insertedId.toInt()) ?: category.copy(id = insertedId.toInt()),
             created = true
         )
     }

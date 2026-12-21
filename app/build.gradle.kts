@@ -465,10 +465,21 @@ android {
         resValues = true
     }
 
+    sourceSets {
+        // google 与 foss 均对接海外后端 (api.oneboxable.com)，共同覆盖海外版中文预置库
+        // (src/overseasSeed/res/raw-zh-rCN/initial_data.sql)，避免 foss 误继承 core:database 的国内库种子。
+        getByName("google") {
+            res.directories.add("src/overseasSeed/res")
+        }
+        getByName("foss") {
+            res.directories.add("src/overseasSeed/res")
+        }
+    }
+
     lint {
         // 禁用 32 位架构警告，因为我们已经通过 productFlavors 分开打包
         disable += "ChromeOsAbiSupport"
-        // 误报: google flavor 用 raw-zh-rCN/initial_data.sql 覆盖 core:database 的同名资源,
+        // 误报: google / foss flavor 用 raw-zh-rCN/initial_data.sql 覆盖 core:database 的同名资源,
         // 基础 raw 在库模块里存在, lintVital 不跨模块认基础资源, 会导致 release 构建失败
         disable += "MissingDefaultResource"
     }

@@ -35,4 +35,8 @@ data class Category(
     /** Strapi v5 文档级 cuid；服务端分类定位（chip 过滤等）统一用它，数字 id 重发后会漂移。 */
     @SerialName("documentId")
     val documentId: String? = null,
+    /** 服务端分类排序权重（> 0 时按升序排列，0 表示未配置走默认顺序）。 */
+    val order: Int = 0,
+    /** Unix ms；仅 /api/categories/sync 下发，0 表示服务端已取消发布（删除信号），嵌套在 item.categories 里缺省为 null。 */
+    val publishedAt: Long? = null,
 ) : Parcelable

@@ -46,6 +46,8 @@ data class Category(
     @ColumnInfo(name = "can_edit", defaultValue = "0") val canEdit: Boolean = false,
     @ColumnInfo(name = "source", defaultValue = "0") val source: Source = Source.REMOTE,
     @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis(),
+    /** 服务端分类排序权重；> 0 时按升序优先排列，0 表示未配置回退 updated_at 倒序。 */
+    @ColumnInfo(name = "sort_order", defaultValue = "0") val sortOrder: Int = 0,
 )
 
 fun Category.toModel(): com.shifenmiao.model.Category {
@@ -56,5 +58,6 @@ fun Category.toModel(): com.shifenmiao.model.Category {
         source = this.source,
         updatedAt = this.updatedAt,
         documentId = this.documentId,
+        order = this.sortOrder,
     )
 }

@@ -205,8 +205,8 @@ class LocalPromptRepository @Inject constructor(
         require(normalizedName.isNotEmpty()) { "Category name cannot be blank" }
         categoryDao.getCategoryByName(normalizedName)?.let { return it }
         val category = Category(name = normalizedName, canEdit = true, source = Source.LOCAL)
-        categoryDao.insertOrUpdateCategory(category)
-        return categoryDao.getCategoryByName(normalizedName) ?: category
+        val insertedId = categoryDao.insertOrUpdateCategory(category)
+        return categoryDao.getCategoryById(insertedId.toInt()) ?: category.copy(id = insertedId.toInt())
     }
 
     private suspend fun ensureCategories(

@@ -355,7 +355,7 @@ class CreateHtmlComponent @AssistedInject internal constructor(
 
     private suspend fun ensureDefaultCategoryId(): Long {
         val name = AppContext.getString(R.string.note_default_category)
-        categoryDao.getCategoryByName(name)?.let { return it.id.toLong() }
+        categoryDao.getCategoryByNameAndSource(name, Source.LOCAL)?.let { return it.id.toLong() }
         return categoryDao.insert(
             Category(name = name, canEdit = true, source = Source.LOCAL)
         )
