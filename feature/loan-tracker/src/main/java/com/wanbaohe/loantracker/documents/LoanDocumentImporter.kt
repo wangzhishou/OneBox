@@ -7,7 +7,6 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 data class LoanDocumentImportResult(
     val extraction: LoanDocumentExtraction,
@@ -24,13 +23,10 @@ object LoanDocumentImporter {
             "This file is not a readable PDF."
         }
         PDFBoxResourceLoader.init(context.applicationContext)
-        val extractedText: String
-        val pageCount: Int
-        PDDocument.load(bytes).use { document ->
+        val (extractedText, pageCount) = PDDocument.load(bytes).use { document ->
             require(!document.isEncrypted) { "Password-protected PDFs are not supported. Choose an unlocked PDF." }
             require(document.numberOfPages in 1..300) { "The PDF has an unsupported page count." }
-            pageCount = document.numberOfPages
-            extractedText = PDFTextStripper().apply { setSortByPosition(true) }.getText(document)
+            PDFTextStripper().apply { setSortByPosition(true) }.getText(document) to document.numberOfPages
         }
         require(!LoanPdfTextQuality.needsOcr(extractedText)) {
             "This PDF appears to be scanned or does not contain readable loan schedule text. Select a text-searchable lender PDF."
