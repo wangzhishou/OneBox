@@ -69,6 +69,7 @@ data class LoanTrackerLoan(
     val documentDeclaredTotalRepaymentPaise: Long? = null,
     val documentNetDisbursedPaise: Long? = null,
     val documentLoanId: String? = null,
+    val documentRepaymentEndDate: String? = null,
     val documentPrepaymentCharge: String? = null,
     val documentForeclosureCharge: String? = null,
     val documentBounceCharge: String? = null,
