@@ -77,8 +77,8 @@ class EncryptedLoanTrackerStore @Inject constructor(
                     .put("amountPaise", row.amountPaise)
                     .put("principalPaise", row.principalPaise)
                     .put("interestPaise", row.interestPaise)
-                    .put("openingPrincipalPaise", row.openingPrincipalPaise)
-                    .put("closingPrincipalPaise", row.closingPrincipalPaise)
+                    .put("openingPrincipalPaise", row.openingPrincipalPaise ?: JSONObject.NULL)
+                    .put("closingPrincipalPaise", row.closingPrincipalPaise ?: JSONObject.NULL)
                     .put("source", row.source.name)
                     .put("status", row.status.name)
                     .put("rescheduledDate", row.rescheduledDate?.toString() ?: JSONObject.NULL)
@@ -111,7 +111,20 @@ class EncryptedLoanTrackerStore @Inject constructor(
                 .put("loanNumber", loan.loanNumber)
                 .put("startDate", loan.startDate.toString())
                 .put("installments", installments)
-                .put("payments", payments))
+                .put("payments", payments)
+                .put("statementOutstandingPaise", loan.statementOutstandingPaise ?: JSONObject.NULL)
+                .put("statementDate", loan.statementDate?.toString() ?: JSONObject.NULL)
+                .put("documentAprPercent", loan.documentAprPercent ?: JSONObject.NULL)
+                .put("documentProcessingFeePaise", loan.documentProcessingFeePaise ?: JSONObject.NULL)
+                .put("documentTotalInterestPaise", loan.documentTotalInterestPaise ?: JSONObject.NULL)
+                .put("documentDeclaredTotalRepaymentPaise", loan.documentDeclaredTotalRepaymentPaise ?: JSONObject.NULL)
+                .put("documentNetDisbursedPaise", loan.documentNetDisbursedPaise ?: JSONObject.NULL)
+                .put("documentLoanId", loan.documentLoanId ?: JSONObject.NULL)
+                .put("documentPrepaymentCharge", loan.documentPrepaymentCharge ?: JSONObject.NULL)
+                .put("documentForeclosureCharge", loan.documentForeclosureCharge ?: JSONObject.NULL)
+                .put("documentBounceCharge", loan.documentBounceCharge ?: JSONObject.NULL)
+                .put("documentIllustrative", loan.documentIllustrative)
+                .put("documentWarnings", JSONArray(loan.documentWarnings)))
         }
         return array.toString()
     }
@@ -129,8 +142,8 @@ class EncryptedLoanTrackerStore @Inject constructor(
                     amountPaise = row.getLong("amountPaise"),
                     principalPaise = row.getLong("principalPaise"),
                     interestPaise = row.getLong("interestPaise"),
-                    openingPrincipalPaise = row.getLong("openingPrincipalPaise"),
-                    closingPrincipalPaise = row.getLong("closingPrincipalPaise"),
+                    openingPrincipalPaise = if (row.isNull("openingPrincipalPaise")) null else row.optLong("openingPrincipalPaise"),
+                    closingPrincipalPaise = if (row.isNull("closingPrincipalPaise")) null else row.optLong("closingPrincipalPaise"),
                     source = LoanScheduleSource.valueOf(row.optString("source", LoanScheduleSource.ESTIMATED.name)),
                     status = LoanInstallmentStatus.valueOf(row.optString("status", LoanInstallmentStatus.UPCOMING.name)),
                     rescheduledDate = row.optString("rescheduledDate").takeIf { it.isNotBlank() && it != "null" }?.let(LocalDate::parse),
@@ -167,6 +180,21 @@ class EncryptedLoanTrackerStore @Inject constructor(
                 startDate = LocalDate.parse(item.optString("startDate", item.getString("nextDueDate"))),
                 installments = installments,
                 payments = payments,
+                statementOutstandingPaise = if (item.isNull("statementOutstandingPaise")) null else item.optLong("statementOutstandingPaise"),
+                statementDate = item.optString("statementDate").takeIf { it.isNotBlank() && it != "null" }?.let(LocalDate::parse),
+                documentAprPercent = if (item.isNull("documentAprPercent")) null else item.optDouble("documentAprPercent"),
+                documentProcessingFeePaise = if (item.isNull("documentProcessingFeePaise")) null else item.optLong("documentProcessingFeePaise"),
+                documentTotalInterestPaise = if (item.isNull("documentTotalInterestPaise")) null else item.optLong("documentTotalInterestPaise"),
+                documentDeclaredTotalRepaymentPaise = if (item.isNull("documentDeclaredTotalRepaymentPaise")) null else item.optLong("documentDeclaredTotalRepaymentPaise"),
+                documentNetDisbursedPaise = if (item.isNull("documentNetDisbursedPaise")) null else item.optLong("documentNetDisbursedPaise"),
+                documentLoanId = item.optString("documentLoanId").takeIf { it.isNotBlank() && it != "null" },
+                documentPrepaymentCharge = item.optString("documentPrepaymentCharge").takeIf { it.isNotBlank() && it != "null" },
+                documentForeclosureCharge = item.optString("documentForeclosureCharge").takeIf { it.isNotBlank() && it != "null" },
+                documentBounceCharge = item.optString("documentBounceCharge").takeIf { it.isNotBlank() && it != "null" },
+                documentIllustrative = item.optBoolean("documentIllustrative", false),
+                documentWarnings = item.optJSONArray("documentWarnings")?.let { warnings ->
+                    (0 until warnings.length()).map { warnings.getString(it) }
+                } ?: emptyList(),
             )
         }
     }
