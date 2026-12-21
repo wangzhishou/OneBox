@@ -867,7 +867,7 @@ private fun LoanEditorDialog(
     var pdfBusy by remember { mutableStateOf(false) }
     var pdfMessage by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    val previewPrincipal = parsePaise(principal) ?: 0L
+    val previewPrincipal = parsePaise(importedPrincipal) ?: parsePaise(principal) ?: 0L
     val previewEmi = parsePaise(emi) ?: 0L
     val previewRate = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull() ?: 0
     val previewDueDate = runCatching { LocalDate.parse(firstDue) }.getOrNull() ?: LocalDate.now()
@@ -1011,17 +1011,19 @@ private fun LoanEditorDialog(
                 item { OutlinedTextField(borrower, { borrower = it }, label = { Text("Borrower name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(agreement, { agreement = it }, label = { Text("Agreement / Loan No. (primary identifier)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(loanNumber, { loanNumber = it }, label = { Text("Loan account number (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { OutlinedTextField(principal, { principal = it }, label = { Text("Loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item { OutlinedTextField(principal, { principal = it; importedPrincipal = "" }, label = { Text("Loan principal (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(statementOutstanding, { statementOutstanding = it }, label = { Text("Statement outstanding principal (₹, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { LoanDateField("Statement date (optional)", statementDate) { statementDate = it } }
                 item { OutlinedTextField(emi, { emi = it }, label = { Text("Monthly EMI (₹)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(rate, { rate = it }, label = { Text("Annual interest rate (%) · optional when exact PDF rows are available") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(tenure, { tenure = it.filter(Char::isDigit) }, label = { Text("Total tenure (months, max 600)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                item { LoanDateField(if (initial == null) "First EMI date" else "Next EMI date", firstDue) {
-                    firstDue = it
-                    if (initial == null) startDate = it
-                } }
+                if (importedRows.isEmpty() || importedRows.any { it.dueDate.isNullOrBlank() }) {
+                    item { LoanDateField(if (initial == null) "First EMI date" else "Next EMI date", firstDue) {
+                        firstDue = it
+                        if (initial == null) startDate = it
+                    } }
+                }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = remindersEnabled, onCheckedChange = { enabled ->
@@ -1110,7 +1112,7 @@ private fun LoanEditorDialog(
                     notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     error = "Allow notifications to enable EMI reminders, then tap Save Loan again."
                 } else {
-                val principalValue = parsePaise(principal)
+                val principalValue = parsePaise(importedPrincipal) ?: parsePaise(principal)
                 val statementValue = statementOutstanding.takeIf { it.isNotBlank() }?.let(::parsePaise)
                 val emiValue = parsePaise(emi)
                 val rateValue = runCatching { BigDecimal(rate.ifBlank { "0" }).movePointRight(2).intValueExact() }.getOrNull()
