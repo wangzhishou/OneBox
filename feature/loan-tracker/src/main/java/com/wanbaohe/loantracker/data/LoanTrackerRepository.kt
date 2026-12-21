@@ -18,7 +18,18 @@ class LoanTrackerRepository @Inject constructor(
     fun upsert(loan: LoanTrackerLoan) {
         val current = store.load().toMutableList()
         val index = current.indexOfFirst { it.id == loan.id }
-        if (index < 0) current += loan else current[index] = loan
+        if (index < 0) {
+            current += loan
+        } else {
+            val previous = current[index]
+            val financialTermsChanged =
+                previous.originalPrincipalPaise != loan.originalPrincipalPaise ||
+                    previous.outstandingPrincipalPaise != loan.outstandingPrincipalPaise ||
+                    previous.monthlyEmiPaise != loan.monthlyEmiPaise ||
+                    previous.annualInterestRateBasisPoints != loan.annualInterestRateBasisPoints ||
+                    previous.nextDueDate != loan.nextDueDate
+            current[index] = if (financialTermsChanged) loan.copy(installments = emptyList()) else loan
+        }
         store.save(current)
     }
 
