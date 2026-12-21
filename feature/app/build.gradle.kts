@@ -115,6 +115,7 @@ dependencies {
     implementation(projects.feature.loanCalculator)
     implementation(projects.feature.moneyNotes)
     implementation(projects.feature.loanTracker)
+    implementation(projects.feature.financeAiTools)
     implementation(projects.feature.lifetime)
     implementation(projects.feature.cameraWatermark)
     implementation(projects.feature.idPhoto)
