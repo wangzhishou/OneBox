@@ -50,6 +50,20 @@ class MoneyNotesInterestTest {
     }
 
     @Test
+    fun zeroInterestRepaymentsReducePrincipalRegardlessOfAllocation() {
+        val payment = MoneyNotePayment(
+            amountPaise = 10_000L,
+            date = LocalDate.parse("2026-10-10"),
+            allocation = MoneyNotePaymentAllocation.INTEREST_ONLY,
+        )
+        val noInterestNote = note(listOf(payment)).copy(interestRateBasisPoints = 0)
+        MoneyNotesInterest.validateLedger(noInterestNote, LocalDate.parse("2026-10-10"))
+        val balance = MoneyNotesInterest.calculate(noInterestNote, LocalDate.parse("2026-10-10"))
+        assertEquals(8_990_000L, balance.principalPaise)
+        assertEquals(0L, balance.unpaidInterestPaise)
+    }
+
+    @Test
     fun backdatedPaymentCannotMakeLaterRecordedPaymentExceedBalance() {
         val laterPayment = MoneyNotePayment(
             amountPaise = 8_000_000L,
