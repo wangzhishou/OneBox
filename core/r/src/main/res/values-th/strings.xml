@@ -2674,4 +2674,9 @@
     <string name="text_studio_diff_similarity">ความคล้ายคลึง %1$d%%</string>
     <string name="text_studio_diff_added_label">เพิ่ม</string>
     <string name="text_studio_diff_removed_label">ลบ</string>
+    <string name="onboarding_appearance_title">ปรับแต่งหน้าตาแอป</string>
+    <string name="onboarding_appearance_subtitle">เปลี่ยนได้ทุกเมื่อในแถบด้านข้างหรือการตั้งค่าการแสดงผล</string>
+    <string name="onboarding_skip">ข้าม</string>
+    <string name="onboarding_start_using">เริ่มใช้งาน</string>
+    <string name="onboarding_robot_intro_tip">ดึงลงหรือแตะชื่อหน้าหลักเพื่อเรียกฉัน — แตะเพื่อแชทกับ AI กดค้างเพื่อเปิดเมนูลัด</string>
 </resources>

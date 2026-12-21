@@ -2772,4 +2772,9 @@
     <string name="text_studio_diff_similarity">유사도 %1$d%%</string>
     <string name="text_studio_diff_added_label">추가</string>
     <string name="text_studio_diff_removed_label">삭제</string>
+    <string name="onboarding_appearance_title">화면 맞춤 설정</string>
+    <string name="onboarding_appearance_subtitle">사이드바나 디스플레이 설정에서 언제든 변경할 수 있어요</string>
+    <string name="onboarding_skip">건너뛰기</string>
+    <string name="onboarding_start_using">시작하기</string>
+    <string name="onboarding_robot_intro_tip">홈 상단을 당기거나 제목을 탭해 불러오세요. 탭하면 AI 채팅, 길게 누르면 빠른 메뉴가 열립니다</string>
 </resources>

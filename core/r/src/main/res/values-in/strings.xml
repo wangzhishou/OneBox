@@ -2772,4 +2772,9 @@
     <string name="text_studio_diff_similarity">Kemiripan %1$d%%</string>
     <string name="text_studio_diff_added_label">Ditambah</string>
     <string name="text_studio_diff_removed_label">Dihapus</string>
+    <string name="onboarding_appearance_title">Sesuaikan tampilan Anda</string>
+    <string name="onboarding_appearance_subtitle">Ubah kapan saja di laci samping atau Pengaturan Tampilan</string>
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_start_using">Mulai</string>
+    <string name="onboarding_robot_intro_tip">Tarik ke bawah atau ketuk judul beranda untuk memanggil saya — ketuk untuk chat AI, tekan lama untuk menu cepat</string>
 </resources>

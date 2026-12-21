@@ -170,6 +170,13 @@ class AppComponent @AssistedInject internal constructor(
     private var _robotState = MutableStateFlow(RobotState())
     val robotState: StateFlow<RobotState> = _robotState
 
+    private val _homeHeaderRevealToken = MutableStateFlow(0)
+    val homeHeaderRevealToken: StateFlow<Int> = _homeHeaderRevealToken
+
+    fun requestHomeHeaderReveal() {
+        _homeHeaderRevealToken.value += 1
+    }
+
     private var deviceInformation by mutableStateOf<DeviceInfo?>(null)
 
     private var sensorManager: SensorManager? = null

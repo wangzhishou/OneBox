@@ -2783,4 +2783,9 @@
     <string name="text_studio_diff_similarity">समानता %1$d%%</string>
     <string name="text_studio_diff_added_label">जोड़ा गया</string>
     <string name="text_studio_diff_removed_label">हटाया गया</string>
+    <string name="onboarding_appearance_title">अपना इंटरफ़ेस कस्टमाइज़ करें</string>
+    <string name="onboarding_appearance_subtitle">साइड ड्रॉअर या डिस्प्ले सेटिंग्स में कभी भी बदलें</string>
+    <string name="onboarding_skip">छोड़ें</string>
+    <string name="onboarding_start_using">शुरू करें</string>
+    <string name="onboarding_robot_intro_tip">मुझे बुलाने के लिए नीचे खींचें या होम शीर्षक पर टैप करें — AI चैट के लिए टैप करें, शॉर्टकट के लिए देर तक दबाएं</string>
 </resources>

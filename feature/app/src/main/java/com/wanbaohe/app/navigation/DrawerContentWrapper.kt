@@ -21,22 +21,28 @@ package com.wanbaohe.app.navigation
 
 import com.wanbaohe.setting.display.screen.ItemListStyleSetting
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
@@ -46,7 +52,9 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.Constants.DRAWER_WIDTH
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -157,6 +165,14 @@ fun DrawerMenu(
             item(key = "debug_env", contentType = "setting_item") {
                 DebugEnvironmentSettingItem(appComponent)
             }
+            item(key = "debug_demo", contentType = "setting_item") {
+                DebugDemoEntryItem(
+                    onClick = {
+                        onCloseDrawer()
+                        onNavigate(Screen.Demo())
+                    }
+                )
+            }
         }
         item(key = "start_entry", contentType = "setting_item") {
             StartEntrySettingItem(onBeforeNavigate = { onCloseDrawer() })
@@ -193,5 +209,39 @@ fun DrawerMenu(
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun DebugDemoEntryItem(
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(id = R.string.demo_title),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

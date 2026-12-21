@@ -2817,4 +2817,9 @@
     <string name="text_studio_diff_similarity">Сходство %1$d%%</string>
     <string name="text_studio_diff_added_label">Добавлено</string>
     <string name="text_studio_diff_removed_label">Удалено</string>
+    <string name="onboarding_appearance_title">Настройте интерфейс</string>
+    <string name="onboarding_appearance_subtitle">Можно изменить в любое время в боковой панели или настройках экрана</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_start_using">Начать</string>
+    <string name="onboarding_robot_intro_tip">Потяните вниз или нажмите на заголовок, чтобы вызвать меня — нажатие для чата с ИИ, удержание для быстрого меню</string>
 </resources>

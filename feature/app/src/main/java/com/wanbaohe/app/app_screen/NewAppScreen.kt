@@ -19,13 +19,18 @@
 
 package com.wanbaohe.app.app_screen
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.shifenmiao.common.logic.AppComponent
@@ -37,6 +42,9 @@ import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.wanbaohe.app.components.MainLayout
 import com.wanbaohe.app.daily.component.DailyHubComponent
 import com.wanbaohe.app.daily.ui.DailyTabScreen
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun NewAppScreen(
@@ -48,6 +56,28 @@ fun NewAppScreen(
 ) {
     val topAppBarState = rememberTopAppBarState()
     var initializedCollapsed by rememberSaveable { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    var headerAnimJob by remember { mutableStateOf<Job?>(null) }
+    val homeHeaderRevealToken by appComponent.homeHeaderRevealToken.collectAsState()
+
+    fun animateHeaderTo(targetOffset: Float) {
+        val limit = topAppBarState.heightOffsetLimit
+        if (limit >= 0f) return
+        val clampedTarget = targetOffset.coerceIn(limit, 0f)
+        headerAnimJob?.cancel()
+        headerAnimJob = coroutineScope.launch {
+            animate(
+                initialValue = topAppBarState.heightOffset,
+                targetValue = clampedTarget,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            ) { value, _ ->
+                topAppBarState.heightOffset = value
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         StartupTrace.markOnce("new_app_screen_composed", "NewAppScreen.composed")
@@ -60,11 +90,27 @@ fun NewAppScreen(
         }
     }
 
+    // 新手外观弹窗关闭后，平滑展开首页大标题露出机器人并配合一次性气泡打招呼
+    LaunchedEffect(homeHeaderRevealToken) {
+        if (homeHeaderRevealToken > 0) {
+            delay(220L)
+            animateHeaderTo(0f)
+        }
+    }
+
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
     MainLayout(
         appComponent = appComponent,
         scrollBehavior = scrollBehavior,
-        topAppBarState = topAppBarState
+        topAppBarState = topAppBarState,
+        onTitleClick = {
+            val target = if (topAppBarState.collapsedFraction > 0.5f) {
+                0f
+            } else {
+                topAppBarState.heightOffsetLimit
+            }
+            animateHeaderTo(target)
+        },
     ) {
         HomeContent(
             itemListComponent = itemListComponent,

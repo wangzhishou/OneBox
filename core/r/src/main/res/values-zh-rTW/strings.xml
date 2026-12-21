@@ -2775,4 +2775,9 @@
     <string name="text_studio_diff_similarity">相似度 %1$d%%</string>
     <string name="text_studio_diff_added_label">新增</string>
     <string name="text_studio_diff_removed_label">刪除</string>
+    <string name="onboarding_appearance_title">自訂你的介面</string>
+    <string name="onboarding_appearance_subtitle">隨時可在側邊欄或顯示設定中修改</string>
+    <string name="onboarding_skip">略過</string>
+    <string name="onboarding_start_using">開始使用</string>
+    <string name="onboarding_robot_intro_tip">下拉或點首頁標題喚出我，點我聊 AI，長按開啟快捷選單</string>
 </resources>

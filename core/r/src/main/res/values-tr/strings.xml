@@ -2783,4 +2783,9 @@
     <string name="text_studio_diff_similarity">Benzerlik %% %1$d</string>
     <string name="text_studio_diff_added_label">Eklenen</string>
     <string name="text_studio_diff_removed_label">Silinen</string>
+    <string name="onboarding_appearance_title">Arayüzünü özelleştir</string>
+    <string name="onboarding_appearance_subtitle">Yan menüden veya Ekran Ayarları\'ndan istediğin zaman değiştirebilirsin</string>
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_start_using">Başla</string>
+    <string name="onboarding_robot_intro_tip">Beni çağırmak için aşağı çek veya ana başlığa dokun — AI sohbeti için dokun, kısayollar için basılı tut</string>
 </resources>

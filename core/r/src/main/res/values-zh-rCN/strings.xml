@@ -2932,4 +2932,9 @@
     <string name="text_studio_diff_similarity">相似度 %1$d%%</string>
     <string name="text_studio_diff_added_label">新增</string>
     <string name="text_studio_diff_removed_label">删除</string>
+    <string name="onboarding_appearance_title">定制你的界面</string>
+    <string name="onboarding_appearance_subtitle">随时可在侧边栏或显示设置中修改</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_start_using">开始使用</string>
+    <string name="onboarding_robot_intro_tip">下拉或点首页标题唤出我，点我聊 AI，长按打开快捷菜单</string>
 </resources>

@@ -2772,4 +2772,9 @@
     <string name="text_studio_diff_similarity">類似度 %1$d%%</string>
     <string name="text_studio_diff_added_label">追加</string>
     <string name="text_studio_diff_removed_label">削除</string>
+    <string name="onboarding_appearance_title">画面をカスタマイズ</string>
+    <string name="onboarding_appearance_subtitle">サイドバーや表示設定からいつでも変更できます</string>
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_start_using">はじめる</string>
+    <string name="onboarding_robot_intro_tip">ホーム上部を引き下げるかタイトルをタップして呼び出し。タップで AI チャット、長押しでクイックメニュー</string>
 </resources>

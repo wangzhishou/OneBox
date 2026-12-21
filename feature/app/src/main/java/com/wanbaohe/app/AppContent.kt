@@ -60,6 +60,7 @@ import com.shifenmiao.model.login.LoginState
 import com.shifenmiao.model.state.UIState
 import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.model.webview.WebViewParams
+import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.settings.domain.toSimpleSettingsInteractor
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
@@ -80,6 +81,7 @@ import com.wanbaohe.app.ui.StartupTraceOverlay
 import com.wanbaohe.app.ui.GlobalToolInteractionHost
 import com.wanbaohe.app.ui.VerifyContactSheet
 import com.wanbaohe.app.ui.WebViewModalBottomSheet
+import com.wanbaohe.app.onboarding.AppearanceOnboardingDialog
 import com.wanbaohe.app.review.GithubReviewDialogHost
 import com.wanbaohe.app.update.AppUpdateDialogHost
 import com.wanbaohe.app.update.currentVersionName
@@ -182,7 +184,8 @@ private fun AppContentImpl(
         if (startupPhase.isAtLeast(StartupPhase.OVERLAY_MOUNTED)) {
             AppOverlayHost(
                 rootComponent = rootComponent,
-                appComponent = appComponent
+                appComponent = appComponent,
+                isHomeActive = childStack.active.configuration is com.wanbaohe.core.ui.utils.navigation.Screen.NewApp,
             )
         }
     }
@@ -334,6 +337,7 @@ private fun AppNavigationHost(
 private fun AppOverlayHost(
     rootComponent: RootComponent,
     appComponent: AppComponent,
+    isHomeActive: Boolean,
 ) {
     val loginState by rootComponent.loginStateHolder.loginState.collectAsState()
     val showAIModelsModalSheet = appComponent.collectUiStateField(initial = false) { it.showAIModelsModalSheet }
@@ -518,8 +522,34 @@ private fun AppOverlayHost(
         )
     }
 
-    // 新版本弹窗提醒：仅在远程配置 appUpdate.dialogEnabled = true 时出现
-    AppUpdateDialogHost()
+    // 首次外观定制引导：挂在 OVERLAY_MOUNTED 之后、避让隐私弹窗与 DeepLink 非首页启动；
+    // 老用户升级已静默标记完成，此处不入组合树，零启动开销。
+    var attachAppearanceOnboarding by rememberSaveable {
+        mutableStateOf(AppSharedStorage.shouldShowAppearanceOnboarding())
+    }
+    var appearanceOnboardingDismissed by rememberSaveable { mutableStateOf(false) }
+    val showAppearanceOnboarding = attachAppearanceOnboarding &&
+        !appearanceOnboardingDismissed &&
+        !showPrivacyPolicyDialog.value &&
+        isHomeActive
+
+    if (attachAppearanceOnboarding) {
+        AppearanceOnboardingDialog(
+            visible = showAppearanceOnboarding,
+            appComponent = appComponent,
+            onDismissed = { appearanceOnboardingDismissed = true },
+            onExitAnimationFinished = {
+                if (appearanceOnboardingDismissed) {
+                    attachAppearanceOnboarding = false
+                }
+            },
+        )
+    }
+
+    // 新版本弹窗提醒：仅在远程配置 appUpdate.dialogEnabled = true 时出现，且不与首次外观引导叠加
+    if (!showAppearanceOnboarding) {
+        AppUpdateDialogHost()
+    }
 
     // foss 渠道的 GitHub 点星引导（google 走 Play 托管评分层，国内 6 渠道不弹）
     GithubReviewDialogHost()

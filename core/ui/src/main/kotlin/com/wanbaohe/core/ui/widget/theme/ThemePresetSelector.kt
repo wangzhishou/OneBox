@@ -206,7 +206,7 @@ fun ThemePresetSelector(
         ThemePresetRow(
             allThemes = allThemes,
             activeThemeId = activeThemeId,
-            onCreate = { onNavigateToThemeSettings?.invoke() },
+            onCreate = onNavigateToThemeSettings,
             onSelect = { preset ->
                 scope.launch {
                     settingsManager.applyThemePreset(preset)
@@ -260,17 +260,18 @@ fun ThemePresetSelector(
 fun ThemePresetRow(
     allThemes: List<AppThemePreset>,
     activeThemeId: String,
-    onCreate: () -> Unit,
+    onCreate: (() -> Unit)?,
     onSelect: (AppThemePreset) -> Unit,
     onDelete: (AppThemePreset) -> Unit,
     modifier: Modifier = Modifier,
     onCopy: ((AppThemePreset) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
-    // 行内第 0 项是“新建主题”卡片，因此主题索引需要 +1。
-    val selectedIndexInRow = remember(activeThemeId, allThemes) {
+    // 显示“新建主题”卡片时它占第 0 项，主题索引需要 +1。
+    val hasCreateCard = onCreate != null
+    val selectedIndexInRow = remember(activeThemeId, allThemes, hasCreateCard) {
         val themeIndex = allThemes.indexOfFirst { it.id == activeThemeId }
-        if (themeIndex >= 0) themeIndex + 1 else -1
+        if (themeIndex >= 0) themeIndex + if (hasCreateCard) 1 else 0 else -1
     }
 
     LaunchedEffect(selectedIndexInRow) {
@@ -301,9 +302,11 @@ fun ThemePresetRow(
         flingBehavior = rememberSnapFlingBehavior(listState),
         cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) },
     ) {
-        item(key = "create", contentType = "create") {
-            Box(Modifier.padding(vertical = shadowRoom)) {
-                CreateThemeCard(reserveActions = reserveActions, onClick = onCreate)
+        if (onCreate != null) {
+            item(key = "create", contentType = "create") {
+                Box(Modifier.padding(vertical = shadowRoom)) {
+                    CreateThemeCard(reserveActions = reserveActions, onClick = onCreate)
+                }
             }
         }
         items(allThemes, key = { it.id }, contentType = { "preset" }) { preset ->

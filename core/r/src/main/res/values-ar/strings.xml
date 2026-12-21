@@ -2845,4 +2845,9 @@
     <string name="text_studio_diff_similarity">التشابه %1$d%%</string>
     <string name="text_studio_diff_added_label">مضاف</string>
     <string name="text_studio_diff_removed_label">محذوف</string>
+    <string name="onboarding_appearance_title">خصّص واجهتك</string>
+    <string name="onboarding_appearance_subtitle">يمكنك التعديل في أي وقت من القائمة الجانبية أو إعدادات العرض</string>
+    <string name="onboarding_skip">تخطي</string>
+    <string name="onboarding_start_using">ابدأ الآن</string>
+    <string name="onboarding_robot_intro_tip">اسحب لأسفل أو انقر عنوان الرئيسية لاستدعائي — انقر للدردشة مع AI، واضغط مطولاً للقائمة السريعة</string>
 </resources>

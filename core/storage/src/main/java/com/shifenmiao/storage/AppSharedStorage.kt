@@ -73,6 +73,14 @@ object AppSharedStorage {
     private const val ITEM_KEYWORD_DEFAULTS_SEEDED = "item_keyword_defaults_seeded"
     private const val PALETTE_DEFAULTS_SEEDED = "palette_defaults_seeded"
     private const val PALETTE_TRANSPARENT_SEEDED = "palette_transparent_seeded"
+    private const val ONBOARDING_APPEARANCE_VERSION = "onboarding_appearance_version"
+    private const val ONBOARDING_HINT_FLAGS = "onboarding_hint_flags"
+
+    /** 当前首次外观定制引导版本；大改版需要重新引导时递增即可 */
+    const val CURRENT_ONBOARDING_APPEARANCE_VERSION = 1
+
+    /** 一次性轻提示 bitmask 标记（单 Int 最多承载 32 个轻提示，不新增 key/文件） */
+    const val ONBOARDING_HINT_HOME_ROBOT_REVEAL = 1 shl 0
 
     // ─── 启动关键设置 key（DataStore → MMKV 镜像缓存） ────────────────────────
     private const val S_FONT_SCALE = "s_font_scale"
@@ -139,6 +147,17 @@ object AppSharedStorage {
     private val _currency = MutableStateFlow(AppCurrency.effective(load(CURRENCY_CODE, "") ?: ""))
 
     val currency: StateFlow<AppCurrency> get() = _currency
+
+    init {
+        // 存量老用户升级判定必须在启动最早期（隐私弹窗写入 / 启动同步写版本号之前）完成，
+        // 避免新装用户同意隐私或首启同步后被误判为老用户。
+        if (loadOnboardingAppearanceVersion() == 0 &&
+            (loadLastKnownVersionCode() > 0 || loadPrivacyPolicyVersion() > 0)
+        ) {
+            saveOnboardingAppearanceVersion(CURRENT_ONBOARDING_APPEARANCE_VERSION)
+            markOnboardingHintShown(ONBOARDING_HINT_HOME_ROBOT_REVEAL)
+        }
+    }
 
     fun saveIsDisableRobot(isDisableRobot: Boolean) {
         save(IS_DISABLE_ROBOT, isDisableRobot)
@@ -312,6 +331,30 @@ object AppSharedStorage {
 
     fun loadPrivacyPolicyVersion(): Int {
         return load(PRIVACY_POLICY_VERSION, 0) ?: 0
+    }
+
+    fun loadOnboardingAppearanceVersion(): Int {
+        return load(ONBOARDING_APPEARANCE_VERSION, 0) ?: 0
+    }
+
+    fun saveOnboardingAppearanceVersion(version: Int = CURRENT_ONBOARDING_APPEARANCE_VERSION) {
+        save(ONBOARDING_APPEARANCE_VERSION, version)
+    }
+
+    fun shouldShowAppearanceOnboarding(): Boolean {
+        return loadOnboardingAppearanceVersion() < CURRENT_ONBOARDING_APPEARANCE_VERSION
+    }
+
+    fun hasOnboardingHintShown(flag: Int): Boolean {
+        val mask = load(ONBOARDING_HINT_FLAGS, 0) ?: 0
+        return (mask and flag) != 0
+    }
+
+    fun markOnboardingHintShown(flag: Int) {
+        val mask = load(ONBOARDING_HINT_FLAGS, 0) ?: 0
+        if ((mask and flag) == 0) {
+            save(ONBOARDING_HINT_FLAGS, mask or flag)
+        }
     }
 
     fun saveIsShowPointsTips(isShowPointsTips: Boolean) {

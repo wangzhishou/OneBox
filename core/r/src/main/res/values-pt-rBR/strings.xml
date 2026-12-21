@@ -2783,4 +2783,9 @@
     <string name="text_studio_diff_similarity">Similaridade %1$d%%</string>
     <string name="text_studio_diff_added_label">Adicionado</string>
     <string name="text_studio_diff_removed_label">Removido</string>
+    <string name="onboarding_appearance_title">Personalize sua interface</string>
+    <string name="onboarding_appearance_subtitle">Altere quando quiser no menu lateral ou em Configurações de exibição</string>
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_start_using">Começar</string>
+    <string name="onboarding_robot_intro_tip">Puxe para baixo ou toque no título para me chamar — toque para conversar com IA, pressione para atalhos</string>
 </resources>

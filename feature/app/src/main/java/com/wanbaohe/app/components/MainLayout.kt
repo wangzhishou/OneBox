@@ -46,6 +46,7 @@ fun MainLayout(
     appComponent: AppComponent,
     scrollBehavior: TopAppBarScrollBehavior,
     topAppBarState: TopAppBarState,
+    onTitleClick: (() -> Unit)? = null,
     content: @Composable (ColumnScope.() -> Unit),
 ) {
     val localDensity = LocalDensity.current
@@ -63,6 +64,7 @@ fun MainLayout(
         AppLargeTopAppBar(
             scrollBehavior = scrollBehavior,
             appComponent = appComponent,
+            onTitleClick = onTitleClick,
             modifier = Modifier.onGloballyPositionedDebounced { coordinates ->
                 RobotController.updateRobotPosition(
                     coordinates = coordinates,

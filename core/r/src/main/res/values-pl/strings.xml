@@ -2719,4 +2719,9 @@
     <string name="text_studio_diff_similarity">Podobieństwo %1$d%%</string>
     <string name="text_studio_diff_added_label">Dodano</string>
     <string name="text_studio_diff_removed_label">Usunięto</string>
+    <string name="onboarding_appearance_title">Dostosuj wygląd</string>
+    <string name="onboarding_appearance_subtitle">Zmień w dowolnym momencie w panelu bocznym lub Ustawieniach wyświetlania</string>
+    <string name="onboarding_skip">Pomiń</string>
+    <string name="onboarding_start_using">Rozpocznij</string>
+    <string name="onboarding_robot_intro_tip">Pociągnij w dół lub stuknij tytuł, aby mnie przywołać — stuknij, by porozmawiać z AI, przytrzymaj po skróty</string>
 </resources>

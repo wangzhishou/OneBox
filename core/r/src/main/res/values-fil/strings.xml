@@ -2783,4 +2783,9 @@
     <string name="text_studio_diff_similarity">Pagkakatulad %1$d%%</string>
     <string name="text_studio_diff_added_label">Idinagdag</string>
     <string name="text_studio_diff_removed_label">Inalis</string>
+    <string name="onboarding_appearance_title">I-customize ang iyong interface</string>
+    <string name="onboarding_appearance_subtitle">Puwedeng baguhin anumang oras sa side drawer o Mga Setting ng Display</string>
+    <string name="onboarding_skip">Laktawan</string>
+    <string name="onboarding_start_using">Magsimula</string>
+    <string name="onboarding_robot_intro_tip">Hilahin pababa o i-tap ang pamagat sa Home para tawagin ako — i-tap para makipag-chat sa AI, pindutin nang matagal para sa shortcuts</string>
 </resources>

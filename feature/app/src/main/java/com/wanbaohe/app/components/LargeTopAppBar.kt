@@ -40,13 +40,17 @@ fun AppLargeTopAppBar(
     modifier: Modifier = Modifier,
     scrollBehavior: TopAppBarScrollBehavior,
     appComponent: AppComponent,
+    onTitleClick: (() -> Unit)? = null,
 ) {
     // Modifier.offset(x = ...) 会按 LocalLayoutDirection 自动镜像，不再手写 Ltr/Rtl 取反
     val insetDelta = AppTheme.dimens.pageHorizontal - MaterialTopAppBarTitleInset
 
     LargeTopAppBar(
         title = {
-            TextLogo(modifier = Modifier.offset(x = insetDelta))
+            TextLogo(
+                modifier = Modifier.offset(x = insetDelta),
+                onClick = onTitleClick,
+            )
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,

@@ -33,39 +33,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shifenmiao.common.handle.LocalUrlNavigator
 import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.modifier.scaleOnTap
 
 @Composable
 fun TextLogo(
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
-    val localUrlNavigator = LocalUrlNavigator.current
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier
+            .clip(ThemeCorners(12.dp))
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
+    ) {
         val titleText = remember {
             BuildConfig.VERSION_NAME
         }
         Row(
-            modifier = if (BuildConfig.DEBUG) {
-                Modifier.clickable {
-                    localUrlNavigator.navigate(
-                        Screen.Demo()
-                    )
-                }
-            } else {
-                Modifier
-            },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -80,11 +78,6 @@ fun TextLogo(
                 modifier = Modifier
                     .padding(start = 8.dp)
                     .wrapContentWidth()
-                    .scaleOnTap(
-                        onRelease = {
-                            if (BuildConfig.DEBUG) AppToastHost.showConfetti()
-                        }
-                    )
                     // 100% 仍是胶囊，0% 变成矩形，跟组件圆角同一套缩放。
                     .glassBackground(
                         color = MaterialTheme.colorScheme.surfaceContainer,

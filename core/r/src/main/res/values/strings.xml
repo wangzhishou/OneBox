@@ -2968,4 +2968,9 @@
     <string name="text_studio_diff_similarity">Similarity %1$d%%</string>
     <string name="text_studio_diff_added_label">Added</string>
     <string name="text_studio_diff_removed_label">Removed</string>
+    <string name="onboarding_appearance_title">Customize your look</string>
+    <string name="onboarding_appearance_subtitle">Change anytime in the drawer or Display Settings</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_start_using">Get started</string>
+    <string name="onboarding_robot_intro_tip">Pull down or tap the home title to summon me — tap to chat with AI, long-press for shortcuts</string>
 </resources>
