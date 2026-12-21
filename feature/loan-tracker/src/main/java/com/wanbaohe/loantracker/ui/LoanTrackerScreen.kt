@@ -28,6 +28,7 @@ import com.wanbaohe.loantracker.domain.*
 import com.wanbaohe.loantracker.documents.LoanDocumentImporter
 import com.wanbaohe.loantracker.documents.LoanMoney
 import com.wanbaohe.loantracker.documents.LoanPaidInstallmentPolicy
+import com.wanbaohe.loantracker.reminders.LoanEmiReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,6 +51,7 @@ private val loanAmber = Color(0xFFFFF3E5)
 @Composable
 fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var loans by remember { mutableStateOf<List<LoanTrackerLoan>>(emptyList()) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -62,7 +64,10 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
     fun reload() {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { repository.getAll() } }
-                .onSuccess { loans = it }
+                .onSuccess {
+                    loans = it
+                    it.forEach { loan -> LoanEmiReminderScheduler.scheduleNext(context, loan) }
+                }
                 .onFailure { error = it.message ?: "Unable to read encrypted Loan Tracker data" }
         }
     }
@@ -123,7 +128,11 @@ fun LoanTrackerScreen(repository: LoanTrackerRepository, onBack: (() -> Unit)? =
             text = { Text("Delete " + loan.lender + " and its saved installment and payment history? This cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
-                    mutate({ repository.delete(loan.id) }) { deleteTarget = null; selectedId = null }
+                    mutate({ repository.delete(loan.id) }) {
+                        LoanEmiReminderScheduler.cancel(context, loan.id)
+                        deleteTarget = null
+                        selectedId = null
+                    }
                 }) { Text("Delete", color = loanRed) }
             },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
@@ -482,6 +491,7 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
     var paid by remember(initial) { mutableStateOf(initial?.paymentsMade?.toString() ?: "0") }
     var firstDue by remember(initial) { mutableStateOf(initial?.nextDueDate?.toString() ?: LocalDate.now().plusMonths(1).toString()) }
     var startDate by remember(initial) { mutableStateOf(initial?.startDate?.toString() ?: LocalDate.now().toString()) }
+    var remindersEnabled by remember(initial) { mutableStateOf(initial?.remindersEnabled ?: true) }
     var importedRows by remember(initial) { mutableStateOf(initial?.installments.orEmpty()) }
     var importedWarnings by remember(initial) { mutableStateOf(initial?.documentWarnings.orEmpty()) }
     var importedApr by remember(initial) { mutableStateOf(initial?.documentAprPercent) }
@@ -590,6 +600,12 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                 item { OutlinedTextField(paid, { paid = it.filter(Char::isDigit) }, label = { Text("EMIs already paid") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(startDate, { startDate = it }, label = { Text("Loan start date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(firstDue, { firstDue = it }, label = { Text("First / next EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = remindersEnabled, onCheckedChange = { remindersEnabled = it })
+                        Text("Remind me about monthly EMI", color = loanNavy, fontSize = 12.sp)
+                    }
+                }
                 if (importedApr != null || importedProcessingFee != null || importedTotalInterest != null || importedDeclaredTotal != null ||
                     importedNetDisbursed != null || importedDocumentLoanId != null || importedPrepaymentCharge != null ||
                     importedForeclosureCharge != null || importedBounceCharge != null) {
@@ -695,6 +711,7 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                         documentBounceCharge = importedBounceCharge,
                         documentIllustrative = importedIllustrative,
                         documentWarnings = importedWarnings,
+                        remindersEnabled = remindersEnabled,
                     ))
                 }
             }) { Text("Save Loan") }
