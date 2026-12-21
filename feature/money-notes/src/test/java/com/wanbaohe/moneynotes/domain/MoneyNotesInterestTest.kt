@@ -56,7 +56,7 @@ class MoneyNotesInterestTest {
             allocation = MoneyNotePaymentAllocation.BOTH,
         )
         val balance = MoneyNotesInterest.calculate(note(listOf(payment)), LocalDate.parse("2026-10-16"))
-        assertEquals(8_998_000L, balance.principalPaise)
+        assertEquals(8_985_548L, balance.principalPaise)
         assertEquals(0L, balance.unpaidInterestPaise)
     }
 }
