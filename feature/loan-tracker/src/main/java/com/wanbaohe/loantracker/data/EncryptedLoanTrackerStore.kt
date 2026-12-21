@@ -172,6 +172,7 @@ class EncryptedLoanTrackerStore @Inject constructor(
                 .put("documentDeclaredTotalRepaymentPaise", loan.documentDeclaredTotalRepaymentPaise ?: JSONObject.NULL)
                 .put("documentNetDisbursedPaise", loan.documentNetDisbursedPaise ?: JSONObject.NULL)
                 .put("documentLoanId", loan.documentLoanId ?: JSONObject.NULL)
+                .put("documentRepaymentEndDate", loan.documentRepaymentEndDate ?: JSONObject.NULL)
                 .put("documentPrepaymentCharge", loan.documentPrepaymentCharge ?: JSONObject.NULL)
                 .put("documentForeclosureCharge", loan.documentForeclosureCharge ?: JSONObject.NULL)
                 .put("documentBounceCharge", loan.documentBounceCharge ?: JSONObject.NULL)
@@ -243,6 +244,7 @@ class EncryptedLoanTrackerStore @Inject constructor(
                 documentDeclaredTotalRepaymentPaise = if (item.isNull("documentDeclaredTotalRepaymentPaise")) null else item.optLong("documentDeclaredTotalRepaymentPaise"),
                 documentNetDisbursedPaise = if (item.isNull("documentNetDisbursedPaise")) null else item.optLong("documentNetDisbursedPaise"),
                 documentLoanId = item.optString("documentLoanId").takeIf { it.isNotBlank() && it != "null" },
+                documentRepaymentEndDate = item.optString("documentRepaymentEndDate").takeIf { it.isNotBlank() && it != "null" },
                 documentPrepaymentCharge = item.optString("documentPrepaymentCharge").takeIf { it.isNotBlank() && it != "null" },
                 documentForeclosureCharge = item.optString("documentForeclosureCharge").takeIf { it.isNotBlank() && it != "null" },
                 documentBounceCharge = item.optString("documentBounceCharge").takeIf { it.isNotBlank() && it != "null" },
