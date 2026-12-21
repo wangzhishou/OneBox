@@ -2788,4 +2788,17 @@
     <string name="onboarding_skip">Atla</string>
     <string name="onboarding_start_using">Başla</string>
     <string name="onboarding_robot_intro_tip">Beni çağırmak için aşağı çek veya ana başlığa dokun — AI sohbeti için dokun, kısayollar için basılı tut</string>
+    <string name="product_ranking">Popüler Ürünler</string>
+    <string name="product_ranking_description">Douyin E-ticaret platformundaki popüler ürünleri keşfedin</string>
+    <string name="product_ranking_featured">Seçili Ürünler</string>
+    <string name="product_ranking_today">Bugünün Popülerleri</string>
+    <string name="product_ranking_promoted">Reklam</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Toplam satış: %1$s</string>
+    <string name="product_ranking_empty">Kullanılabilir ürün yok</string>
+    <string name="product_ranking_load_failed">Ürünler yüklenemedi. Daha sonra tekrar deneyin.</string>
+    <string name="product_ranking_link_failed">Ürün açılamadı. Daha sonra tekrar deneyin.</string>
+    <string name="product_ranking_open_failed">Bu ürünü açabilecek bir uygulama yok.</string>
+    <string name="product_ranking_price_notice">Fiyatlar, stok ve indirimler için Douyin ürün sayfasındaki bilgiler geçerlidir.</string>
 </resources>

@@ -44,6 +44,7 @@ import com.wanbaohe.blessingwall.component.BlessingRecordComponent
 import com.wanbaohe.blessingwall.component.BlessingWallComponent
 import com.wanbaohe.poem.component.PoemComponent
 import com.wanbaohe.poem.component.PoemSearchComponent
+import com.wanbaohe.productranking.presentation.screenLogic.ProductRankingComponent
 import com.wanbaohe.aiassistant.component.AIAssistantHubComponent
 import com.wanbaohe.aiassistant.service.DailyWhisperService
 import com.wanbaohe.bookkeeping.router.screenLogic.BookkeepingRouterComponent
@@ -127,6 +128,7 @@ class LifeNavigationFactories @Inject constructor(
     val minesweeperComponentFactory: com.wanbaohe.minesweeper.component.MinesweeperComponent.Factory,
     val sudokuComponentFactory: com.wanbaohe.sudoku.component.SudokuComponent.Factory,
     val adWatchComponentFactory: com.wanbaohe.adwatch.component.AdWatchComponent.Factory,
+    val productRankingComponentFactory: ProductRankingComponent.Factory,
     val altitudeComponentFactory: AltitudeComponent.Factory,
     val noiseMeterComponentFactory: NoiseMeterComponent.Factory,
     val onDeviceOcrComponentFactory: OnDeviceOcrComponent.Factory,

@@ -2168,6 +2168,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("ProductRanking")
+    data object ProductRanking : Screen(
+        id = 1138,
+        title = com.shifenmiao.core.R.string.product_ranking,
+        subtitle = com.shifenmiao.core.R.string.product_ranking_description,
+    )
+
+    @Serializable
     @SerialName("DisplaySettings")
     data object DisplaySettings : Screen(
         id = -22,

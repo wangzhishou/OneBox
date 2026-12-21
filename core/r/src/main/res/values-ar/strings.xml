@@ -2850,4 +2850,17 @@
     <string name="onboarding_skip">تخطي</string>
     <string name="onboarding_start_using">ابدأ الآن</string>
     <string name="onboarding_robot_intro_tip">اسحب لأسفل أو انقر عنوان الرئيسية لاستدعائي — انقر للدردشة مع AI، واضغط مطولاً للقائمة السريعة</string>
+    <string name="product_ranking">المنتجات الرائجة</string>
+    <string name="product_ranking_description">اكتشف منتجات رائجة من التجارة الإلكترونية عبر Douyin</string>
+    <string name="product_ranking_featured">مختارات مميزة</string>
+    <string name="product_ranking_today">الأكثر رواجا اليوم</string>
+    <string name="product_ranking_promoted">إعلان</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">إجمالي المبيعات: %1$s</string>
+    <string name="product_ranking_empty">لا توجد منتجات</string>
+    <string name="product_ranking_load_failed">تعذر تحميل المنتجات. حاول مرة أخرى لاحقا.</string>
+    <string name="product_ranking_link_failed">تعذر فتح المنتج. حاول مرة أخرى لاحقا.</string>
+    <string name="product_ranking_open_failed">لا يوجد تطبيق متاح لفتح هذا المنتج.</string>
+    <string name="product_ranking_price_notice">تخضع الأسعار والمخزون والخصومات لما هو معروض في صفحة منتج Douyin.</string>
 </resources>

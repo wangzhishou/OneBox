@@ -49,6 +49,7 @@ import androidx.core.net.toUri
 import com.shifenmiao.core.constants.UrlConstants.DEEP_LINKS_PREFIX
 import com.shifenmiao.model.DataItem
 import com.shifenmiao.model.ScreenParams
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.webview.WebViewParams
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.ChatPlus
@@ -132,6 +133,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineOnline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePasswordVault
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdfTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePickColor
@@ -378,6 +380,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.AiDetect -> "AiDetect"
     is Screen.RecordCenter -> "RecordCenter"
     is Screen.AdWatch -> "AdWatch"
+    is Screen.ProductRanking -> "ProductRanking"
     is Screen.FileViewer -> "FileViewer"
     // 媒体播放模块：onebox://screen/VideoPlayer、/AudioPlayer 与 App Link /link/screen/<名字>
     is Screen.VideoPlayer -> "VideoPlayer"
@@ -528,6 +531,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.AiDetect -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineManageSearch
     is Screen.RecordCenter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHealing
     is Screen.AdWatch -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSlideshow
+    is Screen.ProductRanking -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCart
     is Screen.CreateAIAgent -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAgent
     is Screen.CreateAIChatPrompt -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ChatPlus
     is Screen.TokenUsage -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInsights
@@ -938,6 +942,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.Poem(),
                     Screen.DailyWhisper,
                     Screen.AdWatch,
+                    Screen.ProductRanking,
                     Screen.ClearSpace,
                     Screen.FileViewer(),
                     // 媒体播放：必须进 entries，否则 CMS 条目按 miniProgramId 反查 Screen 会落空
@@ -946,7 +951,9 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.VideoTools(),
                     Screen.VoiceStudio(),
                     Screen.TextStudio(),
-                ),
+                ).filterNot {
+                    it is Screen.ProductRanking && FlavorType.fromName().isOverseas
+                },
                 title = R.string.tools,
                 selectedIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Toolbox,
                 baseIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Toolbox

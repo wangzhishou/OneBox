@@ -2775,4 +2775,17 @@
     <string name="onboarding_skip">Bỏ qua</string>
     <string name="onboarding_start_using">Bắt đầu</string>
     <string name="onboarding_robot_intro_tip">Kéo xuống hoặc chạm tiêu đề trang chủ để gọi tôi — chạm để trò chuyện AI, nhấn giữ để mở menu nhanh</string>
+    <string name="product_ranking">Sản phẩm phổ biến</string>
+    <string name="product_ranking_description">Khám phá sản phẩm thịnh hành từ Douyin E-commerce</string>
+    <string name="product_ranking_featured">Sản phẩm chọn lọc</string>
+    <string name="product_ranking_today">Thịnh hành hôm nay</string>
+    <string name="product_ranking_promoted">Quảng cáo</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Tổng lượt bán: %1$s</string>
+    <string name="product_ranking_empty">Không có sản phẩm</string>
+    <string name="product_ranking_load_failed">Không thể tải sản phẩm. Vui lòng thử lại sau.</string>
+    <string name="product_ranking_link_failed">Không thể mở sản phẩm. Vui lòng thử lại sau.</string>
+    <string name="product_ranking_open_failed">Không có ứng dụng nào có thể mở sản phẩm này.</string>
+    <string name="product_ranking_price_notice">Giá, tồn kho và ưu đãi tuân theo trang sản phẩm trên Douyin.</string>
 </resources>

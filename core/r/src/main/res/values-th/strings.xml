@@ -2679,4 +2679,17 @@
     <string name="onboarding_skip">ข้าม</string>
     <string name="onboarding_start_using">เริ่มใช้งาน</string>
     <string name="onboarding_robot_intro_tip">ดึงลงหรือแตะชื่อหน้าหลักเพื่อเรียกฉัน — แตะเพื่อแชทกับ AI กดค้างเพื่อเปิดเมนูลัด</string>
+    <string name="product_ranking">สินค้ายอดนิยม</string>
+    <string name="product_ranking_description">ค้นพบสินค้ามาแรงจาก Douyin E-commerce</string>
+    <string name="product_ranking_featured">สินค้าคัดสรร</string>
+    <string name="product_ranking_today">สินค้ามาแรงวันนี้</string>
+    <string name="product_ranking_promoted">โฆษณา</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">ยอดขายสะสม %1$s</string>
+    <string name="product_ranking_empty">ไม่มีสินค้า</string>
+    <string name="product_ranking_load_failed">โหลดสินค้าไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
+    <string name="product_ranking_link_failed">เปิดสินค้าไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
+    <string name="product_ranking_open_failed">ไม่มีแอปที่สามารถเปิดสินค้านี้ได้</string>
+    <string name="product_ranking_price_notice">ราคา สต็อก และส่วนลดเป็นไปตามหน้าสินค้าใน Douyin</string>
 </resources>

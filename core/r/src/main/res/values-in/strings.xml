@@ -2777,4 +2777,17 @@
     <string name="onboarding_skip">Lewati</string>
     <string name="onboarding_start_using">Mulai</string>
     <string name="onboarding_robot_intro_tip">Tarik ke bawah atau ketuk judul beranda untuk memanggil saya — ketuk untuk chat AI, tekan lama untuk menu cepat</string>
+    <string name="product_ranking">Produk Populer</string>
+    <string name="product_ranking_description">Temukan produk populer dari Douyin E-commerce</string>
+    <string name="product_ranking_featured">Pilihan Unggulan</string>
+    <string name="product_ranking_today">Terpopuler Hari Ini</string>
+    <string name="product_ranking_promoted">Iklan</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Total terjual: %1$s</string>
+    <string name="product_ranking_empty">Belum ada produk</string>
+    <string name="product_ranking_load_failed">Gagal memuat produk. Coba lagi nanti.</string>
+    <string name="product_ranking_link_failed">Gagal membuka produk. Coba lagi nanti.</string>
+    <string name="product_ranking_open_failed">Tidak ada aplikasi yang dapat membuka produk ini.</string>
+    <string name="product_ranking_price_notice">Harga, stok, dan diskon mengikuti halaman produk Douyin.</string>
 </resources>

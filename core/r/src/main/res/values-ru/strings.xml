@@ -2822,4 +2822,17 @@
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_start_using">Начать</string>
     <string name="onboarding_robot_intro_tip">Потяните вниз или нажмите на заголовок, чтобы вызвать меня — нажатие для чата с ИИ, удержание для быстрого меню</string>
+    <string name="product_ranking">Популярные товары</string>
+    <string name="product_ranking_description">Откройте для себя популярные товары Douyin E-commerce</string>
+    <string name="product_ranking_featured">Избранные товары</string>
+    <string name="product_ranking_today">Топ сегодня</string>
+    <string name="product_ranking_promoted">Реклама</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Всего продано: %1$s</string>
+    <string name="product_ranking_empty">Нет доступных товаров</string>
+    <string name="product_ranking_load_failed">Не удалось загрузить товары. Повторите попытку позже.</string>
+    <string name="product_ranking_link_failed">Не удалось открыть товар. Повторите попытку позже.</string>
+    <string name="product_ranking_open_failed">Нет приложения для открытия этого товара.</string>
+    <string name="product_ranking_price_notice">Цены, наличие и скидки указаны на странице товара в Douyin.</string>
 </resources>

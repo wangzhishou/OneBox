@@ -2780,4 +2780,17 @@
     <string name="onboarding_skip">略過</string>
     <string name="onboarding_start_using">開始使用</string>
     <string name="onboarding_robot_intro_tip">下拉或點首頁標題喚出我，點我聊 AI，長按開啟快捷選單</string>
+    <string name="product_ranking">熱門商品</string>
+    <string name="product_ranking_description">抖音電商人氣好物與今日榜單</string>
+    <string name="product_ranking_featured">好物專享</string>
+    <string name="product_ranking_today">今日熱榜</string>
+    <string name="product_ranking_promoted">廣告</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">歷史銷量 %1$s</string>
+    <string name="product_ranking_empty">暫無商品</string>
+    <string name="product_ranking_load_failed">商品載入失敗，請稍後重試</string>
+    <string name="product_ranking_link_failed">無法開啟商品，請稍後重試</string>
+    <string name="product_ranking_open_failed">找不到可開啟商品的應用程式</string>
+    <string name="product_ranking_price_notice">商品價格、庫存及優惠以抖音詳情頁為準</string>
 </resources>

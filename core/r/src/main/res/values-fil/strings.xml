@@ -2788,4 +2788,17 @@
     <string name="onboarding_skip">Laktawan</string>
     <string name="onboarding_start_using">Magsimula</string>
     <string name="onboarding_robot_intro_tip">Hilahin pababa o i-tap ang pamagat sa Home para tawagin ako — i-tap para makipag-chat sa AI, pindutin nang matagal para sa shortcuts</string>
+    <string name="product_ranking">Mga Sikat na Produkto</string>
+    <string name="product_ranking_description">Tuklasin ang mga trending na produkto mula sa Douyin E-commerce</string>
+    <string name="product_ranking_featured">Mga Piling Produkto</string>
+    <string name="product_ranking_today">Mga Patok Ngayon</string>
+    <string name="product_ranking_promoted">Ad</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Kabuuang nabenta: %1$s</string>
+    <string name="product_ranking_empty">Walang available na produkto</string>
+    <string name="product_ranking_load_failed">Hindi na-load ang mga produkto. Subukang muli mamaya.</string>
+    <string name="product_ranking_link_failed">Hindi mabuksan ang produkto. Subukang muli mamaya.</string>
+    <string name="product_ranking_open_failed">Walang available na app para buksan ang produktong ito.</string>
+    <string name="product_ranking_price_notice">Ang presyo, stock, at diskwento ay nakabatay sa product page sa Douyin.</string>
 </resources>

@@ -2788,4 +2788,17 @@
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_start_using">Loslegen</string>
     <string name="onboarding_robot_intro_tip">Ziehe oben herunter oder tippe auf den Titel, um mich zu rufen — tippen für KI-Chat, lang drücken für Schnellmenü</string>
+    <string name="product_ranking">Angesagte Produkte</string>
+    <string name="product_ranking_description">Entdecke angesagte Produkte von Douyin E-Commerce</string>
+    <string name="product_ranking_featured">Ausgewählte Highlights</string>
+    <string name="product_ranking_today">Topseller heute</string>
+    <string name="product_ranking_promoted">Werbung</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Verkäufe insgesamt: %1$s</string>
+    <string name="product_ranking_empty">Keine Produkte verfügbar</string>
+    <string name="product_ranking_load_failed">Produkte konnten nicht geladen werden. Versuche es später erneut.</string>
+    <string name="product_ranking_link_failed">Das Produkt konnte nicht geöffnet werden. Versuche es später erneut.</string>
+    <string name="product_ranking_open_failed">Keine App zum Öffnen dieses Produkts verfügbar.</string>
+    <string name="product_ranking_price_notice">Preise, Bestand und Rabatte richten sich nach der Produktseite in Douyin.</string>
 </resources>

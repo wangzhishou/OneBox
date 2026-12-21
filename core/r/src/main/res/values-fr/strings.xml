@@ -2788,4 +2788,17 @@
     <string name="onboarding_skip">Ignorer</string>
     <string name="onboarding_start_using">Commencer</string>
     <string name="onboarding_robot_intro_tip">Tirez vers le bas ou touchez le titre pour m\'appeler — touchez pour discuter avec l\'IA, appui long pour les raccourcis</string>
+    <string name="product_ranking">Produits populaires</string>
+    <string name="product_ranking_description">Découvrez les produits tendance de Douyin E-commerce</string>
+    <string name="product_ranking_featured">Sélection privilégiée</string>
+    <string name="product_ranking_today">Tendances du jour</string>
+    <string name="product_ranking_promoted">Publicité</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Ventes totales : %1$s</string>
+    <string name="product_ranking_empty">Aucun produit disponible</string>
+    <string name="product_ranking_load_failed">Impossible de charger les produits. Réessayez plus tard.</string>
+    <string name="product_ranking_link_failed">Impossible d’ouvrir ce produit. Réessayez plus tard.</string>
+    <string name="product_ranking_open_failed">Aucune application ne permet d’ouvrir ce produit.</string>
+    <string name="product_ranking_price_notice">Les prix, stocks et remises sont ceux indiqués sur la page produit Douyin.</string>
 </resources>

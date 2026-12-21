@@ -66,6 +66,9 @@ import com.shifenmiao.model.points.RewardPoints
 import com.wanbaohe.core.model.points.StartGameSessionRequest
 import com.wanbaohe.core.model.points.StartGameSessionResponse
 import com.shifenmiao.model.remote.FontCatalogEnvelope
+import com.shifenmiao.model.remote.ProductLinkEnvelope
+import com.shifenmiao.model.remote.ProductLinkRequest
+import com.shifenmiao.model.remote.ProductRankingEnvelope
 import com.shifenmiao.model.remote.RemoteConfigListResponse
 import com.shifenmiao.model.remote.WallpaperCatalogEnvelope
 import com.shifenmiao.model.user.CaptchaResponse
@@ -241,6 +244,18 @@ interface ApiService {
     suspend fun fetchWallpapers(
         @Header("X-Force-Refresh") forceRefresh: Boolean? = null,
     ): Response<WallpaperCatalogEnvelope>
+
+    @GET("api/product-rankings")
+    suspend fun fetchProductRanking(
+        @Query("tab") tab: String,
+        @Query("page") page: Int,
+        @Query("pageSize") pageSize: Int = 20,
+    ): Response<ProductRankingEnvelope>
+
+    @POST("api/products/link")
+    suspend fun createProductLink(
+        @Body request: ProductLinkRequest,
+    ): Response<ProductLinkEnvelope>
 
     @GET("api/categories")
     suspend fun fetchCategories(

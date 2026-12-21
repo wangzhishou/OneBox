@@ -1389,6 +1389,13 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.ProductRanking -> NavigationChild.ProductRanking(
+            component = lifeFactories.get().productRankingComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack
+            )
+        )
+
         is Screen.LoanCalculator -> NavigationChild.LoanCalculator(
             appComponent = appComponent
         )

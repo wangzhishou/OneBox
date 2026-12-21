@@ -2679,4 +2679,17 @@
     <string name="onboarding_skip">Пропустити</string>
     <string name="onboarding_start_using">Почати</string>
     <string name="onboarding_robot_intro_tip">Потягніть униз або торкніться заголовка, щоб викликати мене — дотик для чату з ШІ, утримання для швидкого меню</string>
+    <string name="product_ranking">Популярні товари</string>
+    <string name="product_ranking_description">Знайдіть популярні товари Douyin E-commerce</string>
+    <string name="product_ranking_featured">Добірка товарів</string>
+    <string name="product_ranking_today">Топ сьогодні</string>
+    <string name="product_ranking_promoted">Реклама</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Усього продано: %1$s</string>
+    <string name="product_ranking_empty">Немає доступних товарів</string>
+    <string name="product_ranking_load_failed">Не вдалося завантажити товари. Спробуйте пізніше.</string>
+    <string name="product_ranking_link_failed">Не вдалося відкрити товар. Спробуйте пізніше.</string>
+    <string name="product_ranking_open_failed">Немає застосунку для відкриття цього товару.</string>
+    <string name="product_ranking_price_notice">Ціни, наявність і знижки залежать від інформації на сторінці товару Douyin.</string>
 </resources>

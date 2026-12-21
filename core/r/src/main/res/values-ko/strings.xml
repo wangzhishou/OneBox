@@ -2777,4 +2777,17 @@
     <string name="onboarding_skip">건너뛰기</string>
     <string name="onboarding_start_using">시작하기</string>
     <string name="onboarding_robot_intro_tip">홈 상단을 당기거나 제목을 탭해 불러오세요. 탭하면 AI 채팅, 길게 누르면 빠른 메뉴가 열립니다</string>
+    <string name="product_ranking">인기 상품</string>
+    <string name="product_ranking_description">Douyin 이커머스의 인기 상품을 만나보세요</string>
+    <string name="product_ranking_featured">엄선된 상품</string>
+    <string name="product_ranking_today">오늘의 인기 랭킹</string>
+    <string name="product_ranking_promoted">광고</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">누적 판매량 %1$s</string>
+    <string name="product_ranking_empty">상품이 없습니다</string>
+    <string name="product_ranking_load_failed">상품을 불러오지 못했습니다. 나중에 다시 시도하세요.</string>
+    <string name="product_ranking_link_failed">상품을 열지 못했습니다. 나중에 다시 시도하세요.</string>
+    <string name="product_ranking_open_failed">이 상품을 열 수 있는 앱이 없습니다.</string>
+    <string name="product_ranking_price_notice">가격, 재고 및 할인은 Douyin 상품 페이지의 정보를 따릅니다.</string>
 </resources>

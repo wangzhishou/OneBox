@@ -2973,4 +2973,17 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_start_using">Get started</string>
     <string name="onboarding_robot_intro_tip">Pull down or tap the home title to summon me — tap to chat with AI, long-press for shortcuts</string>
+    <string name="product_ranking">Popular Products</string>
+    <string name="product_ranking_description">Discover trending products from Douyin E-commerce</string>
+    <string name="product_ranking_featured">Featured Finds</string>
+    <string name="product_ranking_today">Today\'s Top Products</string>
+    <string name="product_ranking_promoted">Ad</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Total sold: %1$s</string>
+    <string name="product_ranking_empty">No products available</string>
+    <string name="product_ranking_load_failed">Failed to load products. Try again later.</string>
+    <string name="product_ranking_link_failed">Failed to open this product. Try again later.</string>
+    <string name="product_ranking_open_failed">No app is available to open this product.</string>
+    <string name="product_ranking_price_notice">Prices, stock, and discounts are subject to the Douyin product page.</string>
 </resources>

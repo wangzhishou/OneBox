@@ -2788,4 +2788,17 @@
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_start_using">Começar</string>
     <string name="onboarding_robot_intro_tip">Puxe para baixo ou toque no título para me chamar — toque para conversar com IA, pressione para atalhos</string>
+    <string name="product_ranking">Produtos populares</string>
+    <string name="product_ranking_description">Descubra produtos em alta no Douyin E-commerce</string>
+    <string name="product_ranking_featured">Seleção especial</string>
+    <string name="product_ranking_today">Em alta hoje</string>
+    <string name="product_ranking_promoted">Anúncio</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">Vendas totais: %1$s</string>
+    <string name="product_ranking_empty">Nenhum produto disponível</string>
+    <string name="product_ranking_load_failed">Não foi possível carregar os produtos. Tente novamente mais tarde.</string>
+    <string name="product_ranking_link_failed">Não foi possível abrir o produto. Tente novamente mais tarde.</string>
+    <string name="product_ranking_open_failed">Nenhum app disponível para abrir este produto.</string>
+    <string name="product_ranking_price_notice">Preços, estoque e descontos seguem as informações da página do produto no Douyin.</string>
 </resources>

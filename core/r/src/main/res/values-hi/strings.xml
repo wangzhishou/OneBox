@@ -2788,4 +2788,17 @@
     <string name="onboarding_skip">छोड़ें</string>
     <string name="onboarding_start_using">शुरू करें</string>
     <string name="onboarding_robot_intro_tip">मुझे बुलाने के लिए नीचे खींचें या होम शीर्षक पर टैप करें — AI चैट के लिए टैप करें, शॉर्टकट के लिए देर तक दबाएं</string>
+    <string name="product_ranking">लोकप्रिय उत्पाद</string>
+    <string name="product_ranking_description">Douyin ई-कॉमर्स के ट्रेंडिंग उत्पाद देखें</string>
+    <string name="product_ranking_featured">चुनिंदा उत्पाद</string>
+    <string name="product_ranking_today">आज के टॉप उत्पाद</string>
+    <string name="product_ranking_promoted">विज्ञापन</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">कुल बिक्री: %1$s</string>
+    <string name="product_ranking_empty">कोई उत्पाद उपलब्ध नहीं है</string>
+    <string name="product_ranking_load_failed">उत्पाद लोड नहीं हो सके। बाद में फिर कोशिश करें।</string>
+    <string name="product_ranking_link_failed">उत्पाद नहीं खुल सका। बाद में फिर कोशिश करें।</string>
+    <string name="product_ranking_open_failed">इस उत्पाद को खोलने के लिए कोई ऐप उपलब्ध नहीं है।</string>
+    <string name="product_ranking_price_notice">कीमत, स्टॉक और छूट Douyin उत्पाद पृष्ठ के अनुसार होंगे।</string>
 </resources>

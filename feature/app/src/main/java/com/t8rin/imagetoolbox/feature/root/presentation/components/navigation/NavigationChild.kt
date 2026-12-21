@@ -1422,6 +1422,15 @@ sealed interface NavigationChild {
         }
     }
 
+    class ProductRanking(
+        val component: com.wanbaohe.productranking.presentation.screenLogic.ProductRankingComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            com.wanbaohe.productranking.presentation.ProductRankingContent(component = component)
+        }
+    }
+
     class DiceRoller(
         val diceRollerComponent: DiceRollerComponent
     ) : NavigationChild {

@@ -2777,4 +2777,17 @@
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_start_using">はじめる</string>
     <string name="onboarding_robot_intro_tip">ホーム上部を引き下げるかタイトルをタップして呼び出し。タップで AI チャット、長押しでクイックメニュー</string>
+    <string name="product_ranking">人気商品</string>
+    <string name="product_ranking_description">Douyin Eコマースの話題の商品をチェック</string>
+    <string name="product_ranking_featured">厳選アイテム</string>
+    <string name="product_ranking_today">今日の人気ランキング</string>
+    <string name="product_ranking_promoted">広告</string>
+    <string name="product_ranking_rank">#%1$d</string>
+    <string name="product_ranking_price">¥%1$s</string>
+    <string name="product_ranking_sales">累計販売数 %1$s</string>
+    <string name="product_ranking_empty">商品がありません</string>
+    <string name="product_ranking_load_failed">商品を読み込めませんでした。しばらくしてから再試行してください。</string>
+    <string name="product_ranking_link_failed">商品を開けませんでした。しばらくしてから再試行してください。</string>
+    <string name="product_ranking_open_failed">この商品を開けるアプリがありません。</string>
+    <string name="product_ranking_price_notice">価格、在庫、割引はDouyinの商品ページに表示される内容が適用されます。</string>
 </resources>
