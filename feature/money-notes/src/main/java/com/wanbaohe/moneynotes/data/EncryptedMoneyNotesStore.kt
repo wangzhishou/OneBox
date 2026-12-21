@@ -1,0 +1,137 @@
+package com.wanbaohe.moneynotes.data
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import dagger.hilt.android.qualifiers.ApplicationContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.security.KeyStore
+import java.time.LocalDate
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.wanbaohe.moneynotes.domain.*
+
+/**
+ * Encrypted local-only storage. The ciphertext is stored under noBackupFilesDir,
+ * and the AES-256 key is non-exportable in Android Keystore.
+ *
+ * This deliberately does not reuse OneBox's shared Room databases or backup set.
+ */
+@Singleton
+class EncryptedMoneyNotesStore @Inject constructor(
+    @ApplicationContext context: Context,
+) {
+    private val file = File(context.noBackupFilesDir, "money-notes-v1.enc")
+    private val keyAlias = "onebox_money_notes_aes_v1"
+    private val transformation = "AES/GCM/NoPadding"
+
+    @Synchronized
+    fun load(): List<MoneyNote> {
+        if (!file.exists()) return emptyList()
+        val bytes = file.readBytes()
+        require(bytes.size > 12) { "Money Notes encrypted data is incomplete" }
+        val nonce = bytes.copyOfRange(0, 12)
+        val ciphertext = bytes.copyOfRange(12, bytes.size)
+        val cipher = Cipher.getInstance(transformation)
+        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, nonce))
+        return decode(cipher.doFinal(ciphertext))
+    }
+
+    @Synchronized
+    fun save(notes: List<MoneyNote>) {
+        val cipher = Cipher.getInstance(transformation)
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        val encrypted = cipher.doFinal(encode(notes).toByteArray(Charsets.UTF_8))
+        val output = cipher.iv + encrypted
+        val temporary = File(file.parentFile, file.name + ".tmp")
+        temporary.writeBytes(output)
+        if (file.exists() && !file.delete()) {
+            temporary.delete()
+            error("Unable to replace encrypted Money Notes file")
+        }
+        if (!temporary.renameTo(file)) {
+            temporary.delete()
+            error("Unable to commit encrypted Money Notes file")
+        }
+    }
+
+    private fun getOrCreateKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getKey(keyAlias, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                keyAlias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setKeySize(256)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build(),
+        )
+        return generator.generateKey()
+    }
+
+    private fun encode(notes: List<MoneyNote>): String {
+        val array = JSONArray()
+        notes.forEach { note ->
+            val payments = JSONArray()
+            note.payments.forEach { payment ->
+                payments.put(JSONObject()
+                    .put("id", payment.id)
+                    .put("amountPaise", payment.amountPaise)
+                    .put("date", payment.date.toString())
+                    .put("note", payment.note)
+                    .put("allocation", payment.allocation.name))
+            }
+            array.put(JSONObject()
+                .put("id", note.id)
+                .put("direction", note.direction.name)
+                .put("personName", note.personName)
+                .put("principalPaise", note.principalPaise)
+                .put("startDate", note.startDate.toString())
+                .put("description", note.description)
+                .put("interestRateBasisPoints", note.interestRateBasisPoints)
+                .put("loanType", note.loanType.name)
+                .put("payments", payments))
+        }
+        return array.toString()
+    }
+
+    private fun decode(json: String): List<MoneyNote> {
+        val array = JSONArray(json)
+        return (0 until array.length()).map { index ->
+            val item = requireNotNull(array.optJSONObject(index)) { "Invalid Money Notes record at index $index" }
+            val paymentsArray = item.getJSONArray("payments")
+            val payments = (0 until paymentsArray.length()).map { paymentIndex ->
+                val payment = paymentsArray.getJSONObject(paymentIndex)
+                MoneyNotePayment(
+                    id = payment.getString("id"),
+                    amountPaise = payment.getLong("amountPaise"),
+                    date = LocalDate.parse(payment.getString("date")),
+                    note = payment.optString("note", ""),
+                    allocation = MoneyNotePaymentAllocation.valueOf(payment.getString("allocation")),
+                )
+            }
+            MoneyNote(
+                id = item.getString("id"),
+                direction = MoneyNoteDirection.valueOf(item.getString("direction")),
+                personName = item.getString("personName"),
+                principalPaise = item.getLong("principalPaise"),
+                startDate = LocalDate.parse(item.getString("startDate")),
+                description = item.optString("description", ""),
+                interestRateBasisPoints = item.getInt("interestRateBasisPoints"),
+                loanType = MoneyNoteLoanType.valueOf(item.getString("loanType")),
+                payments = payments,
+            )
+        }
+    }
+}
