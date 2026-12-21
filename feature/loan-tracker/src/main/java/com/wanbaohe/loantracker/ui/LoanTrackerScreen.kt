@@ -848,7 +848,7 @@ private fun LoanEditorDialog(
     var tenure by remember(initial) { mutableStateOf(initial?.totalPayments?.takeIf { it > 0 }?.toString().orEmpty()) }
     var paid by remember(initial) { mutableStateOf(initial?.paymentsMade?.toString() ?: "0") }
     var firstDue by remember(initial) { mutableStateOf(initial?.nextDueDate?.toString() ?: LocalDate.now().plusMonths(1).toString()) }
-    var startDate by remember(initial) { mutableStateOf(initial?.startDate?.toString() ?: LocalDate.now().toString()) }
+    var startDate by remember(initial) { mutableStateOf(initial?.startDate?.toString() ?: LocalDate.now().plusMonths(1).toString()) }
     var remindersEnabled by remember(initial) { mutableStateOf(initial?.remindersEnabled ?: true) }
     var importedRows by remember(initial) { mutableStateOf(initial?.installments.orEmpty()) }
     var importedWarnings by remember(initial) { mutableStateOf(initial?.documentWarnings.orEmpty()) }
@@ -897,7 +897,7 @@ private fun LoanEditorDialog(
     val previewOutstanding = parsePaise(statementOutstanding) ?: parsePaise(outstanding) ?: scheduleBasedOutstanding
     val previewNextDue = importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.dueDate
         ?: if (initial == null) previewDueDate.plusMonths(previewPaidCount.toLong()) else previewDueDate
-    val previewStartDate = initial?.startDate ?: previewDueDate
+    val previewStartDate = initial?.startDate ?: runCatching { LocalDate.parse(startDate) }.getOrNull() ?: previewDueDate
     val previewLoan = runCatching {
         LoanTrackerLoan(
             lender = lender.ifBlank { "Preview" },
@@ -1117,7 +1117,7 @@ private fun LoanEditorDialog(
                 val totalValue = tenure.toIntOrNull() ?: 0
                 val paidValue = paid.toIntOrNull()
                 val dueValue = runCatching { LocalDate.parse(firstDue) }.getOrNull()
-                val startValue = initial?.startDate ?: dueValue
+                val startValue = initial?.startDate ?: runCatching { LocalDate.parse(startDate) }.getOrNull() ?: dueValue
                 val statementDateValue = statementDate.takeIf { it.isNotBlank() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                 val paidCountForSchedule = paidValue ?: 0
                 val totalForSchedule = totalValue
