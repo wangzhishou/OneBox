@@ -32,6 +32,12 @@ object LocalAsrModel {
     const val LEGACY_FILE_NAME = "whisper_tiny_30s_i8.litertlm"
     const val LEGACY_MODEL_NAME = "whisper_tiny_30s_i8"
     const val LEGACY_DISPLAY_NAME = "Whisper Tiny"
+    const val LEGACY_SIZE_BYTES = 41_804_416L
+
+    /** 语音工坊与模型管理页当前推荐下载的统一真源。 */
+    const val RECOMMENDED_FILE_NAME = LEGACY_FILE_NAME
+    const val RECOMMENDED_MODEL_NAME = LEGACY_MODEL_NAME
+    const val RECOMMENDED_SIZE_BYTES = LEGACY_SIZE_BYTES
 
     /**
      * 兜底下载地址：万宝盒 R2 镜像（与 gemma3 / Qwen3 同一 `models/` 前缀），国内可直连；

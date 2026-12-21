@@ -108,6 +108,11 @@ enum class StorageDirectory(
         relativePath = "iching",
         includedInUserBackup = true,
     ),
+    VOICE_STUDIO_AUDIO(
+        tier = StorageTier.USER_DATA,
+        relativePath = "voice_studio",
+        includedInUserBackup = true,
+    ),
 
     /** 预留给私密空间（加密相册），与 FileProvider 隔离且默认不进明文自动备份。 */
     PRIVATE_VAULT(

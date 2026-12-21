@@ -6,16 +6,13 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
 
 package com.wanbaohe.voicestudio.ui
 
+import android.content.ClipboardManager
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,25 +28,38 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shifenmiao.core.R
 import com.shifenmiao.model.tts.TTSProviderType
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
@@ -57,11 +67,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
-import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SpeechVoiceOption
@@ -72,17 +83,69 @@ import java.util.Locale
 
 @Composable
 internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStudioUiState) {
+    val context = LocalContext.current
+    val maxChars = remember(state.selectedTtsProvider) { component.maxTtsChars(state.selectedTtsProvider) }
+    val overLimit = state.draft.length > maxChars
+
+    val draftFieldState = rememberTextFieldState(initialText = state.draft)
+    val latestDraft by rememberUpdatedState(state.draft)
+    LaunchedEffect(state.draft) {
+        if (draftFieldState.text.toString() != state.draft) {
+            draftFieldState.setTextAndPlaceCursorAtEnd(state.draft)
+        }
+    }
+    LaunchedEffect(draftFieldState) {
+        snapshotFlow { draftFieldState.text.toString() }.collect { edited ->
+            if (edited != latestDraft) component.updateDraft(edited)
+        }
+    }
+
     GlassOutlinedTextField(
-        value = state.draft, onValueChange = component::updateDraft,
+        state = draftFieldState,
         label = { Text(stringResource(R.string.voice_studio_tab_tts)) },
-        minLines = 5, maxLines = 12, modifier = Modifier.fillMaxWidth(),
+        isError = overLimit,
+        supportingText = {
+            Text(
+                text = "${state.draft.length} / $maxChars",
+                color = if (overLimit) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 5, maxHeightInLines = 12),
+        modifier = Modifier.fillMaxWidth(),
     )
+
+    FlexBox(
+        modifier = Modifier.fillMaxWidth(),
+        config = {
+            wrap(FlexWrap.Wrap)
+            justifyContent(FlexJustifyContent.End)
+            columnGap(8.dp)
+            rowGap(8.dp)
+        },
+    ) {
+        GlassTonalButton(onClick = {
+            val clip = context.getSystemService(ClipboardManager::class.java)
+                ?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+            if (clip.isNotBlank()) component.updateDraft(clip)
+        }) {
+            ButtonIconText(Icons.Outlined.LineContentPaste, stringResource(R.string.voice_studio_paste))
+        }
+        if (state.draft.isNotBlank()) {
+            GlassTonalButton(onClick = { component.updateDraft("") }) {
+                ButtonIconText(Icons.Outlined.LineClear, stringResource(R.string.clear))
+            }
+        }
+    }
+
     val ready = state.ttsStatus == SpeechEngineStatus.Ready
     when {
         state.ttsStatus == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
         !ready -> {
-            StudioError(if (state.ttsStatus == SpeechEngineStatus.NeedsApiConfig)
-                R.string.ai_chat_engine_unavailable_configure_connection else R.string.voice_studio_unavailable)
+            StudioError(
+                if (state.ttsStatus == SpeechEngineStatus.NeedsApiConfig)
+                    R.string.ai_chat_engine_unavailable_configure_connection
+                else R.string.voice_studio_unavailable
+            )
             FlexBox(
                 modifier = Modifier.fillMaxWidth(),
                 config = {
@@ -111,12 +174,21 @@ internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStu
                         valueRange = 0.5f..2f,
                         modifier = Modifier.weight(1f),
                     )
-                    Text("%.2f×".format(state.speed))
+                    Text(String.format(Locale.getDefault(), "%.2f×", state.speed))
                 }
             }
         }
     }
     StudioError(state.ttsError)
+    if (ready && state.proxy) {
+        Text(
+            text = stringResource(R.string.voice_studio_proxy),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.End,
+        )
+    }
     FlexBox(
         modifier = Modifier.fillMaxWidth(),
         config = {
@@ -137,7 +209,7 @@ internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStu
         }
         GlassButton(
             onClick = { component.synthesize() },
-            enabled = ready && !state.isSynthesizing && state.draft.isNotBlank(),
+            enabled = ready && !state.isSynthesizing && state.draft.isNotBlank() && !overLimit,
         ) {
             ButtonIconText(Icons.Outlined.LineGraphicEq, stringResource(R.string.voice_studio_synthesize))
         }
@@ -151,18 +223,41 @@ private fun AudioResult(component: VoiceStudioComponent, path: String, size: Lon
     val latest by component.player.state.collectAsStateWithLifecycle()
     // 试听占用播放器时, 作品条不显示试听的进度
     val playback = latest.takeIf { it.path == path } ?: Playback()
-    val extension = path.substringAfterLast('.')
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(
-        if (extension == "wav") "audio/wav" else "audio/mpeg",
-    )) { if (it != null) component.deliver(true, it) }
-    val position = DateUtils.formatElapsedTime(playback.position / 1000)
+    val extension = remember(path) {
+        path.substringAfterLast('.', missingDelimiterValue = "wav").lowercase(Locale.ROOT).ifBlank { "wav" }
+    }
+    val mimeType = remember(extension) {
+        when (extension) {
+            "wav" -> "audio/wav"
+            "ogg" -> "audio/ogg"
+            "m4a", "aac" -> "audio/mp4"
+            else -> "audio/mpeg"
+        }
+    }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeType)) {
+        if (it != null) component.deliver(true, it)
+    }
+
+    // 拖动期间本地预览位置，松手再 seek 避免 ExoPlayer 高频卡顿
+    var dragging by remember(path) { mutableStateOf(false) }
+    var dragPosition by remember(path) { mutableFloatStateOf(0f) }
+    val displayPosMs = if (dragging) dragPosition.toLong() else playback.position
+
+    val position = DateUtils.formatElapsedTime(displayPosMs / 1000)
     val duration = DateUtils.formatElapsedTime(playback.duration / 1000)
     val time = if (playback.duration > 0) "$position / $duration  ·  " else ""
-    Text("$time${extension.uppercase()}  ·  ${Formatter.formatShortFileSize(LocalContext.current, size)}")
+    Text("$time${extension.uppercase(Locale.ROOT)}  ·  ${Formatter.formatShortFileSize(LocalContext.current, size)}")
     if (playback.duration > 0) {
         EnhancedSlider(
-            value = playback.position.toFloat().coerceIn(0f, playback.duration.toFloat()),
-            onValueChange = { component.player.seek(it.toLong()) },
+            value = displayPosMs.toFloat().coerceIn(0f, playback.duration.toFloat()),
+            onValueChange = {
+                dragging = true
+                dragPosition = it
+            },
+            onValueChangeFinished = {
+                component.player.seek(dragPosition.toLong())
+                dragging = false
+            },
             valueRange = 0f..playback.duration.toFloat(),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -179,29 +274,50 @@ private fun AudioResult(component: VoiceStudioComponent, path: String, size: Lon
         GlassTonalButton(onClick = component::togglePlayback) {
             ButtonIconText(
                 if (playback.playing) Icons.Outlined.LinePause else Icons.Outlined.LinePlay,
-                stringResource(if (playback.playing) R.string.ai_duel_pause else R.string.video_tools_play),
+                stringResource(if (playback.playing) R.string.voice_studio_pause else R.string.voice_studio_play),
             )
         }
         GlassTonalButton(onClick = { save.launch("OneBox-${System.currentTimeMillis()}.$extension") }) {
             ButtonIconText(Icons.Outlined.LineSave, stringResource(R.string.save_file))
         }
         GlassTonalButton(onClick = { component.deliver(true) }) {
-            ButtonIconText(Icons.Outlined.LineShare, stringResource(R.string.video_tools_share))
+            ButtonIconText(Icons.Outlined.LineShare, stringResource(R.string.voice_studio_share))
         }
     }
 }
 
-@Composable
-private fun voiceLabel(voice: SpeechVoiceOption?): String {
-    if (voice == null || voice.id == "system_default") return stringResource(R.string.ai_input_system)
-    if (voice.languageTag.isBlank()) return voice.displayName
-    return "${Locale.forLanguageTag(voice.languageTag).displayName} · ${voice.displayName}"
-}
+private data class IndexedVoice(
+    val option: SpeechVoiceOption,
+    val label: String,
+    val searchKey: String,
+    val matchesDefaultLang: Boolean,
+)
 
 @Composable
 private fun VoicePicker(component: VoiceStudioComponent, state: VoiceStudioUiState) {
     var visible by remember { mutableStateOf(false) }
-    val current = state.ttsVoices.find { it.id == state.selectedVoiceId }
+    val systemDefaultLabel = stringResource(R.string.ai_input_system)
+    val indexedVoices = remember(state.ttsVoices, systemDefaultLabel) {
+        val defaultLang = Locale.getDefault().language
+        state.ttsVoices.map { voice ->
+            val label = when {
+                voice.id == "system_default" -> systemDefaultLabel
+                voice.languageTag.isBlank() -> voice.displayName
+                else -> "${Locale.forLanguageTag(voice.languageTag).displayName} · ${voice.displayName}"
+            }
+            val locale = if (voice.languageTag.isNotBlank()) Locale.forLanguageTag(voice.languageTag) else Locale.ROOT
+            IndexedVoice(
+                option = voice,
+                label = label,
+                searchKey = "$label ${voice.languageTag} ${voice.id}".lowercase(Locale.ROOT),
+                matchesDefaultLang = voice.id == "system_default" || locale.language == defaultLang,
+            )
+        }.sortedByDescending { it.matchesDefaultLang }
+    }
+    val currentLabel = remember(indexedVoices, state.selectedVoiceId, systemDefaultLabel) {
+        indexedVoices.firstOrNull { it.option.id == state.selectedVoiceId }?.label ?: systemDefaultLabel
+    }
+
     FlexBox(
         modifier = Modifier.fillMaxWidth(),
         config = {
@@ -214,80 +330,79 @@ private fun VoicePicker(component: VoiceStudioComponent, state: VoiceStudioUiSta
         GlassTonalButton(onClick = { visible = true }) {
             ButtonIconText(
                 Icons.Outlined.LineGraphicEq,
-                "${stringResource(R.string.voice_studio_voice)} · ${voiceLabel(current)}",
+                "${stringResource(R.string.voice_studio_voice)} · $currentLabel",
             )
         }
     }
+
     EnhancedModalBottomSheet(
         visible = visible,
         onDismiss = { visible = it },
         title = stringResource(R.string.voice_studio_voice),
         nestedScrollEnabled = true,
     ) {
-        var filter by remember { mutableStateOf("") }
+        val searchState = rememberTextFieldState()
+        val query = searchState.text.toString().trim().lowercase(Locale.ROOT)
+        val filtered = remember(indexedVoices, query) {
+            if (query.isEmpty()) indexedVoices
+            else indexedVoices.filter { it.searchKey.contains(query) }
+        }
+        val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
             GlassOutlinedTextField(
-                value = filter,
-                onValueChange = { filter = it },
+                state = searchState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 label = { Text(stringResource(R.string.search)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
-            val indexedVoices = remember(state.ttsVoices) {
-                val defaultLang = Locale.getDefault().language
-                state.ttsVoices.map { voice ->
-                    val locale = Locale.forLanguageTag(voice.languageTag)
-                    val displayName = locale.displayName
-                    Triple(
-                        voice,
-                        "$displayName ${voice.languageTag} ${voice.displayName} ${voice.id}".lowercase(Locale.ROOT),
-                        locale.language == defaultLang,
-                    )
-                }.sortedByDescending { it.third }
-            }
-            val voices = remember(indexedVoices, filter) {
-                val query = filter.trim().lowercase(Locale.ROOT)
-                if (query.isEmpty()) indexedVoices.map { it.first }
-                else indexedVoices.filter { it.second.contains(query) }.map { it.first }
-            }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 420.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 16.dp),
-            ) {
-                if (voices.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.load_empty_toast),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
-                    )
-                } else {
-                    DataSelector(
-                        value = state.selectedVoiceId,
-                        onValueChange = {
-                            component.selectVoice(it)
-                            visible = false
-                        },
-                        entries = voices.map { it.id },
-                        title = null,
-                        titleIcon = null,
-                        itemContentText = { id ->
-                            voiceLabel(voices.find { it.id == id })
-                        },
-                        canExpand = false,
-                        wrapItems = true,
-                        behaveAsContainer = false,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                    )
+            if (filtered.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.load_empty_toast),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                )
+            } else {
+                LazyColumn(
+                    cacheWindow = cacheWindow,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(filtered, key = { it.option.id }, contentType = { "voice" }) { item ->
+                        val selected = item.option.id == state.selectedVoiceId
+                        GlassCard(
+                            onClick = {
+                                component.selectVoice(item.option.id)
+                                visible = false
+                            },
+                            style = if (selected) GlassStyle.Thick else GlassStyle.Thin,
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = item.label,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            )
+                        }
+                    }
                 }
             }
         }

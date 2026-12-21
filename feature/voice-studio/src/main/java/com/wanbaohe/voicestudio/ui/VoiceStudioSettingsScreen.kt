@@ -6,10 +6,6 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
@@ -25,7 +21,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,7 +62,8 @@ internal fun VoiceStudioSettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (sttEntries.isNotEmpty()) {
                 DataSelector(
@@ -97,33 +93,28 @@ internal fun VoiceStudioSettingsScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
+            if (state.supportsLocalModels) {
+                SettingsNavRow(
+                    title = stringResource(R.string.profile_item_local_models),
+                    onClick = component::openModels,
+                )
+            }
+            SettingsNavRow(
+                title = stringResource(R.string.voice_studio_system_voice_settings),
+                onClick = {
+                    runCatching { context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                        .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
+                },
+            )
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-        )
-        SettingsNavRow(
-            title = stringResource(R.string.profile_item_local_models),
-            onClick = component::openModels,
-        )
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-        )
-        SettingsNavRow(
-            title = stringResource(R.string.settings),
-            onClick = {
-                runCatching { context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
-                    .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
-            },
-        )
     }
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (ttsEntries.isNotEmpty()) {
                 DataSelector(
@@ -154,15 +145,11 @@ internal fun VoiceStudioSettingsScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
+            SettingsNavRow(
+                title = stringResource(R.string.profile_item_tts_settings),
+                onClick = component::openSettings,
+            )
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-        )
-        SettingsNavRow(
-            title = stringResource(R.string.profile_item_tts_settings),
-            onClick = component::openSettings,
-        )
     }
 }
 

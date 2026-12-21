@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -56,50 +57,60 @@ fun VoiceStudioScreen(component: VoiceStudioComponent) {
     val holder = rememberSaveableStateHolder()
     LifecycleStartEffect(component) {
         component.resume()
-        onStopOrDispose { component.release() }
+        onStopOrDispose { component.onStop() }
     }
 
-    when (state.route) {
-        VoiceStudioRoute.History -> {
+    when (val route = state.route) {
+        is VoiceStudioRoute.History -> {
             BackHandler(onBack = component::closeHistory)
-            VoiceStudioHistoryScreen(component)
+            VoiceStudioHistoryScreen(component, route.initialFilter)
         }
 
-        VoiceStudioRoute.Main -> BaseScreen(
-            title = stringResource(R.string.voice_studio_title),
-            onGoBack = component.onGoBack,
-            showNavigationBarsPadding = false,
-            actions = {
-                GlassIconButton(onClick = component::openHistory) {
-                    Icon(Icons.Outlined.LineHistory, stringResource(R.string.history))
-                }
-            },
-            bottomBar = {
-                BottomNavigationBar(
-                    items = listOf(
-                        BottomNavItem("stt", stringResource(R.string.voice_studio_tab_stt), Icons.Outlined.LineMic),
-                        BottomNavItem("tts", stringResource(R.string.voice_studio_tab_tts), Icons.Outlined.LineVolumeUp),
-                        BottomNavItem("settings", stringResource(R.string.settings), Icons.Outlined.LineSettings),
-                    ),
-                    selectedItemId = state.activeTab.key,
-                    onItemClick = { component.selectTab(VoiceStudioTab.fromKey(it.id)) },
-                    modifier = Modifier.fillMaxWidth(),
+        VoiceStudioRoute.Main -> {
+            val sttLabel = stringResource(R.string.voice_studio_tab_stt)
+            val ttsLabel = stringResource(R.string.voice_studio_tab_tts)
+            val settingsLabel = stringResource(R.string.settings)
+            val navItems = remember(sttLabel, ttsLabel, settingsLabel) {
+                listOf(
+                    BottomNavItem("stt", sttLabel, Icons.Outlined.LineMic),
+                    BottomNavItem("tts", ttsLabel, Icons.Outlined.LineVolumeUp),
+                    BottomNavItem("settings", settingsLabel, Icons.Outlined.LineSettings),
                 )
-            },
-        ) {
-            holder.SaveableStateProvider(state.activeTab.key) {
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .imePadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    when (state.activeTab) {
-                        VoiceStudioTab.STT -> SpeechToTextScreen(component, state)
-                        VoiceStudioTab.TTS -> TextToSpeechScreen(component, state)
-                        VoiceStudioTab.SETTINGS -> VoiceStudioSettingsScreen(component, state)
+            }
+            BaseScreen(
+                title = stringResource(R.string.voice_studio_title),
+                onGoBack = component.onGoBack,
+                showNavigationBarsPadding = false,
+                actions = {
+                    if (state.activeTab != VoiceStudioTab.SETTINGS) {
+                        GlassIconButton(onClick = component::openHistory) {
+                            Icon(Icons.Outlined.LineHistory, stringResource(R.string.history))
+                        }
+                    }
+                },
+                bottomBar = {
+                    BottomNavigationBar(
+                        items = navItems,
+                        selectedItemId = state.activeTab.key,
+                        onItemClick = { component.selectTab(VoiceStudioTab.fromKey(it.id)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+            ) {
+                holder.SaveableStateProvider(state.activeTab.key) {
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .imePadding()
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        when (state.activeTab) {
+                            VoiceStudioTab.STT -> SpeechToTextScreen(component, state)
+                            VoiceStudioTab.TTS -> TextToSpeechScreen(component, state)
+                            VoiceStudioTab.SETTINGS -> VoiceStudioSettingsScreen(component, state)
+                        }
                     }
                 }
             }

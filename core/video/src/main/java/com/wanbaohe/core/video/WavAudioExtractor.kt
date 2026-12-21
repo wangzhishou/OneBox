@@ -81,7 +81,7 @@ class WavAudioExtractor @Inject constructor(
                 0L
             }
             val speech = speechLimitMs?.let { limit ->
-                require(trackDurationUs <= limit * 1000L)
+                if (trackDurationUs > limit * 1000L) throw AudioTooLongException(limit)
                 SpeechPcm(limit)
             }
             val startUs = trimStartMs.coerceAtLeast(0L) * 1000L
@@ -180,11 +180,7 @@ class WavAudioExtractor @Inject constructor(
                                 outBuf.limit(bufferInfo.offset + bufferInfo.size)
                                 val rawChunk = ByteArray(bufferInfo.size)
                                 outBuf.get(rawChunk)
-                                val pcm16Chunk = if (pcmEncoding == AudioFormat.ENCODING_PCM_FLOAT) {
-                                    convertFloatToPcm16(rawChunk)
-                                } else {
-                                    rawChunk
-                                }
+                                val pcm16Chunk = convertToPcm16(rawChunk, pcmEncoding)
                                 if (fadeInMs > 0L || fadeOutMs > 0L) {
                                     applyFadePcm16(
                                         pcm = pcm16Chunk,
@@ -281,6 +277,49 @@ class WavAudioExtractor @Inject constructor(
         }
     }
 
+    private fun convertToPcm16(rawBytes: ByteArray, pcmEncoding: Int): ByteArray = when (pcmEncoding) {
+        AudioFormat.ENCODING_PCM_FLOAT -> convertFloatToPcm16(rawBytes)
+        AudioFormat.ENCODING_PCM_8BIT -> convert8BitToPcm16(rawBytes)
+        21 /* ENCODING_PCM_24BIT_PACKED */ -> convert24BitToPcm16(rawBytes)
+        22 /* ENCODING_PCM_32BIT */ -> convert32BitToPcm16(rawBytes)
+        else -> rawBytes
+    }
+
+    private fun convert8BitToPcm16(rawBytes: ByteArray): ByteArray {
+        val outBytes = ByteArray(rawBytes.size * 2)
+        val outBuf = ByteBuffer.wrap(outBytes).order(ByteOrder.LITTLE_ENDIAN)
+        for (b in rawBytes) {
+            val signed = ((b.toInt() and 0xFF) - 128) shl 8
+            outBuf.putShort(signed.toShort())
+        }
+        return outBytes
+    }
+
+    private fun convert24BitToPcm16(rawBytes: ByteArray): ByteArray {
+        val sampleCount = rawBytes.size / 3
+        val outBytes = ByteArray(sampleCount * 2)
+        val outBuf = ByteBuffer.wrap(outBytes).order(ByteOrder.LITTLE_ENDIAN)
+        for (i in 0 until sampleCount) {
+            val offset = i * 3
+            val mid = rawBytes[offset + 1].toInt() and 0xFF
+            val high = rawBytes[offset + 2].toInt()
+            val pcm16 = (high shl 8) or mid
+            outBuf.putShort(pcm16.toShort())
+        }
+        return outBytes
+    }
+
+    private fun convert32BitToPcm16(rawBytes: ByteArray): ByteArray {
+        val sampleCount = rawBytes.size / 4
+        val inBuf = ByteBuffer.wrap(rawBytes).order(ByteOrder.LITTLE_ENDIAN)
+        val outBytes = ByteArray(sampleCount * 2)
+        val outBuf = ByteBuffer.wrap(outBytes).order(ByteOrder.LITTLE_ENDIAN)
+        for (i in 0 until sampleCount) {
+            outBuf.putShort((inBuf.int shr 16).toShort())
+        }
+        return outBytes
+    }
+
     private fun convertFloatToPcm16(floatBytes: ByteArray): ByteArray {
         val sampleCount = floatBytes.size / 4
         val inBuf = ByteBuffer.wrap(floatBytes).order(ByteOrder.LITTLE_ENDIAN)
@@ -325,4 +364,6 @@ class WavAudioExtractor @Inject constructor(
     }
 }
 
-internal class NoAudioTrackException : IllegalStateException("Source video has no audio track")
+class NoAudioTrackException : IllegalStateException("Source media has no audio track")
+
+class AudioTooLongException(val limitMs: Long) : IllegalArgumentException("Audio exceeds limit: ${limitMs}ms")

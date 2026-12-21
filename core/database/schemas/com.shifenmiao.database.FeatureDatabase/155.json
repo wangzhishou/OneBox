@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 155,
-    "identityHash": "dfd1604efcc1434f1bd51c97bf960552",
+    "identityHash": "961389b1c2d2630c0836485ba52671e4",
     "entities": [
       {
         "tableName": "marktodo_category",
@@ -4441,11 +4441,109 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "voice_studio_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `kind` TEXT NOT NULL, `text` TEXT NOT NULL, `provider` TEXT NOT NULL, `voice_or_source` TEXT NOT NULL DEFAULT '', `language_tag` TEXT NOT NULL DEFAULT '', `speed` REAL NOT NULL DEFAULT 1.0, `audio_path` TEXT NOT NULL DEFAULT '', `audio_size` INTEGER NOT NULL DEFAULT 0, `created_at` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "provider",
+            "columnName": "provider",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "voiceOrSource",
+            "columnName": "voice_or_source",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "languageTag",
+            "columnName": "language_tag",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "speed",
+            "columnName": "speed",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "1.0"
+          },
+          {
+            "fieldPath": "audioPath",
+            "columnName": "audio_path",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "audioSize",
+            "columnName": "audio_size",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_voice_studio_record_kind_created_at",
+            "unique": false,
+            "columnNames": [
+              "kind",
+              "created_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_voice_studio_record_kind_created_at` ON `${TABLE_NAME}` (`kind`, `created_at`)"
+          },
+          {
+            "name": "index_voice_studio_record_created_at",
+            "unique": false,
+            "columnNames": [
+              "created_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_voice_studio_record_created_at` ON `${TABLE_NAME}` (`created_at`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dfd1604efcc1434f1bd51c97bf960552')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '961389b1c2d2630c0836485ba52671e4')"
     ]
   }
 }

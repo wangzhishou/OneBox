@@ -2623,6 +2623,32 @@
     <string name="voice_studio_subtitle">Voix en texte · Texte en voix</string>
     <string name="voice_studio_speed">Débit de parole</string>
     <string name="voice_studio_listen">Écouter</string>
+    <string name="voice_studio_download_model">Télécharger le modèle</string>
+    <string name="voice_studio_download_model_desc">Requis pour transcrire des fichiers audio ou vidéo</string>
+    <string name="voice_studio_import_media">Importer audio / vidéo</string>
+    <string name="voice_studio_stop">Arrêter</string>
+    <string name="voice_studio_pause">Pause</string>
+    <string name="voice_studio_play">Lire</string>
+    <string name="voice_studio_share">Partager</string>
+    <string name="voice_studio_copied">Copié dans le presse-papiers</string>
+    <string name="voice_studio_history_empty">Aucun audio synthétisé</string>
+    <string name="voice_studio_system_voice_settings">Paramètres vocaux du système</string>
+    <string name="voice_studio_language_auto">Langue auto</string>
+    <string name="voice_studio_error_too_long_audio">L'audio dépasse la limite de 10 minutes.</string>
+    <string name="voice_studio_error_file_too_large">Le fichier dépasse la limite de 256 Mo.</string>
+    <string name="voice_studio_error_no_space">Espace de stockage insuffisant pour traiter ce fichier.</string>
+    <string name="voice_studio_error_no_audio_track">Aucune piste audio trouvée dans le fichier.</string>
+    <string name="voice_studio_cache_expired">L'audio en cache a été effacé. Touchez Générer pour le recréer.</string>
+    <string name="voice_studio_undo">Annuler</string>
+    <string name="voice_studio_paste">Coller</string>
+    <string name="voice_studio_open_app_settings">Paramètres de l'app</string>
+    <string name="voice_studio_fg_transcribing">Studio vocal en cours de transcription…</string>
+    <string name="voice_studio_fg_synthesizing">Studio vocal en cours de synthèse…</string>
+    <string name="voice_studio_transcribe_action">Transcrire en texte</string>
+    <string name="voice_studio_history_all">Tout</string>
+    <string name="voice_studio_history_source_mic">Microphone</string>
+    <string name="voice_studio_history_source_file">Fichier média</string>
+    <string name="voice_studio_history_empty_all">Aucun historique</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Atelier Texte</string>

@@ -2772,6 +2772,32 @@
     <string name="voice_studio_proxy">云端合成按文字量扣除积分，缓存命中免费。</string>
     <string name="voice_studio_speed">语速</string>
     <string name="voice_studio_listen">试听</string>
+    <string name="voice_studio_download_model">下载离线模型</string>
+    <string name="voice_studio_download_model_desc">导入音视频文件转文字所需</string>
+    <string name="voice_studio_import_media">导入音视频</string>
+    <string name="voice_studio_stop">停止</string>
+    <string name="voice_studio_pause">暂停</string>
+    <string name="voice_studio_play">播放</string>
+    <string name="voice_studio_share">分享</string>
+    <string name="voice_studio_copied">已复制到剪贴板</string>
+    <string name="voice_studio_history_empty">暂无合成记录</string>
+    <string name="voice_studio_system_voice_settings">系统语音输入设置</string>
+    <string name="voice_studio_language_auto">自动语言</string>
+    <string name="voice_studio_error_too_long_audio">音频超过 10 分钟上限</string>
+    <string name="voice_studio_error_file_too_large">文件超过 256 MB 上限</string>
+    <string name="voice_studio_error_no_space">可用存储空间不足，请清理后重试</string>
+    <string name="voice_studio_error_no_audio_track">所选文件不包含音轨</string>
+    <string name="voice_studio_cache_expired">音频缓存已被清理，点击合成即可重新生成</string>
+    <string name="voice_studio_undo">撤销</string>
+    <string name="voice_studio_paste">粘贴</string>
+    <string name="voice_studio_open_app_settings">应用设置</string>
+    <string name="voice_studio_fg_transcribing">语音工坊正在转写…</string>
+    <string name="voice_studio_fg_synthesizing">语音工坊正在合成语音…</string>
+    <string name="voice_studio_transcribe_action">音频转文字</string>
+    <string name="voice_studio_history_all">全部</string>
+    <string name="voice_studio_history_source_mic">麦克风</string>
+    <string name="voice_studio_history_source_file">音视频文件</string>
+    <string name="voice_studio_history_empty_all">暂无历史记录</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">文本工坊</string>

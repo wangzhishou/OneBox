@@ -2657,6 +2657,32 @@
     <string name="voice_studio_subtitle">Речь в текст · Текст в речь</string>
     <string name="voice_studio_speed">Темп речи</string>
     <string name="voice_studio_listen">Прослушать</string>
+    <string name="voice_studio_download_model">Скачать офлайн-модель</string>
+    <string name="voice_studio_download_model_desc">Нужно для расшифровки аудио и видео</string>
+    <string name="voice_studio_import_media">Импорт аудио / видео</string>
+    <string name="voice_studio_stop">Стоп</string>
+    <string name="voice_studio_pause">Пауза</string>
+    <string name="voice_studio_play">Воспроизвести</string>
+    <string name="voice_studio_share">Поделиться</string>
+    <string name="voice_studio_copied">Скопировано в буфер обмена</string>
+    <string name="voice_studio_history_empty">Пока нет записей синтеза</string>
+    <string name="voice_studio_system_voice_settings">Системные настройки голоса</string>
+    <string name="voice_studio_language_auto">Язык авто</string>
+    <string name="voice_studio_error_too_long_audio">Длительность аудио превышает лимит 10 минут.</string>
+    <string name="voice_studio_error_file_too_large">Размер файла превышает лимит 256 МБ.</string>
+    <string name="voice_studio_error_no_space">Недостаточно свободного места для обработки файла.</string>
+    <string name="voice_studio_error_no_audio_track">В выбранном файле нет аудиодорожки.</string>
+    <string name="voice_studio_cache_expired">Кэш аудио очищен. Нажмите «Синтезировать», чтобы создать заново.</string>
+    <string name="voice_studio_undo">Отменить</string>
+    <string name="voice_studio_paste">Вставить</string>
+    <string name="voice_studio_open_app_settings">Настройки приложения</string>
+    <string name="voice_studio_fg_transcribing">Голосовая студия расшифровывает…</string>
+    <string name="voice_studio_fg_synthesizing">Голосовая студия синтезирует речь…</string>
+    <string name="voice_studio_transcribe_action">Расшифровать в текст</string>
+    <string name="voice_studio_history_all">Все</string>
+    <string name="voice_studio_history_source_mic">Микрофон</string>
+    <string name="voice_studio_history_source_file">Медиафайл</string>
+    <string name="voice_studio_history_empty_all">История пока пуста</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Текстовая студия</string>

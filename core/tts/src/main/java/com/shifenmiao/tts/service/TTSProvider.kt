@@ -24,6 +24,8 @@ import com.shifenmiao.model.tts.TTSProviderDescriptor
 import com.shifenmiao.model.tts.TTSSpeechRequest
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SpeechVoiceOption
+import java.io.File
+import kotlinx.coroutines.CancellationException
 
 /**
  * 新增引擎只需实现本接口并通过 Hilt @IntoSet 注册，无需修改中央调度逻辑。
@@ -35,6 +37,25 @@ interface TTSProvider {
         config: TTSConfig,
         request: TTSSpeechRequest,
     ): Result<ByteArray>
+
+    /**
+     * 直接合成并写入目标文件；默认回退到 [synthesize]，文件型引擎（如系统 TTS）可覆写以零拷贝落盘。
+     */
+    suspend fun synthesizeToFile(
+        config: TTSConfig,
+        request: TTSSpeechRequest,
+        outputFile: File,
+    ): Result<Unit> = try {
+        val bytes = synthesize(config, request).getOrThrow()
+        require(bytes.isNotEmpty()) { "TTS provider returned empty audio" }
+        outputFile.parentFile?.mkdirs()
+        outputFile.writeBytes(bytes)
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
 
     /** 必须与 synthesize 的实际路由选择保持一致。 */
     fun isProxyRoute(config: TTSConfig): Boolean

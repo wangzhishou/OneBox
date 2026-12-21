@@ -36,6 +36,11 @@ interface TTSCacheManager {
     fun getCacheFile(hash: String, extension: String = "mp3"): File?
 
     /**
+     * 解析指定哈希对应的缓存目标文件路径（不保证文件已存在）。
+     */
+    fun resolveCacheFile(hash: String, extension: String = "mp3"): File
+
+    /**
      * 将字节数据保存到缓存。
      * @return 保存后的文件
      */

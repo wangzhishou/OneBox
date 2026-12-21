@@ -86,8 +86,14 @@ object SpeechAccess {
         if (bill != null) {
             val error = (result.exceptionOrNull() as? GatewayHttpException)?.error
             when {
-                error?.isContactVerificationRequired == true -> AppEventBus.emit(VerifyContactEvent(source = SOURCE))
-                error?.isPointsInsufficient == true -> insufficient()
+                error?.isContactVerificationRequired == true -> {
+                    AppEventBus.emit(VerifyContactEvent(source = SOURCE))
+                    return null
+                }
+                error?.isPointsInsufficient == true -> {
+                    insufficient()
+                    return null
+                }
                 result.isSuccess -> charge(requireNotNull(bill))
             }
         }

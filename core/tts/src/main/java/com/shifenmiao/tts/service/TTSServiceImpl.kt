@@ -31,6 +31,7 @@ import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SpeechVoiceOption
 import com.wanbaohe.tts.service.SystemTTSProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -104,7 +105,7 @@ class TTSServiceImpl @Inject constructor(
         forceRefresh: Boolean,
         beforeProxyRequest: suspend () -> Unit = {},
     ): Result<File> = withContext(Dispatchers.IO) {
-        runCatching {
+        try {
             storageRegistry.prepare(StorageDirectory.TTS_CACHE)
             val resolvedVoice = voice ?: config.defaultVoice
             val resolvedSpeed = speed ?: config.defaultSpeed
@@ -131,7 +132,7 @@ class TTSServiceImpl @Inject constructor(
                         if (cached.tag == TTSService.PREVIEW_TAG && tag != TTSService.PREVIEW_TAG) {
                             audioRepository.saveAudio(cached.copy(tag = tag, createdAt = System.currentTimeMillis()))
                         }
-                        return@runCatching cachedFile
+                        return@withContext Result.success(cachedFile)
                     }
                 }
             }
@@ -143,12 +144,9 @@ class TTSServiceImpl @Inject constructor(
                 speed = resolvedSpeed,
             )
             if (provider.isProxyRoute(config)) beforeProxyRequest()
-            val bytes = provider
-                .synthesize(config, request)
-                .getOrThrow()
-
-            require(bytes.isNotEmpty())
-            val file = cacheManager.saveToCache(hash, bytes, extension)
+            val file = cacheManager.resolveCacheFile(hash, extension)
+            provider.synthesizeToFile(config, request, file).getOrThrow()
+            require(file.exists() && file.length() > 0L) { "TTS synthesis produced empty audio file" }
 
             val entry = TTSAudioEntry(
                 id = hash,
@@ -162,7 +160,11 @@ class TTSServiceImpl @Inject constructor(
             )
             audioRepository.saveAudio(entry)
 
-            file
+            Result.success(file)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.failure(e)
         }
     }
 

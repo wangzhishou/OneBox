@@ -46,9 +46,13 @@ class TTSCacheManagerImpl @Inject constructor(
         return if (candidate.exists() && candidate.length() > 0) candidate else null
     }
 
-    override fun saveToCache(hash: String, bytes: ByteArray, extension: String): File {
+    override fun resolveCacheFile(hash: String, extension: String): File {
         val ext = normalizeExtension(extension)
-        val file = File(cacheDir, "$hash.$ext")
+        return File(cacheDir, "$hash.$ext")
+    }
+
+    override fun saveToCache(hash: String, bytes: ByteArray, extension: String): File {
+        val file = resolveCacheFile(hash, extension)
         file.writeBytes(bytes)
         return file
     }

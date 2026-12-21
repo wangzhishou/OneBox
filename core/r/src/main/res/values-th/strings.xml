@@ -2514,6 +2514,32 @@
     <string name="voice_studio_subtitle">เสียงเป็นข้อความ · ข้อความเป็นเสียง</string>
     <string name="voice_studio_speed">ความเร็วเสียงพูด</string>
     <string name="voice_studio_listen">ฟังตัวอย่าง</string>
+    <string name="voice_studio_download_model">ดาวน์โหลดโมเดลออฟไลน์</string>
+    <string name="voice_studio_download_model_desc">จำเป็นสำหรับการถอดเสียงจากไฟล์เสียงหรือวิดีโอ</string>
+    <string name="voice_studio_import_media">นำเข้าเสียง / วิดีโอ</string>
+    <string name="voice_studio_stop">หยุด</string>
+    <string name="voice_studio_pause">พัก</string>
+    <string name="voice_studio_play">เล่น</string>
+    <string name="voice_studio_share">แชร์</string>
+    <string name="voice_studio_copied">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
+    <string name="voice_studio_history_empty">ยังไม่มีประวัติการสังเคราะห์เสียง</string>
+    <string name="voice_studio_system_voice_settings">ตั้งค่าการป้อนเสียงของระบบ</string>
+    <string name="voice_studio_language_auto">ภาษาอัตโนมัติ</string>
+    <string name="voice_studio_error_too_long_audio">ความยาวเสียงเกินขีดจำกัด 10 นาที</string>
+    <string name="voice_studio_error_file_too_large">ขนาดไฟล์เกินขีดจำกัด 256 MB</string>
+    <string name="voice_studio_error_no_space">พื้นที่จัดเก็บไม่เพียงพอสำหรับประมวลผลไฟล์นี้</string>
+    <string name="voice_studio_error_no_audio_track">ไม่พบแทร็กเสียงในไฟล์ที่เลือก</string>
+    <string name="voice_studio_cache_expired">แคชเสียงถูกล้างแล้ว แตะสร้างเพื่อสร้างใหม่อีกครั้ง</string>
+    <string name="voice_studio_undo">เลิกทำ</string>
+    <string name="voice_studio_paste">วาง</string>
+    <string name="voice_studio_open_app_settings">การตั้งค่าแอป</string>
+    <string name="voice_studio_fg_transcribing">สตูดิโอเสียงกำลังถอดเสียง…</string>
+    <string name="voice_studio_fg_synthesizing">สตูดิโอเสียงกำลังสังเคราะห์เสียง…</string>
+    <string name="voice_studio_transcribe_action">ถอดเสียงเป็นข้อความ</string>
+    <string name="voice_studio_history_all">ทั้งหมด</string>
+    <string name="voice_studio_history_source_mic">ไมโครโฟน</string>
+    <string name="voice_studio_history_source_file">ไฟล์สื่อ</string>
+    <string name="voice_studio_history_empty_all">ยังไม่มีประวัติ</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">สตูดิโอข้อความ</string>

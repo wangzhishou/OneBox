@@ -209,6 +209,10 @@ fun Intent?.handleDeeplinks(
 
                     Intent.ACTION_SEND -> {
                         intent.parcelable<Uri>(Intent.EXTRA_STREAM)?.let {
+                            if (intent.getScreenExtra() is Screen.VoiceStudio) {
+                                onNavigate(Screen.VoiceStudio(initialTab = "stt", initialUri = it))
+                                return
+                            }
                             if (it.toString().contains(BackupFileExtension, true)) {
                                 onHasExtraDataType(ExtraDataType.Backup(it.toString()))
                                 return

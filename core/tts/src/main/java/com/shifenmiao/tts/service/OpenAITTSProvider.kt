@@ -29,6 +29,7 @@ import com.wanbaohe.model.speech.SpeechEngineSource
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 
 @Singleton
 class OpenAITTSProvider @Inject constructor(
@@ -57,7 +58,7 @@ class OpenAITTSProvider @Inject constructor(
         }
 
     override suspend fun synthesize(config: TTSConfig, request: TTSSpeechRequest): Result<ByteArray> {
-        return runCatching {
+        return try {
             val useProxy = isProxyRoute(config)
             val baseUrl = if (useProxy) config.proxyUrl else config.baseUrl
             val apiToken = if (useProxy) config.proxyToken else config.apiToken
@@ -69,10 +70,16 @@ class OpenAITTSProvider @Inject constructor(
                 "Bearer ${apiToken.trim()}",
                 request,
             )
-            response.bytes()
-        }.recoverCatching { error ->
-            val response = (error as? retrofit2.HttpException)?.response() ?: throw error
-            throw com.wanbaohe.network.GatewayHttpException(com.wanbaohe.network.HttpErrorBodyParser.parse(response))
+            Result.success(response.bytes())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (error: Throwable) {
+            val response = (error as? retrofit2.HttpException)?.response()
+            if (response != null) {
+                Result.failure(com.wanbaohe.network.GatewayHttpException(com.wanbaohe.network.HttpErrorBodyParser.parse(response)))
+            } else {
+                Result.failure(error)
+            }
         }
     }
 

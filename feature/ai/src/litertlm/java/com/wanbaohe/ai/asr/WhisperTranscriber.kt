@@ -51,27 +51,50 @@ class WhisperTranscriber @Inject constructor(
     private val environment: LiteRtEnvironmentProvider,
 ) {
     private val lock = Mutex()
+    private var cachedSignature: String? = null
+    private var cachedGraphFile: File? = null
+    private var cachedVocab: Array<String>? = null
 
     fun segments(path: String, request: LocalAsrRequest, cancelled: () -> Boolean): Flow<String> = flow {
         lock.withLock {
+            val source = File(path)
             val dir = storage.prepare(StorageDirectory.LLM_INFERENCE_CACHE)
-            val graph = File.createTempFile("whisper-", ".tflite", dir)
-            try {
-                val vocabulary = unpack(File(path), graph)
-                val env = environment.getEnvironment()
-                CompiledModel.create(graph.path, CompiledModel.Options(Accelerator.CPU), env).use { model ->
-                    Decoder(model).use { decoder ->
-                        readWindows(request, cancelled) { pcm ->
-                            val text = decoder.decode(WhisperFeatures.extract(pcm), vocabulary, cancelled)
-                            if (text.isNotBlank()) emit(text)
-                        }
+            val (graph, vocabulary) = resolveUnpacked(source, dir)
+            val env = environment.getEnvironment()
+            CompiledModel.create(graph.path, CompiledModel.Options(Accelerator.CPU), env).use { model ->
+                Decoder(model).use { decoder ->
+                    readWindows(request, cancelled) { pcm ->
+                        val text = decoder.decode(WhisperFeatures.extract(pcm), vocabulary, cancelled)
+                        if (text.isNotBlank()) emit(text)
                     }
                 }
-            } finally {
-                graph.delete()
             }
         }
     }.flowOn(Dispatchers.Default)
+
+    /** 复用已解包的 `.tflite` 与词表，避免每次转写重复拷贝 40MB+ 临时图文件。 */
+    private fun resolveUnpacked(source: File, dir: File): Pair<File, Array<String>> {
+        val signature = "${source.name}_${source.length()}_${source.lastModified()}"
+        val cachedGraph = cachedGraphFile
+        val cachedTokens = cachedVocab
+        if (cachedSignature == signature && cachedGraph != null && cachedGraph.isFile && cachedTokens != null) {
+            return cachedGraph to cachedTokens
+        }
+        val target = File(dir, "whisper_cache_${signature.hashCode().toUInt().toString(16)}.tflite")
+        // 清理历史版本的解包缓存
+        dir.listFiles()?.forEach { existing ->
+            if (existing.name.startsWith("whisper-") ||
+                (existing.name.startsWith("whisper_cache_") && existing != target)
+            ) {
+                existing.delete()
+            }
+        }
+        val vocabulary = unpack(source, target, skipGraphCopy = target.isFile && target.length() > 0L)
+        cachedSignature = signature
+        cachedGraphFile = target
+        cachedVocab = vocabulary
+        return target to vocabulary
+    }
 
     // 工坊预处理输出固定 44 字节 WAV 头。分段读取，避免长录音一次性进入内存。
     private suspend fun readWindows(
@@ -102,30 +125,47 @@ class WhisperTranscriber @Inject constructor(
         }
     }
 
-    // 此版本容器的 FlatBuffer 区间表。仅接受已知布局，读取大小设上限。
-    private fun unpack(source: File, target: File): Array<String> {
+    // 校验 LITERTLM 容器结构与 TFL3 魔数，避免硬编码特定版本字节数在模型小更新时崩溃。
+    private fun unpack(source: File, target: File, skipGraphCopy: Boolean): Array<String> {
         val compressed = RandomAccessFile(source, "r").use { input ->
+            val fileLen = input.length()
+            require(fileLen > 280L) { "Invalid LiteRT-LM container size" }
             val header = ByteArray(280)
             input.readFully(header)
             val fields = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN)
-            require(String(header, 0, 8) == "LITERTLM" && fields.getLong(88) == input.length())
+            require(String(header, 0, 8) == "LITERTLM" && fields.getLong(88) == fileLen)
             val start = fields.getLong(96)
             val tokens = fields.getLong(216)
             val end = fields.getLong(208)
-            require(start == 688128L && tokens == 32768L && end in (tokens + 8)..start && input.length() == 41804416L)
+            val compressedSize = end - tokens - 8L
+            require(
+                start in 280L until fileLen &&
+                    tokens in 280L until start &&
+                    compressedSize in 1L..(4L * 1024 * 1024) &&
+                    end <= start
+            ) { "Unexpected LiteRT-LM section offsets" }
             input.seek(start + 4)
-            require(input.readInt() == 0x54464c33)
-            input.seek(start)
-            target.outputStream().use { out ->
-                val buffer = ByteArray(65536)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    out.write(buffer, 0, count)
+            require(input.readInt() == 0x54464c33) { "Missing TFL3 flatbuffer magic" }
+            if (!skipGraphCopy) {
+                val tmp = File(target.parentFile, "${target.name}.tmp")
+                try {
+                    input.seek(start)
+                    tmp.outputStream().use { out ->
+                        val buffer = ByteArray(65536)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            out.write(buffer, 0, count)
+                        }
+                    }
+                    if (target.exists()) target.delete()
+                    check(tmp.renameTo(target)) { "Failed to persist unpacked whisper graph" }
+                } finally {
+                    if (tmp.exists()) tmp.delete()
                 }
             }
             input.seek(tokens + 8)
-            ByteArray((end - tokens - 8).toInt()).also(input::readFully)
+            ByteArray(compressedSize.toInt()).also(input::readFully)
         }
         val json = InflaterInputStream(compressed.inputStream()).use { stream ->
             val data = ByteArrayOutputStream()
@@ -140,14 +180,20 @@ class WhisperTranscriber @Inject constructor(
         }
         val vocab = json.getJSONObject("model").getJSONObject("vocab")
         val tokens = Array(EOT + 1) { "" }
-        for (key in vocab.keys()) tokens[vocab.getInt(key)] = key
+        for (key in vocab.keys()) {
+            val id = vocab.getInt(key)
+            if (id in tokens.indices) tokens[id] = key
+        }
         return tokens
     }
 
-    /** 同一文件复用输入输出张量和约 25 MiB 的解码缓冲。 */
+    /** 同一文件复用输入输出张量、因果掩码和约 25 MiB 的解码缓冲。 */
     private class Decoder(private val model: CompiledModel) : AutoCloseable {
         private val buffers = mutableListOf<TensorBuffer>()
         private val data = ByteBuffer.allocateDirect(CONTEXT * VOCAB * 4).order(ByteOrder.nativeOrder())
+        private val causalMask = FloatArray(CONTEXT * CONTEXT) {
+            if (it % CONTEXT > it / CONTEXT) -10000f else 0f
+        }
         private val audio by lazy { model.createInputBuffers("encode").also { buffers.addAll(it) } }
         private val encoded by lazy { model.createOutputBuffers("encode").also { buffers.addAll(it) } }
         private val inputs by lazy { model.createInputBuffers("decode").also { buffers.addAll(it) } }
@@ -161,11 +207,10 @@ class WhisperTranscriber @Inject constructor(
             ids[0] = 50258
             ids[2] = 50359
             ids[3] = 50363
-            inputs[2].writeFloat(FloatArray(CONTEXT * CONTEXT) {
-                if (it % CONTEXT > it / CONTEXT) -10000f else 0f
-            })
+            inputs[2].writeFloat(causalMask)
             val logits = data.asFloatBuffer()
-            val text = ByteArrayOutputStream()
+            val generated = IntArray(CONTEXT)
+            var generatedCount = 0
             var step = 0
             while (step < CONTEXT - 1 && !cancelled()) {
                 currentCoroutineContext().ensureActive()
@@ -183,9 +228,53 @@ class WhisperTranscriber @Inject constructor(
                 for (id in 0 until EOT) if (logits[base + id] > logits[base + next]) next = id
                 if (next == EOT) break
                 ids[++step] = next
-                for (ch in vocab[next]) text.write(byteValues[ch.code])
+                generated[generatedCount++] = next
+                if (hasRepetitionLoop(generated, generatedCount)) {
+                    // 静音或噪声下贪心解码陷入循环时截断尾段重复
+                    generatedCount = trimTrailingLoop(generated, generatedCount)
+                    break
+                }
+            }
+            val text = ByteArrayOutputStream()
+            for (i in 0 until generatedCount) {
+                for (ch in vocab[generated[i]]) text.write(byteValues[ch.code])
             }
             return text.toString("UTF-8").trim()
+        }
+
+        private fun hasRepetitionLoop(tokens: IntArray, count: Int): Boolean {
+            if (count >= 4 &&
+                tokens[count - 1] == tokens[count - 2] &&
+                tokens[count - 2] == tokens[count - 3] &&
+                tokens[count - 3] == tokens[count - 4]
+            ) return true
+            for (period in 2..6) {
+                if (count < period * 3) continue
+                var repeated = true
+                for (offset in 0 until period * 2) {
+                    if (tokens[count - 1 - offset] != tokens[count - 1 - offset - period]) {
+                        repeated = false
+                        break
+                    }
+                }
+                if (repeated) return true
+            }
+            return false
+        }
+
+        private fun trimTrailingLoop(tokens: IntArray, count: Int): Int {
+            for (period in 1..6) {
+                if (count < period * 3) continue
+                var repeated = true
+                for (offset in 0 until period * 2) {
+                    if (tokens[count - 1 - offset] != tokens[count - 1 - offset - period]) {
+                        repeated = false
+                        break
+                    }
+                }
+                if (repeated) return (count - period * 2).coerceAtLeast(0)
+            }
+            return count
         }
 
         override fun close() {

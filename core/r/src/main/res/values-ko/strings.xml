@@ -2612,6 +2612,32 @@
     <string name="voice_studio_subtitle">음성을 텍스트로 · 텍스트를 음성으로</string>
     <string name="voice_studio_speed">말하기 속도</string>
     <string name="voice_studio_listen">미리 듣기</string>
+    <string name="voice_studio_download_model">오프라인 모델 다운로드</string>
+    <string name="voice_studio_download_model_desc">오디오 또는 동영상 파일 전사에 필요합니다</string>
+    <string name="voice_studio_import_media">오디오 / 동영상 가져오기</string>
+    <string name="voice_studio_stop">중지</string>
+    <string name="voice_studio_pause">일시정지</string>
+    <string name="voice_studio_play">재생</string>
+    <string name="voice_studio_share">공유</string>
+    <string name="voice_studio_copied">클립보드에 복사되었습니다</string>
+    <string name="voice_studio_history_empty">합성된 오디오 기록이 없습니다</string>
+    <string name="voice_studio_system_voice_settings">시스템 음성 입력 설정</string>
+    <string name="voice_studio_language_auto">자동 언어</string>
+    <string name="voice_studio_error_too_long_audio">오디오가 최대 10분을 초과했습니다.</string>
+    <string name="voice_studio_error_file_too_large">파일이 최대 256 MB를 초과했습니다.</string>
+    <string name="voice_studio_error_no_space">파일을 처리할 저장 공간이 부족합니다.</string>
+    <string name="voice_studio_error_no_audio_track">선택한 파일에 오디오 트랙이 없습니다.</string>
+    <string name="voice_studio_cache_expired">캐시된 오디오가 삭제되었습니다. 다시 생성하려면 합성을 탭하세요.</string>
+    <string name="voice_studio_undo">실행 취소</string>
+    <string name="voice_studio_paste">붙여넣기</string>
+    <string name="voice_studio_open_app_settings">앱 설정</string>
+    <string name="voice_studio_fg_transcribing">보이스 스튜디오에서 전사 중…</string>
+    <string name="voice_studio_fg_synthesizing">보이스 스튜디오에서 음성 합성 중…</string>
+    <string name="voice_studio_transcribe_action">텍스트로 전사</string>
+    <string name="voice_studio_history_all">전체</string>
+    <string name="voice_studio_history_source_mic">마이크</string>
+    <string name="voice_studio_history_source_file">미디어 파일</string>
+    <string name="voice_studio_history_empty_all">기록이 없습니다</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">텍스트 스튜디오</string>

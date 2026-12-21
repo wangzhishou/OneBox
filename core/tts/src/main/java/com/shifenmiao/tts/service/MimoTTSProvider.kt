@@ -36,6 +36,7 @@ import com.wanbaohe.model.speech.SpeechEngineStatus
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 
 @Singleton
 class MimoTTSProvider @Inject constructor(
@@ -64,7 +65,7 @@ class MimoTTSProvider @Inject constructor(
         }
 
     override suspend fun synthesize(config: TTSConfig, request: TTSSpeechRequest): Result<ByteArray> {
-        return runCatching {
+        return try {
             val mimoRequest = MimoTTSRequest(
                 model = config.model,
                 messages = buildMessages(request),
@@ -91,7 +92,11 @@ class MimoTTSProvider @Inject constructor(
                 ?.message?.audio?.data
                 ?: throw IllegalStateException("MiMo API returned no audio data")
 
-            Base64.decode(base64Data, Base64.DEFAULT)
+            Result.success(Base64.decode(base64Data, Base64.DEFAULT))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.failure(e)
         }
     }
 

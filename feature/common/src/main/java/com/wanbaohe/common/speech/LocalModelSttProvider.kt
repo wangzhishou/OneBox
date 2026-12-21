@@ -55,7 +55,8 @@ class LocalModelSttProvider @Inject constructor(
     )
 
     private fun installedModel(): String? =
-        listOf(LocalAsrModel.LEGACY_MODEL_NAME, LocalAsrModel.activeModelName)
+        listOf(LocalAsrModel.RECOMMENDED_MODEL_NAME, LocalAsrModel.activeModelName)
+            .distinct()
             .firstOrNull { localAsrService.isModelInstalled(it) }
 
     override suspend fun checkStatus(): SpeechEngineStatus {
@@ -64,8 +65,8 @@ class LocalModelSttProvider @Inject constructor(
         }
         if (installedModel() == null) {
             return SpeechEngineStatus.ModelMissing(
-                modelId = LocalAsrModel.LEGACY_MODEL_NAME,
-                sizeHintBytes = 41_804_416L,
+                modelId = LocalAsrModel.RECOMMENDED_MODEL_NAME,
+                sizeHintBytes = LocalAsrModel.RECOMMENDED_SIZE_BYTES,
             )
         }
         return SpeechEngineStatus.Ready

@@ -57,6 +57,8 @@ import com.shifenmiao.database.docconvert.dao.DocConvertTaskDao
 import com.shifenmiao.database.docconvert.entity.DocConvertTaskEntity
 import com.shifenmiao.database.gomoku.dao.GomokuAiTaskDao
 import com.shifenmiao.database.gomoku.dao.GomokuGameDao
+import com.wanbaohe.database.voicestudio.VoiceStudioRecordDao
+import com.wanbaohe.database.voicestudio.VoiceStudioRecordEntity
 import com.wanbaohe.database.weiqi.WeiqiDao
 import com.wanbaohe.database.weiqi.WeiqiGame
 import com.wanbaohe.database.weiqi.WeiqiPly
@@ -188,6 +190,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
         HouseholdItemEntity::class,
         PeriodRecordEntity::class,
         NoiseMeterRecordEntity::class,
+        VoiceStudioRecordEntity::class,
     ],
     version = Release155Migrations.VERSION,
     exportSchema = true
@@ -288,6 +291,8 @@ abstract class FeatureDatabase : RoomDatabase() {
     abstract fun householdItemDao(): HouseholdItemDao
 
     abstract fun periodRecordDao(): PeriodRecordDao
+
+    abstract fun voiceStudioRecordDao(): VoiceStudioRecordDao
 
     companion object {
         private val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {

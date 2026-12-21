@@ -29,6 +29,7 @@ dependencies {
     implementation(projects.core.video)
     implementation(projects.core.domain)
     implementation(projects.core.base)
+    implementation(projects.core.database)
     implementation(projects.core.model)
     implementation(projects.core.tts)
 

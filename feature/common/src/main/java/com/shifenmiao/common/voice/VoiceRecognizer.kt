@@ -19,10 +19,18 @@
 
 package com.shifenmiao.common.voice
 
+import com.shifenmiao.core.R
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
+import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.network.NetworkBuilder
 import com.shifenmiao.network.api.ApiService
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.network.HttpErrorBodyParser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -104,8 +112,26 @@ class VoiceRecognizer @Inject constructor(
         }
         return try {
             val response = apiService.getVoiceAsrWsAuth()
+            if (!response.isSuccessful) {
+                val parsed = HttpErrorBodyParser.parse(response)
+                when {
+                    parsed.isContactVerificationRequired -> {
+                        AppEventBus.emit(VerifyContactEvent(source = "voice-asr"))
+                    }
+                    parsed.isPointsInsufficient -> {
+                        AppToastHost.showToast(R.string.no_points)
+                        AppEventBus.emit(
+                            MainClickEvent(
+                                from = MainClickEventFrom.VOICE_STUDIO,
+                                type = MainShowType.BUY_COFFEE,
+                            )
+                        )
+                    }
+                }
+                return null
+            }
             response.body()
-                ?.takeIf { response.isSuccessful && it.url.isNotBlank() }
+                ?.takeIf { it.url.isNotBlank() }
                 ?.let { it.url to it.appId }
         } catch (_: Exception) {
             null

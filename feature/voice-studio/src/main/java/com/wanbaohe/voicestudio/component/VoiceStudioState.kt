@@ -37,9 +37,15 @@ enum class VoiceStudioTab(val key: String) {
     }
 }
 
+enum class HistoryFilter {
+    ALL,
+    STT,
+    TTS,
+}
+
 sealed interface VoiceStudioRoute {
     data object Main : VoiceStudioRoute
-    data object History : VoiceStudioRoute
+    data class History(val initialFilter: HistoryFilter = HistoryFilter.ALL) : VoiceStudioRoute
 }
 
 data class VoiceStudioUiState(
@@ -49,6 +55,8 @@ data class VoiceStudioUiState(
     // STT state
     val sttProviders: List<SttProviderDescriptor> = emptyList(),
     val selectedSttProvider: SttProviderType = SttProviderType.SYSTEM,
+    /** 空串表示自动/跟随系统语言 */
+    val sttLanguageTag: String = "",
     val sttStatus: SpeechEngineStatus? = null,
     val isRecognizing: Boolean = false,
     /** 已请求结束录音, 正在等待最终结果 */
@@ -57,10 +65,13 @@ data class VoiceStudioUiState(
     val recordingSince: Long? = null,
     val sttPartialText: String = "",
     val sttFinalText: String = "",
+    /** 最近一次清空前的文本，支持一键撤销 */
+    val clearedSttSnapshot: String? = null,
     val sttError: Int? = null,
     val fileStatus: SpeechEngineStatus? = null,
     val importing: Boolean = false,
     val importProgress: Int = 0,
+    val supportsLocalModels: Boolean = false,
 
     // TTS state
     val ttsProviders: List<TTSProviderDescriptor> = emptyList(),

@@ -104,7 +104,11 @@ class LiteRtLocalAsrService @Inject constructor(
         }
 
         val sessionId = request.sessionId
-        cancelledSessions.remove(sessionId)
+        if (cancelledSessions.contains(sessionId)) {
+            cancelledSessions.remove(sessionId)
+            emit(LocalAsrEvent.Failed(LocalAsrError.Cancelled))
+            return@flow
+        }
         activeSessions.add(sessionId)
         try {
             val targetModel = resolveModelName(request.modelName)

@@ -40,6 +40,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -88,27 +89,30 @@ class SystemTTSProvider @Inject constructor(
 
     override suspend fun checkStatus(config: TTSConfig): SpeechEngineStatus =
         withContext(Dispatchers.IO) {
-            runCatching {
+            try {
                 mutex.withLock {
                     withEngine { engine ->
-                        if (engine.voices.orEmpty().any { !it.isNetworkConnectionRequired }) SpeechEngineStatus.Ready
+                        val voices = engine.voices.orEmpty()
+                        if (voices.isNotEmpty() || engine.defaultVoice != null) SpeechEngineStatus.Ready
                         else SpeechEngineStatus.Unavailable("No installed voice")
                     }
                 }
-            }.getOrElse { error ->
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
                 SpeechEngineStatus.Unavailable(error.message ?: "System TTS unavailable")
             }
         }
 
     override suspend fun listVoices(config: TTSConfig): List<SpeechVoiceOption> =
         withContext(Dispatchers.IO) {
-            runCatching {
+            try {
                 mutex.withLock {
                     withEngine { engine ->
-                        val installed = engine.voices
-                            ?.filter { !it.isNetworkConnectionRequired }
-                            .orEmpty()
-                            .sortedWith(compareBy<Voice>({ it.locale.toLanguageTag() }, { it.name }))
+                        val all = engine.voices.orEmpty()
+                        val offline = all.filterNot { it.isNetworkConnectionRequired }
+                        val source = offline.ifEmpty { all }
+                            .sortedWith(compareBy<Voice>({ it.locale.toLanguageTag() }, { it.isNetworkConnectionRequired }, { -it.quality }, { it.name }))
                         buildList {
                             add(
                                 SpeechVoiceOption(
@@ -119,22 +123,30 @@ class SystemTTSProvider @Inject constructor(
                                 )
                             )
                             val counts = mutableMapOf<Locale, Int>()
-                            installed.forEach { voice ->
+                            source.forEach { voice ->
                                 val index = counts.getOrDefault(voice.locale, 0) + 1
                                 counts[voice.locale] = index
+                                val qualityTag = when {
+                                    voice.quality >= Voice.QUALITY_VERY_HIGH -> "HQ"
+                                    voice.quality >= Voice.QUALITY_HIGH -> "HD"
+                                    else -> null
+                                }
+                                val label = listOfNotNull("#$index", qualityTag).joinToString(" ")
                                 add(
                                     SpeechVoiceOption(
                                         id = voice.name,
-                                        displayName = index.toString(),
+                                        displayName = label,
                                         languageTag = voice.locale.toLanguageTag(),
-                                        isLocal = true,
+                                        isLocal = !voice.isNetworkConnectionRequired,
                                     )
                                 )
                             }
                         }
                     }
                 }
-            }.getOrElse {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
                 super.listVoices(config)
             }
         }
@@ -143,26 +155,51 @@ class SystemTTSProvider @Inject constructor(
         config: TTSConfig,
         request: TTSSpeechRequest,
     ): Result<ByteArray> = withContext(Dispatchers.IO) {
-        runCatching {
-            val text = request.input.trim()
-            require(text.isNotEmpty()) { "TTS input text is blank" }
-            storageRegistry.prepare(StorageDirectory.TTS_CACHE)
-            val cacheDir = storageRegistry.dir(StorageDirectory.TTS_CACHE)
-            val tempFile = File(cacheDir, "sys_tmp_${UUID.randomUUID()}.wav")
-            try {
-                mutex.withLock {
-                    withEngine { engine ->
-                        applyVoiceAndSpeed(engine, request.voice, request.speed)
-                        synthesizeToTempFile(engine, text, tempFile)
-                    }
+        storageRegistry.prepare(StorageDirectory.TTS_CACHE)
+        val cacheDir = storageRegistry.dir(StorageDirectory.TTS_CACHE)
+        val tempFile = File(cacheDir, "sys_tmp_${UUID.randomUUID()}.wav")
+        try {
+            synthesizeToFile(config, request, tempFile).getOrThrow()
+            Result.success(tempFile.readBytes())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.failure(e)
+        } finally {
+            tempFile.delete()
+        }
+    }
+
+    override suspend fun synthesizeToFile(
+        config: TTSConfig,
+        request: TTSSpeechRequest,
+        outputFile: File,
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val text = request.input.trim()
+        if (text.isEmpty()) return@withContext Result.failure(IllegalArgumentException("TTS input text is blank"))
+        outputFile.parentFile?.mkdirs()
+        val tempFile = File(outputFile.parentFile, "sys_tmp_${UUID.randomUUID()}.wav")
+        try {
+            mutex.withLock {
+                withEngine { engine ->
+                    applyVoiceAndSpeed(engine, request.voice, request.speed)
+                    synthesizeToTempFile(engine, text, tempFile)
                 }
-                check(tempFile.exists() && tempFile.length() > 0L) {
-                    "System TTS produced empty audio file"
-                }
-                tempFile.readBytes()
-            } finally {
-                tempFile.delete()
             }
+            check(tempFile.exists() && tempFile.length() > 0L) {
+                "System TTS produced empty audio file"
+            }
+            if (outputFile.exists()) outputFile.delete()
+            if (!tempFile.renameTo(outputFile)) {
+                tempFile.copyTo(outputFile, overwrite = true)
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.failure(e)
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
         }
     }
 
@@ -174,16 +211,23 @@ class SystemTTSProvider @Inject constructor(
         val rate = speed.toFloat().coerceIn(0.25f, 3.0f)
         engine.setSpeechRate(rate)
 
-        val localVoices = engine.voices.orEmpty().filterNot { it.isNetworkConnectionRequired }
+        val allVoices = engine.voices.orEmpty()
+        val preferredPool = allVoices.filterNot { it.isNetworkConnectionRequired }.ifEmpty { allVoices }
         val locale = Locale.getDefault()
         val voice = if (voiceId.isBlank() || voiceId == DEFAULT_VOICE) {
-            localVoices.firstOrNull { it.locale == locale }
-                ?: localVoices.firstOrNull { it.locale.language == locale.language }
-                ?: localVoices.firstOrNull()
+            preferredPool.firstOrNull { it.locale == locale }
+                ?: preferredPool.firstOrNull { it.locale.language == locale.language }
+                ?: engine.defaultVoice
+                ?: preferredPool.firstOrNull()
         } else {
-            localVoices.firstOrNull { it.name == voiceId }
+            allVoices.firstOrNull { it.name == voiceId }
         }
-        check(engine.setVoice(requireNotNull(voice)) == TextToSpeech.SUCCESS)
+        if (voice != null) {
+            check(engine.setVoice(voice) == TextToSpeech.SUCCESS)
+        } else {
+            val status = engine.setLanguage(locale)
+            check(status != TextToSpeech.LANG_MISSING_DATA && status != TextToSpeech.LANG_NOT_SUPPORTED)
+        }
     }
 
     private suspend fun synthesizeToTempFile(
@@ -239,6 +283,13 @@ class SystemTTSProvider @Inject constructor(
         val engine = cachedEngine ?: createEngine().also { cachedEngine = it }
         try {
             return block(engine)
+        } catch (e: CancellationException) {
+            // 正常协程取消只中止本次合成，不销毁复用的系统 TTS Binder 连接
+            try {
+                engine.stop()
+            } catch (_: Exception) {
+            }
+            throw e
         } catch (failure: Throwable) {
             cachedEngine = null
             engine.shutdown()

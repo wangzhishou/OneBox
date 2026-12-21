@@ -49,7 +49,9 @@ import com.wanbaohe.profile.clearspace.model.CacheBucketKind
 
 /** 已登记存储目录的语义图标；未登记的目录（用户可见相对路径）统一用文件夹。 */
 internal fun storageItemIcon(directory: StorageDirectory): ImageVector = when (directory) {
-    StorageDirectory.SPEECH_TEMP, StorageDirectory.TTS_CACHE -> Icons.Outlined.LineMic
+    StorageDirectory.SPEECH_TEMP,
+    StorageDirectory.TTS_CACHE,
+    StorageDirectory.VOICE_STUDIO_AUDIO -> Icons.Outlined.LineMic
     StorageDirectory.IMAGE_CACHE -> Icons.Outlined.LineImage
     StorageDirectory.FONT_CATALOG_CACHE -> Icons.Outlined.LineFont
     StorageDirectory.LOGS -> Icons.Outlined.LineDescription

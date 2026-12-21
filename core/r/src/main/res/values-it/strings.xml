@@ -2514,6 +2514,32 @@
     <string name="voice_studio_subtitle">Da voce a testo · Da testo a voce</string>
     <string name="voice_studio_speed">Velocità di lettura</string>
     <string name="voice_studio_listen">Ascolta</string>
+    <string name="voice_studio_download_model">Scarica modello offline</string>
+    <string name="voice_studio_download_model_desc">Necessario per trascrivere file audio o video</string>
+    <string name="voice_studio_import_media">Importa audio / video</string>
+    <string name="voice_studio_stop">Ferma</string>
+    <string name="voice_studio_pause">Pausa</string>
+    <string name="voice_studio_play">Riproduci</string>
+    <string name="voice_studio_share">Condividi</string>
+    <string name="voice_studio_copied">Copiato negli appunti</string>
+    <string name="voice_studio_history_empty">Nessun audio sintetizzato</string>
+    <string name="voice_studio_system_voice_settings">Impostazioni input vocale</string>
+    <string name="voice_studio_language_auto">Lingua automatica</string>
+    <string name="voice_studio_error_too_long_audio">L'audio supera il limite di 10 minuti.</string>
+    <string name="voice_studio_error_file_too_large">Il file supera il limite di 256 MB.</string>
+    <string name="voice_studio_error_no_space">Spazio di archiviazione insufficiente per elaborare il file.</string>
+    <string name="voice_studio_error_no_audio_track">Nessuna traccia audio nel file selezionato.</string>
+    <string name="voice_studio_cache_expired">Audio in cache rimosso. Tocca Genera per ricrearlo.</string>
+    <string name="voice_studio_undo">Annulla</string>
+    <string name="voice_studio_paste">Incolla</string>
+    <string name="voice_studio_open_app_settings">Impostazioni app</string>
+    <string name="voice_studio_fg_transcribing">Studio Vocale sta trascrivendo…</string>
+    <string name="voice_studio_fg_synthesizing">Studio Vocale sta sintetizzando…</string>
+    <string name="voice_studio_transcribe_action">Trascrivi in testo</string>
+    <string name="voice_studio_history_all">Tutti</string>
+    <string name="voice_studio_history_source_mic">Microfono</string>
+    <string name="voice_studio_history_source_file">File multimediale</string>
+    <string name="voice_studio_history_empty_all">Nessuna cronologia</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Studio Testo</string>

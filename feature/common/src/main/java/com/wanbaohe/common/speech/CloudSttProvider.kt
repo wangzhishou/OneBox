@@ -30,6 +30,7 @@ import com.wanbaohe.model.speech.SttEvent
 import com.wanbaohe.model.speech.SttInputSource
 import com.wanbaohe.model.speech.SttProviderDescriptor
 import com.wanbaohe.model.speech.SttProviderType
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
@@ -46,7 +47,7 @@ class CloudSttProvider @Inject constructor(
     private val voiceRecognizer: VoiceRecognizer,
 ) : SttProvider {
 
-    private var currentId: String? = null
+    private val currentId = AtomicReference<String?>(null)
 
     override val descriptor: SttProviderDescriptor = SttProviderDescriptor(
         providerType = SttProviderType.CLOUD,
@@ -85,7 +86,7 @@ class CloudSttProvider @Inject constructor(
             }
             val (url, appId) = prepared
 
-            currentId = sessionId
+            currentId.set(sessionId)
             voiceRecognizer.start(url = url, appId = appId, scope = this)
             // 已定稿分段由 VoiceRecognizer 在生产侧累计(committed / fullText):
             // 自建引擎 Finished.text 只是尾段, 讯飞 Finished.text 已是全文, 两者 fullText 语义一致。
@@ -126,7 +127,7 @@ class CloudSttProvider @Inject constructor(
     }
 
     override suspend fun finish(sessionId: String) {
-        if (currentId == sessionId) voiceRecognizer.finish()
+        if (currentId.get() == sessionId) voiceRecognizer.finish()
     }
 
     override suspend fun cancel(sessionId: String) {
@@ -134,8 +135,7 @@ class CloudSttProvider @Inject constructor(
     }
 
     private fun stop(sessionId: String) {
-        if (currentId != sessionId) return
-        currentId = null
+        if (!currentId.compareAndSet(sessionId, null)) return
         voiceRecognizer.cancel()
     }
 }

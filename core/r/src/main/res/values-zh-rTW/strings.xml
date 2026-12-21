@@ -2615,6 +2615,32 @@
     <string name="voice_studio_subtitle">語音轉文字 · 文字轉語音</string>
     <string name="voice_studio_speed">語速</string>
     <string name="voice_studio_listen">試聽</string>
+    <string name="voice_studio_download_model">下載離線模型</string>
+    <string name="voice_studio_download_model_desc">匯入音視訊檔案轉文字所需</string>
+    <string name="voice_studio_import_media">匯入音視訊</string>
+    <string name="voice_studio_stop">停止</string>
+    <string name="voice_studio_pause">暫停</string>
+    <string name="voice_studio_play">播放</string>
+    <string name="voice_studio_share">分享</string>
+    <string name="voice_studio_copied">已複製到剪貼簿</string>
+    <string name="voice_studio_history_empty">尚無合成紀錄</string>
+    <string name="voice_studio_system_voice_settings">系統語音輸入設定</string>
+    <string name="voice_studio_language_auto">自動語言</string>
+    <string name="voice_studio_error_too_long_audio">音訊超過 10 分鐘上限</string>
+    <string name="voice_studio_error_file_too_large">檔案超過 256 MB 上限</string>
+    <string name="voice_studio_error_no_space">可用儲存空間不足，請清理後重試</string>
+    <string name="voice_studio_error_no_audio_track">所選檔案不包含音軌</string>
+    <string name="voice_studio_cache_expired">音訊快取已被清理，點擊合成即可重新產生</string>
+    <string name="voice_studio_undo">復原</string>
+    <string name="voice_studio_paste">貼上</string>
+    <string name="voice_studio_open_app_settings">應用程式設定</string>
+    <string name="voice_studio_fg_transcribing">語音工坊正在轉寫…</string>
+    <string name="voice_studio_fg_synthesizing">語音工坊正在合成語音…</string>
+    <string name="voice_studio_transcribe_action">音訊轉文字</string>
+    <string name="voice_studio_history_all">全部</string>
+    <string name="voice_studio_history_source_mic">麥克風</string>
+    <string name="voice_studio_history_source_file">音視訊檔案</string>
+    <string name="voice_studio_history_empty_all">尚無歷史紀錄</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">文字工坊</string>

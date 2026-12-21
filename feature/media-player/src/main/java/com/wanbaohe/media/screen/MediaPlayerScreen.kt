@@ -65,6 +65,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.event.PermissionRequest
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
@@ -99,6 +100,7 @@ import com.wanbaohe.media.ui.videoHasLandscapeDimensions
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentCut
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -264,6 +266,11 @@ fun MediaPlayerScreen(component: MediaPlayerComponent) {
                     val rawUri = state.current?.uri ?: return@TopBarActions
                     val parsed = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return@TopBarActions
                     onNavigate(Screen.VideoTools(uri = parsed, initialTab = tab))
+                },
+                onTranscribe = {
+                    val rawUri = state.current?.uri ?: return@TopBarActions
+                    val parsed = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return@TopBarActions
+                    onNavigate(Screen.VoiceStudio(initialTab = "stt", initialUri = parsed))
                 },
             )
         },
@@ -465,6 +472,7 @@ private fun TopBarActions(
     onClearRecent: () -> Unit,
     onStopPlayback: () -> Unit,
     onOpenVideoTools: (String) -> Unit,
+    onTranscribe: () -> Unit,
 ) {
     if (state.tab == MediaTab.LIBRARY) {
         GlassIconButton(onClick = onAddFile) {
@@ -497,6 +505,18 @@ private fun TopBarActions(
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             if (state.tab == MediaTab.PLAYER) {
+                if (state.current != null && OnDeviceAiCapabilities.fromFlavor().isLocalAsrSupported) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(com.shifenmiao.core.R.string.voice_studio_transcribe_action)) },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.LineMic, contentDescription = null)
+                        },
+                        onClick = {
+                            expanded = false
+                            onTranscribe()
+                        },
+                    )
+                }
                 if (state.kind == MediaKind.VIDEO && state.current != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(com.shifenmiao.core.R.string.video_tools_action_compress)) },

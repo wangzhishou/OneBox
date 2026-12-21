@@ -2623,6 +2623,32 @@
     <string name="voice_studio_subtitle">Boses sa teksto · Teksto sa boses</string>
     <string name="voice_studio_speed">Bilis ng pagsasalita</string>
     <string name="voice_studio_listen">Pakinggan</string>
+    <string name="voice_studio_download_model">I-download ang offline model</string>
+    <string name="voice_studio_download_model_desc">Kailangan para mag-transcribe ng audio o video</string>
+    <string name="voice_studio_import_media">Mag-import ng audio / video</string>
+    <string name="voice_studio_stop">Ihinto</string>
+    <string name="voice_studio_pause">I-pause</string>
+    <string name="voice_studio_play">I-play</string>
+    <string name="voice_studio_share">Ibahagi</string>
+    <string name="voice_studio_copied">Nakopya sa clipboard</string>
+    <string name="voice_studio_history_empty">Wala pang nabuong audio</string>
+    <string name="voice_studio_system_voice_settings">Mga setting ng voice input ng system</string>
+    <string name="voice_studio_language_auto">Awtomatikong wika</string>
+    <string name="voice_studio_error_too_long_audio">Lumampas ang audio sa limitasyong 10 minuto.</string>
+    <string name="voice_studio_error_file_too_large">Lumampas ang file sa limitasyong 256 MB.</string>
+    <string name="voice_studio_error_no_space">Hindi sapat ang storage para iproseso ang file.</string>
+    <string name="voice_studio_error_no_audio_track">Walang audio track sa napiling file.</string>
+    <string name="voice_studio_cache_expired">Nabura ang naka-cache na audio. I-tap ang Gumawa upang likhain muli.</string>
+    <string name="voice_studio_undo">I-undo</string>
+    <string name="voice_studio_paste">I-paste</string>
+    <string name="voice_studio_open_app_settings">Mga setting ng app</string>
+    <string name="voice_studio_fg_transcribing">Nagta-transcribe ang Voice Studio…</string>
+    <string name="voice_studio_fg_synthesizing">Gumagawa ng boses ang Voice Studio…</string>
+    <string name="voice_studio_transcribe_action">I-transcribe sa teksto</string>
+    <string name="voice_studio_history_all">Lahat</string>
+    <string name="voice_studio_history_source_mic">Mikropono</string>
+    <string name="voice_studio_history_source_file">Media file</string>
+    <string name="voice_studio_history_empty_all">Wala pang kasaysayan</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Text Studio</string>

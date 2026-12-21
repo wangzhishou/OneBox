@@ -48,9 +48,14 @@ class StudioFiles @Inject constructor(
         withContext(Dispatchers.IO) {
             require(uri.scheme == "content" || uri.scheme == "file")
             val dir = storage.prepare(StorageDirectory.SPEECH_TEMP)
-            require(dir.usableSpace > MAX_MS * 32 + 1024 * 1024)
+            // 预留 WAV 临时文件(~20MB) + 端侧 Whisper 解包缓存(~42MB) + 余量
+            if (dir.usableSpace <= MAX_MS * 32 + MODEL_UNPACK_RESERVE_BYTES) {
+                throw InsufficientStorageException()
+            }
             val size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
-            require(size == null || size <= 256L * 1024 * 1024)
+            if (size != null && size > MAX_FILE_BYTES) {
+                throw FileTooLargeException()
+            }
             val file = File.createTempFile("stt-", ".wav", dir)
             val job = currentCoroutineContext()
             try {
@@ -70,9 +75,16 @@ class StudioFiles @Inject constructor(
             val title = context.getString(R.string.voice_studio_title)
             val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            val summary = if (path == null) {
+                text.trim().replace('\n', ' ').take(48).ifBlank { title }
+            } else {
+                name ?: title
+            }
             log.record(
                 category = if (path == null) ActivityCategory.FILE_CONVERT else ActivityCategory.AUDIO_EDIT,
-                title = name ?: title, appTitle = title, description = title,
+                title = name ?: title,
+                appTitle = title,
+                description = summary,
                 screenRoute = Screen.VoiceStudio().id.toString(),
             )
         } catch (error: Exception) {
@@ -87,8 +99,9 @@ class StudioFiles @Inject constructor(
                 if (path == null) {
                     val bytes = text.toByteArray()
                     if (bytes.size > MAX_SHARE_TEXT_BYTES) {
-                        val dir = storage.prepare(StorageDirectory.SPEECH_TEMP)
-                        val file = File(dir, "share-text.txt")
+                        val dir = storage.prepare(StorageDirectory.SHARE_STAGING)
+                        cleanupStaleShares(dir)
+                        val file = File(dir, "voice-studio-${System.currentTimeMillis()}.txt")
                         file.writeBytes(bytes)
                         type = "text/plain"
                         putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file))
@@ -100,7 +113,13 @@ class StudioFiles @Inject constructor(
                 } else {
                     val file = File(path)
                     require(file.isFile)
-                    type = if (file.extension == "wav") "audio/wav" else "audio/mpeg"
+                    val ext = file.extension.lowercase()
+                    type = when (ext) {
+                        "wav" -> "audio/wav"
+                        "ogg" -> "audio/ogg"
+                        "m4a", "aac" -> "audio/mp4"
+                        else -> "audio/mpeg"
+                    }
                     putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file))
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
@@ -109,8 +128,23 @@ class StudioFiles @Inject constructor(
         context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    private fun cleanupStaleShares(dir: File) {
+        val cutoff = System.currentTimeMillis() - SHARE_TTL_MS
+        dir.listFiles()?.forEach { file ->
+            if (file.name.startsWith("voice-studio-") && file.lastModified() < cutoff) {
+                file.delete()
+            }
+        }
+    }
+
     companion object {
         const val MAX_MS = 10 * 60_000L
+        private const val MAX_FILE_BYTES = 256L * 1024 * 1024
+        private const val MODEL_UNPACK_RESERVE_BYTES = 64L * 1024 * 1024
         private const val MAX_SHARE_TEXT_BYTES = 100_000
+        private const val SHARE_TTL_MS = 60 * 60_000L
     }
 }
+
+internal class InsufficientStorageException : IllegalStateException("Insufficient storage space")
+internal class FileTooLargeException : IllegalArgumentException("File exceeds size limit")

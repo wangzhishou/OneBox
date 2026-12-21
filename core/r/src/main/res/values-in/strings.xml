@@ -2612,6 +2612,32 @@
     <string name="voice_studio_subtitle">Suara ke teks · Teks ke suara</string>
     <string name="voice_studio_speed">Kecepatan bicara</string>
     <string name="voice_studio_listen">Dengarkan</string>
+    <string name="voice_studio_download_model">Unduh model offline</string>
+    <string name="voice_studio_download_model_desc">Diperlukan untuk transkripsi file audio atau video</string>
+    <string name="voice_studio_import_media">Impor audio / video</string>
+    <string name="voice_studio_stop">Hentikan</string>
+    <string name="voice_studio_pause">Jeda</string>
+    <string name="voice_studio_play">Putar</string>
+    <string name="voice_studio_share">Bagikan</string>
+    <string name="voice_studio_copied">Disalin ke papan klip</string>
+    <string name="voice_studio_history_empty">Belum ada audio tersintesis</string>
+    <string name="voice_studio_system_voice_settings">Setelan input suara sistem</string>
+    <string name="voice_studio_language_auto">Bahasa otomatis</string>
+    <string name="voice_studio_error_too_long_audio">Durasi audio melebihi batas 10 menit.</string>
+    <string name="voice_studio_error_file_too_large">Ukuran file melebihi batas 256 MB.</string>
+    <string name="voice_studio_error_no_space">Ruang penyimpanan tidak cukup untuk memproses file ini.</string>
+    <string name="voice_studio_error_no_audio_track">Tidak ditemukan trek audio pada file yang dipilih.</string>
+    <string name="voice_studio_cache_expired">Cache audio telah dihapus. Ketuk Buat untuk membuat ulang.</string>
+    <string name="voice_studio_undo">Urungkan</string>
+    <string name="voice_studio_paste">Tempel</string>
+    <string name="voice_studio_open_app_settings">Setelan aplikasi</string>
+    <string name="voice_studio_fg_transcribing">Voice Studio sedang mentranskripsi…</string>
+    <string name="voice_studio_fg_synthesizing">Voice Studio sedang membuat suara…</string>
+    <string name="voice_studio_transcribe_action">Transkripsikan ke teks</string>
+    <string name="voice_studio_history_all">Semua</string>
+    <string name="voice_studio_history_source_mic">Mikrofon</string>
+    <string name="voice_studio_history_source_file">File media</string>
+    <string name="voice_studio_history_empty_all">Belum ada riwayat</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Studio Teks</string>

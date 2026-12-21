@@ -2623,6 +2623,32 @@
     <string name="voice_studio_subtitle">Sprache zu Text · Text zu Sprache</string>
     <string name="voice_studio_speed">Sprechtempo</string>
     <string name="voice_studio_listen">Anhören</string>
+    <string name="voice_studio_download_model">Offline-Modell laden</string>
+    <string name="voice_studio_download_model_desc">Zum Transkribieren von Audio- oder Videodateien</string>
+    <string name="voice_studio_import_media">Audio / Video importieren</string>
+    <string name="voice_studio_stop">Stopp</string>
+    <string name="voice_studio_pause">Pause</string>
+    <string name="voice_studio_play">Abspielen</string>
+    <string name="voice_studio_share">Teilen</string>
+    <string name="voice_studio_copied">In Zwischenablage kopiert</string>
+    <string name="voice_studio_history_empty">Noch keine synthetisierte Sprache</string>
+    <string name="voice_studio_system_voice_settings">System-Spracheingabe</string>
+    <string name="voice_studio_language_auto">Sprache automatisch</string>
+    <string name="voice_studio_error_too_long_audio">Audio überschreitet das Limit von 10 Minuten.</string>
+    <string name="voice_studio_error_file_too_large">Datei überschreitet das Limit von 256 MB.</string>
+    <string name="voice_studio_error_no_space">Nicht genügend Speicherplatz zum Verarbeiten der Datei.</string>
+    <string name="voice_studio_error_no_audio_track">Keine Audiospur in der gewählten Datei gefunden.</string>
+    <string name="voice_studio_cache_expired">Zwischengespeicherte Audiodatei entfernt. Zum Neu-Erstellen auf Erzeugen tippen.</string>
+    <string name="voice_studio_undo">Rückgängig</string>
+    <string name="voice_studio_paste">Einfügen</string>
+    <string name="voice_studio_open_app_settings">App-Einstellungen</string>
+    <string name="voice_studio_fg_transcribing">Sprachstudio transkribiert…</string>
+    <string name="voice_studio_fg_synthesizing">Sprachstudio erzeugt Sprache…</string>
+    <string name="voice_studio_transcribe_action">Zu Text transkribieren</string>
+    <string name="voice_studio_history_all">Alle</string>
+    <string name="voice_studio_history_source_mic">Mikrofon</string>
+    <string name="voice_studio_history_source_file">Mediendatei</string>
+    <string name="voice_studio_history_empty_all">Noch kein Verlauf</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Text-Studio</string>

@@ -2559,6 +2559,32 @@
     <string name="voice_studio_subtitle">Mowa na tekst · Tekst na mowę</string>
     <string name="voice_studio_speed">Tempo mowy</string>
     <string name="voice_studio_listen">Odsłuchaj</string>
+    <string name="voice_studio_download_model">Pobierz model offline</string>
+    <string name="voice_studio_download_model_desc">Wymagany do transkrypcji plików audio i wideo</string>
+    <string name="voice_studio_import_media">Importuj audio / wideo</string>
+    <string name="voice_studio_stop">Zatrzymaj</string>
+    <string name="voice_studio_pause">Wstrzymaj</string>
+    <string name="voice_studio_play">Odtwórz</string>
+    <string name="voice_studio_share">Udostępnij</string>
+    <string name="voice_studio_copied">Skopiowano do schowka</string>
+    <string name="voice_studio_history_empty">Brak zsyntetyzowanego audio</string>
+    <string name="voice_studio_system_voice_settings">Systemowe ustawienia głosu</string>
+    <string name="voice_studio_language_auto">Język automatyczny</string>
+    <string name="voice_studio_error_too_long_audio">Audio przekracza limit 10 minut.</string>
+    <string name="voice_studio_error_file_too_large">Plik przekracza limit 256 MB.</string>
+    <string name="voice_studio_error_no_space">Za mało wolnego miejsca, aby przetworzyć plik.</string>
+    <string name="voice_studio_error_no_audio_track">Brak ścieżki audio w wybranym pliku.</string>
+    <string name="voice_studio_cache_expired">Plik z pamięci podręcznej został usunięty. Stuknij Generuj, aby utworzyć ponownie.</string>
+    <string name="voice_studio_undo">Cofnij</string>
+    <string name="voice_studio_paste">Wklej</string>
+    <string name="voice_studio_open_app_settings">Ustawienia aplikacji</string>
+    <string name="voice_studio_fg_transcribing">Studio Głosu transkrybuje…</string>
+    <string name="voice_studio_fg_synthesizing">Studio Głosu generuje mowę…</string>
+    <string name="voice_studio_transcribe_action">Transkrybuj na tekst</string>
+    <string name="voice_studio_history_all">Wszystkie</string>
+    <string name="voice_studio_history_source_mic">Mikrofon</string>
+    <string name="voice_studio_history_source_file">Plik multimedialny</string>
+    <string name="voice_studio_history_empty_all">Brak historii</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Studio Tekstu</string>

@@ -2623,6 +2623,32 @@
     <string name="voice_studio_subtitle">Konuşmadan metne · Metinden sese</string>
     <string name="voice_studio_speed">Konuşma hızı</string>
     <string name="voice_studio_listen">Dinle</string>
+    <string name="voice_studio_download_model">Çevrimdışı modeli indir</string>
+    <string name="voice_studio_download_model_desc">Ses veya video dosyalarını metne dönüştürmek için gerekli</string>
+    <string name="voice_studio_import_media">Ses / video içe aktar</string>
+    <string name="voice_studio_stop">Durdur</string>
+    <string name="voice_studio_pause">Duraklat</string>
+    <string name="voice_studio_play">Oynat</string>
+    <string name="voice_studio_share">Paylaş</string>
+    <string name="voice_studio_copied">Panoya kopyalandı</string>
+    <string name="voice_studio_history_empty">Henüz sentezlenmiş ses yok</string>
+    <string name="voice_studio_system_voice_settings">Sistem ses girişi ayarları</string>
+    <string name="voice_studio_language_auto">Otomatik dil</string>
+    <string name="voice_studio_error_too_long_audio">Ses dosyası 10 dakikalık sınırı aşıyor.</string>
+    <string name="voice_studio_error_file_too_large">Dosya 256 MB boyut sınırını aşıyor.</string>
+    <string name="voice_studio_error_no_space">Bu dosyayı işlemek için yeterli depolama alanı yok.</string>
+    <string name="voice_studio_error_no_audio_track">Seçilen dosyada ses parçası bulunamadı.</string>
+    <string name="voice_studio_cache_expired">Önbellekteki ses temizlendi. Yeniden oluşturmak için Oluştur'a dokunun.</string>
+    <string name="voice_studio_undo">Geri al</string>
+    <string name="voice_studio_paste">Yapıştır</string>
+    <string name="voice_studio_open_app_settings">Uygulama ayarları</string>
+    <string name="voice_studio_fg_transcribing">Ses Stüdyosu metne dönüştürüyor…</string>
+    <string name="voice_studio_fg_synthesizing">Ses Stüdyosu konuşma oluşturuyor…</string>
+    <string name="voice_studio_transcribe_action">Metne dönüştür</string>
+    <string name="voice_studio_history_all">Tümü</string>
+    <string name="voice_studio_history_source_mic">Mikrofon</string>
+    <string name="voice_studio_history_source_file">Medya dosyası</string>
+    <string name="voice_studio_history_empty_all">Henüz geçmiş yok</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Metin Stüdyosu</string>

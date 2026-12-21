@@ -103,6 +103,7 @@ import com.shifenmiao.database.tts.dao.TTSAudioEntryDao
 import com.shifenmiao.database.decision_wheel.dao.WheelDao
 import com.shifenmiao.database.transfer.ChatMessageDao
 import com.shifenmiao.database.transfer.ChatSessionDao
+import com.wanbaohe.database.voicestudio.VoiceStudioRecordDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -470,6 +471,9 @@ object DatabaseModule {
 
     @Provides
     fun provideWeiqiDao(database: FeatureDatabase): com.wanbaohe.database.weiqi.WeiqiDao = database.weiqiDao()
+
+    @Provides
+    fun provideVoiceStudioRecordDao(database: FeatureDatabase): VoiceStudioRecordDao = database.voiceStudioRecordDao()
 
     @Provides
     fun provideGomokuGameDao(database: FeatureDatabase): GomokuGameDao {

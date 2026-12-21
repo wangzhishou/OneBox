@@ -52,6 +52,28 @@ internal object Release155Migrations {
                     )
                     """.trimIndent()
                 )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS voice_studio_record (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        kind TEXT NOT NULL,
+                        text TEXT NOT NULL,
+                        provider TEXT NOT NULL,
+                        voice_or_source TEXT NOT NULL DEFAULT '',
+                        language_tag TEXT NOT NULL DEFAULT '',
+                        speed REAL NOT NULL DEFAULT 1.0,
+                        audio_path TEXT NOT NULL DEFAULT '',
+                        audio_size INTEGER NOT NULL DEFAULT 0,
+                        created_at INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_voice_studio_record_kind_created_at ON voice_studio_record (kind, created_at)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_voice_studio_record_created_at ON voice_studio_record (created_at)"
+                )
             }
         },
     )

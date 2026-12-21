@@ -32,6 +32,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.t8rin.imagetoolbox.core.domain.model.ExtraDataType
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getExtension
@@ -69,9 +70,13 @@ internal fun List<Uri>.screenList(
     }
     val audioAvailableScreens by remember(uris) {
         derivedStateOf {
-            listOf(
-                Screen.AudioCoverExtractor(uris)
-            ) + filesAvailableScreens
+            buildList {
+                if (OnDeviceAiCapabilities.fromFlavor().isLocalAsrSupported && uris.isNotEmpty()) {
+                    add(Screen.VoiceStudio(initialTab = "stt", initialUri = uris.firstOrNull()))
+                }
+                add(Screen.AudioCoverExtractor(uris))
+                addAll(filesAvailableScreens)
+            }
         }
     }
     val gifAvailableScreens by remember(uris) {
@@ -181,9 +186,10 @@ internal fun List<Uri>.screenList(
         derivedStateOf {
             val text = (extraDataType as? ExtraDataType.Text)?.text ?: ""
             listOf(
+                Screen.VoiceStudio(initialTab = "tts", initialText = text),
                 Screen.TextCard(text),
                 Screen.ScanQrCode(text),
-                Screen.LoadNetImage(text)
+                Screen.LoadNetImage(text),
             )
         }
     }

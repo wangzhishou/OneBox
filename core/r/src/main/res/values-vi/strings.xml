@@ -2610,6 +2610,32 @@
     <string name="voice_studio_subtitle">Giọng nói thành chữ · Chữ thành giọng nói</string>
     <string name="voice_studio_speed">Tốc độ đọc</string>
     <string name="voice_studio_listen">Nghe thử</string>
+    <string name="voice_studio_download_model">Tải mô hình ngoại tuyến</string>
+    <string name="voice_studio_download_model_desc">Cần thiết để chuyển tệp âm thanh hoặc video thành chữ</string>
+    <string name="voice_studio_import_media">Nhập âm thanh / video</string>
+    <string name="voice_studio_stop">Dừng</string>
+    <string name="voice_studio_pause">Tạm dừng</string>
+    <string name="voice_studio_play">Phát</string>
+    <string name="voice_studio_share">Chia sẻ</string>
+    <string name="voice_studio_copied">Đã sao chép vào khay nhớ tạm</string>
+    <string name="voice_studio_history_empty">Chưa có bản ghi giọng nói nào</string>
+    <string name="voice_studio_system_voice_settings">Cài đặt nhập giọng nói hệ thống</string>
+    <string name="voice_studio_language_auto">Ngôn ngữ tự động</string>
+    <string name="voice_studio_error_too_long_audio">Âm thanh vượt quá giới hạn 10 phút.</string>
+    <string name="voice_studio_error_file_too_large">Tệp vượt quá giới hạn 256 MB.</string>
+    <string name="voice_studio_error_no_space">Không đủ dung lượng lưu trữ để xử lý tệp này.</string>
+    <string name="voice_studio_error_no_audio_track">Không tìm thấy kênh âm thanh trong tệp đã chọn.</string>
+    <string name="voice_studio_cache_expired">Bộ nhớ đệm âm thanh đã bị xóa. Nhấn Tạo để tạo lại.</string>
+    <string name="voice_studio_undo">Hoàn tác</string>
+    <string name="voice_studio_paste">Dán</string>
+    <string name="voice_studio_open_app_settings">Cài đặt ứng dụng</string>
+    <string name="voice_studio_fg_transcribing">Xưởng Giọng đang chép lời…</string>
+    <string name="voice_studio_fg_synthesizing">Xưởng Giọng đang tổng hợp giọng nói…</string>
+    <string name="voice_studio_transcribe_action">Chuyển âm thanh thành chữ</string>
+    <string name="voice_studio_history_all">Tất cả</string>
+    <string name="voice_studio_history_source_mic">Micrô</string>
+    <string name="voice_studio_history_source_file">Tệp phương tiện</string>
+    <string name="voice_studio_history_empty_all">Chưa có lịch sử</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Xưởng Văn Bản</string>

@@ -122,7 +122,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
         RecommendedLocalModel(
             displayNameRes = R.string.local_model_whisper_name,
             descriptionRes = com.shifenmiao.core.R.string.voice_studio_tab_stt,
-            fileName = LocalAsrModel.LEGACY_FILE_NAME,
+            fileName = LocalAsrModel.RECOMMENDED_FILE_NAME,
             url = LocalAsrModel.legacyDefaultDownloadUrl,
             sizeLabel = "~42 MB",
         ),

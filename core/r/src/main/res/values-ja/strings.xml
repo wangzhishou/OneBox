@@ -2612,6 +2612,32 @@
     <string name="voice_studio_subtitle">文字起こし · 読み上げ</string>
     <string name="voice_studio_speed">読み上げ速度</string>
     <string name="voice_studio_listen">試聴</string>
+    <string name="voice_studio_download_model">オフラインモデルを取得</string>
+    <string name="voice_studio_download_model_desc">音声・動画ファイルの文字起こしに必要です</string>
+    <string name="voice_studio_import_media">音声・動画を読み込む</string>
+    <string name="voice_studio_stop">停止</string>
+    <string name="voice_studio_pause">一時停止</string>
+    <string name="voice_studio_play">再生</string>
+    <string name="voice_studio_share">共有</string>
+    <string name="voice_studio_copied">クリップボードにコピーしました</string>
+    <string name="voice_studio_history_empty">音声合成の履歴はありません</string>
+    <string name="voice_studio_system_voice_settings">システム音声入力設定</string>
+    <string name="voice_studio_language_auto">言語を自動検出</string>
+    <string name="voice_studio_error_too_long_audio">音声が上限の 10 分を超えています。</string>
+    <string name="voice_studio_error_file_too_large">ファイルが上限の 256 MB を超えています。</string>
+    <string name="voice_studio_error_no_space">処理に必要な空き容量が不足しています。</string>
+    <string name="voice_studio_error_no_audio_track">選択したファイルに音声トラックがありません。</string>
+    <string name="voice_studio_cache_expired">キャッシュ音声が削除されました。再生成をタップしてください。</string>
+    <string name="voice_studio_undo">元に戻す</string>
+    <string name="voice_studio_paste">貼り付け</string>
+    <string name="voice_studio_open_app_settings">アプリ設定</string>
+    <string name="voice_studio_fg_transcribing">音声スタジオで文字起こし中…</string>
+    <string name="voice_studio_fg_synthesizing">音声スタジオで音声を合成中…</string>
+    <string name="voice_studio_transcribe_action">文字起こし</string>
+    <string name="voice_studio_history_all">すべて</string>
+    <string name="voice_studio_history_source_mic">マイク</string>
+    <string name="voice_studio_history_source_file">メディアファイル</string>
+    <string name="voice_studio_history_empty_all">履歴はまだありません</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">テキスト工房</string>

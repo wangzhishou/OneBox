@@ -2623,6 +2623,32 @@
     <string name="voice_studio_subtitle">Voz para texto · Texto para voz</string>
     <string name="voice_studio_speed">Velocidade da fala</string>
     <string name="voice_studio_listen">Ouvir</string>
+    <string name="voice_studio_download_model">Baixar modelo offline</string>
+    <string name="voice_studio_download_model_desc">Necessário para transcrever arquivos de áudio ou vídeo</string>
+    <string name="voice_studio_import_media">Importar áudio / vídeo</string>
+    <string name="voice_studio_stop">Parar</string>
+    <string name="voice_studio_pause">Pausar</string>
+    <string name="voice_studio_play">Reproduzir</string>
+    <string name="voice_studio_share">Compartilhar</string>
+    <string name="voice_studio_copied">Copiado para a área de transferência</string>
+    <string name="voice_studio_history_empty">Nenhum áudio sintetizado ainda</string>
+    <string name="voice_studio_system_voice_settings">Ajustes de voz do sistema</string>
+    <string name="voice_studio_language_auto">Idioma automático</string>
+    <string name="voice_studio_error_too_long_audio">O áudio excede o limite de 10 minutos.</string>
+    <string name="voice_studio_error_file_too_large">O arquivo excede o limite de 256 MB.</string>
+    <string name="voice_studio_error_no_space">Espaço de armazenamento insuficiente para processar o arquivo.</string>
+    <string name="voice_studio_error_no_audio_track">Nenhuma faixa de áudio encontrada no arquivo.</string>
+    <string name="voice_studio_cache_expired">O áudio em cache foi limpo. Toque em Gerar para recriá-lo.</string>
+    <string name="voice_studio_undo">Desfazer</string>
+    <string name="voice_studio_paste">Colar</string>
+    <string name="voice_studio_open_app_settings">Configurações do app</string>
+    <string name="voice_studio_fg_transcribing">Estúdio de Voz transcrevendo…</string>
+    <string name="voice_studio_fg_synthesizing">Estúdio de Voz gerando fala…</string>
+    <string name="voice_studio_transcribe_action">Transcrever para texto</string>
+    <string name="voice_studio_history_all">Todos</string>
+    <string name="voice_studio_history_source_mic">Microfone</string>
+    <string name="voice_studio_history_source_file">Arquivo de mídia</string>
+    <string name="voice_studio_history_empty_all">Nenhum histórico ainda</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Estúdio de Texto</string>

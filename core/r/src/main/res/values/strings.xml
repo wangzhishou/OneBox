@@ -2808,6 +2808,32 @@
     <string name="voice_studio_proxy">Cloud synthesis uses points based on text length. Cached audio is free.</string>
     <string name="voice_studio_speed">Speech rate</string>
     <string name="voice_studio_listen">Listen</string>
+    <string name="voice_studio_download_model">Download offline model</string>
+    <string name="voice_studio_download_model_desc">Required to transcribe audio or video files</string>
+    <string name="voice_studio_import_media">Import audio / video</string>
+    <string name="voice_studio_stop">Stop</string>
+    <string name="voice_studio_pause">Pause</string>
+    <string name="voice_studio_play">Play</string>
+    <string name="voice_studio_share">Share</string>
+    <string name="voice_studio_copied">Copied to clipboard</string>
+    <string name="voice_studio_history_empty">No synthesized audio yet</string>
+    <string name="voice_studio_system_voice_settings">System voice input settings</string>
+    <string name="voice_studio_language_auto">Auto language</string>
+    <string name="voice_studio_error_too_long_audio">Audio exceeds the 10-minute limit.</string>
+    <string name="voice_studio_error_file_too_large">File exceeds the 256 MB size limit.</string>
+    <string name="voice_studio_error_no_space">Not enough storage space to process this file.</string>
+    <string name="voice_studio_error_no_audio_track">No audio track found in the selected file.</string>
+    <string name="voice_studio_cache_expired">Cached audio was cleared. Tap Generate to recreate it.</string>
+    <string name="voice_studio_undo">Undo</string>
+    <string name="voice_studio_paste">Paste</string>
+    <string name="voice_studio_open_app_settings">App settings</string>
+    <string name="voice_studio_fg_transcribing">Voice Studio is transcribing…</string>
+    <string name="voice_studio_fg_synthesizing">Voice Studio is generating speech…</string>
+    <string name="voice_studio_transcribe_action">Transcribe to text</string>
+    <string name="voice_studio_history_all">All</string>
+    <string name="voice_studio_history_source_mic">Microphone</string>
+    <string name="voice_studio_history_source_file">Media file</string>
+    <string name="voice_studio_history_empty_all">No history yet</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">Text Studio</string>

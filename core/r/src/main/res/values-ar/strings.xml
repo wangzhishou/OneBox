@@ -2685,6 +2685,32 @@
     <string name="voice_studio_subtitle">الصوت إلى نص · النص إلى صوت</string>
     <string name="voice_studio_speed">سرعة الكلام</string>
     <string name="voice_studio_listen">استماع</string>
+    <string name="voice_studio_download_model">تنزيل النموذج المحلي</string>
+    <string name="voice_studio_download_model_desc">مطلوب لتفريغ ملفات الصوت أو الفيديو</string>
+    <string name="voice_studio_import_media">استيراد صوت / فيديو</string>
+    <string name="voice_studio_stop">إيقاف</string>
+    <string name="voice_studio_pause">إيقاف مؤقت</string>
+    <string name="voice_studio_play">تشغيل</string>
+    <string name="voice_studio_share">مشاركة</string>
+    <string name="voice_studio_copied">تم النسخ إلى الحافظة</string>
+    <string name="voice_studio_history_empty">لا توجد تسجيلات صوتية بعد</string>
+    <string name="voice_studio_system_voice_settings">إعدادات الإدخال الصوتي للنظام</string>
+    <string name="voice_studio_language_auto">لغة تلقائية</string>
+    <string name="voice_studio_error_too_long_audio">يتجاوز الصوت حد 10 دقائق.</string>
+    <string name="voice_studio_error_file_too_large">يتجاوز الملف حد 256 ميجابايت.</string>
+    <string name="voice_studio_error_no_space">لا توجد مساحة تخزين كافية لمعالجة هذا الملف.</string>
+    <string name="voice_studio_error_no_audio_track">لم يتم العثور على مسار صوتي في الملف المحدد.</string>
+    <string name="voice_studio_cache_expired">تم مسح الصوت المؤقت. اضغط على توليد لإعادة إنشائه.</string>
+    <string name="voice_studio_undo">تراجع</string>
+    <string name="voice_studio_paste">لصق</string>
+    <string name="voice_studio_open_app_settings">إعدادات التطبيق</string>
+    <string name="voice_studio_fg_transcribing">استوديو الصوت يقوم بالتفريغ…</string>
+    <string name="voice_studio_fg_synthesizing">استوديو الصوت يولّد الكلام…</string>
+    <string name="voice_studio_transcribe_action">تحويل الصوت إلى نص</string>
+    <string name="voice_studio_history_all">الكل</string>
+    <string name="voice_studio_history_source_mic">الميكروفون</string>
+    <string name="voice_studio_history_source_file">ملف وسائط</string>
+    <string name="voice_studio_history_empty_all">لا يوجد سجل بعد</string>
 
     <!-- Text Studio -->
     <string name="text_studio_title">استوديو النصوص</string>
