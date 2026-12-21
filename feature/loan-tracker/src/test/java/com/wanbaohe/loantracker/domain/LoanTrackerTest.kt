@@ -126,7 +126,8 @@ class LoanTrackerTest {
         val schedule = sampleLoan().copy(installments = rows).schedule()
         assertEquals(LoanInstallmentStatus.UPCOMING, schedule.first { it.installmentNumber == 1 }.status)
         assertEquals(LoanInstallmentStatus.PAID, schedule.first { it.installmentNumber == 2 }.status)
-        assertEquals(3, schedule.first { it.status != LoanInstallmentStatus.PAID }.installmentNumber.takeIf { it > 1 } ?: 1)
+        assertEquals(1, schedule.first { it.status != LoanInstallmentStatus.PAID }.installmentNumber)
+        assertTrue(schedule.any { it.installmentNumber == 3 })
     }
 
     @Test
