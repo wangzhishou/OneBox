@@ -86,6 +86,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMovie
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScience
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSelfieLight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
@@ -774,6 +775,10 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
         getString(R.string.voice_studio_title),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,
     ) { Screen.VoiceStudio() },
+    DemoNavigationEntry(
+        getString(R.string.periodic_title),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScience,
+    ) { Screen.PeriodicTable },
     DemoNavigationEntry(
         getString(R.string.noise_meter),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,
