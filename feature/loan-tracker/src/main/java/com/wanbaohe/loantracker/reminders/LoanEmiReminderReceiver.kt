@@ -210,6 +210,7 @@ class LoanEmiReminderReceiver : BroadcastReceiver() {
 object LoanEmiReminderScheduler {
     private const val PREFS = "onebox_loan_tracker_reminders"
     private const val PREF_ENABLED = "emi_reminders_enabled"
+    private const val PREF_SCHEDULED_IDS = "scheduled_loan_ids"
 
     fun isEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_ENABLED, true)
@@ -220,9 +221,13 @@ object LoanEmiReminderScheduler {
     }
 
     fun sync(context: Context, loans: List<com.wanbaohe.loantracker.domain.LoanTrackerLoan>) {
-        loans.forEach { loan ->
-            if (isEnabled(context) && loan.remindersEnabled) scheduleNext(context, loan) else cancel(context, loan.id)
-        }
+        val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val activeLoans = if (isEnabled(context)) loans.filter { it.remindersEnabled } else emptyList()
+        val activeIds = activeLoans.map { it.id }.toSet()
+        val previousIds = preferences.getStringSet(PREF_SCHEDULED_IDS, emptySet()).orEmpty().toSet()
+        (previousIds - activeIds).forEach { cancel(context, it) }
+        activeLoans.forEach { scheduleNext(context, it) }
+        preferences.edit().putStringSet(PREF_SCHEDULED_IDS, activeIds).apply()
     }
 
     fun notificationId(loanId: String): Int = (loanId.hashCode() and 0x3fffffff).coerceAtLeast(1)
