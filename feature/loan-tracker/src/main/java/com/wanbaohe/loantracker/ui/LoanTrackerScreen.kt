@@ -579,6 +579,7 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                                     openingPrincipalPaise = row.openingBalance,
                                     closingPrincipalPaise = row.closingBalance,
                                     source = LoanScheduleSource.LENDER_DOCUMENT,
+                                    annualRateBasisPoints = row.annualRatePercent?.let { (it * 100.0).toInt() },
                                 )
                             }
                             paid = LoanPaidInstallmentPolicy.countPastDue(result.installments, LocalDate.now()).toString()
