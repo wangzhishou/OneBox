@@ -1,6 +1,8 @@
 package com.wanbaohe.loantracker.ui
 
-import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import com.wanbaohe.loantracker.data.LoanTrackerRepository
 import com.wanbaohe.loantracker.domain.*
 import com.wanbaohe.loantracker.documents.LoanDocumentImporter
@@ -508,6 +511,12 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
     var pdfBusy by remember { mutableStateOf(false) }
     var pdfMessage by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) {
+            remindersEnabled = false
+            error = "Notification permission is required for EMI reminders. You can enable it in Android app settings."
+        }
+    }
 
     val pdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -602,7 +611,15 @@ private fun LoanEditorDialog(initial: LoanTrackerLoan?, onDismiss: () -> Unit, o
                 item { OutlinedTextField(firstDue, { firstDue = it }, label = { Text("First / next EMI date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = remindersEnabled, onCheckedChange = { remindersEnabled = it })
+                        Checkbox(checked = remindersEnabled, onCheckedChange = { enabled ->
+                            if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                remindersEnabled = enabled
+                            }
+                        })
                         Text("Remind me about monthly EMI", color = loanNavy, fontSize = 12.sp)
                     }
                 }
