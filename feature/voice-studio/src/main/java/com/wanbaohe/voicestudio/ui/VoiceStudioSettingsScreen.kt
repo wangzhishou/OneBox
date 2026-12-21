@@ -73,12 +73,7 @@ internal fun VoiceStudioSettingsScreen(
                     entries = sttEntries,
                     title = stringResource(R.string.voice_studio_tab_stt),
                     titleIcon = Icons.Outlined.LineMic,
-                    itemContentText = { type ->
-                        stringResource(
-                            if (type == SttProviderType.CLOUD) R.string.voice_studio_cloud
-                            else R.string.ai_input_system
-                        )
-                    },
+                    itemContentText = { type -> sttProviderLabel(type) },
                     canExpand = false,
                     wrapItems = true,
                     behaveAsContainer = false,

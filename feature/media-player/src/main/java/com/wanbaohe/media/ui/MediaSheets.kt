@@ -48,6 +48,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.media.formatMediaDuration
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R

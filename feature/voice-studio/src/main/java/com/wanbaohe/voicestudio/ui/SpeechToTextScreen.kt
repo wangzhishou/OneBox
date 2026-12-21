@@ -136,6 +136,7 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
     val recognition = component.recognition
     var micPermanentlyDenied by remember { mutableStateOf(false) }
     var languageSheetVisible by remember { mutableStateOf(false) }
+    var providerSheetVisible by remember { mutableStateOf(false) }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -173,11 +174,11 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
         )
         StudioContextChip(
             icon = Icons.Outlined.LineSettings,
-            label = stringResource(
-                if (state.selectedSttProvider == SttProviderType.CLOUD) R.string.voice_studio_cloud
-                else R.string.ai_input_system
-            ),
-            onClick = { component.selectTab(VoiceStudioTab.SETTINGS) },
+            label = sttProviderLabel(state.selectedSttProvider),
+            onClick = {
+                if (state.sttProviders.size > 1) providerSheetVisible = true
+                else component.selectTab(VoiceStudioTab.SETTINGS)
+            },
             enabled = !state.isRecognizing,
         )
     }
@@ -188,6 +189,21 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
 
     if (state.sttStatus is SpeechEngineStatus.Unavailable) {
         SttUnavailableCard(context)
+    }
+
+    val selectedMissingModel = state.sttStatus as? SpeechEngineStatus.ModelMissing
+    if (!state.isRecognizing && selectedMissingModel != null) {
+        val sizeText = selectedMissingModel.sizeHintBytes?.let { Formatter.formatShortFileSize(context, it) }
+        val desc = listOfNotNull(
+            stringResource(R.string.voice_studio_download_model_desc),
+            sizeText,
+        ).joinToString(" · ")
+        StudioActionCard(
+            icon = Icons.Outlined.LineDownload,
+            title = stringResource(R.string.voice_studio_download_model),
+            subtitle = desc,
+            onClick = component::openModels,
+        )
     }
 
     if (micPermanentlyDenied) {
@@ -248,9 +264,9 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
         },
     )
 
-    // 底部次级能力卡：缺模型引导下载，模型就绪后直接切换为音视频导入入口
+    // 底部次级能力卡：缺模型引导下载（若顶部已展示同类提示则避免重复），模型就绪后切换为音视频导入入口
     val missingModel = state.fileStatus as? SpeechEngineStatus.ModelMissing
-    if (!state.isRecognizing && missingModel != null) {
+    if (!state.isRecognizing && missingModel != null && selectedMissingModel == null) {
         val sizeText = missingModel.sizeHintBytes?.let { Formatter.formatShortFileSize(context, it) }
         val desc = listOfNotNull(
             stringResource(R.string.voice_studio_download_model_desc),
@@ -268,6 +284,32 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
             title = stringResource(R.string.voice_studio_import_media),
             subtitle = stringResource(R.string.voice_studio_import),
             onClick = { picker.launch(arrayOf("audio/*", "video/*")) },
+        )
+    }
+
+    val sttProviderEntries = remember(state.sttProviders) {
+        state.sttProviders.map { it.providerType }
+    }
+    EnhancedModalBottomSheet(
+        visible = providerSheetVisible,
+        onDismiss = { providerSheetVisible = it },
+        title = stringResource(R.string.voice_studio_tab_stt),
+    ) {
+        DataSelector(
+            value = state.selectedSttProvider,
+            onValueChange = {
+                recognition.select(it)
+                providerSheetVisible = false
+            },
+            entries = sttProviderEntries,
+            title = null,
+            titleIcon = null,
+            itemContentText = { type -> sttProviderLabel(type) },
+            canExpand = false,
+            wrapItems = true,
+            behaveAsContainer = false,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.navigationBarsPadding(),
         )
     }
 

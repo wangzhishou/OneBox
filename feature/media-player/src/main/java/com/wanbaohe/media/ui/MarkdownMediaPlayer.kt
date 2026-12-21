@@ -23,12 +23,10 @@ import android.view.TextureView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -54,8 +52,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.media.CompactAudioPlayerCard
+import com.wanbaohe.core.ui.widget.media.MediaSeekBar
+import com.wanbaohe.core.ui.widget.media.PlayPauseCircle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.domain.InlineMediaPlaybackController
@@ -77,59 +76,20 @@ fun MarkdownAudioPlayer(
     val state by controller.state.collectAsState()
     val displayTitle = title.ifBlank { stringResource(R.string.media_inline_audio) }
 
-    GlassCard(
-        modifier = modifier.fillMaxWidth(),
-        style = GlassStyle.Regular,
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PlayPauseCircle(
-                isPlaying = state.isPlaying,
-                contentDescription = stringResource(
-                    if (state.isPlaying) R.string.media_pause else R.string.media_play
-                ),
-                onClick = controller::togglePlayPause,
-                size = 52.dp,
-            )
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = displayTitle,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (state.isBuffering) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                }
-                MediaSeekBar(
-                    positionMs = state.positionMs,
-                    durationMs = state.durationMs,
-                    onSeek = controller::seekToFraction,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (state.hasError) {
-                    Text(
-                        text = stringResource(R.string.media_inline_play_error),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-        }
-    }
+    CompactAudioPlayerCard(
+        title = displayTitle,
+        isPlaying = state.isPlaying,
+        positionMs = state.positionMs,
+        durationMs = state.durationMs,
+        playPauseContentDescription = stringResource(
+            if (state.isPlaying) R.string.media_pause else R.string.media_play
+        ),
+        onTogglePlayPause = controller::togglePlayPause,
+        onSeekFraction = controller::seekToFraction,
+        modifier = modifier,
+        isBuffering = state.isBuffering,
+        errorMessage = if (state.hasError) stringResource(R.string.media_inline_play_error) else null,
+    )
 }
 
 @Composable

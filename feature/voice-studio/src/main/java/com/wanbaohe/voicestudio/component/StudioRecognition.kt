@@ -65,7 +65,15 @@ class StudioRecognition(
             val statuses = withContext(Dispatchers.IO) {
                 providers.associate { it.providerType to service.checkProviderStatus(it.providerType) }
             }
-            val mic = providers.filter { it.supportsLiveMic && statuses[it.providerType] != SpeechEngineStatus.UnsupportedChannel }
+            val mic = providers
+                .filter { it.supportsLiveMic && statuses[it.providerType] != SpeechEngineStatus.UnsupportedChannel }
+                .sortedBy {
+                    when (it.providerType) {
+                        SttProviderType.SYSTEM -> 0
+                        SttProviderType.LOCAL_MODEL -> 1
+                        SttProviderType.CLOUD -> 2
+                    }
+                }
             // 不将系统录音静默切换到云端；但若用户已持久化或选中云端且可用，则保持。
             val selected = state.value.selectedSttProvider.takeIf { t -> mic.any { it.providerType == t } }
                 ?: SttProviderType.SYSTEM

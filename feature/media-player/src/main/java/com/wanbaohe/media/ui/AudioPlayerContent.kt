@@ -48,6 +48,8 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.min
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.media.MediaSeekBar
+import com.wanbaohe.core.ui.widget.media.PlayPauseCircle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.component.MediaPlayerComponent

@@ -43,6 +43,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.media.MediaSeekBar
+import com.wanbaohe.core.ui.widget.media.PlayPauseCircle
+import com.wanbaohe.core.ui.widget.media.formatMediaDuration
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton

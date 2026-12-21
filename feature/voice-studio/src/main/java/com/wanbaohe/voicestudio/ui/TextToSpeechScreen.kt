@@ -13,7 +13,6 @@
 package com.wanbaohe.voicestudio.ui
 
 import android.content.ClipboardManager
-import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,12 +39,13 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -70,7 +70,6 @@ import com.shifenmiao.model.tts.TTSProviderType
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
@@ -87,6 +86,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTextFieldVisualPreset
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
+import com.wanbaohe.core.ui.widget.media.CompactAudioPlayerCard
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SpeechVoiceOption
@@ -482,81 +483,53 @@ private fun AudioResultCard(component: VoiceStudioComponent, path: String, size:
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeType)) {
         if (it != null) component.deliver(true, it)
     }
+    val iconColors = IconButtonDefaults.filledTonalIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 
-    // 拖动期间本地预览位置，松手再 seek 避免 ExoPlayer 高频卡顿
-    var dragging by remember(path) { mutableStateOf(false) }
-    var dragPosition by remember(path) { mutableFloatStateOf(0f) }
-    val displayPosMs = if (dragging) dragPosition.toLong() else playback.position
-
-    val position = DateUtils.formatElapsedTime(displayPosMs / 1000)
-    val duration = DateUtils.formatElapsedTime(playback.duration / 1000)
-    val time = if (playback.duration > 0) "$position / $duration  ·  " else ""
-
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
+    CompactAudioPlayerCard(
+        title = "${extension.uppercase(Locale.ROOT)}  ·  ${Formatter.formatShortFileSize(LocalContext.current, size)}",
+        isPlaying = playback.playing,
+        positionMs = playback.position,
+        durationMs = playback.duration,
+        playPauseContentDescription = stringResource(
+            if (playback.playing) R.string.voice_studio_pause else R.string.voice_studio_play
+        ),
+        onTogglePlayPause = component::togglePlayback,
+        onSeekFraction = { fraction ->
+            if (playback.duration > 0L) {
+                component.player.seek((playback.duration * fraction).toLong())
+            }
+        },
         shape = studioCardShape(),
-        style = GlassStyle.Regular,
-        borderWidth = 0.dp,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = "$time${extension.uppercase(Locale.ROOT)}  ·  ${Formatter.formatShortFileSize(LocalContext.current, size)}",
-                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (playback.duration > 0) {
-                EnhancedSlider(
-                    value = displayPosMs.toFloat().coerceIn(0f, playback.duration.toFloat()),
-                    onValueChange = {
-                        dragging = true
-                        dragPosition = it
-                    },
-                    onValueChangeFinished = {
-                        component.player.seek(dragPosition.toLong())
-                        dragging = false
-                    },
-                    valueRange = 0f..playback.duration.toFloat(),
-                    modifier = Modifier.fillMaxWidth(),
+        trailingActions = {
+            GlassTonalIconButton(
+                onClick = { save.launch("OneBox-${System.currentTimeMillis()}.$extension") },
+                colors = iconColors,
+                style = GlassStyle.Regular,
+                glassBorderWidth = 0.dp,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineSave,
+                    contentDescription = stringResource(R.string.save_file),
+                    modifier = Modifier.size(18.dp),
                 )
             }
-            FlexBox(
-                modifier = Modifier.fillMaxWidth(),
-                config = {
-                    wrap(FlexWrap.Wrap)
-                    justifyContent(FlexJustifyContent.End)
-                    columnGap(8.dp)
-                    rowGap(8.dp)
-                },
+            GlassTonalIconButton(
+                onClick = { component.deliver(true) },
+                colors = iconColors,
+                style = GlassStyle.Regular,
+                glassBorderWidth = 0.dp,
             ) {
-                GlassTonalButton(
-                    onClick = component::togglePlayback,
-                    borderWidth = 0.dp,
-                ) {
-                    ButtonIconText(
-                        if (playback.playing) Icons.Outlined.LinePause else Icons.Outlined.LinePlay,
-                        stringResource(if (playback.playing) R.string.voice_studio_pause else R.string.voice_studio_play),
-                    )
-                }
-                GlassTonalButton(
-                    onClick = { save.launch("OneBox-${System.currentTimeMillis()}.$extension") },
-                    borderWidth = 0.dp,
-                ) {
-                    ButtonIconText(Icons.Outlined.LineSave, stringResource(R.string.save_file))
-                }
-                GlassTonalButton(
-                    onClick = { component.deliver(true) },
-                    borderWidth = 0.dp,
-                ) {
-                    ButtonIconText(Icons.Outlined.LineShare, stringResource(R.string.voice_studio_share))
-                }
+                Icon(
+                    imageVector = Icons.Outlined.LineShare,
+                    contentDescription = stringResource(R.string.voice_studio_share),
+                    modifier = Modifier.size(18.dp),
+                )
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable

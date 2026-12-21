@@ -21,13 +21,11 @@ package com.wanbaohe.media.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
@@ -36,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.media.formatMediaDuration
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.component.MediaPlayerUiState
@@ -59,22 +57,8 @@ import com.wanbaohe.media.domain.MediaEntry
 import com.wanbaohe.media.domain.MediaKind
 import com.wanbaohe.media.domain.MediaMetadata
 import com.wanbaohe.media.domain.PlaybackMode
-import java.util.concurrent.TimeUnit
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-
-/** 进度/时长的统一格式：不到一小时 mm:ss，超过一小时 h:mm:ss。 */
-fun formatMediaDuration(durationMs: Long): String {
-    val totalSeconds = durationMs.coerceAtLeast(0L) / 1000L
-    val hours = TimeUnit.SECONDS.toHours(totalSeconds)
-    val minutes = TimeUnit.SECONDS.toMinutes(totalSeconds) % 60
-    val seconds = totalSeconds % 60
-    return if (hours > 0) {
-        "%d:%02d:%02d".format(hours, minutes, seconds)
-    } else {
-        "%02d:%02d".format(minutes, seconds)
-    }
-}
 
 /** 媒体类型对应的占位图标（没有封面时用）。 */
 fun MediaKind.placeholderIcon(): ImageVector = when (this) {
@@ -244,33 +228,3 @@ fun MediaPlayerUiState.displayTitle(): String =
 /** 当前媒体作者：元数据里没有作者时用调用方给的兜底文案。 */
 fun MediaMetadata.displayArtist(fallback: String): String =
     artist?.takeIf { it.isNotBlank() } ?: fallback
-
-/**
- * 圆形播放按钮（视频中央 / 音频主控都用它）。
- *
- * primaryContainer 填充 + onPrimaryContainer 图标，和全站强调色用法保持一致。
- */
-@Composable
-fun PlayPauseCircle(
-    isPlaying: Boolean,
-    contentDescription: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    size: Dp = 64.dp,
-) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = if (isPlaying) MediaPauseIcon else MediaPlayIcon,
-            contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(size * 0.44f),
-        )
-    }
-}

@@ -6,51 +6,65 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.common.speech
 
-import com.wanbaohe.model.remote.LocalAsrModel
+import com.shifenmiao.common.voice.PcmAudioRecorder
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.interfaces.ai.LocalAsrError
 import com.wanbaohe.interfaces.ai.LocalAsrEvent
 import com.wanbaohe.interfaces.ai.LocalAsrRequest
 import com.wanbaohe.interfaces.ai.LocalAsrService
+import com.wanbaohe.model.remote.LocalAsrModel
 import com.wanbaohe.model.speech.SpeechEngineSource
 import com.wanbaohe.model.speech.SpeechEngineStatus
 import com.wanbaohe.model.speech.SttEvent
 import com.wanbaohe.model.speech.SttInputSource
 import com.wanbaohe.model.speech.SttProviderDescriptor
 import com.wanbaohe.model.speech.SttProviderType
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 
 /**
- * 端侧离线 ASR 模型适配器，复用既有 [LocalAsrService]（LiteRT-LM / Parakeet）。
+ * 端侧离线 ASR 模型适配器，复用既有 [LocalAsrService]（LiteRT-LM / Whisper Tiny）。
  *
- * 豁免登录、核验与积分门控；支持音频文件离线转写。
+ * 豁免登录、核验与积分门控；支持音频文件离线转写，并复用 [PcmAudioRecorder] 支持端侧离线麦克风录音转写。
  */
 @Singleton
 class LocalModelSttProvider @Inject constructor(
     private val localAsrService: LocalAsrService,
+    private val storage: AppStorageRegistry,
 ) : SttProvider {
+
+    private class LiveMicSession(
+        val recorder: PcmAudioRecorder,
+        val finishSignal: CompletableDeferred<Boolean>,
+    )
+
+    private val activeMicSessions = ConcurrentHashMap<String, LiveMicSession>()
 
     override val descriptor: SttProviderDescriptor = SttProviderDescriptor(
         providerType = SttProviderType.LOCAL_MODEL,
         source = SpeechEngineSource.LOCAL_DOWNLOADED,
         supportsOffline = true,
-        supportsLiveMic = false,
+        supportsLiveMic = true,
         supportsAudioFile = true,
     )
 
@@ -75,11 +89,15 @@ class LocalModelSttProvider @Inject constructor(
     override fun recognize(
         sessionId: String,
         input: SttInputSource,
+    ): Flow<SttEvent> = when (input) {
+        is SttInputSource.AudioFile -> recognizeFile(sessionId, input)
+        is SttInputSource.Microphone -> recognizeMicrophone(sessionId, input)
+    }
+
+    private fun recognizeFile(
+        sessionId: String,
+        input: SttInputSource.AudioFile,
     ): Flow<SttEvent> = flow {
-        if (input !is SttInputSource.AudioFile) {
-            emit(SttEvent.Error("On-device ASR expects an audio file (WAV 16kHz PCM)"))
-            return@flow
-        }
         val wavFile = File(input.filePath)
         if (!wavFile.exists() || !wavFile.isFile) {
             emit(SttEvent.Error("Audio file not found"))
@@ -96,8 +114,117 @@ class LocalModelSttProvider @Inject constructor(
         }
 
         emit(SttEvent.Ready)
-        val prompt = if (input.languageTag.isNotBlank()) {
-            "Transcribe the following speech accurately. Language: ${input.languageTag}."
+        transcribeWav(
+            sessionId = sessionId,
+            wavFile = wavFile,
+            model = model,
+            languageTag = input.languageTag,
+            emitEvent = { emit(it) },
+        )
+    }
+
+    private fun recognizeMicrophone(
+        sessionId: String,
+        input: SttInputSource.Microphone,
+    ): Flow<SttEvent> = channelFlow {
+        if (!localAsrService.isSupported()) {
+            send(SttEvent.Error("On-device ASR is not supported on this build channel"))
+            return@channelFlow
+        }
+        val model = installedModel()
+        if (model == null) {
+            send(SttEvent.Error("Local ASR model is not installed"))
+            return@channelFlow
+        }
+
+        val tempWav = withContext(Dispatchers.IO) {
+            val dir = storage.prepare(StorageDirectory.SPEECH_TEMP)
+            File.createTempFile("stt-mic-", ".wav", dir)
+        }
+        val recorder = PcmAudioRecorder()
+        val finishSignal = CompletableDeferred<Boolean>()
+        val session = LiveMicSession(recorder = recorder, finishSignal = finishSignal)
+        activeMicSessions[sessionId] = session
+
+        var pcmBytes = 0L
+        var output: BufferedOutputStream? = null
+        try {
+            withContext(Dispatchers.IO) {
+                val stream = BufferedOutputStream(FileOutputStream(tempWav))
+                // 预留 44 字节 WAV 头，录音结束后回填长度与 PCM 格式头
+                stream.write(ByteArray(WAV_HEADER_SIZE))
+                output = stream
+            }
+            recorder.start(
+                onChunk = { chunk ->
+                    val currentOut = output ?: return@start
+                    if (pcmBytes >= MAX_LIVE_MIC_BYTES) {
+                        finishSignal.complete(true)
+                        return@start
+                    }
+                    val writable = minOf(chunk.size.toLong(), MAX_LIVE_MIC_BYTES - pcmBytes).toInt()
+                    if (writable > 0) {
+                        runCatching {
+                            currentOut.write(chunk, 0, writable)
+                            pcmBytes += writable
+                        }.onFailure {
+                            finishSignal.complete(false)
+                        }
+                    }
+                    if (pcmBytes >= MAX_LIVE_MIC_BYTES) {
+                        finishSignal.complete(true)
+                    }
+                },
+                onRms = { rms ->
+                    trySend(SttEvent.Rms(rms.toFloat()))
+                },
+            )
+            send(SttEvent.Ready)
+
+            val shouldTranscribe = finishSignal.await()
+            withContext(Dispatchers.IO) {
+                recorder.stop()
+                runCatching { output?.flush() }
+                runCatching { output?.close() }
+                output = null
+            }
+            activeMicSessions.remove(sessionId)
+
+            if (!shouldTranscribe) return@channelFlow
+            if (pcmBytes <= 0L) {
+                send(SttEvent.Error("No speech recorded"))
+                return@channelFlow
+            }
+            withContext(Dispatchers.IO) {
+                writeWavHeader(tempWav, pcmBytes)
+            }
+            transcribeWav(
+                sessionId = sessionId,
+                wavFile = tempWav,
+                model = model,
+                languageTag = input.languageTag,
+                emitEvent = { send(it) },
+            )
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            send(SttEvent.Error(e.message ?: "On-device recording failed"))
+        } finally {
+            activeMicSessions.remove(sessionId)
+            recorder.stop()
+            runCatching { output?.close() }
+            tempWav.delete()
+        }
+    }
+
+    private suspend fun transcribeWav(
+        sessionId: String,
+        wavFile: File,
+        model: String,
+        languageTag: String,
+        emitEvent: suspend (SttEvent) -> Unit,
+    ) {
+        val prompt = if (languageTag.isNotBlank()) {
+            "Transcribe the following speech accurately. Language: $languageTag."
         } else {
             LocalAsrRequest.DEFAULT_TRANSCRIBE_PROMPT
         }
@@ -114,27 +241,59 @@ class LocalModelSttProvider @Inject constructor(
             when (event) {
                 is LocalAsrEvent.Delta -> {
                     accumulated.append(event.text)
-                    emit(SttEvent.Partial(accumulated.toString()))
+                    emitEvent(SttEvent.Partial(accumulated.toString()))
                 }
 
                 is LocalAsrEvent.Completed -> {
                     val result = event.fullText.ifBlank { accumulated.toString() }
-                    emit(SttEvent.Final(result))
+                    emitEvent(SttEvent.Final(result))
                 }
 
                 is LocalAsrEvent.Failed -> {
-                    emit(SttEvent.Error(event.error.toMessage()))
+                    emitEvent(SttEvent.Error(event.error.toMessage()))
                 }
             }
         }
     }
 
     override suspend fun finish(sessionId: String) {
-        // 文件推理无需手动 stop，由 Flow 自然结束
+        activeMicSessions[sessionId]?.finishSignal?.complete(true)
     }
 
     override suspend fun cancel(sessionId: String) {
+        activeMicSessions.remove(sessionId)?.let { session ->
+            session.finishSignal.complete(false)
+            session.recorder.stop()
+        }
         localAsrService.cancel(sessionId)
+    }
+
+    private fun writeWavHeader(file: File, pcmDataBytes: Long) {
+        val sampleRate = PcmAudioRecorder.SAMPLE_RATE
+        val channels = 1
+        val bitsPerSample = 16
+        val byteRate = sampleRate * channels * bitsPerSample / 8
+        val blockAlign = (channels * bitsPerSample / 8).toShort()
+        val dataSize = pcmDataBytes.coerceAtMost(Int.MAX_VALUE.toLong() - 36L).toInt()
+        val header = ByteBuffer.allocate(WAV_HEADER_SIZE).order(ByteOrder.LITTLE_ENDIAN).apply {
+            put("RIFF".toByteArray(Charsets.US_ASCII))
+            putInt(36 + dataSize)
+            put("WAVE".toByteArray(Charsets.US_ASCII))
+            put("fmt ".toByteArray(Charsets.US_ASCII))
+            putInt(16)
+            putShort(1) // PCM
+            putShort(channels.toShort())
+            putInt(sampleRate)
+            putInt(byteRate)
+            putShort(blockAlign)
+            putShort(bitsPerSample.toShort())
+            put("data".toByteArray(Charsets.US_ASCII))
+            putInt(dataSize)
+        }.array()
+        RandomAccessFile(file, "rw").use { raf ->
+            raf.seek(0L)
+            raf.write(header)
+        }
     }
 
     private fun LocalAsrError.toMessage(): String = when (this) {
@@ -144,5 +303,11 @@ class LocalModelSttProvider @Inject constructor(
         LocalAsrError.RuntimeLoadFailed -> "Failed to load local ASR runtime"
         LocalAsrError.Cancelled -> "Cancelled"
         is LocalAsrError.Unknown -> message
+    }
+
+    private companion object {
+        const val WAV_HEADER_SIZE = 44
+        /** 端侧离线录音上限 3 分钟（16kHz * 2B * 180s ≈ 5.76 MB） */
+        const val MAX_LIVE_MIC_BYTES = 16000L * 2L * 180L
     }
 }

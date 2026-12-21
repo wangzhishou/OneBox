@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -43,6 +44,16 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.model.speech.SttProviderType
+
+@Composable
+internal fun sttProviderLabel(type: SttProviderType): String = stringResource(
+    when (type) {
+        SttProviderType.CLOUD -> R.string.voice_studio_cloud
+        SttProviderType.LOCAL_MODEL -> R.string.profile_item_local_models
+        SttProviderType.SYSTEM -> R.string.ai_input_system
+    }
+)
 
 @Composable
 internal fun studioCardShape(): Shape = AutoCornersShape(20.dp)
