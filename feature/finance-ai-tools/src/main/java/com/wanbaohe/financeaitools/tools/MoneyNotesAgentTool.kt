@@ -102,7 +102,8 @@ class MoneyNotesAgentTool @Inject constructor(
                 appendLine()
                 appendLine("## " + note.personName)
                 appendLine("- ID: " + note.id)
-                appendLine("- Direction: " + if (note.direction == MoneyNoteDirection.I_NEED_TO_PAY) "Pay" else "Collect")
+                val directionLabel = if (note.direction == MoneyNoteDirection.I_NEED_TO_PAY) "Pay" else "Collect"
+                appendLine("- Direction: " + directionLabel)
                 appendLine("- Type: " + note.loanType.name)
                 appendLine("- Principal outstanding: " + money(balance.principalPaise))
                 appendLine("- Unpaid interest: " + money(balance.unpaidInterestPaise))
