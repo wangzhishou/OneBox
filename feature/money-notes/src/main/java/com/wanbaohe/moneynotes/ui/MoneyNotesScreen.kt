@@ -49,6 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -79,6 +80,7 @@ import com.wanbaohe.moneynotes.domain.MoneyNoteDirection
 import com.wanbaohe.moneynotes.domain.MoneyNoteLoanType
 import com.wanbaohe.moneynotes.domain.MoneyNotePayment
 import com.wanbaohe.moneynotes.domain.MoneyNotePaymentAllocation
+import com.wanbaohe.moneynotes.domain.MoneyNoteStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
