@@ -2613,6 +2613,7 @@
     <string name="voice_studio_mic">Permite el acceso al micrófono para grabar.</string>
     <string name="voice_studio_unavailable">No disponible en este dispositivo</string>
     <string name="voice_studio_recognition_failed">No se pudo transcribir. Revisa el audio e inténtalo de nuevo.</string>
+    <string name="voice_studio_no_speech">No se detectó voz. Inténtalo de nuevo.</string>
     <string name="voice_studio_file_error">Elige un audio compatible de hasta 10 min y 256 MB y comprueba el espacio libre.</string>
     <string name="voice_studio_too_long">Texto demasiado largo. Divídelo en partes.</string>
     <string name="voice_studio_synthesize">Generar y reproducir</string>

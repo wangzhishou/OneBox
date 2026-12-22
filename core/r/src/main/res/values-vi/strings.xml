@@ -2600,6 +2600,7 @@
     <string name="voice_studio_mic">Cho phép dùng micrô để ghi âm.</string>
     <string name="voice_studio_unavailable">Không có trên thiết bị này</string>
     <string name="voice_studio_recognition_failed">Không nhận dạng được. Hãy kiểm tra âm thanh rồi thử lại.</string>
+    <string name="voice_studio_no_speech">Không nhận diện được giọng nói. Thử lại.</string>
     <string name="voice_studio_file_error">Chọn tệp âm thanh được hỗ trợ tối đa 10 phút và 256 MB. Kiểm tra dung lượng trống.</string>
     <string name="voice_studio_too_long">Văn bản quá dài. Hãy chia thành các đoạn ngắn.</string>
     <string name="voice_studio_synthesize">Tạo và phát</string>

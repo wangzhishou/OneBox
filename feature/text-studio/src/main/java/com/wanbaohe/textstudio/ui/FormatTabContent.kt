@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -81,6 +82,17 @@ internal fun FormatTabContent(
     var sortKeys by rememberSaveable { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
+    // 产生当前横幅时的输入快照:输入一旦变化,旧报错/旧「有效」提示即失效清除。
+    var messageAnchor by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        snapshotFlow { inputState.text.toString() }.collect { text ->
+            if (text != messageAnchor) {
+                errorMessage = null
+                statusMessage = null
+            }
+        }
+    }
 
     val pendingInject = state.pendingClipboardInject
     LaunchedEffect(pendingInject?.version) {
@@ -117,6 +129,7 @@ internal fun FormatTabContent(
                     if (onSuccessMode != null) mode = onSuccessMode
                     errorMessage = null
                     statusMessage = validStatus
+                    messageAnchor = inputState.text.toString()
                 }
 
                 is TextFormatResult.Error -> {
@@ -126,6 +139,7 @@ internal fun FormatTabContent(
                     } else {
                         result.message
                     }
+                    messageAnchor = raw
                 }
             }
         }

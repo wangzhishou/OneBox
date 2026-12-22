@@ -2763,6 +2763,7 @@
     <string name="voice_studio_mic">请允许麦克风权限后再录音</string>
     <string name="voice_studio_unavailable">当前设备不可用</string>
     <string name="voice_studio_recognition_failed">未能识别，请检查音频后重试</string>
+    <string name="voice_studio_no_speech">未检测到语音,请靠近麦克风重试。</string>
     <string name="voice_studio_file_error">请选择支持的音频格式，最长 10 分钟、最大 256 MB，并检查可用空间。</string>
     <string name="voice_studio_too_long">文字过长，请分段合成</string>
     <string name="voice_studio_synthesize">合成并播放</string>

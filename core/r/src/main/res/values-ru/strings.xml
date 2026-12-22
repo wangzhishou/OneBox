@@ -2647,6 +2647,7 @@
     <string name="voice_studio_mic">Разрешите доступ к микрофону для записи.</string>
     <string name="voice_studio_unavailable">Недоступно на этом устройстве</string>
     <string name="voice_studio_recognition_failed">Речь не распознана. Проверьте аудио и повторите.</string>
+    <string name="voice_studio_no_speech">Речь не обнаружена. Попробуйте ещё раз.</string>
     <string name="voice_studio_file_error">Выберите аудио поддерживаемого формата до 10 мин и 256 МБ. Проверьте свободное место.</string>
     <string name="voice_studio_too_long">Слишком длинный текст. Разделите его на части.</string>
     <string name="voice_studio_synthesize">Озвучить и воспроизвести</string>

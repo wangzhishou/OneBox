@@ -326,7 +326,10 @@ fun EditExifContent(
 
             ExifToolsBottomBar(
                 currentTab = selectedTab,
-                onSelect = { selectedTab = it },
+                onSelect = {
+                    component.carrySelectionTo(it)
+                    selectedTab = it
+                },
             )
         }
     }

@@ -2504,6 +2504,7 @@
     <string name="voice_studio_mic">อนุญาตให้ใช้ไมโครโฟนเพื่อบันทึกเสียง</string>
     <string name="voice_studio_unavailable">อุปกรณ์นี้ไม่รองรับ</string>
     <string name="voice_studio_recognition_failed">ถอดเสียงไม่ได้ โปรดตรวจสอบเสียงแล้วลองอีกครั้ง</string>
+    <string name="voice_studio_no_speech">ไม่พบเสียงพูด ลองอีกครั้ง</string>
     <string name="voice_studio_file_error">เลือกไฟล์เสียงที่รองรับ ไม่เกิน 10 นาทีและ 256 MB แล้วตรวจสอบพื้นที่ว่าง</string>
     <string name="voice_studio_too_long">ข้อความยาวเกินไป โปรดแบ่งเป็นส่วนสั้น ๆ</string>
     <string name="voice_studio_synthesize">สร้างและเล่น</string>

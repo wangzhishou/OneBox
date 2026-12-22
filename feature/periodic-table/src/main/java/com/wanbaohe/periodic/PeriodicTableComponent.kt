@@ -1,5 +1,9 @@
 package com.wanbaohe.periodic
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.interfaces.chemistry.Element
@@ -40,8 +44,23 @@ class PeriodicTableComponent @AssistedInject internal constructor(
     dispatchers: DispatchersHolder,
     internal val table: PeriodicTableService,
 ) : BaseComponent(dispatchers, componentContext) {
+    // 页面状态随组件存活:旋转只重组 Compose,壳层切换(竖屏抽屉/横屏 Rail)会销毁页面组合,
+    // remember/rememberSaveable 均不可靠,选中元素、图层与相机因此统一托管在这里。
+    internal var number by mutableIntStateOf(DEFAULT_ELEMENT)
+    internal var layer by mutableStateOf(Layer.Families)
+    internal var kelvin by mutableIntStateOf(ROOM_TEMP_K)
+    internal var highlight by mutableStateOf(Highlight())
+    internal var search by mutableStateOf(false)
+    internal var details by mutableStateOf(false)
+    internal val camera = TableCamera(componentScope)
+
     @AssistedFactory
     interface Factory {
         operator fun invoke(componentContext: ComponentContext, onGoBack: () -> Unit): PeriodicTableComponent
+    }
+
+    private companion object {
+        const val DEFAULT_ELEMENT = 26
+        const val ROOM_TEMP_K = 298
     }
 }

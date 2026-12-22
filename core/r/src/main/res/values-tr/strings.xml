@@ -2613,6 +2613,7 @@
     <string name="voice_studio_mic">Kayıt için mikrofon erişimine izin verin.</string>
     <string name="voice_studio_unavailable">Bu cihazda kullanılamıyor</string>
     <string name="voice_studio_recognition_failed">Konuşma tanınamadı. Sesi kontrol edip tekrar deneyin.</string>
+    <string name="voice_studio_no_speech">Konuşma algılanmadı. Tekrar deneyin.</string>
     <string name="voice_studio_file_error">Desteklenen bir ses dosyası seçin (en fazla 10 dk ve 256 MB). Boş alanı kontrol edin.</string>
     <string name="voice_studio_too_long">Metin çok uzun. Bölümlere ayırın.</string>
     <string name="voice_studio_synthesize">Oluştur ve oynat</string>

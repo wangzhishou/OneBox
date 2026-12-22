@@ -236,6 +236,11 @@ class LocalModelSttProvider @Inject constructor(
         languageTag: String,
         emitEvent: suspend (SttEvent) -> Unit,
     ) {
+        // 静音前置判断:无声/近无声输入直接定稿为空,端侧模型对静音段会产生幻觉文本。
+        if (isSilent(wavFile)) {
+            emitEvent(SttEvent.Final(""))
+            return
+        }
         val prompt = if (languageTag.isNotBlank()) {
             "Transcribe the following speech accurately. Language: $languageTag."
         } else {
@@ -281,6 +286,35 @@ class LocalModelSttProvider @Inject constructor(
         localAsrService.cancel(sessionId)
     }
 
+    /** 按 100ms 窗口取全文最大 RMS,避免长录音前导静音掩盖后段语音;读文件失败时不拦截转写。 */
+    private suspend fun isSilent(wavFile: File): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            RandomAccessFile(wavFile, "r").use { raf ->
+                val pcmBytes = (raf.length() - WAV_HEADER_SIZE).coerceAtLeast(0L)
+                if (pcmBytes <= 0L) return@runCatching true
+                raf.seek(WAV_HEADER_SIZE.toLong())
+                val window = ByteArray(SILENCE_WINDOW_BYTES)
+                var maxRms = 0.0
+                var remaining = pcmBytes
+                while (remaining > 0) {
+                    val read = raf.read(window, 0, minOf(window.size.toLong(), remaining).toInt())
+                    if (read <= 0) break
+                    remaining -= read
+                    val samples = ByteBuffer.wrap(window, 0, read - read % 2).order(ByteOrder.LITTLE_ENDIAN)
+                    var sumSquares = 0.0
+                    var count = 0
+                    while (samples.remaining() >= 2) {
+                        val sample = samples.short.toInt()
+                        sumSquares += sample * sample
+                        count++
+                    }
+                    if (count > 0) maxRms = maxOf(maxRms, kotlin.math.sqrt(sumSquares / count))
+                }
+                maxRms < SILENCE_MAX_RMS
+            }
+        }.getOrDefault(false)
+    }
+
     private fun writeWavHeader(file: File, pcmDataBytes: Long) {
         val sampleRate = PcmAudioRecorder.SAMPLE_RATE
         val channels = 1
@@ -322,5 +356,9 @@ class LocalModelSttProvider @Inject constructor(
         const val WAV_HEADER_SIZE = 44
         /** 端侧离线录音上限 3 分钟（16kHz * 2B * 180s ≈ 5.76 MB） */
         const val MAX_LIVE_MIC_BYTES = 16000L * 2L * 180L
+        /** 静音探测窗口:16kHz 单声道 16bit 的 100ms 字节数 */
+        const val SILENCE_WINDOW_BYTES = 3200
+        /** 16bit PCM 满幅 32768 的约 1%,低于此 RMS 视为静音(环境底噪通常 < 200) */
+        const val SILENCE_MAX_RMS = 350.0
     }
 }

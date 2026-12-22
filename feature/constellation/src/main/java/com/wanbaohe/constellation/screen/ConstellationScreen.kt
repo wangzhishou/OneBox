@@ -269,7 +269,7 @@ fun ConstellationScreen(
                         onDepthChange = component::setDepthFactor,
                         onOpenPartnerPicker = { component.setSynastryPickerVisible(true) },
                         onSwapSynastry = component::swapSynastrySigns,
-                        onOpenAiOracle = { component.setAiSheetVisible(true) },
+                        onOpenAiOracle = component::openAiOracle,
                     )
                 }
             }

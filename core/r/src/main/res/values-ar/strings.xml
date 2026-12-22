@@ -2675,6 +2675,7 @@
     <string name="voice_studio_mic">اسمح باستخدام الميكروفون للتسجيل.</string>
     <string name="voice_studio_unavailable">غير متاح على هذا الجهاز</string>
     <string name="voice_studio_recognition_failed">تعذر التفريغ. تحقّق من الصوت وأعد المحاولة.</string>
+    <string name="voice_studio_no_speech">لم يتم اكتشاف كلام. حاول مرة أخرى.</string>
     <string name="voice_studio_file_error">اختر ملف صوت مدعومًا لا يتجاوز 10 دقائق و256 ميغابايت وتحقّق من المساحة المتاحة.</string>
     <string name="voice_studio_too_long">النص طويل جدًا. قسّمه إلى أجزاء أقصر.</string>
     <string name="voice_studio_synthesize">إنشاء وتشغيل</string>

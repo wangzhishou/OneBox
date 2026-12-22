@@ -2799,6 +2799,7 @@
     <string name="voice_studio_mic">Allow microphone access to record.</string>
     <string name="voice_studio_unavailable">Unavailable on this device</string>
     <string name="voice_studio_recognition_failed">No transcript. Check the audio and try again.</string>
+    <string name="voice_studio_no_speech">No speech detected. Try again with a clearer recording.</string>
     <string name="voice_studio_file_error">Use a supported audio file up to 10 min and 256 MB. Check available storage.</string>
     <string name="voice_studio_too_long">Text too long. Split it into shorter sections.</string>
     <string name="voice_studio_synthesize">Generate and play</string>

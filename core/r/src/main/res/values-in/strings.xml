@@ -2602,6 +2602,7 @@
     <string name="voice_studio_mic">Izinkan akses mikrofon untuk merekam.</string>
     <string name="voice_studio_unavailable">Tidak tersedia di perangkat ini</string>
     <string name="voice_studio_recognition_failed">Transkripsi gagal. Periksa audio dan coba lagi.</string>
+    <string name="voice_studio_no_speech">Tidak ada suara terdeteksi. Coba lagi.</string>
     <string name="voice_studio_file_error">Pilih audio yang didukung hingga 10 menit dan 256 MB. Periksa ruang kosong.</string>
     <string name="voice_studio_too_long">Teks terlalu panjang. Bagi menjadi beberapa bagian.</string>
     <string name="voice_studio_synthesize">Buat dan putar</string>

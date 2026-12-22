@@ -2613,6 +2613,7 @@
     <string name="voice_studio_mic">Payagan ang mikropono para makapag-record.</string>
     <string name="voice_studio_unavailable">Hindi available sa device na ito</string>
     <string name="voice_studio_recognition_failed">Hindi nakilala ang boses. Suriin ang audio at subukang muli.</string>
+    <string name="voice_studio_no_speech">Walang naitalang boses. Subukan muli.</string>
     <string name="voice_studio_file_error">Pumili ng suportadong audio na hanggang 10 min at 256 MB. Tingnan ang libreng espasyo.</string>
     <string name="voice_studio_too_long">Masyadong mahaba ang teksto. Hatiin ito sa maiikling bahagi.</string>
     <string name="voice_studio_synthesize">Bumuo at i-play</string>

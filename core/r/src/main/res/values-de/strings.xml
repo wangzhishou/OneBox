@@ -2613,6 +2613,7 @@
     <string name="voice_studio_mic">Zum Aufnehmen Mikrofonzugriff erlauben.</string>
     <string name="voice_studio_unavailable">Auf diesem Gerät nicht verfügbar</string>
     <string name="voice_studio_recognition_failed">Keine Transkription. Audio prüfen und erneut versuchen.</string>
+    <string name="voice_studio_no_speech">Keine Sprache erkannt. Bitte erneut versuchen.</string>
     <string name="voice_studio_file_error">Unterstützte Audiodatei bis 10 Min. und 256 MB wählen und freien Speicher prüfen.</string>
     <string name="voice_studio_too_long">Text zu lang. Bitte in Abschnitte aufteilen.</string>
     <string name="voice_studio_synthesize">Erstellen und abspielen</string>

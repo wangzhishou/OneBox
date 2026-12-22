@@ -36,6 +36,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,9 +91,9 @@ fun AddOtpSheet(
     onParseRawUri: (String) -> Unit,
     onSaveManual: (title: String, account: String, config: VaultOtpConfig) -> Unit,
 ) {
-    var issuer by remember(visible) { mutableStateOf("") }
-    var account by remember(visible) { mutableStateOf("") }
-    var secretOrUri by remember(visible) { mutableStateOf("") }
+    val issuer = remember(visible) { TextFieldState() }
+    val account = remember(visible) { TextFieldState() }
+    val secretOrUri = remember(visible) { TextFieldState() }
     var otpType by remember(visible) { mutableStateOf(OtpType.TOTP) }
     var algorithm by remember(visible) { mutableStateOf(OtpAlgorithm.SHA1) }
     var digits by remember(visible) { mutableIntStateOf(6) }
@@ -98,17 +101,19 @@ fun AddOtpSheet(
     var counter by remember(visible) { mutableLongStateOf(0L) }
     var showAdvanced by remember(visible) { mutableStateOf(false) }
 
-    val trimmedInput = secretOrUri.trim()
+    val issuerText = issuer.text.toString()
+    val accountText = account.text.toString()
+    val trimmedInput = secretOrUri.text.toString().trim()
     val looksLikeUri = OtpAuthUriParser.isOtpAuthUri(trimmedInput) ||
         GoogleAuthMigrationParser.isMigrationUri(trimmedInput)
     val secretValid = !looksLikeUri && Base32Codec.isValid(trimmedInput)
 
-    val previewConfig = remember(secretValid, trimmedInput, issuer, account, otpType, algorithm, digits, periodSeconds, counter) {
+    val previewConfig = remember(secretValid, trimmedInput, issuerText, accountText, otpType, algorithm, digits, periodSeconds, counter) {
         if (!secretValid) null else VaultOtpConfig(
             type = otpType,
             secretBase32 = Base32Codec.normalize(trimmedInput),
-            issuer = issuer.trim(),
-            label = account.trim(),
+            issuer = issuerText.trim(),
+            label = accountText.trim(),
             algorithm = algorithm,
             digits = digits,
             periodSeconds = periodSeconds,
@@ -185,17 +190,19 @@ fun AddOtpSheet(
             }
 
             OneBoxOutlinedTextField(
-                value = secretOrUri,
-                onValueChange = { secretOrUri = it },
+                state = secretOrUri,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.password_vault_2fa_secret_or_uri_label)) },
                 placeholder = { Text(stringResource(R.string.password_vault_2fa_secret_or_uri_hint)) },
-                singleLine = false,
-                maxLines = 3,
+                lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Next,
                     keyboardType = KeyboardType.Ascii,
                 ),
+                // Base32 密钥与 otpauth URI 均不含制表符,物理键盘 TAB 不应落成字面字符。
+                inputTransformation = InputTransformation {
+                    if (asCharSequence().contains('\t')) revertAllChanges()
+                },
             )
 
             if (looksLikeUri) {
@@ -218,20 +225,18 @@ fun AddOtpSheet(
                 }
             } else {
                 OneBoxOutlinedTextField(
-                    value = issuer,
-                    onValueChange = { issuer = it },
+                    state = issuer,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.password_vault_2fa_issuer_label)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 )
 
                 OneBoxOutlinedTextField(
-                    value = account,
-                    onValueChange = { account = it },
+                    state = account,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.password_vault_entry_account)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 )
 
@@ -297,12 +302,12 @@ fun AddOtpSheet(
 
                 ConfirmButton(
                     text = stringResource(R.string.password_vault_save),
-                    enabled = previewConfig != null && (issuer.isNotBlank() || account.isNotBlank()),
+                    enabled = previewConfig != null && (issuerText.isNotBlank() || accountText.isNotBlank()),
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         val cfg = previewConfig ?: return@ConfirmButton
-                        val title = issuer.trim().ifBlank { account.trim() }
-                        onSaveManual(title, account.trim(), cfg)
+                        val title = issuerText.trim().ifBlank { accountText.trim() }
+                        onSaveManual(title, accountText.trim(), cfg)
                         onDismiss()
                     },
                 )

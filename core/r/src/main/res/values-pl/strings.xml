@@ -2549,6 +2549,7 @@
     <string name="voice_studio_mic">Zezwól na dostęp do mikrofonu, aby nagrywać.</string>
     <string name="voice_studio_unavailable">Niedostępne na tym urządzeniu</string>
     <string name="voice_studio_recognition_failed">Nie rozpoznano mowy. Sprawdź audio i spróbuj ponownie.</string>
+    <string name="voice_studio_no_speech">Nie wykryto mowy. Spróbuj ponownie.</string>
     <string name="voice_studio_file_error">Wybierz obsługiwany plik audio do 10 min i 256 MB. Sprawdź wolne miejsce.</string>
     <string name="voice_studio_too_long">Tekst jest za długi. Podziel go na części.</string>
     <string name="voice_studio_synthesize">Generuj i odtwórz</string>

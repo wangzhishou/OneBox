@@ -277,6 +277,13 @@ class ConstellationComponent @AssistedInject internal constructor(
         }
     }
 
+    /** 打开 AI 星语面板前先行门控:代理路由游客在进入面板时即引导登录,避免点发送才拦截。 */
+    fun openAiOracle() {
+        aiService.runWithAccessGate(source = "constellation_ai_oracle") {
+            setAiSheetVisible(true)
+        }
+    }
+
     fun setBirthSheetVisible(visible: Boolean) {
         _uiState.update { it.copy(birthSheetVisible = visible) }
     }

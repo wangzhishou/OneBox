@@ -2602,6 +2602,7 @@
     <string name="voice_studio_mic">녹음하려면 마이크 사용을 허용하세요.</string>
     <string name="voice_studio_unavailable">이 기기에서 사용할 수 없음</string>
     <string name="voice_studio_recognition_failed">인식하지 못했습니다. 오디오를 확인하고 다시 시도하세요.</string>
+    <string name="voice_studio_no_speech">음성이 감지되지 않았습니다. 다시 시도하세요.</string>
     <string name="voice_studio_file_error">지원되는 오디오 파일(최대 10분, 256 MB)을 선택하고 저장 공간을 확인하세요.</string>
     <string name="voice_studio_too_long">텍스트가 너무 깁니다. 나눠서 합성하세요.</string>
     <string name="voice_studio_synthesize">합성 및 재생</string>

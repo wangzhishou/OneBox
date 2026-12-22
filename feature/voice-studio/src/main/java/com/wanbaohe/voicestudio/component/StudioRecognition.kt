@@ -255,7 +255,7 @@ class StudioRecognition(
                         onSaveSttRecord(event.text, provider, input is SttInputSource.AudioFile, lang)
                     } else {
                         hadError = true
-                        state.update { it.copy(sttError = R.string.voice_studio_recognition_failed) }
+                        state.update { it.copy(sttError = R.string.voice_studio_no_speech) }
                     }
                 }
             }

@@ -2602,6 +2602,7 @@
     <string name="voice_studio_mic">録音するにはマイクの使用を許可してください。</string>
     <string name="voice_studio_unavailable">この端末では利用できません</string>
     <string name="voice_studio_recognition_failed">認識できませんでした。音声を確認して再試行してください。</string>
+    <string name="voice_studio_no_speech">音声が検出されませんでした。もう一度お試しください。</string>
     <string name="voice_studio_file_error">対応する音声ファイル（10分、256 MB以内）を選び、空き容量を確認してください。</string>
     <string name="voice_studio_too_long">テキストが長すぎます。分割してください。</string>
     <string name="voice_studio_synthesize">合成して再生</string>

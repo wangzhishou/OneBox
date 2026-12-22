@@ -2504,6 +2504,7 @@
     <string name="voice_studio_mic">Надайте доступ до мікрофона для запису.</string>
     <string name="voice_studio_unavailable">Недоступно на цьому пристрої</string>
     <string name="voice_studio_recognition_failed">Не вдалося розпізнати. Перевірте аудіо та повторіть.</string>
+    <string name="voice_studio_no_speech">Мовлення не виявлено. Спробуйте ще раз.</string>
     <string name="voice_studio_file_error">Виберіть аудіо підтримуваного формату до 10 хв і 256 МБ. Перевірте вільне місце.</string>
     <string name="voice_studio_too_long">Текст задовгий. Розділіть його на частини.</string>
     <string name="voice_studio_synthesize">Озвучити й відтворити</string>

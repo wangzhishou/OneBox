@@ -10,7 +10,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -43,30 +42,27 @@ fun PeriodicTableScreen(component: PeriodicTableComponent) {
     val names = remember(locales) { resources.getStringArray(R.array.periodic_names).asList() }
     val families = remember(locales) { resources.getStringArray(R.array.periodic_families) }
     val phases = remember(locales) { resources.getStringArray(R.array.periodic_phases) }
-    var number by rememberSaveable { mutableIntStateOf(26) }
-    var layer by rememberSaveable { mutableStateOf(Layer.Families) }
-    var kelvin by rememberSaveable { mutableIntStateOf(ROOM_K) }
-    var highlight by remember { mutableStateOf(Highlight()) }
-    var search by rememberSaveable { mutableStateOf(false) }
-    var details by rememberSaveable { mutableStateOf(false) }
+    val number = component.number
+    val layer = component.layer
+    val kelvin = component.kelvin
+    val highlight = component.highlight
+    val camera = component.camera
     val selected = elements[number - 1]
     val temperature = if (layer == Layer.Phases) kelvin else ROOM_K
     val scheme = MaterialTheme.colorScheme
     val palette = remember(scheme) { Palette(scheme) }
     val scale = remember(layer, palette) { Scale(layer, elements, palette) }
-    val scope = rememberCoroutineScope()
-    val camera = remember(scope) { TableCamera(scope) }
 
     BaseScreen(
         title = stringResource(R.string.periodic_title),
         onGoBack = component.onGoBack,
         actions = {
-            GlassIconButton(onClick = { search = true }) {
+            GlassIconButton(onClick = { component.search = true }) {
                 Icon(Icons.Outlined.LineSearch, stringResource(R.string.search))
             }
             GlassIconButton(onClick = {
                 camera.overview()
-                highlight = Highlight()
+                component.highlight = Highlight()
             }) {
                 Icon(Icons.Outlined.LineZoomOutMap, stringResource(R.string.periodic_overview))
             }
@@ -77,10 +73,10 @@ fun PeriodicTableScreen(component: PeriodicTableComponent) {
             val zoomControls = !wide && maxHeight >= 532.dp
             val controls: @Composable () -> Unit = {
                 LayerSelector(layer) {
-                    layer = it
-                    highlight = Highlight()
+                    component.layer = it
+                    component.highlight = Highlight()
                 }
-                Legend(scale, families, phases, highlight) { highlight = it }
+                Legend(scale, families, phases, highlight) { component.highlight = it }
             }
             val grid: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
@@ -93,10 +89,10 @@ fun PeriodicTableScreen(component: PeriodicTableComponent) {
                     ) {
                         PeriodicGrid(
                             camera, elements, names, selected, scale, kelvin, highlight,
-                            onHighlight = { highlight = it },
+                            onHighlight = { component.highlight = it },
                             onPick = {
-                                if (number == it.number) details = true
-                                number = it.number
+                                if (component.number == it.number) component.details = true
+                                component.number = it.number
                             },
                             modifier = Modifier.fillMaxSize().padding(end = 6.dp, bottom = 8.dp)
                         )
@@ -109,8 +105,8 @@ fun PeriodicTableScreen(component: PeriodicTableComponent) {
                     if (wide) controls()
                     ElementPanel(
                         selected, names[number - 1], families[selected.family], phases, scale, temperature,
-                        onDetails = { details = true },
-                        onKelvin = { kelvin = it }
+                        onDetails = { component.details = true },
+                        onKelvin = { component.kelvin = it }
                     )
                 }
             }
@@ -128,14 +124,14 @@ fun PeriodicTableScreen(component: PeriodicTableComponent) {
             }
         }
     }
-    ElementSearch(search, component.table, names, { search = false }) {
-        search = false
-        number = it.number
-        highlight = Highlight()
+    ElementSearch(component.search, component.table, names, { component.search = false }) {
+        component.search = false
+        component.number = it.number
+        component.highlight = Highlight()
         camera.focus(it)
     }
-    ElementDetails(details, selected, names[number - 1], families[selected.family], temperature, phases) {
-        details = false
+    ElementDetails(component.details, selected, names[number - 1], families[selected.family], temperature, phases) {
+        component.details = false
     }
 }
 

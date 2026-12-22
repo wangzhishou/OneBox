@@ -2613,6 +2613,7 @@
     <string name="voice_studio_mic">Autorisez le micro pour enregistrer.</string>
     <string name="voice_studio_unavailable">Indisponible sur cet appareil</string>
     <string name="voice_studio_recognition_failed">Transcription impossible. Vérifiez le son et réessayez.</string>
+    <string name="voice_studio_no_speech">Aucune voix détectée. Réessayez.</string>
     <string name="voice_studio_file_error">Choisissez un fichier audio compatible de 10 min et 256 Mo maximum. Vérifiez l’espace libre.</string>
     <string name="voice_studio_too_long">Texte trop long. Divisez-le en plusieurs parties.</string>
     <string name="voice_studio_synthesize">Générer et écouter</string>

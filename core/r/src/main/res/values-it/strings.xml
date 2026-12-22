@@ -2504,6 +2504,7 @@
     <string name="voice_studio_mic">Consenti l’accesso al microfono per registrare.</string>
     <string name="voice_studio_unavailable">Non disponibile su questo dispositivo</string>
     <string name="voice_studio_recognition_failed">Trascrizione non riuscita. Controlla l’audio e riprova.</string>
+    <string name="voice_studio_no_speech">Nessuna voce rilevata. Riprova.</string>
     <string name="voice_studio_file_error">Scegli un audio supportato di massimo 10 min e 256 MB. Verifica lo spazio libero.</string>
     <string name="voice_studio_too_long">Testo troppo lungo. Dividilo in sezioni.</string>
     <string name="voice_studio_synthesize">Genera e riproduci</string>

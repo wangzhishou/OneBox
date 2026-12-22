@@ -2605,6 +2605,7 @@
     <string name="voice_studio_mic">請允許使用麥克風再錄音</string>
     <string name="voice_studio_unavailable">此裝置無法使用</string>
     <string name="voice_studio_recognition_failed">無法辨識，請檢查音訊後重試</string>
+    <string name="voice_studio_no_speech">未偵測到語音,請靠近麥克風重試。</string>
     <string name="voice_studio_file_error">請選擇支援的音訊格式，最長 10 分鐘、最大 256 MB，並檢查可用空間。</string>
     <string name="voice_studio_too_long">文字過長，請分段合成</string>
     <string name="voice_studio_synthesize">合成並播放</string>

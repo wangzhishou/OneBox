@@ -239,6 +239,19 @@ class EditExifComponent @AssistedInject internal constructor(
 
     // --- 批量删除 EXIF 操作 ---
 
+    /** 切换页签时把当前已选图片带入目标页签,避免双 tab 各自重复选图。 */
+    fun carrySelectionTo(target: ExifToolsTab) {
+        when (target) {
+            ExifToolsTab.EDIT -> if (_uri.value == Uri.EMPTY) {
+                (selectedDeleteUri ?: deleteUris?.firstOrNull())?.let(::setUri)
+            }
+
+            ExifToolsTab.DELETE -> if (deleteUris.isNullOrEmpty() && _uri.value != Uri.EMPTY) {
+                updateDeleteUris(uris = listOf(_uri.value), onFailure = {})
+            }
+        }
+    }
+
     fun updateDeleteUris(
         uris: List<Uri>?,
         onFailure: (Throwable) -> Unit

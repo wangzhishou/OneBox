@@ -2613,6 +2613,7 @@
     <string name="voice_studio_mic">रिकॉर्ड करने के लिए माइक्रोफ़ोन की अनुमति दें।</string>
     <string name="voice_studio_unavailable">इस डिवाइस पर उपलब्ध नहीं</string>
     <string name="voice_studio_recognition_failed">आवाज़ पहचानी नहीं गई। ऑडियो जाँचकर फिर कोशिश करें।</string>
+    <string name="voice_studio_no_speech">कोई आवाज़ नहीं मिली। फिर कोशिश करें।</string>
     <string name="voice_studio_file_error">समर्थित ऑडियो चुनें जो 10 मिनट और 256 MB से अधिक न हो। खाली जगह जाँचें।</string>
     <string name="voice_studio_too_long">टेक्स्ट बहुत लंबा है। इसे छोटे हिस्सों में बाँटें।</string>
     <string name="voice_studio_synthesize">बनाएँ और चलाएँ</string>
