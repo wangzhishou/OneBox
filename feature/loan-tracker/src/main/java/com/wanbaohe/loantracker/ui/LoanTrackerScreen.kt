@@ -194,6 +194,11 @@ fun LoanTrackerScreen(
                     require(derivedBalance <= principalValue) { "Imported schedule outstanding principal exceeds the original principal." }
                     val nextDue = importedRows.firstOrNull { it.status != LoanInstallmentStatus.PAID }?.dueDate ?: importedRows.last().dueDate
                     val updated = target.copy(
+                        lender = extracted.lender ?: target.lender,
+                        borrowerName = extracted.borrowerName ?: target.borrowerName,
+                        loanNumber = extracted.loanNumber ?: target.loanNumber,
+                        agreementNumber = extracted.loanNumber ?: target.agreementNumber,
+                        documentRepaymentEndDate = extracted.repaymentEndDate ?: target.documentRepaymentEndDate,
                         outstandingPrincipalPaise = derivedBalance,
                         originalPrincipalPaise = principalValue,
                         monthlyEmiPaise = extracted.emi ?: target.monthlyEmiPaise,
