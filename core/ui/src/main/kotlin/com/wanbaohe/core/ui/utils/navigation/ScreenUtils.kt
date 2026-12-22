@@ -374,6 +374,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.DeviceStatus -> "DeviceStatus"
     is Screen.AppManager -> "AppManager"
     is Screen.DeadPixelTest -> "DeadPixelTest"
+    is Screen.MoneyNotes -> "MoneyNotes"
     is Screen.Bookkeeping -> "Bookkeeping"
     is Screen.HouseholdItems -> "HouseholdItems"
     is Screen.Period -> "Period"
@@ -533,6 +534,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.OnDeviceOcr -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ImageToText
     is Screen.Translator -> com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language
     is Screen.DocConvertDocument -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatConversion
+    is Screen.MoneyNotes -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping
     is Screen.Bookkeeping -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping
     is Screen.HouseholdItems -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerCabinet
     is Screen.Period -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite
@@ -908,6 +910,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     LoadNetImage(),
                     Screen.MarkTodoRouter(),
                     Screen.Schedule(),
+                    Screen.MoneyNotes,
                     Screen.Bookkeeping(),
                     Screen.HouseholdItems(),
                     Screen.Period(),
@@ -983,5 +986,5 @@ internal object ScreenConstantsImpl : ScreenConstants {
         typedEntries.flatMap { it.entries }.sortedBy { it.id }
     }
 
-    override val FEATURES_COUNT = 87
+    override val FEATURES_COUNT = 88
 }
