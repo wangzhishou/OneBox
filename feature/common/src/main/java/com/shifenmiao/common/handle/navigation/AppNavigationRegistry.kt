@@ -284,6 +284,19 @@ object AppNavigationRegistry {
             ),
             AppNavigationTarget(
                 targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.MoneyNotes.routeKey,
+                canonicalName = "screen.${Screen.MoneyNotes.routeKey}",
+                title = "Money Notes",
+                description = "Track borrowed and lent money, daily simple interest, repayments and payment history in encrypted local storage",
+                aliases = listOf("money notes", "money_notes", "money-notes", "borrowed money", "lent money", "udhaar", "उधार"),
+                deeplink = buildStructuredDeeplink(
+                    AppNavigationTargetType.SCREEN,
+                    Screen.MoneyNotes.routeKey,
+                ),
+                screenBuilder = { Screen.MoneyNotes },
+            ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
                 routeKey = Screen.RecordCenter().routeKey,
                 canonicalName = "screen.${Screen.RecordCenter().routeKey}",
                 title = "健康记录",
