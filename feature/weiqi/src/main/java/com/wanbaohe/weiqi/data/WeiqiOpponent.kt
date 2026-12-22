@@ -28,6 +28,8 @@ import com.shifenmiao.network.AiRequestUrlResolver
 import com.shifenmiao.network.NetworkBuilder
 import com.shifenmiao.network.api.BoardGameEngineService
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
 import com.wanbaohe.weiqi.domain.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -54,7 +56,7 @@ class WeiqiOpponent @Inject constructor(
             (installed || SystemClock.elapsedRealtime() >= retryAt)
         ) {
             val move = if (installed) local.go(request(match, match.cursor, match.difficulty))
-                else search(match, match.cursor, match.difficulty, analyze = false)?.bestMove
+                else searchOrNull(match, match.cursor, match.difficulty, analyze = false)?.bestMove
             if (move.equals("resign", ignoreCase = true)) return OpponentDecision.Resign
             val point = move?.let { parsePoint(match.position.size, it) }
             if (point != null && Rules.play(match.position, point, match.frames.subList(0, match.cursor + 1)) != null) {
@@ -81,6 +83,21 @@ class WeiqiOpponent @Inject constructor(
         return response.toAnalysis(frame)
     }
 
+    /** 走棋请求失败一律降级本地引擎,不打断对局;取消请求不触发降级。 */
+    private suspend fun searchOrNull(
+        match: Match,
+        ply: Int,
+        difficulty: Difficulty,
+        analyze: Boolean,
+    ): WeiqiEngineResponse? = try {
+        search(match, ply, difficulty, analyze)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    /** HTTP 错误抛 [GatewayHttpException] 保留状态码与服务端文案,网络异常原样上抛,由调用方分类提示。 */
     private suspend fun search(
         match: Match,
         ply: Int,
@@ -88,14 +105,11 @@ class WeiqiOpponent @Inject constructor(
         analyze: Boolean,
     ): WeiqiEngineResponse? = withContext(ioDispatcher) {
         val path = if (analyze) UrlConstants.WEIQI_ANALYSIS_PROXY_PATH else UrlConstants.WEIQI_ENGINE_PROXY_PATH
-        try {
-            val url = AiRequestUrlResolver.joinUrl(NetworkBuilder.getBaseUrl(), path)
-            val response = api.weiqiSearch(url, request(match, ply, difficulty)).awaitResponse()
-            if (response.isSuccessful) response.body() else null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
+        val url = AiRequestUrlResolver.joinUrl(NetworkBuilder.getBaseUrl(), path)
+        val response = api.weiqiSearch(url, request(match, ply, difficulty)).awaitResponse()
+        when {
+            response.isSuccessful -> response.body()
+            else -> throw GatewayHttpException(HttpErrorBodyParser.parse(response))
         }
     }
 

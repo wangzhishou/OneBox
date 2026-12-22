@@ -158,7 +158,7 @@
     <string name="boardgame_offline_engine_installed">Pesos locales instalados (%1$s), prioridad al modo local</string>
     <string name="boardgame_offline_engine_delete">Eliminar pesos</string>
     <string name="boardgame_offline_engine_delete_confirm_message">Liberará %1$s y volverá al motor gratuito en la nube. Puedes descargarlo de nuevo cuando quieras.</string>
-    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_cloud_badge">Nube</string>
     <string name="boardgame_player_offline_badge">Local</string>
     <string name="boardgame_swap_sides">Cambiar de lado</string>
 </resources>

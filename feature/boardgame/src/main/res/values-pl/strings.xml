@@ -141,7 +141,7 @@
     <string name="boardgame_offline_engine_installed">Wagi offline zainstalowane (%1$s), preferowana gra lokalna</string>
     <string name="boardgame_offline_engine_delete">Usuń wagi</string>
     <string name="boardgame_offline_engine_delete_confirm_message">Zwolni %1$s i wróci do darmowego silnika w chmurze. Możesz pobrać ponownie w dowolnym momencie.</string>
-    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_cloud_badge">Chmura</string>
     <string name="boardgame_player_offline_badge">Lokalny</string>
     <string name="boardgame_swap_sides">Zamień strony</string>
 </resources>

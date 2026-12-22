@@ -157,7 +157,7 @@
     <string name="boardgame_offline_engine_installed">Bobot offline terpasang (%1$s), mode lokal diprioritaskan</string>
     <string name="boardgame_offline_engine_delete">Hapus bobot</string>
     <string name="boardgame_offline_engine_delete_confirm_message">Membebaskan %1$s dan kembali ke mesin cloud gratis. Anda dapat mengunduh ulang kapan saja.</string>
-    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_cloud_badge">Awan</string>
     <string name="boardgame_player_offline_badge">Lokal</string>
     <string name="boardgame_swap_sides">Tukar sisi</string>
 </resources>

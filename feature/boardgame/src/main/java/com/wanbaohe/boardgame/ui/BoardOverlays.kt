@@ -105,6 +105,7 @@ fun BoxScope.BoardStartOverlay(
  *
  * @param emphasizeResult 胜负类结果用主题强调色;和棋等中性结果传 false
  * @param resultColor 胜方身份色(红方/白方等);传了就以它为准,不传走 [emphasizeResult] 的强调色
+ * @param headerEmoji 卡片顶部装饰;人类玩家落败/和棋时调用方应换中性符号,避免替 AI 庆祝
  * @param backLabel/onBack 可选第三按钮(text 样式),不传则不显示
  * @param dismissLabel/onDismiss 可选「先看看棋盘」入口;传了 [onDismiss] 即可关闭浮层就地复盘
  */
@@ -119,6 +120,7 @@ fun BoxScope.BoardGameOverOverlay(
     resultSubtitle: String = "",
     emphasizeResult: Boolean = true,
     resultColor: Color = Color.Unspecified,
+    headerEmoji: String = "🎉 🏆 🎉",
     backLabel: String = "",
     onBack: (() -> Unit)? = null,
     dismissLabel: String = "",
@@ -151,7 +153,7 @@ fun BoxScope.BoardGameOverOverlay(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "🎉 🏆 🎉",
+                    text = headerEmoji,
                     fontSize = 30.sp,
                     textAlign = TextAlign.Center,
                 )

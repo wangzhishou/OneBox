@@ -358,7 +358,7 @@ class WeiqiRouterComponent @AssistedInject constructor(
 
     fun suggestDead() {
         val current = game?.takeIf { it.counting && it.engine == Engine.KATAGO } ?: return
-        transact {
+        transact(R.string.weiqi_analysis_failed) {
             val result = opponent.analyze(current, current.cursor)
             if (result == null) {
                 ActionUtils.showToast(R.string.weiqi_analysis_failed)

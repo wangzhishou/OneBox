@@ -157,7 +157,7 @@
     <string name="boardgame_offline_engine_installed">오프라인 가중치 설치됨(%1$s), 로컬 우선 대국</string>
     <string name="boardgame_offline_engine_delete">가중치 삭제</string>
     <string name="boardgame_offline_engine_delete_confirm_message">%1$s의 저장 공간을 확보하고 무료 클라우드 엔진으로 전환합니다. 언제든 다시 다운로드할 수 있습니다.</string>
-    <string name="boardgame_player_cloud_offline_badge">오프라인 가능</string>
+    <string name="boardgame_player_cloud_badge">클라우드</string>
     <string name="boardgame_player_offline_badge">로컬</string>
     <string name="boardgame_swap_sides">선후공 바꾸기</string>
 </resources>

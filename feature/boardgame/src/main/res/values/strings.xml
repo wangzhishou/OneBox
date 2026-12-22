@@ -158,7 +158,7 @@
     <string name="boardgame_offline_engine_installed">Offline weights installed (%1$s), local play preferred</string>
     <string name="boardgame_offline_engine_delete">Delete weights</string>
     <string name="boardgame_offline_engine_delete_confirm_message">This frees %1$s and falls back to the free cloud engine. You can re-download anytime.</string>
-    <string name="boardgame_player_cloud_offline_badge">Offline</string>
+    <string name="boardgame_player_cloud_badge">Cloud</string>
     <string name="boardgame_player_offline_badge">Local</string>
     <string name="boardgame_swap_sides">Swap sides</string>
 </resources>

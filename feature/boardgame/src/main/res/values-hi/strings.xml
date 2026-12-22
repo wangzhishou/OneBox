@@ -158,7 +158,7 @@
     <string name="boardgame_offline_engine_installed">ऑफ़लाइन वेट्स इंस्टॉल हैं (%1$s), लोकल खेल को प्राथमिकता</string>
     <string name="boardgame_offline_engine_delete">वेट्स हटाएँ</string>
     <string name="boardgame_offline_engine_delete_confirm_message">इससे %1$s खाली होगा और मुफ़्त क्लाउड इंजन पर वापस चला जाएगा। आप कभी भी फिर डाउनलोड कर सकते हैं।</string>
-    <string name="boardgame_player_cloud_offline_badge">ऑफ़लाइन</string>
+    <string name="boardgame_player_cloud_badge">क्लाउड</string>
     <string name="boardgame_player_offline_badge">लोकल</string>
     <string name="boardgame_swap_sides">पक्ष बदलें</string>
 </resources>

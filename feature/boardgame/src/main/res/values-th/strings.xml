@@ -138,7 +138,7 @@
     <string name="boardgame_offline_engine_installed">ติดตั้งไฟล์ออฟไลน์แล้ว (%1$s) เน้นเล่นในเครื่อง</string>
     <string name="boardgame_offline_engine_delete">ลบไฟล์ออฟไลน์</string>
     <string name="boardgame_offline_engine_delete_confirm_message">จะคืนพื้นที่ %1$s และกลับไปใช้เอนจินคลาวด์ฟรี สามารถดาวน์โหลดใหม่ได้ทุกเมื่อ</string>
-    <string name="boardgame_player_cloud_offline_badge">ออฟไลน์</string>
+    <string name="boardgame_player_cloud_badge">คลาวด์</string>
     <string name="boardgame_player_offline_badge">ในเครื่อง</string>
     <string name="boardgame_swap_sides">สลับฝั่ง</string>
 </resources>

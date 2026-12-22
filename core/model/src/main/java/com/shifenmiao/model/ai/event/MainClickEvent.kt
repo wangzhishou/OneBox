@@ -46,4 +46,5 @@ enum class MainClickEventFrom(val value: String) {
     AI_PROMPT_CREATE("AiPromptCreate"),
     VOICE_STUDIO("VoiceStudio"),
     DECISION_WHEEL("DecisionWheel"),
+    WEIQI("Weiqi"),
 }

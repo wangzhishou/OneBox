@@ -54,6 +54,7 @@ import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 
 
 /**
@@ -280,10 +281,24 @@ private fun VsBadge(
             .padding(horizontal = if (emphasized) 12.dp else 10.dp, vertical = if (emphasized) 6.dp else 4.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            // 可点按时给出可见的换手图标,仅靠强调底色无法传达 VS 胶囊能点。
+            if (onClick != null) {
+                Icon(
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSwapHoriz,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+        }
     }
 }

@@ -160,7 +160,7 @@
     <string name="boardgame_offline_engine_installed">Офлайн-веса установлены (%1$s), приоритет локальной игры</string>
     <string name="boardgame_offline_engine_delete">Удалить веса</string>
     <string name="boardgame_offline_engine_delete_confirm_message">Освободит %1$s и вернёт бесплатный облачный движок. Загрузить снова можно в любой момент.</string>
-    <string name="boardgame_player_cloud_offline_badge">Офлайн</string>
+    <string name="boardgame_player_cloud_badge">Облако</string>
     <string name="boardgame_player_offline_badge">Локально</string>
     <string name="boardgame_swap_sides">Поменять стороны</string>
 </resources>

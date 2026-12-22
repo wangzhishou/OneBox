@@ -123,7 +123,7 @@ private fun Players(
         val statusBadge = when {
             !isAiSide || !localEnginePackaged -> ""
             localEngineInstalled -> stringResource(B.string.boardgame_player_offline_badge)
-            else -> stringResource(B.string.boardgame_player_cloud_offline_badge)
+            else -> stringResource(B.string.boardgame_player_cloud_badge)
         }
         return PlayerBarData(
             name = playerName(mode, side),
@@ -217,6 +217,12 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
                 match == null -> BoardStartOverlay(stringResource(B.string.boardgame_start_play), component::start)
                 match.result.isNotEmpty() && component.showResult -> BoardGameOverOverlay(
                     resultTitle = resultLabel(match.result),
+                    headerEmoji = when {
+                        match.result == "0" -> "🤝"
+                        // 人机模式人类落败时不替 AI 庆祝。
+                        match.result.first() == mode.ai -> "🏁"
+                        else -> "🎉 🏆 🎉"
+                    },
                     restartLabel = stringResource(B.string.boardgame_game_over_play_again),
                     reviewLabel = stringResource(B.string.boardgame_game_over_review),
                     backLabel = stringResource(B.string.boardgame_game_over_back),

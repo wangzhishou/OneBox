@@ -157,7 +157,7 @@
     <string name="boardgame_offline_engine_installed">Poids hors ligne installés (%1$s), jeu local prioritaire</string>
     <string name="boardgame_offline_engine_delete">Supprimer les poids</string>
     <string name="boardgame_offline_engine_delete_confirm_message">Libère %1$s et revient au moteur cloud gratuit. Vous pourrez les retélécharger à tout moment.</string>
-    <string name="boardgame_player_cloud_offline_badge">Hors ligne</string>
+    <string name="boardgame_player_cloud_badge">Cloud</string>
     <string name="boardgame_player_offline_badge">Local</string>
     <string name="boardgame_swap_sides">Inverser les camps</string>
 </resources>

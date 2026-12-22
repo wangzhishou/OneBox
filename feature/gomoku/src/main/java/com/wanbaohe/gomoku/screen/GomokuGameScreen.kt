@@ -415,7 +415,7 @@ private fun gomokuPlayerData(
     val statusBadge = when {
         type != PlayerType.LLM || !localEnginePackaged -> ""
         localEngineInstalled -> stringResource(BoardGameR.string.boardgame_player_offline_badge)
-        else -> stringResource(BoardGameR.string.boardgame_player_cloud_offline_badge)
+        else -> stringResource(BoardGameR.string.boardgame_player_cloud_badge)
     }
     return PlayerBarData(
         name = name, subtitle = if (detail.isBlank()) sideName else "$sideName · $detail",

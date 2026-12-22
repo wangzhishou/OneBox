@@ -34,11 +34,19 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
+import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.ParsedHttpError
 import com.wanbaohe.weiqi.data.Analysis
 import com.wanbaohe.weiqi.data.largestDrop
 import com.wanbaohe.weiqi.domain.*
 import com.wanbaohe.weiqi.router.WeiqiRouterComponent
+import kotlinx.coroutines.CancellationException
 import kotlin.math.roundToInt
 
 /** 仅在用户点选后请求。全局复盘串行运行，退出页面即取消，手动浏览不产生请求。 */
@@ -51,16 +59,28 @@ internal fun AnalysisPanel(
 ) {
     val ply = component.ply
     var request by remember(match) { mutableStateOf<IntRange?>(null) }
+    var gatewayError by remember(match) { mutableStateOf<ParsedHttpError?>(null) }
     var failed by remember(match) { mutableStateOf(false) }
     val range = request
     LaunchedEffect(range, component.active) {
         if (range == null) return@LaunchedEffect
         if (component.active) {
             failed = false
+            gatewayError = null
             for (index in range) {
                 val full = range.first != range.last
                 if (full && index in results) continue
-                val value = component.analysis(match, index, quick = full)
+                val value = try {
+                    component.analysis(match, index, quick = full)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: GatewayHttpException) {
+                    gatewayError = e.error
+                    break
+                } catch (_: Exception) {
+                    failed = true
+                    break
+                }
                 if (value == null) {
                     failed = true
                     break
@@ -89,9 +109,33 @@ internal fun AnalysisPanel(
             }
         }
     }
-    if (failed) {
-        Text(stringResource(R.string.weiqi_analysis_failed), color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodySmall)
+    if (failed || gatewayError != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val error = gatewayError
+            val message = when {
+                error == null -> stringResource(R.string.weiqi_analysis_failed)
+                error.isPointsInsufficient -> stringResource(R.string.no_points)
+                error.isContactVerificationRequired -> stringResource(R.string.verify_contact_ai_desc)
+                error.hasServerMessage -> error.message
+                else -> stringResource(R.string.weiqi_analysis_failed)
+            }
+            Text(message, color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall)
+            if (error != null && error.isPointsInsufficient) {
+                GlassFilterChip(false, {
+                    AppEventBus.emit(MainClickEvent(from = MainClickEventFrom.WEIQI, type = MainShowType.BUY_COFFEE))
+                }, label = { Text(stringResource(R.string.buy_coffee_title)) })
+            }
+            if (error != null && error.isContactVerificationRequired) {
+                GlassFilterChip(false, {
+                    AppEventBus.emit(VerifyContactEvent(source = "WeiqiAnalysis"))
+                }, label = { Text(stringResource(R.string.identity_verification)) })
+            }
+        }
     }
     if (results.size > 1) {
         WinRateChart(results, match.cursor, ply, seek)
