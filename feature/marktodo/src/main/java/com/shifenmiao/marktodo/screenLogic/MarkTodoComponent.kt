@@ -89,7 +89,8 @@ class MarkTodoComponent @AssistedInject internal constructor(
                     ?: TaskSortMode.MANUAL,
                 ascending = prefs.decodeBool(KEY_SORT_ASCENDING, true),
             ),
-            isGridView = prefs.decodeBool(KEY_GRID_VIEW, false),
+            // 首次进入默认网格（瀑布流双列），用户手动切换后的偏好仍按 MMKV 存的值走
+            isGridView = prefs.decodeBool(KEY_GRID_VIEW, true),
         )
     )
     val uiState: StateFlow<MarkTodoUiState> = _uiState.asStateFlow()
