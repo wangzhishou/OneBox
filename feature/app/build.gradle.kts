@@ -114,6 +114,7 @@ dependencies {
     implementation(projects.feature.householdItems)
     implementation(projects.feature.period)
     implementation(projects.feature.loanCalculator)
+    implementation(projects.feature.moneyNotes)
     implementation(projects.feature.lifetime)
     implementation(projects.feature.cameraWatermark)
     implementation(projects.feature.selfieLight)
