@@ -19,7 +19,9 @@
 
 package com.wanbaohe.profile.screen
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.R
@@ -52,6 +54,7 @@ fun BuyCoffeeDialogModalSheet(
         enableBackHandler = true,
     ) {
         BuyCoffeeBody(
+            modifier = Modifier.navigationBarsPadding(),
             loginComponent = loginComponent,
             payComponent = payComponent,
             onNavigateToAdWatch = {
