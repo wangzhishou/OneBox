@@ -19,17 +19,22 @@
 
 package com.shifenmiao.ai.component
 
+import com.shifenmiao.model.ai.tool.ConversationToolPolicy
 import com.shifenmiao.model.ai.tool.ToolCatalogItem
 
 /**
  * 工具中心面板状态：
- * 聚合会话选择和工具目录，供聊天页工具面板直接渲染。
+ * 聚合三态会话策略（自动按需 / 常驻首轮 / 已禁用）和工具目录，供聊天页工具面板直接渲染。
  */
 data class ToolCenterUiState(
     val isLoading: Boolean = false,
     val allTools: List<ToolCatalogItem> = emptyList(),
     val bootstrapToolNames: List<String> = emptyList(),
-    val enabledToolNames: List<String> = emptyList(),
+    /** 常驻首轮（Pin）工具集合 */
+    val pinnedToolNames: List<String> = emptyList(),
+    /** 明确禁用（Block）工具集合，彻底从发现与执行中屏蔽 */
+    val disabledToolNames: List<String> = emptyList(),
+    val maxPinnedTools: Int = ConversationToolPolicy.MAX_PINNED_TOOLS,
     val systemToolNames: List<String> = emptyList(),
     val disabledSystemToolTitles: List<String> = emptyList(),
     /** 会话级记忆开关（仅会话表值，不含全局） */

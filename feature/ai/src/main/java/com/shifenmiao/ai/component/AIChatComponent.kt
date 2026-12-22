@@ -81,6 +81,7 @@ import com.shifenmiao.model.ai.resolveChatMode
 import com.shifenmiao.model.ai.MessageUIState
 import com.shifenmiao.model.ai.RoleType
 import com.shifenmiao.model.ai.ToolDefinition
+import com.shifenmiao.model.ai.tool.ToolPolicyMode
 import com.shifenmiao.model.ai.Usage
 import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainClickEventFrom
@@ -462,11 +463,11 @@ open class AIChatComponent @AssistedInject internal constructor(
 
     fun refreshToolCenter() = agentLoopOrchestrator.refreshToolCenter()
 
-    fun setToolEnabled(toolName: String, enabled: Boolean) =
-        agentLoopOrchestrator.setToolEnabled(toolName, enabled)
+    fun setToolMode(toolName: String, mode: ToolPolicyMode) =
+        agentLoopOrchestrator.setToolMode(toolName, mode)
 
-    fun setToolsEnabled(toolNames: List<String>, enabled: Boolean) =
-        agentLoopOrchestrator.setToolsEnabled(toolNames, enabled)
+    fun setToolsMode(toolNames: List<String>, mode: ToolPolicyMode) =
+        agentLoopOrchestrator.setToolsMode(toolNames, mode)
 
     fun setMemoryEnabled(enabled: Boolean) =
         agentLoopOrchestrator.setMemoryEnabled(enabled)

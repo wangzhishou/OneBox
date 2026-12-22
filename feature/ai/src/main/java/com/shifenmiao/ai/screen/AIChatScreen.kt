@@ -87,11 +87,16 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ai.AIModelsPickerBottomSheet
 import com.shifenmiao.common.ui.rememberMarkdownCodeActions
 import com.shifenmiao.core.R
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import com.shifenmiao.model.ai.AIChatMode
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.model.ai.resolveChatMode
+import com.shifenmiao.model.ai.supportsChatModeSelection
+import com.wanbaohe.ai.ui.ChatRuntimeStatusBar
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.image.ImageViewerInfo
 import com.shifenmiao.model.state.ChatUIState
@@ -361,6 +366,28 @@ fun ChatContent(
                     chatInputComponent.onInputTextChange(suggestion)
                 }
             )
+            if (!isEditorHistory && chatUIState.pageState != PageState.INITIALIZING) {
+                ChatRuntimeStatusBar(
+                    currentEngine = currentAIEngine,
+                    currentModel = currentAIModel,
+                    chatMode = chatMode,
+                    showModeToggle = conversation.value.supportsChatModeSelection(),
+                    modeToggleEnabled = !chatUIState.chatActive,
+                    isChatMode = isChatMode,
+                    toolCenterUiState = toolCenterUiState,
+                    onSwitchModel = chatInputComponent::showModelPicker,
+                    onToggleChatMode = {
+                        val nextMode = if (chatMode == AIChatMode.AGENT) {
+                            AIChatMode.CHAT
+                        } else {
+                            AIChatMode.AGENT
+                        }
+                        aiChatComponent.setChatMode(nextMode)
+                    },
+                    onOpenToolCenter = { showToolCenter = true },
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             if (!isEditorHistory) NewChatInput(
                 chatUIState = chatUIState,
                 conversation = conversation,
@@ -369,7 +396,7 @@ fun ChatContent(
                 chatInputComponent = chatInputComponent,
                 chatMode = chatMode,
                 onChatModeSelected = aiChatComponent::setChatMode,
-                enabledToolCount = toolCenterUiState.enabledToolNames.size,
+                enabledToolCount = toolCenterUiState.pinnedToolNames.size,
                 onShowToolCenter = {
                     showToolCenter = true
                 },
@@ -455,11 +482,11 @@ fun ChatContent(
             visible = showToolCenter && !isChatMode,
             uiState = toolCenterUiState,
             onDismiss = { showToolCenter = false },
-            onToggleTool = { toolName, enabled ->
-                aiChatComponent.setToolEnabled(toolName, enabled)
+            onToolModeChange = { toolName, mode ->
+                aiChatComponent.setToolMode(toolName, mode)
             },
-            onToggleTools = { toolNames, enabled ->
-                aiChatComponent.setToolsEnabled(toolNames, enabled)
+            onToolsModeChange = { toolNames, mode ->
+                aiChatComponent.setToolsMode(toolNames, mode)
             },
             onToggleMemory = { enabled ->
                 aiChatComponent.setMemoryEnabled(enabled)
@@ -471,6 +498,7 @@ fun ChatContent(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChatMessagesList(
     modifier: Modifier = Modifier,
@@ -523,9 +551,11 @@ fun ChatMessagesList(
             selectionState = selectionState,
             modifier = modifier,
         ) {
+            val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = lazyListState,
+                cacheWindow = cacheWindow,
                 reverseLayout = !isPromptOnly,
                 contentPadding = PaddingValues(
                     horizontal = AppTheme.dimens.pageHorizontal,

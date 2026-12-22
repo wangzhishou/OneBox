@@ -94,7 +94,10 @@ class PromptAssemblyService(
                 add(UseSkillTool.TOOL_NAME)
             }
         }
-        val toolNames = (effectiveConfig.boundToolNames.orEmpty() + selectedNames + implicitToolNames).distinct()
+        val disabledNames = effectiveConfig.disabledToolNames
+        val toolNames = (effectiveConfig.boundToolNames.orEmpty() + selectedNames + implicitToolNames)
+            .filterNot { it in disabledNames }
+            .distinct()
 
         if (toolNames.isEmpty()) return null
         val tools = agentLoopExecutor.toolRegistry.getToolDefinitions(toolNames.toSet())
@@ -182,10 +185,13 @@ class PromptAssemblyService(
             .filter { it in discoveryToolNames }
             .toSet()
 
+        val disabledNames = toolConfigResolver.resolve().disabledToolNames
+
         // Step 2: 从发现类工具的成功结果中提取推荐的工具名称
-        // 校验范围使用工具目录，支持动态扩展未在策略中的工具
+        // 校验范围使用工具目录，同时严格过滤会话级禁用黑名单
         val catalogNames = agentToolRegistry.getVisibleTools()
             .map { it.name }
+            .filterNot { it in disabledNames }
             .toSet()
         val discoveredNames = results
             .filter { (call, result) ->

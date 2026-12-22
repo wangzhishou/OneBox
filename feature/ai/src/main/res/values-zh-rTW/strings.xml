@@ -1082,4 +1082,22 @@
     <string name="agent_tool_generate_text_card_failed">生成圖文卡片失敗：%1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">開啟圖文卡片</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">開啟圖文卡片繼續調整樣式或信紙</string>
+
+    <string name="agent_tool_gate_disabled">工具「%1$s」已在目前對話中停用。</string>
+    <string name="ai_tools_mode_auto_short">自動</string>
+    <string name="ai_tools_mode_pinned_short">常駐</string>
+    <string name="ai_tools_mode_disabled_short">停用</string>
+    <string name="ai_tools_summary_three_state">預設依需求自動發現 · 常駐 %1$d/%2$d · 已停用 %3$d</string>
+    <string name="ai_tools_pin_limit_reached">首輪最多常駐 %1$d 個工具，其餘由 Agent 依需求自動發現</string>
+    <string name="ai_tools_reset_auto">全部自動</string>
+    <string name="ai_tools_block_group">全部停用</string>
+    <string name="ai_chat_status_web_search">聯網</string>
+    <string name="ai_chat_status_reasoning">思考</string>
+    <string name="ai_chat_status_tools_auto">工具</string>
+    <string name="ai_chat_status_tools_pinned">工具 · %1$d</string>
+    <string name="ai_chat_status_memory">記憶</string>
+    <string name="ai_chat_agent_tools_unsupported_hint">目前模型不支援工具呼叫，Agent 自動執行暫不可用</string>
+    <string name="ai_chat_agent_switch_tool_model">切換模型</string>
+    <string name="ai_chat_agent_compact_subtitle">自動呼叫萬寶盒工具，幫你記錄、查資料與處理檔案</string>
+    <string name="ai_chat_chat_compact_subtitle">直接對話問答、潤飾文案與腦力激盪</string>
 </resources>

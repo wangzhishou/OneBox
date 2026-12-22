@@ -1077,4 +1077,22 @@
     <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
+
+    <string name="agent_tool_gate_disabled">L'outil « %1$s » est désactivé dans cette conversation.</string>
+    <string name="ai_tools_mode_auto_short">Auto</string>
+    <string name="ai_tools_mode_pinned_short">Épinglé</string>
+    <string name="ai_tools_mode_disabled_short">Bloqué</string>
+    <string name="ai_tools_summary_three_state">Découverte auto à la demande · Épinglés %1$d/%2$d · Bloqués %3$d</string>
+    <string name="ai_tools_pin_limit_reached">Jusqu'à %1$d outils peuvent être épinglés au premier tour</string>
+    <string name="ai_tools_reset_auto">Tout en auto</string>
+    <string name="ai_tools_block_group">Tout bloquer</string>
+    <string name="ai_chat_status_web_search">Web</string>
+    <string name="ai_chat_status_reasoning">Réflexion</string>
+    <string name="ai_chat_status_tools_auto">Outils</string>
+    <string name="ai_chat_status_tools_pinned">Outils · %1$d</string>
+    <string name="ai_chat_status_memory">Mémoire</string>
+    <string name="ai_chat_agent_tools_unsupported_hint">Le modèle actuel ne prend pas en charge les outils ; actions Agent indisponibles</string>
+    <string name="ai_chat_agent_switch_tool_model">Changer</string>
+    <string name="ai_chat_agent_compact_subtitle">Planifier et exécuter les outils OneBox pour vos tâches et fichiers</string>
+    <string name="ai_chat_chat_compact_subtitle">Questions directes, rédaction et brainstorming</string>
 </resources>

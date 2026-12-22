@@ -1080,4 +1080,22 @@
     <string name="agent_tool_generate_text_card_failed">テキストカードの生成に失敗しました：%1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">テキストカードを開く</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">テキストカードを開いてスタイルや便箋を調整</string>
+
+    <string name="agent_tool_gate_disabled">ツール「%1$s」はこの会話で無効になっています。</string>
+    <string name="ai_tools_mode_auto_short">自動</string>
+    <string name="ai_tools_mode_pinned_short">固定</string>
+    <string name="ai_tools_mode_disabled_short">無効</string>
+    <string name="ai_tools_summary_three_state">必要に応じて自動検出 · 固定 %1$d/%2$d · 無効 %3$d</string>
+    <string name="ai_tools_pin_limit_reached">初回に固定できるツールは最大 %1$d 個です</string>
+    <string name="ai_tools_reset_auto">すべて自動</string>
+    <string name="ai_tools_block_group">すべて無効</string>
+    <string name="ai_chat_status_web_search">検索</string>
+    <string name="ai_chat_status_reasoning">思考</string>
+    <string name="ai_chat_status_tools_auto">ツール</string>
+    <string name="ai_chat_status_tools_pinned">ツール · %1$d</string>
+    <string name="ai_chat_status_memory">メモリ</string>
+    <string name="ai_chat_agent_tools_unsupported_hint">現在のモデルはツール呼び出し非対応のため、Agent 実行は利用できません</string>
+    <string name="ai_chat_agent_switch_tool_model">切替</string>
+    <string name="ai_chat_agent_compact_subtitle">OneBox ツールを自動連携し、記録・調査・ファイル処理を実行</string>
+    <string name="ai_chat_chat_compact_subtitle">シンプルな質問応答、文章作成、アイデア出し</string>
 </resources>

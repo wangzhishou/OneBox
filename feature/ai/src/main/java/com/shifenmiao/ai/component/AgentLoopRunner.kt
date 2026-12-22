@@ -55,6 +55,7 @@ import com.t8rin.logger.makeLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.onEach
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Agent Loop 执行器 —— 负责 Agent Loop 的核心执行循环。
@@ -145,6 +146,7 @@ class AgentLoopRunner(
         tools: List<ToolDefinition>?,
         chatMode: AIChatMode,
         conversationId: String,
+        disabledToolNames: Set<String> = emptySet(),
         completionIdProvider: () -> String,
         answerProvider: () -> String,
         reasoningContentProvider: () -> String,
@@ -173,8 +175,9 @@ class AgentLoopRunner(
 
         val allToolCallResults = mutableListOf<Pair<ToolCall, AgentToolResult>>()
         val allStepDescriptors = mutableListOf<ToolStepDescriptor>()
-        val allStepStatuses = linkedMapOf<String, ExecutionStepStatus>()
-        val allStepResults = linkedMapOf<String, String>()
+        // 并行工具在 coroutineScope { async { ... } } 中并发触发回调，必须使用线程安全 Map
+        val allStepStatuses = ConcurrentHashMap<String, ExecutionStepStatus>()
+        val allStepResults = ConcurrentHashMap<String, String>()
         var activeTools = tools
 
         // P0 #1+#13: 跨回合跟踪"已被 LLM context 消费过的" answer / reasoning 文本快照,
@@ -203,6 +206,7 @@ class AgentLoopRunner(
                     interactionOwnerId = interactionOwnerId,
                     callbackRouter = callbackRouter,
                     conversationId = conversationId,
+                    disabledToolNames = disabledToolNames,
                     completionIdProvider = completionIdProvider,
                     answerProvider = answerProvider,
                     reasoningContentProvider = reasoningContentProvider,
@@ -371,11 +375,12 @@ class AgentLoopRunner(
         activeTools: List<ToolDefinition>?,
         allToolCallResults: MutableList<Pair<ToolCall, AgentToolResult>>,
         allStepDescriptors: MutableList<ToolStepDescriptor>,
-        allStepStatuses: LinkedHashMap<String, ExecutionStepStatus>,
-        allStepResults: LinkedHashMap<String, String>,
+        allStepStatuses: ConcurrentHashMap<String, ExecutionStepStatus>,
+        allStepResults: ConcurrentHashMap<String, String>,
         interactionOwnerId: String,
         callbackRouter: com.shifenmiao.ai.agent.callback.ToolCallbackRouter,
         conversationId: String,
+        disabledToolNames: Set<String> = emptySet(),
         completionIdProvider: () -> String,
         answerProvider: () -> String,
         reasoningContentProvider: () -> String,
@@ -406,7 +411,12 @@ class AgentLoopRunner(
         val visibleStepDescriptors = allStepDescriptors.toList()
 
         fun buildVisibleExecutionSteps(finalStepStatus: ExecutionStepStatus) =
-            buildExecutionSteps(visibleStepDescriptors, stepStatuses, stepResults, finalStepStatus)
+            buildExecutionSteps(
+                visibleStepDescriptors,
+                HashMap(stepStatuses),
+                HashMap(stepResults),
+                finalStepStatus
+            )
 
         callback.onShowExecuting(
             completedToolCalls, null, null, iteration,
@@ -420,6 +430,7 @@ class AgentLoopRunner(
             completionId = completionIdProvider(),
             interactionOwnerId = interactionOwnerId,
             callbackRouter = callbackRouter,
+            disabledToolNames = disabledToolNames,
             isShuttingDown = isShuttingDownProvider,
             onToolStarted = { toolCall ->
                 callback.onResetStreamWatchdog()
@@ -488,20 +499,22 @@ class AgentLoopRunner(
             iteration = iteration,
             activeTools = nextActiveTools,
             toolResultMessages = results.map { (toolCall, result) ->
+                val truncatedResult = ToolResultTruncator.truncate(
+                    result,
+                    maxChars = effectiveToolResultMaxChars(
+                        toolName = toolCall.function.name,
+                        contextWindowTokens = contextWindowTokens,
+                    )
+                )
                 LlmMessage.createToolResultMessage(
                     toolCallId = toolCall.id,
                     toolName = toolCall.function.name,
-                    content = ToolResultTruncator.truncate(
-                        result,
-                        maxChars = effectiveToolResultMaxChars(
-                            toolName = toolCall.function.name,
-                            contextWindowTokens = contextWindowTokens,
-                        )
-                    ).content,
+                    content = truncatedResult.content,
+                    imageUrls = extractImageUrls(truncatedResult.multiModalAttachments),
                 )
             },
             stepDescriptors = visibleStepDescriptors,
-            stepStatuses = stepStatuses,
+            stepStatuses = stepStatuses.toMap(),
         )
     }
 
@@ -857,7 +870,7 @@ class AgentLoopRunner(
         val activeTools: List<ToolDefinition>?,
         val toolResultMessages: List<LlmMessage>,
         val stepDescriptors: List<ToolStepDescriptor>,
-        val stepStatuses: LinkedHashMap<String, ExecutionStepStatus>,
+        val stepStatuses: Map<String, ExecutionStepStatus>,
     )
 
     data class ToolStepDescriptor(

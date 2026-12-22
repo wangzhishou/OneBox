@@ -1080,4 +1080,22 @@
     <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
+
+    <string name="agent_tool_gate_disabled">الأداة «%1$s» معطّلة في هذه المحادثة.</string>
+    <string name="ai_tools_mode_auto_short">تلقائي</string>
+    <string name="ai_tools_mode_pinned_short">تثبيت</string>
+    <string name="ai_tools_mode_disabled_short">حظر</string>
+    <string name="ai_tools_summary_three_state">اكتشاف تلقائي عند الحاجة · مثبت %1$d/%2$d · محظور %3$d</string>
+    <string name="ai_tools_pin_limit_reached">يمكن تثبيت ما يصل إلى %1$d أداة في الجولة الأولى</string>
+    <string name="ai_tools_reset_auto">الكل تلقائي</string>
+    <string name="ai_tools_block_group">حظر الكل</string>
+    <string name="ai_chat_status_web_search">الويب</string>
+    <string name="ai_chat_status_reasoning">تفكير</string>
+    <string name="ai_chat_status_tools_auto">الأدوات</string>
+    <string name="ai_chat_status_tools_pinned">الأدوات · %1$d</string>
+    <string name="ai_chat_status_memory">الذاكرة</string>
+    <string name="ai_chat_agent_tools_unsupported_hint">النموذج الحالي لا يدعم استدعاء الأدوات؛ إجراءات الوكيل غير متاحة</string>
+    <string name="ai_chat_agent_switch_tool_model">تبديل</string>
+    <string name="ai_chat_agent_compact_subtitle">تخطيط وتشغيل أدوات OneBox تلقائياً للمهام والسجلات والملفات</string>
+    <string name="ai_chat_chat_compact_subtitle">أسئلة مباشرة، كتابة، وعصف ذهني</string>
 </resources>

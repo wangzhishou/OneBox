@@ -19,10 +19,14 @@
 
 package com.shifenmiao.ai.ui
 
+import android.icu.text.ListFormatter
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexAlignItems
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,11 +61,13 @@ import com.shifenmiao.ai.component.ToolCenterUiState
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.tool.ToolCatalogItem
 import com.shifenmiao.model.ai.tool.ToolCategory
+import com.shifenmiao.model.ai.tool.ToolPolicyMode
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
@@ -70,6 +76,7 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
+import java.util.Locale
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -78,8 +85,8 @@ fun ToolCenterBottomSheet(
     visible: Boolean,
     uiState: ToolCenterUiState,
     onDismiss: () -> Unit,
-    onToggleTool: (String, Boolean) -> Unit,
-    onToggleTools: (List<String>, Boolean) -> Unit,
+    onToolModeChange: (String, ToolPolicyMode) -> Unit,
+    onToolsModeChange: (List<String>, ToolPolicyMode) -> Unit,
     onToggleMemory: (Boolean) -> Unit,
     onToggleSkill: (Boolean) -> Unit
 ) {
@@ -91,60 +98,57 @@ fun ToolCenterBottomSheet(
     var pendingSystemToolDisable by remember { mutableStateOf<ToolCatalogItem?>(null) }
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
 
-    val enabledSet = uiState.enabledToolNames.toSet()
-    val availableCategories =
-        remember(uiState.allTools) { uiState.allTools.map { it.category }.distinct() }
-    val filteredTools = uiState.allTools.filter { tool ->
-        val matchCategory = selectedCategory == null || tool.category == selectedCategory
-        val matchQuery = searchQuery.isBlank() ||
-                tool.title.contains(searchQuery, ignoreCase = true) ||
-                tool.summary.contains(searchQuery, ignoreCase = true) ||
-                tool.keywords.any { it.contains(searchQuery, ignoreCase = true) }
-        matchCategory && matchQuery
+    val pinnedSet = remember(uiState.pinnedToolNames) { uiState.pinnedToolNames.toSet() }
+    val disabledSet = remember(uiState.disabledToolNames) { uiState.disabledToolNames.toSet() }
+    val systemSet = remember(uiState.systemToolNames) { uiState.systemToolNames.toSet() }
+    val availableCategories = remember(uiState.allTools) {
+        uiState.allTools.map { it.category }.distinct()
     }
-    val sortedTools = filteredTools.sortedWith(
-        compareByDescending<ToolCatalogItem> { it.name in enabledSet }
-            .thenBy { if (it.name in uiState.systemToolNames) 0 else 1 }
-            .thenBy { it.sortOrder }
-            .thenBy { it.title }
-    )
-    val filteredToolNames = sortedTools.map { it.name }
-    val deselectableToolNames = sortedTools
-        .map { it.name }
-        .filterNot { it in uiState.systemToolNames }
-    val hasSystemToolsInCurrentResult = sortedTools.any { it.name in uiState.systemToolNames }
-    val canEnableAll = filteredToolNames.any { it !in enabledSet }
-    val canDisableAll = deselectableToolNames.any { it in enabledSet }
+    val sortedTools = remember(uiState.allTools, selectedCategory, searchQuery, pinnedSet, disabledSet, systemSet) {
+        uiState.allTools
+            .filter { tool ->
+                val matchCategory = selectedCategory == null || tool.category == selectedCategory
+                val matchQuery = searchQuery.isBlank() ||
+                    tool.title.contains(searchQuery, ignoreCase = true) ||
+                    tool.summary.contains(searchQuery, ignoreCase = true) ||
+                    tool.keywords.any { it.contains(searchQuery, ignoreCase = true) }
+                matchCategory && matchQuery
+            }
+            .sortedWith(
+                compareBy<ToolCatalogItem> { tool ->
+                    when {
+                        tool.name in pinnedSet -> 0
+                        tool.name in disabledSet -> 2
+                        else -> 1
+                    }
+                }
+                    .thenBy { if (it.name in systemSet) 0 else 1 }
+                    .thenBy { it.sortOrder }
+                    .thenBy { it.title }
+            )
+    }
+    val resettableToolNames = remember(sortedTools, systemSet, pinnedSet, disabledSet) {
+        sortedTools
+            .filter { it.name !in systemSet && (it.name in pinnedSet || it.name in disabledSet) }
+            .map { it.name }
+    }
+    val blockableToolNames = remember(sortedTools, systemSet, disabledSet) {
+        sortedTools
+            .filter { it.name !in systemSet && it.name !in disabledSet }
+            .map { it.name }
+    }
     val headerTitle = when {
         searchQuery.isNotBlank() -> stringResource(R.string.ai_tools_filtered)
         selectedCategory != null -> selectedCategory!!.displayName()
         else -> stringResource(R.string.ai_tools_all)
     }
-    val selectAllLabel = when {
-        searchQuery.isNotBlank() -> stringResource(R.string.ai_tools_select_filtered)
-        selectedCategory != null -> stringResource(R.string.ai_tools_select_group)
-        else -> stringResource(R.string.ai_tools_select_all)
-    }
-    val deselectAllLabel = when {
-        hasSystemToolsInCurrentResult && searchQuery.isNotBlank() -> stringResource(R.string.ai_tools_deselect_all_regular)
-        hasSystemToolsInCurrentResult && selectedCategory != null -> stringResource(R.string.ai_tools_deselect_all_regular)
-        hasSystemToolsInCurrentResult -> stringResource(R.string.ai_tools_deselect_all_regular)
-        searchQuery.isNotBlank() -> stringResource(R.string.ai_tools_deselect_filtered)
-        selectedCategory != null -> stringResource(R.string.ai_tools_deselect_group)
-        else -> stringResource(R.string.ai_tools_deselect_all)
-    }
 
-    fun handleToggle(tool: ToolCatalogItem, enabled: Boolean) {
-        if (!enabled && tool.name in uiState.systemToolNames) {
+    fun handleModeChange(tool: ToolCatalogItem, targetMode: ToolPolicyMode) {
+        if (targetMode == ToolPolicyMode.DISABLED && tool.name in systemSet) {
             pendingSystemToolDisable = tool
         } else {
-            onToggleTool(tool.name, enabled)
+            onToolModeChange(tool.name, targetMode)
         }
-    }
-
-    fun handleBulkToggle(toolNames: List<String>, enable: Boolean) {
-        if (toolNames.isEmpty()) return
-        onToggleTools(toolNames, enable)
     }
 
     EnhancedModalBottomSheet(
@@ -179,10 +183,14 @@ fun ToolCenterBottomSheet(
                         )
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
+                    val formattedDisabledSystemTools = remember(uiState.disabledSystemToolTitles) {
+                        ListFormatter.getInstance(Locale.getDefault())
+                            .format(uiState.disabledSystemToolTitles)
+                    }
                     Text(
                         text = stringResource(
                             R.string.ai_tools_system_tools_warning,
-                            uiState.disabledSystemToolTitles.joinToString("、")
+                            formattedDisabledSystemTools
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer
@@ -190,21 +198,16 @@ fun ToolCenterBottomSheet(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (uiState.enabledToolNames.isNotEmpty()) {
-                        stringResource(R.string.ai_tools_enabled_count, uiState.enabledToolNames.size)
-                    } else {
-                        stringResource(R.string.ai_tools_none_enabled)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = stringResource(
+                    AiR.string.ai_tools_summary_three_state,
+                    uiState.pinnedToolNames.size,
+                    uiState.maxPinnedTools,
+                    uiState.disabledToolNames.size,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             if (uiState.isLoading) {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -282,12 +285,20 @@ fun ToolCenterBottomSheet(
                     item(key = "all_header", contentType = "section_header") {
                         SectionHeader(
                             title = headerTitle,
-                            selectAllLabel = selectAllLabel,
-                            deselectAllLabel = deselectAllLabel,
-                            canEnableAll = canEnableAll,
-                            canDisableAll = canDisableAll,
-                            onSelectAll = { handleBulkToggle(filteredToolNames, true) },
-                            onDeselectAll = { handleBulkToggle(deselectableToolNames, false) }
+                            resetLabel = stringResource(AiR.string.ai_tools_reset_auto),
+                            blockLabel = stringResource(AiR.string.ai_tools_block_group),
+                            canReset = resettableToolNames.isNotEmpty(),
+                            canBlock = blockableToolNames.isNotEmpty(),
+                            onResetAll = {
+                                if (resettableToolNames.isNotEmpty()) {
+                                    onToolsModeChange(resettableToolNames, ToolPolicyMode.AUTO)
+                                }
+                            },
+                            onBlockAll = {
+                                if (blockableToolNames.isNotEmpty()) {
+                                    onToolsModeChange(blockableToolNames, ToolPolicyMode.DISABLED)
+                                }
+                            },
                         )
                     }
                 }
@@ -297,11 +308,16 @@ fun ToolCenterBottomSheet(
                     key = { it.name },
                     contentType = { "tool_row" },
                 ) { tool ->
+                    val currentMode = when {
+                        tool.name in disabledSet -> ToolPolicyMode.DISABLED
+                        tool.name in pinnedSet -> ToolPolicyMode.PINNED
+                        else -> ToolPolicyMode.AUTO
+                    }
                     ToolRow(
                         tool = tool,
-                        enabled = tool.name in enabledSet,
-                        isSystemTool = tool.name in uiState.systemToolNames,
-                        onToggle = ::handleToggle
+                        mode = currentMode,
+                        isSystemTool = tool.name in systemSet,
+                        onModeChange = { targetMode -> handleModeChange(tool, targetMode) }
                     )
                 }
 
@@ -337,7 +353,7 @@ fun ToolCenterBottomSheet(
                 OnePrimaryButton(
                     text = stringResource(R.string.button_confirm),
                     onClick = {
-                        onToggleTool(tool.name, false)
+                        onToolModeChange(tool.name, ToolPolicyMode.DISABLED)
                         pendingSystemToolDisable = null
                     }
                 )
@@ -419,12 +435,12 @@ private fun CategoryChip(
 @Composable
 private fun SectionHeader(
     title: String,
-    selectAllLabel: String,
-    deselectAllLabel: String,
-    canEnableAll: Boolean,
-    canDisableAll: Boolean,
-    onSelectAll: () -> Unit,
-    onDeselectAll: () -> Unit
+    resetLabel: String,
+    blockLabel: String,
+    canReset: Boolean,
+    canBlock: Boolean,
+    onResetAll: () -> Unit,
+    onBlockAll: () -> Unit
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -438,18 +454,18 @@ private fun SectionHeader(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             GlassTextButton(
-                onClick = onSelectAll,
-                enabled = canEnableAll,
+                onClick = onResetAll,
+                enabled = canReset,
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {
-                Text(text = selectAllLabel)
+                Text(text = resetLabel)
             }
             GlassTextButton(
-                onClick = onDeselectAll,
-                enabled = canDisableAll,
-                contentColor = MaterialTheme.colorScheme.primary,
+                onClick = onBlockAll,
+                enabled = canBlock,
+                contentColor = MaterialTheme.colorScheme.error,
             ) {
-                Text(text = deselectAllLabel)
+                Text(text = blockLabel)
             }
         }
     }
@@ -459,11 +475,19 @@ private fun SectionHeader(
 @Composable
 private fun ToolRow(
     tool: ToolCatalogItem,
-    enabled: Boolean,
+    mode: ToolPolicyMode,
     isSystemTool: Boolean,
-    onToggle: (ToolCatalogItem, Boolean) -> Unit
+    onModeChange: (ToolPolicyMode) -> Unit
 ) {
     val shape = ThemeCorners(16.dp)
+    val autoColor = MaterialTheme.colorScheme.secondaryContainer
+    val pinnedColor = MaterialTheme.colorScheme.primaryContainer
+    val disabledColor = MaterialTheme.colorScheme.errorContainer
+    val selectedContentColor = when (mode) {
+        ToolPolicyMode.AUTO -> MaterialTheme.colorScheme.onSecondaryContainer
+        ToolPolicyMode.PINNED -> MaterialTheme.colorScheme.onPrimaryContainer
+        ToolPolicyMode.DISABLED -> MaterialTheme.colorScheme.onErrorContainer
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -473,56 +497,90 @@ private fun ToolRow(
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,
             )
-            .clip(shape)
-            .toggleable(
-                value = enabled,
-                role = Role.Switch,
-                onValueChange = { onToggle(tool, it) }
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = tool.title,
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = tool.summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            GlassSwitch(
-                checked = enabled,
-                onCheckedChange = { onToggle(tool, it) }
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = tool.title,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = if (mode == ToolPolicyMode.DISABLED) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = tool.summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
         Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (isSystemTool) {
-                ToolTagBadge(
-                    text = stringResource(R.string.ai_tool_system_required),
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
+            FlexBox(
+                modifier = Modifier.weight(1f),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    alignItems(FlexAlignItems.Center)
+                    columnGap(6.dp)
+                    rowGap(4.dp)
+                },
+            ) {
+                if (isSystemTool) {
+                    ToolTagBadge(
+                        text = stringResource(R.string.ai_tool_system_required),
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
+                RiskBadge(riskLevel = tool.riskLevel)
+                if (tool.isInteractive) {
+                    ToolTagBadge(
+                        text = stringResource(R.string.ai_tool_interactive),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                }
             }
-            RiskBadge(riskLevel = tool.riskLevel)
-            if (tool.isInteractive) {
-                ToolTagBadge(
-                    text = stringResource(R.string.ai_tool_interactive),
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                )
-            }
+
+            GlassSegmentedButtonRow(
+                options = ToolPolicyMode.entries,
+                selectedOption = mode,
+                onOptionSelected = onModeChange,
+                hugContent = true,
+                buttonHeight = 32.dp,
+                rowStyle = GlassStyle.Thin,
+                selectedStyle = GlassStyle.Medium,
+                selectedColorForOption = { option ->
+                    when (option) {
+                        ToolPolicyMode.AUTO -> autoColor
+                        ToolPolicyMode.PINNED -> pinnedColor
+                        ToolPolicyMode.DISABLED -> disabledColor
+                    }
+                },
+                selectedContentColor = selectedContentColor,
+                rowBorderWidth = 0.dp,
+                buttonBorderWidth = 0.dp,
+                label = { option ->
+                    Text(
+                        text = stringResource(
+                            when (option) {
+                                ToolPolicyMode.AUTO -> AiR.string.ai_tools_mode_auto_short
+                                ToolPolicyMode.PINNED -> AiR.string.ai_tools_mode_pinned_short
+                                ToolPolicyMode.DISABLED -> AiR.string.ai_tools_mode_disabled_short
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelSmallEmphasized,
+                        maxLines = 1,
+                    )
+                }
+            )
         }
     }
 }

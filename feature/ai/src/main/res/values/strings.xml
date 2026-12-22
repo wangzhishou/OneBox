@@ -1257,4 +1257,22 @@
     <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
+
+    <string name="agent_tool_gate_disabled">Tool '%1$s' is disabled in this conversation.</string>
+    <string name="ai_tools_mode_auto_short">Auto</string>
+    <string name="ai_tools_mode_pinned_short">Pin</string>
+    <string name="ai_tools_mode_disabled_short">Block</string>
+    <string name="ai_tools_summary_three_state">Auto-discovered on demand · Pinned %1$d/%2$d · Blocked %3$d</string>
+    <string name="ai_tools_pin_limit_reached">Up to %1$d tools can be pinned to the first turn</string>
+    <string name="ai_tools_reset_auto">All Auto</string>
+    <string name="ai_tools_block_group">Block All</string>
+    <string name="ai_chat_status_web_search">Web</string>
+    <string name="ai_chat_status_reasoning">Think</string>
+    <string name="ai_chat_status_tools_auto">Tools</string>
+    <string name="ai_chat_status_tools_pinned">Tools · %1$d</string>
+    <string name="ai_chat_status_memory">Memory</string>
+    <string name="ai_chat_agent_tools_unsupported_hint">Current model does not support tool calls; Agent actions are unavailable</string>
+    <string name="ai_chat_agent_switch_tool_model">Switch</string>
+    <string name="ai_chat_agent_compact_subtitle">Auto-plan &amp; run OneBox tools for tasks, records, and files</string>
+    <string name="ai_chat_chat_compact_subtitle">Direct Q&amp;A, writing, and brainstorming</string>
 </resources>

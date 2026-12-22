@@ -42,6 +42,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -88,8 +89,9 @@ class AgentToolRegistry @Inject constructor(
     /**
      * 工具定义缓存。
      * 仅在工具真正被请求时才构建对应 definition，避免选中工具很少时仍初始化全量 schema。
+     * 单例会被多个会话/工具中心协程并发访问，使用 ConcurrentHashMap 保证线程安全。
      */
-    private val cachedToolDefinitions = mutableMapOf<String, ToolDefinition>()
+    private val cachedToolDefinitions = ConcurrentHashMap<String, ToolDefinition>()
 
     /** 获取所有已注册工具的名称列表 */
     fun getRegisteredToolNames(): List<String> = toolProviders.keys.toList()
@@ -379,8 +381,15 @@ class AgentToolRegistry @Inject constructor(
         arguments: String,
         toolCallId: String? = null,
         interactionOwnerId: String? = null,
-        conversationId: String? = null
+        conversationId: String? = null,
+        disabledToolNames: Set<String> = emptySet(),
     ): AgentToolResult {
+        if (toolName in disabledToolNames) {
+            return AgentToolResult(
+                content = textProvider.string(R.string.agent_tool_gate_disabled, toolName),
+                isError = true
+            )
+        }
         val provider = toolProviders[toolName]
             ?: return AgentToolResult(
                 content = "Tool '$toolName' not found in registry",
@@ -394,7 +403,8 @@ class AgentToolRegistry @Inject constructor(
             val executionContext = buildExecutionContext(
                 toolCallId = toolCallId,
                 interactionOwnerId = interactionOwnerId,
-                conversationId = conversationId
+                conversationId = conversationId,
+                disabledToolNames = disabledToolNames,
             )
             val executed = if (tool is ContextAwareAgentTool) {
                 tool.execute(arguments, executionContext)
@@ -424,8 +434,15 @@ class AgentToolRegistry @Inject constructor(
         callback: ToolCallback,
         toolCallId: String? = null,
         interactionOwnerId: String? = null,
-        conversationId: String? = null
+        conversationId: String? = null,
+        disabledToolNames: Set<String> = emptySet(),
     ): AgentToolResult {
+        if (toolName in disabledToolNames) {
+            return AgentToolResult(
+                content = textProvider.string(R.string.agent_tool_gate_disabled, toolName),
+                isError = true
+            )
+        }
         val provider = toolProviders[toolName]
             ?: return AgentToolResult(
                 content = "Tool '$toolName' not found in registry",
@@ -439,7 +456,8 @@ class AgentToolRegistry @Inject constructor(
             val executionContext = buildExecutionContext(
                 toolCallId = toolCallId,
                 interactionOwnerId = interactionOwnerId,
-                conversationId = conversationId
+                conversationId = conversationId,
+                disabledToolNames = disabledToolNames,
             )
             val executed = when {
                 tool is ContextAwareCallbackAgentTool -> {
@@ -487,7 +505,7 @@ class AgentToolRegistry @Inject constructor(
 
         val trimmed = content.trimStart()
         return if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-            injectIntoJsonResult(content, staticLinks)
+            injectIntoJsonResult(result, staticLinks)
         } else if (staticLinks.isNotEmpty()) {
             val markdownLinks = staticLinks.joinToString(separator = "\n\n") { link ->
                 "[${link.label}](${link.uri})"
@@ -499,9 +517,10 @@ class AgentToolRegistry @Inject constructor(
     }
 
     private fun injectIntoJsonResult(
-        content: String,
+        result: AgentToolResult,
         staticLinks: List<ToolDeepLink>,
     ): AgentToolResult {
+        val content = result.content
         return runCatching {
             val element = AppJson.parseToJsonElement(content).jsonObject
             val existing = parseDeepLinks(element)
@@ -510,8 +529,8 @@ class AgentToolRegistry @Inject constructor(
             val updated = JsonObject(
                 element + ("deepLinks" to AppJson.encodeToJsonElement(merged))
             )
-            AgentToolResult(content = updated.toString(), isError = false)
-        }.getOrNull() ?: AgentToolResult(content = content, isError = false)
+            result.copy(content = updated.toString(), isError = false)
+        }.getOrNull() ?: result
     }
 
     private fun parseDeepLinks(element: JsonObject): List<ToolDeepLink> {
@@ -524,12 +543,14 @@ class AgentToolRegistry @Inject constructor(
     private fun buildExecutionContext(
         toolCallId: String? = null,
         interactionOwnerId: String? = null,
-        conversationId: String? = null
+        conversationId: String? = null,
+        disabledToolNames: Set<String> = emptySet(),
     ): AgentToolExecutionContext {
         return AgentToolExecutionContext(
             toolCallId = toolCallId,
             interactionOwnerId = interactionOwnerId,
-            conversationId = conversationId
+            conversationId = conversationId,
+            disabledToolNames = disabledToolNames,
         )
     }
 

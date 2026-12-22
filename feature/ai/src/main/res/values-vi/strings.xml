@@ -1077,4 +1077,22 @@
     <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
+
+    <string name="agent_tool_gate_disabled">Công cụ '%1$s' đã bị tắt trong cuộc trò chuyện này.</string>
+    <string name="ai_tools_mode_auto_short">Tự động</string>
+    <string name="ai_tools_mode_pinned_short">Ghim</string>
+    <string name="ai_tools_mode_disabled_short">Chặn</string>
+    <string name="ai_tools_summary_three_state">Tự tìm theo nhu cầu · Đã ghim %1$d/%2$d · Đã chặn %3$d</string>
+    <string name="ai_tools_pin_limit_reached">Tối đa %1$d công cụ có thể ghim ở lượt đầu</string>
+    <string name="ai_tools_reset_auto">Tất cả tự động</string>
+    <string name="ai_tools_block_group">Chặn tất cả</string>
+    <string name="ai_chat_status_web_search">Web</string>
+    <string name="ai_chat_status_reasoning">Suy luận</string>
+    <string name="ai_chat_status_tools_auto">Công cụ</string>
+    <string name="ai_chat_status_tools_pinned">Công cụ · %1$d</string>
+    <string name="ai_chat_status_memory">Bộ nhớ</string>
+    <string name="ai_chat_agent_tools_unsupported_hint">Mô hình hiện tại không hỗ trợ gọi công cụ; tác vụ Agent tạm không khả dụng</string>
+    <string name="ai_chat_agent_switch_tool_model">Đổi</string>
+    <string name="ai_chat_agent_compact_subtitle">Tự động chạy công cụ OneBox cho công việc, ghi chép và tệp tin</string>
+    <string name="ai_chat_chat_compact_subtitle">Hỏi đáp trực tiếp, viết nội dung và lên ý tưởng</string>
 </resources>

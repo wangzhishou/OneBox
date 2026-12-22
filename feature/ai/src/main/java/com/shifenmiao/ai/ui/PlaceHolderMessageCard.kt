@@ -37,10 +37,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -79,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.markdown.OneBoxMarkdown
+import com.shifenmiao.ai.R as AiR
 import com.shifenmiao.ai.component.AIChatComponent
 import com.shifenmiao.ai.logic.ChatInputComponent
 import com.shifenmiao.base.provider.LocalDataDraftHelper
@@ -86,8 +85,6 @@ import com.wanbaohe.base.ui.CustomChatCard
 import com.wanbaohe.base.ui.card.TonalCardIcon
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.shifenmiao.base.utils.LoginUtils
-import com.shifenmiao.common.components.SectionTheme
-import com.shifenmiao.common.components.sectionGradient
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.R
 import com.shifenmiao.database.data_draft.DataDraftHelper
@@ -108,6 +105,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
@@ -121,7 +119,6 @@ import com.wanbaohe.core.ui.utils.navigation.screenIconByModule
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import android.text.format.DateFormat
@@ -205,44 +202,13 @@ fun PlaceHolderMessageCard(
 
         else -> {
             // 外层 LazyColumn 的 contentPadding 已提供 pageHorizontal 水平边距(与标题栏/输入框一致),
-            // 这里只保留垂直 padding,水平不再叠加,避免卡片比消息流内缩一档。
-            // 欢迎卡、模式选择、快捷开始是同级内容块,间距只由这一层的 contentGap 负责。
+            // 这里只保留垂直 padding,水平不再叠加。
+            // 首屏遵循高心智克制原则：用紧凑的一行模式定位替代大面积泛泛欢迎卡，把空间留给快捷任务。
+            val effectiveMode = conversation.resolveChatMode(chatMode)
             Column(
                 modifier = Modifier.padding(vertical = AppTheme.dimens.paddingNormal),
                 verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap)
             ) {
-                // 欢迎语保留中性底，与下方轮换配色的快捷卡片区分。
-                val greetingTint = sectionGradient(SectionTheme.SURFACE)
-                val greetingContentColor = tintedGlassContentColor(greetingTint)
-                GlassCard(
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = greetingTint)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(AppTheme.dimens.cardContentPadding),
-                        verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceSmall)
-                    ) {
-                        // 机器人图标独占一行: 标题里 12/14 语言自带 👋 emoji,
-                        // 同行放图标会显得重复,长标题还会把 emoji 挤到下一行落单
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
-                        Text(
-                            text = stringResource(id = R.string.ai_chat_placeholder_title),
-                            style = MaterialTheme.typography.titleSmallEmphasized,
-                            color = greetingContentColor
-                        )
-                        Text(
-                            text = stringResource(id = R.string.ai_chat_placeholder_content),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = greetingContentColor
-                        )
-                    }
-                }
-
                 if (conversation.supportsChatModeSelection()) {
                     ChatModeSelector(
                         currentMode = chatMode,
@@ -251,9 +217,39 @@ fun PlaceHolderMessageCard(
                     )
                 }
 
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = if (effectiveMode == AIChatMode.AGENT) {
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat
+                        } else {
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChatBubble
+                        },
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = stringResource(
+                            if (effectiveMode == AIChatMode.AGENT) {
+                                AiR.string.ai_chat_agent_compact_subtitle
+                            } else {
+                                AiR.string.ai_chat_chat_compact_subtitle
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
                 val motionScheme = MaterialTheme.motionScheme
                 AnimatedVisibility(
-                    visible = conversation.resolveChatMode(chatMode) != AIChatMode.CHAT,
+                    visible = effectiveMode != AIChatMode.CHAT,
                     enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
                         expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
                     exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
@@ -477,11 +473,13 @@ private fun ChatSessionStatusBar(
 fun ChatQuickStartSection(
     onSuggestionClick: (String) -> Unit
 ) {
-    val remoteConfig = RemoteConfigStorage.getRemoteConfig()
-    val starters = remoteConfig.chatQuickStartItems.toAvailableQuickStartItems(
-        fallbackPrompts = remoteConfig.chatQuickStartPrompts,
-        localFallback = defaultChatQuickStartItems()
-    )
+    val starters = remember {
+        val remoteConfig = RemoteConfigStorage.getRemoteConfig()
+        remoteConfig.chatQuickStartItems.toAvailableQuickStartItems(
+            fallbackPrompts = remoteConfig.chatQuickStartPrompts,
+            localFallback = defaultChatQuickStartItems()
+        )
+    }
     var visibleStarters by remember(starters) {
         mutableStateOf(pickQuickStartItems(starters))
     }
@@ -555,9 +553,7 @@ fun ChatQuickStartSection(
                 Column(verticalArrangement = Arrangement.spacedBy(cardGap)) {
                     displayedStarters.chunked(columns).forEachIndexed { rowIndex, rowItems ->
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Max),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(cardGap)
                         ) {
                             rowItems.forEachIndexed { columnIndex, item ->
@@ -576,7 +572,7 @@ fun ChatQuickStartSection(
                                         themeIndex = itemIndex,
                                         modifier = Modifier
                                             .weight(1f)
-                                            .fillMaxHeight()
+                                            .heightIn(min = 104.dp)
                                             .graphicsLayer {
                                                 alpha = entranceProgress.value
                                                 val scale = 0.92f + 0.08f * entranceProgress.value
@@ -637,7 +633,9 @@ private fun ChatQuickStartCard(
             Text(
                 text = item.text,
                 style = MaterialTheme.typography.bodySmall,
-                color = palette.titleColor
+                color = palette.titleColor,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

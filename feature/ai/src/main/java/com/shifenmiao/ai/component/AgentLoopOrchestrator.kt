@@ -20,7 +20,9 @@
 package com.shifenmiao.ai.component
 
 import com.shifenmiao.ai.BuildConfig
+import com.shifenmiao.ai.R as AiR
 import com.shifenmiao.ai.agent.AgentLoopExecutor
+import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.ai.agent.AgentLoopSessionState
 import com.shifenmiao.ai.agent.ToolCallRecord
 import com.shifenmiao.ai.agent.callback.CallbackResult
@@ -44,6 +46,7 @@ import com.shifenmiao.model.ai.ToolCall
 import com.shifenmiao.model.ai.ToolDefinition
 import com.shifenmiao.model.ai.tool.ConversationToolPolicy
 import com.shifenmiao.model.ai.tool.ToolCategory
+import com.shifenmiao.model.ai.tool.ToolPolicyMode
 import com.shifenmiao.model.ai.tool.ToolSelectionResult
 import com.shifenmiao.model.ai.unified.LlmStreamEvent
 import com.shifenmiao.model.ai.unified.LlmTurnRequest
@@ -52,6 +55,8 @@ import com.t8rin.logger.makeLog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 fun interface StreamCollector {
     suspend fun collectStream(
@@ -170,18 +175,21 @@ class AgentLoopOrchestrator(
         val effectiveToolConfig = toolConfigResolver.resolveFresh()
         val policy = effectiveToolConfig.policy
         val allTools = agentToolRegistry.getVisibleTools()
-        // 规则 2: 绑定的工具视为开启, 同时并入用户显式开启列表.
-        // UI 始终展示全量可见工具, 不再被 boundToolNames 当白名单过滤,
-        // 避免 PROMPT/AGENT 在已有 binding 时把 binding 外的工具隐藏掉.
-        val enabledSet = (effectiveToolConfig.boundToolNames.orEmpty() + policy.selectedToolNames)
-            .filter { name -> allTools.any { it.name == name } }
+        val allToolNames = allTools.mapTo(HashSet(allTools.size)) { it.name }
+        val disabledSet = policy.disabledToolNames
+            .filter { it in allToolNames }
+            .distinct()
+        val disabledLookup = disabledSet.toSet()
+        // 常驻首轮集 = 持久化 binding ∪ policy.selectedToolNames，扣除已禁用黑名单
+        val pinnedSet = (effectiveToolConfig.boundToolNames.orEmpty() + policy.selectedToolNames)
+            .filter { it in allToolNames && it !in disabledLookup }
             .distinct()
         val bootstrapToolNames = allTools
             .filter { it.bootstrap }
             .map { it.name }
         val systemTools = allTools.filter { it.category == ToolCategory.SYSTEM }
         val disabledSystemToolTitles = systemTools
-            .filterNot { it.name in bootstrapToolNames || it.name in enabledSet }
+            .filter { it.name in disabledLookup }
             .map { it.title }
         // 会话级记忆/技能开关：会话表值与全局总开关分开展示，
         // 全局关闭时面板中的会话行禁用（不靠 effectiveToolConfig 的合并值反推）
@@ -189,7 +197,9 @@ class AgentLoopOrchestrator(
         return ToolCenterUiState(
             allTools = allTools,
             bootstrapToolNames = bootstrapToolNames,
-            enabledToolNames = enabledSet,
+            pinnedToolNames = pinnedSet,
+            disabledToolNames = disabledSet,
+            maxPinnedTools = ConversationToolPolicy.MAX_PINNED_TOOLS,
             systemToolNames = systemTools.map { it.name },
             disabledSystemToolTitles = disabledSystemToolTitles,
             memoryEnabled = memoryPolicy?.memoryEnabled ?: true,
@@ -206,11 +216,11 @@ class AgentLoopOrchestrator(
         }
     }
 
-    fun setToolEnabled(toolName: String, enabled: Boolean) {
-        setToolsEnabled(listOf(toolName), enabled)
+    fun setToolMode(toolName: String, mode: ToolPolicyMode) {
+        setToolsMode(listOf(toolName), mode)
     }
 
-    /** 会话级记忆开关：写表 + 清请求级缓存 + 重建面板状态（链路仿 [setToolsEnabled]） */
+    /** 会话级记忆开关：写表 + 清请求级缓存 + 重建面板状态 */
     fun setMemoryEnabled(enabled: Boolean) {
         sharedState.componentScope.launch(sharedState.ioDispatcher) {
             conversationMemoryPolicyRepository.setMemoryEnabled(
@@ -234,30 +244,62 @@ class AgentLoopOrchestrator(
         }
     }
 
-    fun setToolsEnabled(toolNames: List<String>, enabled: Boolean) {
+    private val toolPolicyMutex = Mutex()
+
+    fun setToolsMode(toolNames: List<String>, mode: ToolPolicyMode) {
         sharedState.componentScope.launch(sharedState.ioDispatcher) {
-            if (toolNames.isEmpty()) return@launch
-            val currentPolicy = conversationToolPolicyRepository.getPolicy(sharedState.conversation.value)
-                ?: ConversationToolPolicy()
-            val resolved = toolConfigResolver.resolveFresh()
-            // 有效开启集 = 已有 selected ∪ 持久化 binding.
-            // [PromptCreationService] / [AgentLoopOrchestrator.syncDefaultBindings] 等
-            // 路径会绕过 [setToolsEnabled] 直接写 binding, 此时 binding 中可能有
-            // selected 没有的项; 不并入的话, 用户在工具中心取消勾选 binding-only
-            // 的工具时不会从 binding 里移除, 会出现 "UI 显示关闭但首轮仍发送".
-            val effectiveEnabled = (currentPolicy.selectedToolNames + resolved.boundToolNames.orEmpty())
-                .toMutableSet()
-            toolNames.distinct().forEach { toolName ->
-                if (enabled) effectiveEnabled.add(toolName) else effectiveEnabled.remove(toolName)
+            val targets = toolNames.distinct()
+            if (targets.isEmpty()) return@launch
+            toolPolicyMutex.withLock {
+                val conversation = sharedState.conversation.value
+                val currentPolicy = conversationToolPolicyRepository.getPolicy(conversation)
+                    ?: ConversationToolPolicy()
+                val resolved = toolConfigResolver.resolveFresh()
+                val pinned = (currentPolicy.selectedToolNames + resolved.boundToolNames.orEmpty())
+                    .toMutableSet()
+                val disabled = currentPolicy.disabledToolNames.toMutableSet()
+                pinned.removeAll(disabled)
+
+                when (mode) {
+                    ToolPolicyMode.AUTO -> {
+                        pinned.removeAll(targets)
+                        disabled.removeAll(targets)
+                    }
+
+                    ToolPolicyMode.PINNED -> {
+                        val toAdd = targets.filterNot { it in pinned }
+                        if (pinned.size + toAdd.size > ConversationToolPolicy.MAX_PINNED_TOOLS) {
+                            ActionUtils.showToast(
+                                sharedState.applicationContext.getString(
+                                    AiR.string.ai_tools_pin_limit_reached,
+                                    ConversationToolPolicy.MAX_PINNED_TOOLS
+                                )
+                            )
+                            return@withLock
+                        }
+                        disabled.removeAll(targets)
+                        pinned.addAll(targets)
+                    }
+
+                    ToolPolicyMode.DISABLED -> {
+                        pinned.removeAll(targets)
+                        disabled.addAll(targets)
+                    }
+                }
+
+                val newPinned = pinned.toList().sorted()
+                val newDisabled = disabled.toList().sorted()
+                conversationToolPolicyRepository.savePolicy(
+                    conversation = conversation,
+                    policy = currentPolicy.copy(
+                        selectedToolNames = newPinned,
+                        disabledToolNames = newDisabled,
+                    )
+                )
+                toolConfigResolver.syncDefaultBindings(conversation, newPinned)
+                toolConfigResolver.clearCache()
+                _toolCenterUiState.value = buildToolCenterUiState()
             }
-            val newList = effectiveEnabled.toList().sorted()
-            conversationToolPolicyRepository.savePolicy(
-                conversation = sharedState.conversation.value,
-                policy = currentPolicy.copy(selectedToolNames = newList)
-            )
-            toolConfigResolver.syncDefaultBindings(sharedState.conversation.value, newList)
-            toolConfigResolver.clearCache()
-            _toolCenterUiState.value = buildToolCenterUiState()
         }
     }
 
@@ -282,6 +324,8 @@ class AgentLoopOrchestrator(
                 ?: sharedState.questionMessageEntity.value.completionId
         }
 
+        val disabledToolNames = toolConfigResolver.resolve().disabledToolNames
+
         try {
             val result = agentLoopRunner.execute(
                 session = agentLoopSession,
@@ -295,6 +339,7 @@ class AgentLoopOrchestrator(
                 tools = tools,
                 chatMode = chatMode,
                 conversationId = conversationId,
+                disabledToolNames = disabledToolNames,
                 completionIdProvider = completionIdProvider,
                 answerProvider = { sharedState.answerMessageEntity.value.answer },
                 reasoningContentProvider = { sharedState.answerMessageEntity.value.reasoningContent },
@@ -331,12 +376,14 @@ class AgentLoopOrchestrator(
     }
 
     suspend fun handleToolCallbackRequest(request: NavigationRequest.ToolCall) {
+        val disabledToolNames = toolConfigResolver.resolve().disabledToolNames
         val result = agentLoopExecutor.executeSingleTool(
             toolName = request.toolName,
             arguments = request.arguments,
             interactionOwnerId = interactionOwnerId,
-            // callback 路径同样透传会话 id，隐式工具门控/记忆来源会话都依赖它
+            // callback 路径同样透传会话 id 与禁用黑名单，隐式工具门控/记忆来源会话都依赖它
             conversationId = sharedState.conversation.value.id,
+            disabledToolNames = disabledToolNames,
             callbackRouter = toolCallbackRouter
         )
         toolCallbackRouter.completeCallback(

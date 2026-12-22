@@ -1257,4 +1257,22 @@
     <string name="agent_tool_generate_text_card_failed">生成图文卡片失败：%1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">打开文字卡片</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">打开文字卡片继续调整样式或信纸</string>
+
+    <string name="agent_tool_gate_disabled">工具“%1$s”已在当前会话中被禁用。</string>
+    <string name="ai_tools_mode_auto_short">自动</string>
+    <string name="ai_tools_mode_pinned_short">常驻</string>
+    <string name="ai_tools_mode_disabled_short">禁用</string>
+    <string name="ai_tools_summary_three_state">默认按需自动发现 · 常驻 %1$d/%2$d · 已禁用 %3$d</string>
+    <string name="ai_tools_pin_limit_reached">首轮最多常驻 %1$d 个工具，其余由 Agent 按需自动发现</string>
+    <string name="ai_tools_reset_auto">全部自动</string>
+    <string name="ai_tools_block_group">全部禁用</string>
+    <string name="ai_chat_status_web_search">联网</string>
+    <string name="ai_chat_status_reasoning">思考</string>
+    <string name="ai_chat_status_tools_auto">工具</string>
+    <string name="ai_chat_status_tools_pinned">工具 · %1$d</string>
+    <string name="ai_chat_status_memory">记忆</string>
+    <string name="ai_chat_agent_tools_unsupported_hint">当前模型不支持工具调用，Agent 自动执行暂不可用</string>
+    <string name="ai_chat_agent_switch_tool_model">切换模型</string>
+    <string name="ai_chat_agent_compact_subtitle">自动调用万宝盒工具，帮你记录、查资料和处理文件</string>
+    <string name="ai_chat_chat_compact_subtitle">直接对话问答、润色文案与头脑风暴</string>
 </resources>

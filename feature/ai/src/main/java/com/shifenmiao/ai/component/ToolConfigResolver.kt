@@ -61,6 +61,8 @@ class ToolConfigResolver(
     data class EffectiveToolConfig(
         val policy: ConversationToolPolicy,
         val boundToolNames: Set<String>?,
+        /** 明确禁用的工具黑名单，用于首轮、发现与运行时执行三层屏蔽 */
+        val disabledToolNames: Set<String> = emptySet(),
         /**
          * 记忆门控：全局 MMKV（AIChatStorage.isEnableMemory）AND 会话表
          * （conversation_memory_policy，按 conversation.id），判定规则收拢在
@@ -157,6 +159,7 @@ class ToolConfigResolver(
         return EffectiveToolConfig(
             policy = policy,
             boundToolNames = boundToolNames ?: promptScopedToolNames,
+            disabledToolNames = policy.disabledToolNames.toSet(),
             memoryEnabled = memoryEnabled,
             skillsEnabled = skillsEnabled,
             toolsSupported = local || conversation.engine.model.supportToolCalls
