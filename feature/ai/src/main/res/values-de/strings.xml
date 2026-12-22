@@ -1089,13 +1089,6 @@
     <string name="ai_tools_pin_limit_reached">Maximal %1$d Tools können im ersten Zug angepinnt werden</string>
     <string name="ai_tools_reset_auto">Alle Auto</string>
     <string name="ai_tools_block_group">Alle sperren</string>
-    <string name="ai_chat_status_web_search">Web</string>
-    <string name="ai_chat_status_reasoning">Denken</string>
-    <string name="ai_chat_status_tools_auto">Tools</string>
-    <string name="ai_chat_status_tools_pinned">Tools · %1$d</string>
-    <string name="ai_chat_status_memory">Speicher</string>
-    <string name="ai_chat_agent_tools_unsupported_hint">Aktuelles Modell unterstützt keine Tool-Aufrufe; Agent-Aktionen nicht verfügbar</string>
-    <string name="ai_chat_agent_switch_tool_model">Wechseln</string>
     <string name="ai_chat_agent_compact_subtitle">OneBox-Tools automatisch für Aufgaben, Einträge &amp; Dateien nutzen</string>
     <string name="ai_chat_chat_compact_subtitle">Direkte Fragen, Texte und Ideenfindung</string>
 </resources>

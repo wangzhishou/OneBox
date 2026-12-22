@@ -50,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,12 +64,6 @@ import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.AIChatMode
 import com.shifenmiao.storage.AIChatStorage
 import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.domain.model.MimeType
-import com.t8rin.imagetoolbox.core.settings.presentation.model.PicturePickerMode
-import com.wanbaohe.core.ui.utils.content_pickers.FileType
-import com.wanbaohe.core.ui.utils.content_pickers.Picker
-import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
-import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -99,43 +92,17 @@ fun MoreInputSection(
     isChatMode: Boolean,
     enabledToolCount: Int = 0,
     onShowToolCenter: () -> Unit = {},
+    onPickImage: () -> Unit = {},
+    onTakePhoto: () -> Unit = {},
+    onPickFile: () -> Unit = {},
+    onDismissSheet: () -> Unit = {},
 ) {
-    val context = LocalContext.current
     val currentAIModel by appComponent.aiEngineManager.currentAIModel.collectAsState()
     val currentAIEngine by appComponent.aiEngineManager.currentAIEngine.collectAsState()
     val isEnableWebSearch by AIChatStorage.isEnableWebSearch.collectAsState()
     val isEnableReasoning by AIChatStorage.isEnableReasoning.collectAsState()
     val inputState by chatInputComponent.chatInputState.collectAsState()
     val loadingLocalModel by chatInputComponent.localLlmLoadingModelName.collectAsState()
-
-    val imagePicker = rememberFilePicker(
-        type = FileType.Multiple,
-        mimeType = MimeType.UploadImage
-    ) { uris ->
-        uris.forEach { uri ->
-            val mimeType = context.contentResolver.getType(uri) ?: "image/*"
-            chatInputComponent.addAttachment(uri, mimeType)
-        }
-    }
-
-    // 文件选择器
-    val filePicker = rememberFilePicker(
-        type = FileType.Single,
-        mimeType = MimeType.All
-    ) { uris ->
-        uris.forEach { uri ->
-            val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
-            chatInputComponent.addAttachment(uri, mimeType)
-        }
-    }
-
-    // 拍照（系统相机）
-    val cameraImagePicker = rememberImagePicker(picker = Picker.Single) { uris ->
-        uris.forEach { uri ->
-            val mimeType = context.contentResolver.getType(uri) ?: "image/*"
-            chatInputComponent.addAttachment(uri, mimeType)
-        }
-    }
 
     val motionScheme = MaterialTheme.motionScheme
     Column(
@@ -144,8 +111,8 @@ fun MoreInputSection(
             .padding(
                 start = AppTheme.dimens.pageHorizontal,
                 end = AppTheme.dimens.pageHorizontal,
-                top = 16.dp,
-                bottom = 32.dp,
+                top = 4.dp,
+                bottom = 8.dp,
             )
     ) {
         AnimatedVisibility(
@@ -193,7 +160,10 @@ fun MoreInputSection(
                     title = currentAIModel.title.ifBlank { currentAIModel.name },
                     providerValue = currentAIModel.provider.value,
                     fallbackIconName = currentAIEngine.iconName,
-                    onClick = { chatInputComponent.showModelPicker() }
+                    onClick = {
+                        onDismissSheet()
+                        chatInputComponent.showModelPicker()
+                    }
                 )
             )
             if (currentAIModel.canNetwork) {
@@ -259,7 +229,10 @@ fun MoreInputSection(
                 PanelAction(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Lightbulb,
                     label = stringResource(R.string.ai_input_prompts),
-                    onClick = { chatInputComponent.showPromptPicker() }
+                    onClick = {
+                        onDismissSheet()
+                        chatInputComponent.showPromptPicker()
+                    }
                 )
             )
             if (canPickMedia) {
@@ -267,19 +240,14 @@ fun MoreInputSection(
                     PanelAction(
                         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
                         label = stringResource(R.string.ai_input_image),
-                        onClick = { imagePicker.pickFile() }
+                        onClick = onPickImage
                     )
                 )
                 add(
                     PanelAction(
                         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraAlt,
                         label = stringResource(R.string.ai_input_take_photo),
-                        onClick = {
-                            cameraImagePicker.pickImageWithMode(
-                                picker = Picker.Single,
-                                picturePickerMode = PicturePickerMode.CameraCapture
-                            )
-                        }
+                        onClick = onTakePhoto
                     )
                 )
             }
@@ -288,7 +256,7 @@ fun MoreInputSection(
                     PanelAction(
                         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDescription,
                         label = stringResource(R.string.ai_input_file),
-                        onClick = { filePicker.pickFile() }
+                        onClick = onPickFile
                     )
                 )
             }
@@ -296,7 +264,10 @@ fun MoreInputSection(
                 PanelAction(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                     label = stringResource(R.string.ai_input_recent),
-                    onClick = { chatInputComponent.showRecentPicker() }
+                    onClick = {
+                        onDismissSheet()
+                        chatInputComponent.showRecentPicker()
+                    }
                 )
             )
             if (!isChatMode) {
@@ -316,7 +287,10 @@ fun MoreInputSection(
                 PanelAction(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
                     label = stringResource(R.string.ai_input_system),
-                    onClick = { appComponent.showAIChatSettings() }
+                    onClick = {
+                        onDismissSheet()
+                        appComponent.showAIChatSettings()
+                    }
                 )
             )
         }

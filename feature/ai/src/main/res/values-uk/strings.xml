@@ -1062,13 +1062,6 @@
     <string name="ai_tools_pin_limit_reached">Можна закріпити до %1$d інструментів у першому кроці</string>
     <string name="ai_tools_reset_auto">Усі авто</string>
     <string name="ai_tools_block_group">Блокувати всі</string>
-    <string name="ai_chat_status_web_search">Пошук</string>
-    <string name="ai_chat_status_reasoning">Міркування</string>
-    <string name="ai_chat_status_tools_auto">Інструменти</string>
-    <string name="ai_chat_status_tools_pinned">Інструменти · %1$d</string>
-    <string name="ai_chat_status_memory">Пам\'ять</string>
-    <string name="ai_chat_agent_tools_unsupported_hint">Поточна модель не підтримує виклик інструментів; дії Agent недоступні</string>
-    <string name="ai_chat_agent_switch_tool_model">Змінити</string>
     <string name="ai_chat_agent_compact_subtitle">Автозапуск інструментів OneBox для завдань, записів і файлів</string>
     <string name="ai_chat_chat_compact_subtitle">Швидкі відповіді, тексти та брейншторм</string>
 </resources>

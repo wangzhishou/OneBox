@@ -1089,13 +1089,6 @@
     <string name="ai_tools_pin_limit_reached">Até %1$d ferramentas podem ser fixadas no primeiro turno</string>
     <string name="ai_tools_reset_auto">Tudo auto</string>
     <string name="ai_tools_block_group">Bloquear tudo</string>
-    <string name="ai_chat_status_web_search">Web</string>
-    <string name="ai_chat_status_reasoning">Pensar</string>
-    <string name="ai_chat_status_tools_auto">Ferramentas</string>
-    <string name="ai_chat_status_tools_pinned">Ferramentas · %1$d</string>
-    <string name="ai_chat_status_memory">Memória</string>
-    <string name="ai_chat_agent_tools_unsupported_hint">O modelo atual não suporta ferramentas; ações do Agent indisponíveis</string>
-    <string name="ai_chat_agent_switch_tool_model">Trocar</string>
     <string name="ai_chat_agent_compact_subtitle">Execute ferramentas OneBox para tarefas, registros e arquivos</string>
     <string name="ai_chat_chat_compact_subtitle">Perguntas diretas, redação e ideias</string>
 </resources>

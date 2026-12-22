@@ -1089,13 +1089,6 @@
     <string name="ai_tools_pin_limit_reached">初回に固定できるツールは最大 %1$d 個です</string>
     <string name="ai_tools_reset_auto">すべて自動</string>
     <string name="ai_tools_block_group">すべて無効</string>
-    <string name="ai_chat_status_web_search">検索</string>
-    <string name="ai_chat_status_reasoning">思考</string>
-    <string name="ai_chat_status_tools_auto">ツール</string>
-    <string name="ai_chat_status_tools_pinned">ツール · %1$d</string>
-    <string name="ai_chat_status_memory">メモリ</string>
-    <string name="ai_chat_agent_tools_unsupported_hint">現在のモデルはツール呼び出し非対応のため、Agent 実行は利用できません</string>
-    <string name="ai_chat_agent_switch_tool_model">切替</string>
     <string name="ai_chat_agent_compact_subtitle">OneBox ツールを自動連携し、記録・調査・ファイル処理を実行</string>
     <string name="ai_chat_chat_compact_subtitle">シンプルな質問応答、文章作成、アイデア出し</string>
 </resources>

@@ -95,8 +95,6 @@ import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.model.ai.resolveChatMode
-import com.shifenmiao.model.ai.supportsChatModeSelection
-import com.wanbaohe.ai.ui.ChatRuntimeStatusBar
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.image.ImageViewerInfo
 import com.shifenmiao.model.state.ChatUIState
@@ -366,28 +364,6 @@ fun ChatContent(
                     chatInputComponent.onInputTextChange(suggestion)
                 }
             )
-            if (!isEditorHistory && chatUIState.pageState != PageState.INITIALIZING) {
-                ChatRuntimeStatusBar(
-                    currentEngine = currentAIEngine,
-                    currentModel = currentAIModel,
-                    chatMode = chatMode,
-                    showModeToggle = conversation.value.supportsChatModeSelection(),
-                    modeToggleEnabled = !chatUIState.chatActive,
-                    isChatMode = isChatMode,
-                    toolCenterUiState = toolCenterUiState,
-                    onSwitchModel = chatInputComponent::showModelPicker,
-                    onToggleChatMode = {
-                        val nextMode = if (chatMode == AIChatMode.AGENT) {
-                            AIChatMode.CHAT
-                        } else {
-                            AIChatMode.AGENT
-                        }
-                        aiChatComponent.setChatMode(nextMode)
-                    },
-                    onOpenToolCenter = { showToolCenter = true },
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
             if (!isEditorHistory) NewChatInput(
                 chatUIState = chatUIState,
                 conversation = conversation,

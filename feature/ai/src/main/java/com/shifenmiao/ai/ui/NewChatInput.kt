@@ -28,6 +28,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,12 +37,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -64,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,9 +83,13 @@ import com.shifenmiao.common.voice.ui.rememberVoiceInputEnabled
 import com.shifenmiao.common.voice.ui.rememberVoiceInputLauncher
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.logic.AppComponent
+import com.shifenmiao.common.ui.ai.providerAccentColor
+import com.shifenmiao.common.ui.ai.providerBrandIcon
 import com.shifenmiao.core.R
 import com.shifenmiao.ai.R as AiR
 import com.shifenmiao.model.ai.AIChatMode
+import com.shifenmiao.model.ai.AiEngine
+import com.shifenmiao.model.ai.AiModel
 import com.shifenmiao.model.ai.AttachmentProcessingState
 import com.shifenmiao.model.ai.ChatInputEventHandler
 import com.shifenmiao.model.ai.Conversation
@@ -92,9 +101,18 @@ import com.shifenmiao.model.state.ChatUIState
 import com.shifenmiao.model.state.PageState
 import com.shifenmiao.storage.AIChatStorage
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.domain.model.MimeType
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
+import com.t8rin.imagetoolbox.core.settings.presentation.model.PicturePickerMode
+import com.wanbaohe.base.ui.icon.IconRegistry
+import com.wanbaohe.core.ui.utils.content_pickers.FileType
+import com.wanbaohe.core.ui.utils.content_pickers.Picker
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
+import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -109,8 +127,7 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
-import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
-import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
@@ -135,9 +152,39 @@ fun NewChatInput(
 
     val inputState = chatInputComponent.chatInputState.collectAsState()
     val isEnableReasoning = AIChatStorage.isEnableReasoning.collectAsState()
+    val currentAIModel by appComponent.aiEngineManager.currentAIModel.collectAsState()
+    val currentAIEngine by appComponent.aiEngineManager.currentAIEngine.collectAsState()
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val coroutineScope = rememberCoroutineScope()
     var showUnavailableEngineDialog by remember { mutableStateOf(false) }
+
+    // 将文件/相册/拍照 launcher 提升到常驻作用域，避免关闭「+」BottomSheet 时反注册导致丢回调
+    val imagePicker = rememberFilePicker(
+        type = FileType.Multiple,
+        mimeType = MimeType.UploadImage
+    ) { uris ->
+        uris.forEach { uri ->
+            val mimeType = context.contentResolver.getType(uri) ?: "image/*"
+            chatInputComponent.addAttachment(uri, mimeType)
+        }
+    }
+    val filePicker = rememberFilePicker(
+        type = FileType.Single,
+        mimeType = MimeType.All
+    ) { uris ->
+        uris.forEach { uri ->
+            val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
+            chatInputComponent.addAttachment(uri, mimeType)
+        }
+    }
+    val cameraImagePicker = rememberImagePicker(picker = Picker.Single) { uris ->
+        uris.forEach { uri ->
+            val mimeType = context.contentResolver.getType(uri) ?: "image/*"
+            chatInputComponent.addAttachment(uri, mimeType)
+        }
+    }
 
     val eventHandler = remember(
         chatUIState,
@@ -166,6 +213,7 @@ fun NewChatInput(
                         )
                         coroutineScope.launch {
                             keyboardController?.hide()
+                            focusManager.clearFocus()
                         }
                     }
                 }
@@ -179,72 +227,82 @@ fun NewChatInput(
         )
     }
 
-    val isMorePanelOpen = inputState.value.inputMore
-    val containerShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
-    val containerColor = MaterialTheme.colorScheme.surfaceContainer
+    val isMoreSheetOpen = inputState.value.inputMore
+    val openMoreSheet: () -> Unit = remember(chatInputComponent, keyboardController) {
+        {
+            keyboardController?.hide()
+            chatInputComponent.toggleInputMore()
+        }
+    }
     val motionScheme = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = chatUIState.pageState != PageState.INITIALIZING,
         enter = fadeIn(motionScheme.defaultEffectsSpec()),
         exit = fadeOut(motionScheme.defaultEffectsSpec())
     ) {
-        Column(
+        Box(
             modifier = modifier
                 .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .imePadding(),
         ) {
-            // 附件预览条
-            AttachmentPreviewRow(
+            StandardInputSection(
+                conversation = conversation.value,
+                currentEngine = currentAIEngine,
+                currentModel = currentAIModel,
+                chatUIState = chatUIState,
+                eventHandler = eventHandler,
                 chatInputComponent = chatInputComponent,
+                onOpenMoreSheet = openMoreSheet,
                 onImagePreview = onImagePreview,
-                modifier = Modifier.padding(horizontal = 0.dp, vertical = 0.dp)
             )
-            // 已选系统提示词 chip
-            SelectedSystemPromptChip(
-                chatInputComponent = chatInputComponent,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            // 整体容器：输入框 + 展开面板一体化背景
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .imePadding()
-                    .then(
-                        if (isMorePanelOpen) Modifier
-                            .glassBackground(
-                                color = containerColor,
-                                shape = containerShape
-                            )
-                        else Modifier
-                    )
-            ) {
-                StandardInputSection(
-                    conversation = conversation.value,
-                    chatUIState = chatUIState,
-                    eventHandler = eventHandler,
-                    chatInputComponent = chatInputComponent,
-                )
+        }
+    }
 
-                AnimatedVisibility(
-                    visible = isMorePanelOpen,
-                    enter = fadeIn(motionScheme.defaultEffectsSpec()) +
-                        expandVertically(motionScheme.defaultSpatialSpec()),
-                    exit = fadeOut(motionScheme.defaultEffectsSpec()) +
-                        shrinkVertically(motionScheme.defaultSpatialSpec()),
-                ) {
-                    MoreInputSection(
-                        appComponent = appComponent,
-                        chatInputComponent = chatInputComponent,
-                        chatMode = chatMode,
-                        onChatModeSelected = onChatModeSelected,
-                        showChatModeSelector = conversation.value.supportsChatModeSelection(),
-                        modeSelectionEnabled = !chatUIState.chatActive,
-                        isChatMode = conversation.value.resolveChatMode(chatMode) == com.shifenmiao.model.ai.AIChatMode.CHAT,
-                        enabledToolCount = enabledToolCount,
-                        onShowToolCenter = onShowToolCenter
+    // 「+」更多能力面板使用公用带标题与右上角关闭按钮的 EnhancedModalBottomSheet
+    EnhancedModalBottomSheet(
+        visible = isMoreSheetOpen,
+        onDismiss = { visible ->
+            if (!visible) chatInputComponent.hideInputMore()
+        },
+        title = stringResource(R.string.draw_more_options),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+        ) {
+            MoreInputSection(
+                appComponent = appComponent,
+                chatInputComponent = chatInputComponent,
+                chatMode = chatMode,
+                onChatModeSelected = onChatModeSelected,
+                showChatModeSelector = conversation.value.supportsChatModeSelection(),
+                modeSelectionEnabled = !chatUIState.chatActive,
+                isChatMode = conversation.value.resolveChatMode(chatMode) == AIChatMode.CHAT,
+                enabledToolCount = enabledToolCount,
+                onShowToolCenter = {
+                    chatInputComponent.hideInputMore()
+                    onShowToolCenter()
+                },
+                onPickImage = {
+                    chatInputComponent.hideInputMore()
+                    imagePicker.pickFile()
+                },
+                onTakePhoto = {
+                    chatInputComponent.hideInputMore()
+                    cameraImagePicker.pickImageWithMode(
+                        picker = Picker.Single,
+                        picturePickerMode = PicturePickerMode.CameraCapture
                     )
-                }
-            }
+                },
+                onPickFile = {
+                    chatInputComponent.hideInputMore()
+                    filePicker.pickFile()
+                },
+                onDismissSheet = { chatInputComponent.hideInputMore() },
+            )
         }
     }
 
@@ -315,13 +373,20 @@ fun NewChatInput(
 @Composable
 private fun StandardInputSection(
     conversation: Conversation,
+    currentEngine: AiEngine,
+    currentModel: AiModel,
     chatUIState: ChatUIState,
     eventHandler: ChatInputEventHandler,
     chatInputComponent: ChatInputComponent,
+    onOpenMoreSheet: () -> Unit,
+    onImagePreview: (Uri) -> Unit,
 ) {
     val inputState = chatInputComponent.chatInputState.collectAsState()
     val hasAttachments by remember(inputState.value.attachedMedia) {
         derivedStateOf { inputState.value.attachedMedia.isNotEmpty() }
+    }
+    val hasSelectedPrompt by remember(inputState.value.selectedSystemPromptTitle) {
+        derivedStateOf { !inputState.value.selectedSystemPromptTitle.isNullOrBlank() }
     }
     val textEmpty by remember(inputState.value.inputText) {
         derivedStateOf { inputState.value.inputText.isEmpty() }
@@ -336,10 +401,6 @@ private fun StandardInputSection(
     val sendDisabled = (textEmpty && !hasAttachments) || (hasAttachments && !attachmentsReady)
     val voiceInputEnabled = rememberVoiceInputEnabled()
     val context = LocalContext.current
-    val showVoice = textEmpty && !hasAttachments && voiceInputEnabled
-    // 文本为空且无附件时,发送按钮切换为语音输入;识别结果回填输入框并补换行,
-    // 首段也带结尾换行(短文本不折行时靠它顶出第二行进入多行态),
-    // 多行态底部栏另有语音按钮可继续续说,每段识别结果独立成行(发送时整体 trim)
     val backfillRecognizedText: (String) -> Unit = remember(chatInputComponent) {
         { recognized ->
             val current = chatInputComponent.chatInputState.value.inputText
@@ -351,7 +412,6 @@ private fun StandardInputSection(
             chatInputComponent.onInputTextChange("$base$recognized\n")
         }
     }
-    // 语音按钮仅在 voiceInputEnabled 时可见;海外走系统语音识别,国内按远程引擎进入云端识别面板
     var showVoiceSheet by remember { mutableStateOf(false) }
     val startVoiceInput = rememberVoiceInputLauncher(
         onResult = backfillRecognizedText,
@@ -363,90 +423,160 @@ private fun StandardInputSection(
             VoiceRecognizerEntryPoint::class.java
         ).voiceRecognizer()
     }
+    val modelTitle = currentModel.title.ifBlank { currentModel.name }
+
     NewTextInputField(
         inputState = inputState,
         conversation = conversation,
+        forceExpanded = hasAttachments || hasSelectedPrompt,
         onValueChange = { text, start, end ->
             chatInputComponent.onInputValueChange(text, start, end)
         },
-        leadingIcon = {
-            // 左侧 + / X：展开更多面板时才带底，形状跟着组件圆角。
-            val inputMore = inputState.value.inputMore
-            GlassIconButton(
-                onClick = { chatInputComponent.toggleInputMore() },
-                showBackground = inputMore,
-                style = GlassStyle.Medium,
-                glassBorderWidth = 0.dp,
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-            ) {
-                Icon(
-                    imageVector = if (inputMore) {
-                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose
-                    } else {
-                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add
-                    },
-                    contentDescription = if (inputMore) {
-                        stringResource(R.string.close)
-                    } else {
-                        stringResource(R.string.nav_add)
-                    },
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        },
-        // 单行：仅显示发送/语音按钮
-        singleLineTrailing = {
-            ActionButton(
-                isLoading = isLoading,
-                showVoice = showVoice,
-                sendDisabled = sendDisabled,
-                onSend = eventHandler.sendMessage,
-                onCancel = eventHandler.cancelFetch,
-                onVoiceInput = startVoiceInput,
-            )
-        },
-        // 多行：底部 action bar — (清空) | 全屏 | (语音) | 发送
-        multilineBottomActions = {
-            Row(
-                modifier = Modifier
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                if (showClear && !isLoading) {
-                    SmallIconBtn(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
-                        contentDescription = stringResource(R.string.clear),
-                        onClick = { chatInputComponent.clearInputText() }
+        // 未聚焦紧凑单行：左语音（如有） + 中占位输入 + 右 `+`（生成中显示停止）
+        singleLineLeading = if (voiceInputEnabled && !isLoading) {
+            {
+                GlassIconButton(
+                    onClick = startVoiceInput,
+                    showBackground = false,
+                ) {
+                    Icon(
+                        imageVector = LineEditorIcons.Voice,
+                        contentDescription = stringResource(R.string.ai_input_voice),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
-                SmallIconBtn(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Fullscreen,
-                    contentDescription = stringResource(R.string.create_ai_agent_expand),
-                    onClick = eventHandler.toggleExpand
+            }
+        } else {
+            null
+        },
+        singleLineTrailing = {
+            if (isLoading) {
+                ActionButton(
+                    isLoading = true,
+                    sendDisabled = false,
+                    onSend = eventHandler.sendMessage,
+                    onCancel = eventHandler.cancelFetch,
                 )
-                // 已有文本时单行态的语音入口会被发送按钮顶替,多行态保留语音按钮,
-                // 用户可分段续说,识别结果换行追加到输入框末尾
-                if (voiceInputEnabled && !showVoice && !isLoading) {
+            } else {
+                GlassIconButton(
+                    onClick = onOpenMoreSheet,
+                    showBackground = false,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                        contentDescription = stringResource(R.string.nav_add),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+        },
+        // 两行展开态顶部：多行/长文时显示「清空（左上）+ 放大（右上）」；有附件或提示词时内嵌其下
+        expandedTopContent = { lineCount ->
+            val showTopActionRow = lineCount >= 2 || showClear
+            if (showTopActionRow || hasAttachments || hasSelectedPrompt) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (showTopActionRow) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            if (!textEmpty && !isLoading) {
+                                Text(
+                                    text = stringResource(R.string.clear),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .clip(ThemeCorners(8.dp))
+                                        .clickable { chatInputComponent.clearInputText() }
+                                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                                )
+                            } else {
+                                Spacer(modifier = Modifier.width(1.dp))
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(ThemeCorners(999.dp))
+                                    .clickable(onClick = eventHandler.toggleExpand)
+                                    .padding(6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreen,
+                                    contentDescription = stringResource(R.string.create_ai_agent_expand),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                    if (hasAttachments) {
+                        AttachmentPreviewRow(
+                            chatInputComponent = chatInputComponent,
+                            onImagePreview = onImagePreview,
+                        )
+                    }
+                    if (hasSelectedPrompt) {
+                        SelectedSystemPromptChip(
+                            chatInputComponent = chatInputComponent,
+                        )
+                    }
+                }
+            }
+        },
+        // 两行展开态底部左侧：语音 + 当前模型切换胶囊
+        expandedBottomLeading = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (voiceInputEnabled && !isLoading) {
                     SmallIconBtn(
                         icon = LineEditorIcons.Voice,
                         contentDescription = stringResource(R.string.ai_input_voice),
-                        onClick = startVoiceInput
+                        onClick = startVoiceInput,
+                    )
+                }
+                CompactModelSelectorPill(
+                    modelTitle = modelTitle,
+                    providerValue = currentModel.provider.value,
+                    fallbackIconName = currentEngine.iconName,
+                    onClick = { chatInputComponent.showModelPicker() },
+                )
+            }
+        },
+        // 两行展开态底部右侧：仅保留 `+` 与 发送/停止，保证底部宽松不挤压模型名
+        expandedBottomTrailing = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                GlassIconButton(
+                    onClick = onOpenMoreSheet,
+                    showBackground = false,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                        contentDescription = stringResource(R.string.nav_add),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
                 ActionButton(
                     isLoading = isLoading,
-                    showVoice = showVoice,
                     sendDisabled = sendDisabled,
                     onSend = eventHandler.sendMessage,
                     onCancel = eventHandler.cancelFetch,
-                    onVoiceInput = startVoiceInput,
                 )
             }
-        }
+        },
     )
 
     // 云端语音识别录音面板(由语音按钮触发)
@@ -456,6 +586,59 @@ private fun StandardInputSection(
         onResult = backfillRecognizedText,
         onDismiss = { showVoiceSheet = false }
     )
+}
+
+@Composable
+private fun CompactModelSelectorPill(
+    modelTitle: String,
+    providerValue: String,
+    fallbackIconName: String,
+    onClick: () -> Unit,
+) {
+    val brandIcon = providerBrandIcon(providerValue)
+    val accent = providerAccentColor(providerValue) ?: MaterialTheme.colorScheme.primary
+    val shape = ThemeCorners(999.dp)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        if (brandIcon != null) {
+            Icon(
+                imageVector = brandIcon,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(16.dp),
+            )
+        } else {
+            val fallback = IconRegistry.resolve(fallbackIconName)
+            if (fallback != null) {
+                Icon(
+                    imageVector = fallback,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+        Text(
+            text = modelTitle,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 200.dp),
+        )
+        Icon(
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
+            contentDescription = stringResource(R.string.ai_chat_model_select),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(14.dp),
+        )
+    }
 }
 
 @Composable
@@ -760,13 +943,11 @@ private fun getStateText(media: com.shifenmiao.model.ai.AttachedMedia): String {
 private fun ActionButton(
     modifier: Modifier = Modifier,
     isLoading: Boolean,
-    showVoice: Boolean,
     sendDisabled: Boolean,
     onSend: () -> Unit,
     onCancel: () -> Unit,
-    onVoiceInput: () -> Unit,
 ) {
-    val iconSize = 24.dp
+    val iconSize = 22.dp
     val neutralContainer = MaterialTheme.colorScheme.surfaceContainer
     val neutralContent = MaterialTheme.colorScheme.onSurfaceVariant
     val (icon, description, onClick, enabled, containerColor, contentColor) = when {
@@ -774,15 +955,6 @@ private fun ActionButton(
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop,
             description = stringResource(R.string.ai_duel_stop),
             onClick = onCancel,
-            enabled = true,
-            containerColor = neutralContainer,
-            contentColor = neutralContent,
-        )
-        // 没有文字时改成语音，点一下唤起识别。
-        showVoice -> ActionButtonSpec(
-            icon = LineEditorIcons.Voice,
-            description = stringResource(R.string.ai_input_voice),
-            onClick = onVoiceInput,
             enabled = true,
             containerColor = neutralContainer,
             contentColor = neutralContent,

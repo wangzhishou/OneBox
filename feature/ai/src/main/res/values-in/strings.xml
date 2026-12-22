@@ -1089,13 +1089,6 @@
     <string name="ai_tools_pin_limit_reached">Maksimal %1$d alat dapat disematkan di giliran pertama</string>
     <string name="ai_tools_reset_auto">Semua Oto</string>
     <string name="ai_tools_block_group">Blokir Semua</string>
-    <string name="ai_chat_status_web_search">Web</string>
-    <string name="ai_chat_status_reasoning">Nalar</string>
-    <string name="ai_chat_status_tools_auto">Alat</string>
-    <string name="ai_chat_status_tools_pinned">Alat · %1$d</string>
-    <string name="ai_chat_status_memory">Memori</string>
-    <string name="ai_chat_agent_tools_unsupported_hint">Model saat ini tidak mendukung pemanggilan alat; aksi Agent tidak tersedia</string>
-    <string name="ai_chat_agent_switch_tool_model">Ganti</string>
     <string name="ai_chat_agent_compact_subtitle">Jalankan alat OneBox otomatis untuk tugas, catatan, dan berkas</string>
     <string name="ai_chat_chat_compact_subtitle">Tanya jawab langsung, menulis, dan curah pendapat</string>
 </resources>

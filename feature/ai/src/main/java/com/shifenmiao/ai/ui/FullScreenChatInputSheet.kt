@@ -24,6 +24,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -79,8 +81,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import kotlinx.coroutines.flow.combine
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
-import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreenExit
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 全屏写作态：用 ModalBottomSheet 占满屏幕，提供更舒适的长文撰写体验。
@@ -211,22 +213,36 @@ private fun FullScreenContent(
                         targetOffsetY = { it / 18 }
                     ),
         ) {
-            // 顶部栏：仅右上角关闭按钮，更接近"全屏写作"页面的常见交互
+            // 顶部栏：左上角「清空」 + 右上角「缩小收起」，与主输入框多行态保持镜像一致
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
+                if (charCount > 0 && !isLoading) {
+                    Text(
+                        text = stringResource(R.string.clear),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(ThemeCorners(8.dp))
+                            .clickable { chatInputComponent.clearInputText(keepExpanded = true) }
+                            .padding(horizontal = 4.dp, vertical = 6.dp),
+                    )
+                } else {
+                    Spacer(modifier = Modifier.width(1.dp))
+                }
                 GlassIconButton(
                     onClick = onClose,
                     showBackground = false,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreenExit,
                         contentDescription = stringResource(R.string.close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
@@ -289,20 +305,6 @@ private fun FullScreenContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                if (charCount >= MIN_CHARS_FOR_CLEAR && !isLoading) {
-                    // 只清空文本，保留全屏写作态（关闭由 X 负责）
-                    GlassIconButton(
-                        onClick = { chatInputComponent.clearInputText(keepExpanded = true) },
-                        showBackground = false,
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
-                            contentDescription = stringResource(R.string.clear),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
                 FullScreenSendButton(
                     isLoading = isLoading,
                     textEmpty = charCount == 0

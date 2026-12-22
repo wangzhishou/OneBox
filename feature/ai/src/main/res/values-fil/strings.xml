@@ -1089,13 +1089,6 @@
     <string name="ai_tools_pin_limit_reached">Hanggang %1$d tool lang ang maaaring i-pin sa unang turn</string>
     <string name="ai_tools_reset_auto">Lahat Auto</string>
     <string name="ai_tools_block_group">I-block Lahat</string>
-    <string name="ai_chat_status_web_search">Web</string>
-    <string name="ai_chat_status_reasoning">Mag-isip</string>
-    <string name="ai_chat_status_tools_auto">Mga Tool</string>
-    <string name="ai_chat_status_tools_pinned">Mga Tool · %1$d</string>
-    <string name="ai_chat_status_memory">Memorya</string>
-    <string name="ai_chat_agent_tools_unsupported_hint">Hindi sinusuportahan ng kasalukuyang modelo ang tool calls; hindi magagamit ang Agent</string>
-    <string name="ai_chat_agent_switch_tool_model">Palitan</string>
     <string name="ai_chat_agent_compact_subtitle">Awtomatikong patakbuhin ang OneBox tools para sa mga gawain, tala, at file</string>
     <string name="ai_chat_chat_compact_subtitle">Direktang tanong-sagot, pagsusulat, at brainstorming</string>
 </resources>

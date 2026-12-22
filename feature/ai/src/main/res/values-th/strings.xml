@@ -1062,13 +1062,6 @@
     <string name="ai_tools_pin_limit_reached">ปักหมุดเครื่องมือรอบแรกได้สูงสุด %1$d รายการ</string>
     <string name="ai_tools_reset_auto">อัตโนมัติทั้งหมด</string>
     <string name="ai_tools_block_group">บล็อกทั้งหมด</string>
-    <string name="ai_chat_status_web_search">เว็บ</string>
-    <string name="ai_chat_status_reasoning">คิดวิเคราะห์</string>
-    <string name="ai_chat_status_tools_auto">เครื่องมือ</string>
-    <string name="ai_chat_status_tools_pinned">เครื่องมือ · %1$d</string>
-    <string name="ai_chat_status_memory">ความจำ</string>
-    <string name="ai_chat_agent_tools_unsupported_hint">โมเดลปัจจุบันไม่รองรับการเรียกเครื่องมือ การทำงานแบบ Agent จะไม่ทำงาน</string>
-    <string name="ai_chat_agent_switch_tool_model">สลับโมเดล</string>
     <string name="ai_chat_agent_compact_subtitle">เรียกใช้เครื่องมือ OneBox อัตโนมัติสำหรับงาน บันทึก และไฟล์</string>
     <string name="ai_chat_chat_compact_subtitle">ถาม-ตอบโดยตรง เขียนข้อความ และระดมไอเดีย</string>
 </resources>

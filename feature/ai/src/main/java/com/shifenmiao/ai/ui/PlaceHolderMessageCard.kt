@@ -217,35 +217,20 @@ fun PlaceHolderMessageCard(
                     )
                 }
 
-                Row(
+                Text(
+                    text = stringResource(
+                        if (effectiveMode == AIChatMode.AGENT) {
+                            AiR.string.ai_chat_agent_compact_subtitle
+                        } else {
+                            AiR.string.ai_chat_chat_compact_subtitle
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = if (effectiveMode == AIChatMode.AGENT) {
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat
-                        } else {
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChatBubble
-                        },
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        text = stringResource(
-                            if (effectiveMode == AIChatMode.AGENT) {
-                                AiR.string.ai_chat_agent_compact_subtitle
-                            } else {
-                                AiR.string.ai_chat_chat_compact_subtitle
-                            }
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                )
 
                 val motionScheme = MaterialTheme.motionScheme
                 AnimatedVisibility(
@@ -572,7 +557,6 @@ fun ChatQuickStartSection(
                                         themeIndex = itemIndex,
                                         modifier = Modifier
                                             .weight(1f)
-                                            .heightIn(min = 104.dp)
                                             .graphicsLayer {
                                                 alpha = entranceProgress.value
                                                 val scale = 0.92f + 0.08f * entranceProgress.value
@@ -634,6 +618,7 @@ private fun ChatQuickStartCard(
                 text = item.text,
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.titleColor,
+                minLines = 3,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
