@@ -20,8 +20,6 @@
 package com.shifenmiao.database
 
 import com.shifenmiao.database.ai.EditorAiUsage
-import com.wanbaohe.database.weiqi.WeiqiCatalog
-import com.wanbaohe.database.catalog.BuiltInToolCatalog
 import com.shifenmiao.database.ai.EditorAiUsageDao
 
 import android.content.Context
@@ -413,8 +411,6 @@ abstract class AppDatabase : RoomDatabase() {
                                                         }
                                                     }
                                                 }
-                                            ensureWeiqiEntry(db)
-                                            ensureBuiltInTools(db)
                                         } catch (e: Exception) {
                                             // 禁止在异常分支关闭 Room 持有的 db 句柄，避免破坏连接池
                                             Log.e("AppDatabase", "Error reading initial SQL", e)
@@ -435,8 +431,6 @@ abstract class AppDatabase : RoomDatabase() {
                                 dbInitMutex.withLock {
                                     if (!db.isOpen) return@withLock
                                     try {
-                                        ensureWeiqiEntry(db)
-                                        ensureBuiltInTools(db)
                                         val dbVersion = SYSTEM_PRESET_VERSION.toString()
                                         val lastVersion = AppSharedStorage.loadSystemPresetVersion()
                                         if (lastVersion != dbVersion) {
@@ -464,18 +458,6 @@ abstract class AppDatabase : RoomDatabase() {
                                         Log.e("AppDatabase", "Error ensuring bundled skills", e)
                                     }
                                 }
-                            }
-                        }
-
-                        private fun ensureWeiqiEntry(db: SupportSQLiteDatabase) {
-                            runCatching { WeiqiCatalog.ensure(db, context) }
-                                .onFailure { Log.e("AppDatabase", "Unable to add the offline Go entry", it) }
-                        }
-
-                        private fun ensureBuiltInTools(db: SupportSQLiteDatabase) {
-                            BuiltInToolCatalog.entries.forEach { tool ->
-                                runCatching { tool.ensure(db, context) }
-                                    .onFailure { Log.e("AppDatabase", "Unable to add $tool entry", it) }
                             }
                         }
 
