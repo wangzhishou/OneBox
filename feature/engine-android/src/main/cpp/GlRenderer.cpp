@@ -927,7 +927,6 @@ void GlRenderer::drawMathPlot(const MathPlotScene& scene) {
 }
 
 void GlRenderer::drawStarfield3D(const Starfield3DScene& scene) {
-    if (scene.transparentBackground) transparentBackground_ = true;
     starfieldRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 

@@ -285,15 +285,8 @@ class ConstellationComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(synastryPickerVisible = visible) }
     }
 
-    fun focusStarManually(starIndex: Int, label: String) {
-        val cue = AiDirectorCue.FocusStar(starIndex, label)
-        _uiState.update {
-            it.copy(
-                focusedStarIndex = starIndex,
-                aiDirectorStatus = AiDirectorStatus(cue),
-            )
-        }
-        dispatchAiCueToNative(cue)
+    fun focusStarManually(starIndex: Int) {
+        dispatchAiCueToNative(AiDirectorCue.FocusStar(starIndex, ""))
     }
 
     fun triggerAiReading(question: String) {
@@ -348,10 +341,6 @@ class ConstellationComponent @AssistedInject internal constructor(
     private fun applyDirectorCue(cue: AiDirectorCue) {
         _uiState.update { state ->
             when (cue) {
-                is AiDirectorCue.FocusStar -> state.copy(
-                    focusedStarIndex = cue.starIndex,
-                    aiDirectorStatus = AiDirectorStatus(cue),
-                )
                 is AiDirectorCue.MorphDepth -> state.copy(
                     depthFactor = cue.targetDepth,
                     aiDirectorStatus = AiDirectorStatus(cue),
@@ -372,6 +361,21 @@ class ConstellationComponent @AssistedInject internal constructor(
         val lockedMansion = snapshot.integers[6].coerceIn(0, 27)
         val lockedAngle = snapshot.floats[4]
         val cur = _uiState.value
+        // 高亮随原生聚焦光环同步结束，手动点星不显示 AI 导演提示。
+        val focus = snapshot.integers[7].takeIf {
+            it != 999 && cur.mode == ConstellationStageMode.CONSTELLATION &&
+                snapshot.integers[1] == cur.mode.ordinal && snapshot.integers[2] == cur.activeSign.index
+        }
+        if (cur.focusedStarIndex != focus) {
+            _uiState.update { state ->
+                state.copy(
+                    focusedStarIndex = focus,
+                    aiDirectorStatus = state.aiDirectorStatus?.takeUnless {
+                        it.cue is AiDirectorCue.FocusStar && it.cue.starIndex != focus
+                    },
+                )
+            }
+        }
         if (cur.mode == ConstellationStageMode.GYRO_SKY) {
             if (cur.lockedSignIndex != lockedSign || cur.lockedMansionIndex != lockedMansion) {
                 _uiState.update {

@@ -230,14 +230,11 @@ struct Starfield3DScene {
     Vec3 cameraPos{0.0F, 0.0F, 0.0F};
     Vec3 cameraTarget{0.0F, 0.0F, -1.0F};
     Vec3 cameraUp{0.0F, 1.0F, 0.0F};
-    float fovDegrees = 52.0F;
+    // 水平、垂直方向分别需要的半视角正切，渲染时根据实际宽高比取较大值。
+    Vec2 framing{0.0F, 0.49F};
     float time = 0.0F;
-    float depthFactor = 0.0F;
     float warpFactor = 0.0F;
     float nebulaIntensity = 1.0F;
-    float moodEnergy = 0.5F;
-    float isDarkTheme = 1.0F;
-    bool transparentBackground = false;
 
     std::array<float, 4> bgColor{0.014F, 0.018F, 0.048F, 1.0F};
     std::array<float, 4> nebulaPrimary{0.20F, 0.36F, 0.88F, 1.0F};
@@ -245,7 +242,9 @@ struct Starfield3DScene {
     std::array<float, 4> nebulaTertiary{0.16F, 0.68F, 0.74F, 1.0F};
     std::array<float, 4> invertedCoreColor{1.0F, 0.99F, 0.96F, 1.0F};
 
-    // 静态/半静态深空与星座主星
+    // 固定在天球上的远星仅初始化一次，与随镜头平移产生视差的近星分开。
+    std::vector<StarPoint3D> backgroundStars;
+
     std::uint64_t starsRevision = 0;
     std::vector<StarPoint3D> stars;
 

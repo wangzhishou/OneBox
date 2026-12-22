@@ -18,7 +18,8 @@ constexpr float kPi = 3.14159265358979323846F;
 constexpr float kTau = 6.28318530717958647692F;
 constexpr float kDegToRad = kPi / 180.0F;
 constexpr float kSphereRadius = 30.0F;
-constexpr int kBackgroundStarCount = 1500;
+constexpr float kFocusSeconds = 8.0F;
+constexpr int kBackgroundStarCount = 18000;
 constexpr int kSynastryParticleCount = 320;
 constexpr int kAmbientSwirlCount = 140;
 
@@ -32,7 +33,7 @@ enum class ConstellationCommand : std::uint32_t {
     AiDirectorCue = 261,   // int32[2] + float[2]: cueType, intParam, floatA, floatB
     SetAudioEnabled = 262, // int32[1]: 0 or 1
     ResetCamera = 263,     // empty
-    SetTheme = 264,        // payload(76 bytes): float[3] bg, primary, complementary, inverted, triadicA, triadicB + float isDark
+    SetTheme = 264,        // payload(72 bytes): float[3] bg, primary, complementary, inverted, triadicA, triadicB
 };
 
 struct ThemeHarmony {
@@ -42,7 +43,6 @@ struct ThemeHarmony {
     std::array<float, 3> inverted{0.98F, 0.98F, 1.00F};
     std::array<float, 3> triadicA{0.28F, 0.88F, 0.74F};
     std::array<float, 3> triadicB{0.78F, 0.44F, 0.98F};
-    float isDark = 1.0F;
 };
 
 enum class SkySystem : int {
@@ -67,15 +67,6 @@ enum class AiCueType : int {
     ClearMood = 6,
 };
 
-struct BackgroundStar {
-    Vec3 dir;
-    float radius;
-    std::array<float, 3> rgb;
-    float size;
-    float brightness;
-    float twinklePhase;
-};
-
 struct SceneState {
     SkySystem skySystem = SkySystem::WesternZodiac;
     StageMode mode = StageMode::Constellation;
@@ -94,8 +85,9 @@ struct SceneState {
     Vec3 camPos{0.0F, 0.0F, 0.0F};
     Vec3 camTarget{0.0F, 0.0F, -1.0F};
     Vec3 camUp{0.0F, 1.0F, 0.0F};
-    float fovDegrees = 52.0F;
-    float targetFov = 52.0F;
+    Vec2 framing{};
+    Vec2 signFraming{};
+    std::vector<Vec3> positions;
 
     // 单星座 / 合盘 / 星环轨道视角参数
     float orbitYaw = 0.0F;
@@ -126,6 +118,7 @@ struct SceneState {
     // AI 反向控屏导演状态
     int focusedStarIndex = -1;
     float focusStarTimer = 0.0F;
+    Vec3 focusOffset{};
     int aiMoodId = 0; // 0 = 跟随星座元素/四象
     float moodEnergy = 0.5F;
     float synastryPulse = 0.0F;
@@ -147,8 +140,6 @@ struct SceneState {
     int lastRingSector = -1;
     float snapshotTimer = 0.0F;
     float time = 0.0F;
-
-    std::vector<BackgroundStar> bgStars;
 };
 
 float hashFloat(std::uint32_t seed) {
@@ -189,13 +180,24 @@ void pushHaptic(SceneState& st, float strength) {
     st.lastHapticStrength = strength;
 }
 
-Vec3 activeTargetDir(const SceneState& st) {
-    if (st.skySystem == SkySystem::WesternZodiac) {
-        const auto& def = zodiacDef(st.activeSign);
-        return raDecToUnitDir(def.centerRaDeg, def.centerDecDeg);
+// 在默认视角的切平面上包围实际星点。只在切换星座时计算基础取景范围。
+void frameSign(SceneState& st) {
+    const auto& def = st.skySystem == SkySystem::WesternZodiac
+        ? zodiacDef(st.activeSign) : mansionDef(st.activeMansion);
+    const Vec3 center = raDecToUnitDir(def.centerRaDeg, def.centerDecDeg);
+    const Vec3 right = center.cross({0, 1, 0}).normalized();
+    const Vec3 up = right.cross(center);
+    Vec2 low{1, 1}, high{-1, -1};
+    for (int i = 0; i < def.starCount; ++i) {
+        const Vec3 dir = raDecToUnitDir(def.stars[i].raDeg, def.stars[i].decDeg);
+        const Vec3 p = dir / dir.dot(center);
+        low = {std::min(low.x, p.dot(right)), std::min(low.y, p.dot(up))};
+        high = {std::max(high.x, p.dot(right)), std::max(high.y, p.dot(up))};
     }
-    const auto& def = mansionDef(st.activeMansion);
-    return raDecToUnitDir(def.centerRaDeg, def.centerDecDeg);
+    const Vec2 middle = (low + high) * 0.5F;
+    st.targetCenterDir = (center + right * middle.x + up * middle.y).normalized();
+    const Vec2 half = (high - low) * 0.5F;
+    st.signFraming = {std::max(0.104F, half.x / 0.80F), std::max(0.18F, half.y / 0.50F)};
 }
 
 NebulaPalette themeElementPalette(const ThemeHarmony& th, int element) {
@@ -234,37 +236,25 @@ NebulaPalette themeElementPalette(const ThemeHarmony& th, int element) {
 
 NebulaPalette desiredPalette(const SceneState& st) {
     const auto& th = st.theme;
-    if (st.aiMoodId > 0) {
-        // AI 情绪与当前主题和谐色融合，不脱离系统主题体系
-        const auto mood = aiMoodPalette(st.aiMoodId);
-        const auto base = themeElementPalette(th, st.aiMoodId);
-        return {
-            lerp4(base.primary, mood.primary, 0.42F),
-            lerp4(base.secondary, mood.secondary, 0.42F),
-            lerp4(base.tertiary, mood.tertiary, 0.42F),
-            lerp3(base.lineColor, mood.lineColor, 0.42F),
-        };
-    }
-    if (st.skySystem == SkySystem::EasternMansions) {
-        return themeElementPalette(th, mansionDef(st.activeMansion).element);
-    }
-    return themeElementPalette(th, zodiacDef(st.activeSign).element);
+    const bool eastern = st.skySystem == SkySystem::EasternMansions;
+    const int element = eastern ? mansionDef(st.activeMansion).element : zodiacDef(st.activeSign).element;
+    const auto sky = st.aiMoodId > 0 ? aiMoodPalette(st.aiMoodId)
+        : (eastern ? fourSymbolPalette(element) : zodiacElementPalette(element));
+    const auto base = themeElementPalette(th, element);
+    return {
+        lerp4(base.primary, sky.primary, 0.78F),
+        lerp4(base.secondary, sky.secondary, 0.78F),
+        lerp4(base.tertiary, sky.tertiary, 0.78F),
+        lerp3(base.lineColor, sky.lineColor, 0.70F),
+    };
 }
 
-std::array<float, 3> starHarmonizedRgb(float bv, const ThemeHarmony& th, const std::array<float, 3>& accent) {
-    const auto spectral = bvToRgb(bv);
-    if (th.isDark > 0.5F) {
-        // 深色模式：保留真实恒星色温，融入 30% 主题和谐色
-        return lerp3(spectral, accent, 0.30F);
-    }
-    // 浅色模式：使用主题和谐色 + 反色高对比度压深，避免浅底泛白
-    const auto rich = lerp3(accent, th.inverted, 0.28F);
-    return lerp3(rich, spectral, 0.22F);
+std::array<float, 3> starHarmonizedRgb(float bv, const std::array<float, 3>& accent) {
+    return lerp3(bvToRgb(bv), accent, 0.30F);
 }
 
-void generateBackgroundStars(SceneState& st) {
-    st.bgStars.clear();
-    st.bgStars.reserve(kBackgroundStarCount);
+void generateBackgroundStars(std::vector<StarPoint3D>& stars) {
+    stars.reserve(kBackgroundStarCount);
     const Vec3 galNormal = Vec3{0.28F, 0.84F, -0.46F}.normalized();
     const Vec3 galU = galNormal.cross(Vec3{0.0F, 1.0F, 0.0F}).normalized();
     const Vec3 galV = galNormal.cross(galU).normalized();
@@ -286,18 +276,12 @@ void generateBackgroundStars(SceneState& st) {
 
         const float magRoll = hashFloat(s + 4U);
         const float bv = -0.25F + hashFloat(s + 5U) * 1.75F;
-        const float radius = 64.0F + hashFloat(s + 6U) * 76.0F;
-        const float size = inMilkyWay
-            ? (0.28F + std::pow(magRoll, 3.0F) * 1.15F)
-            : (0.34F + std::pow(magRoll, 2.6F) * 1.45F);
-        const float brightness = 0.28F + std::pow(magRoll, 2.0F) * 0.72F;
-        st.bgStars.push_back(BackgroundStar{
-            dir,
-            radius,
-            bvToRgb(bv),
-            size,
-            brightness,
-            hashFloat(s + 7U),
+        const float power = magRoll * magRoll * magRoll;
+        const auto color = bvToRgb(bv);
+        stars.push_back({
+            dir.x, dir.y, dir.z, color[0], color[1], color[2],
+            0.46F + power * (inMilkyWay ? 0.85F : 1.45F),
+            0.18F + power * 0.66F, hashFloat(s + 7U), 0.0F,
         });
     }
 }
@@ -368,6 +352,20 @@ std::vector<Vec3> buildLocalConstellationPoints(const ConstellationDef& def, flo
     return pts;
 }
 
+// 用未缩放的相机计算侧视时的安全范围，保留手动缩放与聚焦的放大效果。
+void fitOrbit(const SceneState& st, Vec2& framing) {
+    const Vec3 forward = (st.camTarget - st.camPos).normalized();
+    const Vec3 right = forward.cross(st.camUp).normalized();
+    const Vec3 up = right.cross(forward);
+    const Vec3 pivot = st.targetCenterDir * kSphereRadius;
+    for (const Vec3& star : st.positions) {
+        const Vec3 relative = star - pivot;
+        const float distance = std::max(1.0F, kSphereRadius + relative.dot(forward));
+        framing.x = std::max(framing.x, std::abs(relative.dot(right)) / (distance * 0.85F));
+        framing.y = std::max(framing.y, std::abs(relative.dot(up)) / (distance * 0.52F));
+    }
+}
+
 void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
     out.stars.clear();
     out.lines.clear();
@@ -376,31 +374,15 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
     const bool isZodiac = (st.skySystem == SkySystem::WesternZodiac);
     const auto& palette = st.currentPalette;
     const auto& th = st.theme;
-    const bool isDark = th.isDark > 0.5F;
 
-    // 1. 背景深空恒星（深色用真实微光色温，浅色用主题主色/反色轻柔星尘）
-    out.stars.reserve(st.bgStars.size() + 320);
-    for (std::size_t idx = 0; idx < st.bgStars.size(); ++idx) {
-        const auto& bg = st.bgStars[idx];
-        const Vec3 pos = bg.dir * bg.radius;
-        const auto& tint = (idx % 3 == 0) ? th.primary : ((idx % 3 == 1) ? th.triadicA : th.complementary);
-        const auto rgb = isDark
-            ? lerp3(bg.rgb, tint, 0.28F)
-            : lerp3(tint, th.inverted, 0.32F);
-        const float bright = isDark ? bg.brightness : (bg.brightness * 0.42F);
-        out.stars.push_back({
-            pos.x, pos.y, pos.z,
-            rgb[0], rgb[1], rgb[2],
-            bg.size, bright, bg.twinklePhase, 0.0F,
-        });
-    }
+    out.stars.reserve(192);
 
     if (st.mode == StageMode::Synastry) {
         // ─── 模式 2：双人引力合盘 3D 双星共振舞台（主色 × 互补色 × 三角色双螺旋粒子桥） ───
         const auto& defA = zodiacDef(st.activeSign);
         const auto& defB = zodiacDef(st.partnerSign);
-        const auto colorA = th.primary;
-        const auto colorB = th.complementary;
+        const auto colorA = lerp3(th.primary, zodiacElementPalette(2).lineColor, 0.68F);
+        const auto colorB = lerp3(th.complementary, zodiacElementPalette(0).lineColor, 0.82F);
         const auto bridgeMid = th.triadicA;
         const auto bridgeAlt = th.triadicB;
 
@@ -419,45 +401,45 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
         std::vector<Vec3> worldB(ptsB.size());
         for (std::size_t i = 0; i < ptsA.size(); ++i) {
             worldA[i] = centerA + tiltA.rotate(ptsA[i]) + Vec3{0.0F, breath, 0.0F};
-            const auto rgb = starHarmonizedRgb(defA.stars[i].bv, th, colorA);
+            const auto rgb = starHarmonizedRgb(defA.stars[i].bv, colorA);
             const float magScale = std::clamp(3.6F - defA.stars[i].mag * 0.52F, 1.15F, 3.3F);
             out.stars.push_back({
                 worldA[i].x, worldA[i].y, worldA[i].z,
                 rgb[0], rgb[1], rgb[2],
-                magScale, isDark ? 1.32F : 1.08F, static_cast<float>(i) * 0.17F, magScale > 1.8F ? 0.92F : 0.35F,
+                magScale, 1.32F, static_cast<float>(i) * 0.17F, magScale > 1.8F ? 0.92F : 0.35F,
             });
         }
         for (std::size_t i = 0; i < ptsB.size(); ++i) {
             worldB[i] = centerB + tiltB.rotate(ptsB[i]) - Vec3{0.0F, breath, 0.0F};
-            const auto rgb = starHarmonizedRgb(defB.stars[i].bv, th, colorB);
+            const auto rgb = starHarmonizedRgb(defB.stars[i].bv, colorB);
             const float magScale = std::clamp(3.6F - defB.stars[i].mag * 0.52F, 1.15F, 3.3F);
             out.stars.push_back({
                 worldB[i].x, worldB[i].y, worldB[i].z,
                 rgb[0], rgb[1], rgb[2],
-                magScale, isDark ? 1.32F : 1.08F, static_cast<float>(i) * 0.23F + 0.5F, magScale > 1.8F ? 0.92F : 0.35F,
+                magScale, 1.32F, static_cast<float>(i) * 0.23F + 0.5F, magScale > 1.8F ? 0.92F : 0.35F,
             });
         }
 
-        // 双星座连线（精致 2.2dp 主色 vs 主题第三色）
+        // 双星座连线
         for (int e = 0; e < defA.edgeCount; ++e) {
-            appendLine(out.lines, worldA[defA.edges[e].a], worldA[defA.edges[e].b], colorA, isDark ? 0.90F : 0.88F, 2.2F);
+            appendLine(out.lines, worldA[defA.edges[e].a], worldA[defA.edges[e].b], colorA, 0.72F, 1.1F);
         }
         for (int e = 0; e < defB.edgeCount; ++e) {
-            appendLine(out.lines, worldB[defB.edges[e].a], worldB[defB.edges[e].b], colorB, isDark ? 0.90F : 0.88F, 2.2F);
+            appendLine(out.lines, worldB[defB.edges[e].a], worldB[defB.edges[e].b], colorB, 0.72F, 1.1F);
         }
 
         // 双星座环绕全息轨道环
         const Vec3 ringU = tiltA.rotate({1.0F, 0.0F, 0.0F});
         const Vec3 ringV = tiltA.rotate({0.0F, 1.0F, 0.0F});
-        appendCircleRing(out.lines, centerA, ringU, ringV, 4.55F, 56, colorA, isDark ? 0.34F : 0.40F, 1.2F);
+        appendCircleRing(out.lines, centerA, ringU, ringV, 4.55F, 96, colorA, 0.31F, 0.65F);
         const Vec3 ringBU = tiltB.rotate({1.0F, 0.0F, 0.0F});
         const Vec3 ringBV = tiltB.rotate({0.0F, 1.0F, 0.0F});
-        appendCircleRing(out.lines, centerB, ringBU, ringBV, 4.55F, 56, colorB, isDark ? 0.34F : 0.40F, 1.2F);
+        appendCircleRing(out.lines, centerB, ringBU, ringBV, 4.55F, 96, colorB, 0.31F, 0.65F);
 
         // 主星之间引力光丝
         if (!worldA.empty() && !worldB.empty()) {
-            const auto beamRgb = lerp3(bridgeMid, th.inverted, isDark ? 0.25F : 0.35F);
-            appendLine(out.lines, worldA[0], worldB[0], beamRgb, 0.46F + 0.35F * st.synastryPulse, 1.5F);
+            const auto beamRgb = lerp3(bridgeMid, th.inverted, 0.25F);
+            appendLine(out.lines, worldA[0], worldB[0], beamRgb, 0.12F + 0.35F * st.synastryPulse, 0.7F);
         }
 
         // 320 颗实时双星引力粒子桥（两股螺旋分别沿 主色->三角色A->互补色 与 主色->三角色B->互补色 渐变）
@@ -472,25 +454,27 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
             const float u = std::fmod(seed + st.time * flowSpeed * (strandA ? 1.0F : 0.86F), 1.0F);
             const float x = -separation + u * (separation * 2.0F);
             const float envelope = std::sin(u * kPi);
-            const float twistFreq = 2.6F + tension * 4.5F;
+            const float twistFreq = 1.35F + tension * 2.0F;
             const float radius = (0.55F + 1.85F * envelope * (0.65F + 0.45F * harmony))
                                * (1.0F + 0.28F * st.synastryPulse);
-            const float angle = u * kTau * twistFreq * strand + st.time * (1.8F + tension * 2.2F) + seed * kTau;
+            const float angle = u * kTau * twistFreq + st.time * (1.3F + tension * 1.6F);
+            const float scatter = (hashFloat(i * 7U + 3U) - 0.5F) * 0.38F * envelope;
+            const float arm = strand * (radius + scatter);
             const float jitter = tension * 0.36F * std::sin(u * 29.0F + st.time * 9.0F + seed * 17.0F);
             const Vec3 pos{
                 x,
-                std::cos(angle) * radius + jitter,
-                std::sin(angle) * radius,
+                std::cos(angle) * arm + jitter,
+                std::sin(angle) * arm,
             };
             const auto& midColor = strandA ? bridgeMid : bridgeAlt;
             const auto rgb = u < 0.5F
                 ? lerp3(colorA, midColor, u * 2.0F)
                 : lerp3(midColor, colorB, (u - 0.5F) * 2.0F);
-            const float size = (0.58F + 0.98F * envelope) * (1.0F + 0.4F * st.synastryPulse);
+            const float size = (0.26F + 0.34F * envelope) * (1.0F + 0.4F * st.synastryPulse);
             out.particles.push_back({
                 pos.x, pos.y, pos.z,
                 rgb[0], rgb[1], rgb[2],
-                size, (isDark ? 0.48F : 0.62F) + 0.52F * envelope, seed, 0.0F,
+                size, 0.38F + 0.20F * envelope, seed, 0.0F,
             });
         }
         return;
@@ -502,13 +486,20 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
         const float innerRadius = 12.2F;
 
         // 太阳核心（互补色日冕 + 主色外晕）
-        out.stars.push_back({0.0F, 0.0F, 0.0F, th.complementary[0], th.complementary[1], th.complementary[2], 6.2F, isDark ? 1.75F : 1.15F, 0.0F, 1.0F});
-        out.stars.push_back({0.0F, 0.0F, 0.0F, th.primary[0], th.primary[1], th.primary[2], 9.5F, isDark ? 0.62F : 0.48F, 0.3F, 0.4F});
+        out.stars.push_back({0.0F, 0.0F, 0.0F, th.complementary[0], th.complementary[1], th.complementary[2], 6.2F, 1.75F, 0.0F, 1.0F});
+        out.stars.push_back({0.0F, 0.0F, 0.0F, th.primary[0], th.primary[1], th.primary[2], 9.5F, 0.62F, 0.3F, 0.4F});
 
-        // 三层同心黄道环（精致 1.9dp 主环，1.3dp 次环）
-        appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, ringRadius, 120, th.primary, isDark ? 0.74F : 0.68F, 1.9F);
-        appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, innerRadius, 96, th.complementary, isDark ? 0.44F : 0.48F, 1.3F);
-        appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, 18.8F, 96, th.triadicA, isDark ? 0.26F : 0.32F, 1.0F);
+        // 刻度与轨道使用不同的亮度，给星座轮廓留出空间。
+        appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, ringRadius, 192, th.primary, 0.53F, 0.85F);
+        appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, innerRadius, 144, th.complementary, 0.32F, 0.65F);
+        appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, 18.8F, 192, th.triadicA, 0.26F, 0.55F);
+        for (int i = 0; i < 144; ++i) {
+            const float a = kTau * i / 144.0F;
+            const Vec3 radial{std::cos(a), 0, -std::sin(a)};
+            const bool major = i % 12 == 0;
+            appendLine(out.lines, radial * (major ? 17.6F : 18.35F), radial * 18.8F,
+                       th.primary, major ? 0.66F : 0.30F, major ? 1.0F : 0.6F);
+        }
 
         for (int s = 0; s < kZodiacCount; ++s) {
             const float startRad = static_cast<float>(s) * (kTau / 12.0F);
@@ -540,12 +531,12 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
             std::vector<Vec3> wPts(localPts.size());
             for (std::size_t i = 0; i < localPts.size(); ++i) {
                 wPts[i] = anchor + faceOut.rotate(localPts[i]);
-                const auto rgb = starHarmonizedRgb(def.stars[i].bv, th, selected ? th.complementary : sPal.lineColor);
-                const float size = selected ? 2.25F : 1.2F;
+                const auto rgb = starHarmonizedRgb(def.stars[i].bv, selected ? th.complementary : sPal.lineColor);
+                const float size = selected ? 1.85F : 0.95F;
                 out.stars.push_back({
                     wPts[i].x, wPts[i].y, wPts[i].z,
                     rgb[0], rgb[1], rgb[2],
-                    size, selected ? (isDark ? 1.45F : 1.12F) : (isDark ? 0.82F : 0.76F),
+                    size, selected ? 1.45F : 0.82F,
                     static_cast<float>(s * 7 + i) * 0.13F,
                     selected && i == 0 ? 0.95F : 0.0F,
                 });
@@ -556,8 +547,8 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
                     wPts[def.edges[e].a],
                     wPts[def.edges[e].b],
                     selected ? th.complementary : sPal.lineColor,
-                    selected ? 0.94F : (isDark ? 0.44F : 0.52F),
-                    selected ? 2.2F : 1.2F
+                    selected ? 0.94F : 0.44F,
+                    selected ? 1.15F : 0.65F
                 );
             }
         }
@@ -576,12 +567,12 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
         for (int p = 0; p < 7; ++p) {
             const float r = planetRadii[static_cast<std::size_t>(p)];
             const auto& c = planetColors[static_cast<std::size_t>(p)];
-            appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, r, 48, c, isDark ? 0.18F : 0.22F);
+            appendCircleRing(out.lines, {}, {1, 0, 0}, {0, 0, -1}, r, 96, c, 0.18F, 0.55F);
             const float lonRad = st.planetLongitudes[static_cast<std::size_t>(p)] * kDegToRad;
             const Vec3 pPos{std::cos(lonRad) * r, 0.0F, -std::sin(lonRad) * r};
-            out.stars.push_back({pPos.x, pPos.y, pPos.z, c[0], c[1], c[2], p < 2 ? 3.2F : 2.1F, isDark ? 1.45F : 1.10F, p * 0.2F, p < 2 ? 0.75F : 0.25F});
+            out.stars.push_back({pPos.x, pPos.y, pPos.z, c[0], c[1], c[2], p < 2 ? 3.2F : 2.1F, 1.45F, p * 0.2F, p < 2 ? 0.75F : 0.25F});
             const Vec3 rimPos{std::cos(lonRad) * innerRadius, 0.0F, -std::sin(lonRad) * innerRadius};
-            appendLine(out.lines, pPos, rimPos, c, isDark ? 0.26F : 0.32F);
+            appendLine(out.lines, pPos, rimPos, c, 0.22F, 0.55F);
         }
 
         out.particles.reserve(kAmbientSwirlCount);
@@ -594,7 +585,7 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
             out.particles.push_back({
                 std::cos(ang) * rr, yy, -std::sin(ang) * rr,
                 c[0], c[1], c[2],
-                0.70F, isDark ? 0.55F : 0.65F, u, 0.0F,
+                0.70F, 0.55F, u, 0.0F,
             });
         }
         return;
@@ -610,7 +601,7 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
     constexpr float obliquity = 23.44F * kDegToRad;
     const Vec3 eclU{1.0F, 0.0F, 0.0F};
     const Vec3 eclV{0.0F, std::sin(obliquity), -std::cos(obliquity)};
-    appendCircleRing(out.lines, {}, eclU, eclV, kSphereRadius * 1.02F, 128, th.complementary, isDark ? 0.22F : 0.26F);
+    appendCircleRing(out.lines, {}, eclU, eclV, kSphereRadius * 1.02F, 256, th.complementary, st.mode == StageMode::GyroSky ? 0.20F : 0.07F, 0.55F);
 
     for (int idx = 0; idx < count; ++idx) {
         const auto& def = isZodiac ? zodiacDef(idx) : mansionDef(idx);
@@ -620,22 +611,19 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
             ? 0.0F
             : (isActive ? st.depthFactor : st.depthFactor * 0.35F);
 
-        std::vector<Vec3> positions(def.starCount);
+        auto& positions = st.positions;
+        positions.resize(def.starCount);
         for (int i = 0; i < def.starCount; ++i) {
             positions[static_cast<std::size_t>(i)] = starWorldPosition(def.stars[i], kSphereRadius, effDepth);
             const bool isAiFocused = isActive && (st.focusedStarIndex == i) && (st.focusStarTimer > 0.0F);
-            const auto starAccent = isAiFocused ? th.complementary : (isActive ? th.primary : defPal.lineColor);
-            const auto rgb = starHarmonizedRgb(def.stars[i].bv, th, starAccent);
+            const auto starAccent = isAiFocused ? th.complementary : (isActive ? palette.lineColor : defPal.lineColor);
+            const auto rgb = starHarmonizedRgb(def.stars[i].bv, starAccent);
             const float magBase = std::clamp(3.85F - def.stars[i].mag * 0.50F, 1.25F, 4.1F);
             const float size = isActive
-                ? (magBase * (isAiFocused ? 2.15F : 1.56F))
-                : (magBase * 0.72F);
-            const float bright = isActive
-                ? (isAiFocused ? (isDark ? 2.25F : 1.35F) : (isDark ? 1.58F : 1.25F))
-                : (isDark ? 0.62F : 0.58F);
-            const float spike = isActive
-                ? (isAiFocused ? 1.45F : (magBase > 1.75F ? 1.10F : 0.55F))
-                : (magBase > 2.2F ? 0.28F : 0.0F);
+                ? magBase * (isAiFocused ? 2.4F : (i == 0 ? 1.85F : 1.22F))
+                : magBase * 0.48F;
+            const float bright = isActive ? (isAiFocused ? 1.42F : 1.05F) : 0.48F;
+            const float spike = isActive ? (isAiFocused || i == 0 ? 1.0F : magBase * 0.19F) : 0.0F;
 
             out.stars.push_back({
                 positions[static_cast<std::size_t>(i)].x,
@@ -653,7 +641,7 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
                     sphereProj,
                     positions[static_cast<std::size_t>(i)],
                     th.triadicA,
-                    (isDark ? 0.28F : 0.36F) * std::min(1.0F, (effDepth - 0.18F) * 1.6F)
+                    0.28F * std::min(1.0F, (effDepth - 0.18F) * 1.6F)
                 );
             }
 
@@ -663,14 +651,14 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
                 const Vec3 toCam = (st.camPos - sPos).normalized();
                 const Vec3 u = toCam.cross(Vec3{0.0F, 1.0F, 0.0F}).normalized();
                 const Vec3 v = toCam.cross(u).normalized();
-                const float pulseR = 1.05F + 0.32F * std::sin(st.time * 5.2F);
-                appendCircleRing(out.lines, sPos, u, v, pulseR, 32, th.complementary, 0.92F);
+                const float pulseR = 0.82F + 0.14F * std::sin(st.time * 3.2F);
+                appendCircleRing(out.lines, sPos, u, v, pulseR, 64, th.complementary, 0.74F, 0.85F);
             }
         }
 
+        if (isActive && st.mode == StageMode::Constellation) fitOrbit(st, out.framing);
         const float reveal = isActive ? st.lineReveal : 1.0F;
-        // 激活星座骨架用克制精致的 2.4dp 抗锯齿丝带，兼顾立体清晰与星图优雅
-        const auto activeLineRgb = lerp3(th.primary, th.inverted, isDark ? 0.16F : 0.34F);
+        const auto activeLineRgb = lerp3(palette.lineColor, th.inverted, 0.18F);
         for (int e = 0; e < def.edgeCount; ++e) {
             const float segStart = static_cast<float>(e) / static_cast<float>(std::max<int>(1, def.edgeCount));
             const float segEnd = static_cast<float>(e + 1) / static_cast<float>(std::max<int>(1, def.edgeCount));
@@ -684,32 +672,36 @@ void buildConstellationGeometry(SceneState& st, Starfield3DScene& out) {
                 pA,
                 pEnd,
                 isActive ? activeLineRgb : defPal.lineColor,
-                isActive ? (isDark ? 0.94F : 0.92F) : (st.mode == StageMode::GyroSky ? 0.30F : (isDark ? 0.18F : 0.25F)),
-                isActive ? 2.4F : 1.1F
+                isActive ? 0.74F : (st.mode == StageMode::GyroSky ? 0.27F : 0.11F),
+                isActive ? 1.20F : 0.55F
             );
+            if (isActive && t < 1.0F) {
+                out.stars.push_back({pEnd.x, pEnd.y, pEnd.z, activeLineRgb[0], activeLineRgb[1],
+                                     activeLineRgb[2], 1.6F, 1.15F, 0.0F, 0.6F});
+            }
         }
     }
 
     // 环绕星尘与 AI 脉冲粒子（三角色 A / 三角色 B / 互补色交织）
-    const Vec3 anchor = activeTargetDir(st) * kSphereRadius;
-    const Vec3 upRef = std::abs(anchor.normalized().y) > 0.9F ? Vec3{1, 0, 0} : Vec3{0, 1, 0};
-    const Vec3 u = upRef.cross(anchor.normalized()).normalized();
-    const Vec3 v = anchor.normalized().cross(u).normalized();
+    const Vec3 anchor = st.targetCenterDir * kSphereRadius;
+    const Vec3 upRef = std::abs(st.targetCenterDir.y) > 0.9F ? Vec3{1, 0, 0} : Vec3{0, 1, 0};
+    const Vec3 u = upRef.cross(st.targetCenterDir).normalized();
+    const Vec3 v = st.targetCenterDir.cross(u).normalized();
 
     out.particles.reserve(kAmbientSwirlCount);
     for (int i = 0; i < kAmbientSwirlCount; ++i) {
         const float f = static_cast<float>(i) / static_cast<float>(kAmbientSwirlCount);
-        const float angle = f * kTau + st.time * (0.25F + st.moodEnergy * 0.45F);
+        const float angle = f * kTau + st.time * (0.024F + st.moodEnergy * 0.048F);
         const float burstExpand = st.burstTimer > 0.0F ? (1.0F - st.burstTimer) * 14.0F : 0.0F;
         const float r = 3.5F + 9.5F * hashFloat(static_cast<std::uint32_t>(i * 71 + 3)) + burstExpand;
         const float zOff = (hashFloat(static_cast<std::uint32_t>(i * 97 + 11)) - 0.5F) * (4.0F + st.depthFactor * 12.0F);
-        const Vec3 p = anchor + u * (std::cos(angle) * r) + v * (std::sin(angle) * r) + anchor.normalized() * zOff;
+        const Vec3 p = anchor + u * (std::cos(angle) * r) + v * (std::sin(angle) * r) + st.targetCenterDir * zOff;
         const auto c = (i % 3 == 0) ? th.triadicA : ((i % 3 == 1) ? th.triadicB : th.complementary);
         out.particles.push_back({
             p.x, p.y, p.z,
             c[0], c[1], c[2],
-            0.75F + st.burstTimer * 1.1F,
-            (isDark ? 0.36F : 0.44F) + 0.42F * st.moodEnergy + st.burstTimer * 0.45F,
+            0.18F + 0.24F * hashFloat(i + 42U) + st.burstTimer * 0.75F,
+            0.36F + 0.42F * st.moodEnergy + st.burstTimer * 0.45F,
             f, 0.0F,
         });
     }
@@ -741,12 +733,14 @@ void updateConstellationSystem(EngineContext& context, float dt) {
     const float kLerp = 1.0F - std::exp(-dt * 5.2F);
     st.depthFactor += (st.targetDepthFactor - st.depthFactor) * kLerp;
     st.zoom += (st.targetZoom - st.zoom) * kLerp;
-    st.fovDegrees += (st.targetFov - st.fovDegrees) * kLerp;
     st.lineReveal = std::min(1.0F, st.lineReveal + dt * 1.55F);
     st.warpFactor = std::max(0.0F, st.warpFactor - dt * 1.85F);
     st.synastryPulse = std::max(0.0F, st.synastryPulse - dt * 0.9F);
     st.burstTimer = std::max(0.0F, st.burstTimer - dt * 0.85F);
-    if (st.focusStarTimer > 0.0F) st.focusStarTimer = std::max(0.0F, st.focusStarTimer - dt);
+    if (st.focusStarTimer > 0.0F) {
+        st.focusStarTimer = std::max(0.0F, st.focusStarTimer - dt);
+        if (st.focusStarTimer == 0.0F) st.focusedStarIndex = -1;
+    }
 
     // 惯性阻尼轨道角速度
     st.orbitYaw += st.velYaw * dt;
@@ -766,16 +760,14 @@ void updateConstellationSystem(EngineContext& context, float dt) {
             pushHaptic(st, 0.25F);
         }
         st.lastRingSector = sector;
-    } else if (st.mode == StageMode::Synastry) {
-        st.orbitYaw += dt * 0.045F;
     }
 
     // 球面插值切换焦点方向
-    const Vec3 targetDir = activeTargetDir(st);
+    const Vec3 targetDir = st.targetCenterDir;
     const Vec3 blended = st.focusCenterDir + (targetDir - st.focusCenterDir) * (1.0F - std::exp(-dt * 4.6F));
     st.focusCenterDir = blended.normalized();
 
-    // 平滑插值动态主题色板（支持实时切换主题色 / 深浅色无闪烁过渡）
+    // 平滑插值动态主题色板（切换主题色时避免闪烁）
     const float thLerp = 1.0F - std::exp(-dt * 6.5F);
     st.theme.bg = lerp3(st.theme.bg, st.targetTheme.bg, thLerp);
     st.theme.primary = lerp3(st.theme.primary, st.targetTheme.primary, thLerp);
@@ -783,13 +775,6 @@ void updateConstellationSystem(EngineContext& context, float dt) {
     st.theme.inverted = lerp3(st.theme.inverted, st.targetTheme.inverted, thLerp);
     st.theme.triadicA = lerp3(st.theme.triadicA, st.targetTheme.triadicA, thLerp);
     st.theme.triadicB = lerp3(st.theme.triadicB, st.targetTheme.triadicB, thLerp);
-    st.theme.isDark = st.targetTheme.isDark;
-
-    // 透明画布：清屏为纯透明并透出 BaseScreen 原生主题/壁纸背景，浅色关 Bloom 防泛白
-    auto& cam2d = context.registry().pool<Camera2D>().front();
-    cam2d.clearColor = {0.0F, 0.0F, 0.0F, 0.0F};
-    cam2d.bloomStrength = st.theme.isDark > 0.5F ? 0.52F : 0.0F;
-    cam2d.toneMappingExposure = st.theme.isDark > 0.5F ? 1.06F : 0.0F;
 
     // 平滑星云调色板
     const auto targetPal = desiredPalette(st);
@@ -800,6 +785,7 @@ void updateConstellationSystem(EngineContext& context, float dt) {
     st.currentPalette.lineColor = lerp3(st.currentPalette.lineColor, targetPal.lineColor, palLerp);
 
     // 3. 按模式计算 3D 相机矩阵
+    Vec2 framing = st.signFraming;
     if (st.mode == StageMode::GyroSky) {
         const float gLerp = 1.0F - std::exp(-dt * 12.0F);
         st.smoothGyroForward = (st.smoothGyroForward + (st.gyroForward - st.smoothGyroForward) * gLerp).normalized();
@@ -807,7 +793,7 @@ void updateConstellationSystem(EngineContext& context, float dt) {
         st.camPos = {0.0F, 0.0F, 0.0F};
         st.camTarget = st.smoothGyroForward * 10.0F;
         st.camUp = st.smoothGyroUp;
-        st.targetFov = 58.0F;
+        framing = {0.0F, 0.554F};
 
         // 实时寻找镜头正中央最近的星座/星宿并吸附锁星
         const bool isZodiac = (st.skySystem == SkySystem::WesternZodiac);
@@ -840,8 +826,8 @@ void updateConstellationSystem(EngineContext& context, float dt) {
             }
         }
     } else if (st.mode == StageMode::ZodiacRing) {
-        const float dist = std::clamp(33.0F / st.zoom, 17.0F, 52.0F);
-        const float pitch = std::clamp(0.56F + st.orbitPitch, 0.16F, 1.38F);
+        const float dist = std::clamp(48.0F / st.zoom, 21.0F, 84.0F);
+        const float pitch = std::clamp(0.78F + st.orbitPitch, 0.16F, 1.38F);
         st.camTarget = {0.0F, 0.6F, 0.0F};
         st.camPos = {
             std::cos(pitch) * std::sin(st.orbitYaw) * dist,
@@ -849,18 +835,20 @@ void updateConstellationSystem(EngineContext& context, float dt) {
             std::cos(pitch) * std::cos(st.orbitYaw) * dist,
         };
         st.camUp = {0.0F, 1.0F, 0.0F};
-        st.targetFov = 48.0F;
+        framing = {0.455F, 0.63F};
     } else if (st.mode == StageMode::Synastry) {
-        const float dist = std::clamp(22.5F / st.zoom, 12.5F, 36.0F);
+        // 小角度巡航，避免两张星图自动转到侧面重叠。
+        const float yaw = st.orbitYaw + 0.16F * std::sin(st.time * 0.24F);
+        const float dist = std::clamp(32.0F / st.zoom, 14.0F, 58.0F);
         const float pitch = std::clamp(0.14F + st.orbitPitch, -0.75F, 0.85F);
         st.camTarget = {0.0F, 0.0F, 0.0F};
         st.camPos = {
-            std::cos(pitch) * std::sin(st.orbitYaw) * dist,
+            std::cos(pitch) * std::sin(yaw) * dist,
             std::sin(pitch) * dist,
-            std::cos(pitch) * std::cos(st.orbitYaw) * dist,
+            std::cos(pitch) * std::cos(yaw) * dist,
         };
         st.camUp = {0.0F, 1.0F, 0.0F};
-        st.targetFov = 50.0F;
+        framing = {0.40F, 0.34F};
     } else {
         // 模式 0：单星座真实 3D 光年纵深轨道相机
         // 围绕目标星座中心点 (focusCenterDir * kSphereRadius) 旋转！
@@ -871,7 +859,9 @@ void updateConstellationSystem(EngineContext& context, float dt) {
         const Vec3 basisRight = upRef.cross(earthToPivot).normalized();
         const Vec3 basisUp = earthToPivot.cross(basisRight).normalized();
 
-        const float orbitRadius = std::clamp((33.5F / st.zoom), 14.0F, 52.0F);
+        const float focusZoom = 1.0F + 0.28F * std::min(st.focusStarTimer * 2.0F, 1.0F)
+            * std::clamp((kFocusSeconds - st.focusStarTimer) * 2.0F, 0.0F, 1.0F);
+        const float orbitRadius = std::clamp(kSphereRadius / (st.zoom * focusZoom), 14.0F, 52.0F);
         const float cosP = std::cos(st.orbitPitch);
         const float sinP = std::sin(st.orbitPitch);
         const float cosY = std::cos(st.orbitYaw);
@@ -882,31 +872,37 @@ void updateConstellationSystem(EngineContext& context, float dt) {
             (-earthToPivot) * (cosP * cosY)
             + basisRight * (cosP * sinY)
             + basisUp * sinP;
-        st.camTarget = pivot;
-        st.camPos = pivot + dirFromPivot * orbitRadius;
+        // 聚焦时把轨道中心平滑移向所选恒星，避免放大后星点跑出屏幕。
+        Vec3 offset{};
+        const auto& def = st.skySystem == SkySystem::WesternZodiac
+            ? zodiacDef(st.activeSign) : mansionDef(st.activeMansion);
+        if (st.focusStarTimer > 0 && st.focusedStarIndex >= 0 && st.focusedStarIndex < def.starCount) {
+            const Vec3 star = starWorldPosition(def.stars[st.focusedStarIndex], kSphereRadius, st.depthFactor);
+            offset = (star - pivot) * 0.75F;
+        }
+        st.focusOffset += (offset - st.focusOffset) * kLerp;
+        st.camTarget = pivot + st.focusOffset;
+        st.camPos = st.camTarget + dirFromPivot * orbitRadius;
         st.camUp = basisUp;
-        st.targetFov = 50.0F;
     }
 
     // 4. 填充 Starfield3DScene 并自增版本号上传 GPU
     scene.cameraPos = st.camPos;
     scene.cameraTarget = st.camTarget;
     scene.cameraUp = st.camUp;
-    scene.fovDegrees = st.fovDegrees;
+    scene.framing = framing;
     scene.time = st.time;
-    scene.depthFactor = st.depthFactor;
     scene.warpFactor = st.warpFactor;
     scene.nebulaIntensity = 1.05F + 0.25F * st.moodEnergy;
-    scene.moodEnergy = st.moodEnergy;
-    scene.isDarkTheme = st.theme.isDark;
-    scene.transparentBackground = true;
-    scene.bgColor = {st.theme.bg[0], st.theme.bg[1], st.theme.bg[2], 0.0F};
+    scene.bgColor = {st.theme.bg[0], st.theme.bg[1], st.theme.bg[2], 1.0F};
     scene.nebulaPrimary = st.currentPalette.primary;
     scene.nebulaSecondary = st.currentPalette.secondary;
     scene.nebulaTertiary = st.currentPalette.tertiary;
     scene.invertedCoreColor = {st.theme.inverted[0], st.theme.inverted[1], st.theme.inverted[2], 1.0F};
 
     buildConstellationGeometry(st, scene);
+    st.framing += (scene.framing - st.framing) * kLerp;
+    scene.framing = st.framing;
     scene.starsRevision++;
     scene.linesRevision++;
     scene.particlesRevision++;
@@ -945,17 +941,18 @@ public:
         const Entity root = registry.create();
 
         Camera2D camera{};
-        camera.clearColor = {0.0F, 0.0F, 0.0F, 0.0F};
+        camera.clearColor = {0.0F, 0.0F, 0.0F, 1.0F};
         camera.bloomStrength = 0.0F;
         camera.toneMappingExposure = 0.0F;
         registry.pool<Camera2D>().add(root, camera);
 
         SceneState state{};
-        generateBackgroundStars(state);
-        state.focusCenterDir = activeTargetDir(state);
-        state.targetCenterDir = state.focusCenterDir;
+        frameSign(state);
+        state.focusCenterDir = state.targetCenterDir;
+        state.framing = state.signFraming;
         registry.pool<SceneState>().add(root, std::move(state));
-        registry.pool<Starfield3DScene>().add(root, Starfield3DScene{});
+        auto& sky = registry.pool<Starfield3DScene>().add(root, Starfield3DScene{});
+        generateBackgroundStars(sky.backgroundStars);
 
         context.systems().addPostPhysics(updateConstellationSystem);
     }
@@ -999,6 +996,8 @@ public:
 
 private:
     static void resetCamera(SceneState& st) {
+        st.focusedStarIndex = -1;
+        st.focusStarTimer = 0.0F;
         st.orbitYaw = 0.0F;
         st.orbitPitch = (st.mode == StageMode::ZodiacRing) ? 0.0F : 0.06F;
         st.velYaw = 0.0F;
@@ -1037,13 +1036,16 @@ private:
                 st.synastryScore = nextScore;
 
                 if (targetChanged) {
+                    frameSign(st);
+                    st.focusOffset = {};
+                    st.velYaw = st.velPitch = 0.0F;
                     st.lineReveal = 0.0F;
                     st.warpFactor = 0.85F;
                     st.focusedStarIndex = -1;
                     st.focusStarTimer = 0.0F;
                     if (nextMode == StageMode::ZodiacRing) {
                         // 把星环平滑对准当前选中的星座宫位
-                        st.orbitYaw = -(static_cast<float>(nextSign) + 0.5F) * (kTau / 12.0F) + kPi * 0.5F;
+                        st.orbitYaw = (static_cast<float>(nextSign) + 0.5F) * (kTau / 12.0F) + kPi * 0.5F;
                         st.orbitPitch = 0.0F;
                         st.targetZoom = 1.0F;
                     } else if (nextMode == StageMode::Constellation) {
@@ -1104,8 +1106,7 @@ private:
                 switch (cue) {
                     case AiCueType::FocusStar:
                         st.focusedStarIndex = std::max(0, ints[1]);
-                        st.focusStarTimer = 8.0F;
-                        st.targetZoom = std::clamp(1.28F, 0.6F, 2.2F);
+                        st.focusStarTimer = kFocusSeconds;
                         pushHaptic(st, 0.35F);
                         triggerChime(st, 2, st.focusedStarIndex + 2);
                         break;
@@ -1156,8 +1157,8 @@ private:
                 resetCamera(st);
                 break;
             case ConstellationCommand::SetTheme: {
-                if (!data || size < 76) return;
-                float vals[19]{};
+                if (!data || size < 72) return;
+                float vals[18]{};
                 std::memcpy(vals, data, sizeof(vals));
                 st.targetTheme.bg = {vals[0], vals[1], vals[2]};
                 st.targetTheme.primary = {vals[3], vals[4], vals[5]};
@@ -1165,7 +1166,6 @@ private:
                 st.targetTheme.inverted = {vals[9], vals[10], vals[11]};
                 st.targetTheme.triadicA = {vals[12], vals[13], vals[14]};
                 st.targetTheme.triadicB = {vals[15], vals[16], vals[17]};
-                st.targetTheme.isDark = vals[18];
                 // 首帧收到主题立刻同步，避免闪一下默认深蓝
                 if (st.time < 0.25F) {
                     st.theme = st.targetTheme;

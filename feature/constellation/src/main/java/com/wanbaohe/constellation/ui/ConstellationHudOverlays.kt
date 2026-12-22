@@ -53,7 +53,7 @@ internal fun CelestialStageHeader(
     state: ConstellationUiState,
     harmony: ConstellationThemeHarmony,
     onHeaderClick: () -> Unit,
-    onFocusStar: (Int, String) -> Unit,
+    onFocusStar: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isChinese = Locale.getDefault().language.startsWith("zh")
@@ -175,7 +175,11 @@ internal fun CelestialStageHeader(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp),
             ) {
-                items(state.activeSign.stars, key = { "${state.activeSign.index}_${it.index}" }) { star ->
+                items(
+                    state.activeSign.stars,
+                    key = { "${state.activeSign.index}_${it.index}" },
+                    contentType = { "star" },
+                ) { star ->
                     val focused = state.focusedStarIndex == star.index
                     val starName = if (isChinese) star.nameZh else star.nameEn
                     StarGlassPanel(
@@ -185,7 +189,7 @@ internal fun CelestialStageHeader(
                         modifier = Modifier
                             .clip(CircleShape)
                             .clickable {
-                                onFocusStar(star.index, "$starName · ${star.distanceLy} ly")
+                                onFocusStar(star.index)
                             },
                     ) {
                         Row(

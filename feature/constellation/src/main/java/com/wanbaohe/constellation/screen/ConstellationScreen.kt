@@ -1,6 +1,7 @@
 package com.wanbaohe.constellation.screen
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,17 +48,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.dynamic.theme.rememberColorScheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
@@ -65,6 +73,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.constellation.R
 import com.wanbaohe.constellation.component.ConstellationComponent
 import com.wanbaohe.constellation.model.ConstellationUiState
@@ -93,7 +102,7 @@ import kotlin.math.abs
 
 /**
  * 全屏 C++ 3D 星座查询与星象舞台：
- * - 动态跟随应用主题色与深浅色（主色 / 互补色 / 反色 / 三角色实时同步至 C++ 着色器）
+ * - 夜空和玻璃控件使用应用主题的深色配色
  * - 真实 3D 光年纵深视差 / 360° 全息黄道星环 / 双人引力合盘 / 二十八星宿 / 陀螺仪寻星 / AI 反向控屏
  */
 @Composable
@@ -101,13 +110,87 @@ fun ConstellationScreen(
     component: ConstellationComponent,
 ) {
     val state by component.uiState.collectAsState()
+    var showQuickZodiacPicker by remember { mutableStateOf(false) }
+
+    // 只给夜空和叠在其上的玻璃控件应用当前配色的深色版本，弹窗沿用应用主题。
+    val settings = LocalSettingsState.current
+    val skyColors = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
+        MaterialTheme.colorScheme
+    } else rememberColorScheme(
+        isDarkTheme = true,
+        amoledMode = settings.isAmoledMode,
+        colorTuple = settings.appColorTuple,
+        style = settings.themeStyle,
+        contrastLevel = settings.themeContrastLevel,
+        specVersion = settings.themeColorSpec,
+        dynamicColor = settings.isDynamicColors,
+        isInvertColors = false,
+        colorBlindType = settings.colorBlindType,
+    )
+    MaterialTheme(colorScheme = skyColors) {
+        ConstellationStage(component, state, onPickSign = { showQuickZodiacPicker = true })
+    }
+
+    BirthSkyPickerSheet(
+        visible = state.birthSheetVisible,
+        currentBirthSky = state.birthSky,
+        onDismiss = { component.setBirthSheetVisible(false) },
+        onApply = component::applyBirthDate,
+    )
+
+    SynastryPartnerSheet(
+        visible = state.synastryPickerVisible,
+        primarySign = state.activeSign,
+        currentPartner = state.partnerSign,
+        allZodiacs = component.allZodiacs,
+        onDismiss = { component.setSynastryPickerVisible(false) },
+        onSelectPartner = component::selectPartnerSign,
+    )
+
+    ZodiacQuickPickerSheet(
+        visible = showQuickZodiacPicker,
+        currentSign = state.activeSign,
+        allZodiacs = component.allZodiacs,
+        onDismiss = { showQuickZodiacPicker = false },
+        onSelectSign = component::selectSign,
+    )
+}
+
+@Composable
+private fun ConstellationStage(
+    component: ConstellationComponent,
+    state: ConstellationUiState,
+    onPickSign: () -> Unit,
+) {
+    val window = LocalActivity.current?.window
+    val view = LocalView.current
+    val bars = remember(window, view) { window?.let { WindowCompat.getInsetsController(it, view) } }
+    DisposableEffect(bars) {
+        val status = bars?.isAppearanceLightStatusBars
+        val navigation = bars?.isAppearanceLightNavigationBars
+        // 冷启动时系统可能在首帧之后才把状态栏控制权交给应用。
+        val listener = WindowInsetsControllerCompat.OnControllableInsetsChangedListener { controller, _ ->
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = false
+        }
+        bars?.addOnControllableInsetsChangedListener(listener)
+        onDispose {
+            bars?.removeOnControllableInsetsChangedListener(listener)
+            if (status != null) bars.isAppearanceLightStatusBars = status
+            if (navigation != null) bars.isAppearanceLightNavigationBars = navigation
+        }
+    }
+
+    SideEffect {
+        if (bars?.isAppearanceLightStatusBars == true) bars.isAppearanceLightStatusBars = false
+        if (bars?.isAppearanceLightNavigationBars == true) bars.isAppearanceLightNavigationBars = false
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     val immersiveState = rememberImmersiveModeState()
     val colorScheme = MaterialTheme.colorScheme
     val harmony = remember(colorScheme) { ConstellationThemeHarmony.fromColorScheme(colorScheme) }
-    var showQuickZodiacPicker by remember { mutableStateOf(false) }
 
-    // 主题色或深浅色变化时实时同步 主色/互补色/反色/三角色 到 C++ 3D 渲染管线
     LaunchedEffect(harmony) {
         component.updateThemePayload(harmony.toNativePayload())
     }
@@ -212,7 +295,7 @@ fun ConstellationScreen(
                         if (state.mode == ConstellationStageMode.SYNASTRY) {
                             component.setSynastryPickerVisible(true)
                         } else {
-                            showQuickZodiacPicker = true
+                            onPickSign()
                         }
                     },
                     onFocusStar = component::focusStarManually,
@@ -274,30 +357,6 @@ fun ConstellationScreen(
                 }
             }
         },
-    )
-
-    BirthSkyPickerSheet(
-        visible = state.birthSheetVisible,
-        currentBirthSky = state.birthSky,
-        onDismiss = { component.setBirthSheetVisible(false) },
-        onApply = component::applyBirthDate,
-    )
-
-    SynastryPartnerSheet(
-        visible = state.synastryPickerVisible,
-        primarySign = state.activeSign,
-        currentPartner = state.partnerSign,
-        allZodiacs = component.allZodiacs,
-        onDismiss = { component.setSynastryPickerVisible(false) },
-        onSelectPartner = component::selectPartnerSign,
-    )
-
-    ZodiacQuickPickerSheet(
-        visible = showQuickZodiacPicker,
-        currentSign = state.activeSign,
-        allZodiacs = component.allZodiacs,
-        onDismiss = { showQuickZodiacPicker = false },
-        onSelectSign = component::selectSign,
     )
 }
 
@@ -409,12 +468,24 @@ private fun ConstellationBottomDock(
         }
 
         if (state.mode != ConstellationStageMode.GYRO_SKY) {
-            if (state.skySystem == SkySystem.EASTERN_MANSIONS && state.mode == ConstellationStageMode.CONSTELLATION) {
+            val eastern = state.skySystem == SkySystem.EASTERN_MANSIONS &&
+                state.mode == ConstellationStageMode.CONSTELLATION
+            val selectedIndex = if (eastern) state.activeMansion.index else state.activeSign.index
+            val rowState = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 2).coerceAtLeast(0))
+            LaunchedEffect(eastern, selectedIndex) {
+                val layout = rowState.layoutInfo
+                val item = layout.visibleItemsInfo.firstOrNull { it.index == selectedIndex }
+                if (item == null || item.offset < 0 || item.offset + item.size > layout.viewportEndOffset) {
+                    rowState.animateScrollToItem((selectedIndex - 2).coerceAtLeast(0))
+                }
+            }
+            if (eastern) {
                 LazyRow(
+                    state = rowState,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    items(allMansions, key = { it.index }) { m ->
+                    items(allMansions, key = { it.index }, contentType = { "mansion" }) { m ->
                         val selected = m.index == state.activeMansion.index
                         StarGlassPanel(
                             style = if (selected) GlassStyle.Thick else GlassStyle.Thin,
@@ -442,10 +513,11 @@ private fun ConstellationBottomDock(
                 }
             } else {
                 LazyRow(
+                    state = rowState,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    items(allZodiacs, key = { it.index }) { z ->
+                    items(allZodiacs, key = { it.index }, contentType = { "zodiac" }) { z ->
                         val selected = z.index == state.activeSign.index
                         StarGlassPanel(
                             style = if (selected) GlassStyle.Thick else GlassStyle.Thin,
