@@ -229,6 +229,12 @@ internal class Arena(val goal: Int, val points: Int) {
     var rescueFlash = 0f
     var hapticKillSeq = 0
     var hapticRescueSeq = 0
+    var killer: Swimmer? = null
+        private set
+    var deathX = 0f
+        private set
+    var deathY = 0f
+        private set
 
     // 镜头视野（世界单位）平滑跟随蛇长，避免吃到大残骸时画面瞬间缩放跳变。
     var viewSpan = targetViewSpan()
@@ -409,6 +415,14 @@ internal class Arena(val goal: Int, val points: Int) {
             return
         }
         small.alive = false
+        if (small === hero) {
+            // 保留玩家阵亡瞬间的蛇身与击杀者状态，方便结束后回看死因
+            killer = big
+            deathX = contact.biteX
+            deathY = contact.biteY
+            emitBurst(deathX, deathY, 14, Prize.Food.ordinal)
+            return
+        }
         val rewardLen = max(2, small.length / 3)
         grow(big, rewardLen, small.prize, isKill = true)
         emitBurst(small.x, small.y, 10, small.prize.ordinal)
@@ -512,7 +526,10 @@ internal class Arena(val goal: Int, val points: Int) {
             if (!a.alive) continue
             for (j in i + 1 until snakes.size) {
                 val b = snakes[j]
-                if (b.alive) collide(a, b)
+                if (b.alive) {
+                    collide(a, b)
+                    if (!hero.alive) return
+                }
             }
         }
 
@@ -540,6 +557,8 @@ private class SnakeContact {
     var biting = false
     var pushX = 0f
     var pushY = 0f
+    var biteX = 0f
+    var biteY = 0f
 
     fun find(a: Swimmer, b: Swimmer): Boolean {
         biting = false
@@ -578,6 +597,10 @@ private class SnakeContact {
                     if (head == -1 && distance > 0f) {
                         val forward = dx * bigCos + dy * bigSin
                         biting = (if (outer === big) -forward else forward) >= distance * .5f
+                        if (biting) {
+                            biteX = (x + inner.cx(j)) * 0.5f
+                            biteY = (y + inner.cy(j)) * 0.5f
+                        }
                     }
                 }
                 if (overlap >= 0f && overlap + .1f > depth) {

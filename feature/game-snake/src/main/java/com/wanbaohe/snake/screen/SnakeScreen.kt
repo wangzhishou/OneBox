@@ -340,10 +340,12 @@ fun SnakeScreen(component: SnakeComponent) {
     )
 
     BackHandler {
-        if (chrome.phase == SnakePhase.Playing) {
-            component.pause()
-        } else {
-            component.onGoBack()
+        when {
+            chrome.phase == SnakePhase.Playing -> component.pause()
+            (chrome.phase == SnakePhase.GameOver || chrome.phase == SnakePhase.Victory) && !isResultPanelVisible -> {
+                isResultPanelVisible = true
+            }
+            else -> component.onGoBack()
         }
     }
 }
