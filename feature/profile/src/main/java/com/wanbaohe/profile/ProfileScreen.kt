@@ -343,7 +343,7 @@ private fun ProfileUserSection(
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            if (loginState.isLogin && loginState.vipLevel > 0) {
+            if (loginState.isLogin) {
                 Spacer(modifier = Modifier.height(2.dp))
                 val levelInfo = vipLevelList.getOrNull(loginState.vipLevel) ?: vipLevelList[0]
                 Text(
