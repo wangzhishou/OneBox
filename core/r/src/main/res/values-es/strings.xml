@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Hable ahora</string>
     <string name="ai_input_voice_unavailable">La entrada de voz no está disponible en este dispositivo</string>
     <string name="ai_voice_listening">Escuchando…</string>
+    <string name="ai_voice_connecting">Conectando…</string>
     <string name="ai_voice_tap_to_finish">Toca para finalizar</string>
     <string name="ai_voice_error">Error de reconocimiento, inténtalo de nuevo</string>
     <string name="ai_input_image">Imagen</string>

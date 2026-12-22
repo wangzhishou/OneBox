@@ -40,6 +40,7 @@ import kotlinx.coroutines.withContext
 
 /** 显式语音操作共用的准入与计费。缓存和直连不进入 beforeProxyRequest。 */
 object SpeechAccess {
+    const val SOURCE_VOICE_ASR = "voice-asr"
     private const val SOURCE = "voice-studio"
 
     fun cost(text: String) = BaseUtils.tokenToPoints(StringUtils.calculateTokens(text))
@@ -49,13 +50,13 @@ object SpeechAccess {
         AppEventBus.emit(MainClickEvent(from = MainClickEventFrom.VOICE_STUDIO, type = MainShowType.BUY_COFFEE))
     }
 
-    suspend fun authorize(points: Int): Boolean = withContext(Dispatchers.Main.immediate) {
+    suspend fun authorize(points: Int, source: String = SOURCE): Boolean = withContext(Dispatchers.Main.immediate) {
         suspendCancellableCoroutine { continuation ->
             fun finish(granted: Boolean) {
                 if (continuation.isActive) continuation.resume(granted)
             }
             ActionUtils.ensureLoginAndCheckPoints(
-                source = SOURCE,
+                source = source,
                 point = points,
                 requireVerified = true,
                 onLoginFailure = { finish(false) },
@@ -69,8 +70,8 @@ object SpeechAccess {
         }
     }
 
-    fun charge(points: Int) {
-        if (points > 0) BaseUtils.consumePoints(degree = points, source = SOURCE, desc = SOURCE)
+    fun charge(points: Int, source: String = SOURCE) {
+        if (points > 0) BaseUtils.consumePoints(degree = points, source = source, desc = source)
     }
 
     suspend fun synthesize(service: TTSService, config: TTSConfig, text: String, tag: String): File? {

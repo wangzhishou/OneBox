@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Говорите</string>
     <string name="ai_input_voice_unavailable">Голосовой ввод недоступен на этом устройстве</string>
     <string name="ai_voice_listening">Слушаю…</string>
+    <string name="ai_voice_connecting">Подключение…</string>
     <string name="ai_voice_tap_to_finish">Нажмите, чтобы завершить</string>
     <string name="ai_voice_error">Распознавание не удалось, повторите попытку</string>
     <string name="ai_input_image">Изображение</string>

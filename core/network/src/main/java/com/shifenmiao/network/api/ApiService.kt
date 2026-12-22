@@ -80,6 +80,7 @@ import com.shifenmiao.model.user.UserInviteRequest
 import com.shifenmiao.model.user.GoogleLoginRequest
 import com.shifenmiao.model.user.VerifyCodeRequest
 import com.shifenmiao.model.user.WechatLoginRequest
+import com.shifenmiao.model.voice.BaiduAsrWsAuthResponse
 import com.shifenmiao.model.voice.VoiceAsrWsAuthResponse
 import com.shifenmiao.model.user.ForgotPasswordRequest
 import com.shifenmiao.model.user.ResetPasswordRequest
@@ -310,6 +311,10 @@ interface ApiService {
      */
     @GET("api/voice/asr/ws-auth")
     suspend fun getVoiceAsrWsAuth(): Response<VoiceAsrWsAuthResponse>
+
+    /** 百度实时语音识别短期 API Key, App 持短期凭据直连百度。 */
+    @GET("api/voice/asr/baidu/ws-auth")
+    suspend fun getBaiduAsrWsAuth(): Response<BaiduAsrWsAuthResponse>
 
     @POST("api/content/check-sensitive")
     suspend fun checkSensitiveWords(

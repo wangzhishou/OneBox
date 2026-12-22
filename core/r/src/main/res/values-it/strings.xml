@@ -1011,6 +1011,7 @@
     <string name="ai_input_voice_prompt">Inizia a parlare</string>
     <string name="ai_input_voice_unavailable">Il dispositivo non supporta l\'input vocale</string>
     <string name="ai_voice_listening">In ascolto…</string>
+    <string name="ai_voice_connecting">Connessione in corso…</string>
     <string name="ai_voice_tap_to_finish">Tocca per completare</string>
     <string name="ai_voice_error">Riconoscimento non riuscito, riprova</string>
     <string name="ai_input_image">Immagine</string>

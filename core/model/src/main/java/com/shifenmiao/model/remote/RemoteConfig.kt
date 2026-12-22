@@ -738,8 +738,9 @@ data class VoiceInputConfig(
     val provider: String? = null,
 
     /**
-     * 语音输入引擎**后台开关**(versionCode ≥140 读它):"self" = 自建 FunASR,"iflytek" = 讯飞大模型识别,
-     * 未下发 = 讯飞。用独立字段是为了让老版本完全不受影响——老版本不认识它, 只会继续读 [provider];
+     * 语音输入引擎**后台开关**(versionCode ≥140 读它):"self" = 自建 FunASR,"iflytek" = 讯飞,
+     * "baidu" = 百度实时识别(支持版本以客户端引擎枚举为准),未下发 = 讯飞。
+     * 用独立字段是为了让老版本完全不受影响——老版本不认识它, 只会继续读 [provider];
      * 因此本字段可以随时热切(远程配置改完最迟 5 分钟生效), 线上效果不好即刻切回。
      */
     val engine: String? = null,

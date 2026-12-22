@@ -1011,6 +1011,7 @@
     <string name="ai_input_voice_prompt">Zacznij mówić</string>
     <string name="ai_input_voice_unavailable">To urządzenie nie obsługuje wprowadzania głosowego</string>
     <string name="ai_voice_listening">Słucham…</string>
+    <string name="ai_voice_connecting">Łączenie…</string>
     <string name="ai_voice_tap_to_finish">Kliknij, aby zakończyć</string>
     <string name="ai_voice_error">Rozpoznawanie nie powiodło się, spróbuj ponownie</string>
     <string name="ai_input_image">Obraz</string>

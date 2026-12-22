@@ -21,6 +21,7 @@ package com.wanbaohe.common.speech
 
 import com.shifenmiao.common.voice.AsrState
 import com.shifenmiao.common.voice.VoiceInputEngine
+import com.shifenmiao.common.voice.appendAsrText
 import com.shifenmiao.common.voice.VoiceRecognizer
 import com.shifenmiao.common.voice.resolveVoiceInputEngine
 import com.shifenmiao.storage.RemoteConfigStorage
@@ -40,7 +41,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 /**
- * 云端流式 STT 适配器，复用既有 [VoiceRecognizer]（自建 FunASR 网关反代 / 讯飞大模型识别）。
+ * 云端流式 STT 适配器，复用既有 [VoiceRecognizer]（自建 FunASR / 讯飞 / 百度）。
  */
 @Singleton
 class CloudSttProvider @Inject constructor(
@@ -64,7 +65,9 @@ class CloudSttProvider @Inject constructor(
         val engine = resolveVoiceInputEngine(voiceConfig)
         return when (engine) {
             VoiceInputEngine.SYSTEM -> SpeechEngineStatus.UnsupportedChannel
-            VoiceInputEngine.SELF, VoiceInputEngine.IFLYTEK -> SpeechEngineStatus.Ready
+            VoiceInputEngine.SELF,
+            VoiceInputEngine.IFLYTEK,
+            VoiceInputEngine.BAIDU -> SpeechEngineStatus.Ready
         }
     }
 
@@ -84,17 +87,23 @@ class CloudSttProvider @Inject constructor(
                 close()
                 return@callbackFlow
             }
-            val (url, appId) = prepared
-
             currentId.set(sessionId)
-            voiceRecognizer.start(url = url, appId = appId, scope = this)
+            var readySent = false
+            voiceRecognizer.start(auth = prepared, scope = this)
             // 已定稿分段由 VoiceRecognizer 在生产侧累计(committed / fullText):
-            // 自建引擎 Finished.text 只是尾段, 讯飞 Finished.text 已是全文, 两者 fullText 语义一致。
+            // 自建/百度的 Finished.text 可能只是尾段, 讯飞已是全文, 各引擎 fullText 语义一致。
             val stateJob = launch {
                 voiceRecognizer.state.collect { state ->
                     when (state) {
-                        AsrState.Idle -> Unit
-                        is AsrState.Listening -> trySend(SttEvent.Partial(state.committed + state.partialText))
+                        AsrState.Idle, AsrState.Connecting -> Unit
+                        is AsrState.Listening -> {
+                            if (!readySent) {
+                                readySent = true
+                                trySend(SttEvent.Ready)
+                            }
+                            trySend(SttEvent.Partial(appendAsrText(state.committed, state.partialText)))
+                        }
+
                         is AsrState.SegmentFinal -> trySend(SttEvent.Partial(state.committed))
 
                         is AsrState.Finished -> {
@@ -121,8 +130,7 @@ class CloudSttProvider @Inject constructor(
                 }
             }
 
-            trySend(SttEvent.Ready)
-
+            // Ready 在首个 Listening(录音已真正开始)时发出, 保证工坊计时与 finish 状态对齐
             awaitClose {
                 stateJob.cancel()
                 rmsJob.cancel()

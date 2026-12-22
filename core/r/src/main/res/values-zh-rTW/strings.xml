@@ -903,6 +903,7 @@
     <string name="ai_input_voice_prompt">請開始說話</string>
     <string name="ai_input_voice_unavailable">目前裝置不支援語音輸入</string>
     <string name="ai_voice_listening">正在聆聽…</string>
+    <string name="ai_voice_connecting">連線中…</string>
     <string name="ai_voice_tap_to_finish">點擊完成</string>
     <string name="ai_voice_error">辨識失敗，請重試</string>
     <string name="ai_input_image">圖片</string>

@@ -813,6 +813,7 @@
     <string name="ai_input_voice_prompt">話してください</string>
     <string name="ai_input_voice_unavailable">このデバイスでは音声入力を利用できません</string>
     <string name="ai_voice_listening">聞いています…</string>
+    <string name="ai_voice_connecting">接続中…</string>
     <string name="ai_voice_tap_to_finish">タップして完了</string>
     <string name="ai_voice_error">認識に失敗しました。もう一度お試しください</string>
     <string name="ai_input_image">画像</string>

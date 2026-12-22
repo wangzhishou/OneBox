@@ -37,3 +37,14 @@ data class VoiceAsrWsAuthResponse(
     val appId: String,
     val expiresIn: Int
 )
+
+/**
+ * 百度实时语音识别短期凭证, 由 Go 网关 `GET api/voice/asr/baidu/ws-auth` 下发。
+ * 长效 API Key 只留在服务端, App 持短期 API Key 直连百度。
+ */
+@Serializable
+data class BaiduAsrWsAuthResponse(
+    val url: String,
+    val apiKey: String,
+    val expiresIn: Int
+)

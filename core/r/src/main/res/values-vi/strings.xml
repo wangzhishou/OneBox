@@ -913,6 +913,7 @@
     <string name="ai_input_voice_prompt">Vui lòng bắt đầu nói</string>
     <string name="ai_input_voice_unavailable">Thiết bị hiện tại không hỗ trợ nhập giọng nói</string>
     <string name="ai_voice_listening">Đang nghe…</string>
+    <string name="ai_voice_connecting">Đang kết nối…</string>
     <string name="ai_voice_tap_to_finish">Nhấn để hoàn tất</string>
     <string name="ai_voice_error">Nhận dạng thất bại, vui lòng thử lại</string>
     <string name="ai_input_image">Hình ảnh</string>

@@ -866,6 +866,7 @@
     <string name="ai_input_voice_prompt">تحدّث الآن</string>
     <string name="ai_input_voice_unavailable">الإدخال الصوتي غير متاح على هذا الجهاز</string>
     <string name="ai_voice_listening">جارٍ الاستماع…</string>
+    <string name="ai_voice_connecting">جارٍ الاتصال…</string>
     <string name="ai_voice_tap_to_finish">انقر للإنهاء</string>
     <string name="ai_voice_error">فشل التعرّف، يرجى المحاولة مرة أخرى</string>
     <string name="ai_input_image">صورة</string>

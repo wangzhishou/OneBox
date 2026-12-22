@@ -351,7 +351,7 @@ private fun StandardInputSection(
             chatInputComponent.onInputTextChange("$base$recognized\n")
         }
     }
-    // 语音按钮仅在 voiceInputEnabled 时可见;海外走系统语音识别,国内 provider=iflytek 走讯飞大模型识别面板
+    // 语音按钮仅在 voiceInputEnabled 时可见;海外走系统语音识别,国内按远程引擎进入云端识别面板
     var showVoiceSheet by remember { mutableStateOf(false) }
     val startVoiceInput = rememberVoiceInputLauncher(
         onResult = backfillRecognizedText,
@@ -449,7 +449,7 @@ private fun StandardInputSection(
         }
     )
 
-    // 讯飞大模型识别录音面板(provider=iflytek 时由语音按钮触发)
+    // 云端语音识别录音面板(由语音按钮触发)
     VoiceInputSheet(
         visible = showVoiceSheet,
         recognizer = voiceRecognizer,

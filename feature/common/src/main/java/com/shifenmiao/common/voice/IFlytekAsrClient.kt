@@ -41,6 +41,9 @@ import java.util.concurrent.atomic.AtomicInteger
 sealed interface AsrState {
     data object Idle : AsrState
 
+    /** 正在鉴权并建立 WebSocket 连接, 连接就绪后才启动麦克风, 避免握手期音频积压。 */
+    data object Connecting : AsrState
+
     /**
      * 当前这一段的中间结果(边说边出字)。
      * [committed] 为本会话此前已定稿的各段(由 VoiceRecognizer 在生产侧累计, 不受 StateFlow 合并影响)。
@@ -100,11 +103,12 @@ class IFlytekAsrClient(
     @Volatile
     private var finished = false
 
-    fun connect(wsUrl: String) {
+    fun connect(wsUrl: String, onReady: () -> Unit = {}) {
         val request = Request.Builder().url(wsUrl).build()
         webSocket = httpClient.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 startSender()
+                if (!cancelled) onReady()
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {

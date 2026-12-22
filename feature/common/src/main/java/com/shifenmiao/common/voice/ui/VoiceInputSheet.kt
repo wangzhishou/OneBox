@@ -70,17 +70,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.voice.AsrState
+import com.shifenmiao.common.voice.VoiceInputEngine
 import com.shifenmiao.common.voice.VoiceRecognizer
+import com.shifenmiao.common.voice.resolveVoiceInputEngine
 import com.shifenmiao.core.R
+import com.shifenmiao.storage.RemoteConfigStorage
+import com.wanbaohe.common.speech.SpeechAccess
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 语音输入录音面板(讯飞大模型识别)。
+ * 语音输入录音面板(讯飞 / 百度 / 自建 FunASR)。
  *
- * 打开后先经 [VoiceRecognizer.prepare] 向网关换签名 wss URL,再直连讯飞流式识别;
+ * 打开后先经 [VoiceRecognizer.prepare] 获取本轮连接参数,再开始流式识别;
  * 中部麦克风按钮随 [VoiceRecognizer.rms] 做脉冲缩放,点击 = 提前说完;
  * 下滑/点外部 = 放弃(不回填);识别完成后结果经 [onResult] 回填并自动关闭。
  */
@@ -105,13 +109,22 @@ fun VoiceInputSheet(
     LaunchedEffect(Unit) {
         // 先作废并清掉上一轮残留状态(例如面板被划走之后最终结果才到), 再开新一轮
         recognizer.cancel()
+        val initialEngine = resolveVoiceInputEngine(RemoteConfigStorage.getRemoteConfig().voiceInput)
+        if (initialEngine == VoiceInputEngine.BAIDU) {
+            val granted = SpeechAccess.authorize(1, source = SpeechAccess.SOURCE_VOICE_ASR)
+            if (!granted) {
+                onDismiss()
+                return@LaunchedEffect
+            }
+        }
         val auth = recognizer.prepare()
         if (auth == null) {
             AppToastHost.showToast(R.string.ai_voice_error)
             onDismiss()
             return@LaunchedEffect
         }
-        recognizer.start(auth.first, auth.second, scope)
+        val isBaiduSession = auth.engine == VoiceInputEngine.BAIDU
+        recognizer.start(auth, scope)
         // 直接收集 start() 之后产生的状态: 不会再消费到打开瞬间捕获的旧值
         // (修 bug: 第二次打开面板时把上一次的识别结果又回填一遍)
         recognizer.state.collect { s ->
@@ -123,6 +136,12 @@ fun VoiceInputSheet(
                 is AsrState.Finished -> {
                     terminated = true
                     if (s.text.isNotBlank()) onResult(s.text)
+                    if (isBaiduSession && s.fullText.isNotBlank()) {
+                        SpeechAccess.charge(
+                            SpeechAccess.cost(s.fullText),
+                            source = SpeechAccess.SOURCE_VOICE_ASR,
+                        )
+                    }
                     recognizer.cancel()
                     onDismiss()
                 }
@@ -137,11 +156,9 @@ fun VoiceInputSheet(
 
                 is AsrState.Error -> {
                     terminated = true
+                    android.util.Log.w("VoiceInputSheet", "asr failed: ${s.message}")
                     recognizer.cancel()
-                    // 联调期带上识别错误详情(如讯飞 11201: licc failed),方便定位
-                    AppToastHost.showToast(
-                        context.getString(R.string.ai_voice_error) + " (" + s.message + ")"
-                    )
+                    AppToastHost.showToast(R.string.ai_voice_error)
                     onDismiss()
                 }
 
@@ -166,7 +183,9 @@ fun VoiceInputSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = stringResource(R.string.ai_voice_listening),
+                text = stringResource(
+                    if (state is AsrState.Connecting) R.string.ai_voice_connecting else R.string.ai_voice_listening
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -184,7 +203,7 @@ fun VoiceInputSheet(
                         scaleY = pulseScale
                     }
                     .size(96.dp)
-                    .clickable { recognizer.finish() },
+                    .clickable(enabled = state is AsrState.Listening) { recognizer.finish() },
                 contentAlignment = Alignment.Center
             ) {
                 VoiceRecordingCanvas(
@@ -205,14 +224,20 @@ fun VoiceInputSheet(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 流式中间结果,自动滚到底
-            val partialText = (state as? AsrState.Listening)?.partialText.orEmpty()
+            // 累计已定稿 + 当前句中间结果, 说完一句停顿后前文仍保留在面板中
+            val displayText = when (val s = state) {
+                is AsrState.Listening -> s.committed + s.partialText
+                is AsrState.SegmentFinal -> s.committed
+                is AsrState.Finished -> s.fullText
+                is AsrState.TimedOut -> s.fullText
+                else -> ""
+            }
             val scrollState = rememberScrollState()
-            LaunchedEffect(partialText) {
+            LaunchedEffect(displayText) {
                 scrollState.animateScrollTo(scrollState.maxValue)
             }
             Text(
-                text = partialText,
+                text = displayText,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,

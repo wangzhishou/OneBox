@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Jetzt sprechen</string>
     <string name="ai_input_voice_unavailable">Spracheingabe ist auf diesem Gerät nicht verfügbar</string>
     <string name="ai_voice_listening">Hören…</string>
+    <string name="ai_voice_connecting">Verbinde…</string>
     <string name="ai_voice_tap_to_finish">Zum Abschließen tippen</string>
     <string name="ai_voice_error">Erkennung fehlgeschlagen, bitte erneut versuchen</string>
     <string name="ai_input_image">Bild</string>

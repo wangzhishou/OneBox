@@ -990,6 +990,7 @@
     <string name="ai_input_voice_prompt">Speak now</string>
     <string name="ai_input_voice_unavailable">Voice input is not available on this device</string>
     <string name="ai_voice_listening">Listening…</string>
+    <string name="ai_voice_connecting">Connecting…</string>
     <string name="ai_voice_tap_to_finish">Tap to finish</string>
     <string name="ai_voice_error">Recognition failed, please try again</string>
     <string name="ai_input_image">Image</string>

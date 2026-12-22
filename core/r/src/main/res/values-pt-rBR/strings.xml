@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Fale agora</string>
     <string name="ai_input_voice_unavailable">A entrada de voz não está disponível neste dispositivo</string>
     <string name="ai_voice_listening">Ouvindo…</string>
+    <string name="ai_voice_connecting">Conectando…</string>
     <string name="ai_voice_tap_to_finish">Toque para concluir</string>
     <string name="ai_voice_error">Reconhecimento falhou, tente novamente</string>
     <string name="ai_input_image">Imagem</string>

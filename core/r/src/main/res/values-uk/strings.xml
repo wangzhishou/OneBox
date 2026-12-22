@@ -1011,6 +1011,7 @@
     <string name="ai_input_voice_prompt">Почніть говорити</string>
     <string name="ai_input_voice_unavailable">Поточний пристрій не підтримує голосове введення</string>
     <string name="ai_voice_listening">Слухаю…</string>
+    <string name="ai_voice_connecting">Підключення…</string>
     <string name="ai_voice_tap_to_finish">Натисніть, щоб завершити</string>
     <string name="ai_voice_error">Не вдалося розпізнати, спробуйте ще раз</string>
     <string name="ai_input_image">Зображення</string>

@@ -913,6 +913,7 @@
     <string name="ai_input_voice_prompt">Veuillez commencer à parler</string>
     <string name="ai_input_voice_unavailable">L\'appareil actuel ne prend pas en charge la saisie vocale</string>
     <string name="ai_voice_listening">Écoute en cours…</string>
+    <string name="ai_voice_connecting">Connexion…</string>
     <string name="ai_voice_tap_to_finish">Appuyez pour terminer</string>
     <string name="ai_voice_error">Échec de la reconnaissance, veuillez réessayer</string>
     <string name="ai_input_image">Image</string>

@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Magsalita na</string>
     <string name="ai_input_voice_unavailable">Hindi available ang voice input sa device na ito</string>
     <string name="ai_voice_listening">Nakikinig…</string>
+    <string name="ai_voice_connecting">Kumokonekta…</string>
     <string name="ai_voice_tap_to_finish">I-tap para matapos</string>
     <string name="ai_voice_error">Nabigo ang pagkilala, subukang muli</string>
     <string name="ai_input_image">Larawan</string>

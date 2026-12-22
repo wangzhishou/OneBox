@@ -1011,6 +1011,7 @@
     <string name="ai_input_voice_prompt">โปรดเริ่มพูด</string>
     <string name="ai_input_voice_unavailable">อุปกรณ์ปัจจุบันไม่รองรับการป้อนเสียง</string>
     <string name="ai_voice_listening">กำลังฟัง…</string>
+    <string name="ai_voice_connecting">กำลังเชื่อมต่อ…</string>
     <string name="ai_voice_tap_to_finish">แตะเพื่อเสร็จสิ้น</string>
     <string name="ai_voice_error">การรู้จำล้มเหลว โปรดลองอีกครั้ง</string>
     <string name="ai_input_image">รูปภาพ</string>
