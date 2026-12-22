@@ -28,28 +28,31 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,10 +63,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -73,20 +73,30 @@ import com.shifenmiao.common.voice.AsrState
 import com.shifenmiao.common.voice.VoiceInputEngine
 import com.shifenmiao.common.voice.VoiceRecognizer
 import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.wanbaohe.common.speech.SpeechAccess
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import java.util.Locale
 import kotlin.math.PI
-import kotlin.math.min
+import kotlin.math.abs
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /**
  * 语音输入录音面板(百度 / 自建 FunASR)。百度门控已在入口 [rememberVoiceInputLauncher] 完成, 面板只负责成功后的计费结算。
  *
- * 打开后先经 [VoiceRecognizer.prepare] 获取本轮连接参数,再开始流式识别;
- * 中部麦克风按钮随 [VoiceRecognizer.rms] 做脉冲缩放,点击 = 提前说完;
- * 下滑/点外部 = 放弃(不回填);识别完成后结果经 [onResult] 回填并自动关闭。
+ * 布局遵循「顶栏状态 + 右上角关闭 → 中部实时转写文本 → 底部声波律动 + 明确完成按钮」：
+ * - 右上角关闭 / 下滑 / 点遮罩 = 取消并关闭；
+ * - 底部「完成」按钮（兼容点击声波区）= 结束收音并等待终帧回填，点击后立即进入收尾反馈态。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VoiceInputSheet(
     visible: Boolean,
@@ -94,21 +104,33 @@ fun VoiceInputSheet(
     onResult: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
-
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val state by recognizer.state.collectAsState()
-    val rms by recognizer.rms.collectAsState()
-    // 已终结(成功/失败)标记,防止重复回调 onResult/onDismiss
+    // 已终结(成功/失败/取消)标记,防止重复回调 onResult/onDismiss
     var terminated by remember { mutableStateOf(false) }
+    // 用户已点击完成、正在等待服务端返回终帧
+    var isFinishing by remember { mutableStateOf(false) }
+    // 录音已持续秒数(对应 60s 上限)
+    var elapsedSeconds by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
+    val isRecordingActive = visible && !isFinishing &&
+        (state is AsrState.Listening || state is AsrState.SegmentFinal)
+    val canFinish = isRecordingActive
+
+    LaunchedEffect(visible) {
+        if (!visible) {
+            isFinishing = false
+            elapsedSeconds = 0
+            return@LaunchedEffect
+        }
+        terminated = false
+        isFinishing = false
+        elapsedSeconds = 0
         // 先作废并清掉上一轮残留状态(例如面板被划走之后最终结果才到), 再开新一轮
         recognizer.cancel()
         val auth = recognizer.prepare()
         if (auth == null) {
+            terminated = true
             AppToastHost.showToast(R.string.ai_voice_error)
             onDismiss()
             return@LaunchedEffect
@@ -157,237 +179,259 @@ fun VoiceInputSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = {
+    LaunchedEffect(isRecordingActive) {
+        if (!isRecordingActive) return@LaunchedEffect
+        while (true) {
+            delay(1000L)
+            elapsedSeconds++
+        }
+    }
+
+    val dismissAndCancel: () -> Unit = {
+        if (!terminated) {
+            terminated = true
+            isFinishing = false
             recognizer.cancel()
             onDismiss()
+        }
+    }
+
+    val triggerFinish: () -> Unit = {
+        if (canFinish) {
+            isFinishing = true
+            recognizer.finish()
+        }
+    }
+
+    val headerTitle = stringResource(
+        if (state is AsrState.Connecting || state is AsrState.Idle) {
+            R.string.ai_voice_connecting
+        } else {
+            R.string.ai_voice_listening
+        }
+    )
+
+    EnhancedModalBottomSheet(
+        visible = visible,
+        onDismiss = { isVisible ->
+            if (!isVisible) dismissAndCancel()
         },
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        title = headerTitle,
+        showCloseButton = true,
+        onClose = dismissAndCancel,
+        startContent = {
+            if (elapsedSeconds > 0 || isRecordingActive) {
+                val minutes = elapsedSeconds / 60
+                val seconds = elapsedSeconds % 60
+                val timerText = remember(minutes, seconds) {
+                    String.format(Locale.US, "%02d:%02d", minutes, seconds)
+                }
+                Text(
+                    text = timerText,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = if (elapsedSeconds >= WARN_SECONDS) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        },
     ) {
+        val rmsState = recognizer.rms.collectAsState()
+        val displayText = when (val s = state) {
+            is AsrState.Listening -> s.committed + s.partialText
+            is AsrState.SegmentFinal -> s.committed
+            is AsrState.Finished -> s.fullText
+            is AsrState.TimedOut -> s.fullText
+            else -> ""
+        }
+        val scrollState = rememberScrollState()
+        LaunchedEffect(displayText) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(
-                    if (state is AsrState.Connecting || state is AsrState.Idle) {
-                        R.string.ai_voice_connecting
-                    } else {
-                        R.string.ai_voice_listening
-                    }
+            // 中部实时转写区：置于视觉中心，方便边说边核对
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                style = GlassStyle.Thin,
+                shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // 大号语音按钮:原生 Compose Canvas 律动动画(96dp,与原圆形按钮同尺寸),
-            // 不再叠加玻璃圆背景;直接读取 Material3 主题色(麦克风 → onPrimaryContainer,
-            // 同心律动环 → 主题主色系),整体随录音音量做 1.0~1.25 倍脉冲缩放
-            val targetScale = 1f + rms.coerceIn(0f, 1f) * 0.25f
-            val pulseScale by animateFloatAsState(targetValue = targetScale, label = "rmsPulse")
-            Box(
-                modifier = Modifier
-                    .graphicsLayer {
-                        scaleX = pulseScale
-                        scaleY = pulseScale
-                    }
-                    .size(96.dp)
-                    .clickable(enabled = state is AsrState.Listening) { recognizer.finish() },
-                contentAlignment = Alignment.Center
             ) {
-                VoiceRecordingCanvas(
-                    isListening = state is AsrState.Listening,
-                    colorScheme = MaterialTheme.colorScheme,
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .semantics {
-                            contentDescription = context.getString(R.string.ai_voice_tap_to_finish)
-                        }
-                )
+                        .fillMaxWidth()
+                        .heightIn(min = 84.dp, max = 160.dp)
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    contentAlignment = if (displayText.isBlank()) {
+                        Alignment.Center
+                    } else {
+                        Alignment.TopStart
+                    },
+                ) {
+                    Text(
+                        text = displayText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.ai_voice_tap_to_finish),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // 累计已定稿 + 当前句中间结果, 说完一句停顿后前文仍保留在面板中
-            val displayText = when (val s = state) {
-                is AsrState.Listening -> s.committed + s.partialText
-                is AsrState.SegmentFinal -> s.committed
-                is AsrState.Finished -> s.fullText
-                is AsrState.TimedOut -> s.fullText
-                else -> ""
-            }
-            val scrollState = rememberScrollState()
-            LaunchedEffect(displayText) {
-                scrollState.animateScrollTo(scrollState.maxValue)
-            }
-            Text(
-                text = displayText,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // 轻量水平声波律动：直观反映收音音量，同时兼容点击完成
+            val finishDesc = stringResource(R.string.done)
+            VoiceWaveformCanvas(
+                isActive = isRecordingActive,
+                rmsState = rmsState,
+                activeColor = MaterialTheme.colorScheme.primary,
+                idleColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp, max = 120.dp)
-                    .verticalScroll(scrollState)
+                    .height(40.dp)
+                    .semantics { contentDescription = finishDesc }
+                    .clickable(
+                        enabled = canFinish,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = triggerFinish,
+                    ),
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 明确的主操作按钮：直接表达「完成」，点击后立刻切换为收尾中状态
+            GlassButton(
+                onClick = triggerFinish,
+                enabled = canFinish,
+                shape = ThemeCorners(999.dp),
+                pressedShape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+                modifier = Modifier.widthIn(min = 148.dp),
+            ) {
+                if (isFinishing) {
+                    GlassCircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Outlined.LineCheckCircleOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.done),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
 
 /**
- * 原生 Compose Canvas 语音录制律动动画（替代原 voice_recording.json Lottie）。
- * 动画 State 仅在 onDrawBehind 绘制阶段读取，零每帧重组。
+ * 原生 Compose Canvas 水平声波条（对称律动 + 随实时 RMS 起伏）。
+ * 动画与音量 State 均在 onDrawBehind 绘制阶段读取，零每帧重组。
  */
 @Composable
-private fun VoiceRecordingCanvas(
-    isListening: Boolean,
-    colorScheme: ColorScheme,
+private fun VoiceWaveformCanvas(
+    isActive: Boolean,
+    rmsState: State<Float>,
+    activeColor: Color,
+    idleColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val transition = rememberInfiniteTransition(label = "voiceRecordingLoop")
-    // 主律动相位（0..2π，约 1.5s 一个脉冲周期）
-    val pulsePhase = transition.animateFloat(
+    val transition = rememberInfiniteTransition(label = "voiceWaveformLoop")
+    val wavePhase = transition.animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500, easing = LinearEasing),
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "voicePulsePhase",
+        label = "voiceWavePhase",
     )
-    // 外圈扩散波纹进度（0..1）
-    val rippleProgress = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "voiceRipple",
-    )
-    // 录音中 / 等待中平滑过渡
     val activeBlend = animateFloatAsState(
-        targetValue = if (isListening) 1f else 0f,
-        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-        label = "voiceActiveBlend",
+        targetValue = if (isActive) 1f else 0f,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "voiceWaveActiveBlend",
+    )
+    val smoothRms = animateFloatAsState(
+        targetValue = if (isActive) rmsState.value.coerceIn(0f, 1f) else 0f,
+        animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing),
+        label = "voiceWaveRms",
     )
 
     Box(
         modifier = modifier.drawWithCache {
-            val s = min(size.width, size.height)
-            val cx = size.width * 0.5f
-            val cy = size.height * 0.5f
-            val baseRadius = s * 0.194f
-            val micStrokeWidth = (s * 0.016f).coerceAtLeast(2f)
-            val micStroke = Stroke(width = micStrokeWidth, cap = StrokeCap.Round)
+            val barCount = WAVE_BAR_COUNT
+            val centerIndex = (barCount - 1) * 0.5f
+            val barWidth = 4.dp.toPx()
+            val barGap = 5.dp.toPx()
+            val totalWidth = barCount * barWidth + (barCount - 1) * barGap
+            val startX = (size.width - totalWidth) * 0.5f
+            val centerY = size.height * 0.5f
+            val minBarHeight = 5.dp.toPx()
+            val maxBarHeight = (size.height * 0.92f).coerceAtLeast(minBarHeight)
+            val cornerRadius = CornerRadius(barWidth * 0.5f, barWidth * 0.5f)
 
             onDrawBehind {
-                val phase = pulsePhase.value
-                val ripple = rippleProgress.value
+                val phase = wavePhase.value
                 val active = activeBlend.value
+                val rms = smoothRms.value
 
-                // 归一化正弦波 0..1，各同心环带轻微相位差以形成层叠律动感
-                val wave01 = (sin(phase) * 0.5f + 0.5f) * active
-                val wave02 = (sin(phase - 0.35f) * 0.5f + 0.5f) * active
-                val wave03 = (sin(phase - 0.70f) * 0.5f + 0.5f) * active
+                for (i in 0 until barCount) {
+                    val normDist = abs(i - centerIndex) / centerIndex
+                    // 中间高、两侧柔和衰减的包络曲线
+                    val envelope = 1f - normDist * normDist * 0.72f
+                    val wave = (sin(phase + i * 0.55f) * 0.5f + 0.5f)
+                    val idleBreath = 0.14f + 0.18f * wave
+                    val voiceBoost = rms * (0.55f + 0.45f * wave)
+                    val amplitude = ((idleBreath + voiceBoost) * envelope).coerceIn(0f, 1f) * active
 
-                // 1. 最外层扩散淡出波纹（对应 transparent2：1.0x -> 2.34x）
-                if (active > 0.01f) {
-                    val outerRippleRadius = baseRadius * (1f + 1.34f * ripple)
-                    val outerRippleAlpha = (1f - ripple) * 0.45f * active
-                    if (outerRippleAlpha > 0.01f) {
-                        drawCircle(
-                            color = colorScheme.onTertiaryContainer.copy(alpha = outerRippleAlpha),
-                            radius = outerRippleRadius,
-                            center = Offset(cx, cy),
-                        )
+                    val barHeight = minBarHeight + (maxBarHeight - minBarHeight) * amplitude
+                    val x = startX + i * (barWidth + barGap)
+                    val top = centerY - barHeight * 0.5f
+                    val barColor = if (active > 0.05f) {
+                        activeColor.copy(alpha = (0.35f + 0.65f * envelope) * active + 0.25f * (1f - active))
+                    } else {
+                        idleColor.copy(alpha = 0.28f)
                     }
 
-                    // 2. 次外层呼吸光晕（对应 transparent1：1.0x -> 2.24x）
-                    val haloRadius = baseRadius * (1.10f + 1.14f * wave03)
-                    val haloAlpha = (0.08f + 0.14f * wave03) * active
-                    drawCircle(
-                        color = colorScheme.primaryContainer.copy(alpha = haloAlpha),
-                        radius = haloRadius,
-                        center = Offset(cx, cy),
+                    drawRoundRect(
+                        color = barColor,
+                        topLeft = Offset(x, top),
+                        size = Size(barWidth, barHeight),
+                        cornerRadius = cornerRadius,
                     )
                 }
-
-                // 3. 第三层律动环（对应 03：1.0x -> 1.95x）
-                drawCircle(
-                    color = colorScheme.onSecondaryContainer.copy(alpha = 0.28f + 0.35f * active),
-                    radius = baseRadius * (1f + 0.95f * wave03),
-                    center = Offset(cx, cy),
-                )
-
-                // 4. 第二层律动环（对应 02：1.0x -> 1.62x）
-                drawCircle(
-                    color = colorScheme.onTertiaryContainer.copy(alpha = 0.55f + 0.30f * active),
-                    radius = baseRadius * (1f + 0.62f * wave02),
-                    center = Offset(cx, cy),
-                )
-
-                // 5. 核心背景实心圆（对应 01 / 04：1.0x -> 1.30x）
-                drawCircle(
-                    color = colorScheme.primaryContainer,
-                    radius = baseRadius * (1f + 0.30f * wave01),
-                    center = Offset(cx, cy),
-                )
-
-                // 6. 中心麦克风图标（对应 pill top / pill down / Half rign / base）
-                val micColor = colorScheme.onPrimaryContainer
-                val capsuleW = s * 0.092f
-                val capsuleH = s * 0.165f
-                val capsuleCenterY = cy - s * 0.032f
-                // 麦克风胶囊本体
-                drawRoundRect(
-                    color = micColor,
-                    topLeft = Offset(cx - capsuleW * 0.5f, capsuleCenterY - capsuleH * 0.5f),
-                    size = Size(capsuleW, capsuleH),
-                    cornerRadius = CornerRadius(capsuleW * 0.5f),
-                    style = micStroke,
-                )
-                // 下方半圆托架（Half rign）
-                val cradleDiameter = s * 0.155f
-                val cradleCenterY = cy - s * 0.008f
-                drawArc(
-                    color = micColor,
-                    startAngle = 0f,
-                    sweepAngle = 180f,
-                    useCenter = false,
-                    topLeft = Offset(cx - cradleDiameter * 0.5f, cradleCenterY - cradleDiameter * 0.5f),
-                    size = Size(cradleDiameter, cradleDiameter),
-                    style = micStroke,
-                )
-                // 底部支架竖线（base）
-                val stemTop = cradleCenterY + cradleDiameter * 0.5f
-                val stemBottom = stemTop + s * 0.048f
-                drawLine(
-                    color = micColor,
-                    start = Offset(cx, stemTop),
-                    end = Offset(cx, stemBottom),
-                    strokeWidth = micStrokeWidth,
-                    cap = StrokeCap.Round,
-                )
-                // 底座横线
-                drawLine(
-                    color = micColor,
-                    start = Offset(cx - s * 0.042f, stemBottom),
-                    end = Offset(cx + s * 0.042f, stemBottom),
-                    strokeWidth = micStrokeWidth,
-                    cap = StrokeCap.Round,
-                )
             }
         },
     )
 }
+
+private const val WAVE_BAR_COUNT = 21
+private const val WARN_SECONDS = 50
