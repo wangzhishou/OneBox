@@ -1254,6 +1254,8 @@
     <string name="compass_dir_sw">Sud-ouest</string>
     <string name="compass_dir_w">Ouest</string>
     <string name="compass_dir_nw">Nord-ouest</string>
+    <string name="compass_audio_mute">Couper le son de la boussole</string>
+    <string name="compass_audio_unmute">Activer le son de la boussole</string>
     <string name="loan_calculator">Calculateur de prêt</string>
     <string name="loan_calculator_description">Prend en charge quatre modes : intérêts égaux sur capital égal, mensualités égales, capital égal et intérêts d\'abord puis capital, pour calculer rapidement la mensualité et les intérêts totaux</string>
     <string name="dice_roller_title">Lancer de dés</string>

@@ -1366,6 +1366,8 @@
     <string name="compass_dir_sw">ตะวันตกเฉียงใต้</string>
     <string name="compass_dir_w">ตะวันตก</string>
     <string name="compass_dir_nw">ตะวันตกเฉียงเหนือ</string>
+    <string name="compass_audio_mute">ปิดเสียงเข็มทิศ</string>
+    <string name="compass_audio_unmute">เปิดเสียงเข็มทิศ</string>
     <string name="loan_calculator">เครื่องคำนวณสินเชื่อ</string>
     <string name="loan_calculator_description">รองรับ 4 รูปแบบ ได้แก่ ดอกเบี้ยคงที่ เงินต้นคงที่ เงินต้นลดลง และจ่ายดอกเบี้ยก่อน ช่วยคำนวณค่างวดรายเดือนและดอกเบี้ยรวมได้อย่างรวดเร็ว</string>
     <string name="dice_roller_title">ทอยลูกเต๋า</string>

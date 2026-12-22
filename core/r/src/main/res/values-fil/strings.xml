@@ -1123,6 +1123,8 @@
     <string name="compass_dir_sw">TK</string>
     <string name="compass_dir_w">K</string>
     <string name="compass_dir_nw">HK</string>
+    <string name="compass_audio_mute">I-mute ang tunog ng compass</string>
+    <string name="compass_audio_unmute">I-unmute ang tunog ng compass</string>
     <string name="loan_calculator">Calculator ng Utang</string>
     <string name="loan_calculator_description">Sinusuportahan ang pantay na principal + interes, pantay na principal, interes muna, at flat-rate na pamamaraan.</string>
     <string name="dice_roller_title">Pagtapon ng Dado</string>

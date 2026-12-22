@@ -1366,6 +1366,8 @@
     <string name="compass_dir_sw">Sud-ovest</string>
     <string name="compass_dir_w">Ovest</string>
     <string name="compass_dir_nw">Nord-ovest</string>
+    <string name="compass_audio_mute">Disattiva audio bussola</string>
+    <string name="compass_audio_unmute">Attiva audio bussola</string>
     <string name="loan_calculator">Calcolatore prestiti</string>
     <string name="loan_calculator_description">Supporta quattro modalità: interesse semplice, rata costante, quota capitale costante e interessi anticipati, per calcolare rapidamente rata mensile e interessi totali</string>
     <string name="dice_roller_title">Lancia i dadi</string>

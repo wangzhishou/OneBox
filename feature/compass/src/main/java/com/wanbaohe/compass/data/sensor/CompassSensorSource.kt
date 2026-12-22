@@ -34,8 +34,8 @@ import javax.inject.Singleton
 /**
  * 罗盘传感器数据源
  *
- * 使用 [Sensor.TYPE_ROTATION_VECTOR]，该传感器融合了加速度计、陀螺仪
- * 及地磁传感器，提供相对于地理真北的方位角，精度优于纯磁力计方案。
+ * 使用 [Sensor.TYPE_ROTATION_VECTOR]，融合加速度计、陀螺仪及地磁传感器，
+ * 输出完整三维姿态（方位角 + 俯仰角 + 横滚角），供 3D 引擎驱动表盘视差与水准气泡。
  * 无需任何运行时权限。
  */
 @Singleton
@@ -52,10 +52,8 @@ class CompassSensorSource @Inject constructor(
     val isAvailable: Boolean get() = rotationVectorSensor != null
 
     /**
-     * 实时方位角 Flow（单位：度，[0, 360)，0 = 正北，顺时针增大）
+     * 实时三维姿态 Flow（方位角 [0, 360) 度，俯仰/横滚为弧度）
      * 订阅时自动注册监听，取消时自动注销，天然防泄漏。
-     *
-     * @return 每次传感器更新触发一个新值
      */
     fun bearingFlow(): Flow<BearingReading> = callbackFlow {
         val rotMatrix = FloatArray(9)
@@ -63,18 +61,17 @@ class CompassSensorSource @Inject constructor(
 
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
-                // 将旋转向量转换为旋转矩阵，再提取方位角
                 SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
                 SensorManager.getOrientation(rotMatrix, orientation)
 
-                // orientation[0] = 弧度制方位角，转换为 [0, 360) 度
                 val azimuthDeg = Math.toDegrees(orientation[0].toDouble()).toFloat()
                     .let { if (it < 0f) it + 360f else it }
 
                 trySend(
                     BearingReading(
                         degrees = azimuthDeg,
-                        // SensorManager 精度常量：0=不可靠，1=低，2=中，3=高
+                        pitchRad = orientation[1],
+                        rollRad = orientation[2],
                         accuracy = event.accuracy
                     )
                 )
@@ -86,19 +83,22 @@ class CompassSensorSource @Inject constructor(
         sensorManager.registerListener(
             listener,
             rotationVectorSensor,
-            SensorManager.SENSOR_DELAY_GAME   // ~50 Hz，平衡流畅度与功耗
+            SensorManager.SENSOR_DELAY_GAME
         )
         awaitClose { sensorManager.unregisterListener(listener) }
     }
 }
 
 /**
- * 一次方位角读数快照
- * @param degrees  方位角（度，[0, 360)）
+ * 一次三维姿态读数快照
+ * @param degrees  方位角（度，[0, 360)，0 = 正北，顺时针增大）
+ * @param pitchRad 俯仰角（弧度）
+ * @param rollRad  横滚角（弧度）
  * @param accuracy SensorManager 精度常量（0~3）
  */
 data class BearingReading(
     val degrees: Float,
+    val pitchRad: Float = 0f,
+    val rollRad: Float = 0f,
     val accuracy: Int
 )
-

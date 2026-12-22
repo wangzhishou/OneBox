@@ -1353,6 +1353,8 @@
     <string name="compass_dir_sw">SW</string>
     <string name="compass_dir_w">W</string>
     <string name="compass_dir_nw">NW</string>
+    <string name="compass_audio_mute">Mute compass audio</string>
+    <string name="compass_audio_unmute">Unmute compass audio</string>
 
     <!-- Loan Calculator -->
     <string name="loan_calculator">Loan Calculator</string>

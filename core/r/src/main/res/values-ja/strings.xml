@@ -1124,6 +1124,8 @@
     <string name="compass_dir_sw">南西</string>
     <string name="compass_dir_w">西</string>
     <string name="compass_dir_nw">北西</string>
+    <string name="compass_audio_mute">コンパスの効果音をミュート</string>
+    <string name="compass_audio_unmute">コンパスの効果音をオン</string>
     <string name="loan_calculator">ローン計算機</string>
     <string name="loan_calculator_description">元利均等、元金均等、利息先払い、定額方式に対応しています。</string>
     <string name="dice_roller_title">サイコロ</string>

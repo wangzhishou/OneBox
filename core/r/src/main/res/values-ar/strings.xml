@@ -1195,6 +1195,8 @@
     <string name="compass_dir_sw">ج.غ</string>
     <string name="compass_dir_w">غ</string>
     <string name="compass_dir_nw">ش.غ</string>
+    <string name="compass_audio_mute">كتم صوت البوصلة</string>
+    <string name="compass_audio_unmute">إلغاء كتم صوت البوصلة</string>
     <string name="loan_calculator">حاسبة القروض</string>
     <string name="loan_calculator_description">تدعم أسلوب أصل الدين مع الفائدة المتساويين، وأصل الدين المتساوي، والفائدة أولًا، والسعر الثابت.</string>
     <string name="dice_roller_title">رامي النرد</string>

@@ -53,6 +53,12 @@ void Zodiac3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawZodiac3D(scenes.front());
 }
 
+void Compass3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Compass3DScene>();
+    if (scenes.empty()) return;
+    backend.drawCompass3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

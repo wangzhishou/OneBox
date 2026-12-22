@@ -1123,6 +1123,8 @@
     <string name="compass_dir_sw">GB</string>
     <string name="compass_dir_w">B</string>
     <string name="compass_dir_nw">KB</string>
+    <string name="compass_audio_mute">Pusula sesini kapat</string>
+    <string name="compass_audio_unmute">Pusula sesini aç</string>
     <string name="loan_calculator">Kredi Hesaplayıcı</string>
     <string name="loan_calculator_description">Eşit taksitli, eşit anapara, faiz öncelikli ve sabit oran yöntemlerini destekler.</string>
     <string name="dice_roller_title">Zar Atma</string>

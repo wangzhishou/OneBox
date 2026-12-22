@@ -34,5 +34,5 @@ dependencies {
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.feature.common)
+    implementation(projects.feature.engineAndroid)
 }
-

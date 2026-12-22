@@ -1464,6 +1464,8 @@
     <string name="compass_dir_sw">西南</string>
     <string name="compass_dir_w">西</string>
     <string name="compass_dir_nw">西北</string>
+    <string name="compass_audio_mute">静音罗盘音效</string>
+    <string name="compass_audio_unmute">开启罗盘音效</string>
 
     <!-- Loan Calculator -->
     <string name="loan_calculator">贷款计算器</string>

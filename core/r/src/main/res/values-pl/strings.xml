@@ -1366,6 +1366,8 @@
     <string name="compass_dir_sw">Południowy zachód</string>
     <string name="compass_dir_w">Zachód</string>
     <string name="compass_dir_nw">Północny zachód</string>
+    <string name="compass_audio_mute">Wycisz dźwięk kompasu</string>
+    <string name="compass_audio_unmute">Włącz dźwięk kompasu</string>
     <string name="loan_calculator">Kalkulator kredytowy</string>
     <string name="loan_calculator_description">Obsługuje cztery metody: równe raty z równymi odsetkami, równe raty, malejące raty oraz odsetki najpierw — szybko oblicz miesięczną ratę i łączne odsetki</string>
     <string name="dice_roller_title">Rzut kośćmi</string>

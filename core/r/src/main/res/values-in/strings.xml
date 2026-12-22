@@ -1123,6 +1123,8 @@
     <string name="compass_dir_sw">BD</string>
     <string name="compass_dir_w">B</string>
     <string name="compass_dir_nw">BL</string>
+    <string name="compass_audio_mute">Bisukan suara kompas</string>
+    <string name="compass_audio_unmute">Aktifkan suara kompas</string>
     <string name="loan_calculator">Kalkulator Pinjaman</string>
     <string name="loan_calculator_description">Mendukung metode anuitas, pokok tetap, bunga di muka, dan bunga flat.</string>
     <string name="dice_roller_title">Lempar Dadu</string>

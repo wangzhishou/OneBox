@@ -342,4 +342,89 @@ struct Zodiac3DScene {
     std::vector<ZodiacParticle3D> particles;
 };
 
+struct CompassVertex3D {
+    float px = 0.0F;
+    float py = 0.0F;
+    float pz = 0.0F;
+    float nx = 0.0F;
+    float ny = 1.0F;
+    float nz = 0.0F;
+    float u = 0.0F;
+    float v = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float roughness = 0.35F;
+    float metallic = 0.20F;
+    float useTexture = 0.0F;
+};
+
+struct Compass3DScene {
+    Vec3 cameraPos{0.0F, 5.2F, 2.3F};
+    Vec3 cameraTarget{0.0F, 0.0F, 0.0F};
+    Vec3 cameraUp{0.0F, 1.0F, 0.0F};
+    float fovDegrees = 38.0F;
+    float time = 0.0F;
+    float isDarkTheme = 1.0F;
+    bool transparentBackground = true;
+
+    // 0 = Luopan (罗经盘), 1 = Classic Compass (指南针)
+    int mode = 0;
+    float dialAngleRad = 0.0F;
+    float needleAngleRad = 0.0F;
+    float tiltX = 0.0F;
+    float tiltY = 0.0F;
+    float transitionScale = 1.0F;
+    float transitionFlipRad = 0.0F;
+
+    // 视口安全区自适应取景（竖屏避开顶底栏，横屏避开右侧信息栏）
+    float fitRadius = 2.08F;
+    float userZoom = 1.0F;
+    float safeScaleX = 0.90F;
+    float safeScaleY = 0.56F;
+    float safeOffsetX = 0.0F;
+    float safeOffsetY = 0.06F;
+
+    // 玻璃穹顶与水平气泡参数
+    float glassRadius = 1.55F;
+    float glassCenterY = 0.16F;
+    float glassDomeHeight = 0.18F;
+    float glassOpacity = 0.22F;
+    float showSpiritBubble = 0.0F;
+    float bubbleOffsetX = 0.0F;
+    float bubbleOffsetZ = 0.0F;
+    float isLevel = 0.0F;
+
+    std::array<float, 4> keyLightColor{1.0F, 0.98F, 0.94F, 1.0F};
+    std::array<float, 4> rimLightColor{0.48F, 0.74F, 1.0F, 1.0F};
+    std::array<float, 4> ambientTint{0.28F, 0.32F, 0.42F, 1.0F};
+    std::array<float, 4> accentColor{0.86F, 0.26F, 0.24F, 1.0F};
+
+    // 1. 固定外壳（罗盘外方盘+天心十道 / 指南针金属表壳+12点准线）
+    std::uint64_t housingRevision = 0;
+    std::vector<CompassVertex3D> housingVertices;
+    std::vector<std::uint32_t> housingIndices;
+
+    // 2. 旋转表盘（罗盘阶梯圆盘 / 指南针刻度盘，带 UV 贴图）
+    std::uint64_t dialRevision = 0;
+    std::vector<CompassVertex3D> dialVertices;
+    std::vector<std::uint32_t> dialIndices;
+
+    // 3. 3D 立体磁针与轴承帽
+    std::uint64_t needleRevision = 0;
+    std::vector<CompassVertex3D> needleVertices;
+    std::vector<std::uint32_t> needleIndices;
+
+    // 离线烘焙的高清盘面纹理（槽位 0=罗盘，槽位 1=经典指南针）
+    std::uint64_t luopanTexRevision = 0;
+    int luopanTexWidth = 0;
+    int luopanTexHeight = 0;
+    std::vector<std::uint8_t> luopanTexRgba;
+
+    std::uint64_t classicTexRevision = 0;
+    int classicTexWidth = 0;
+    int classicTexHeight = 0;
+    std::vector<std::uint8_t> classicTexRgba;
+};
+
 }  // namespace onebox

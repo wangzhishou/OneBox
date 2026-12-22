@@ -1254,6 +1254,8 @@
     <string name="compass_dir_sw">Tây Nam</string>
     <string name="compass_dir_w">Tây</string>
     <string name="compass_dir_nw">Tây Bắc</string>
+    <string name="compass_audio_mute">Tắt âm thanh la bàn</string>
+    <string name="compass_audio_unmute">Bật âm thanh la bàn</string>
     <string name="loan_calculator">Máy tính khoản vay</string>
     <string name="loan_calculator_description">Hỗ trợ bốn phương thức: gốc lãi đều, gốc lãi giảm dần, gốc đều, lãi trước gốc sau, nhanh chóng tính khoản trả hàng tháng và tổng lãi</string>
     <string name="dice_roller_title">Tung xúc xắc</string>

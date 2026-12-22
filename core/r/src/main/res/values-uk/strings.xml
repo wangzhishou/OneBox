@@ -1366,6 +1366,8 @@
     <string name="compass_dir_sw">Південний захід</string>
     <string name="compass_dir_w">Захід</string>
     <string name="compass_dir_nw">Північний захід</string>
+    <string name="compass_audio_mute">Вимкнути звук компаса</string>
+    <string name="compass_audio_unmute">Увімкнути звук компаса</string>
     <string name="loan_calculator">Кредитний калькулятор</string>
     <string name="loan_calculator_description">Підтримує рівні платежі, рівні платежі з відсотками, рівний основний борг і сплату відсотків наперед — швидко розраховує щомісячний платіж і загальні відсотки</string>
     <string name="dice_roller_title">Кидок кубика</string>
