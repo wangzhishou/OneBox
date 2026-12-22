@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +77,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
 import com.wanbaohe.base.ui.ConfirmContentDialog
 import com.wanbaohe.base.ui.ConfirmDialog
 import com.wanbaohe.base.ui.ErrorTextInputField
+import com.wanbaohe.core.profile.formatLocalProfileSummary
+import com.wanbaohe.core.profile.rememberLocalPersonalProfileStore
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
@@ -99,6 +102,7 @@ fun UserInfoScreen(
     loginComponent: LoginComponent,
     onGoBack: () -> Unit = {},
     onNavigateToVipLevel: () -> Unit = {},
+    onNavigateToLocalProfile: () -> Unit = {},
 ) {
     val loginState = LocalLoginState.current
     val showExitDialog = remember { mutableStateOf(false) }
@@ -107,6 +111,8 @@ fun UserInfoScreen(
     val showChangePasswordSheet = remember { mutableStateOf(false) }
     val showBindEmailSheet = remember { mutableStateOf(false) }
     val showVerifyEmailSheet = remember { mutableStateOf(false) }
+    val localProfileStore = rememberLocalPersonalProfileStore()
+    val localProfile by localProfileStore.profile.collectAsState()
     val countdownTime = remember { mutableIntStateOf(COUNT_DOWN_TIME) }
 
     if (!loginState.isLogin) {
@@ -328,6 +334,50 @@ fun UserInfoScreen(
                                 },
                             )
                         }
+                    }
+                }
+
+                // ── Local personal profile entry (navigates to LocalPersonalProfileScreen) ──
+                item(key = "local_personal_profile", contentType = "card") {
+                    val summaryText = formatLocalProfileSummary(
+                        profile = localProfile,
+                        notSetLabel = stringResource(R.string.local_profile_not_set),
+                        maleLabel = stringResource(R.string.local_profile_gender_male),
+                        femaleLabel = stringResource(R.string.local_profile_gender_female),
+                    )
+                    AboutGlassCard {
+                        GlassListItem(
+                            onClick = onNavigateToLocalProfile,
+                            headlineContent = {
+                                Text(
+                                    text = stringResource(R.string.local_profile_title),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            },
+                            trailingContent = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = summaryText,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.widthIn(max = 180.dp),
+                                        textAlign = TextAlign.End,
+                                    )
+                                    Icon(
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            },
+                        )
                     }
                 }
 

@@ -3,6 +3,7 @@ package com.wanbaohe.chinesezodiac.ai
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
 import com.wanbaohe.chinesezodiac.model.ZodiacAiDirectorCue
+import com.wanbaohe.core.interfaces.calendar.DailyAlmanacSnapshot
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacProfile
 import com.wanbaohe.core.interfaces.chinesezodiac.SexagenaryYearInfo
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
@@ -35,6 +36,8 @@ class ChineseZodiacAiService @Inject constructor(
         partnerZodiac: ChineseZodiacProfile,
         yearInfo: SexagenaryYearInfo,
         synastry: ZodiacSynastryReport,
+        todayAlmanac: DailyAlmanacSnapshot? = null,
+        personalNote: String = "",
         onCleanText: (String) -> Unit,
         onDirectorCue: (ZodiacAiDirectorCue) -> Unit,
     ): Result<String> = try {
@@ -47,6 +50,8 @@ class ChineseZodiacAiService @Inject constructor(
             partnerZodiac = partnerZodiac,
             yearInfo = yearInfo,
             synastry = synastry,
+            todayAlmanac = todayAlmanac,
+            personalNote = personalNote,
         )
 
         val result = executor.executeStreaming(
@@ -89,6 +94,8 @@ class ChineseZodiacAiService @Inject constructor(
             appendLine("- [SCENE:spin] -> perform a celebratory 360-degree showcase spin of the 3D mascot")
             appendLine("- [SCENE:cheer] -> make the cute 3D mascot bounce happily with pentatonic chimes")
             appendLine("- [SCENE:burst] -> trigger a sparkling particle burst")
+            appendLine("- [SCENE:mode=relations|synastry|timeline|stage] -> switch 3D stage mode live (e.g., switch to relations dial when explaining San-He/Liu-He/Clash)")
+            appendLine("- [SCENE:zodiac=rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig] -> spotlight a specific zodiac mascot when highlighting an ally or current year sign")
             if (mode == ZodiacStageMode.RELATIONS || mode == ZodiacStageMode.STAGE) {
                 appendLine("- [SCENE:pulse_relations] -> celebrate San-He / Liu-He / Liu-Chong relations with a cheer and sparkles")
             }
@@ -103,6 +110,8 @@ class ChineseZodiacAiService @Inject constructor(
         partnerZodiac: ChineseZodiacProfile,
         yearInfo: SexagenaryYearInfo,
         synastry: ZodiacSynastryReport,
+        todayAlmanac: DailyAlmanacSnapshot?,
+        personalNote: String,
     ): String = buildString {
         appendLine("Current 3D Stage Context:")
         appendLine("- Mode: ${mode.name}")
@@ -113,6 +122,15 @@ class ChineseZodiacAiService @Inject constructor(
         }
         if (mode == ZodiacStageMode.SYNASTRY) {
             appendLine("- Partner Zodiac: ${partnerZodiac.key} (${partnerZodiac.earthlyBranch}), relation=${synastry.relationType.name}, score=${synastry.overallScore}/100, elementHarmony=${synastry.elementHarmony}")
+        }
+        if (todayAlmanac != null) {
+            appendLine("- Today Almanac (${todayAlmanac.solarYear}-${todayAlmanac.solarMonth}-${todayAlmanac.solarDay}): Year=${todayAlmanac.ganZhiYear}, Month=${todayAlmanac.ganZhiMonth}, Day=${todayAlmanac.ganZhiDay}, Clash=${todayAlmanac.clashRaw.ifBlank { "none" }}, SolarTerm=${todayAlmanac.solarTerm.ifBlank { "none" }}, 28Mansion=${todayAlmanac.mansionChar}")
+            if (todayAlmanac.yiList.isNotEmpty()) {
+                appendLine("- Today Auspicious (Yi): ${todayAlmanac.yiList.joinToString(", ")}")
+            }
+        }
+        if (personalNote.isNotBlank()) {
+            appendLine("- User Local Profile Note (private context, weave gently if relevant): $personalNote")
         }
         appendLine()
         appendLine("User Request: $question")

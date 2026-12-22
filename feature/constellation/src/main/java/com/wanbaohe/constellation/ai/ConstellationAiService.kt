@@ -3,6 +3,7 @@ package com.wanbaohe.constellation.ai
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
 import com.wanbaohe.constellation.model.AiDirectorCue
+import com.wanbaohe.core.interfaces.calendar.DailyAlmanacSnapshot
 import com.wanbaohe.core.interfaces.constellation.BirthSkyProfile
 import com.wanbaohe.core.interfaces.constellation.ConstellationService
 import com.wanbaohe.core.interfaces.constellation.ConstellationStageMode
@@ -37,6 +38,10 @@ class ConstellationAiService @Inject constructor(
         activeMansion: MansionProfile,
         birthSky: BirthSkyProfile,
         synastry: SynastryReport,
+        showingLiveTransit: Boolean = false,
+        liveSky: BirthSkyProfile? = null,
+        todayAlmanac: DailyAlmanacSnapshot? = null,
+        personalNote: String = "",
         onCleanText: (String) -> Unit,
         onDirectorCue: (AiDirectorCue) -> Unit,
     ): Result<String> = try {
@@ -51,6 +56,10 @@ class ConstellationAiService @Inject constructor(
             activeMansion = activeMansion,
             birthSky = birthSky,
             synastry = synastry,
+            showingLiveTransit = showingLiveTransit,
+            liveSky = liveSky,
+            todayAlmanac = todayAlmanac,
+            personalNote = personalNote,
         )
 
         val result = executor.executeStreaming(
@@ -117,6 +126,10 @@ class ConstellationAiService @Inject constructor(
         activeMansion: MansionProfile,
         birthSky: BirthSkyProfile,
         synastry: SynastryReport,
+        showingLiveTransit: Boolean,
+        liveSky: BirthSkyProfile?,
+        todayAlmanac: DailyAlmanacSnapshot?,
+        personalNote: String,
     ): String {
         val moonSign = constellationService.zodiacByIndex(birthSky.moonSignIndex)
         val risingSign = constellationService.zodiacByIndex(birthSky.risingSignIndex)
@@ -124,13 +137,24 @@ class ConstellationAiService @Inject constructor(
             "${it.nameZh}/${it.nameEn} (${it.distanceLy} ly, ${it.spectralClass})"
         }
         return buildString {
-            appendLine("Stage Mode: ${mode.name} | Sky System: ${skySystem.name}")
+            appendLine("Stage Mode: ${mode.name} | Sky System: ${skySystem.name} | Ring View: ${if (showingLiveTransit) "LIVE_TRANSIT" else "BIRTH_SKY"}")
             appendLine("Active Zodiac: ${activeSign.symbol} ${activeSign.key} (${activeSign.element.name}, ${activeSign.modality.name}, ruler=${activeSign.rulingPlanetKey})")
             appendLine("Real 3D Stars: $starList")
             appendLine("Active Eastern Mansion: ${activeMansion.charZh}宿 (${activeMansion.pinyin}, ${activeMansion.symbol.name}, ${activeMansion.determinantStarZh}/${activeMansion.determinantStarEn}, ${activeMansion.distanceLy} ly)")
             appendLine("Birth Sky: ${birthSky.year}-${birthSky.month}-${birthSky.day} ${birthSky.hour}:00 -> Sun=${constellationService.zodiacByIndex(birthSky.sunSignIndex).key}, Moon≈${moonSign.key}, Rising≈${risingSign.key}")
+            if (liveSky != null) {
+                val nowSun = constellationService.zodiacByIndex(liveSky.sunSignIndex)
+                val nowMoon = constellationService.zodiacByIndex(liveSky.moonSignIndex)
+                appendLine("Current Transit Sky (${liveSky.year}-${liveSky.month}-${liveSky.day} ${liveSky.hour}:00): Sun in ${nowSun.key}, Moon in ${nowMoon.key}")
+            }
+            if (todayAlmanac != null) {
+                appendLine("Today Almanac: ${todayAlmanac.ganZhiYear} ${todayAlmanac.ganZhiDay}, SolarTerm=${todayAlmanac.solarTerm.ifBlank { "none" }}, Duty Mansion=${todayAlmanac.mansionChar}宿")
+            }
             if (mode == ConstellationStageMode.SYNASTRY) {
                 appendLine("Synastry Partner: ${partnerSign.symbol} ${partnerSign.key} (${partnerSign.element.name}) | Aspect=${synastry.aspectDegrees}° (${synastry.harmonicType}) | Overall=${synastry.overallScore}/100, Chemistry=${synastry.chemistryScore}, Comm=${synastry.communicationScore}, Emotion=${synastry.emotionalScore}")
+            }
+            if (personalNote.isNotBlank()) {
+                appendLine("User Local Profile Note (private context, weave gently if relevant): $personalNote")
             }
             appendLine("User Request: ${question.ifBlank { "Give an inspiring deep reading for my current 3D constellation stage." }}")
         }.trimEnd()

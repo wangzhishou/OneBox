@@ -23,11 +23,13 @@ public:
 
     /** 蓄力起跳并欢呼。strength 控制高度与开心程度。 */
     void cheer(int zodiac, float strength);
+    /** 六冲合盘点击时的俏皮傲娇反应：先向反方向撇头轻晃，随后自动回正。 */
+    void pout(float side);
     void update(int zodiac, float dt, const Look& look);
     void applyTo(ZodiacMascotDesc& desc) const;
 
 private:
-    enum class Gesture { Rest, LookAside, Tilt, Nod, Wave };
+    enum class Gesture { Rest, LookAside, Tilt, Nod, Wave, Pout };
 
     struct Spring {
         float value = 0.0F;

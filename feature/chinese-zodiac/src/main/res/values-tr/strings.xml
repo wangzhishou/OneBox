@@ -145,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">3B Kartı Paylaş</string>
+    <string name="cz_menu_more">Daha fazla</string>
+    <string name="cz_menu_my_profile">Doğum Burcum</string>
+    <string name="cz_menu_open_constellation">3B Takımyıldızları Gör</string>
+    <string name="cz_menu_open_bazi">BaZi Haritasını Aç</string>
+    <string name="cz_menu_open_calendar">Bugünün Takvimi</string>
+    <string name="cz_menu_audio_on">Ses: Açık</string>
+    <string name="cz_menu_audio_off">Ses: Kapalı</string>
+    <string name="cz_today_harmony_fmt">Bugün %1$s · %2$s</string>
+    <string name="cz_compare_this_year">Bu Yıl</string>
+    <string name="cz_this_year_status_fmt">%1$s Yılı · %2$s</string>
+    <string name="cz_ai_followup">Sohbete Devam</string>
+    <string name="cz_ai_text_card">Metin Kartı</string>
+    <string name="cz_ai_followup_title_fmt">Çin Burcu · %1$s</string>
 </resources>

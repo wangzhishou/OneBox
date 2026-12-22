@@ -2576,13 +2576,6 @@
     <string name="daily_quick_weight_note_label">Tala (opsyonal)</string>
     <string name="daily_quick_weight_invalid">Maglagay ng wastong timbang mula 10 hanggang 500 kg</string>
     <string name="daily_quick_weight_saved">Nai-save ang timbang %1$s kg</string>
-    <string name="daily_quick_todo_title">Mabilisang gawain</string>
-    <string name="daily_quick_todo_placeholder">Ano ang kailangang gawin?</string>
-    <string name="daily_quick_todo_priority">Prayoridad</string>
-    <string name="daily_quick_todo_priority_low">Mababa</string>
-    <string name="daily_quick_todo_priority_medium">Katamtaman</string>
-    <string name="daily_quick_todo_priority_high">Mataas</string>
-    <string name="daily_quick_todo_saved">Naidagdag ang gawain</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA Authenticator</string>
@@ -2810,4 +2803,37 @@
     <string name="constellation_description">Fullscreen 3D starfield na may tunay na lalim ng light-year, zodiac ring, dual synastry, 28 Eastern Mansions, gyro sky pointer, at AI star oracle.</string>
     <string name="chinese_zodiac_title">3D Chinese Zodiac</string>
     <string name="chinese_zodiac_description">Transparent na 3D Chinese Zodiac mascots, Gan-Zhi year pillar, tumpak na LiChun birth query, compatibility dial, at live AI guide.</string>
+    <string name="local_profile_title">Lokal na Personal na Profile</string>
+    <string name="local_profile_subtitle">Kapanganakan, taas, timbang at tala · Sa device lamang</string>
+    <string name="local_profile_privacy_hint">Lokal lang na nakaimbak sa device na ito. Ibinabahagi sa Kalusugan, Zodiac, Konstelasyon, BaZi at AI.</string>
+    <string name="local_profile_gender">Kasarian</string>
+    <string name="local_profile_gender_unset">Hindi nakatakda</string>
+    <string name="local_profile_gender_male">Lalaki</string>
+    <string name="local_profile_gender_female">Babae</string>
+    <string name="local_profile_birth_date">Petsa ng Kapanganakan</string>
+    <string name="local_profile_birth_hour">Oras ng Kapanganakan</string>
+    <string name="local_profile_not_set">Hindi nakatakda</string>
+    <string name="local_profile_height">Taas (cm)</string>
+    <string name="local_profile_weight">Timbang (kg)</string>
+    <string name="local_profile_body_metrics">Taas at Timbang</string>
+    <string name="local_profile_note">Mga Tala</string>
+    <string name="local_profile_note_placeholder">Allergy, kagustuhan, o tala para sa lokal na tool at AI</string>
+    <string name="local_profile_invalid_metrics">Pakisuri ang taas (50–300 cm) o timbang (2–500 kg)</string>
+    <string name="local_profile_saved">Na-save ang lokal na profile</string>
+    <string name="local_profile_clear">I-clear</string>
+    <string name="local_profile_sync_birth_toggle">I-save sa aking lokal na profile</string>
+    <string name="local_profile_short">Profile</string>
+    <string name="local_profile_only_local_badge">Sa device lang</string>
+    <string name="local_profile_section_birth">Profile ng Kapanganakan</string>
+    <string name="local_profile_section_health">Katawan at Kalusugan</string>
+    <string name="local_profile_section_note">Personal na Tala</string>
+    <string name="local_profile_used_in">Ginagamit sa</string>
+    <string name="local_profile_age_fmt">%1$d taon</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">Kulang sa timbang</string>
+    <string name="local_profile_bmi_normal">Normal</string>
+    <string name="local_profile_bmi_overweight">Sobra sa timbang</string>
+    <string name="local_profile_bmi_obese">Mataas</string>
+    <string name="local_profile_tap_to_edit">I-tap upang i-edit</string>
+    <string name="local_profile_empty_hero">Itakda nang minsan, ibahagi nang lokal</string>
 </resources>

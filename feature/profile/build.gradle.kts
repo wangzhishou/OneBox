@@ -28,6 +28,7 @@ android.namespace = "com.wanbaohe.profile"
 
 dependencies {
     api(project(":core:base"))
+    implementation(projects.core.interfaces)
     api(project(":core:model"))
     api(project(":core:network"))
     implementation(projects.core.pay)

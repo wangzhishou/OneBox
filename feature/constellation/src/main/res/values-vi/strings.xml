@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">Chia sẻ bản đồ sao 3D</string>
+    <string name="constellation_menu_more">Thêm</string>
+    <string name="constellation_menu_my_sky">Bầu trời lúc sinh</string>
+    <string name="constellation_menu_open_zodiac">Xem 12 Con giáp 3D</string>
+    <string name="constellation_menu_open_bazi">Mở lá số Bát tự</string>
+    <string name="constellation_menu_open_calendar">Lịch vạn niên hôm nay</string>
+    <string name="constellation_menu_audio_on">Âm thanh: Bật</string>
+    <string name="constellation_menu_audio_off">Âm thanh: Tắt</string>
+    <string name="constellation_ring_birth_tab">Bản đồ sinh</string>
+    <string name="constellation_ring_transit_tab">Hiện tại</string>
+    <string name="constellation_today_mansion_badge_fmt">Nhị thập bát tú · %1$s</string>
+    <string name="constellation_ai_followup">Hỏi tiếp AI</string>
+    <string name="constellation_ai_text_card">Thẻ chữ</string>
+    <string name="constellation_ai_followup_title_fmt">Giải mã tinh tú · %1$s</string>
 </resources>

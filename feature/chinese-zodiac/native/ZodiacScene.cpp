@@ -579,14 +579,45 @@ public:
                 break;
             }
             case ZodiacCommand::TriggerInteract: {
-                cheerMascots(st, 1.0F);
-                st.energyGlow = 0.95F;
-                // 点按交替：原地欢呼 / 转身一跃。
-                if (++st.tapCount % 2 == 0) st.spinAnimProgress = 0.0F;
-                spawnBurst(st, 1.1F);
-                triggerPentatonicChime(st, (st.activeZodiac + 2) % 5, 3);
-                ++st.hapticSeq;
-                st.lastHapticStrength = 0.70F;
+                if (st.mode == 2) {
+                    const int delta = (st.activeZodiac - st.partnerZodiac + 12) % 12;
+                    const bool isClash = (delta == 6);
+                    const bool isHarmony = (delta == 4 || delta == 8 || (st.activeZodiac + st.partnerZodiac) % 12 == 1);
+                    if (isClash) {
+                        st.activeMascot.pout(-1.0F);
+                        st.partnerMascot.pout(1.0F);
+                        st.energyGlow = 0.55F;
+                        spawnBurst(st, 0.55F);
+                        triggerPentatonicChime(st, (st.activeZodiac + 4) % 5, 2);
+                        ++st.hapticSeq;
+                        st.lastHapticStrength = 0.45F;
+                    } else if (isHarmony) {
+                        cheerMascots(st, 1.28F);
+                        st.energyGlow = 1.15F;
+                        if (++st.tapCount % 2 == 0) st.spinAnimProgress = 0.0F;
+                        spawnBurst(st, 1.45F);
+                        triggerPentatonicChime(st, st.activeZodiac % 5, 5);
+                        ++st.hapticSeq;
+                        st.lastHapticStrength = 0.85F;
+                    } else {
+                        cheerMascots(st, 1.0F);
+                        st.energyGlow = 0.95F;
+                        if (++st.tapCount % 2 == 0) st.spinAnimProgress = 0.0F;
+                        spawnBurst(st, 1.0F);
+                        triggerPentatonicChime(st, (st.activeZodiac + 2) % 5, 3);
+                        ++st.hapticSeq;
+                        st.lastHapticStrength = 0.70F;
+                    }
+                } else {
+                    cheerMascots(st, 1.0F);
+                    st.energyGlow = 0.95F;
+                    // 点按交替：原地欢呼 / 转身一跃。
+                    if (++st.tapCount % 2 == 0) st.spinAnimProgress = 0.0F;
+                    spawnBurst(st, 1.1F);
+                    triggerPentatonicChime(st, (st.activeZodiac + 2) % 5, 3);
+                    ++st.hapticSeq;
+                    st.lastHapticStrength = 0.70F;
+                }
                 pushSnapshot(context, st);
                 break;
             }

@@ -77,6 +77,14 @@ void ZodiacMascotAnimator::cheer(int zodiac, float strength) {
     gestureLength_ = 2.2F;
 }
 
+void ZodiacMascotAnimator::pout(float side) {
+    gesture_ = Gesture::Pout;
+    gestureSide_ = side >= 0.0F ? 1.0F : -1.0F;
+    gestureClock_ = 0.0F;
+    gestureLength_ = 1.45F;
+    squash_.velocity -= 1.2F;
+}
+
 void ZodiacMascotAnimator::update(int zodiac, float dt, const Look& look) {
     const float step = std::min(dt, kMaxStep);
     if (step <= 0.0F) return;
@@ -191,6 +199,15 @@ void ZodiacMascotAnimator::updateHead(int zodiac, float dt, const Look& look) {
             roll += gestureSide_ * 0.12F;
             mouth = 0.65F;
             break;
+        case Gesture::Pout: {
+            const float phase = std::clamp(gestureClock_ / std::max(gestureLength_, 0.1F), 0.0F, 1.0F);
+            const float env = std::sin(phase * kPi);
+            yaw += gestureSide_ * 0.44F * env;
+            roll += -gestureSide_ * 0.16F * env;
+            gazeX = gestureSide_ * 0.95F * env;
+            pitch += 0.06F * env;
+            break;
+        }
         case Gesture::Rest:
             break;
     }

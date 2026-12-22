@@ -1,6 +1,7 @@
 package com.wanbaohe.chinesezodiac.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ColorScheme
@@ -76,13 +78,14 @@ internal fun ColorScheme.relationColor(role: BranchRole): Color = toneOf(role).c
 
 private fun ChineseZodiacUiState.roleOf(index: Int): BranchRole = when {
     index == activeZodiac.index -> BranchRole.ACTIVE
+    compareCurrentYear && index == currentYearBranchIndex -> BranchRole.SAN_HE
     showSanHe && index in activeZodiac.sanHeIndices -> BranchRole.SAN_HE
     showLiuHe && index == activeZodiac.liuHeIndex -> BranchRole.LIU_HE
     showLiuChong && index == activeZodiac.liuChongIndex -> BranchRole.LIU_CHONG
     else -> BranchRole.NONE
 }
 
-/** 干支字牌：宋体大字 + 一行小注。 */
+/** 干支字牌：宋体大字 + 一行小注，可选右上角当前系统时辰微光点。 */
 @Composable
 internal fun GanZhiTile(
     glyph: String,
@@ -90,8 +93,10 @@ internal fun GanZhiTile(
     modifier: Modifier = Modifier,
     role: BranchRole = BranchRole.NONE,
     style: GlassStyle? = null,
+    showHourDot: Boolean = false,
 ) {
     val tone = MaterialTheme.colorScheme.toneOf(role)
+    val dotColor = if (role == BranchRole.ACTIVE) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.tertiary
     GlassSurface(
         modifier = modifier.size(TileSize),
         style = style ?: tone.style,
@@ -99,28 +104,42 @@ internal fun GanZhiTile(
         color = tone.container,
         borderWidth = 0.dp,
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 3.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = glyph,
-                fontFamily = FontFamily.Serif,
-                fontSize = 20.sp,
-                lineHeight = 25.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = tone.content,
-                maxLines = 1,
-            )
-            Text(
-                text = caption,
-                style = MaterialTheme.typography.labelSmall.copy(lineHeight = 14.sp),
-                color = tone.caption,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
-            )
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 3.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = glyph,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 20.sp,
+                    lineHeight = 25.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tone.content,
+                    maxLines = 1,
+                )
+                Text(
+                    text = caption,
+                    style = MaterialTheme.typography.labelSmall.copy(lineHeight = 14.sp),
+                    color = tone.caption,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+                )
+            }
+            if (showHourDot) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 5.dp, end = 5.dp)
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(dotColor),
+                )
+            }
         }
     }
 }
@@ -157,11 +176,12 @@ internal fun SynastryBranches(first: ChineseZodiacProfile, second: ChineseZodiac
     secondRole = BranchRole.LIU_HE,
 )
 
-/** 十二地支横条，选中项自动居中。 */
+/** 十二地支横条，选中项自动居中，并微亮标出当前系统时辰。 */
 @Composable
 internal fun BranchRail(
     zodiacs: List<ChineseZodiacProfile>,
     activeIndex: Int,
+    currentHourIndex: Int = -1,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -180,6 +200,7 @@ internal fun BranchRail(
             BranchButton(
                 zodiac = z,
                 role = if (z.index == activeIndex) BranchRole.ACTIVE else BranchRole.NONE,
+                showHourDot = z.index == currentHourIndex,
                 onSelect = onSelect,
             )
         }
@@ -191,12 +212,14 @@ private fun BranchButton(
     zodiac: ChineseZodiacProfile,
     role: BranchRole,
     onSelect: (Int) -> Unit,
+    showHourDot: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     GanZhiTile(
         glyph = zodiac.earthlyBranch,
         caption = stringResource(zodiacNameRes(zodiac.index)),
         role = role,
+        showHourDot = showHourDot,
         modifier = modifier
             .clip(TileShape)
             .selectable(
@@ -238,6 +261,14 @@ internal fun BranchDialLines(state: ChineseZodiacUiState, modifier: Modifier = M
             }
             if (state.showLiuChong) {
                 link(active.index, active.liuChongIndex, r, colorScheme.relationColor(BranchRole.LIU_CHONG), clashEffect)
+            }
+            if (state.compareCurrentYear && state.currentYearBranchIndex != active.index) {
+                val yrColor = if (state.currentYearBranchIndex == active.liuChongIndex) {
+                    colorScheme.relationColor(BranchRole.LIU_CHONG)
+                } else {
+                    colorScheme.tertiary
+                }
+                link(active.index, state.currentYearBranchIndex, r, yrColor)
             }
         }
     }

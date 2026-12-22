@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">3D 성도 공유</string>
+    <string name="constellation_menu_more">더보기</string>
+    <string name="constellation_menu_my_sky">내 출생 차트</string>
+    <string name="constellation_menu_open_zodiac">3D 십이지신 보기</string>
+    <string name="constellation_menu_open_bazi">사주 만세력 열기</string>
+    <string name="constellation_menu_open_calendar">오늘의 만세력</string>
+    <string name="constellation_menu_audio_on">사운드: 켜짐</string>
+    <string name="constellation_menu_audio_off">사운드: 꺼짐</string>
+    <string name="constellation_ring_birth_tab">출생 천궁</string>
+    <string name="constellation_ring_transit_tab">현재 천체</string>
+    <string name="constellation_today_mansion_badge_fmt">오늘의 28수 · %1$s</string>
+    <string name="constellation_ai_followup">깊이 대화</string>
+    <string name="constellation_ai_text_card">텍스트 카드</string>
+    <string name="constellation_ai_followup_title_fmt">별자리 해석 · %1$s</string>
 </resources>

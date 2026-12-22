@@ -33,6 +33,8 @@ import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.aiassistant.data.DailyWhisperRepository
 import com.wanbaohe.aiassistant.model.DailyWhisper
+import com.wanbaohe.core.interfaces.calendar.DailyAlmanacProvider
+import com.wanbaohe.core.interfaces.profile.LocalPersonalProfileStore
 import java.util.Calendar
 import java.util.UUID
 import javax.inject.Inject
@@ -49,6 +51,8 @@ class DailyWhisperService @Inject constructor(
     private val aiExecutor: AIPromptExecutor,
     private val repository: DailyWhisperRepository,
     private val editorAiPrompts: EditorAiPrompts,
+    private val personalProfileStore: LocalPersonalProfileStore,
+    private val dailyAlmanacProvider: DailyAlmanacProvider,
 ) {
     /**
      * 将“每日物语”注册到悬浮助手气泡插件系统。
@@ -88,8 +92,21 @@ class DailyWhisperService @Inject constructor(
         onDelta: (String) -> Unit = {},
     ): Result<DailyWhisper> {
         val recent = repository.recentContents(limit = 6)
+        val profile = personalProfileStore.profile.value
+        val almanac = runCatching { dailyAlmanacProvider.today() }.getOrNull()
         val input = buildString {
             append("Time of day: ").append(currentTimePeriodLabel()).append('\n')
+            almanac?.solarTerm?.takeIf { it.isNotBlank() }?.let {
+                append("Today's solar term: ").append(it).append('\n')
+            }
+            if (profile.hasBirthDate) {
+                append("User local context (subtle inspiration only, do NOT explicitly mention zodiac/horoscope/profile unless natural): born ")
+                    .append("%04d-%02d-%02d".format(profile.birthYear, profile.birthMonth, profile.birthDay))
+                    .append('\n')
+            }
+            if (profile.note.isNotBlank()) {
+                append("User personal note (subtle context): ").append(profile.note.take(80)).append('\n')
+            }
             append("Task: Say the one sentence you most want to share with the user right now.")
             if (recent.isNotEmpty()) {
                 append("\nAvoid repeating or paraphrasing these recent lines:\n")

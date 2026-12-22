@@ -145,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">Condividi scheda 3D</string>
+    <string name="cz_menu_more">Altro</string>
+    <string name="cz_menu_my_profile">Il mio segno natale</string>
+    <string name="cz_menu_open_constellation">Vedi costellazioni 3D</string>
+    <string name="cz_menu_open_bazi">Apri carta BaZi</string>
+    <string name="cz_menu_open_calendar">Almanacco di oggi</string>
+    <string name="cz_menu_audio_on">Audio: On</string>
+    <string name="cz_menu_audio_off">Audio: Off</string>
+    <string name="cz_today_harmony_fmt">Oggi %1$s · %2$s</string>
+    <string name="cz_compare_this_year">Quest\'anno</string>
+    <string name="cz_this_year_status_fmt">Anno %1$s · %2$s</string>
+    <string name="cz_ai_followup">Approfondisci</string>
+    <string name="cz_ai_text_card">Scheda testo</string>
+    <string name="cz_ai_followup_title_fmt">Zodiaco cinese · %1$s</string>
 </resources>

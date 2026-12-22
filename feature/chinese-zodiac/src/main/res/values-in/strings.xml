@@ -145,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">Bagikan Kartu 3D</string>
+    <string name="cz_menu_more">Lainnya</string>
+    <string name="cz_menu_my_profile">Shio Lahir Saya</string>
+    <string name="cz_menu_open_constellation">Lihat Zodiak 3D</string>
+    <string name="cz_menu_open_bazi">Buka Bagan BaZi</string>
+    <string name="cz_menu_open_calendar">Almanak Hari Ini</string>
+    <string name="cz_menu_audio_on">Suara: Aktif</string>
+    <string name="cz_menu_audio_off">Suara: Mati</string>
+    <string name="cz_today_harmony_fmt">Hari ini %1$s · %2$s</string>
+    <string name="cz_compare_this_year">Tahun Ini</string>
+    <string name="cz_this_year_status_fmt">Tahun %1$s · %2$s</string>
+    <string name="cz_ai_followup">Lanjut Chat</string>
+    <string name="cz_ai_text_card">Kartu Teks</string>
+    <string name="cz_ai_followup_title_fmt">Shio 3D · %1$s</string>
 </resources>

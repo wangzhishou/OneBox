@@ -145,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">3Dカードを共有</string>
+    <string name="cz_menu_more">その他</string>
+    <string name="cz_menu_my_profile">自分の干支に戻る</string>
+    <string name="cz_menu_open_constellation">3D星座を見る</string>
+    <string name="cz_menu_open_bazi">四柱推命を開く</string>
+    <string name="cz_menu_open_calendar">今日の暦</string>
+    <string name="cz_menu_audio_on">サウンド：オン</string>
+    <string name="cz_menu_audio_off">サウンド：オフ</string>
+    <string name="cz_today_harmony_fmt">今日 %1$s · %2$s</string>
+    <string name="cz_compare_this_year">今年と比較</string>
+    <string name="cz_this_year_status_fmt">今年 %1$s · %2$s</string>
+    <string name="cz_ai_followup">AIチャットへ</string>
+    <string name="cz_ai_text_card">カード作成</string>
+    <string name="cz_ai_followup_title_fmt">十二支 · %1$s</string>
 </resources>

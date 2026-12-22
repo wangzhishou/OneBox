@@ -2576,13 +2576,6 @@
     <string name="daily_quick_weight_note_label">Note (facultatif)</string>
     <string name="daily_quick_weight_invalid">Saisissez un poids valide entre 10 et 500 kg</string>
     <string name="daily_quick_weight_saved">Poids enregistré : %1$s kg</string>
-    <string name="daily_quick_todo_title">Tâche rapide</string>
-    <string name="daily_quick_todo_placeholder">Que faut-il faire ?</string>
-    <string name="daily_quick_todo_priority">Priorité</string>
-    <string name="daily_quick_todo_priority_low">Basse</string>
-    <string name="daily_quick_todo_priority_medium">Moyenne</string>
-    <string name="daily_quick_todo_priority_high">Haute</string>
-    <string name="daily_quick_todo_saved">Tâche ajoutée</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Authentificateur 2FA</string>
@@ -2810,4 +2803,37 @@
     <string name="constellation_description">Voûte céleste 3D plein écran en années-lumière réelles, anneau zodiacal, synastrie à deux, 28 loges lunaires, viseur gyroscopique et oracle IA en direct.</string>
     <string name="chinese_zodiac_title">Zodiaque Chinois 3D</string>
     <string name="chinese_zodiac_description">Figurines 3D transparentes du zodiaque chinois, pilier annuel Gan-Zhi, calcul précis selon LiChun, roue des relations San-He/Liu-He et guide IA en direct.</string>
+    <string name="local_profile_title">Profil local</string>
+    <string name="local_profile_subtitle">Naissance, taille, poids et notes · Sur l\'appareil uniquement</string>
+    <string name="local_profile_privacy_hint">Stocké uniquement sur cet appareil. Partagé par Santé, Zodiaque, Constellations, BaZi et IA.</string>
+    <string name="local_profile_gender">Genre</string>
+    <string name="local_profile_gender_unset">Non défini</string>
+    <string name="local_profile_gender_male">Homme</string>
+    <string name="local_profile_gender_female">Femme</string>
+    <string name="local_profile_birth_date">Date de naissance</string>
+    <string name="local_profile_birth_hour">Heure de naissance</string>
+    <string name="local_profile_not_set">Non défini</string>
+    <string name="local_profile_height">Taille (cm)</string>
+    <string name="local_profile_weight">Poids (kg)</string>
+    <string name="local_profile_body_metrics">Taille &amp; poids</string>
+    <string name="local_profile_note">Notes</string>
+    <string name="local_profile_note_placeholder">Allergies, préférences ou notes locales pour les outils et l\'IA</string>
+    <string name="local_profile_invalid_metrics">Vérifiez la taille (50–300 cm) ou le poids (2–500 kg)</string>
+    <string name="local_profile_saved">Profil local enregistré</string>
+    <string name="local_profile_clear">Effacer</string>
+    <string name="local_profile_sync_birth_toggle">Enregistrer dans mon profil local</string>
+    <string name="local_profile_short">Profil</string>
+    <string name="local_profile_only_local_badge">Sur l\'appareil</string>
+    <string name="local_profile_section_birth">Profil de naissance</string>
+    <string name="local_profile_section_health">Corps &amp; Santé</string>
+    <string name="local_profile_section_note">Notes personnelles</string>
+    <string name="local_profile_used_in">Utilisé dans</string>
+    <string name="local_profile_age_fmt">%1$d ans</string>
+    <string name="local_profile_bmi_label">IMC</string>
+    <string name="local_profile_bmi_underweight">Insuffisant</string>
+    <string name="local_profile_bmi_normal">Normal</string>
+    <string name="local_profile_bmi_overweight">Surpoids</string>
+    <string name="local_profile_bmi_obese">Élevé</string>
+    <string name="local_profile_tap_to_edit">Appuyer pour modifier</string>
+    <string name="local_profile_empty_hero">Défini une fois, partagé localement</string>
 </resources>

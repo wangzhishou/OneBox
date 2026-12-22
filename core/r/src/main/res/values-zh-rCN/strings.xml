@@ -2730,13 +2730,6 @@
     <string name="daily_quick_weight_note_label">备注（可选）</string>
     <string name="daily_quick_weight_invalid">请输入 10 ~ 500 kg 之间的有效体重</string>
     <string name="daily_quick_weight_saved">已记录体重 %1$s kg</string>
-    <string name="daily_quick_todo_title">快速待办</string>
-    <string name="daily_quick_todo_placeholder">输入待办事项…</string>
-    <string name="daily_quick_todo_priority">优先级</string>
-    <string name="daily_quick_todo_priority_low">低</string>
-    <string name="daily_quick_todo_priority_medium">中</string>
-    <string name="daily_quick_todo_priority_high">高</string>
-    <string name="daily_quick_todo_saved">已添加待办</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA 验证码</string>
@@ -2959,4 +2952,37 @@
     <string name="constellation_description">全屏 3D 真实光年纵深星空、黄道十二宫星环、双人引力合盘、东方二十八星宿、陀螺仪寻星与 AI 反向控屏解读。</string>
     <string name="chinese_zodiac_title">3D 十二生肖</string>
     <string name="chinese_zodiac_description">全屏透明 3D 萌酷生肖雕塑、干支年柱、立春精准查询、三合六合六冲方位盘、双人合盘、五声音阶音效与 AI 反向控屏解读。</string>
+    <string name="local_profile_title">本地个人档案</string>
+    <string name="local_profile_subtitle">生辰、身高体重与备注 · 仅保存在本机</string>
+    <string name="local_profile_privacy_hint">仅保存在当前设备本地，不上传云端；供健康档案、生肖、星座、八字与 AI 语境共享。</string>
+    <string name="local_profile_gender">性别</string>
+    <string name="local_profile_gender_unset">未设置</string>
+    <string name="local_profile_gender_male">男</string>
+    <string name="local_profile_gender_female">女</string>
+    <string name="local_profile_birth_date">出生日期</string>
+    <string name="local_profile_birth_hour">出生时辰</string>
+    <string name="local_profile_not_set">未填写</string>
+    <string name="local_profile_height">身高 (cm)</string>
+    <string name="local_profile_weight">体重 (kg)</string>
+    <string name="local_profile_body_metrics">身高体重</string>
+    <string name="local_profile_note">个人备注</string>
+    <string name="local_profile_note_placeholder">过敏史、体质特征或偏好说明，仅本地使用</string>
+    <string name="local_profile_invalid_metrics">请检查身高 (50–300cm) 或体重 (2–500kg)</string>
+    <string name="local_profile_saved">本地档案已保存</string>
+    <string name="local_profile_clear">清除</string>
+    <string name="local_profile_sync_birth_toggle">同步保存到我的个人档案</string>
+    <string name="local_profile_short">个人档案</string>
+    <string name="local_profile_only_local_badge">仅存本机</string>
+    <string name="local_profile_section_birth">生辰档案</string>
+    <string name="local_profile_section_health">身体与健康档案</string>
+    <string name="local_profile_section_note">个人备注</string>
+    <string name="local_profile_used_in">已联动功能</string>
+    <string name="local_profile_age_fmt">%1$d 岁</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">偏轻</string>
+    <string name="local_profile_bmi_normal">标准</string>
+    <string name="local_profile_bmi_overweight">偏重</string>
+    <string name="local_profile_bmi_obese">偏胖</string>
+    <string name="local_profile_tap_to_edit">点击完善资料</string>
+    <string name="local_profile_empty_hero">完善一次，本地全功能共享</string>
 </resources>

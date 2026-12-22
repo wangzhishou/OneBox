@@ -32,6 +32,7 @@ import com.wanbaohe.calendar.data.BaZiCalculator
 import com.wanbaohe.calendar.data.BaZiData
 import com.wanbaohe.calendar.data.DaYunItem
 import com.wanbaohe.calendar.data.FortuneData
+import com.wanbaohe.core.interfaces.profile.LocalPersonalProfileStore
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.model.ai.StreamAnswerCachePolicy
@@ -75,14 +76,33 @@ class BaZiComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
     private val shareProvider: ImageShareProvider<Bitmap>,
     private val appDatabase: AppDatabase,
+    private val personalProfileStore: LocalPersonalProfileStore,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     private val _uiState = MutableStateFlow(run {
         val cal = Calendar.getInstance()
-        val year = if (initialYear > 0) initialYear else cal.get(Calendar.YEAR)
-        val month = if (initialMonth > 0) initialMonth else cal.get(Calendar.MONTH) + 1
-        val day = if (initialDay > 0) initialDay else cal.get(Calendar.DAY_OF_MONTH)
-        val hour = if (initialHour in 0..23) initialHour else cal.get(Calendar.HOUR_OF_DAY)
+        val saved = personalProfileStore.profile.value
+        val useSaved = initialYear <= 0 && saved.hasBirthDate
+        val year = when {
+            initialYear > 0 -> initialYear
+            useSaved -> saved.birthYear!!
+            else -> cal.get(Calendar.YEAR)
+        }
+        val month = when {
+            initialMonth > 0 -> initialMonth
+            useSaved -> saved.birthMonth!!
+            else -> cal.get(Calendar.MONTH) + 1
+        }
+        val day = when {
+            initialDay > 0 -> initialDay
+            useSaved -> saved.birthDay!!
+            else -> cal.get(Calendar.DAY_OF_MONTH)
+        }
+        val hour = when {
+            initialHour in 0..23 -> initialHour
+            useSaved -> saved.birthHour ?: cal.get(Calendar.HOUR_OF_DAY)
+            else -> cal.get(Calendar.HOUR_OF_DAY)
+        }
         BaZiViewState(year = year, month = month, day = day, hour = hour)
     })
     val uiState = _uiState.asStateFlow()

@@ -31,6 +31,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 import com.wanbaohe.chinesezodiac.R
 import com.wanbaohe.chinesezodiac.model.ChineseZodiacUiState
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacProfile
+import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacRelationType
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -69,6 +70,7 @@ internal fun ZodiacGlassPanel(
 internal fun ZodiacStageHeader(
     state: ChineseZodiacUiState,
     onHeaderClick: () -> Unit,
+    onTodayBadgeClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -187,6 +189,35 @@ internal fun ZodiacStageHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        } else if (state.mode != ZodiacStageMode.SYNASTRY && state.todayAlmanac != null && state.todayDayRelation != null) {
+            val rel = state.todayDayRelation
+            if (rel == ZodiacRelationType.SAN_HE || rel == ZodiacRelationType.LIU_HE || rel == ZodiacRelationType.LIU_CHONG || rel == ZodiacRelationType.SAME) {
+                val badgeColor = when (rel) {
+                    ZodiacRelationType.LIU_CHONG -> colorScheme.error
+                    ZodiacRelationType.LIU_HE -> colorScheme.tertiary
+                    else -> colorScheme.primary
+                }
+                ZodiacGlassPanel(
+                    style = GlassStyle.Thin,
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onTodayBadgeClick),
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.cz_today_harmony_fmt,
+                            state.todayAlmanac.ganZhiDay,
+                            stringResource(relationTypeLabelRes(rel)),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = badgeColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
@@ -201,6 +232,7 @@ internal fun ZodiacBottomDock(
     onSelectMode: (ZodiacStageMode) -> Unit,
     onSelectZodiac: (Int) -> Unit,
     onToggleRelationFlag: (Int) -> Unit,
+    onToggleCompareCurrentYear: () -> Unit,
     onSelectYear: (Int) -> Unit,
     onOpenPartnerPicker: () -> Unit,
     onSwapSynastry: () -> Unit,
@@ -250,27 +282,53 @@ internal fun ZodiacBottomDock(
                                 onClick = { onToggleRelationFlag(4) },
                                 modifier = Modifier.weight(1f),
                             )
+                            RelationToggleChip(
+                                label = stringResource(R.string.cz_compare_this_year),
+                                active = state.compareCurrentYear,
+                                role = BranchRole.SAN_HE,
+                                onClick = onToggleCompareCurrentYear,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
-                        val z = state.activeZodiac
-                        val sanHeNames = buildList {
-                            for (idx in z.sanHeIndices) {
-                                add(stringResource(zodiacNameRes(idx)))
-                            }
-                        }.joinToString(" · ")
-                        val liuHeName = stringResource(zodiacNameRes(z.liuHeIndex))
-                        val chongName = stringResource(zodiacNameRes(z.liuChongIndex))
-                        Text(
-                            text = stringResource(
-                                R.string.cz_relations_summary_fmt,
-                                sanHeNames,
-                                liuHeName,
-                                chongName,
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        if (state.compareCurrentYear && state.todayAlmanac != null) {
+                            Text(
+                                text = stringResource(
+                                    R.string.cz_this_year_status_fmt,
+                                    state.todayAlmanac.ganZhiYear,
+                                    stringResource(relationTypeLabelRes(state.currentYearRelation)),
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (state.currentYearRelation == ZodiacRelationType.LIU_CHONG) {
+                                    colorScheme.error
+                                } else {
+                                    colorScheme.primary
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        } else {
+                            val z = state.activeZodiac
+                            val sanHeNames = buildList {
+                                for (idx in z.sanHeIndices) {
+                                    add(stringResource(zodiacNameRes(idx)))
+                                }
+                            }.joinToString(" · ")
+                            val liuHeName = stringResource(zodiacNameRes(z.liuHeIndex))
+                            val chongName = stringResource(zodiacNameRes(z.liuChongIndex))
+                            Text(
+                                text = stringResource(
+                                    R.string.cz_relations_summary_fmt,
+                                    sanHeNames,
+                                    liuHeName,
+                                    chongName,
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
@@ -331,6 +389,7 @@ internal fun ZodiacBottomDock(
             BranchRail(
                 zodiacs = allZodiacs,
                 activeIndex = state.activeZodiac.index,
+                currentHourIndex = state.currentDoubleHourBranch,
                 onSelect = onSelectZodiac,
             )
         }

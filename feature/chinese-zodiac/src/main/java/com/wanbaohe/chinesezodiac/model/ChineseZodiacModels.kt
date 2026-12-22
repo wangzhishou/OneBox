@@ -1,8 +1,10 @@
 package com.wanbaohe.chinesezodiac.model
 
 import androidx.compose.runtime.Immutable
+import com.wanbaohe.core.interfaces.calendar.DailyAlmanacSnapshot
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacProfile
 import com.wanbaohe.core.interfaces.chinesezodiac.SexagenaryYearInfo
+import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacRelationType
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacSynastryReport
 
@@ -48,4 +50,13 @@ data class ChineseZodiacUiState(
     val aiText: String = "",
     val aiError: String? = null,
     val directorStatus: ZodiacAiDirectorStatus? = null,
+    val todayAlmanac: DailyAlmanacSnapshot? = null,
+    val todayDayRelation: ZodiacRelationType? = null,
+    val currentYearBranchIndex: Int = 0,
+    val currentYearRelation: ZodiacRelationType = ZodiacRelationType.NEUTRAL,
+    val compareCurrentYear: Boolean = false,
+    val hasSavedBirthProfile: Boolean = false,
+    val currentDoubleHourBranch: Int = 0,
+    val birthMonth: Int = 6,
+    val birthDay: Int = 15,
 )

@@ -52,6 +52,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.data.HealthProfile
 
@@ -69,6 +70,7 @@ fun HealthProfileForm(
     var age by remember(initial) { mutableStateOf(initial.age?.toString().orEmpty()) }
     var height by remember(initial) { mutableStateOf(initial.heightCm?.let(::formatProfileFloat).orEmpty()) }
     var weight by remember(initial) { mutableStateOf(initial.weightKg?.let(::formatProfileFloat).orEmpty()) }
+    var note by remember(initial) { mutableStateOf(initial.note) }
     val invalidText = stringResource(R.string.record_center_profile_invalid)
 
     Column(
@@ -127,6 +129,14 @@ fun HealthProfileForm(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
         )
+        ProfileFieldLabel(text = stringResource(CoreR.string.local_profile_note))
+        GlassOutlinedTextField(
+            value = note,
+            onValueChange = { note = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(text = stringResource(CoreR.string.local_profile_note_placeholder)) },
+            maxLines = 3,
+        )
         GlassTonalButton(
             onClick = {
                 val parsedAge = age.trim().takeIf { it.isNotEmpty() }?.toIntOrNull()
@@ -145,6 +155,7 @@ fun HealthProfileForm(
                         age = parsedAge,
                         heightCm = parsedHeight,
                         weightKg = parsedWeight,
+                        note = note.trim(),
                     )
                 )
             },

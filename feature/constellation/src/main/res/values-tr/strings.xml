@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">3B Yıldız Haritasını Paylaş</string>
+    <string name="constellation_menu_more">Daha fazla</string>
+    <string name="constellation_menu_my_sky">Doğum Gökyüzüm</string>
+    <string name="constellation_menu_open_zodiac">3B Çin Burçlarını Gör</string>
+    <string name="constellation_menu_open_bazi">BaZi Haritasını Aç</string>
+    <string name="constellation_menu_open_calendar">Bugünün Takvimi</string>
+    <string name="constellation_menu_audio_on">Ses: Açık</string>
+    <string name="constellation_menu_audio_off">Ses: Kapalı</string>
+    <string name="constellation_ring_birth_tab">Doğum</string>
+    <string name="constellation_ring_transit_tab">Şimdi</string>
+    <string name="constellation_today_mansion_badge_fmt">Bugünün Konağı · %1$s</string>
+    <string name="constellation_ai_followup">Sohbete Devam</string>
+    <string name="constellation_ai_text_card">Metin Kartı</string>
+    <string name="constellation_ai_followup_title_fmt">Yıldız Rehberi · %1$s</string>
 </resources>

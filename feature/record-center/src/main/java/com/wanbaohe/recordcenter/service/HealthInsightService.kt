@@ -96,6 +96,9 @@ class HealthInsightService @Inject constructor(
             p.age?.let { parts += "age $it" }
             p.heightCm?.let { parts += "height ${RecordFieldsCodec.formatValue(it)}cm" }
             p.weightKg?.let { parts += "weight ${RecordFieldsCodec.formatValue(it)}kg" }
+            if (p.note.isNotBlank()) {
+                parts += "note: ${p.note}"
+            }
             if (parts.isNotEmpty()) {
                 append("User profile: ").append(parts.joinToString(", ")).append('\n')
             }

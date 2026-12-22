@@ -1,5 +1,6 @@
 package com.wanbaohe.constellation.screen
 
+import android.view.TextureView
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
@@ -18,18 +19,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +49,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,13 +70,19 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.dynamic.theme.rememberColorScheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMoon
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineProfile
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
@@ -80,11 +94,14 @@ import com.wanbaohe.constellation.model.ConstellationUiState
 import com.wanbaohe.constellation.ui.BirthSkyPickerSheet
 import com.wanbaohe.constellation.ui.CelestialStageHeader
 import com.wanbaohe.constellation.ui.ConstellationAiOraclePanel
+import com.wanbaohe.constellation.ui.ConstellationSharePosterRenderer
+import com.wanbaohe.constellation.ui.ConstellationSharePosterSpec
 import com.wanbaohe.constellation.ui.ConstellationThemeHarmony
 import com.wanbaohe.constellation.ui.GyroSkyReticleOverlay
 import com.wanbaohe.constellation.ui.StarGlassPanel
 import com.wanbaohe.constellation.ui.SynastryPartnerSheet
 import com.wanbaohe.constellation.ui.ZodiacQuickPickerSheet
+import com.wanbaohe.constellation.ui.elementLabelRes
 import com.wanbaohe.constellation.ui.fourSymbolLabelRes
 import com.wanbaohe.constellation.ui.harmonicLabelRes
 import com.wanbaohe.constellation.ui.zodiacLineIcon
@@ -93,12 +110,16 @@ import com.wanbaohe.core.interfaces.constellation.ConstellationStageMode
 import com.wanbaohe.core.interfaces.constellation.MansionProfile
 import com.wanbaohe.core.interfaces.constellation.SkySystem
 import com.wanbaohe.core.interfaces.constellation.ZodiacProfile
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.engine.android.surface.GameSurface
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 全屏 C++ 3D 星座查询与星象舞台：
@@ -190,6 +211,72 @@ private fun ConstellationStage(
     val immersiveState = rememberImmersiveModeState()
     val colorScheme = MaterialTheme.colorScheme
     val harmony = remember(colorScheme) { ConstellationThemeHarmony.fromColorScheme(colorScheme) }
+    val scope = rememberCoroutineScope()
+    var stageTextureView by remember { mutableStateOf<TextureView?>(null) }
+    var moreMenuExpanded by remember { mutableStateOf(false) }
+
+    val activeSignName = stringResource(zodiacNameRes(state.activeSign.index))
+    val partnerSignName = stringResource(zodiacNameRes(state.partnerSign.index))
+    val activeElementName = stringResource(elementLabelRes(state.activeSign.element))
+    val harmonicName = stringResource(harmonicLabelRes(state.synastry.harmonicType))
+    val fourSymbolName = stringResource(fourSymbolLabelRes(state.activeMansion.symbol))
+    val lyFormatAlpha = stringResource(R.string.constellation_ly_format, state.activeSign.alphaStar.distanceLy)
+    val lyFormatMansion = stringResource(R.string.constellation_ly_format, state.activeMansion.distanceLy)
+    val appBrand = stringResource(CoreR.string.app_name)
+    val aiFollowUpTitle = stringResource(R.string.constellation_ai_followup_title_fmt, activeSignName)
+    val aiFollowUpHint = stringResource(R.string.constellation_ai_input_hint)
+    val ringSky = if (state.showingLiveTransit) (state.liveSky ?: state.birthSky) else state.birthSky
+    val ringTriadText = stringResource(
+        R.string.constellation_birth_triad_fmt,
+        stringResource(zodiacNameRes(ringSky.sunSignIndex)),
+        stringResource(zodiacNameRes(ringSky.moonSignIndex)),
+        stringResource(zodiacNameRes(ringSky.risingSignIndex)),
+    )
+
+    fun triggerSharePoster() {
+        val frame = runCatching { stageTextureView?.bitmap }.getOrNull()
+        val isEastern = state.skySystem == SkySystem.EASTERN_MANSIONS && state.mode != ConstellationStageMode.SYNASTRY
+        val isSynastry = state.mode == ConstellationStageMode.SYNASTRY
+        val spec = ConstellationSharePosterSpec(
+            title = when {
+                isSynastry -> "$activeSignName × $partnerSignName"
+                isEastern -> "${state.activeMansion.charZh}宿 · ${state.activeMansion.determinantStarZh}"
+                else -> "${state.activeSign.symbol} $activeSignName"
+            },
+            subtitle = when {
+                isSynastry -> "$harmonicName · ${state.synastry.overallScore}%"
+                isEastern -> "$fourSymbolName · $lyFormatMansion"
+                else -> "$activeElementName · ${state.activeSign.alphaStar.nameZh} ($lyFormatAlpha)"
+            },
+            badgeTop = when {
+                isSynastry -> "${state.synastry.aspectDegrees}° · ${state.synastry.overallScore}%"
+                state.mode == ConstellationStageMode.ZODIAC_RING -> "${ringSky.year}.${ringSky.month}.${ringSky.day}"
+                else -> "${state.activeSign.startMonth}/${state.activeSign.startDay}–${state.activeSign.endMonth}/${state.activeSign.endDay}"
+            },
+            metaLine = if (state.mode == ConstellationStageMode.ZODIAC_RING) {
+                ringTriadText
+            } else {
+                "${state.activeMansion.charZh}宿 · ${state.activeSign.alphaStar.nameEn} · $lyFormatAlpha"
+            },
+            quote = state.aiAnswer.trim().takeIf { it.isNotBlank() },
+            footerBrand = appBrand,
+            bgTopColor = colorScheme.background,
+            bgBottomColor = colorScheme.surfaceContainer,
+            cardColor = colorScheme.surface.copy(alpha = 0.84f),
+            accentColor = colorScheme.primary,
+            titleColor = colorScheme.onSurface,
+            bodyColor = colorScheme.onSurfaceVariant,
+        )
+        scope.launch {
+            val poster = withContext(Dispatchers.Default) {
+                ConstellationSharePosterRenderer.render(frame, spec)
+            }
+            frame?.recycle()
+            component.sharePoster(poster) {
+                poster.recycle()
+            }
+        }
+    }
 
     LaunchedEffect(harmony) {
         component.updateThemePayload(harmony.toNativePayload())
@@ -197,6 +284,7 @@ private fun ConstellationStage(
 
     BackHandler {
         when {
+            moreMenuExpanded -> moreMenuExpanded = false
             state.aiSheetVisible -> component.setAiSheetVisible(false)
             immersiveState.isImmersive -> immersiveState.exitImmersive()
             else -> component.onGoBack()
@@ -214,6 +302,8 @@ private fun ConstellationStage(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+
+    val bottomInsetPadding = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
 
     BaseScreen(
         title = stringResource(R.string.constellation_title),
@@ -240,19 +330,91 @@ private fun ConstellationStage(
                     tint = if (state.skySystem == SkySystem.EASTERN_MANSIONS) colorScheme.primary else colorScheme.onSurface,
                 )
             }
-            GlassIconButton(onClick = { component.setBirthSheetVisible(true) }) {
-                Icon(
-                    imageVector = Icons.Outlined.LineCalendar,
-                    contentDescription = stringResource(R.string.constellation_birth_sky_title),
-                    tint = colorScheme.onSurface,
-                )
-            }
-            GlassIconButton(onClick = component::toggleAudio) {
-                Icon(
-                    imageVector = if (state.audioEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
-                    contentDescription = stringResource(R.string.constellation_toggle_audio),
-                    tint = colorScheme.onSurface,
-                )
+            Box {
+                GlassIconButton(onClick = { moreMenuExpanded = true }) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineMore,
+                        contentDescription = stringResource(R.string.constellation_menu_more),
+                        tint = colorScheme.onSurface,
+                    )
+                }
+                EnhancedDropdownMenu(
+                    expanded = moreMenuExpanded,
+                    onDismissRequest = { moreMenuExpanded = false },
+                    containerColor = colorScheme.surfaceContainer,
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.constellation_share_poster)) },
+                        leadingIcon = { Icon(Icons.Outlined.LineShare, contentDescription = null) },
+                        onClick = {
+                            moreMenuExpanded = false
+                            triggerSharePoster()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.constellation_birth_sky_title)) },
+                        leadingIcon = { Icon(Icons.Outlined.LineCalendar, contentDescription = null) },
+                        onClick = {
+                            moreMenuExpanded = false
+                            component.setBirthSheetVisible(true)
+                        },
+                    )
+                    if (state.hasSavedBirthProfile) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.constellation_menu_my_sky)) },
+                            leadingIcon = { Icon(Icons.Outlined.LineProfile, contentDescription = null) },
+                            onClick = {
+                                moreMenuExpanded = false
+                                component.jumpToMyBirthProfile()
+                            },
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (state.audioEnabled) R.string.constellation_menu_audio_on
+                                    else R.string.constellation_menu_audio_off
+                                )
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (state.audioEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            moreMenuExpanded = false
+                            component.toggleAudio()
+                        },
+                    )
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.constellation_menu_open_zodiac)) },
+                        leadingIcon = { Icon(Icons.Outlined.LineCompass, contentDescription = null) },
+                        onClick = {
+                            moreMenuExpanded = false
+                            component.openChineseZodiacStage()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.constellation_menu_open_bazi)) },
+                        leadingIcon = { Icon(Icons.Outlined.LineMagic, contentDescription = null) },
+                        onClick = {
+                            moreMenuExpanded = false
+                            component.openCalendarBaZi()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.constellation_menu_open_calendar)) },
+                        leadingIcon = { Icon(Icons.Outlined.LineCalendar, contentDescription = null) },
+                        onClick = {
+                            moreMenuExpanded = false
+                            component.openCalendarToday()
+                        },
+                    )
+                }
             }
         },
         background = {
@@ -263,6 +425,7 @@ private fun ConstellationStage(
                     onSnapshot = component::updateSnapshot,
                     translucent = true,
                     handleTouchInView = false,
+                    onViewReady = { view -> stageTextureView = view as? TextureView },
                 )
 
                 ConstellationGestureLayer(
@@ -299,6 +462,7 @@ private fun ConstellationStage(
                         }
                     },
                     onFocusStar = component::focusStarManually,
+                    onTodayMansionClick = component::openCalendarToday,
                 )
             }
 
@@ -329,8 +493,8 @@ private fun ConstellationStage(
                 exit = fadeOut() + slideOutVertically { it / 2 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp),
+                    .padding(bottom = bottomInsetPadding.calculateBottomPadding() + 4.dp)
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal),
             ) {
                 if (state.aiSheetVisible) {
                     ConstellationAiOraclePanel(
@@ -339,6 +503,15 @@ private fun ConstellationStage(
                         onAsk = component::triggerAiReading,
                         onStop = component::stopAiReading,
                         onClose = { component.setAiSheetVisible(false) },
+                        onOpenDeepChat = { component.openAiFollowUpChat(aiFollowUpTitle, aiFollowUpHint) },
+                        onShareTextCard = {
+                            val header = if (state.mode == ConstellationStageMode.SYNASTRY) {
+                                "$activeSignName × $partnerSignName · $harmonicName (${state.synastry.overallScore}%)"
+                            } else {
+                                "${state.activeSign.symbol} $activeSignName · $activeElementName"
+                            }
+                            component.shareAiAsTextCard(header)
+                        },
                     )
                 } else {
                     ConstellationBottomDock(
@@ -350,6 +523,7 @@ private fun ConstellationStage(
                         onSelectSign = component::selectSign,
                         onSelectMansion = component::selectMansion,
                         onDepthChange = component::setDepthFactor,
+                        onToggleLiveTransit = component::setShowingLiveTransit,
                         onOpenPartnerPicker = { component.setSynastryPickerVisible(true) },
                         onSwapSynastry = component::swapSynastrySigns,
                         onOpenAiOracle = { component.setAiSheetVisible(true) },
@@ -370,6 +544,7 @@ private fun ConstellationBottomDock(
     onSelectSign: (Int) -> Unit,
     onSelectMansion: (Int) -> Unit,
     onDepthChange: (Float) -> Unit,
+    onToggleLiveTransit: (Boolean) -> Unit,
     onOpenPartnerPicker: () -> Unit,
     onSwapSynastry: () -> Unit,
     onOpenAiOracle: () -> Unit,
@@ -429,36 +604,60 @@ private fun ConstellationBottomDock(
             }
 
             ConstellationStageMode.ZODIAC_RING -> {
-                val sky = state.birthSky
+                val sky = if (state.showingLiveTransit) (state.liveSky ?: state.birthSky) else state.birthSky
                 StarGlassPanel(
                     style = GlassStyle.Thin,
                     shape = RoundedCornerShape(20.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.constellation_birth_triad_fmt,
-                                stringResource(zodiacNameRes(sky.sunSignIndex)),
-                                stringResource(zodiacNameRes(sky.moonSignIndex)),
-                                stringResource(zodiacNameRes(sky.risingSignIndex)),
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "${sky.year}.${sky.month}.${sky.day}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colorScheme.primary,
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.constellation_birth_triad_fmt,
+                                    stringResource(zodiacNameRes(sky.sunSignIndex)),
+                                    stringResource(zodiacNameRes(sky.moonSignIndex)),
+                                    stringResource(zodiacNameRes(sky.risingSignIndex)),
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "${sky.year}.${sky.month}.${sky.day}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colorScheme.primary,
+                            )
+                        }
+                        GlassSegmentedButtonRow(
+                            options = listOf(false, true),
+                            selectedOption = state.showingLiveTransit,
+                            onOptionSelected = onToggleLiveTransit,
+                            modifier = Modifier.fillMaxWidth(),
+                            buttonHeight = 32.dp,
+                            rowStyle = GlassStyle.Thin,
+                            selectedStyle = GlassStyle.Thick,
+                            rowBorderWidth = 0.dp,
+                            buttonBorderWidth = 0.dp,
+                            label = { isLive ->
+                                Text(
+                                    text = stringResource(
+                                        if (isLive) R.string.constellation_ring_transit_tab
+                                        else R.string.constellation_ring_birth_tab
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colorScheme.onSurface,
+                                    maxLines = 1,
+                                )
+                            },
                         )
                     }
                 }

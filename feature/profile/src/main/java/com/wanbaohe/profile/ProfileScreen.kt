@@ -112,6 +112,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineProfile
 
 @Composable
 fun ProfileScreen(
@@ -357,13 +358,52 @@ private fun ProfileUserSection(
             }
         }
         // 顶栏折叠后收成纯图标, 展开时为图标+文字标签, 两个入口风格统一
+        // 未登录时，消息中心位置替换为「个人档案」入口
         val compact = collapsedFraction > 0.5f
         InvitationCodeAction(
             loginComponent = loginComponent,
             compact = compact
         )
         Spacer(modifier = Modifier.width(if (compact) 4.dp else 16.dp))
-        MessageCenterAction(compact = compact)
+        if (loginState.isLogin) {
+            MessageCenterAction(compact = compact)
+        } else {
+            LocalProfileAction(compact = compact)
+        }
+    }
+}
+
+/** 未登录时顶栏右侧的「个人档案」入口，与消息中心保持完全一致的折叠/展开样式 */
+@Composable
+private fun LocalProfileAction(compact: Boolean = false) {
+    val onNavigate = LocalOnNavigate.current
+    val profileIcon: @Composable () -> Unit = {
+        Icon(
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineProfile,
+            contentDescription = stringResource(R.string.local_profile_short),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (compact) {
+        GlassIconButton(onClick = { onNavigate(Screen.LocalPersonalProfile) }) {
+            profileIcon()
+        }
+    } else {
+        Column(
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clip(ThemeCorners(12.dp))
+                .clickable { onNavigate(Screen.LocalPersonalProfile) }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            profileIcon()
+            Text(
+                text = stringResource(R.string.local_profile_short),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
     }
 }
 

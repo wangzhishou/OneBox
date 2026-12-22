@@ -145,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">3D कार्ड साझा करें</string>
+    <string name="cz_menu_more">अधिक</string>
+    <string name="cz_menu_my_profile">मेरी जन्म राशि</string>
+    <string name="cz_menu_open_constellation">3D तारामंडल देखें</string>
+    <string name="cz_menu_open_bazi">बाज़ी कुंडली खोलें</string>
+    <string name="cz_menu_open_calendar">आज का पंचांग</string>
+    <string name="cz_menu_audio_on">ध्वनि: चालू</string>
+    <string name="cz_menu_audio_off">ध्वनि: बंद</string>
+    <string name="cz_today_harmony_fmt">आज %1$s · %2$s</string>
+    <string name="cz_compare_this_year">इस वर्ष</string>
+    <string name="cz_this_year_status_fmt">वर्ष %1$s · %2$s</string>
+    <string name="cz_ai_followup">आगे चैट करें</string>
+    <string name="cz_ai_text_card">टेक्स्ट कार्ड</string>
+    <string name="cz_ai_followup_title_fmt">चीनी राशि · %1$s</string>
 </resources>

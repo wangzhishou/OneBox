@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">第一个星座（如 天蝎座、scorpio）</string>
     <string name="agent_tool_constellation_param_partner">第二个星座（如 双鱼座、pisces）</string>
     <string name="agent_tool_constellation_error_params">请提供有效的星座名称或出生月日。</string>
+    <string name="constellation_share_poster">分享 3D 星图海报</string>
+    <string name="constellation_menu_more">更多</string>
+    <string name="constellation_menu_my_sky">回到我的本命星盘</string>
+    <string name="constellation_menu_open_zodiac">查看同生辰 3D 生肖</string>
+    <string name="constellation_menu_open_bazi">去万年历排八字</string>
+    <string name="constellation_menu_open_calendar">今日黄历</string>
+    <string name="constellation_menu_audio_on">音效：开</string>
+    <string name="constellation_menu_audio_off">音效：关</string>
+    <string name="constellation_ring_birth_tab">出生星盘</string>
+    <string name="constellation_ring_transit_tab">此刻天象</string>
+    <string name="constellation_today_mansion_badge_fmt">今日值宿 · %1$s宿</string>
+    <string name="constellation_ai_followup">继续深聊</string>
+    <string name="constellation_ai_text_card">生成卡片</string>
+    <string name="constellation_ai_followup_title_fmt">星语解读 · %1$s</string>
 </resources>

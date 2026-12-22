@@ -2515,13 +2515,6 @@
     <string name="daily_quick_weight_note_label">Notatka (opcjonalnie)</string>
     <string name="daily_quick_weight_invalid">Podaj prawidłową wagę od 10 do 500 kg</string>
     <string name="daily_quick_weight_saved">Zapisano wagę %1$s kg</string>
-    <string name="daily_quick_todo_title">Szybkie zadanie</string>
-    <string name="daily_quick_todo_placeholder">Co trzeba zrobić?</string>
-    <string name="daily_quick_todo_priority">Priorytet</string>
-    <string name="daily_quick_todo_priority_low">Niski</string>
-    <string name="daily_quick_todo_priority_medium">Średni</string>
-    <string name="daily_quick_todo_priority_high">Wysoki</string>
-    <string name="daily_quick_todo_saved">Dodano zadanie</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Uwierzytelniacz 2FA</string>
@@ -2746,4 +2739,37 @@
     <string name="constellation_description">Pełnoekranowe niebo 3D z realną głębią lat świetlnych, pierścieniem zodiaku, synastrią, 28 dworami wschodnimi, żyroskopem i wyrocznią AI.</string>
     <string name="chinese_zodiac_title">3D Chiński Zodiak</string>
     <string name="chinese_zodiac_description">Przezroczyste figurki 3D chińskiego zodiaku, filar roku Gan-Zhi, zapytanie z granicą LiChun, tarcza relacji, dopasowanie par i przewodnik AI.</string>
+    <string name="local_profile_title">Lokalny profil osobisty</string>
+    <string name="local_profile_subtitle">Data urodzenia, wzrost, waga i notatki · Tylko na urządzeniu</string>
+    <string name="local_profile_privacy_hint">Zapisywany tylko na urządzeniu. Wspólny dla Zdrowia, Zodiaku, Gwiazdozbiorów, BaZi i AI.</string>
+    <string name="local_profile_gender">Płeć</string>
+    <string name="local_profile_gender_unset">Nieustawiona</string>
+    <string name="local_profile_gender_male">Mężczyzna</string>
+    <string name="local_profile_gender_female">Kobieta</string>
+    <string name="local_profile_birth_date">Data urodzenia</string>
+    <string name="local_profile_birth_hour">Godzina urodzenia</string>
+    <string name="local_profile_not_set">Nie ustawiono</string>
+    <string name="local_profile_height">Wzrost (cm)</string>
+    <string name="local_profile_weight">Waga (kg)</string>
+    <string name="local_profile_body_metrics">Wzrost i waga</string>
+    <string name="local_profile_note">Notatki</string>
+    <string name="local_profile_note_placeholder">Alergie, preferencje lub notatki dla lokalnych narzędzi i AI</string>
+    <string name="local_profile_invalid_metrics">Sprawdź wzrost (50–300 cm) lub wagę (2–500 kg)</string>
+    <string name="local_profile_saved">Zapisano lokalny profil</string>
+    <string name="local_profile_clear">Wyczyść</string>
+    <string name="local_profile_sync_birth_toggle">Zapisz w moim profilu lokalnym</string>
+    <string name="local_profile_short">Profil</string>
+    <string name="local_profile_only_local_badge">Tylko na urządzeniu</string>
+    <string name="local_profile_section_birth">Dane urodzenia</string>
+    <string name="local_profile_section_health">Ciało i zdrowie</string>
+    <string name="local_profile_section_note">Osobiste notatki</string>
+    <string name="local_profile_used_in">Używane w</string>
+    <string name="local_profile_age_fmt">%1$d lat</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">Niedowaga</string>
+    <string name="local_profile_bmi_normal">Prawidłowe</string>
+    <string name="local_profile_bmi_overweight">Nadwaga</string>
+    <string name="local_profile_bmi_obese">Wysokie</string>
+    <string name="local_profile_tap_to_edit">Dotknij, aby edytować</string>
+    <string name="local_profile_empty_hero">Ustaw raz, używaj lokalnie wszędzie</string>
 </resources>

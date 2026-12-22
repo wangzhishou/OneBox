@@ -2638,13 +2638,6 @@
     <string name="daily_quick_weight_note_label">ملاحظة (اختياري)</string>
     <string name="daily_quick_weight_invalid">أدخل وزناً صالحاً بين 10 و500 كجم</string>
     <string name="daily_quick_weight_saved">تم حفظ الوزن %1$s كجم</string>
-    <string name="daily_quick_todo_title">مهمة سريعة</string>
-    <string name="daily_quick_todo_placeholder">ما الذي يجب فعله؟</string>
-    <string name="daily_quick_todo_priority">الأولوية</string>
-    <string name="daily_quick_todo_priority_low">منخفضة</string>
-    <string name="daily_quick_todo_priority_medium">متوسطة</string>
-    <string name="daily_quick_todo_priority_high">عالية</string>
-    <string name="daily_quick_todo_saved">تمت إضافة المهمة</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">مصادقة 2FA</string>
@@ -2872,4 +2865,37 @@
     <string name="constellation_description">سماء نجوم ثلاثية الأبعاد بعمق سنوات ضوئية حقيقية، وحلقة الأبراج، وتوافق ثنائي، ومنازل الشرق الـ28، وبوصلة جيروسكوب مع مرشد ذكاء اصطناعي.</string>
     <string name="chinese_zodiac_title">الأبراج الصينية ثلاثية الأبعاد</string>
     <string name="chinese_zodiac_description">تماثيل ثلاثية الأبعاد شفافة للأبراج الصينية، عمود السنة غان-تشي، استعلام دقيق بالتاريخ، قرص علاقات التوافق ومرشد ذكاء اصطناعي مباشر.</string>
+    <string name="local_profile_title">الملف الشخصي المحلي</string>
+    <string name="local_profile_subtitle">الميلاد والطول والوزن والملاحظات · على الجهاز فقط</string>
+    <string name="local_profile_privacy_hint">يُحفظ محلياً على هذا الجهاز فقط، ويُستخدم مع السجل الصحي والأبراج والنجوم وبا زي والذكاء الاصطناعي.</string>
+    <string name="local_profile_gender">الجنس</string>
+    <string name="local_profile_gender_unset">غير محدد</string>
+    <string name="local_profile_gender_male">ذكر</string>
+    <string name="local_profile_gender_female">أنثى</string>
+    <string name="local_profile_birth_date">تاريخ الميلاد</string>
+    <string name="local_profile_birth_hour">وقت الميلاد</string>
+    <string name="local_profile_not_set">غير محدد</string>
+    <string name="local_profile_height">الطول (سم)</string>
+    <string name="local_profile_weight">الوزن (كجم)</string>
+    <string name="local_profile_body_metrics">الطول والوزن</string>
+    <string name="local_profile_note">ملاحظات</string>
+    <string name="local_profile_note_placeholder">الحساسية أو التفضيلات أو ملاحظات محلية للأدوات والذكاء الاصطناعي</string>
+    <string name="local_profile_invalid_metrics">يرجى التحقق من الطول (50–300 سم) أو الوزن (2–500 كجم)</string>
+    <string name="local_profile_saved">تم حفظ الملف المحلي</string>
+    <string name="local_profile_clear">مسح</string>
+    <string name="local_profile_sync_birth_toggle">حفظ في ملفي المحلي</string>
+    <string name="local_profile_short">الملف الشخصي</string>
+    <string name="local_profile_only_local_badge">على الجهاز فقط</string>
+    <string name="local_profile_section_birth">بيانات الميلاد</string>
+    <string name="local_profile_section_health">الجسم والصحة</string>
+    <string name="local_profile_section_note">ملاحظات شخصية</string>
+    <string name="local_profile_used_in">مرتبط بـ</string>
+    <string name="local_profile_age_fmt">%1$d سنة</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">نحيف</string>
+    <string name="local_profile_bmi_normal">طبيعي</string>
+    <string name="local_profile_bmi_overweight">وزن زائد</string>
+    <string name="local_profile_bmi_obese">مرتفع</string>
+    <string name="local_profile_tap_to_edit">اضغط للتعديل</string>
+    <string name="local_profile_empty_hero">اضبطه مرة واحدة للاستخدام المحلي</string>
 </resources>

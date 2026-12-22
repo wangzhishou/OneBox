@@ -28,6 +28,7 @@ android.namespace = "com.wanbaohe.aiassistant"
 
 dependencies {
     api(projects.core.base)
+    implementation(projects.core.interfaces)
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.core.storage)

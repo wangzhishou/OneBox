@@ -6,76 +6,92 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.recordcenter.data
 
-import com.tencent.mmkv.MMKV
+import com.wanbaohe.core.interfaces.profile.LocalPersonalProfile
+import com.wanbaohe.core.interfaces.profile.LocalPersonalProfileStore
+import com.wanbaohe.core.interfaces.profile.PersonalGender
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 /**
- * 健康基础信息(性别/年龄/身高/体重),供 AI 解读拼装上下文。
- * 全部字段可选;[HealthProfile.isSet] 为 false 表示从未填写,
- * AI 解读前会引导用户先完善。
+ * 健康基础信息(性别/年龄/身高/体重/个人备注)，底层与全局 [LocalPersonalProfileStore] 同源同步。
  */
 data class HealthProfile(
     val gender: Gender = Gender.UNSET,
     val age: Int? = null,
     val heightCm: Float? = null,
     val weightKg: Float? = null,
+    val note: String = "",
 ) {
     val isSet: Boolean
-        get() = gender != Gender.UNSET || age != null || heightCm != null || weightKg != null
+        get() = gender != Gender.UNSET || age != null || heightCm != null || weightKg != null || note.isNotBlank()
 
     enum class Gender { UNSET, MALE, FEMALE }
 }
 
-/** MMKV 持久化,进程内 StateFlow 即写即读 */
+/** 代理全局纯本地个人档案仓库，与「用户资料 / 生肖 / 星座 / 万年历」共用单源数据 */
 @Singleton
-class HealthProfileStore @Inject constructor() {
+class HealthProfileStore @Inject constructor(
+    private val personalProfileStore: LocalPersonalProfileStore,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val mmkv: MMKV by lazy { MMKV.mmkvWithID(STORAGE_ID) }
-
-    private val _profile = MutableStateFlow(load())
-    val profile: StateFlow<HealthProfile> = _profile.asStateFlow()
+    val profile: StateFlow<HealthProfile> = personalProfileStore.profile
+        .map { it.toHealthProfile() }
+        .stateIn(
+            scope = scope,
+            started = SharingStarted.Eagerly,
+            initialValue = personalProfileStore.profile.value.toHealthProfile(),
+        )
 
     fun save(profile: HealthProfile) {
-        mmkv.encode(KEY_GENDER, profile.gender.ordinal)
-        profile.age?.let { mmkv.encode(KEY_AGE, it) } ?: mmkv.removeValueForKey(KEY_AGE)
-        profile.heightCm?.let { mmkv.encode(KEY_HEIGHT, it) } ?: mmkv.removeValueForKey(KEY_HEIGHT)
-        profile.weightKg?.let { mmkv.encode(KEY_WEIGHT, it) } ?: mmkv.removeValueForKey(KEY_WEIGHT)
-        _profile.value = profile
-    }
-
-    private fun load(): HealthProfile {
-        val gender = HealthProfile.Gender.entries
-            .getOrElse(mmkv.decodeInt(KEY_GENDER, 0)) { HealthProfile.Gender.UNSET }
-        return HealthProfile(
-            gender = gender,
-            age = if (mmkv.containsKey(KEY_AGE)) mmkv.decodeInt(KEY_AGE) else null,
-            heightCm = if (mmkv.containsKey(KEY_HEIGHT)) mmkv.decodeFloat(KEY_HEIGHT) else null,
-            weightKg = if (mmkv.containsKey(KEY_WEIGHT)) mmkv.decodeFloat(KEY_WEIGHT) else null,
+        val existing = personalProfileStore.profile.value
+        val gender = when (profile.gender) {
+            HealthProfile.Gender.UNSET -> PersonalGender.UNSET
+            HealthProfile.Gender.MALE -> PersonalGender.MALE
+            HealthProfile.Gender.FEMALE -> PersonalGender.FEMALE
+        }
+        // 若用户已设生辰且未改年龄，保留生辰；若显式改动了年龄则记入覆盖值
+        val ageChanged = profile.age != existing.effectiveAge
+        personalProfileStore.save(
+            existing.copy(
+                gender = gender,
+                ageOverride = if (ageChanged) profile.age else existing.ageOverride,
+                heightCm = profile.heightCm,
+                weightKg = profile.weightKg,
+                note = profile.note.trim(),
+            )
         )
     }
 
-    private companion object {
-        const val STORAGE_ID = "health_profile"
-        const val KEY_GENDER = "gender"
-        const val KEY_AGE = "age"
-        const val KEY_HEIGHT = "height_cm"
-        const val KEY_WEIGHT = "weight_kg"
-    }
+    private fun LocalPersonalProfile.toHealthProfile(): HealthProfile = HealthProfile(
+        gender = when (gender) {
+            PersonalGender.UNSET -> HealthProfile.Gender.UNSET
+            PersonalGender.MALE -> HealthProfile.Gender.MALE
+            PersonalGender.FEMALE -> HealthProfile.Gender.FEMALE
+        },
+        age = effectiveAge,
+        heightCm = heightCm,
+        weightKg = weightKg,
+        note = note,
+    )
 }

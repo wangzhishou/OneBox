@@ -65,6 +65,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -185,6 +186,10 @@ fun CalendarTab(
     onNextMonth: () -> Unit,
     onReset: () -> Unit,
     onShare: () -> Unit,
+    onOpenZodiac: (zodiac: String, year: Int) -> Unit = { _, _ -> },
+    onOpenConstellation: (constellation: String) -> Unit = {},
+    onOpenMansion: (star28: String) -> Unit = {},
+    onOpenClashZodiac: (chong: String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val currentTimeSlot = remember(state.timeSlots) { getCurrentTimeSlot(state.timeSlots) }
@@ -209,7 +214,9 @@ fun CalendarTab(
                     ganZhiDay = lunar.ganZhiDay,
                     zodiac = lunar.zodiac,
                     currentTimeSlot = currentTimeSlotGanZhi,
-                    onReset = onReset
+                    onReset = onReset,
+                    onOpenZodiac = { onOpenZodiac(lunar.zodiac, state.currentYear) },
+                    onOpenConstellation = { onOpenConstellation(lunar.constellation) },
                 )
             }
         }
@@ -253,7 +260,11 @@ fun CalendarTab(
         // 详细信息卡片
         StaggeredAnimatedItem(index = 3) {
             state.lunarDate?.let { lunar ->
-                DetailInfoCard(lunar = lunar)
+                DetailInfoCard(
+                    lunar = lunar,
+                    onOpenMansion = { onOpenMansion(lunar.star28) },
+                    onOpenClashZodiac = { onOpenClashZodiac(lunar.chong) },
+                )
             }
         }
 
@@ -340,6 +351,7 @@ private fun TonalChip(
     shape: androidx.compose.ui.graphics.Shape = ThemeCorners(ChipCornerRadius),
     horizontalPadding: androidx.compose.ui.unit.Dp = 10.dp,
     verticalPadding: androidx.compose.ui.unit.Dp = 6.dp,
+    onClick: (() -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
@@ -348,6 +360,7 @@ private fun TonalChip(
                 shape = shape,
                 color = containerColor,
             )
+            .let { if (onClick != null) it.clip(shape).clickable(onClick = onClick) else it }
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         contentAlignment = Alignment.Center,
     ) {
@@ -1081,19 +1094,29 @@ private fun FotoTaoTagSection(
 // ── 详细信息卡片（统一全宽堆叠，杜绝半宽长句换行与左右不平衡） ──────
 
 @Composable
-private fun DetailInfoCard(lunar: LunarDate) {
+private fun DetailInfoCard(
+    lunar: LunarDate,
+    onOpenMansion: () -> Unit = {},
+    onOpenClashZodiac: () -> Unit = {},
+) {
     val localizer = rememberCalendarLocalizer()
 
-    val liFa = remember(lunar, localizer) {
+    val star28Label = remember(lunar.star28, localizer) {
+        if (lunar.star28.isNotBlank()) localizer.star28Mansion(lunar.star28) else null
+    }
+    val chongLabel = remember(lunar.chong, localizer) {
+        if (lunar.chong.isNotBlank()) localizer.chongFull(lunar.chong) else null
+    }
+    val liFa = remember(lunar, localizer, star28Label) {
         listOfNotNull(
             if (lunar.jianChu.isNotBlank()) localizer.jianChuDay(lunar.jianChu) else null,
-            if (lunar.star28.isNotBlank()) localizer.star28Mansion(lunar.star28) else null,
+            star28Label,
             lunar.naYin.takeIf { it.isNotBlank() }?.let(localizer::naYin),
         )
     }
-    val shenSha = remember(lunar, localizer) {
+    val shenSha = remember(lunar, localizer, chongLabel) {
         listOfNotNull(
-            if (lunar.chong.isNotBlank()) localizer.chongFull(lunar.chong) else null,
+            chongLabel,
             if (lunar.sha.isNotBlank()) localizer.shaFull(lunar.sha) else null,
             lunar.zhiShen.takeIf { it.isNotBlank() }?.let(localizer::tianShen),
         )
@@ -1166,6 +1189,10 @@ private fun DetailInfoCard(lunar: LunarDate) {
                 DetailTagGroup(
                     title = stringResource(R.string.calendar_elements),
                     items = liFa,
+                    onItemClick = { label ->
+                        if (label == star28Label) onOpenMansion()
+                    },
+                    isItemClickable = { it == star28Label },
                 )
             }
 
@@ -1173,6 +1200,10 @@ private fun DetailInfoCard(lunar: LunarDate) {
                 DetailTagGroup(
                     title = stringResource(R.string.chong_sha_zhishen),
                     items = shenSha,
+                    onItemClick = { label ->
+                        if (label == chongLabel) onOpenClashZodiac()
+                    },
+                    isItemClickable = { it == chongLabel },
                 )
             }
 
@@ -1238,6 +1269,8 @@ private fun DetailTagGroup(
     title: String,
     items: List<String>,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    isItemClickable: (String) -> Boolean = { false },
+    onItemClick: (String) -> Unit = {},
 ) {
     val isNeutral = containerColor == MaterialTheme.colorScheme.surfaceContainerLow
     val contentColor = if (isNeutral) {
@@ -1261,10 +1294,12 @@ private fun DetailTagGroup(
             },
         ) {
             items.forEach { item ->
+                val clickable = isItemClickable(item)
                 TonalChip(
                     text = item,
-                    containerColor = containerColor,
-                    contentColor = contentColor,
+                    containerColor = if (clickable) MaterialTheme.colorScheme.primaryContainer else containerColor,
+                    contentColor = if (clickable) MaterialTheme.colorScheme.onPrimaryContainer else contentColor,
+                    onClick = if (clickable) ({ onItemClick(item) }) else null,
                 )
             }
         }
@@ -1472,7 +1507,11 @@ private fun daysInMonth(year: Int, month: Int): Int {
 }
 
 @Composable
-private fun InfoChip(icon: ImageVector, label: String) {
+private fun InfoChip(
+    icon: ImageVector,
+    label: String,
+    onClick: (() -> Unit)? = null,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -1481,6 +1520,7 @@ private fun InfoChip(icon: ImageVector, label: String) {
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             )
+            .let { if (onClick != null) it.clip(CircleShape).clickable(onClick = onClick) else it }
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
         Icon(
@@ -1648,6 +1688,8 @@ private fun SelectedDayCard(
     currentTimeSlot: String,
     lunar: LunarDate,
     onReset: () -> Unit,
+    onOpenZodiac: () -> Unit = {},
+    onOpenConstellation: () -> Unit = {},
 ) {
     val darkTheme = isSystemInDarkTheme()
     val localizer = rememberCalendarLocalizer()
@@ -1793,10 +1835,12 @@ private fun SelectedDayCard(
                 InfoChip(
                     icon = zodiacIconFor(zodiac),
                     label = stringResource(R.string.zodiac_chip, localizedZodiac(zodiac)),
+                    onClick = onOpenZodiac,
                 )
                 InfoChip(
                     icon = constellationIconFor(lunar.constellation),
                     label = stringResource(R.string.constellation_chip, localizedConstellation(lunar.constellation)),
+                    onClick = onOpenConstellation,
                 )
             }
         }

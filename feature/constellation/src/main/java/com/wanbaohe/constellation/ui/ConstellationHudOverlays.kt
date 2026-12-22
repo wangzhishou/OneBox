@@ -54,6 +54,7 @@ internal fun CelestialStageHeader(
     harmony: ConstellationThemeHarmony,
     onHeaderClick: () -> Unit,
     onFocusStar: (Int) -> Unit,
+    onTodayMansionClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val isChinese = Locale.getDefault().language.startsWith("zh")
@@ -211,6 +212,31 @@ internal fun CelestialStageHeader(
                         }
                     }
                 }
+            }
+        }
+
+        // 东方二十八星宿模式下，若当前正好是今日值宿，展示可点跳万年历的微徽章
+        val dutyMansionIdx = state.todayAlmanac?.mansionIndex
+        if (state.skySystem == SkySystem.EASTERN_MANSIONS &&
+            state.mode != ConstellationStageMode.SYNASTRY &&
+            dutyMansionIdx != null &&
+            dutyMansionIdx == state.activeMansion.index
+        ) {
+            Spacer(modifier = Modifier.height(6.dp))
+            StarGlassPanel(
+                style = GlassStyle.Thin,
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(onClick = onTodayMansionClick),
+            ) {
+                Text(
+                    text = stringResource(R.string.constellation_today_mansion_badge_fmt, state.activeMansion.charZh),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tertiaryColor,
+                    maxLines = 1,
+                )
             }
         }
 

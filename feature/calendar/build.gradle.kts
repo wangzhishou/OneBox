@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
 
     api(projects.core.base)
+    api(projects.core.interfaces)
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.feature.common)

@@ -2568,13 +2568,6 @@
     <string name="daily_quick_weight_note_label">備註（選填）</string>
     <string name="daily_quick_weight_invalid">請輸入 10 ~ 500 kg 之間的有效體重</string>
     <string name="daily_quick_weight_saved">已記錄體重 %1$s kg</string>
-    <string name="daily_quick_todo_title">快速待辦</string>
-    <string name="daily_quick_todo_placeholder">輸入待辦事項…</string>
-    <string name="daily_quick_todo_priority">優先順序</string>
-    <string name="daily_quick_todo_priority_low">低</string>
-    <string name="daily_quick_todo_priority_medium">中</string>
-    <string name="daily_quick_todo_priority_high">高</string>
-    <string name="daily_quick_todo_saved">已新增待辦</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA 驗證碼</string>
@@ -2802,4 +2795,37 @@
     <string name="constellation_description">全螢幕 3D 真實光年縱深星空、黃道十二宮星環、雙人引力合盤、東方二十八星宿、陀螺儀尋星與 AI 反向控屏解讀。</string>
     <string name="chinese_zodiac_title">3D 十二生肖</string>
     <string name="chinese_zodiac_description">全螢幕透明 3D 萌酷生肖雕塑、干支年柱、立春精準查詢、三合六合六沖方位盤、雙人合盤、五聲音階音效與 AI 反向控屏解讀。</string>
+    <string name="local_profile_title">本地個人檔案</string>
+    <string name="local_profile_subtitle">生辰、身高體重與備註 · 僅儲存在本機</string>
+    <string name="local_profile_privacy_hint">僅儲存在目前裝置本地，不上傳雲端；供健康檔案、生肖、星座、八字與 AI 語境共享。</string>
+    <string name="local_profile_gender">性別</string>
+    <string name="local_profile_gender_unset">未設定</string>
+    <string name="local_profile_gender_male">男</string>
+    <string name="local_profile_gender_female">女</string>
+    <string name="local_profile_birth_date">出生日期</string>
+    <string name="local_profile_birth_hour">出生時辰</string>
+    <string name="local_profile_not_set">未填寫</string>
+    <string name="local_profile_height">身高 (cm)</string>
+    <string name="local_profile_weight">體重 (kg)</string>
+    <string name="local_profile_body_metrics">身高體重</string>
+    <string name="local_profile_note">個人備註</string>
+    <string name="local_profile_note_placeholder">過敏史、體質特徵或偏好說明，僅本地使用</string>
+    <string name="local_profile_invalid_metrics">請檢查身高 (50–300cm) 或體重 (2–500kg)</string>
+    <string name="local_profile_saved">本地檔案已儲存</string>
+    <string name="local_profile_clear">清除</string>
+    <string name="local_profile_sync_birth_toggle">同步儲存到我的個人檔案</string>
+    <string name="local_profile_short">個人檔案</string>
+    <string name="local_profile_only_local_badge">僅存本機</string>
+    <string name="local_profile_section_birth">生辰檔案</string>
+    <string name="local_profile_section_health">身體與健康檔案</string>
+    <string name="local_profile_section_note">個人備註</string>
+    <string name="local_profile_used_in">已聯動功能</string>
+    <string name="local_profile_age_fmt">%1$d 歲</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">偏輕</string>
+    <string name="local_profile_bmi_normal">標準</string>
+    <string name="local_profile_bmi_overweight">偏重</string>
+    <string name="local_profile_bmi_obese">偏胖</string>
+    <string name="local_profile_tap_to_edit">點擊完善資料</string>
+    <string name="local_profile_empty_hero">完善一次，本地全功能共享</string>
 </resources>

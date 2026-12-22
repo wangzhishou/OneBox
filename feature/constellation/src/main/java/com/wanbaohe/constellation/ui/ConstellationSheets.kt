@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccessTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
@@ -45,6 +46,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -58,12 +60,13 @@ internal fun BirthSkyPickerSheet(
     visible: Boolean,
     currentBirthSky: BirthSkyProfile,
     onDismiss: () -> Unit,
-    onApply: (year: Int, month: Int, day: Int, hour: Int) -> Unit,
+    onApply: (year: Int, month: Int, day: Int, hour: Int, syncToProfile: Boolean) -> Unit,
 ) {
-    var year by remember(currentBirthSky) { mutableIntStateOf(currentBirthSky.year) }
-    var month by remember(currentBirthSky) { mutableIntStateOf(currentBirthSky.month) }
-    var day by remember(currentBirthSky) { mutableIntStateOf(currentBirthSky.day) }
-    var hour by remember(currentBirthSky) { mutableIntStateOf(currentBirthSky.hour) }
+    var year by remember(visible, currentBirthSky) { mutableIntStateOf(currentBirthSky.year) }
+    var month by remember(visible, currentBirthSky) { mutableIntStateOf(currentBirthSky.month) }
+    var day by remember(visible, currentBirthSky) { mutableIntStateOf(currentBirthSky.day) }
+    var hour by remember(visible, currentBirthSky) { mutableIntStateOf(currentBirthSky.hour) }
+    var syncToProfile by remember(visible) { mutableStateOf(true) }
 
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
@@ -77,7 +80,7 @@ internal fun BirthSkyPickerSheet(
         title = stringResource(R.string.constellation_birth_sky_title),
         confirmButton = {
             GlassButton(
-                onClick = { onApply(year, month, day, hour) },
+                onClick = { onApply(year, month, day, hour, syncToProfile) },
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineAutoFix,
@@ -233,6 +236,34 @@ internal fun BirthSkyPickerSheet(
                                 color = colorScheme.onPrimaryContainer,
                             )
                         }
+                    }
+                }
+
+                GlassCard(
+                    onClick = { syncToProfile = !syncToProfile },
+                    style = GlassStyle.Thin,
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+                    borderWidth = 0.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(CoreR.string.local_profile_sync_birth_toggle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        GlassSwitch(
+                            checked = syncToProfile,
+                            onCheckedChange = { syncToProfile = it },
+                        )
                     }
                 }
             }

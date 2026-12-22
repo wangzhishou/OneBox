@@ -20,21 +20,29 @@
 package com.wanbaohe.calendar.ai.tool
 
 import com.shifenmiao.ai.agent.tool.AgentTool
+import com.wanbaohe.calendar.data.CalendarDailyAlmanacProvider
+import com.wanbaohe.core.interfaces.calendar.DailyAlmanacProvider
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import dagger.multibindings.StringKey
+import javax.inject.Singleton
 
 /**
- * 万年历 AI 工具注册模块。
+ * 万年历 AI 工具与跨模块历法服务注册模块。
  *
- * 通过 @IntoMap + @StringKey 将万年历相关工具注册到 AgentToolRegistry。
+ * 通过 @IntoMap + @StringKey 将万年历相关工具注册到 AgentToolRegistry，
+ * 并向跨模块暴露 [DailyAlmanacProvider]。
  */
 @Module
 @InstallIn(SingletonComponent::class)
 object CalendarToolModule {
+
+    @Provides
+    @Singleton
+    fun provideDailyAlmanacProvider(impl: CalendarDailyAlmanacProvider): DailyAlmanacProvider = impl
 
     @Provides
     @IntoMap

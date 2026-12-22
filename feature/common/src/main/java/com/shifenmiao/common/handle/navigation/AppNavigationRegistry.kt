@@ -677,6 +677,10 @@ object AppNavigationRegistry {
                 aliases = listOf("user_info", "profile_user_info", "个人信息", "账号信息")
             ),
             staticScreen(
+                screen = Screen.LocalPersonalProfile,
+                aliases = listOf("local_personal_profile", "personal_profile", "my_profile", "个人档案", "本地个人档案", "生辰档案")
+            ),
+            staticScreen(
                 screen = Screen.Demo(),
                 aliases = listOf("demo", "demo_screen", "演示", "演示测试")
             ),

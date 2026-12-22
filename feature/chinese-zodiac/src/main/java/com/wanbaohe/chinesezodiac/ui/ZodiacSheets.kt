@@ -3,12 +3,16 @@ package com.wanbaohe.chinesezodiac.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -39,12 +43,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.wanbaohe.chinesezodiac.R
 import com.wanbaohe.chinesezodiac.data.ChineseZodiacCatalog
@@ -58,6 +67,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -69,12 +80,15 @@ import java.time.ZoneId
 internal fun BirthZodiacPickerSheet(
     visible: Boolean,
     currentInfo: SexagenaryYearInfo,
+    initialMonth: Int,
+    initialDay: Int,
     onDismiss: () -> Unit,
-    onApply: (year: Int, month: Int, day: Int) -> Unit,
+    onApply: (year: Int, month: Int, day: Int, syncToProfile: Boolean) -> Unit,
 ) {
-    var year by remember(currentInfo) { mutableIntStateOf(currentInfo.inputYear) }
-    var month by remember(currentInfo) { mutableIntStateOf(6) }
-    var day by remember(currentInfo) { mutableIntStateOf(15) }
+    var year by remember(visible, currentInfo) { mutableIntStateOf(currentInfo.inputYear) }
+    var month by remember(visible, initialMonth) { mutableIntStateOf(initialMonth.coerceIn(1, 12)) }
+    var day by remember(visible, initialDay) { mutableIntStateOf(initialDay.coerceIn(1, 31)) }
+    var syncToProfile by remember(visible) { mutableStateOf(true) }
     var showDatePicker by remember { mutableStateOf(false) }
 
     val preview = remember(year, month, day) {
@@ -87,7 +101,7 @@ internal fun BirthZodiacPickerSheet(
         onDismiss = { if (!it) onDismiss() },
         title = stringResource(R.string.cz_birth_picker_title),
         confirmButton = {
-            GlassButton(onClick = { onApply(year, month, day) }) {
+            GlassButton(onClick = { onApply(year, month, day, syncToProfile) }) {
                 Icon(
                     imageVector = Icons.Outlined.LineAutoFix,
                     contentDescription = null,
@@ -186,6 +200,35 @@ internal fun BirthZodiacPickerSheet(
                         )
                     }
                 }
+
+                // 同步到本地个人档案开关
+                GlassCard(
+                    onClick = { syncToProfile = !syncToProfile },
+                    style = GlassStyle.Thin,
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+                    borderWidth = 0.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(CoreR.string.local_profile_sync_birth_toggle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        GlassSwitch(
+                            checked = syncToProfile,
+                            onCheckedChange = { syncToProfile = it },
+                        )
+                    }
+                }
             }
         },
     )
@@ -224,6 +267,8 @@ internal fun ZodiacDetailSheet(
     onDismiss: () -> Unit,
     onJumpToZodiac: (Int) -> Unit,
     onJumpToYear: (Int) -> Unit,
+    onOpenBaZi: () -> Unit = {},
+    onOpenConstellation: () -> Unit = {},
 ) {
     val z = state.activeZodiac
     val info = state.yearInfo
@@ -238,6 +283,7 @@ internal fun ZodiacDetailSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -382,6 +428,35 @@ internal fun ZodiacDetailSheet(
                         }
                     }
                 }
+                // 跨模块快捷联动：排八字 & 3D 星座
+                FlexBox(
+                    modifier = Modifier.fillMaxWidth(),
+                    config = {
+                        wrap(FlexWrap.Wrap)
+                        justifyContent(FlexJustifyContent.End)
+                        columnGap(8.dp)
+                        rowGap(8.dp)
+                    },
+                ) {
+                    GlassTonalButton(onClick = onOpenConstellation) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineStar,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(text = stringResource(R.string.cz_menu_open_constellation))
+                    }
+                    GlassTonalButton(onClick = onOpenBaZi) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineMagic,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(text = stringResource(R.string.cz_menu_open_bazi))
+                    }
+                }
                 Spacer(modifier = Modifier.height(8.dp))
             }
         },
@@ -448,6 +523,7 @@ internal fun SynastryZodiacPickerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -504,6 +580,8 @@ internal fun ZodiacAiPanel(
     state: ChineseZodiacUiState,
     onAsk: (String) -> Unit,
     onClose: () -> Unit,
+    onOpenDeepChat: () -> Unit = {},
+    onShareTextCard: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val inputState = rememberTextFieldState()
@@ -620,6 +698,43 @@ internal fun ZodiacAiPanel(
                                 color = colorScheme.onSurfaceVariant,
                             )
                         }
+                    }
+                }
+            }
+
+            if (!state.aiLoading && state.aiText.isNotBlank()) {
+                FlexBox(
+                    modifier = Modifier.fillMaxWidth(),
+                    config = {
+                        wrap(FlexWrap.Wrap)
+                        justifyContent(FlexJustifyContent.End)
+                        columnGap(8.dp)
+                        rowGap(6.dp)
+                    },
+                ) {
+                    GlassTonalButton(onClick = onShareTextCard) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineNote,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Spacer(modifier = Modifier.size(5.dp))
+                        Text(
+                            text = stringResource(R.string.cz_ai_text_card),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                    GlassTonalButton(onClick = onOpenDeepChat) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineAiChat,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Spacer(modifier = Modifier.size(5.dp))
+                        Text(
+                            text = stringResource(R.string.cz_ai_followup),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
                     }
                 }
             }

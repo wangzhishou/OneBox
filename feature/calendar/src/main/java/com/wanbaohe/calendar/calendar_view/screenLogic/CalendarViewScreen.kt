@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.wanbaohe.calendar.data.CalendarDailyAlmanacProvider
 import com.wanbaohe.calendar.data.CalendarUiState
 import com.wanbaohe.calendar.ui.CalendarTab
 import com.wanbaohe.calendar.ui.CalendarTabSkeleton
@@ -63,6 +64,32 @@ fun CalendarViewScreen(component: CalendarViewComponent) {
                         year = state.currentYear,
                         month = state.currentMonth,
                         day = state.selectedDay,
+                    )
+                )
+            },
+            onOpenZodiac = { rawZodiac, year ->
+                val key = CalendarDailyAlmanacProvider.resolveZodiacKey(rawZodiac)
+                component.onNavigate(Screen.ChineseZodiac(zodiacKey = key, year = year))
+            },
+            onOpenConstellation = { rawConstellation ->
+                val key = CalendarDailyAlmanacProvider.resolveConstellationKey(rawConstellation)
+                component.onNavigate(Screen.Constellation(signKey = key))
+            },
+            onOpenMansion = { rawStar28 ->
+                val mansionIdx = CalendarDailyAlmanacProvider.resolveMansionIndex(rawStar28)
+                component.onNavigate(
+                    Screen.Constellation(
+                        systemKey = "mansions",
+                        mansionIndex = mansionIdx,
+                    )
+                )
+            },
+            onOpenClashZodiac = { rawChong ->
+                val key = CalendarDailyAlmanacProvider.resolveZodiacKey(rawChong)
+                component.onNavigate(
+                    Screen.ChineseZodiac(
+                        zodiacKey = key,
+                        modeKey = "relations",
                     )
                 )
             },

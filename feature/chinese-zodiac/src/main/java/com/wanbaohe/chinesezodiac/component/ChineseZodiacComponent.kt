@@ -1,17 +1,27 @@
 package com.wanbaohe.chinesezodiac.component
 
+import android.graphics.Bitmap
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import com.shifenmiao.model.ai.AIConversationEntryType
+import com.shifenmiao.model.ai.Conversation
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
 import com.wanbaohe.chinesezodiac.ai.ChineseZodiacAiService
 import com.wanbaohe.chinesezodiac.data.ZodiacTiltSensorSource
 import com.wanbaohe.chinesezodiac.model.ChineseZodiacInitParams
 import com.wanbaohe.chinesezodiac.model.ChineseZodiacUiState
 import com.wanbaohe.chinesezodiac.model.ZodiacAiDirectorCue
 import com.wanbaohe.chinesezodiac.model.ZodiacAiDirectorStatus
+import com.wanbaohe.core.interfaces.calendar.DailyAlmanacProvider
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacService
+import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacRelationType
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
+import com.wanbaohe.core.interfaces.profile.LocalPersonalProfileStore
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.engine.android.EngineSnapshot
 import dagger.assisted.Assisted
@@ -39,16 +49,20 @@ private const val CMD_TRIGGER_INTERACT = 263
 
 /**
  * 十二生肖 3D 主组件：
- * 协调原生 3D 生肖引擎、干支立春查询、三合六合六冲关系、双人合盘与 AI 反向控屏。
+ * 协调原生 3D 生肖引擎、干支立春查询、三合六合六冲关系、双人合盘、本地生辰档案、万年历联动与 AI 反向控屏。
  */
 class ChineseZodiacComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
+    @Assisted val onNavigate: (Screen) -> Unit,
     @Assisted initParams: ChineseZodiacInitParams,
     dispatchersHolder: DispatchersHolder,
     private val service: ChineseZodiacService,
     private val aiService: ChineseZodiacAiService,
     private val tiltSource: ZodiacTiltSensorSource,
+    private val personalProfileStore: LocalPersonalProfileStore,
+    private val dailyAlmanacProvider: DailyAlmanacProvider,
+    private val shareProvider: ImageShareProvider<Bitmap>,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     val engineController: EngineController = EngineController("chinese_zodiac")
@@ -58,21 +72,31 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
 
     private var tiltJob: Job? = null
     private var aiJob: Job? = null
+    private var profileJob: Job? = null
 
     init {
         val now = Calendar.getInstance()
         val nowYear = now.get(Calendar.YEAR)
+        val nowMonth = now.get(Calendar.MONTH) + 1
+        val nowDay = now.get(Calendar.DAY_OF_MONTH)
+        val nowHour = now.get(Calendar.HOUR_OF_DAY)
+        val almanac = runCatching { dailyAlmanacProvider.today() }.getOrNull()
+        val savedProfile = personalProfileStore.profile.value
+
+        var initMonth = nowMonth
+        var initDay = nowDay
         val initYearInfo = when {
             initParams.year != null -> service.computeByYear(initParams.year)
             !initParams.zodiacKey.isNullOrBlank() -> {
                 val p = service.zodiacByKeyOrName(initParams.zodiacKey)
                 service.computeByYear(p?.sampleYears?.lastOrNull() ?: nowYear)
             }
-            else -> service.computeBySolarDate(
-                nowYear,
-                now.get(Calendar.MONTH) + 1,
-                now.get(Calendar.DAY_OF_MONTH),
-            )
+            savedProfile.hasBirthDate -> {
+                initMonth = savedProfile.birthMonth!!
+                initDay = savedProfile.birthDay!!
+                service.computeBySolarDate(savedProfile.birthYear!!, initMonth, initDay)
+            }
+            else -> service.computeBySolarDate(nowYear, nowMonth, nowDay)
         }
         val initZodiac = initParams.zodiacKey?.let(service::zodiacByKeyOrName) ?: initYearInfo.zodiac
         val initPartner = initParams.partnerKey?.let(service::zodiacByKeyOrName)
@@ -84,6 +108,7 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
             else -> if (!initParams.partnerKey.isNullOrBlank()) ZodiacStageMode.SYNASTRY else ZodiacStageMode.STAGE
         }
         val initSynastry = service.computeSynastry(initZodiac.index, initPartner.index, initYearInfo.naYinElement)
+        val currentYearBranch = almanac?.yearBranchIndex ?: (((nowYear - 4) % 12 + 12) % 12)
 
         _uiState = MutableStateFlow(
             ChineseZodiacUiState(
@@ -92,21 +117,39 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
                 partnerZodiac = initPartner,
                 yearInfo = initYearInfo,
                 synastry = initSynastry,
+                todayAlmanac = almanac,
+                todayDayRelation = almanac?.let { service.computeSynastry(initZodiac.index, it.dayBranchIndex).relationType },
+                currentYearBranchIndex = currentYearBranch,
+                currentYearRelation = service.computeSynastry(initZodiac.index, currentYearBranch).relationType,
+                hasSavedBirthProfile = savedProfile.hasBirthDate,
+                currentDoubleHourBranch = doubleHourBranchFor(nowHour),
+                birthMonth = initMonth,
+                birthDay = initDay,
             )
         )
         uiState = _uiState.asStateFlow()
 
         pushStateToNative(_uiState.value)
         startTiltStream()
+        observeProfileChanges()
 
         lifecycle.doOnDestroy {
             tiltJob?.cancel()
             aiJob?.cancel()
+            profileJob?.cancel()
             engineController.close()
         }
     }
 
     val allZodiacs get() = service.zodiacs
+
+    private fun observeProfileChanges() {
+        profileJob = componentScope.launch {
+            personalProfileStore.profile.collectLatest { p ->
+                _uiState.update { it.copy(hasSavedBirthProfile = p.hasBirthDate) }
+            }
+        }
+    }
 
     fun setPaused(paused: Boolean) {
         engineController.setPaused(paused)
@@ -121,13 +164,15 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
     fun selectZodiac(index: Int) {
         val profile = service.zodiacByIndex(index)
         val currentYear = _uiState.value.yearInfo.effectiveYear
-        // 尽量找距离当前选中年份最近的该生肖年份，让干支和纳音五行同步刷新
         val nearestYear = findNearestYearForZodiac(profile.index, currentYear)
         val yearInfo = service.computeByYear(nearestYear)
-        val next = _uiState.value.copy(
+        val cur = _uiState.value
+        val next = cur.copy(
             activeZodiac = profile,
             yearInfo = yearInfo,
-            synastry = service.computeSynastry(profile.index, _uiState.value.partnerZodiac.index, yearInfo.naYinElement),
+            synastry = service.computeSynastry(profile.index, cur.partnerZodiac.index, yearInfo.naYinElement),
+            todayDayRelation = cur.todayAlmanac?.let { service.computeSynastry(profile.index, it.dayBranchIndex).relationType },
+            currentYearRelation = service.computeSynastry(profile.index, cur.currentYearBranchIndex).relationType,
         )
         _uiState.value = next
         pushStateToNative(next)
@@ -155,6 +200,8 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
             partnerZodiac = cur.activeZodiac,
             yearInfo = nextYearInfo,
             synastry = service.computeSynastry(cur.partnerZodiac.index, cur.activeZodiac.index, nextYearInfo.naYinElement),
+            todayDayRelation = cur.todayAlmanac?.let { service.computeSynastry(cur.partnerZodiac.index, it.dayBranchIndex).relationType },
+            currentYearRelation = service.computeSynastry(cur.partnerZodiac.index, cur.currentYearBranchIndex).relationType,
         )
         _uiState.value = next
         pushStateToNative(next)
@@ -167,22 +214,45 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
             activeZodiac = info.zodiac,
             yearInfo = info,
             synastry = service.computeSynastry(info.zodiac.index, cur.partnerZodiac.index, info.naYinElement),
+            todayDayRelation = cur.todayAlmanac?.let { service.computeSynastry(info.zodiac.index, it.dayBranchIndex).relationType },
+            currentYearRelation = service.computeSynastry(info.zodiac.index, cur.currentYearBranchIndex).relationType,
         )
         _uiState.value = next
         pushStateToNative(next)
     }
 
-    fun applySolarBirthDate(year: Int, month: Int, day: Int) {
+    fun applySolarBirthDate(year: Int, month: Int, day: Int, syncToProfile: Boolean = true) {
+        if (syncToProfile) {
+            personalProfileStore.updateBirth(year = year, month = month, day = day)
+        }
         val info = service.computeBySolarDate(year, month, day)
         val cur = _uiState.value
         val next = cur.copy(
             activeZodiac = info.zodiac,
             yearInfo = info,
             synastry = service.computeSynastry(info.zodiac.index, cur.partnerZodiac.index, info.naYinElement),
+            todayDayRelation = cur.todayAlmanac?.let { service.computeSynastry(info.zodiac.index, it.dayBranchIndex).relationType },
+            currentYearRelation = service.computeSynastry(info.zodiac.index, cur.currentYearBranchIndex).relationType,
             birthPickerVisible = false,
+            birthMonth = month,
+            birthDay = day,
+            hasSavedBirthProfile = personalProfileStore.profile.value.hasBirthDate,
         )
         _uiState.value = next
         pushStateToNative(next)
+    }
+
+    fun jumpToMyBirthProfile() {
+        val p = personalProfileStore.profile.value
+        if (p.hasBirthDate) {
+            applySolarBirthDate(p.birthYear!!, p.birthMonth!!, p.birthDay!!, syncToProfile = false)
+        } else {
+            setBirthPickerVisible(true)
+        }
+    }
+
+    fun toggleCompareCurrentYear() {
+        _uiState.update { it.copy(compareCurrentYear = !it.compareCurrentYear) }
     }
 
     fun setMode(mode: ZodiacStageMode) {
@@ -248,10 +318,114 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(aiSheetVisible = visible) }
     }
 
+    fun sharePoster(bitmap: Bitmap, onComplete: () -> Unit = {}) {
+        componentScope.launch {
+            shareProvider.shareImage(
+                imageInfo = ImageInfo(
+                    width = bitmap.width,
+                    height = bitmap.height,
+                    imageFormat = ImageFormat.Png.Lossless,
+                ),
+                image = bitmap,
+                onComplete = onComplete,
+            )
+        }
+    }
+
+    /** 跳转到万年历今日黄历 */
+    fun openCalendarToday() {
+        val almanac = _uiState.value.todayAlmanac
+        onNavigate(
+            Screen.Calendar(
+                type = Screen.Calendar.Type.CalendarView(
+                    year = almanac?.solarYear ?: -1,
+                    month = almanac?.solarMonth ?: -1,
+                    day = almanac?.solarDay ?: -1,
+                )
+            )
+        )
+    }
+
+    /** 带当前生辰/年份跳转到万年历生辰八字排盘 */
+    fun openCalendarBaZi() {
+        val cur = _uiState.value
+        val saved = personalProfileStore.profile.value
+        val useSaved = saved.hasBirthDate && saved.birthYear == cur.yearInfo.inputYear
+        onNavigate(
+            Screen.Calendar(
+                type = Screen.Calendar.Type.BaZi(
+                    year = cur.yearInfo.inputYear,
+                    month = if (useSaved) saved.birthMonth!! else cur.birthMonth,
+                    day = if (useSaved) saved.birthDay!! else cur.birthDay,
+                    hour = if (useSaved) saved.birthHour ?: 12 else 12,
+                )
+            )
+        )
+    }
+
+    /** 同生辰联动跳转到 3D 星座星空 */
+    fun openConstellationStage() {
+        val cur = _uiState.value
+        val saved = personalProfileStore.profile.value
+        val m = if (saved.hasBirthDate && saved.birthYear == cur.yearInfo.inputYear) saved.birthMonth!! else cur.birthMonth
+        val d = if (saved.hasBirthDate && saved.birthYear == cur.yearInfo.inputYear) saved.birthDay!! else cur.birthDay
+        val signKey = solarSignKey(m, d)
+        onNavigate(
+            Screen.Constellation(
+                signKey = signKey,
+                modeKey = "ring",
+            )
+        )
+    }
+
+    /** 带当前 3D 舞台上下文和 AI 回答，进入全局 AI 聊天继续深聊 */
+    fun openAiFollowUpChat(title: String, hint: String) {
+        val cur = _uiState.value
+        val contextPrompt = buildString {
+            appendLine("Chinese Zodiac 3D Context: ${cur.activeZodiac.key} (${cur.activeZodiac.earthlyBranch}), ${cur.yearInfo.effectiveYear} ${cur.yearInfo.ganZhi}, Na-Yin=${cur.yearInfo.naYinKey}.")
+            if (cur.mode == ZodiacStageMode.SYNASTRY) {
+                appendLine("Synastry Partner: ${cur.partnerZodiac.key} (${cur.partnerZodiac.earthlyBranch}), relation=${cur.synastry.relationType.name}, score=${cur.synastry.overallScore}/100.")
+            }
+            cur.todayAlmanac?.let {
+                appendLine("Today Almanac: ${it.solarYear}-${it.solarMonth}-${it.solarDay} ${it.ganZhiDay}, Clash=${it.clashRaw}, SolarTerm=${it.solarTerm}.")
+            }
+            val excerpt = cur.aiText.trim().take(480)
+            if (excerpt.isNotBlank()) {
+                appendLine()
+                append(excerpt)
+                if (cur.aiText.trim().length > 480) append("…")
+            }
+        }
+        onNavigate(
+            Screen.AiChatScreen(
+                conversation = Conversation(
+                    title = title,
+                    prompt = contextPrompt,
+                    placeholder = hint,
+                    entryType = AIConversationEntryType.CHAT,
+                )
+            )
+        )
+    }
+
+    /** 将当前 AI 解读一键转入文图卡分享 */
+    fun shareAiAsTextCard(headerLine: String) {
+        val body = _uiState.value.aiText.trim()
+        val text = buildString {
+            appendLine(headerLine)
+            if (body.isNotBlank()) {
+                appendLine()
+                append(body)
+            }
+        }.trim()
+        onNavigate(Screen.TextCard(initialText = text))
+    }
+
     fun askAiGuide(question: String, directorLabels: Map<String, String>) {
         aiService.runWithAccessGate("chinese_zodiac_3d_ai") {
             aiJob?.cancel()
             val snapshotState = _uiState.value
+            val personalNote = personalProfileStore.profile.value.note
             _uiState.update {
                 it.copy(
                     aiSheetVisible = true,
@@ -269,6 +443,8 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
                     partnerZodiac = snapshotState.partnerZodiac,
                     yearInfo = snapshotState.yearInfo,
                     synastry = snapshotState.synastry,
+                    todayAlmanac = snapshotState.todayAlmanac,
+                    personalNote = personalNote,
                     onCleanText = { clean ->
                         _uiState.update { it.copy(aiText = clean) }
                     },
@@ -354,11 +530,29 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         return (anchorYear + delta).coerceIn(1900, 2100)
     }
 
+    private fun doubleHourBranchFor(hour24: Int): Int = ((hour24 + 1) % 24) / 2
+
+    private fun solarSignKey(month: Int, day: Int): String = when {
+        (month == 3 && day >= 21) || (month == 4 && day <= 19) -> "aries"
+        (month == 4 && day >= 20) || (month == 5 && day <= 20) -> "taurus"
+        (month == 5 && day >= 21) || (month == 6 && day <= 21) -> "gemini"
+        (month == 6 && day >= 22) || (month == 7 && day <= 22) -> "cancer"
+        (month == 7 && day >= 23) || (month == 8 && day <= 22) -> "leo"
+        (month == 8 && day >= 23) || (month == 9 && day <= 22) -> "virgo"
+        (month == 9 && day >= 23) || (month == 10 && day <= 23) -> "libra"
+        (month == 10 && day >= 24) || (month == 11 && day <= 22) -> "scorpio"
+        (month == 11 && day >= 23) || (month == 12 && day <= 21) -> "sagittarius"
+        (month == 12 && day >= 22) || (month == 1 && day <= 19) -> "capricorn"
+        (month == 1 && day >= 20) || (month == 2 && day <= 18) -> "aquarius"
+        else -> "pisces"
+    }
+
     @AssistedFactory
     fun interface Factory {
         operator fun invoke(
             componentContext: ComponentContext,
             onGoBack: () -> Unit,
+            onNavigate: (Screen) -> Unit,
             initParams: ChineseZodiacInitParams,
         ): ChineseZodiacComponent
     }

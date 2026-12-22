@@ -2568,13 +2568,6 @@
     <string name="daily_quick_weight_note_label">メモ（任意）</string>
     <string name="daily_quick_weight_invalid">10〜500 kg の範囲で入力してください</string>
     <string name="daily_quick_weight_saved">体重 %1$s kg を記録しました</string>
-    <string name="daily_quick_todo_title">クイックタスク</string>
-    <string name="daily_quick_todo_placeholder">やることを入力…</string>
-    <string name="daily_quick_todo_priority">優先度</string>
-    <string name="daily_quick_todo_priority_low">低</string>
-    <string name="daily_quick_todo_priority_medium">中</string>
-    <string name="daily_quick_todo_priority_high">高</string>
-    <string name="daily_quick_todo_saved">タスクを追加しました</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA 認証コード</string>
@@ -2799,4 +2792,37 @@
     <string name="constellation_description">本物の光年奥行きを描く全画面3D星空、黄道十二宮リング、相性引力フィールド、二十八宿切替、ジャイロ星空探索、AI連動解説。</string>
     <string name="chinese_zodiac_title">3D 十二支・干支</string>
     <string name="chinese_zodiac_description">透明背景の3D干支マスコット、干支の年柱、立春基準の精密判定、三合・六合・六衝の方位盤、相性診断、五音階サウンドとAIライブ解説。</string>
+    <string name="local_profile_title">ローカル個人プロフィール</string>
+    <string name="local_profile_subtitle">生年月日・身長体重・メモ（端末内のみ保存）</string>
+    <string name="local_profile_privacy_hint">端末内にのみ保存され、クラウドには送信されません。健康記録・干支・星座・四柱推命・AIで共有されます。</string>
+    <string name="local_profile_gender">性別</string>
+    <string name="local_profile_gender_unset">未設定</string>
+    <string name="local_profile_gender_male">男性</string>
+    <string name="local_profile_gender_female">女性</string>
+    <string name="local_profile_birth_date">生年月日</string>
+    <string name="local_profile_birth_hour">出生時刻</string>
+    <string name="local_profile_not_set">未入力</string>
+    <string name="local_profile_height">身長 (cm)</string>
+    <string name="local_profile_weight">体重 (kg)</string>
+    <string name="local_profile_body_metrics">身長・体重</string>
+    <string name="local_profile_note">メモ</string>
+    <string name="local_profile_note_placeholder">アレルギーや好みなどのメモ（ローカル専用）</string>
+    <string name="local_profile_invalid_metrics">身長 (50–300cm) または体重 (2–500kg) を確認してください</string>
+    <string name="local_profile_saved">ローカルプロフィールを保存しました</string>
+    <string name="local_profile_clear">クリア</string>
+    <string name="local_profile_sync_birth_toggle">ローカルプロフィールに保存</string>
+    <string name="local_profile_short">プロフィール</string>
+    <string name="local_profile_only_local_badge">端末内のみ</string>
+    <string name="local_profile_section_birth">生年月日プロフィール</string>
+    <string name="local_profile_section_health">身体・健康データ</string>
+    <string name="local_profile_section_note">個人メモ</string>
+    <string name="local_profile_used_in">連携中の機能</string>
+    <string name="local_profile_age_fmt">%1$d 歳</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">低体重</string>
+    <string name="local_profile_bmi_normal">標準</string>
+    <string name="local_profile_bmi_overweight">過体重</string>
+    <string name="local_profile_bmi_obese">肥満</string>
+    <string name="local_profile_tap_to_edit">タップして編集</string>
+    <string name="local_profile_empty_hero">一度の設定で各機能と共有</string>
 </resources>

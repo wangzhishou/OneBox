@@ -3,11 +3,13 @@ package com.wanbaohe.constellation.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -31,8 +33,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 import com.wanbaohe.constellation.R
 import com.wanbaohe.constellation.model.ConstellationUiState
@@ -41,6 +45,7 @@ import com.wanbaohe.core.interfaces.constellation.SkySystem
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 
 /**
  * 半透明悬浮液态玻璃 AI 星语解读浮层（全量跟随当前系统主题配色）：
@@ -53,6 +58,8 @@ internal fun ConstellationAiOraclePanel(
     onAsk: (String) -> Unit,
     onStop: () -> Unit,
     onClose: () -> Unit,
+    onOpenDeepChat: () -> Unit = {},
+    onShareTextCard: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val inputState = rememberTextFieldState()
@@ -179,6 +186,43 @@ internal fun ConstellationAiOraclePanel(
                 }
             }
 
+            if (!state.aiStreaming && state.aiAnswer.isNotBlank()) {
+                FlexBox(
+                    modifier = Modifier.fillMaxWidth(),
+                    config = {
+                        wrap(FlexWrap.Wrap)
+                        justifyContent(FlexJustifyContent.End)
+                        columnGap(8.dp)
+                        rowGap(6.dp)
+                    },
+                ) {
+                    GlassTonalButton(onClick = onShareTextCard) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineNote,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Spacer(modifier = Modifier.size(5.dp))
+                        Text(
+                            text = stringResource(R.string.constellation_ai_text_card),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                    GlassTonalButton(onClick = onOpenDeepChat) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineAiChat,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Spacer(modifier = Modifier.size(5.dp))
+                        Text(
+                            text = stringResource(R.string.constellation_ai_followup),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -214,7 +258,6 @@ internal fun ConstellationAiOraclePanel(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(2.dp))
         }
     }
 }

@@ -2563,13 +2563,6 @@
     <string name="daily_quick_weight_note_label">Ghi chú (tùy chọn)</string>
     <string name="daily_quick_weight_invalid">Nhập cân nặng hợp lệ từ 10 đến 500 kg</string>
     <string name="daily_quick_weight_saved">Đã lưu cân nặng %1$s kg</string>
-    <string name="daily_quick_todo_title">Thêm việc nhanh</string>
-    <string name="daily_quick_todo_placeholder">Cần làm gì?</string>
-    <string name="daily_quick_todo_priority">Ưu tiên</string>
-    <string name="daily_quick_todo_priority_low">Thấp</string>
-    <string name="daily_quick_todo_priority_medium">Trung bình</string>
-    <string name="daily_quick_todo_priority_high">Cao</string>
-    <string name="daily_quick_todo_saved">Đã thêm việc cần làm</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Trình xác thực 2FA</string>
@@ -2797,4 +2790,37 @@
     <string name="constellation_description">Bầu trời 3D toàn màn hình với chiều sâu năm ánh sáng thật, vòng hoàng đạo, hợp đôi, 28 Tú phương Đông, con quay tìm sao và AI dẫn cảnh trực tiếp.</string>
     <string name="chinese_zodiac_title">12 Con Giáp 3D</string>
     <string name="chinese_zodiac_description">Linh vật 12 con giáp 3D nền trong suốt, trụ năm Can Chi, tra cứu chuẩn Lập Xuân, vòng địa chi Tam Hợp/Lục Hợp/Lục Xung và AI dẫn giải trực tiếp.</string>
+    <string name="local_profile_title">Hồ sơ cá nhân cục bộ</string>
+    <string name="local_profile_subtitle">Ngày sinh, chiều cao, cân nặng &amp; ghi chú · Chỉ lưu trên máy</string>
+    <string name="local_profile_privacy_hint">Chỉ lưu cục bộ trên thiết bị này. Dùng chung cho Sức khỏe, Con giáp, Cung hoàng đạo, Bát tự và AI.</string>
+    <string name="local_profile_gender">Giới tính</string>
+    <string name="local_profile_gender_unset">Chưa đặt</string>
+    <string name="local_profile_gender_male">Nam</string>
+    <string name="local_profile_gender_female">Nữ</string>
+    <string name="local_profile_birth_date">Ngày sinh</string>
+    <string name="local_profile_birth_hour">Giờ sinh</string>
+    <string name="local_profile_not_set">Chưa đặt</string>
+    <string name="local_profile_height">Chiều cao (cm)</string>
+    <string name="local_profile_weight">Cân nặng (kg)</string>
+    <string name="local_profile_body_metrics">Chiều cao &amp; Cân nặng</string>
+    <string name="local_profile_note">Ghi chú</string>
+    <string name="local_profile_note_placeholder">Dị ứng, sở thích hoặc ghi chú cho công cụ cục bộ &amp; AI</string>
+    <string name="local_profile_invalid_metrics">Vui lòng kiểm tra chiều cao (50–300 cm) hoặc cân nặng (2–500 kg)</string>
+    <string name="local_profile_saved">Đã lưu hồ sơ cục bộ</string>
+    <string name="local_profile_clear">Xóa</string>
+    <string name="local_profile_sync_birth_toggle">Lưu vào hồ sơ cục bộ của tôi</string>
+    <string name="local_profile_short">Hồ sơ</string>
+    <string name="local_profile_only_local_badge">Chỉ lưu trên máy</string>
+    <string name="local_profile_section_birth">Hồ sơ ngày sinh</string>
+    <string name="local_profile_section_health">Cơ thể &amp; Sức khỏe</string>
+    <string name="local_profile_section_note">Ghi chú cá nhân</string>
+    <string name="local_profile_used_in">Liên kết tính năng</string>
+    <string name="local_profile_age_fmt">%1$d tuổi</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">Thiếu cân</string>
+    <string name="local_profile_bmi_normal">Bình thường</string>
+    <string name="local_profile_bmi_overweight">Thừa cân</string>
+    <string name="local_profile_bmi_obese">Cao</string>
+    <string name="local_profile_tap_to_edit">Chạm để chỉnh sửa</string>
+    <string name="local_profile_empty_hero">Nhập một lần, dùng chung cục bộ</string>
 </resources>

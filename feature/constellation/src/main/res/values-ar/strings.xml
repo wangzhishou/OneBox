@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">مشاركة خريطة النجوم ثلاثية الأبعاد</string>
+    <string name="constellation_menu_more">المزيد</string>
+    <string name="constellation_menu_my_sky">سماء ميلادي</string>
+    <string name="constellation_menu_open_zodiac">عرض الأبراج الصينية ثلاثية الأبعاد</string>
+    <string name="constellation_menu_open_bazi">فتح مخطط با زي</string>
+    <string name="constellation_menu_open_calendar">تقويم اليوم</string>
+    <string name="constellation_menu_audio_on">الصوت: تشغيل</string>
+    <string name="constellation_menu_audio_off">الصوت: إيقاف</string>
+    <string name="constellation_ring_birth_tab">سماء الميلاد</string>
+    <string name="constellation_ring_transit_tab">السماء الآن</string>
+    <string name="constellation_today_mansion_badge_fmt">منزلة اليوم · %1$s</string>
+    <string name="constellation_ai_followup">متابعة المحادثة</string>
+    <string name="constellation_ai_text_card">بطاقة نصية</string>
+    <string name="constellation_ai_followup_title_fmt">دليل النجوم · %1$s</string>
 </resources>

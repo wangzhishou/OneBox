@@ -237,6 +237,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen.Settings
 import com.wanbaohe.core.ui.utils.navigation.Screen.SingleEdit
 import com.wanbaohe.core.ui.utils.navigation.Screen.SvgMaker
 import com.wanbaohe.core.ui.utils.navigation.Screen.TextCard
+import com.wanbaohe.core.ui.utils.navigation.Screen.LocalPersonalProfile
 import com.wanbaohe.core.ui.utils.navigation.Screen.UserInfo
 import com.wanbaohe.core.ui.utils.navigation.Screen.WallpapersExport
 import com.wanbaohe.core.ui.utils.navigation.Screen.Watermarking
@@ -311,6 +312,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is MiniProgram -> "MiniProgram"
     is BuyCoffee -> "BuyCoffee"
     is UserInfo -> "UserInfo"
+    is LocalPersonalProfile -> "LocalPersonalProfile"
     is Demo -> "DemoScreen"
     is DocumentScanner -> "Document_Scanner"
     is ScanCode -> "Scan_Code"
@@ -497,6 +499,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is MiniProgram -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQuickTiles
     is BuyCoffee -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCoffee
     is UserInfo -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineProfile
+    is LocalPersonalProfile -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineProfile
     is Demo -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDemo
     is AiChatScreen -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat
     is Screen.AIDuelChatScreen -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiDuelChat

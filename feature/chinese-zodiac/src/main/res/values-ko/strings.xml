@@ -145,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">3D 카드 공유</string>
+    <string name="cz_menu_more">더보기</string>
+    <string name="cz_menu_my_profile">내 띠로 돌아가기</string>
+    <string name="cz_menu_open_constellation">3D 별자리 보기</string>
+    <string name="cz_menu_open_bazi">사주 만세력 열기</string>
+    <string name="cz_menu_open_calendar">오늘의 만세력</string>
+    <string name="cz_menu_audio_on">사운드: 켜짐</string>
+    <string name="cz_menu_audio_off">사운드: 꺼짐</string>
+    <string name="cz_today_harmony_fmt">오늘 %1$s · %2$s</string>
+    <string name="cz_compare_this_year">올해 대조</string>
+    <string name="cz_this_year_status_fmt">올해 %1$s · %2$s</string>
+    <string name="cz_ai_followup">깊이 대화</string>
+    <string name="cz_ai_text_card">텍스트 카드</string>
+    <string name="cz_ai_followup_title_fmt">십이지신 · %1$s</string>
 </resources>
