@@ -6,6 +6,7 @@
 
 #include "GlMathPlotRenderer.hpp"
 #include "GlStarfieldRenderer.hpp"
+#include "GlZodiacRenderer.hpp"
 #include "onebox/renderer/RenderGraph.hpp"
 
 namespace onebox::android {
@@ -21,6 +22,7 @@ public:
     void drawDice3D(const Dice3DScene& scene) override;
     void drawMathPlot(const MathPlotScene& scene) override;
     void drawStarfield3D(const Starfield3DScene& scene) override;
+    void drawZodiac3D(const Zodiac3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -104,6 +106,7 @@ private:
 
     GlMathPlotRenderer mathPlotRenderer_;
     GlStarfieldRenderer starfieldRenderer_;
+    GlZodiacRenderer zodiacRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

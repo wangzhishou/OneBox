@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cz_mode_stage">舞台</string>
+    <string name="cz_mode_relations">法阵</string>
+    <string name="cz_mode_synastry">合盘</string>
+    <string name="cz_mode_timeline">年历</string>
+
+    <string name="cz_ai_button">AI 解读</string>
+    <string name="cz_detail_button">生肖百科</string>
+    <string name="cz_toggle_audio">切换五声音阶音效</string>
+    <string name="cz_birth_picker_title">按公历生日查生肖</string>
+    <string name="cz_birth_picker_apply">同步到 3D 舞台</string>
+    <string name="cz_birth_solar_date_label">公历出生日期</string>
+    <string name="cz_lichun_note_fmt">%1$d 年立春为 %2$d 月 %3$d 日，立春前出生按上一年干支生肖计算。</string>
+    <string name="cz_lichun_adjusted_badge">早于 %1$d 年立春（%2$d/%3$d）· 已按 %4$d 干支年归属</string>
+    <string name="cz_header_subtitle_fmt">%1$d %2$s年 · %3$s · %4$s</string>
+
+    <string name="cz_relations_summary_fmt">三合：%1$s · 六合：%2$s · 六冲：%3$s</string>
+    <string name="cz_relation_sanhe">三合贵人</string>
+    <string name="cz_relation_liuhe">六合佳偶</string>
+    <string name="cz_relation_liuchong">六冲磨合</string>
+    <string name="cz_relation_xiangxing">相刑提醒</string>
+    <string name="cz_relation_xianghai">相害磨合</string>
+    <string name="cz_relation_same">同生肖共鸣</string>
+    <string name="cz_relation_neutral">平和互补</string>
+
+    <string name="cz_change_partner">换个生肖</string>
+    <string name="cz_swap_pair">互换双方</string>
+    <string name="cz_pick_partner_title">选择合盘生肖</string>
+    <string name="cz_metric_affinity">亲和</string>
+    <string name="cz_metric_communication">默契</string>
+    <string name="cz_metric_synergy">共赢</string>
+
+    <string name="cz_detail_meta_fmt">%1$s年 · 纳音%2$s · 本命属%3$s · 时辰 %4$s · 幸运数 %5$s</string>
+    <string name="cz_detail_lore_title">文化寓意</string>
+    <string name="cz_detail_relations_title">三合 · 六合 · 六冲</string>
+    <string name="cz_detail_years_title">代表年份</string>
+
+    <string name="cz_ai_panel_title">AI 生肖文化解读</string>
+    <string name="cz_ai_thinking">正在驱动 3D 干支浑天仪…</string>
+    <string name="cz_ai_input_hint">问问性格特质、纳音五行或合盘建议…</string>
+    <string name="cz_ai_send">发送</string>
+    <string name="cz_prompt_personality">解读我的生肖性格与优势</string>
+    <string name="cz_prompt_nayin_wuxing">讲讲今年纳音五行的寓意</string>
+    <string name="cz_prompt_sanhe_benefactor">我的三合与六合贵人是谁？</string>
+    <string name="cz_prompt_synastry_harmony">解析我们俩的生肖合盘默契</string>
+    <string name="cz_prompt_synastry_advice">给我们一点相处小建议</string>
+
+    <string name="cz_director_focus">3D 舞台 · 已切换焦点生肖</string>
+    <string name="cz_director_mode">3D 舞台 · 已切换视角模式</string>
+    <string name="cz_director_burst">3D 舞台 · 触发五行能量爆发</string>
+    <string name="cz_director_spin">3D 舞台 · 360° 萌兽展示旋转</string>
+    <string name="cz_director_relations">3D 舞台 · 点亮三合六合法阵</string>
+    <string name="cz_director_cheer">3D 舞台 · 萌兽欢跃共鸣</string>
+
+    <string name="cz_element_wood">木</string>
+    <string name="cz_element_fire">火</string>
+    <string name="cz_element_earth">土</string>
+    <string name="cz_element_metal">金</string>
+    <string name="cz_element_water">水</string>
+
+    <string name="cz_zodiac_rat">鼠</string>
+    <string name="cz_zodiac_ox">牛</string>
+    <string name="cz_zodiac_tiger">虎</string>
+    <string name="cz_zodiac_rabbit">兔</string>
+    <string name="cz_zodiac_dragon">龙</string>
+    <string name="cz_zodiac_snake">蛇</string>
+    <string name="cz_zodiac_horse">马</string>
+    <string name="cz_zodiac_goat">羊</string>
+    <string name="cz_zodiac_monkey">猴</string>
+    <string name="cz_zodiac_rooster">鸡</string>
+    <string name="cz_zodiac_dog">狗</string>
+    <string name="cz_zodiac_pig">猪</string>
+
+    <string name="cz_title_rat">灵动智囊</string>
+    <string name="cz_title_ox">笃行基石</string>
+    <string name="cz_title_tiger">无畏先锋</string>
+    <string name="cz_title_rabbit">温润雅士</string>
+    <string name="cz_title_dragon">风云逐梦</string>
+    <string name="cz_title_snake">深邃智者</string>
+    <string name="cz_title_horse">自由行者</string>
+    <string name="cz_title_goat">暖心艺匠</string>
+    <string name="cz_title_monkey">机敏创客</string>
+    <string name="cz_title_rooster">晨光匠人</string>
+    <string name="cz_title_dog">赤诚守护</string>
+    <string name="cz_title_pig">福气乐天</string>
+
+    <string name="cz_traits_rat">机敏灵巧 · 善于应变 · 洞察细微 · 精明务实</string>
+    <string name="cz_traits_ox">沉稳可靠 · 坚韧耐心 · 脚踏实地 · 重情守诺</string>
+    <string name="cz_traits_tiger">果敢自信 · 富有号召 · 独立率真 · 热情澎湃</string>
+    <string name="cz_traits_rabbit">温和体贴 · 细腻优雅 · 善解人意 · 从容平和</string>
+    <string name="cz_traits_dragon">气宇轩昂 · 敢想敢闯 · 富有远见 · 活力四射</string>
+    <string name="cz_traits_snake">冷静睿智 · 直觉敏锐 · 审美在线 · 谋定后动</string>
+    <string name="cz_traits_horse">奔放洒脱 · 坦率真诚 · 精力充沛 · 热爱探索</string>
+    <string name="cz_traits_goat">善良包容 · 富有艺术感 · 温柔坚定 · 细腻共情</string>
+    <string name="cz_traits_monkey">聪慧幽默 · 创意频出 · 反应极快 · 好奇不止</string>
+    <string name="cz_traits_rooster">干练敏锐 · 守时勤奋 · 自信大方 · 讲究细节</string>
+    <string name="cz_traits_dog">忠诚正直 · 温暖护短 · 真诚踏实 · 极具责任感</string>
+    <string name="cz_traits_pig">豁达厚道 · 乐享生活 · 真挚热忱 · 自带福缘</string>
+
+    <string name="cz_lore_rat">居十二地支之首，对应子时（23:00–01:00），寓意万物始生、灵动机变与丰盈聚福，象征在细微处发现大机遇的智慧。</string>
+    <string name="cz_lore_ox">应丑时（01:00–03:00），自古为农耕文明的脊梁，寓意勤勉耕耘、厚积薄发与稳如磐石的守护力量。</string>
+    <string name="cz_lore_tiger">应寅时（03:00–05:00），黎明将至、阳气初生，虎乃百兽之王，象征勇敢破局、辟邪纳吉与充沛的行动力。</string>
+    <string name="cz_lore_rabbit">应卯时（05:00–07:00），日出清朗，与月宫玉兔相映成趣，象征温雅祥和、长寿安康与以柔克刚的处世智慧。</string>
+    <string name="cz_lore_dragon">应辰时（07:00–09:00），十二生肖中唯一神兽，司云布雨、腾跃九霄，象征祥瑞生机、非凡创造力与昂扬格局。</string>
+    <string name="cz_lore_snake">应巳时（09:00–11:00），古称“小龙”，蜕皮重生象征不断自我更新，代表沉静洞察、绵密思虑与独特魅力。</string>
+    <string name="cz_lore_horse">应午时（11:00–13:00），日中阳盛，自古有“龙马精神”“马到成功”之美誉，象征奔腾进取与不羁的自由灵魂。</string>
+    <string name="cz_lore_goat">应未时（13:00–15:00），古文“羊”通“祥”，象征和睦吉祥、温润如玉的审美格调与外柔内刚的韧性。</string>
+    <string name="cz_lore_monkey">应申时（15:00–17:00），“猴”谐音“侯”，兼具机智灵巧与齐天不羁的创造精神，寓意封侯进爵、妙趣横生。</string>
+    <string name="cz_lore_rooster">应酉时（17:00–19:00），司晨报晓、守信不误，“鸡”谐音“吉”，象征光明准时、才华焕发与精益求精。</string>
+    <string name="cz_lore_dog">应戌时（19:00–21:00），暮色守家、忠勇相随，象征赤诚侠义、稳健守护与令人安心的可靠伙伴。</string>
+    <string name="cz_lore_pig">应亥时（21:00–23:00），夜深安宁、圆融收官，象征宽厚坦荡、富足安乐与化繁为简的幸福感知力。</string>
+
+    <string name="cz_nayin_haizhongjin">海中金</string>
+    <string name="cz_nayin_luzhonghuo">炉中火</string>
+    <string name="cz_nayin_dalinmu">大林木</string>
+    <string name="cz_nayin_lupangtu">路旁土</string>
+    <string name="cz_nayin_jianfengjin">剑锋金</string>
+    <string name="cz_nayin_shantouhuo">山头火</string>
+    <string name="cz_nayin_jianxiashui">涧下水</string>
+    <string name="cz_nayin_chengtoutu">城头土</string>
+    <string name="cz_nayin_bailajin">白蜡金</string>
+    <string name="cz_nayin_yangliumu">杨柳木</string>
+    <string name="cz_nayin_quanzhongshui">泉中水</string>
+    <string name="cz_nayin_wushangtu">屋上土</string>
+    <string name="cz_nayin_pilihuohuo">霹雳火</string>
+    <string name="cz_nayin_songbaimu">松柏木</string>
+    <string name="cz_nayin_changliushui">长流水</string>
+    <string name="cz_nayin_shazhongjin">沙中金</string>
+    <string name="cz_nayin_shanxiahuo">山下火</string>
+    <string name="cz_nayin_pingdimu">平地木</string>
+    <string name="cz_nayin_bishangtu">壁上土</string>
+    <string name="cz_nayin_jinbojin">金箔金</string>
+    <string name="cz_nayin_fudenghuo">覆灯火</string>
+    <string name="cz_nayin_tianheshui">天河水</string>
+    <string name="cz_nayin_dayitu">大驿土</string>
+    <string name="cz_nayin_chaichuanjin">钗钏金</string>
+    <string name="cz_nayin_sangzhemu">桑柘木</string>
+    <string name="cz_nayin_daxishui">大溪水</string>
+    <string name="cz_nayin_shazhongtu">沙中土</string>
+    <string name="cz_nayin_tianshanghuo">天上火</string>
+    <string name="cz_nayin_shiliumu">石榴木</string>
+    <string name="cz_nayin_dahaishui">大海水</string>
+
+    <string name="agent_tool_cz_query_title">3D 十二生肖查询</string>
+    <string name="agent_tool_cz_query_summary">按生肖、年份或公历生日查询干支、纳音五行与立春分界。</string>
+    <string name="agent_tool_cz_query_desc">查询十二生肖档案、60 甲子干支、纳音五行、立春分界及三合六合六冲关系，并返回直达 3D 生肖舞台的深链。</string>
+    <string name="agent_tool_cz_query_example_1">1996年2月1日出生属什么生肖、什么纳音五行？</string>
+    <string name="agent_tool_cz_query_example_2">查一下属龙的文化寓意和三合贵人</string>
+    <string name="agent_tool_cz_param_zodiac">生肖名称或键名（如 龙、dragon、鼠、rat）</string>
+    <string name="agent_tool_cz_param_year">公历年份（1900–2100）</string>
+    <string name="agent_tool_cz_param_month">公历月份（1–12）</string>
+    <string name="agent_tool_cz_param_day">公历日期（1–31）</string>
+    <string name="agent_tool_cz_match_title">生肖合盘配对</string>
+    <string name="agent_tool_cz_match_summary">分析两个生肖之间的三合、六合、六冲与五行契合度。</string>
+    <string name="agent_tool_cz_match_desc">计算两个生肖或出生年份的三合、六合、六冲与五行生克评分，并附带 3D 双人合盘舞台深链。</string>
+    <string name="agent_tool_cz_match_example_1">属龙和属猴配对合不合？</string>
+    <string name="agent_tool_cz_param_primary">第一个生肖名或出生年份</string>
+    <string name="agent_tool_cz_param_partner">第二个生肖名或出生年份</string>
+    <string name="agent_tool_cz_error_params">生肖查询参数格式有误。</string>
+    <string name="agent_tool_cz_error_not_found">未识别的生肖名称或年份。</string>
+</resources>

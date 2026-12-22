@@ -47,6 +47,12 @@ void Starfield3DPass::execute(const Registry& registry, RenderBackend& backend) 
     backend.drawStarfield3D(scenes.front());
 }
 
+void Zodiac3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Zodiac3DScene>();
+    if (scenes.empty()) return;
+    backend.drawZodiac3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

@@ -2954,4 +2954,6 @@
     <string name="math_visualizer_description">全屏 2D/3D 数学曲线与曲面交互引擎</string>
     <string name="constellation_title">3D 星座星空</string>
     <string name="constellation_description">全屏 3D 真实光年纵深星空、黄道十二宫星环、双人引力合盘、东方二十八星宿、陀螺仪寻星与 AI 反向控屏解读。</string>
+    <string name="chinese_zodiac_title">3D 十二生肖</string>
+    <string name="chinese_zodiac_description">全屏透明 3D 萌酷生肖雕塑、干支浑天罗盘、立春精准查询、三合六合六冲 3D 法阵、双人合盘、五声音阶音效与 AI 反向控屏解读。</string>
 </resources>

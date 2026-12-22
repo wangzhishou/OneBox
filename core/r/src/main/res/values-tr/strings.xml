@@ -2805,4 +2805,6 @@
     <string name="math_visualizer_description">Etkileşimli 2B ve 3B matematik eğrileri ve yüzeyleri</string>
     <string name="constellation_title">3D Takımyıldızlar</string>
     <string name="constellation_description">Gerçek ışık yılı derinliğine sahip tam ekran 3D gökyüzü, zodyak halkası, ikili uyum alanı, 28 Doğu Konağı, jiroskop ve canlı yapay zekâ yorumu.</string>
+    <string name="chinese_zodiac_title">3D Çin Zodyağı</string>
+    <string name="chinese_zodiac_description">Şeffaf 3D Çin zodyağı figürleri, Gan-Zhi usturlabı, LiChun doğum sorgusu, San-He/Liu-He 3D matrisleri, çift uyumu ve canlı yapay zeka rehberi.</string>
 </resources>

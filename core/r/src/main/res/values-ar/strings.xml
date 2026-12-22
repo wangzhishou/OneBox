@@ -2867,4 +2867,6 @@
     <string name="math_visualizer_description">منحنيات وأسطح رياضية ثنائية وثلاثية الأبعاد</string>
     <string name="constellation_title">الأبراج ثلاثية الأبعاد</string>
     <string name="constellation_description">سماء نجوم ثلاثية الأبعاد بعمق سنوات ضوئية حقيقية، وحلقة الأبراج، وتوافق ثنائي، ومنازل الشرق الـ28، وبوصلة جيروسكوب مع مرشد ذكاء اصطناعي.</string>
+    <string name="chinese_zodiac_title">الأبراج الصينية ثلاثية الأبعاد</string>
+    <string name="chinese_zodiac_description">تماثيل ثلاثية الأبعاد شفافة للأبراج الصينية، أسطرلاب غان-تشي، استعلام دقيق بالتاريخ، مصفوفات التوافق ثلاثية الأبعاد ومرشد ذكاء اصطناعي مباشر.</string>
 </resources>

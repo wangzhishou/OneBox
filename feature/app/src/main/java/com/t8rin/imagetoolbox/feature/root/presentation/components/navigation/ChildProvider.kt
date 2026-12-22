@@ -1432,6 +1432,19 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.ChineseZodiac -> NavigationChild.ChineseZodiac(
+            component = lifeFactories.get().chineseZodiacComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
+                initParams = com.wanbaohe.chinesezodiac.model.ChineseZodiacInitParams(
+                    zodiacKey = config.zodiacKey,
+                    partnerKey = config.partnerKey,
+                    modeKey = config.modeKey,
+                    year = config.year,
+                ),
+            )
+        )
+
         is Screen.IChingDivination -> NavigationChild.IChingDivination(
             component = lifeFactories.get().iChingDivinationComponentFactory(
                 componentContext = componentContext,

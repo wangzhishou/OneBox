@@ -1957,6 +1957,19 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("ChineseZodiac")
+    data class ChineseZodiac(
+        val zodiacKey: String? = null,
+        val partnerKey: String? = null,
+        val modeKey: String? = null,
+        val year: Int? = null,
+    ) : Screen(
+        id = 1142,
+        title = com.shifenmiao.core.R.string.chinese_zodiac_title,
+        subtitle = com.shifenmiao.core.R.string.chinese_zodiac_description,
+    )
+
+    @Serializable
     @SerialName("IChingDivination")
     data class IChingDivination(
         val recordId: String? = null,

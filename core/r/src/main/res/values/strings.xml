@@ -2990,4 +2990,6 @@
     <string name="math_visualizer_description">Interactive 2D &amp; 3D math curves and surfaces</string>
     <string name="constellation_title">3D Constellation</string>
     <string name="constellation_description">Fullscreen 3D real light-year starfield, holographic zodiac ring, dual-sign synastry, 28 Eastern Mansions, gyro sky pointer, and live AI star oracle.</string>
+    <string name="chinese_zodiac_title">3D Chinese Zodiac</string>
+    <string name="chinese_zodiac_description">Transparent 3D cute-cool zodiac mascots, Gan-Zhi celestial astrolabe, LiChun birth query, San-He/Liu-He/Clash 3D arrays, dual matching, and live AI guide.</string>
 </resources>

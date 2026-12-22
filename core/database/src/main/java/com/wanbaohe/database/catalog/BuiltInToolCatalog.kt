@@ -44,6 +44,10 @@ internal enum class BuiltInToolCatalog(
         "1141", "1098", R.string.constellation_title, R.string.constellation_description,
         "Constellation", "constellation zodiac horoscope star 3d synastry 星座 星盘 星座查询 二十八星宿 合盘"
     ),
+    ChineseZodiac(
+        "1142", "1098", R.string.chinese_zodiac_title, R.string.chinese_zodiac_description,
+        "ChineseZodiac", "chinese zodiac shengxiao 3d ganzhi wuxing sanhe liuhe 十二生肖 生肖 属相 干支 纳音五行 立春 合盘 配对"
+    ),
     ProductRanking(
         "1138", "1095", R.string.product_ranking, R.string.product_ranking_description,
         "ShoppingCart", "shopping products hot deals douyin ecommerce", recommended = 1, online = 1

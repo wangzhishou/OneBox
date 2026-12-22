@@ -2741,4 +2741,6 @@
     <string name="math_visualizer_description">Interaktywne krzywe i powierzchnie 2D i 3D</string>
     <string name="constellation_title">Konstelacje 3D</string>
     <string name="constellation_description">Pełnoekranowe niebo 3D z realną głębią lat świetlnych, pierścieniem zodiaku, synastrią, 28 dworami wschodnimi, żyroskopem i wyrocznią AI.</string>
+    <string name="chinese_zodiac_title">3D Chiński Zodiak</string>
+    <string name="chinese_zodiac_description">Przezroczyste figurki 3D chińskiego zodiaku, astrolabium Gan-Zhi, zapytanie z granicą LiChun, matryce 3D relacji, dopasowanie par i przewodnik AI.</string>
 </resources>

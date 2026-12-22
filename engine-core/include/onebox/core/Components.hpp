@@ -258,4 +258,89 @@ struct Starfield3DScene {
     std::vector<StarPoint3D> particles;
 };
 
+struct ZodiacVertex3D {
+    float px = 0.0F;
+    float py = 0.0F;
+    float pz = 0.0F;
+    float nx = 0.0F;
+    float ny = 1.0F;
+    float nz = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float roughness = 0.35F;
+    float emissive = 0.0F;
+    float rimStrength = 0.6F;
+};
+
+struct ZodiacLine3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float a = 1.0F;
+    float width = 2.5F;
+};
+
+struct ZodiacParticle3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float size = 1.0F;
+    float brightness = 1.0F;
+    float phase = 0.0F;
+    float shapeMode = 0.0F;
+};
+
+struct ZodiacMascotDesc {
+    int zodiacIndex = 0;         // 0..11 鼠牛虎兔龙蛇马羊猴鸡狗猪
+    Vec3 position{0.0F, 0.0F, 0.0F};
+    float yawRad = 0.0F;
+    float scale = 1.0F;
+    float bounce = 0.0F;
+    float blink = 0.0F;
+    float energyGlow = 0.0F;
+    float animPhase = 0.0F;
+    std::array<float, 4> primaryColor{0.46F, 0.66F, 0.98F, 1.0F};
+    std::array<float, 4> secondaryColor{0.68F, 0.56F, 0.94F, 1.0F};
+    std::array<float, 4> accentColor{0.96F, 0.62F, 0.54F, 1.0F};
+    std::array<float, 4> creamColor{0.97F, 0.96F, 0.99F, 1.0F};
+    std::array<float, 4> inkColor{0.08F, 0.09F, 0.14F, 1.0F};
+};
+
+struct Zodiac3DScene {
+    static constexpr std::uint32_t kMaxMascots = 2;
+
+    Vec3 cameraPos{0.0F, 1.55F, 5.4F};
+    Vec3 cameraTarget{0.0F, 0.15F, 0.0F};
+    Vec3 cameraUp{0.0F, 1.0F, 0.0F};
+    float fovDegrees = 42.0F;
+    float time = 0.0F;
+    float isDarkTheme = 1.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> keyLightColor{1.0F, 0.98F, 0.95F, 1.0F};
+    std::array<float, 4> rimLightColor{0.42F, 0.72F, 1.0F, 1.0F};
+    std::array<float, 4> ambientTint{0.26F, 0.30F, 0.42F, 1.0F};
+    std::array<float, 4> shadowTint{0.10F, 0.12F, 0.22F, 1.0F};
+
+    std::uint32_t mascotCount = 0;
+    std::array<ZodiacMascotDesc, kMaxMascots> mascots{};
+
+    std::uint64_t meshRevision = 0;
+    std::vector<ZodiacVertex3D> meshVertices;
+    std::vector<std::uint32_t> meshIndices;
+
+    std::uint64_t linesRevision = 0;
+    std::vector<ZodiacLine3D> lines;
+
+    std::uint64_t particlesRevision = 0;
+    std::vector<ZodiacParticle3D> particles;
+};
+
 }  // namespace onebox

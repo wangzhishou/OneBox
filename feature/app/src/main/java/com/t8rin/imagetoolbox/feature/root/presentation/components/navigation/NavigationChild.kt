@@ -245,6 +245,8 @@ import com.wanbaohe.mathvisualizer.component.MathVisualizerComponent
 import com.wanbaohe.mathvisualizer.screen.MathVisualizerScreen
 import com.wanbaohe.constellation.component.ConstellationComponent
 import com.wanbaohe.constellation.screen.ConstellationScreen
+import com.wanbaohe.chinesezodiac.component.ChineseZodiacComponent
+import com.wanbaohe.chinesezodiac.screen.ChineseZodiacScreen
 import com.wanbaohe.iching.component.IChingDivinationComponent
 import com.wanbaohe.iching.component.IChingHistoryComponent
 import com.wanbaohe.iching.screen.IChingDivinationScreen
@@ -1466,6 +1468,15 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             ConstellationScreen(component = component)
+        }
+    }
+
+    class ChineseZodiac(
+        val component: ChineseZodiacComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            ChineseZodiacScreen(component = component)
         }
     }
 

@@ -2696,4 +2696,6 @@
     <string name="math_visualizer_description">Curve e superfici matematiche 2D e 3D</string>
     <string name="constellation_title">Costellazioni 3D</string>
     <string name="constellation_description">Cielo stellato 3D a schermo intero con profondità reale in anni luce, anello zodiacale, sinastria di coppia, 28 dimore orientali, giroscopio e oracolo IA.</string>
+    <string name="chinese_zodiac_title">Zodiaco Cinese 3D</string>
+    <string name="chinese_zodiac_description">Figure 3D trasparenti dello zodiaco cinese, astrolabio Gan-Zhi, ricerca per data con LiChun, matrici 3D San-He/Liu-He, affinità di coppia e guida IA.</string>
 </resources>

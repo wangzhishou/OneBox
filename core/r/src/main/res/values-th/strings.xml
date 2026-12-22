@@ -2696,4 +2696,6 @@
     <string name="math_visualizer_description">กราฟเส้นโค้งและพื้นผิวคณิตศาสตร์ 2D และ 3D</string>
     <string name="constellation_title">กลุ่มดาว 3 มิติ</string>
     <string name="constellation_description">ท้องฟ้า 3 มิติเต็มจอพร้อมความลึกระยะปีแสงจริง วงแหวนจักรราศี ดวงสมพงษ์คู่ 28 นักษัตรตะวันออก ไจโรชี้ดาว และ AI ทำนายควบคุมฉากสด</string>
+    <string name="chinese_zodiac_title">12 นักษัตร 3 มิติ</string>
+    <string name="chinese_zodiac_description">โมเดล 12 นักษัตร 3 มิติพื้นหลังโปร่งใส วงแหวนกานจือ ตรวจปีเกิดตามหลี่ชุน ผังสมพงษ์-ชง 3 มิติ จับคู่ดวง และไกด์ AI สด</string>
 </resources>

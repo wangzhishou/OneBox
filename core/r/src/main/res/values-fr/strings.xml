@@ -2805,4 +2805,6 @@
     <string name="math_visualizer_description">Courbes et surfaces mathématiques 2D et 3D</string>
     <string name="constellation_title">Constellations 3D</string>
     <string name="constellation_description">Voûte céleste 3D plein écran en années-lumière réelles, anneau zodiacal, synastrie à deux, 28 loges lunaires, viseur gyroscopique et oracle IA en direct.</string>
+    <string name="chinese_zodiac_title">Zodiaque Chinois 3D</string>
+    <string name="chinese_zodiac_description">Figurines 3D transparentes du zodiaque chinois, astrolabe Gan-Zhi, calcul précis selon LiChun, constellations San-He/Liu-He et guide IA en direct.</string>
 </resources>

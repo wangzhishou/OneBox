@@ -380,6 +380,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.DiceRoller -> "DiceRoller"
     is Screen.MathVisualizer -> "MathVisualizer"
     is Screen.Constellation -> "Constellation"
+    is Screen.ChineseZodiac -> "ChineseZodiac"
     is Screen.IChingDivination -> "IChingDivination"
     is Screen.IChingHistory -> "IChingHistory"
     is Screen.Teleprompter -> "Teleprompter"
@@ -552,6 +553,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.DiceRoller -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiceRoller
     is Screen.MathVisualizer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFunctions
     is Screen.Constellation -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar
+    is Screen.ChineseZodiac -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompass
     is Screen.IChingDivination -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua
     is Screen.IChingHistory -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
     is Screen.Game2048 -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGame2048
@@ -928,6 +930,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.DiceRoller,
                     Screen.MathVisualizer,
                     Screen.Constellation(),
+                    Screen.ChineseZodiac(),
                     Screen.IChingDivination(),
                     Screen.Game2048,
                     Screen.Survive30s,

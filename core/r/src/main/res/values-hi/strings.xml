@@ -2805,4 +2805,6 @@
     <string name="math_visualizer_description">इंटरैक्टिव 2D और 3D गणित वक्र और सतहें</string>
     <string name="constellation_title">3D नक्षत्र और राशि</string>
     <string name="constellation_description">वास्तविक प्रकाश-वर्ष गहराई वाला फुलस्क्रीन 3D तारामंडल, राशि चक्र रिंग, युगल मिलान, 28 पूर्वी नक्षत्र, जायरो स्काई पॉइंटर और AI तारा मार्गदर्शन।</string>
+    <string name="chinese_zodiac_title">3D चीनी राशि चक्र</string>
+    <string name="chinese_zodiac_description">पारदर्शी 3D चीनी राशि शुभंकर, गान-झी खगोल यंत्र, लीचुन जन्म गणना, 3D संबंध चक्र, युगल मिलान और लाइव AI मार्गदर्शक।</string>
 </resources>

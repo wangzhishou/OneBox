@@ -31,6 +31,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         Screen.Compass,
         Screen.PeriodicTable,
         is Screen.Constellation,
+        is Screen.ChineseZodiac,
         Screen.MeasurementTools -> LandscapeShellMode.ContentOnly
 
         else -> LandscapeShellMode.Standard

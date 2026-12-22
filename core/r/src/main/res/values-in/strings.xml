@@ -2794,4 +2794,6 @@
     <string name="math_visualizer_description">Kurva dan permukaan matematika 2D &amp; 3D interaktif</string>
     <string name="constellation_title">Rasi Bintang 3D</string>
     <string name="constellation_description">Langit berbintang 3D layar penuh dengan kedalaman tahun cahaya nyata, cincin zodiak, kecocokan ganda, 28 Mansion Timur, kompas giro, dan AI bintang.</string>
+    <string name="chinese_zodiac_title">Shio 3D</string>
+    <string name="chinese_zodiac_description">Maskot 12 Shio 3D berlatar transparan, astrolabe Gan-Zhi, cek tanggal lahir akurat LiChun, matriks 3D San-He/Liu-He, kecocokan pasangan, dan panduan AI.</string>
 </resources>
