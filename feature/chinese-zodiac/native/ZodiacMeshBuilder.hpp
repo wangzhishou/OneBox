@@ -34,10 +34,12 @@ struct AstrolabeAnimParams {
     int relationMask = 0x7;  // bit0=SanHe, bit1=LiuHe, bit2=LiuChong
     float ringScale = 1.0F;
     float yOffset = -0.92F;
+
+    float outerRadius() const { return 2.08F * ringScale; }
 };
 
 /**
- * 干支浑天罗盘 3D 网格构建器（三层机械齿比星环 + 12 枚地支悬浮玉璧牌 + 双倾斜浑天仪外环）
+ * 干支浑天罗盘 3D 网格构建器（三层机械齿比星环 + 12 枚地支悬浮玉璧牌）
  */
 class ZodiacMeshBuilder {
 public:

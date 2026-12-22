@@ -62,6 +62,7 @@ private:
     GLint meshKeyLightColorLoc_ = -1;
     GLint meshRimLightColorLoc_ = -1;
     GLint meshAmbientTintLoc_ = -1;
+    GLint meshContactLoc_ = -1;
     GLint meshShadowTintLoc_ = -1;
 
     // SDF Mascot Raymarching uniforms

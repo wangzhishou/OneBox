@@ -103,6 +103,7 @@ uniform vec4 uKeyLightColor;
 uniform vec4 uRimLightColor;
 uniform vec4 uAmbientTint;
 uniform vec4 uShadowTint;
+uniform vec2 uContact; // x = half spacing, y = lift
 
 out vec4 fragColor;
 
@@ -136,7 +137,12 @@ void main() {
     );
 
     vec3 emissiveColor = vBaseColor * vEmissive * mix(0.52, 1.15, uIsDark);
-    vec3 finalColor = min(baseLit + spec * uKeyLightColor.rgb + rimGlow + emissiveColor, vec3(mix(1.04, 1.85, uIsDark)));
+    vec3 finalColor = baseLit + spec * uKeyLightColor.rgb + rimGlow + emissiveColor;
+    // 台座上的柔影随弹跳而变淡。只遮蔽朝上的盘面，保留金属边缘的高光。
+    vec2 delta = vec2(abs(vWorldPos.x) - uContact.x, vWorldPos.z - 0.065);
+    float footprint = exp(-dot(delta,delta) * (6.8 - 2.4 * uContact.y));
+    float contact = footprint * smoothstep(0.72,0.98,N.y) * (0.56 - 0.31*uContact.y);
+    finalColor *= 1.0 - contact;
     fragColor = vec4(max(finalColor, vec3(0.0)), 1.0);
 }
 )";
@@ -244,15 +250,7 @@ float sdTorus(vec3 p, vec2 t) {
     return length(q) - t.y;
 }
 
-float sdBox(vec3 p, vec3 b) {
-    vec3 q = abs(p) - b;
-    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
-}
-
-// 材质编码:
-// 1.0 = 主体潮玩玉瓷/丝绒   2.0 = 奶油柔色/肚皮/嘴套   3.0 = 强调色/耳朵/角/纹饰
-// 4.0 = 黑曜石水灵大眼     5.0 = 发光赛博宝石/龙珠/金箍/王字  6.0 = 精致小鼻头/嘴喙
-
+// 1 主釉，2 白瓷，3 深釉，4 眼睛，5 金饰，6 鼻喙，7 珊瑚，8 宝珠
 vec2 opU(vec2 a, vec2 b) {
     return a.x < b.x ? a : b;
 }
@@ -264,101 +262,53 @@ vec2 opSmoothU(vec2 a, vec2 b, float k) {
     return vec2(d, m);
 }
 
-// ─── 统一高颜值「麻薯娃娃脸 + 梨形盲盒身」骨架 ───────────────────────────────
-
-float sdKawaiiHead(vec3 p, float headY, vec3 topR, float cheekSpread, float cheekR) {
-    vec3 hp = p - vec3(0.0, headY, 0.0);
-    float top = sdEllipsoid(hp - vec3(0.0, 0.05, 0.0), topR);
-    // 软萌婴儿肥双颊：让脸型呈治愈梨形团子轮廓，而非死板圆球
-    vec3 cp = vec3(abs(hp.x), hp.y, hp.z);
-    float cheeks = sdEllipsoid(cp - vec3(cheekSpread, -0.09, 0.06), vec3(cheekR, cheekR * 0.86, cheekR * 0.92));
-    float chin = sdEllipsoid(hp - vec3(0.0, -0.17, 0.14), vec3(topR.x * 0.58, 0.19, topR.z * 0.62));
-    float d = smin(top, cheeks, 0.17);
-    d = smin(d, chin, 0.15);
-    return d;
+// 上窄下宽的脸型，眼鼻与脸颊共享局部坐标。
+float headShape(vec3 p, float headY, vec3 radius) {
+    vec3 q = p - vec3(0.0, headY, 0.0);
+    q.x *= 1.0 + 0.32 * q.y;
+    return sdEllipsoid(q, radius);
 }
 
-float sdChibiBody(vec3 p, float bodyY, float t) {
-    vec3 bp = p - vec3(0.0, bodyY, -0.02);
-    // 坐姿梨形胖团子身
-    float torso = sdRoundCone(bp, vec3(0.0, -0.20, 0.02), vec3(0.0, 0.25, 0.0), 0.39, 0.26);
-    float hip = sdEllipsoid(bp - vec3(0.0, -0.22, 0.03), vec3(0.40, 0.28, 0.37));
-    float d = smin(torso, hip, 0.16);
-
-    // 软萌小短手（微抬轻摆，无缝融入肩膀！）
-    float armWave = sin(t * 2.6 + uAnim.y) * 0.04;
-    vec3 sp = vec3(abs(bp.x), bp.y, bp.z);
-    float arm = sdRoundCone(sp, vec3(0.26, 0.16, 0.03), vec3(0.45, -0.02 + armWave, 0.17), 0.11, 0.095);
-    d = smin(d, arm, 0.10);
-
-    // 软乎乎向前微翘的小脚丫
-    float foot = sdEllipsoid(sp - vec3(0.18, -0.43, 0.14), vec3(0.135, 0.10, 0.175));
-    d = smin(d, foot, 0.07);
-    return d;
+float seatedBody(vec3 p, float t) {
+    vec3 q = vec3(abs(p.x), p.y, p.z);
+    float torso = sdRoundCone(p, vec3(0.0, -0.46, -0.05), vec3(0.0, -0.12, 0.0), 0.34, 0.26);
+    vec3 foot = q - vec3(0.218, -0.666, 0.21);
+    foot.yz = rot2(0.62) * foot.yz;
+    float d = smin(torso, sdEllipsoid(foot, vec3(0.156, 0.145, 0.204)), 0.038);
+    if (uMascotId == 9) return d;
+    float wave = sin(t * 2.6) * 0.023;
+    vec3 paw = uMascotId == 0 ? vec3(0.165, -0.38, 0.345) : vec3(0.32, -0.43 + wave, 0.215);
+    float arm = sdRoundCone(q, vec3(0.285, -0.21, 0.04), paw, 0.101, 0.118);
+    return smin(d, arm, 0.045);
 }
 
-// 精雕五官：柔和眼窝 + 黑曜石水灵萌眼 + 微笑 ω 猫嘴 + 精致小鼻头
-vec2 addKawaiiFaceDetails(
-    vec3 p,
-    vec2 base,
-    float headY,
-    float eyeX,
-    float eyeY,
-    float eyeZ,
-    float eyeRadius,
-    float noseY,
-    float noseZ,
-    bool hasSmile,
-    bool hasNose
-) {
-    vec3 hp = p - vec3(0.0, headY, 0.0);
-    vec3 sym = vec3(abs(hp.x), hp.y, hp.z);
+const vec3 keyDirection = vec3(-0.53, 0.83, 0.62);
+const vec3 eyeCenter = vec3(0.211, 0.369, 0.397);
 
-    // 1. 柔和微凹眼眶，让眼睛自然嵌进脸颊而不是生硬贴在表面
-    float socket = sdEllipsoid(sym - vec3(eyeX, eyeY, eyeZ + 0.015), vec3(eyeRadius * 1.15, eyeRadius * 1.18, eyeRadius * 0.72));
-    base.x = smax(base.x, -socket, 0.028);
-
-    // 2. 俏皮 ω 微笑猫嘴（两段极精致对称凹弧）
-    if (hasSmile) {
-        vec3 mp = vec3(abs(hp.x) - 0.056, hp.y - (noseY - 0.075), hp.z - (noseZ - 0.015));
-        float arc = abs(length(mp.xy) - 0.056) - 0.008;
-        float cut = max(arc, mp.y - 0.008); // 只保留下半微笑圆弧
-        float mouthGroove = length(vec2(max(cut, 0.0), mp.z)) - 0.016;
-        base.x = smax(base.x, -mouthGroove, 0.014);
+vec2 addFace(vec3 q, vec2 base, float noseZ) {
+    vec3 ep = q - eyeCenter;
+    ep.xz = rot2(-0.36) * ep.xz;
+    // 用弧形眼睑裁眼球。直接压扁椭球会使远处的距离估计也趋近零，产生横向阴影。
+    float eye = sdEllipsoid(ep, vec3(0.085, 0.099, 0.052));
+    float lid = abs(ep.y + 3.0 * ep.x * ep.x * uTransform.w) - mix(0.115, 0.011, uTransform.w);
+    eye = smax(eye, lid, 0.013);
+    base = opU(base, vec2(eye, 4.0));
+    if (noseZ > 0.0) {
+        vec3 np = q - vec3(0.0, 0.302, noseZ);
+        np.x *= 1.0 - 5.0 * np.y;
+        base = opU(base, vec2(sdEllipsoid(np, vec3(0.052, 0.036, 0.035)), 6.0));
     }
-
-    // 3. 镜面黑曜石大萌眼（支持眨眼压扁）
-    float blink = clamp(uTransform.w, 0.0, 1.0);
-    float eyeScaleY = max(0.16, 1.0 - blink * 0.84);
-    float eye = sdEllipsoid(
-        sym - vec3(eyeX, eyeY, eyeZ),
-        vec3(eyeRadius * 0.94, eyeRadius * 1.08 * eyeScaleY, eyeRadius * 0.78)
-    );
-    vec2 res = opU(base, vec2(eye, 4.0));
-
-    // 4. 精致圆润小鼻头
-    if (hasNose) {
-        float nose = sdEllipsoid(hp - vec3(0.0, noseY, noseZ), vec3(0.058, 0.042, 0.046));
-        res = opSmoothU(res, vec2(nose, 6.0), 0.015);
-    }
-
-    return res;
+    return base;
 }
 
-// 潮流微发光能量小围巾/玉环领结
-vec2 addTrendyCollar(vec3 p, vec2 res, float collarY) {
-    vec3 cp = p - vec3(0.0, collarY, 0.0);
-    vec3 rotCp = cp;
-    rotCp.yz = rot2(0.12) * rotCp.yz;
-    float scarf = sdTorus(rotCp, vec2(0.285, 0.052));
-    // 正中精致发光小宝石吊坠
-    float gem = sdEllipsoid(cp - vec3(0.0, -0.055, 0.31), vec3(0.068, 0.068, 0.048));
-    res = opU(res, vec2(scarf, 3.0));
-    res = opU(res, vec2(gem, 5.0));
-    return res;
+vec2 addCollar(vec3 p, vec2 res) {
+    vec3 q = p - vec3(0.0, -0.098, 0.0);
+    q.yz = rot2(-0.14) * q.yz;
+    res = opU(res, vec2(sdTorus(q, vec2(0.283, 0.060)), 7.0));
+    vec3 pendant = q - vec3(0.0, -0.055, 0.34);
+    res = opU(res, vec2(sdEllipsoid(pendant, vec3(0.088, 0.088, 0.041)), 5.0));
+    return opU(res, vec2(sdSphere(pendant - vec3(0.0, 0.0, 0.033), 0.047), 8.0));
 }
-
-// ─── 十二生肖独家高精度 SDF 雕刻地图 ──────────────────────────────────────────
 
 vec2 mapMascot(vec3 p) {
     float t = uTime + uAnim.y;
@@ -366,90 +316,60 @@ vec2 mapMascot(vec3 p) {
     float wag = sin(t * 4.2) * 0.10;
     vec3 sym = vec3(abs(p.x), p.y, p.z);
 
-    // 4 = 辰龙：专属 S 形无接缝盘绕玉瓷神龙（零塑料拼接，超级可爱又酷！）
+    // 辰龙。短吻、分叉角、鬃鳍和沿弧线向上收尖的须。
     if (uMascotId == 4) {
-        float head = sdKawaiiHead(p, 0.42, vec3(0.45, 0.39, 0.44), 0.24, 0.25);
-        // 微翘圆润小龙吻（无缝融入娃娃脸）
-        float snout = sdEllipsoid(p - vec3(0.0, 0.30, 0.38), vec3(0.23, 0.15, 0.19));
-        float body = smin(head, snout, 0.14);
+        float head = headShape(p, 0.40, vec3(0.525, 0.43, 0.45));
+        float muzzle = sdEllipsoid(p - vec3(0.0, 0.249, 0.39), vec3(0.218, 0.136, 0.147));
+        float body = smin(head, muzzle, 0.065);
+        vec3 a = vec3(0.04, 0.10, -0.06);
+        vec3 b = vec3(0.28, -0.22, -0.14);
+        vec3 c = vec3(-0.26, -0.52, -0.10);
+        float neck = sdRoundCone(p, a, b, 0.236, 0.225);
+        neck = smin(neck, sdRoundCone(p, b, c, 0.225, 0.195), 0.13);
+        vec3 coil = p - vec3(0.0, -0.659, 0.0);
+        coil.z *= 1.15;
+        float tail = sdTorus(coil, vec2(0.369, 0.153 - 0.043 * p.x));
+        tail = smin(tail, sdRoundCone(p, vec3(0.36, -0.66, 0.0), vec3(0.65, -0.47 + wiggle, 0.0), 0.13, 0.02), 0.08);
+        body = smin(body, smin(neck, tail, 0.12), 0.11);
+        float paw = sdRoundCone(sym, vec3(0.16, 0.018, 0.06), vec3(0.205, -0.18, 0.37), 0.079, 0.095);
+        body = smin(body, paw, 0.05);
+        float ear = sdRoundCone(sym, vec3(0.415, 0.54, -0.04), vec3(0.65, 0.716 + wiggle, -0.12), 0.117, 0.022);
+        vec2 res = vec2(smin(body, ear, 0.04), 1.0);
 
-        // S 形丝滑盘绕龙身（5 段平滑融合 RoundCone，绝无 Z-fighting！）
-        vec3 n0 = vec3(0.0, 0.14, 0.00);
-        vec3 n1 = vec3(0.32, -0.06, -0.14);
-        vec3 n2 = vec3(0.22, -0.36, -0.24);
-        vec3 n3 = vec3(-0.26, -0.52, -0.04);
-        vec3 n4 = vec3(-0.32, -0.68, 0.28);
-        vec3 n5 = vec3(0.16, -0.74, 0.38);
-        float seg = sdRoundCone(p, n0, n1, 0.22, 0.20);
-        seg = smin(seg, sdRoundCone(p, n1, n2, 0.20, 0.18), 0.14);
-        seg = smin(seg, sdRoundCone(p, n2, n3, 0.18, 0.16), 0.14);
-        seg = smin(seg, sdRoundCone(p, n3, n4, 0.16, 0.13), 0.13);
-        seg = smin(seg, sdRoundCone(p, n4, n5, 0.13, 0.075), 0.12);
-        body = smin(body, seg, 0.15);
+        float horn = sdRoundCone(sym, vec3(0.20, 0.69, -0.04), vec3(0.362, 1.12, -0.11), 0.080, 0.022);
+        float fork = sdRoundCone(sym, vec3(0.28, 0.91, -0.07), vec3(0.51, 1.0, 0.0), 0.047, 0.015);
+        res = opU(res, vec2(smin(horn, fork, 0.045), 5.0));
+        float mane = sdRoundCone(p, vec3(0.0, 0.738, 0.035), vec3(0.0, 0.952, -0.235), 0.137, 0.016);
+        mane = min(mane, sdRoundCone(sym, vec3(0.405, 0.34, -0.05), vec3(0.68, 0.45, -0.17), 0.132, 0.012));
+        mane = min(mane, sdRoundCone(sym, vec3(0.36, 0.215, -0.09), vec3(0.59, 0.19, -0.19), 0.125, 0.014));
+        res = opSmoothU(res, vec2(mane, 3.0), 0.032);
 
-        // 萌萌小龙爪抱胸前
-        float paw = sdEllipsoid(sym - vec3(0.24, -0.04, 0.26), vec3(0.10, 0.085, 0.11));
-        body = smin(body, paw, 0.08);
+        vec3 w = sym;
+        w.y -= 0.17 + 1.32 * (w.x - 0.395) * (w.x - 0.395) + wiggle * w.x;
+        float whisker = sdRoundCone(w, vec3(0.15, 0.0, 0.462), vec3(0.705, 0.0, 0.32), 0.027, 0.008);
+        res = opU(res, vec2(whisker, 5.0));
 
-        // 小圆龙耳
-        float ear = sdRoundCone(sym, vec3(0.36, 0.50, -0.05), vec3(0.56, 0.56 + wiggle, -0.14), 0.075, 0.025);
-        body = smin(body, ear, 0.08);
-
-        vec2 res = vec2(body, 1.0);
-
-        // 水晶分叉玉鹿角（丝滑无缝）
-        float antlerMain = sdRoundCone(sym, vec3(0.17, 0.72, -0.02), vec3(0.34, 1.12, -0.10), 0.062, 0.026);
-        float antlerFork = sdRoundCone(sym, vec3(0.25, 0.90, -0.06), vec3(0.45, 0.99, 0.01), 0.040, 0.018);
-        float antler = smin(antlerMain, antlerFork, 0.05);
-        res = opSmoothU(res, vec2(antler, 3.0), 0.04);
-
-        // 飘逸流光龙须
-        float wWave = sin(t * 3.4) * 0.04;
-        float whisker = sdRoundCone(sym, vec3(0.17, 0.29, 0.48), vec3(0.48, 0.23 + wWave, 0.36), 0.028, 0.012);
-        res = opSmoothU(res, vec2(whisker, 5.0), 0.02);
-
-        // 发光背脊小龙鳍
-        float fin1 = sdEllipsoid(p - vec3(0.36, 0.04, -0.22), vec3(0.05, 0.09, 0.08));
-        float fin2 = sdEllipsoid(p - vec3(0.30, -0.24, -0.32), vec3(0.05, 0.08, 0.08));
-        float fin3 = sdEllipsoid(p - vec3(-0.18, -0.44, -0.16), vec3(0.05, 0.08, 0.08));
-        float fins = min(fin1, min(fin2, fin3));
-        res = opSmoothU(res, vec2(fins, 5.0), 0.03);
-
-        // 悬浮在身前缓慢绕轨的璀璨龙珠 + 微型旋转光环
-        vec3 orbPos = vec3(sin(t * 1.4) * 0.08, -0.26 + cos(t * 2.0) * 0.04, 0.56);
-        float orb = sdSphere(p - orbPos, 0.145);
-        vec3 rp = p - orbPos;
-        rp.xy = rot2(t * 1.2) * rp.xy;
-        rp.yz = rot2(0.75) * rp.yz;
-        float orbRing = sdTorus(rp, vec2(0.22, 0.016));
-        res = opU(res, vec2(min(orb, orbRing), 5.0));
-
-        res = addKawaiiFaceDetails(p, res, 0.42, 0.185, 0.02, 0.41, 0.098, -0.07, 0.53, true, true);
-        return res;
+        vec3 orb = p - vec3(0.0, -0.235 + cos(t * 2.0) * 0.019, 0.45);
+        res = opU(res, vec2(sdSphere(orb, 0.172), 8.0));
+        orb.xy = rot2(0.4 + 0.18 * sin(t)) * orb.xy;
+        orb.yz = rot2(0.30) * orb.yz;
+        res = opU(res, vec2(sdTorus(orb, vec2(0.221, 0.013)), 5.0));
+        return addFace(sym, res, 0.0);
     }
 
-    // 5 = 巳蛇：超级治愈的甜筒螺旋盘踞小灵蛇 + 迷你发光小皇冠
+    // 巳蛇。上下两圈略微错开。
     if (uMascotId == 5) {
-        float head = sdKawaiiHead(p, 0.36, vec3(0.45, 0.36, 0.44), 0.24, 0.24);
-        // 双圈丝滑圆润螺旋盘身
-        vec3 q0 = vec3(0.0, 0.14, 0.02);
-        vec3 q1 = vec3(0.34, -0.08, 0.12);
-        vec3 q2 = vec3(0.18, -0.28, -0.30);
-        vec3 q3 = vec3(-0.34, -0.44, -0.14);
-        vec3 q4 = vec3(-0.22, -0.58, 0.34);
-        vec3 q5 = vec3(0.32, -0.66, 0.24);
-        vec3 q6 = vec3(0.16, -0.72, -0.24);
-        float coil = sdRoundCone(p, q0, q1, 0.21, 0.20);
-        coil = smin(coil, sdRoundCone(p, q1, q2, 0.20, 0.19), 0.15);
-        coil = smin(coil, sdRoundCone(p, q2, q3, 0.19, 0.18), 0.15);
-        coil = smin(coil, sdRoundCone(p, q3, q4, 0.18, 0.16), 0.15);
-        coil = smin(coil, sdRoundCone(p, q4, q5, 0.16, 0.13), 0.14);
-        coil = smin(coil, sdRoundCone(p, q5, q6, 0.13, 0.07), 0.12);
-        float body = smin(head, coil, 0.16);
-        vec2 res = vec2(body, 1.0);
+        float head = headShape(p, 0.39, vec3(0.514, 0.399, 0.45));
+        float neck = sdRoundCone(p, vec3(0.0, 0.09, 0.0), vec3(0.228, -0.228, -0.037), 0.206, 0.177);
+        vec3 upper = p - vec3(-0.038, -0.397, 0.0);
+        upper.xy = rot2(0.18) * upper.xy;
+        float coil = sdTorus(upper, vec2(0.25, 0.168));
+        coil = smin(coil, sdTorus(p + vec3(0.0, 0.66, 0.0), vec2(0.392, 0.158)), 0.04);
+        coil = smin(coil, sdRoundCone(p, vec3(-0.42, -0.675, 0.0), vec3(-0.66, -0.36 + wiggle, 0.0), 0.114, 0.018), 0.09);
+        vec2 res = vec2(smin(head, smin(neck, coil, 0.12), 0.14), 1.0);
 
         // 头顶精致发光三尖小皇冠
-        vec3 cp = p - vec3(0.0, 0.72, 0.03);
+        vec3 cp = p - vec3(0.0, 0.78, 0.03);
         float crownBase = sdTorus(cp, vec2(0.14, 0.028));
         float spireMid = sdRoundCone(cp, vec3(0.0, 0.0, 0.12), vec3(0.0, 0.14, 0.13), 0.038, 0.012);
         float spireSide = sdRoundCone(vec3(abs(cp.x), cp.y, cp.z), vec3(0.11, 0.0, 0.06), vec3(0.14, 0.10, 0.07), 0.032, 0.010);
@@ -461,41 +381,35 @@ vec2 mapMascot(vec3 p) {
         float tongue = sdCapsule(p, vec3(0.0, 0.23, 0.40), vec3(0.0, 0.19, tOut + 0.08), 0.022);
         res = opSmoothU(res, vec2(tongue, 6.0), 0.01);
 
-        res = addKawaiiFaceDetails(p, res, 0.36, 0.19, 0.01, 0.41, 0.10, -0.07, 0.46, true, false);
-        return res;
+        return addFace(sym, res, 0.0);
     }
 
-    // ─── 其余 10 只生肖共享「黄金比例盲盒娃娃脸 + 梨形团子身」并各自精雕标志特征 ─
-    float headY = 0.36;
-    float headD = sdKawaiiHead(p, headY, vec3(0.46, 0.42, 0.44), 0.25, 0.26);
-    float bodyD = sdChibiBody(p, -0.32, t);
-    float mainD = smin(headD, bodyD, 0.13);
-
-    vec2 res = vec2(mainD, 1.0);
-    bool wantSmile = true;
-    bool wantNose = true;
-    float noseY = -0.08;
-    float noseZ = 0.46;
+    float head = headShape(p, 0.38, vec3(0.525, 0.45, 0.45));
+    vec2 res = vec2(smin(head, seatedBody(p, t), 0.055), 1.0);
+    float noseZ = 0.443;
 
     if (uMascotId == 0) {
-        // 🐭 子鼠：超大圆润米奇耳（带软萌内耳凹槽）+ 怀抱发光金元宝灵珠 + 细卷灵尾
+        // 子鼠。耳廓内凹，双手托珠。
         vec3 ep = sym - vec3(0.41, 0.72, -0.02);
         ep.xy = rot2(-0.22 + wiggle * 0.5) * ep.xy;
-        float outerEar = sdEllipsoid(ep, vec3(0.26, 0.26, 0.095));
-        float innerScoop = sdEllipsoid(ep - vec3(0.0, 0.0, 0.085), vec3(0.18, 0.18, 0.065));
+        float outerEar = sdEllipsoid(ep, vec3(0.26, 0.26, 0.12));
+        float innerScoop = sdEllipsoid(ep - vec3(0.0, 0.0, 0.108), vec3(0.18, 0.18, 0.073));
         float ear = smax(outerEar, -innerScoop, 0.035);
         res.x = smin(res.x, ear, 0.09);
 
-        // 怀抱璀璨小金珠
-        float pearl = sdEllipsoid(p - vec3(0.0, -0.26, 0.42), vec3(0.145, 0.125, 0.13));
-        res = opU(res, vec2(pearl, 5.0));
+        float pearl = sdEllipsoid(p - vec3(0.0, -0.408, 0.423), vec3(0.145, 0.125, 0.13));
+        res = opU(res, vec2(pearl, 8.0));
 
-        // 弯曲长鼠尾
-        float tail = sdRoundCone(p, vec3(0.0, -0.52, -0.32), vec3(0.28 + wag, -0.44, -0.56), 0.048, 0.030);
-        tail = smin(tail, sdRoundCone(p, vec3(0.28 + wag, -0.44, -0.56), vec3(0.42 + wag, -0.16, -0.46), 0.030, 0.018), 0.06);
-        res = opSmoothU(res, vec2(tail, 3.0), 0.05);
+        vec3 tp = p - vec3(0.265, -0.32, -0.34);
+        tp.z += 0.20 * tp.x;
+        float radius = 0.297 + wag * 0.27;
+        float tail = sdTorus(tp.xzy, vec2(radius, 0.028));
+        tail = max(tail, -tp.x);
+        float root = sdCapsule(tp, vec3(0.0, -radius, 0.0), vec3(-0.17, -0.23, 0.0), 0.028);
+        tail = min(tail, min(root, sdSphere(tp - vec3(0.0, radius, 0.0), 0.028)));
+        res = opSmoothU(res, vec2(tail, 3.0), 0.03);
     } else if (uMascotId == 1) {
-        // 🐮 丑牛：优雅弯月双玉角 + 奶油大萌嘴套 + 精致鎏金小鼻环 + 侧伸小牛耳
+        // 丑牛
         float muzzle = sdEllipsoid(p - vec3(0.0, 0.21, 0.36), vec3(0.27, 0.17, 0.18));
         res.x = smin(res.x, muzzle, 0.10);
         // 侧伸圆萌牛耳
@@ -504,47 +418,37 @@ vec2 mapMascot(vec3 p) {
         // 优雅弯月玉角
         float h1 = sdRoundCone(sym, vec3(0.24, 0.68, 0.02), vec3(0.45, 0.86, 0.06), 0.078, 0.052);
         float h2 = sdRoundCone(sym, vec3(0.45, 0.86, 0.06), vec3(0.37, 1.05, 0.09), 0.052, 0.020);
-        res = opSmoothU(res, vec2(smin(h1, h2, 0.06), 2.0), 0.04);
+        res = opSmoothU(res, vec2(smin(h1, h2, 0.06), 5.0), 0.04);
         // 精致鎏金小鼻环
-        vec3 np = p - vec3(0.0, 0.12, 0.51);
+        vec3 np = p - vec3(0.0, 0.128, 0.53);
         np.yz = rot2(1.57) * np.yz;
         float ring = sdTorus(np, vec2(0.075, 0.020));
         res = opU(res, vec2(ring, 5.0));
         // 额头一撮呆萌卷毛
         float tuft = sdEllipsoid(p - vec3(0.0, 0.77, 0.12), vec3(0.11, 0.09, 0.10));
         res = opSmoothU(res, vec2(tuft, 3.0), 0.05);
-        wantNose = false;
-        noseY = -0.10;
-        noseZ = 0.52;
+        noseZ = 0.0;
     } else if (uMascotId == 2) {
-        // 🐯 寅虎：圆萌虎耳 + 额头精致发光「王」字纹 + 粗圆傲娇大虎尾
+        // 寅虎。圆耳、弯尾，额纹在着色阶段绘制。
         vec3 ep = sym - vec3(0.35, 0.72, -0.02);
         float outerEar = sdEllipsoid(ep, vec3(0.165, 0.165, 0.09));
         float innerEar = sdEllipsoid(ep - vec3(0.0, 0.0, 0.07), vec3(0.10, 0.10, 0.06));
         res.x = smin(res.x, smax(outerEar, -innerEar, 0.025), 0.07);
 
-        // 额头立体微发光「王」字（贴合额头弧面，绝不突兀！）
-        vec3 wp = p - vec3(0.0, 0.61, 0.405);
-        wp.yz = rot2(-0.22) * wp.yz;
-        float w1 = sdBox(wp - vec3(0.0, 0.068, 0.0), vec3(0.095, 0.016, 0.018)) - 0.008;
-        float w2 = sdBox(wp - vec3(0.0, 0.0, 0.01), vec3(0.076, 0.015, 0.018)) - 0.008;
-        float w3 = sdBox(wp - vec3(0.0, -0.068, 0.012), vec3(0.095, 0.016, 0.018)) - 0.008;
-        float w4 = sdBox(wp - vec3(0.0, 0.0, 0.008), vec3(0.016, 0.072, 0.018)) - 0.008;
-        float wang = min(min(w1, w2), min(w3, w4));
-        res = opU(res, vec2(wang, 5.0));
-
-        // 粗圆傲娇虎尾
-        float tail = sdRoundCone(p, vec3(0.0, -0.50, -0.32), vec3(0.24 + wag, -0.34, -0.56), 0.072, 0.062);
-        tail = smin(tail, sdRoundCone(p, vec3(0.24 + wag, -0.34, -0.56), vec3(0.30 + wag, -0.05, -0.50), 0.062, 0.052), 0.07);
-        res.x = smin(res.x, tail, 0.07);
+        vec3 tp = p - vec3(0.125, -0.21, -0.251);
+        tp.z += 0.36 * tp.x;
+        float tail = sdTorus(tp.xzy, vec2(0.38 + wag * 0.28, 0.069));
+        tail = max(tail, max(-tp.x, tp.y));
+        float tip = sdSphere(tp - vec3(0.38 + wag * 0.28, 0.0, 0.0), 0.069);
+        res.x = smin(res.x, min(tip, tail), 0.04);
     } else if (uMascotId == 3) {
-        // 🐰 卯兔：爆款左立右微折软萌大长兔耳（带柔美内耳凹槽）+ 超蓬松大棉球尾！
+        // 卯兔。左耳直立，右耳前折。
         // 左耳高高微弧翘起
         float leftE = sdRoundCone(p, vec3(-0.18, 0.70, 0.0), vec3(-0.26 - wiggle * 0.4, 1.28, 0.04), 0.125, 0.088);
         float leftScoop = sdRoundCone(p, vec3(-0.18, 0.76, 0.085), vec3(-0.25 - wiggle * 0.4, 1.22, 0.115), 0.070, 0.048);
         leftE = smax(leftE, -leftScoop, 0.028);
 
-        // 右耳从半腰俏皮垂折（超级软萌！）
+        // 右耳从中段向前折。
         float rightUp = sdRoundCone(p, vec3(0.18, 0.70, 0.0), vec3(0.27 + wiggle * 0.3, 1.08, 0.04), 0.125, 0.095);
         float rightTip = sdRoundCone(p, vec3(0.27 + wiggle * 0.3, 1.08, 0.04), vec3(0.50 + wiggle * 0.4, 0.90, 0.18), 0.095, 0.078);
         float rightE = smin(rightUp, rightTip, 0.08);
@@ -557,7 +461,7 @@ vec2 mapMascot(vec3 p) {
         float tail = sdSphere(p - vec3(0.0, -0.48, -0.44), 0.165);
         res = opSmoothU(res, vec2(tail, 2.0), 0.06);
     } else if (uMascotId == 6) {
-        // 🐴 午马：精致独角兽感 Q 萌小马 + 丝滑波浪流光鬃毛 + 竖直灵耳 + 飞扬马尾！
+        // 午马
         float muzzle = sdEllipsoid(p - vec3(0.0, 0.23, 0.37), vec3(0.22, 0.15, 0.21));
         res.x = smin(res.x, muzzle, 0.12);
         // 竖直精致小马耳（带柔美内凹槽）
@@ -565,7 +469,7 @@ vec2 mapMascot(vec3 p) {
         float earScoop = sdRoundCone(sym, vec3(0.23, 0.74, 0.065), vec3(0.30, 0.98 + wiggle * 0.4, 0.075), 0.046, 0.018);
         res.x = smin(res.x, smax(ear, -earScoop, 0.022), 0.08);
 
-        // 额头丝滑流光卷刘海 + 脑后三层波浪大鬃毛（超级飘逸！）
+        // 前额刘海和鬃毛。
         float bang = sdRoundCone(p, vec3(0.0, 0.77, 0.14), vec3(0.14, 0.66, 0.35), 0.11, 0.045);
         float m1 = sdRoundCone(p, vec3(0.0, 0.78, -0.02), vec3(0.0, 0.68, -0.34), 0.135, 0.085);
         float m2 = sdRoundCone(p, vec3(0.0, 0.56, -0.26), vec3(0.0, 0.32, -0.46), 0.13, 0.075);
@@ -577,54 +481,52 @@ vec2 mapMascot(vec3 p) {
         float tail = sdRoundCone(p, vec3(0.0, -0.44, -0.34), vec3(wag, -0.32, -0.66), 0.095, 0.115);
         tail = smin(tail, sdRoundCone(p, vec3(wag, -0.32, -0.66), vec3(wag * 1.4, -0.60, -0.76), 0.110, 0.032), 0.08);
         res = opSmoothU(res, vec2(tail, 3.0), 0.06);
-        noseY = -0.10;
-        noseZ = 0.54;
+        noseZ = 0.0;
     } else if (uMascotId == 7) {
-        // 🐑 未羊：蓬松错落云朵卷毛头顶 + 饱满圆润螺旋大卷羊角 + 软萌垂耳！
+        // 未羊
         float cloud = sdSphere(p - vec3(0.0, 0.80, 0.14), 0.165);
         cloud = smin(cloud, sdSphere(sym - vec3(0.15, 0.77, 0.12), 0.135), 0.055);
         cloud = smin(cloud, sdSphere(sym - vec3(0.24, 0.70, 0.04), 0.115), 0.055);
         cloud = smin(cloud, sdSphere(p - vec3(0.0, 0.83, -0.02), 0.160), 0.060);
         res = opSmoothU(res, vec2(cloud, 2.0), 0.035);
 
-        // 饱满圆润对称螺旋卷羊角
-        float h1 = sdRoundCone(sym, vec3(0.28, 0.68, -0.02), vec3(0.49, 0.80, -0.06), 0.105, 0.088);
-        float h2 = sdRoundCone(sym, vec3(0.49, 0.80, -0.06), vec3(0.58, 0.56, -0.08), 0.088, 0.072);
-        float h3 = sdRoundCone(sym, vec3(0.58, 0.56, -0.08), vec3(0.48, 0.39, 0.08), 0.072, 0.048);
-        float horn = smin(h1, smin(h2, h3, 0.055), 0.055);
-        res = opSmoothU(res, vec2(horn, 3.0), 0.035);
+        vec3 hp = sym - vec3(0.48, 0.615, 0.0);
+        float horn = sdTorus(hp.xzy, vec2(0.155, 0.082 + 0.13 * hp.y));
+        float curl = sdSphere(hp - vec3(0.0, -0.045, 0.07), 0.086);
+        res = opSmoothU(res, vec2(smin(horn, curl, 0.035), 5.0), 0.035);
 
         // 软萌小垂耳
-        float ear = sdRoundCone(sym, vec3(0.41, 0.41, 0.04), vec3(0.54, 0.25, 0.08), 0.072, 0.052);
+        float ear = sdRoundCone(sym, vec3(0.41, 0.41, 0.04), vec3(0.59, 0.295, 0.10), 0.087, 0.065);
         res.x = smin(res.x, ear, 0.06);
         float tail = sdSphere(p - vec3(0.0, -0.48, -0.40), 0.13);
         res = opSmoothU(res, vec2(tail, 2.0), 0.05);
     } else if (uMascotId == 8) {
-        // 🐵 申猴：大招风圆耳 + 悬浮发光齐天金箍（带璀璨额心宝石！）+ 卷曲俏皮猴尾
-        vec3 ep = sym - vec3(0.48, 0.38, -0.02);
+        // 申猴
+        vec3 ep = sym - vec3(0.54, 0.38, -0.02);
         float outerEar = sdEllipsoid(ep, vec3(0.165, 0.185, 0.085));
         float innerEar = sdEllipsoid(ep - vec3(0.0, 0.0, 0.065), vec3(0.105, 0.12, 0.055));
         res.x = smin(res.x, smax(outerEar, -innerEar, 0.028), 0.07);
 
         // 悬浮发光齐天金箍 + 额心星辉宝石
-        vec3 hp = p - vec3(0.0, 0.80 + sin(t * 2.8) * 0.02, 0.02);
+        vec3 hp = p - vec3(0.0, 0.86 + sin(t * 2.8) * 0.02, 0.02);
         hp.yz = rot2(0.12) * hp.yz;
         float circlet = sdTorus(hp, vec2(0.31, 0.030));
         float jewel = sdEllipsoid(hp - vec3(0.0, 0.02, 0.31), vec3(0.062, 0.078, 0.052));
         res = opU(res, vec2(smin(circlet, jewel, 0.025), 5.0));
 
-        // 卷曲灵动猴尾
-        float tail = sdRoundCone(p, vec3(0.0, -0.50, -0.32), vec3(0.30 + wag, -0.42, -0.56), 0.048, 0.040);
-        tail = smin(tail, sdRoundCone(p, vec3(0.30 + wag, -0.42, -0.56), vec3(0.38 + wag, -0.08, -0.50), 0.040, 0.034), 0.06);
-        tail = smin(tail, sdRoundCone(p, vec3(0.38 + wag, -0.08, -0.50), vec3(0.24 + wag, 0.02, -0.42), 0.034, 0.026), 0.05);
-        res.x = smin(res.x, tail, 0.06);
+        vec3 tp = p - vec3(0.42 + wag * 0.32, -0.298, -0.37);
+        float curl = sdTorus(tp.xzy, vec2(0.19, 0.042));
+        curl = max(curl, min(-tp.x, -tp.y));
+        float end = sdCapsule(tp, vec3(-0.19, 0.0, 0.0), vec3(-0.12, -0.078, 0.0), 0.041);
+        float stem = sdRoundCone(p, vec3(0.0, -0.55, -0.26), vec3(0.42 + wag * 0.32, -0.488, -0.37), 0.06, 0.042);
+        res.x = smin(res.x, smin(stem, min(curl, end), 0.025), 0.06);
     } else if (uMascotId == 9) {
-        // 🐔 酉鸡：元气三瓣软萌鸡冠 + 圆润小尖喙 + 两侧贴身小萌翼 + 三片扇形翘尾羽！
+        // 酉鸡
         float c1 = sdEllipsoid(p - vec3(0.0, 0.83, 0.14), vec3(0.078, 0.145, 0.105));
         float c2 = sdEllipsoid(p - vec3(0.0, 0.88, -0.01), vec3(0.082, 0.175, 0.115));
         float c3 = sdEllipsoid(p - vec3(0.0, 0.80, -0.15), vec3(0.075, 0.135, 0.100));
         float comb = smin(c1, smin(c2, c3, 0.07), 0.07);
-        res = opSmoothU(res, vec2(comb, 3.0), 0.04);
+        res = opSmoothU(res, vec2(comb, 7.0), 0.04);
 
         // 圆润可爱小喙
         float beak = sdRoundCone(p, vec3(0.0, 0.29, 0.40), vec3(0.0, 0.25, 0.56), 0.078, 0.024);
@@ -632,28 +534,26 @@ vec2 mapMascot(vec3 p) {
 
         // 振翅小萌翼
         float flap = sin(t * 4.5) * 0.08;
-        float wing = sdEllipsoid(sym - vec3(0.42, -0.26 + flap, -0.02), vec3(0.11, 0.22, 0.14));
+        float wing = sdEllipsoid(sym - vec3(0.338, -0.32 + flap, 0.025), vec3(0.11, 0.22, 0.14));
         res = opSmoothU(res, vec2(wing, 3.0), 0.07);
 
         // 三片扇形高翘尾羽
-        float fMid = sdRoundCone(p, vec3(0.0, -0.44, -0.34), vec3(0.0, -0.02, -0.68), 0.072, 0.048);
-        float fSide = sdRoundCone(sym, vec3(0.04, -0.44, -0.34), vec3(0.24, -0.10, -0.64), 0.065, 0.042);
+        float fMid = sdRoundCone(p, vec3(0.0, -0.44, -0.34), vec3(0.0, -0.065, -0.61), 0.079, 0.090);
+        float fSide = sdRoundCone(sym, vec3(0.04, -0.44, -0.34), vec3(0.26, -0.14, -0.60), 0.070, 0.080);
         res = opSmoothU(res, vec2(smin(fMid, fSide, 0.06), 3.0), 0.06);
-        wantSmile = false;
-        wantNose = false;
+        noseZ = 0.0;
     } else if (uMascotId == 10) {
-        // 🐶 戌狗：超治愈丝滑大垂耳 + 软萌小嘴套 + 欢快摇摆小翘尾！
-        float ear = sdRoundCone(sym, vec3(0.36, 0.62, 0.02), vec3(0.50 + wiggle * 0.35, 0.18, 0.09), 0.125, 0.115);
-        res.x = smin(res.x, ear, 0.10);
+        // 戌狗
+        float ear = sdRoundCone(sym, vec3(0.405, 0.602, 0.115), vec3(0.553 + wiggle * 0.35, 0.198, 0.186), 0.13, 0.145);
+        res = opSmoothU(res, vec2(ear, 3.0), 0.035);
         float muzzle = sdEllipsoid(p - vec3(0.0, 0.24, 0.37), vec3(0.19, 0.13, 0.15));
         res.x = smin(res.x, muzzle, 0.09);
         float tail = sdRoundCone(p, vec3(0.0, -0.48, -0.34), vec3(wag * 1.5, -0.18, -0.56), 0.072, 0.052);
         res.x = smin(res.x, tail, 0.07);
-        noseY = -0.07;
         noseZ = 0.50;
     } else {
-        // 🐷 亥猪：软萌前折扇形大猪耳 + 无缝融出粉嫩椭圆猪鼻（带凹雕双鼻孔！）+ 螺旋卷尾
-        vec3 ep = sym - vec3(0.40, 0.66, 0.08);
+        // 亥猪
+        vec3 ep = sym - vec3(0.411, 0.692, 0.14);
         ep.yz = rot2(0.45) * ep.yz;
         ep.xy = rot2(-0.32 + wiggle * 0.4) * ep.xy;
         float ear = sdEllipsoid(ep, vec3(0.20, 0.15, 0.072));
@@ -666,21 +566,14 @@ vec2 mapMascot(vec3 p) {
         res = opSmoothU(res, vec2(snout, 6.0), 0.05);
 
         // 背后小卷卷猪尾
-        vec3 tp = p - vec3(0.0, -0.44, -0.43);
+        vec3 tp = p - vec3(0.0, -0.44, -0.376);
         tp.yz = rot2(1.45) * tp.yz;
         float tail = sdTorus(tp, vec2(0.078, 0.028));
         res = opSmoothU(res, vec2(tail, 6.0), 0.04);
-        wantNose = false;
-        noseY = -0.14;
-        noseZ = 0.47;
+        noseZ = 0.0;
     }
 
-    // 潮流微发光小围脖 & 宝石扣（给盲盒身加满高级设计感）
-    res = addTrendyCollar(p, res, -0.02);
-
-    // 精雕五官
-    res = addKawaiiFaceDetails(p, res, headY, 0.185, 0.03, 0.415, 0.102, noseY, noseZ, wantSmile, wantNose);
-    return res;
+    return addFace(sym, addCollar(p, res), noseZ);
 }
 
 // ─── 四面体法线（仅 4 次 SDF 采样，精准极速） ─────────────────────────────────
@@ -707,145 +600,188 @@ float calcAO(vec3 p, vec3 n) {
         occ += (h - d) * sca;
         sca *= 0.68;
     }
-    return clamp(1.0 - 1.85 * occ, 0.25, 1.0);
+    return clamp(1.0 - 3.5 * occ, 0.25, 1.0);
 }
 
 // ─── 实时柔和软阴影 ──────────────────────────────────────────────────────────
 
 float calcSoftShadow(vec3 ro, vec3 rd) {
     float res = 1.0;
-    float t = 0.04;
-    for (int i = 0; i < 16; ++i) {
+    float t = 0.018;
+    for (int i = 0; i < 10; ++i) {
         float h = mapMascot(ro + rd * t).x;
         res = min(res, 6.5 * h / t);
-        t += clamp(h, 0.04, 0.22);
+        t += clamp(h, 0.022, 0.20);
         if (res < 0.05 || t > 1.8) break;
     }
     return clamp(res, 0.22, 1.0);
 }
 
-// ─── 丝绒空气感喷绘配色（全量取材 MaterialTheme.colorScheme，绝不灰扑扑！） ───
+// 只在射线命中后绘制釉下纹样，避免把纹饰带入步进、法线及阴影采样。
+float oval(vec2 p, vec2 r) {
+    return 1.0 - smoothstep(0.93, 1.07, length(p / r));
+}
 
-void evalMaterial(
-    vec3 p,
-    vec3 n,
-    float matId,
-    out vec3 albedo,
-    out float roughness,
-    out float emissive,
-    out float rimScale
-) {
-    // 温暖清透的奶油珠光底 + 纯正主题主色/辅色/强调色
-    vec3 cream = uCream.rgb;
-    vec3 pri = uPrimary.rgb;
-    vec3 sec = uSecondary.rgb;
-    vec3 acc = uAccent.rgb;
-    vec3 blushTint = mix(acc, vec3(1.0, 0.56, 0.66), 0.45);
+float diamond(vec2 p, vec2 r) {
+    vec2 d = abs(p / r);
+    return 1.0 - smoothstep(0.9, 1.1, d.x + d.y);
+}
 
-    roughness = 0.56; // 高级潮玩哑光丝绒陶瓷，无廉价塑料大白斑！
-    emissive = 0.0;
-    rimScale = 0.85;
-
-    if (matId < 1.5) {
-        // 主体：清透丝绒潮玩双色渐变（头顶到身底温柔晕染，像高端涂装手办）
-        float gradY = smoothstep(-0.65, 0.78, p.y);
-        albedo = mix(mix(pri, cream, 0.24), mix(pri, sec, 0.28), gradY);
-
-        // 奶油白圆肚皮柔边喷涂（无生硬拼接边界）
-        if (uMascotId != 4 && uMascotId != 5) {
-            float bellyMask = 1.0 - smoothstep(0.18, 0.34, length((p - vec3(0.0, -0.34, 0.30)) * vec3(1.15, 0.92, 1.45)));
-            albedo = mix(albedo, cream, bellyMask * 0.88);
-        } else {
-            // 龙与蛇的奶油腹侧柔和渐变
-            float underbelly = smoothstep(0.10, 0.55, p.z) * smoothstep(0.15, -0.25, p.y);
-            albedo = mix(albedo, cream, underbelly * 0.62);
+vec3 paintedGlaze(vec3 p) {
+    vec3 q = vec3(abs(p.x), p.yz);
+    vec3 milk = uCream.rgb;
+    vec3 ink = mix(uInk.rgb, uSecondary.rgb, 0.23);
+    vec3 rose = vec3(1.0, 0.46, 0.49);
+    float wash = smoothstep(0.38, 0.92, p.y) * 0.46 + smoothstep(0.12, 0.6, -p.z) * 0.27;
+    vec3 color = mix(uPrimary.rgb, uSecondary.rgb, wash);
+    if (p.y < 0.0) {
+        if (uMascotId == 4 || uMascotId == 5) {
+            float band = (1.0 - smoothstep(-0.68, -0.55, p.y)) * smoothstep(0.26, 0.41, p.z);
+            color = mix(color, milk, band);
+            float angle = atan(p.x, p.z + 0.0001);
+            float scale = diamond(vec2(fract(angle * (16.0 / 6.2831853)) - 0.5, p.y + 0.59), vec2(0.32, 0.048));
+            scale *= smoothstep(0.38, 0.43, length(p.xz));
+            color = mix(color, uAccent.rgb, scale);
+        } else if (p.z > 0.0) {
+            float belly = oval(p.xy + vec2(0.0, 0.445), vec2(0.235, 0.273));
+            color = mix(color, milk, belly * smoothstep(0.11, 0.22, p.z));
+            if (p.y < -0.48 && p.z > 0.25) {
+                vec2 foot = q.xy - vec2(0.218, -0.625);
+                float sole = oval(foot, vec2(0.109, 0.102)) * smoothstep(0.27, 0.32, p.z);
+                color = mix(color, milk, sole);
+                float pad = oval(foot + vec2(0.0, 0.033), vec2(0.06, 0.046));
+                float toes = oval(vec2(abs(foot.x) - 0.043, foot.y - 0.044), vec2(0.025, 0.03));
+                bool hoof = uMascotId == 1 || uMascotId == 6 || uMascotId == 7;
+                if (hoof || uMascotId == 9) {
+                    color = mix(color, uSecondary.rgb, sole);
+                } else {
+                    color = mix(color, mix(rose, milk, 0.35), max(toes, pad) * sole);
+                }
+            }
         }
-
-        // 申猴专属标志性桃心奶油脸罩喷绘
-        if (uMascotId == 8) {
-            vec3 fm = vec3(abs(p.x) - 0.14, p.y - 0.40, p.z - 0.38);
-            float heartTop = 1.0 - smoothstep(0.15, 0.23, length(fm * vec3(1.0, 1.0, 1.6)));
-            float heartBot = 1.0 - smoothstep(0.17, 0.26, length((p - vec3(0.0, 0.27, 0.40)) * vec3(0.82, 1.1, 1.5)));
-            albedo = mix(albedo, cream, clamp(max(heartTop, heartBot), 0.0, 1.0) * 0.92);
+        if (uMascotId == 2 && p.z < -0.3 && p.x > 0.29) {
+            color = mix(color, ink, smoothstep(-0.15, 0.28, cos(42.0*(p.y+0.21))));
         }
-
-        // 寅虎专属脸颊渐变萌虎纹
-        if (uMascotId == 2) {
-            float cheekZone = smoothstep(0.24, 0.38, abs(p.x)) * (1.0 - smoothstep(0.12, 0.28, abs(p.y - 0.33))) * smoothstep(0.05, 0.25, p.z);
-            float stripes = smoothstep(0.25, 0.72, sin(p.y * 52.0));
-            albedo = mix(albedo, mix(sec, uInk.rgb, 0.38), cheekZone * stripes * 0.72);
-        }
-
-        // 丑牛可爱软萌奶牛花斑喷绘 + 奶油嘴套晕染
-        if (uMascotId == 1) {
-            float muzzleMask = 1.0 - smoothstep(0.18, 0.29, length((p - vec3(0.0, 0.21, 0.41)) * vec3(0.85, 1.15, 1.15)));
-            albedo = mix(albedo, cream, muzzleMask * 0.94);
-            float patchSpot = 1.0 - smoothstep(0.16, 0.23, length(p - vec3(-0.28, 0.56, 0.26)));
-            albedo = mix(albedo, sec, patchSpot * 0.75);
-        }
-
-        // 戌狗标志性柴犬萌豆眉 + 奶油小嘴套
-        if (uMascotId == 10) {
-            float brow = 1.0 - smoothstep(0.042, 0.068, length(vec3(abs(p.x) - 0.16, p.y - 0.55, p.z - 0.38)));
-            float muzzle = 1.0 - smoothstep(0.15, 0.24, length((p - vec3(0.0, 0.24, 0.41)) * vec3(0.95, 1.1, 1.2)));
-            albedo = mix(albedo, cream, clamp(max(brow, muzzle), 0.0, 1.0) * 0.92);
-        }
-
-        // 鼠/兔/虎/马/猴 内耳柔和桃粉玉色渐变
-        if (uMascotId == 0 || uMascotId == 3 || uMascotId == 2 || uMascotId == 6 || uMascotId == 8) {
-            float earHeight = smoothstep(0.62, 0.88, p.y) * smoothstep(0.10, 0.25, abs(p.x)) * smoothstep(0.02, 0.10, p.z);
-            albedo = mix(albedo, blushTint, earHeight * 0.65);
-        }
-
-        // 统一柔和空气感云朵腮红（直接喷涂在眼角斜下方，萌度爆表！）
-        float headCenterY = (uMascotId == 4) ? 0.42 : 0.36;
-        vec3 blushPos = vec3(abs(p.x) - 0.285, p.y - (headCenterY - 0.085), p.z - 0.355);
-        float blush = 1.0 - smoothstep(0.055, 0.135, length(blushPos * vec3(0.88, 1.25, 1.1)));
-        albedo = mix(albedo, blushTint, blush * 0.72);
-    } else if (matId < 2.5) {
-        // 温润羊脂奶油白（羊云朵毛、兔棉球尾、牛玉角）
-        albedo = cream;
-        roughness = 0.48;
-        rimScale = 0.75;
-    } else if (matId < 3.5) {
-        // 主题强调色部件（龙角、马鬃毛、鸡冠、潮流能量围巾、螺旋羊角）
-        float tip = smoothstep(0.15, 1.05, p.y);
-        albedo = mix(sec, acc, 0.52 + tip * 0.35);
-        roughness = 0.34;
-        emissive = 0.12 + uAnim.x * 0.22;
-        rimScale = 1.15;
-    } else if (matId < 4.5) {
-        // 镜面黑曜石水灵大眼（带底部星光虹膜反光 + 大小双颗月牙高光点！）
-        float headCenterY = (uMascotId == 4) ? 0.42 : 0.36;
-        vec3 ep = vec3(abs(p.x) - 0.185, p.y - (headCenterY + 0.03), p.z - 0.415);
-        albedo = uInk.rgb * 0.35;
-        // 瞳孔底部一抹主题霓虹星光虹膜反光
-        float irisArc = smoothstep(-0.085, -0.025, ep.y) * (1.0 - smoothstep(-0.025, 0.02, ep.y)) * smoothstep(0.02, 0.075, ep.z);
-        albedo += mix(pri, acc, 0.45) * irisArc * 0.65;
-
-        // 左上大高光点 + 右下小星光点（让眼睛瞬间活起来！）
-        float sideSign = p.x >= 0.0 ? 1.0 : -1.0;
-        vec2 eyeUv = vec2((p.x - sideSign * 0.185), p.y - (headCenterY + 0.03));
-        float bigSpark = 1.0 - smoothstep(0.024, 0.036, length(eyeUv - vec2(-0.028, 0.034)));
-        float smallSpark = 1.0 - smoothstep(0.011, 0.020, length(eyeUv - vec2(0.026, -0.024)));
-        float spark = clamp(bigSpark + smallSpark * 0.85, 0.0, 1.0) * smoothstep(0.01, 0.04, ep.z);
-        albedo = mix(albedo, vec3(1.0), spark);
-        roughness = 0.05;
-        emissive = spark * 0.92;
-        rimScale = 0.35;
-    } else if (matId < 5.5) {
-        // 赛博璀璨发光能量件（龙珠、齐天金箍、额头王字、小皇冠、金元宝、宝石扣）
-        albedo = mix(acc, vec3(1.0, 0.96, 0.88), 0.25);
-        roughness = 0.12;
-        emissive = 0.52 + uAnim.x * 0.55;
-        rimScale = 1.45;
-    } else {
-        // 精致软萌小鼻头 / 猪鼻 / 鸡喙 / 小舌头
-        albedo = (uMascotId == 9) ? mix(acc, vec3(1.0, 0.74, 0.34), 0.45) : blushTint;
-        roughness = 0.28;
-        emissive = 0.08;
-        rimScale = 0.65;
+        return color;
     }
+
+    if (uMascotId == 0 || uMascotId == 2 || uMascotId == 8) {
+        vec2 c = uMascotId == 8 ? vec2(0.54, 0.38) : vec2(uMascotId == 0 ? 0.41 : 0.35, 0.72);
+        float r = uMascotId == 0 ? 0.182 : 0.107;
+        float ear = oval(q.xy - c, vec2(r)) * (1.0 - smoothstep(0.07, 0.115, p.z));
+        color = mix(color, mix(rose, milk, 0.32), ear * smoothstep(-0.02, 0.015, p.z));
+    }
+    if (uMascotId == 3 || uMascotId == 6 || uMascotId == 11) {
+        float ear = smoothstep(0.70, 0.89, p.y) * smoothstep(0.0, 0.065, p.z);
+        if (uMascotId == 11) ear = smoothstep(0.316, 0.5, q.x) * smoothstep(0.5, 0.68, q.y);
+        color = mix(color, mix(rose, milk, 0.32), ear);
+    }
+    if (q.z <= 0.0) return color;
+    vec3 unpainted = color;
+
+    // 各生肖的脸谱、额纹与口鼻。
+    vec2 uv = q.xy;
+    float muzzle = oval(uv - vec2(0.047, 0.244), vec2(0.119, 0.098));
+    if (uMascotId == 8) {
+        muzzle = max(oval(uv - vec2(0.174, 0.398), vec2(0.22, 0.202)),
+                     oval(uv - vec2(0.0, 0.255), vec2(0.327, 0.175)));
+    } else if (uMascotId == 2) {
+        vec2 f = uv - vec2(0.0, 0.624);
+        float bars = max(oval(f, vec2(0.094, 0.022)), oval(vec2(f.x, abs(f.y)-0.076), vec2(0.128, 0.023)));
+        float stripe = oval(vec2(q.x - 0.51, abs(q.y - 0.366 - 0.29 * (q.x - 0.42)) - 0.063), vec2(0.153, 0.032));
+        color = mix(color, ink, max(stripe, max(bars, oval(f, vec2(0.023, 0.105)))));
+        muzzle = oval(uv - vec2(0.068, 0.225), vec2(0.151, 0.112));
+    } else if (uMascotId == 1 || uMascotId == 6 || uMascotId == 4) {
+        if (uMascotId == 1) {
+            float spot = oval(p.xy - vec2(-0.288, 0.52), vec2(0.197, 0.227));
+            color = mix(color, uSecondary.rgb, spot);
+        }
+        if (uMascotId == 6) {
+            color = mix(color, milk, diamond(uv - vec2(0.0, 0.49), vec2(0.079, 0.19)));
+        }
+        if (uMascotId == 4) {
+            float crest = diamond(uv - vec2(0.0, 0.632), vec2(0.077, 0.121));
+            float fin = diamond(uv - vec2(0.108, 0.598 + q.x * 0.28), vec2(0.040, 0.056));
+            color = mix(color, uAccent.rgb, max(crest, fin));
+            color = mix(color, milk, oval(vec2(q.x-0.2, q.y-0.51-0.32*(q.x-0.2)), vec2(0.081, 0.024)));
+        }
+        muzzle = oval(uv - vec2(0.0, 0.211), vec2(uMascotId == 1 ? 0.269 : 0.213, 0.139));
+    } else if (uMascotId == 5 || uMascotId == 9 || uMascotId == 11) {
+        muzzle = uMascotId == 5 ? 1.0 - smoothstep(0.23, 0.26, q.y + q.x * 0.13) : 0.0;
+    } else if (uMascotId == 10) {
+        muzzle = max(oval(uv - vec2(0.0, 0.221), vec2(0.224, 0.132)),
+                     oval(uv - vec2(0.209, 0.523), vec2(0.056, 0.027)));
+    }
+    color = mix(color, milk, muzzle);
+    float blush = length((uv - vec2(0.327, 0.251)) / vec2(0.102, 0.062));
+    color = mix(color, rose, (1.0 - smoothstep(0.22, 1.12, blush)) * 0.56);
+    if (uMascotId == 1 || uMascotId == 6 || uMascotId == 4) {
+        float nostril = oval(uv - vec2(0.084, 0.278), vec2(0.023, 0.028));
+        color = mix(color, ink, nostril);
+    }
+    if (uMascotId != 9 && uMascotId != 11 && uMascotId != 1) {
+        bool wide = uMascotId == 4 || uMascotId == 5 || uMascotId == 6;
+        vec2 m = uv - (wide ? vec2(0.0, 0.318) : vec2(0.043, 0.27));
+        float smile = abs(length(m) - (wide ? 0.119 : 0.043));
+        float line = (1.0 - smoothstep(0.006, 0.014, smile)) * (1.0 - smoothstep(-0.004, 0.008, m.y + (wide ? 0.076 : 0.0)));
+        color = mix(color, ink, line);
+    }
+    return mix(unpainted, color, smoothstep(0.0, 0.17, q.z));
+}
+
+vec3 shadeMaterial(vec3 p, vec3 N, vec3 V, float id, float ao, float visibility) {
+    vec3 L = normalize(keyDirection);
+    vec3 R = reflect(-V, N);
+    float edge = 1.0 - clamp(dot(N, V), 0.0, 1.0);
+    float rim = edge * edge;
+    float key = clamp(0.54 + 0.53 * dot(N, L), 0.0, 1.0);
+    float spec = clamp(dot(N, normalize(L+V)), 0.0, 1.0);
+    vec3 light = mix(vec3(1.0), uKeyLight.rgb, 0.5);
+    vec3 tint = mix(uShadow.rgb, uAmbient.rgb, 0.5+0.5*N.y);
+    vec3 bounce = mix(vec3(0.87, 0.88, 1.0), tint, 0.22);
+    vec3 edgeLight = mix(uRimLight.rgb, vec3(0.92, 1.0, 1.0), 0.61);
+    float strip = smoothstep(0.70, 0.96, R.x) * smoothstep(-0.65, 0.25, R.y);
+
+    if (id == 4.0) {
+        // 同方向的双眼眼神光，随眨眼一起收窄。
+        vec2 uv = vec2(p.x - sign(p.x)*eyeCenter.x, p.y - eyeCenter.y);
+        uv /= vec2(0.085, 0.099);
+        float iris = oval(uv - vec2(0.0, -0.29), vec2(0.82, 0.64)) * smoothstep(0.14, 0.85, -uv.y);
+        float spark = oval(uv - vec2(-0.24, 0.34), vec2(0.262, 0.229));
+        spark += oval(uv - vec2(0.28, -0.33), vec2(0.113, 0.098)) * 0.86;
+        vec3 glass = uInk.rgb + mix(uPrimary.rgb, uAccent.rgb, 0.32)*iris*0.70;
+        glass += 0.17*strip + rim*edgeLight*0.22 + pow(spec, 55.0)*0.15;
+        return mix(mix(glass, vec3(1.0), spark), uInk.rgb, uTransform.w);
+    }
+    if (id == 5.0) {
+        // 金属反射棚顶、深色地平线和底部暖反光。
+        float band = smoothstep(-0.25, 0.04, R.y) - smoothstep(0.04, 0.19, R.y);
+        vec3 gold = mix(uAccent.rgb * vec3(0.73, 0.51, 0.32), uAccent.rgb, 0.57 + 0.4*R.y - 0.58*band);
+        gold += vec3(0.26, 0.34, 0.51)*(smoothstep(0.32, 0.62, R.y) + 0.6*rim + strip);
+        return gold * ao + pow(spec, 48.0) * light + 0.20*uAnim.x;
+    }
+    if (id == 8.0) {
+        vec3 jewel = mix(uSecondary.rgb, uPrimary.rgb, smoothstep(-0.73, 0.88, -R.y));
+        float glow = smoothstep(0.22, 1.0, -R.y);
+        return jewel * (0.79+0.25*uAnim.x) + vec3(0.7, 1.0, 1.0)*(glow*0.5+rim*0.72)
+            + light*pow(spec, 86.0) + 0.45*strip;
+    }
+
+    vec3 base = uPrimary.rgb;
+    if (id == 1.0) base = paintedGlaze(p);
+    if (id == 2.0) base = uCream.rgb;
+    if (id == 3.0) base = uSecondary.rgb;
+    if (id == 6.0) {
+        base = uInk.rgb;
+        if (uMascotId == 9) base = vec3(1.0, 0.46, 0.06);
+        if (uMascotId == 3 || uMascotId == 11 || uMascotId == 5) base = vec3(1.0, 0.38, 0.48);
+    }
+    if (id == 7.0) base = vec3(0.90, 0.16, 0.22);
+
+    vec3 diffuse = base * (bounce*0.55 + light*0.60*key*mix(0.42, 1.0, visibility));
+    float silk = 0.10*pow(spec, 10.0) + 0.09*pow(spec, 88.0);
+    vec3 sheen = silk*light*visibility + (strip*0.14 + rim*mix(0.29, 0.52, uIsDark))*edgeLight;
+    return (diffuse + sheen) * ao;
 }
 
 void main() {
@@ -874,18 +810,17 @@ void main() {
     localRo /= stretch;
     localRd = normalize(localRd / stretch);
 
-    // 3. 解析包围球早退（约 75% 背景像素直接零开销跳过！）
-    vec3 bsCenter = vec3(0.0, 0.10, 0.0);
-    float bsRadius = 1.48;
-    vec3 oc = localRo - bsCenter;
-    float b = dot(oc, localRd);
-    float c = dot(oc, oc) - bsRadius * bsRadius;
-    float disc = b * b - c;
-    if (disc < 0.0) discard;
-    float sqrtDisc = sqrt(disc);
-    float tNear = max(0.02, -b - sqrtDisc);
-    float tFar = -b + sqrtDisc;
-    if (tFar <= 0.02) discard;
+    // 3. 在形变后的模型空间做盒相交，长耳兔单独留高。收紧双人模式的空白步进区域。
+    vec3 lo = vec3(-0.78, -0.89, -0.86);
+    vec3 hi = vec3(0.78, uMascotId == 3 ? 1.41 : 1.18, 0.72);
+    vec3 invDir = 1.0 / mix(vec3(1e-7), localRd, greaterThan(abs(localRd), vec3(1e-7)));
+    vec3 a = (lo - localRo) * invDir;
+    vec3 b = (hi - localRo) * invDir;
+    vec3 enter = min(a, b);
+    vec3 leave = max(a, b);
+    float tNear = max(0.02, max(enter.x, max(enter.y, enter.z)));
+    float tFar = min(leave.x, min(leave.y, leave.z));
+    if (tNear > tFar) discard;
 
     // 4. SDF 光线步进（最高 54 步，命中即停）
     float t = tNear;
@@ -906,7 +841,7 @@ void main() {
     vec3 hitLocal = localRo + localRd * t;
     vec3 normalLocal = calcNormal(hitLocal);
 
-    // 5. 还原世界空间点与法线，写入精确 gl_FragDepth（与浑天罗盘/粒子真 3D 遮挡穿插！）
+    // 5. 写入世界空间深度，与星盘和粒子共用深度测试。
     vec3 worldOffset = hitLocal * stretch;
     worldOffset.xz = rot2(yaw) * worldOffset.xz;
     vec3 hitWorld = origin + worldOffset * sc;
@@ -915,60 +850,19 @@ void main() {
     float ndcDepth = clipPos.z / max(clipPos.w, 1e-5);
     gl_FragDepth = ndcDepth * 0.5 + 0.5;
 
-    vec3 N = normalize(normalLocal / stretch);
+    vec3 N = normalLocal / stretch;
     N.xz = rot2(yaw) * N.xz;
     N = normalize(N);
     vec3 V = normalize(uCamPos - hitWorld);
 
-    // 6. 潮玩玉瓷 × 柔和影棚三点布光 + 真实 AO + 软阴影 + 玉石透光 SSS + 赛博边缘流光
-    vec3 albedo;
-    float roughness;
-    float emissive;
-    float rimScale;
-    evalMaterial(hitLocal, normalLocal, hit.y, albedo, roughness, emissive, rimScale);
-
-    vec3 L1 = normalize(vec3(0.42, 0.82, 0.62));
-    vec3 L2 = normalize(vec3(-0.74, 0.26, 0.45));
-    vec3 L1Local = L1;
-    L1Local.xz = invYaw * L1Local.xz;
-
-    float ao = calcAO(hitLocal, normalLocal);
-    float shadow = calcSoftShadow(hitLocal + normalLocal * 0.015, normalize(L1Local));
-
-    // 柔和包裹漫反射（绝无刺眼硬边界，呈现泡泡玛特软胶/羊脂玉温润质感）
-    float ndl1 = dot(N, L1);
-    float wrapDiff = clamp((ndl1 + 0.52) / 1.52, 0.0, 1.0);
-    float fillDiff = max(dot(N, L2), 0.0) * 0.34;
-    float hemi = N.y * 0.5 + 0.5;
-    vec3 hemiEnv = mix(uShadow.rgb, uAmbient.rgb, hemi);
-
-    // 哑光丝绒极柔光泽 vs 眼睛/宝石清漆锐利高光
-    vec3 H1 = normalize(L1 + V);
-    float shininess = mix(110.0, 8.0, clamp(roughness, 0.04, 1.0));
-    float specAmt = pow(max(dot(N, H1), 0.0), shininess) * mix(0.95, 0.06, clamp(roughness, 0.0, 1.0));
-    vec3 specular = uKeyLight.rgb * specAmt * shadow;
-
-    // 玉石/软胶边缘透光（耳朵、龙角薄处迎光透出柔美暖光）
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.7);
-    float sss = pow(clamp(dot(V, -L1 + N * 0.45), 0.0, 1.0), 2.5) * 0.24 * (1.0 - roughness * 0.35);
-    vec3 sssCol = mix(albedo, uRimLight.rgb, 0.45) * sss;
-
-    // 赛博霓虹主题边缘描边光（深色璀璨、浅色清透琉璃感）
-    vec3 rimCol = mix(uRimLight.rgb, vec3(1.0), mix(0.28, 0.12, uIsDark)) * fresnel * mix(0.42, 0.88, uIsDark) * rimScale;
-
-    vec3 lit = albedo * (
-        hemiEnv * mix(0.56, 0.44, uIsDark) * ao +
-        uKeyLight.rgb * wrapDiff * mix(0.76, 0.80, uIsDark) * mix(0.62, 1.0, shadow) +
-        uRimLight.rgb * fillDiff * 0.42 * ao
-    );
-
-    vec3 glow = albedo * emissive * mix(0.72, 1.25, uIsDark);
-    vec3 finalColor = lit + specular + sssCol + rimCol + glow;
-
-    // 浅色模式精准控曝保持通透色彩，深色模式留 Bloom 余量
-    float maxCap = mix(1.06, 1.85, uIsDark);
-    finalColor = min(max(finalColor, vec3(0.0)), vec3(maxCap));
-    fragColor = vec4(finalColor, 1.0);
+    vec3 localLight = keyDirection;
+    localLight.xz = invYaw * localLight.xz;
+    float ao = (hit.y == 4.0 || hit.y == 8.0) ? 1.0 : calcAO(hitLocal, normalLocal);
+    float shadow = 1.0;
+    if (hit.y != 4.0 && hit.y != 5.0 && hit.y != 8.0) {
+        shadow = calcSoftShadow(hitLocal + normalLocal * 0.012, normalize(localLight / stretch));
+    }
+    fragColor = vec4(shadeMaterial(hitLocal, N, V, hit.y, ao, shadow), 1.0);
 }
 )";
 
@@ -1000,13 +894,14 @@ void main() {
     vec2 dir = len > 0.0001 ? (screenDir / len) : vec2(1.0, 0.0);
     vec2 normal = vec2(-dir.y, dir.x);
 
-    float halfWidthPx = max(1.15, aSideWidth.y * uPixelRatio * 0.55);
+    float halfWidthPx = max(1.15, abs(aSideWidth.y) * uPixelRatio * 0.55);
     vec2 offsetNdc = normal * (aSideWidth.x * halfWidthPx * 2.0 / uViewport);
 
     gl_Position = clipA;
     gl_Position.xy += offsetNdc * clipA.w;
     vColor = aColor;
-    vEdge = aSideWidth.x;
+    // 末端顶点交换了 aPos 与 aOtherPos，插值边距须保持同向。
+    vEdge = aSideWidth.x * sign(aSideWidth.y);
 }
 )";
 
@@ -1085,12 +980,13 @@ void main() {
         float spikeY = exp(-abs(p.x) * 10.5) * exp(-abs(p.y) * 2.6);
         shape = core + (spikeX + spikeY) * 0.65;
     } else {
-        float ring = exp(-pow((r - 0.58) * 6.5, 2.0));
+        float band = (r - 0.58) * 6.5;
+        float ring = exp(-band * band);
         float center = exp(-r * r * 12.0) * 0.35;
         shape = ring + center;
     }
 
-    float edgeFade = smoothstep(1.0, 0.72, r);
+    float edgeFade = 1.0 - smoothstep(0.72, 1.0, r);
     float alpha = clamp(shape * edgeFade * vBrightness * mix(0.76, 1.0, uIsDark), 0.0, 1.0);
     vec3 brightBase = mix(mix(vColor, vec3(1.0), 0.28), vColor * 1.38, uIsDark);
     vec3 col = brightBase + vec3(0.32) * exp(-r * r * 12.0);
@@ -1134,6 +1030,7 @@ bool GlZodiacRenderer::ensureInitialized() {
     meshKeyLightColorLoc_ = glGetUniformLocation(meshProgram_, "uKeyLightColor");
     meshRimLightColorLoc_ = glGetUniformLocation(meshProgram_, "uRimLightColor");
     meshAmbientTintLoc_ = glGetUniformLocation(meshProgram_, "uAmbientTint");
+    meshContactLoc_ = glGetUniformLocation(meshProgram_, "uContact");
     meshShadowTintLoc_ = glGetUniformLocation(meshProgram_, "uShadowTint");
 
     mascotViewProjLoc_ = glGetUniformLocation(mascotProgram_, "uViewProj");
@@ -1255,7 +1152,7 @@ void GlZodiacRenderer::uploadLines(const Zodiac3DScene& scene) {
     lineExpanded_.clear();
     lineExpanded_.reserve(segCount * 6 * 12);
 
-    auto pushVert = [this](const ZodiacLine3D& v, const ZodiacLine3D& other, float side) {
+    auto pushVert = [this](const ZodiacLine3D& v, const ZodiacLine3D& other, float side, float edge) {
         lineExpanded_.push_back(v.x);
         lineExpanded_.push_back(v.y);
         lineExpanded_.push_back(v.z);
@@ -1267,18 +1164,18 @@ void GlZodiacRenderer::uploadLines(const Zodiac3DScene& scene) {
         lineExpanded_.push_back(v.b);
         lineExpanded_.push_back(v.a);
         lineExpanded_.push_back(side);
-        lineExpanded_.push_back(v.width);
+        lineExpanded_.push_back(v.width * edge);
     };
 
     for (std::size_t i = 0; i < segCount; ++i) {
         const auto& a = scene.lines[i * 2];
         const auto& b = scene.lines[i * 2 + 1];
-        pushVert(a, b, -1.0F);
-        pushVert(a, b, 1.0F);
-        pushVert(b, a, -1.0F);
-        pushVert(a, b, 1.0F);
-        pushVert(b, a, 1.0F);
-        pushVert(b, a, -1.0F);
+        pushVert(a, b, -1.0F, 1.0F);
+        pushVert(a, b, 1.0F, 1.0F);
+        pushVert(b, a, -1.0F, -1.0F);
+        pushVert(a, b, 1.0F, 1.0F);
+        pushVert(b, a, 1.0F, -1.0F);
+        pushVert(b, a, -1.0F, -1.0F);
     }
 
     lineVertexCount_ = static_cast<GLsizei>(segCount * 6);
@@ -1316,7 +1213,10 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
     uploadParticles(scene);
 
     const float aspect = static_cast<float>(width) / static_cast<float>(std::max(1, height));
-    const float fovRad = scene.fovDegrees * kDegToRad;
+    // 窄屏按宽度保留取景空间，网格与 SDF 射线共用同一个投影。
+    const float tanHalfFov = std::tan(scene.fovDegrees * kDegToRad * 0.5F)
+        * std::max(1.0F, 0.48F / std::max(aspect, 0.01F));
+    const float fovRad = 2.0F * std::atan(tanHalfFov);
     const Mat4 proj = Mat4::perspective(fovRad, aspect, 0.15F, 60.0F);
     const Mat4 view = Mat4::lookAt(scene.cameraPos, scene.cameraTarget, scene.cameraUp);
     const Mat4 viewProj = proj * view;
@@ -1340,12 +1240,13 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
         glUniform4fv(meshKeyLightColorLoc_, 1, scene.keyLightColor.data());
         glUniform4fv(meshRimLightColorLoc_, 1, scene.rimLightColor.data());
         glUniform4fv(meshAmbientTintLoc_, 1, scene.ambientTint.data());
+        glUniform2f(meshContactLoc_, std::abs(scene.mascots[0].position.x), scene.mascots[0].bounce);
         glUniform4fv(meshShadowTintLoc_, 1, scene.shadowTint.data());
         glBindVertexArray(meshVao_);
         glDrawElements(GL_TRIANGLES, meshIndexCount_, GL_UNSIGNED_INT, nullptr);
     }
 
-    // 2. GPU 实时 3D SDF 潮玩手办雕刻（写入精确 gl_FragDepth，与罗盘星环完美前后穿插）
+    // 2. 生肖 SDF，写入片元深度。
     const std::uint32_t mascotCount = std::min<std::uint32_t>(scene.mascotCount, Zodiac3DScene::kMaxMascots);
     if (mascotCount > 0) {
         glDisable(GL_CULL_FACE);
@@ -1361,7 +1262,6 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
         });
         const Vec3 camRight = normalize3(cross3(camFwd, scene.cameraUp));
         const Vec3 camUp = normalize3(cross3(camRight, camFwd));
-        const float tanHalfFov = std::tan(fovRad * 0.5F);
 
         glUseProgram(mascotProgram_);
         glUniformMatrix4fv(mascotViewProjLoc_, 1, GL_FALSE, viewProj.m.data());

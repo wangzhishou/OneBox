@@ -236,25 +236,23 @@ void ZodiacMeshBuilder::buildCelestialAstrolabe(
     const float y0 = anim.yOffset;
     const float sc = anim.ringScale;
 
-    const Rgb ringBase = palette.isDark > 0.5F
-        ? mixRgb(palette.primaryContainer, palette.surfaceContainer, 0.35F)
-        : mixRgb(palette.primaryContainer, {0.98F, 0.97F, 1.00F}, 0.42F);
-    const Rgb ringRim = palette.primary;
-    const Rgb accent = palette.tertiary;
-    const Rgb sec = palette.secondary;
+    const Rgb ringBase = mixRgb(palette.primaryContainer, palette.surfaceContainer, 0.32F);
+    const Rgb ringRim = mixRgb(palette.primary, palette.secondary, 0.28F);
+    const Rgb gold = mixRgb({1.0F, 0.69F, 0.24F}, palette.tertiary, 0.18F);
+    const Material baseDiskMat{ringBase, 0.52F, 0.0F, 0.28F};
+    const Material metalRingMat{ringRim, 0.26F, 0.04F, 0.50F};
+    const Material gearMat{gold, 0.2F, 0.08F, 0.48F};
+    const Material glowMat{gold, 0.14F, 0.19F, 0.65F};
 
-    const Material baseDiskMat{ringBase, 0.34F, 0.06F, 0.78F};
-    const Material metalRingMat{ringRim, 0.18F, 0.24F, 1.15F};
-    const Material gearMat{sec, 0.22F, 0.20F, 1.05F};
-    const Material glowMat{accent, 0.12F, 0.72F, 1.35F};
-
-    // 1. 中央玉石太极托盘底座
-    addBeveledDisk({{0.0F, y0, 0.0F}, {0.0F, anim.innerAngleRad, 0.0F}, {sc, sc, sc}}, 0.94F, 0.11F, 0.035F, baseDiskMat, 36);
-    addTorus({{0.0F, y0 + 0.055F * sc, 0.0F}, {0.0F, anim.innerAngleRad, 0.0F}, {sc, sc, sc}}, 0.90F, 0.024F, metalRingMat, 48, 8);
+    // 两层釉面台座，底沿与刻度使用相同的金色嵌线。
+    const Transform3D base{{0.0F, y0, 0.0F}, {}, {sc, 1.0F, sc}};
+    addBeveledDisk(base, 1.39F, 0.126F, 0.046F, baseDiskMat, 72);
+    addTorus({{0.0F, y0 - 0.018F, 0.0F}}, 1.395F * sc, 0.012F, gearMat, 72, 6);
+    addTorus({{0.0F, y0 + 0.062F, 0.0F}}, 1.285F * sc, 0.009F, metalRingMat, 72, 6);
 
     // 2. 中环：十天干精密青铜齿轮环
-    const float midR = 1.46F * sc;
-    addTorus({{0.0F, y0 - 0.04F * sc, 0.0F}, {0.0F, anim.middleAngleRad, 0.0F}, {1.0F, 1.0F, 1.0F}}, midR, 0.038F * sc, gearMat, 56, 8);
+    const float midR = 1.62F * sc;
+    addTorus({{0.0F, y0 - 0.04F * sc, 0.0F}, {0.0F, anim.middleAngleRad, 0.0F}, {1.0F, 1.0F, 1.0F}}, midR, 0.022F * sc, gearMat, 56, 8);
     for (int i = 0; i < 10; ++i) {
         const float a = anim.middleAngleRad + kTau * static_cast<float>(i) / 10.0F;
         const float ca = std::cos(a);
@@ -268,8 +266,8 @@ void ZodiacMeshBuilder::buildCelestialAstrolabe(
     }
 
     // 3. 外环：十二地支悬浮玉璧环 + 12 枚立体玉牌
-    const float outerR = 2.08F * sc;
-    addTorus({{0.0F, y0 - 0.08F * sc, 0.0F}, {0.0F, anim.outerAngleRad, 0.0F}, {1.0F, 1.0F, 1.0F}}, outerR, 0.034F * sc, metalRingMat, 64, 8);
+    const float outerR = anim.outerRadius();
+    addTorus({{0.0F, y0 - 0.08F * sc, 0.0F}, {0.0F, anim.outerAngleRad, 0.0F}, {1.0F, 1.0F, 1.0F}}, outerR, 0.022F * sc, metalRingMat, 64, 8);
 
     const int act = ((anim.activeIndex % 12) + 12) % 12;
     const int sanHeA = (act + 4) % 12;
@@ -296,7 +294,7 @@ void ZodiacMeshBuilder::buildCelestialAstrolabe(
         if (isActive) {
             lift = 0.14F + std::sin(anim.time * 3.0F) * 0.025F;
             plaqueScale = 1.26F;
-            plaqueMat = {palette.primary, 0.18F, 0.35F, 1.35F};
+            plaqueMat = {palette.primary, 0.26F, 0.10F, 0.55F};
             gemMat = glowMat;
         } else if (isPartner || isSanHe || isLiuHe) {
             lift = 0.09F + std::sin(anim.time * 2.6F + static_cast<float>(i)) * 0.02F;
@@ -313,24 +311,13 @@ void ZodiacMeshBuilder::buildCelestialAstrolabe(
         const float py = y0 + (-0.02F + lift) * sc;
         addBeveledDisk(
             {{px, py, pz}, {0.0F, a, 0.0F}, {plaqueScale * sc, plaqueScale * sc, plaqueScale * sc}},
-            0.20F, 0.072F, 0.022F, plaqueMat, 14
+            0.166F, 0.072F, 0.022F, plaqueMat, 18
         );
         addEllipsoid(
             {{px, py + 0.052F * plaqueScale * sc, pz}, {}, {0.064F * plaqueScale * sc, 0.045F * plaqueScale * sc, 0.064F * plaqueScale * sc}},
             gemMat, 7, 10
         );
     }
-
-    // 4. 倾斜悬浮的浑天仪双外星环
-    const float armillaryR = 2.52F * sc;
-    addTorus(
-        {{0.0F, y0 + 0.55F * sc, 0.0F}, {0.48F, anim.time * 0.22F, 0.32F}, {1.0F, 1.0F, 1.0F}},
-        armillaryR, 0.015F * sc, metalRingMat, 64, 6
-    );
-    addTorus(
-        {{0.0F, y0 + 0.55F * sc, 0.0F}, {-0.52F, -anim.time * 0.18F, -0.26F}, {1.0F, 1.0F, 1.0F}},
-        armillaryR * 0.92F, 0.013F * sc, gearMat, 64, 6
-    );
 }
 
 }  // namespace onebox::chinese_zodiac
