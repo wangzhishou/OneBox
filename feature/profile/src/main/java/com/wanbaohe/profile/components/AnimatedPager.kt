@@ -67,6 +67,7 @@ internal fun AnimatedViewPager(
     modifier: Modifier = Modifier,
     pageSize: Dp,
     priceList: List<PayPrice>,
+    selectedPrice: PayPrice? = null,
     onPayPriceSelected: (PayPrice) -> Unit,
 ) {
     // 防止空列表导致崩溃
@@ -74,8 +75,11 @@ internal fun AnimatedViewPager(
         return
     }
 
-    // 确保 initialPage 在有效范围内
-    val safeInitialPage = PayPrice.START_INDEX.coerceIn(0, priceList.size - 1)
+    // 优先定位到外部当前选中档位(切换支付方式过滤档位后仍能选中对应价格), 否则回退首个档位
+    val matchedIndex = selectedPrice?.let { selected ->
+        priceList.indexOfFirst { it == selected }.takeIf { it >= 0 }
+    }
+    val safeInitialPage = (matchedIndex ?: PayPrice.START_INDEX).coerceIn(0, priceList.size - 1)
 
     val pagerState = rememberPagerState(
         initialPage = safeInitialPage,

@@ -27,6 +27,8 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,20 +38,20 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +62,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,6 +77,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -91,17 +95,17 @@ import com.shifenmiao.model.remote.AiEngineConfig
 import com.shifenmiao.model.remote.ExternalDonateChannel
 import com.shifenmiao.model.remote.defaultFossDonateChannels
 import com.shifenmiao.pay.PaymentMethod
+import com.shifenmiao.pay.wechat.WechatPay
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.PersonAdd
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinball
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioUnchecked
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnakeGame
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSlideshow
@@ -113,13 +117,11 @@ import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
-import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
-import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxBottomActionBar
@@ -391,6 +393,11 @@ fun ColumnScope.BuyCoffeeBody(
         }
     }
     val hasPaymentOptions = payComponent.playBillingEnabled || payComponent.getPaymentList().isNotEmpty()
+    val priceList = remember(selectedPayment) {
+        val entries = PayPrice.priceEntries
+        // 微信支付单笔最低 1 元, 直接隐藏低于 1 元的档位避免选后再报错
+        if (selectedPayment is WechatPay) entries.filter { it.price >= 1f } else entries
+    }
     val donateChannels = remember(remoteConfig.fossDonateChannels) {
         remoteConfig.fossDonateChannels
             ?.filter { it.title.isNotBlank() && it.url.isNotBlank() }
@@ -553,6 +560,8 @@ fun ColumnScope.BuyCoffeeBody(
                     } else {
                         BuildLoginSlider(
                             modifier = Modifier.fillMaxWidth(),
+                            priceList = priceList,
+                            selectedPrice = payPriceState.value,
                             onPayPriceSelected = { payPrice ->
                                 payPriceState.value = payPrice
                             },
@@ -876,6 +885,7 @@ private fun FreePathCard(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            minLines = 3,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1068,63 +1078,65 @@ fun PaymentMethodSelector(
 ) {
     val context = LocalContext.current
     if (context is Activity) {
-        PaymentOptionsSelector(payComponent.getPaymentList()) { paymentMethod ->
-            payComponent.setPaymentMethod(paymentMethod)
-        }
+        PaymentOptionsSelector(
+            paymentOptions = payComponent.getPaymentList(),
+            selectedPayment = payComponent.selectedPayment,
+            onOptionSelected = { paymentMethod ->
+                payComponent.setPaymentMethod(paymentMethod)
+            },
+        )
     }
 }
 
 @Composable
 fun PaymentOptionsSelector(
     paymentOptions: List<PaymentMethod<PrePayResponse>>,
-    onOptionSelected: (PaymentMethod<PrePayResponse>) -> Unit
+    selectedPayment: PaymentMethod<PrePayResponse>,
+    onOptionSelected: (PaymentMethod<PrePayResponse>) -> Unit,
 ) {
-    var selectedPayment by remember { mutableStateOf(paymentOptions.firstOrNull()) }
-    val current = selectedPayment ?: return
+    val cardShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     Row(
         modifier = Modifier
             .selectableGroup()
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
     ) {
         paymentOptions.forEach { option ->
-            val selected = current.id == option.id
-            GlassCard(
-                onClick = {
-                    selectedPayment = option
-                    onOptionSelected(option)
-                },
+            val selected = selectedPayment.id == option.id
+            Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(64.dp),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                style = if (selected) GlassStyle.Thick else GlassStyle.Regular,
-                colors = if (selected) {
-                    tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
-                } else {
-                    tintedGlassCardColors(MaterialTheme.colorScheme.surfaceContainer)
-                },
-                borderWidth = 0.dp,
+                    .width(132.dp)
+                    .clip(cardShape)
+                    .selectable(
+                        selected = selected,
+                        onClick = { onOptionSelected(option) },
+                        role = Role.RadioButton,
+                    ),
             ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (option.iconIncludesLabel) {
-                        // 支付宝/微信徽标自带底板+图标+文案, 居中限宽展示, 右上角留给选中角标
-                        Image(
-                            painter = painterResource(id = option.getIcon()),
-                            contentDescription = option.displayName,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .widthIn(max = 96.dp)
-                                .fillMaxWidth()
-                                .aspectRatio(PAY_BADGE_ASPECT_RATIO),
-                        )
-                    } else {
+                if (option.iconIncludesLabel) {
+                    // 品牌徽标按原比例铺满整个按钮, 边框与右上角对勾叠在图片上层
+                    Image(
+                        painter = painterResource(id = option.getIcon()),
+                        contentDescription = option.displayName,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(PAY_BADGE_ASPECT_RATIO)
+                            .background(Color.White),
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(PAY_BADGE_ASPECT_RATIO)
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainer
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 24.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center,
                         ) {
@@ -1148,23 +1160,36 @@ fun PaymentOptionsSelector(
                             )
                         }
                     }
-                    Icon(
-                        imageVector = if (selected) {
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckCircleOutline
-                        } else {
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRadioUnchecked
-                        },
-                        contentDescription = null,
-                        tint = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .border(
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                            shape = cardShape,
+                        ),
+                )
+                if (selected) {
+                    Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(6.dp)
-                            .size(20.dp),
-                    )
+                            .size(24.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
             }
         }
@@ -1177,10 +1202,11 @@ private const val PAY_BADGE_ASPECT_RATIO = 120f / 52f
 @Composable
 fun BuildLoginSlider(
     modifier: Modifier = Modifier,
+    priceList: List<PayPrice> = PayPrice.priceEntries,
+    selectedPrice: PayPrice = priceList.firstOrNull() ?: PayPrice.WuMaoPrice,
     onPayPriceSelected: (PayPrice) -> Unit,
 ) {
     val screenWidth = LocalScreenSize.current.width
-    val priceList = PayPrice.priceEntries.toMutableList()
 
     val pageWidth = remember(screenWidth) {
         if (screenWidth > 0.dp) {
@@ -1191,12 +1217,15 @@ fun BuildLoginSlider(
     }
 
     if (priceList.isNotEmpty() && pageWidth > 0.dp) {
-        AnimatedViewPager(
-            modifier = modifier,
-            pageSize = pageWidth,
-            priceList = priceList,
-            onPayPriceSelected = onPayPriceSelected,
-        )
+        key(priceList) {
+            AnimatedViewPager(
+                modifier = modifier,
+                pageSize = pageWidth,
+                priceList = priceList,
+                selectedPrice = selectedPrice,
+                onPayPriceSelected = onPayPriceSelected,
+            )
+        }
     }
 }
 
