@@ -301,10 +301,23 @@ struct ZodiacMascotDesc {
     Vec3 position{0.0F, 0.0F, 0.0F};
     float yawRad = 0.0F;
     float scale = 1.0F;
-    float bounce = 0.0F;
-    float blink = 0.0F;
     float energyGlow = 0.0F;
     float animPhase = 0.0F;
+    // 骨架姿态
+    float lift = 0.0F;           // 离地高度（世界单位）
+    float squash = 0.0F;         // 纵向形变，负为压扁
+    float lean = 0.0F;
+    float headYaw = 0.0F;
+    float headPitch = 0.0F;      // 低头为正
+    float headRoll = 0.0F;
+    float gazeX = 0.0F;
+    float gazeY = 0.0F;
+    float leftPaw = 0.0F;        // 0 = 自然垂放, 1 = 高举
+    float rightPaw = 0.0F;
+    float mouth = 0.0F;
+    float earSwing = 0.0F;
+    float tailWag = 0.0F;
+    float blink = 0.0F;
     std::array<float, 4> primaryColor{0.46F, 0.66F, 0.98F, 1.0F};
     std::array<float, 4> secondaryColor{0.68F, 0.56F, 0.94F, 1.0F};
     std::array<float, 4> accentColor{0.96F, 0.62F, 0.54F, 1.0F};

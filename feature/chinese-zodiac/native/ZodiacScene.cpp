@@ -6,6 +6,7 @@
 #include <memory>
 #include <vector>
 
+#include "ZodiacMascotAnimator.hpp"
 #include "ZodiacMeshBuilder.hpp"
 #include "onebox/core/Components.hpp"
 #include "onebox/core/EngineContext.hpp"
@@ -16,7 +17,9 @@ namespace {
 
 constexpr float kPi = 3.14159265358979323846F;
 constexpr float kTau = 6.28318530717958647692F;
-constexpr float kPairOffset = 0.76F;
+constexpr float kPairOffset = 0.70F;
+constexpr float kPlinthTop = 0.063F;   // 台面高出罗盘基准的距离
+constexpr float kMascotSole = 0.86F;   // 模型原点到脚底的距离
 constexpr int kAmbientParticleCount = 112;
 constexpr int kBurstParticleCount = 96;
 
@@ -103,11 +106,11 @@ struct SceneState {
 
     // 萌兽趣味动画状态
     float time = 0.0F;
-    float bounceTimer = 0.0F;
+    ZodiacMascotAnimator activeMascot{0x5A17U};
+    ZodiacMascotAnimator partnerMascot{0xC3D9U};
+    int tapCount = 0;
     float energyGlow = 0.0F;
     float spinAnimProgress = 1.0F; // 0..1 精准转一整圈 360° 后正面微笑停稳
-    float blinkTimer = 2.6F;
-    float blinkAmount = 0.0F;
 
     // 音频五声音阶琶音
     float chimeTimer = 0.0F;
@@ -138,6 +141,11 @@ float shortestAngleDelta(float from, float to) {
     float diff = std::fmod(to - from + kPi, kTau);
     if (diff < 0.0F) diff += kTau;
     return diff - kPi;
+}
+
+void cheerMascots(SceneState& st, float strength) {
+    st.activeMascot.cheer(st.activeZodiac, strength);
+    if (st.mode == 2) st.partnerMascot.cheer(st.partnerZodiac, strength * 0.85F);
 }
 
 void triggerPentatonicChime(SceneState& st, int baseNote, int count) {
@@ -547,24 +555,9 @@ public:
             st.middleRingAngle = -st.outerRingAngle * 1.2F + st.time * 0.18F;
             st.innerRingAngle = st.outerRingAngle * 0.5F - st.time * 0.28F;
 
-            // 弹性蹦跳与能量辉光衰减
-            if (st.bounceTimer > 0.0F) {
-                st.bounceTimer = std::max(0.0F, st.bounceTimer - dt * 1.85F);
-            }
+            // 能量辉光衰减
             if (st.energyGlow > 0.0F) {
                 st.energyGlow = std::max(0.0F, st.energyGlow - dt * 0.95F);
-            }
-
-            // 萌兽自然眨眼周期
-            st.blinkTimer -= dt;
-            if (st.blinkTimer <= 0.0F) {
-                const float phase = -st.blinkTimer / 0.18F;
-                if (phase < 1.0F) {
-                    st.blinkAmount = std::sin(phase * kPi);
-                } else {
-                    st.blinkAmount = 0.0F;
-                    st.blinkTimer = 2.4F + hashFloat(static_cast<int>(st.time * 37.0F)) * 2.8F;
-                }
             }
 
             // 更新爆发粒子物理
@@ -667,10 +660,9 @@ public:
             scene.shadowTint = {shdTint[0], shdTint[1], shdTint[2], 1.0F};
 
             // ─── 配置 GPU 实时 3D SDF 雕刻萌兽（零接缝潮玩玉瓷手办，釉色与主题调和） ───
-            const float bounceCurve = std::sin(st.bounceTimer * kPi);
-            const float spinEase = 1.0F - std::pow(1.0F - st.spinAnimProgress, 3.0F);
-            const float spinYaw = (st.spinAnimProgress < 1.0F) ? (spinEase * kTau) : 0.0F;
-            const float idleSwirl = std::sin(st.time * 0.9F) * 0.12F + spinYaw;
+            const float spin = st.spinAnimProgress;
+            const float spinYaw = spin < 1.0F ? spin * spin * (3.0F - 2.0F * spin) * kTau : 0.0F;
+            const float sway = std::sin(st.time * 0.9F) * 0.06F;
 
             // 提纯且柔和的潮玩玉瓷配色（绝不灰扑扑，深浅主题皆明亮治愈）
             const Rgb creamTone = st.theme.isDark > 0.5F
@@ -682,12 +674,11 @@ public:
 
             auto makeMascotDesc = [&](int zodiacIdx, const Vec3& pos, float yaw, float scale, float phase, bool partnerStyle) {
                 ZodiacMascotDesc m{};
+                (partnerStyle ? st.partnerMascot : st.activeMascot).applyTo(m);
                 m.zodiacIndex = ((zodiacIdx % 12) + 12) % 12;
                 m.position = pos;
                 m.yawRad = yaw;
                 m.scale = scale;
-                m.bounce = bounceCurve * (partnerStyle ? 0.85F : 1.0F);
-                m.blink = st.blinkAmount;
                 m.energyGlow = st.energyGlow;
                 m.animPhase = phase;
                 const auto& glaze = kGlazes[m.zodiacIndex];
@@ -703,23 +694,37 @@ public:
                 return m;
             };
 
+            // 视线以实际镜头为准，不含展示旋转，避免转身时头部反向追赶。
+            const float cameraYaw = std::atan2(scene.cameraPos.x, scene.cameraPos.z);
+            const float cameraPitch = std::atan2(
+                scene.cameraPos.y - 0.3F, std::hypot(scene.cameraPos.x, scene.cameraPos.z)
+            );
+            const float plinthTop = (st.mode == 1 ? -0.68F : -0.98F) + kPlinthTop;
             if (st.mode == 2) {
+                constexpr float scale = 0.89F;
+                constexpr float facing = 0.34F;
+                const float y = plinthTop + kMascotSole * scale;
+                st.activeMascot.update(
+                    st.activeZodiac, dt, {shortestAngleDelta(facing, cameraYaw), cameraPitch, 0.5F}
+                );
+                st.partnerMascot.update(
+                    st.partnerZodiac, dt, {shortestAngleDelta(-facing, cameraYaw), cameraPitch, -0.5F}
+                );
                 scene.mascotCount = 2;
                 scene.mascots[0] = makeMascotDesc(
-                    st.activeZodiac, {-kPairOffset, -0.085F, 0.0F}, 0.34F + idleSwirl, 0.89F, 0.0F, false
+                    st.activeZodiac, {-kPairOffset, y, 0.0F}, facing + sway + spinYaw, scale, 0.0F, false
                 );
                 scene.mascots[1] = makeMascotDesc(
-                    st.partnerZodiac, {kPairOffset, -0.085F, 0.0F}, -0.34F - idleSwirl, 0.89F, 0.9F, true
+                    st.partnerZodiac, {kPairOffset, y, 0.0F}, -facing - sway - spinYaw, scale, 0.9F, true
                 );
             } else {
+                const float scale = st.mode == 1 ? 0.76F : 1.06F;
+                st.activeMascot.update(
+                    st.activeZodiac, dt, {shortestAngleDelta(0.0F, cameraYaw), cameraPitch, 0.0F}
+                );
                 scene.mascotCount = 1;
                 scene.mascots[0] = makeMascotDesc(
-                    st.activeZodiac,
-                    {0.0F, st.mode == 1 ? 0.045F : 0.0F, 0.0F},
-                    idleSwirl,
-                    (st.mode == 1) ? 0.76F : 1.06F,
-                    0.0F,
-                    false
+                    st.activeZodiac, {0.0F, plinthTop + kMascotSole * scale, 0.0F}, sway + spinYaw, scale, 0.0F, false
                 );
             }
 
@@ -738,7 +743,7 @@ public:
             astro.stageMode = st.mode;
             astro.relationMask = st.relationMask;
             astro.ringScale = st.mode == 2 ? 0.68F : (st.mode == 1 ? 0.555F : 0.48F);
-            astro.yOffset = (st.mode == 1) ? -0.68F : -0.98F;
+            astro.yOffset = plinthTop - kPlinthTop;
             builder.buildCelestialAstrolabe(st.theme, astro);
 
             ++scene.meshRevision;
@@ -762,7 +767,7 @@ public:
         auto& states = context.registry().pool<SceneState>();
         if (states.empty()) return;
         auto& st = states.front();
-        st.bounceTimer = 1.0F;
+        cheerMascots(st, 1.0F);
         st.energyGlow = 0.85F;
         spawnBurst(st, 0.9F);
         pushSnapshot(context, st);
@@ -804,7 +809,7 @@ public:
                 st.targetOuterAngle = -kTau * static_cast<float>(st.activeZodiac) / 12.0F;
 
                 if (signChanged || modeChanged) {
-                    st.bounceTimer = 1.0F;
+                    cheerMascots(st, 1.0F);
                     st.energyGlow = 0.95F;
                     if (signChanged) st.spinAnimProgress = 0.0F;
                     if (modeChanged) {
@@ -880,11 +885,11 @@ public:
                 } else if (cueType == 2) {
                     // PulseRelations
                     st.energyGlow = 1.0F;
-                    st.bounceTimer = 0.75F;
+                    cheerMascots(st, 0.75F);
                     spawnBurst(st, 1.0F);
                 } else {
                     // CheerJump
-                    st.bounceTimer = 1.0F;
+                    cheerMascots(st, 1.15F);
                     st.energyGlow = 0.90F;
                     triggerPentatonicChime(st, 4, 2);
                 }
@@ -906,14 +911,15 @@ public:
                 st.velYaw = 0.0F;
                 st.velPitch = 0.0F;
                 st.targetZoom = 1.0F;
-                st.bounceTimer = 0.8F;
+                cheerMascots(st, 0.7F);
                 triggerPentatonicChime(st, 0, 2);
                 break;
             }
             case ZodiacCommand::TriggerInteract: {
-                st.bounceTimer = 1.0F;
+                cheerMascots(st, 1.0F);
                 st.energyGlow = 0.95F;
-                st.spinAnimProgress = 0.0F;
+                // 点按交替：原地欢呼 / 转身一跃。
+                if (++st.tapCount % 2 == 0) st.spinAnimProgress = 0.0F;
                 spawnBurst(st, 1.1F);
                 triggerPentatonicChime(st, (st.activeZodiac + 2) % 5, 3);
                 ++st.hapticSeq;

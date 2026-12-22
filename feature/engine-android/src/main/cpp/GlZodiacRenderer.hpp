@@ -81,8 +81,12 @@ private:
     GLint mascotShadowLoc_ = -1;
     GLint mascotIdLoc_ = -1;
     GLint mascotOriginLoc_ = -1;
-    GLint mascotTransformLoc_ = -1; // x=yaw, y=scale, z=bounce, w=blink
-    GLint mascotAnimLoc_ = -1;      // x=energyGlow, y=animPhase
+    GLint mascotTransformLoc_ = -1; // x=yaw, y=scale, z=squash, w=blink
+    GLint mascotAnimLoc_ = -1;      // x=energyGlow, y=animPhase, z=earSwing, w=tailWag
+    GLint mascotPoseLoc_ = -1;      // x=leftPaw, y=rightPaw, z=mouth, w=lean
+    GLint mascotGazeLoc_ = -1;
+    GLint mascotHeadLoc_ = -1;
+    GLint mascotPixelLoc_ = -1;
     GLint mascotPrimaryLoc_ = -1;
     GLint mascotSecondaryLoc_ = -1;
     GLint mascotAccentLoc_ = -1;
