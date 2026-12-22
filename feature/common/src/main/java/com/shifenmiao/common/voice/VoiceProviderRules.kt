@@ -26,38 +26,25 @@ import com.shifenmiao.storage.TokenStorage
 /** 后台 `voiceInput.engine` 取值: 自建识别(经网关反代) */
 const val VOICE_ENGINE_SELF = "self"
 
-/** 后台 `voiceInput.engine` 取值: 讯飞大模型识别 */
-const val VOICE_ENGINE_IFLYTEK = "iflytek"
-
-/** 后台 `voiceInput.engine` 取值: 百度实时语音识别 */
+/** 后台 `voiceInput.engine` 取值: 百度实时语音识别大模型 */
 const val VOICE_ENGINE_BAIDU = "baidu"
 
 /** 本轮语音输入实际使用的引擎 */
-enum class VoiceInputEngine { SELF, IFLYTEK, BAIDU, SYSTEM }
+enum class VoiceInputEngine { SELF, BAIDU, SYSTEM }
 
 /**
  * 语音输入引擎判定(UI 与识别器共用同一入口, 避免规则散落)。
  *
- * 用哪个引擎由**后台远程配置**决定(改完最迟 5 分钟生效, 不用发版):
- * - `engine = "self"`: 自建 FunASR —— 另需 ① 国内渠道 ② 已登录(网关 /api/voice/asr/ws 只认用户 JWT);
- * - `engine = "baidu"`: 百度实时识别, 同样要求国内已登录, 网关只签发短期 API Key;
- * - `engine = "iflytek"` 或未下发: 讯飞大模型识别(国内既有链路);
- * - 海外渠道没有麦克风入口, 恒走系统语音识别。
- *
- * 老版本 App(≤139)读的是 [VoiceInputConfig.provider], 不认识 `engine`,
- * 所以开关无论怎么切都不影响它们; `self` / `baidu` 前提不满足(海外/未登录)时自动回退讯飞。
+ * - 海外渠道: 恒走系统语音识别(`SYSTEM`)。
+ * - 国内 `engine = "self"` 且已登录: 自建 FunASR(网关 WS 只认用户 JWT); 未登录则落回百度并触发登录门控。
+ * - 国内其余情况(含 `engine = "baidu"`、旧的 `"iflytek"` 或未下发): 统一走百度实时识别,
+ *   所有百度入口在开始前统一走登录/核验/积分门控, 未登录弹登录, 不做静默回退。
  */
 fun resolveVoiceInputEngine(voiceInput: VoiceInputConfig?): VoiceInputEngine {
-    val isDomestic = !FlavorType.fromName().isOverseas
-    if (!isDomestic) return VoiceInputEngine.SYSTEM
-    if (voiceInput?.engine == VOICE_ENGINE_SELF && TokenStorage.isLogin()) {
-        return VoiceInputEngine.SELF
+    if (FlavorType.fromName().isOverseas) return VoiceInputEngine.SYSTEM
+    return if (voiceInput?.engine == VOICE_ENGINE_SELF && TokenStorage.isLogin()) {
+        VoiceInputEngine.SELF
+    } else {
+        VoiceInputEngine.BAIDU
     }
-    if (voiceInput?.engine == VOICE_ENGINE_BAIDU && TokenStorage.isLogin()) {
-        return VoiceInputEngine.BAIDU
-    }
-    if (voiceInput?.engine == VOICE_ENGINE_IFLYTEK || !voiceInput?.provider.isNullOrBlank()) {
-        return VoiceInputEngine.IFLYTEK
-    }
-    return VoiceInputEngine.SYSTEM
 }

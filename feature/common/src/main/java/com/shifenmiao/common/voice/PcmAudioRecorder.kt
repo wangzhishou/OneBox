@@ -27,7 +27,7 @@ import kotlin.math.sqrt
 
 /**
  * PCM 录音封装:AudioRecord 采集 16kHz 单声道 16bit PCM,
- * 按 1280B(约 40ms 音频)一块回调给讯飞 WebSocket,同时回调 RMS 音量(0..1)供 UI 做脉冲动画。
+ * 按 1280B(约 40ms 音频)一块回调给流式识别客户端,同时回调 RMS 音量(0..1)供 UI 做脉冲动画。
  * 权限(RECORD_AUDIO)已在 UI 层申请,故此处抑制 MissingPermission。
  */
 class PcmAudioRecorder {
@@ -98,7 +98,7 @@ class PcmAudioRecorder {
 
     companion object {
         const val SAMPLE_RATE = 16000
-        /** 16kHz * 2B * 40ms = 1280B,与讯飞建议的 40ms/帧对齐 */
+        /** 16kHz * 2B * 40ms = 1280B(20~200ms 标准流式帧范围内) */
         const val CHUNK_SIZE = 1280
     }
 }

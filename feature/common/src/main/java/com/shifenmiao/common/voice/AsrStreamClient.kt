@@ -19,13 +19,40 @@
 
 package com.shifenmiao.common.voice
 
-const val VOICE_PROVIDER_IFLYTEK = "iflytek"
+/** 语音识别状态流,RMS 不经 WebSocket(由录音器直接给 UI) */
+sealed interface AsrState {
+    data object Idle : AsrState
+
+    /** 正在鉴权并建立 WebSocket 连接, 连接就绪后才启动麦克风, 避免握手期音频积压。 */
+    data object Connecting : AsrState
+
+    /**
+     * 当前这一段的中间结果(边说边出字)。
+     * [committed] 为本会话此前已定稿的各段(由 VoiceRecognizer 在生产侧累计, 不受 StateFlow 合并影响)。
+     */
+    data class Listening(val partialText: String, val committed: String = "") : AsrState
+
+    /**
+     * 检测到停顿处的该句定稿文本。
+     * UI 可据此增量回填输入框,**面板继续收音**;[seq] 保证连续两句文本相同时也能各回填一次。
+     */
+    data class SegmentFinal(val text: String, val seq: Int, val committed: String = "") : AsrState
+
+    /**
+     * 本轮结束: [text] 仅为尚未在 [SegmentFinal] 中定稿的尾段增量, [fullText] 恒为本会话完整文本。
+     */
+    data class Finished(val text: String, val fullText: String = text) : AsrState
+
+    /** 未收到服务端终态确认。保留尾段及累计草稿供编辑，不作为成功结果结算。 */
+    data class TimedOut(val text: String = "", val fullText: String = text) : AsrState
+
+    data class Error(val message: String) : AsrState
+}
 
 /**
  * 流式语音识别客户端契约。
  *
  * 实现:
- * - [IFlytekAsrClient]: App 持网关签名 URL 直连讯飞, 音频 base64 塞 JSON 帧;
  * - [BaiduAsrClient]: App 持网关签发的短期 API Key 直连百度, 音频走二进制帧;
  * - [FunAsrClient]: 连自家网关反代的 FunASR 2pass 服务, 音频走二进制帧。
  * 对上层([VoiceRecognizer] / UI)语义一致: 连接就绪后回调 onReady、上行 PCM、可取消。
@@ -44,9 +71,8 @@ interface AsrStreamClient {
 /** 一轮云端识别所需的连接参数, 引擎由 [VoiceRecognizer] 在 prepare 阶段固定。 */
 data class VoiceAsrAuth(
     val url: String,
-    val appId: String = "",
     val apiKey: String = "",
-    val engine: VoiceInputEngine = VoiceInputEngine.IFLYTEK,
+    val engine: VoiceInputEngine,
 )
 
 /** 拼接已定稿与新增片段: 汉字之间直接相连, 英文/数字词之间补空格, 避免吞词或粘连。 */

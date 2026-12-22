@@ -72,9 +72,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.voice.AsrState
 import com.shifenmiao.common.voice.VoiceInputEngine
 import com.shifenmiao.common.voice.VoiceRecognizer
-import com.shifenmiao.common.voice.resolveVoiceInputEngine
 import com.shifenmiao.core.R
-import com.shifenmiao.storage.RemoteConfigStorage
 import com.wanbaohe.common.speech.SpeechAccess
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import kotlin.math.PI
@@ -82,7 +80,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 语音输入录音面板(讯飞 / 百度 / 自建 FunASR)。
+ * 语音输入录音面板(百度 / 自建 FunASR)。百度门控已在入口 [rememberVoiceInputLauncher] 完成, 面板只负责成功后的计费结算。
  *
  * 打开后先经 [VoiceRecognizer.prepare] 获取本轮连接参数,再开始流式识别;
  * 中部麦克风按钮随 [VoiceRecognizer.rms] 做脉冲缩放,点击 = 提前说完;
@@ -109,14 +107,6 @@ fun VoiceInputSheet(
     LaunchedEffect(Unit) {
         // 先作废并清掉上一轮残留状态(例如面板被划走之后最终结果才到), 再开新一轮
         recognizer.cancel()
-        val initialEngine = resolveVoiceInputEngine(RemoteConfigStorage.getRemoteConfig().voiceInput)
-        if (initialEngine == VoiceInputEngine.BAIDU) {
-            val granted = SpeechAccess.authorize(1, source = SpeechAccess.SOURCE_VOICE_ASR)
-            if (!granted) {
-                onDismiss()
-                return@LaunchedEffect
-            }
-        }
         val auth = recognizer.prepare()
         if (auth == null) {
             AppToastHost.showToast(R.string.ai_voice_error)
@@ -184,7 +174,11 @@ fun VoiceInputSheet(
         ) {
             Text(
                 text = stringResource(
-                    if (state is AsrState.Connecting) R.string.ai_voice_connecting else R.string.ai_voice_listening
+                    if (state is AsrState.Connecting || state is AsrState.Idle) {
+                        R.string.ai_voice_connecting
+                    } else {
+                        R.string.ai_voice_listening
+                    }
                 ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface

@@ -170,7 +170,7 @@ fun NativeMarkdownEditor(
 
     val startVoiceInput = rememberVoiceInputLauncher(
         onResult = ::insertVoiceText,
-        onShowIflytekSheet = { showVoiceSheet = true },
+        onShowVoiceSheet = { showVoiceSheet = true },
     )
 
     val localFilePicker = rememberLauncherForActivityResult(

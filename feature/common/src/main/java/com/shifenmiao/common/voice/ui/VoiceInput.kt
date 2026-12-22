@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.shifenmiao.common.voice.VoiceInputEngine
@@ -42,9 +43,11 @@ import com.shifenmiao.core.R
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.event.PermissionRequest
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.wanbaohe.common.speech.SpeechAccess
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.ContextUtils
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** 各输入场景共用同一语音入口规则，并跟随远程配置实时更新。 */
 @Composable
@@ -59,7 +62,6 @@ fun rememberVoiceInputEnabled(): Boolean {
     val systemVoiceAvailable = remember { isSystemSpeechRecognitionAvailable(context) }
     return when (resolveVoiceInputEngine(remoteConfig.voiceInput)) {
         VoiceInputEngine.SELF,
-        VoiceInputEngine.IFLYTEK,
         VoiceInputEngine.BAIDU -> true
         VoiceInputEngine.SYSTEM -> FlavorType.fromName().isOverseas && systemVoiceAvailable
     }
@@ -67,17 +69,18 @@ fun rememberVoiceInputEnabled(): Boolean {
 
 /**
  * 语音输入:输入框为空时发送按钮切换为麦克风,点击后按远程配置分流:
- * - 国内使用讯飞、百度或自建 FunASR 引擎时:
- *   先申请录音权限,回调 [onShowIflytekSheet] 打开识别面板(各链路的 UI 与状态流一致);
- * - 其余(默认/回退):唤起系统语音识别界面(Google 渠道即 Google 语音输入),结果经 [onResult] 回填。
+ * - 国内使用百度时:先在入口走登录/核验/积分门控(未登录只弹登录窗,不与录音面板叠加),
+ *   通过后申请录音权限并回调 [onShowVoiceSheet] 自动打开识别面板;自建 FunASR 直接申请权限打开面板;
+ * - 其余(海外系统识别):唤起系统语音识别界面(Google 渠道即 Google 语音输入),结果经 [onResult] 回填。
  *   系统识别由系统服务持有录音权限,应用无需申请 RECORD_AUDIO(google 渠道 manifest 也未声明该权限)。
  */
 @Composable
 fun rememberVoiceInputLauncher(
     onResult: (String) -> Unit,
-    onShowIflytekSheet: () -> Unit,
+    onShowVoiceSheet: () -> Unit,
 ): () -> Unit {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     val recognitionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -91,15 +94,26 @@ fun rememberVoiceInputLauncher(
         }
     }
 
-    return remember(context, recognitionLauncher, onResult, onShowIflytekSheet) {
+    return remember(context, scope, recognitionLauncher, onResult, onShowVoiceSheet) {
         {
             val engine = resolveVoiceInputEngine(RemoteConfigStorage.getRemoteConfig().voiceInput)
             if (engine != VoiceInputEngine.SYSTEM) {
-                ContextUtils.requestPermissionAndExecute(
-                    permissions = arrayOf(Manifest.permission.RECORD_AUDIO),
-                    permissionRequest = PermissionRequest.MICROPHONE,
-                    onGranted = onShowIflytekSheet
-                )
+                val requestPermissionAndOpen = {
+                    ContextUtils.requestPermissionAndExecute(
+                        permissions = arrayOf(Manifest.permission.RECORD_AUDIO),
+                        permissionRequest = PermissionRequest.MICROPHONE,
+                        onGranted = onShowVoiceSheet
+                    )
+                }
+                if (engine == VoiceInputEngine.BAIDU) {
+                    scope.launch {
+                        if (SpeechAccess.authorize(1, source = SpeechAccess.SOURCE_VOICE_ASR)) {
+                            requestPermissionAndOpen()
+                        }
+                    }
+                } else {
+                    requestPermissionAndOpen()
+                }
             } else {
                 launchSpeechRecognition(context) { intent ->
                     recognitionLauncher.launch(intent)

@@ -319,8 +319,7 @@ data class RemoteConfig(
     /**
      * 语音输入配置，远程下发。
      *
-     * 与 [adminVipLevel] 同款意图：默认 `null` 表示服务端未下发，
-     * 消费端回退到系统语音识别；`provider = "iflytek"` 时走讯飞大模型识别。
+     * 海外渠道走系统语音识别；国内渠道默认走百度实时识别（或按 [VoiceInputConfig.engine] 走自建 FunASR）。
      */
     val voiceInput: VoiceInputConfig? = null,
 
@@ -731,27 +730,10 @@ data class ChatQuickStartItem(
 @Serializable
 data class VoiceInputConfig(
     /**
-     * 语音输入提供方(**老字段**, versionCode ≤139 的装机版本读它):
-     * "iflytek" 走讯飞大模型识别;null/"system" 走系统语音识别。
-     * 新版本请勿再用它切换引擎, 保持 "iflytek" 不动, 否则老版本会失去语音输入。
-     */
-    val provider: String? = null,
-
-    /**
-     * 语音输入引擎**后台开关**(versionCode ≥140 读它):"self" = 自建 FunASR,"iflytek" = 讯飞,
-     * "baidu" = 百度实时识别(支持版本以客户端引擎枚举为准),未下发 = 讯飞。
-     * 用独立字段是为了让老版本完全不受影响——老版本不认识它, 只会继续读 [provider];
-     * 因此本字段可以随时热切(远程配置改完最迟 5 分钟生效), 线上效果不好即刻切回。
+     * 语音输入引擎后台开关(客户端支持版本读它):"self" = 自建 FunASR(需已登录),"baidu" = 百度实时识别。
+     * 国内未下发或旧的 "iflytek" 值在新客户端统一解析为百度;老版本客户端仍只读它们自己的 provider 逻辑。
      */
     val engine: String? = null,
-
-    /**
-     * 讯飞凭据(联调期临时方案):三项齐全时 App 本地签名直连讯飞,不调网关代签。
-     * 量大后应从 RemoteConfig 移除这三项(回到网关代签)并在讯飞控制台重置 APIKey/APISecret。
-     */
-    val appId: String? = null,
-    val apiKey: String? = null,
-    val apiSecret: String? = null,
 ) : Parcelable
 
 @Parcelize

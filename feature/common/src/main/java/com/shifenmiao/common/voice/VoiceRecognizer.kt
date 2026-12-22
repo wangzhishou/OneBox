@@ -20,7 +20,6 @@
 package com.shifenmiao.common.voice
 
 import com.shifenmiao.core.R
-import com.shifenmiao.model.remote.VoiceInputConfig
 import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainClickEventFrom
 import com.shifenmiao.model.ai.event.MainShowType
@@ -45,11 +44,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 语音输入识别器(讯飞 / 百度 / 自建 FunASR,按 RemoteConfig.voiceInput.engine 分流)。
+ * 语音输入识别器(百度 / 自建 FunASR,按 RemoteConfig.voiceInput.engine 分流)。
  *
- * 自建链路直接连自家网关反代端点; 讯飞由 App 或网关生成签名 URL;
- * 百度由网关签发短期 API Key, App 直连百度。三条链路密钥都不硬编码进安装包。
- * [start] 建 WebSocket 客户端 + PCM 录音器开始流式识别 →
+ * 自建链路直接连自家网关反代端点; 百度由网关签发短期 API Key, App 直连百度。
+ * [start] 先建 WebSocket 客户端, 连接就绪后再开 PCM 录音器流式识别 →
  * [finish] 用户主动说完(发结束帧,等最终结果)或 [cancel] 放弃。
  * 识别状态经 [state] 输出,录音音量经 [rms] 输出供 UI 脉冲动画。
  */
@@ -86,68 +84,31 @@ class VoiceRecognizer @Inject constructor(
     /** 当前会话的状态写入口(见 [sessionPublisher]), 结束超时兜底复用以拿到同一份已定稿累计 */
     private var sessionPublish: (AsrState) -> Unit = {}
 
-    private data class PrepareOutcome(
-        val auth: VoiceAsrAuth?,
-        val allowFallback: Boolean = false,
-    )
-
-    /**
-     * 获取本轮连接参数, 引擎在 prepare 阶段固定, 避免远程配置热切换导致客户端与地址不匹配。
-     * 百度短期凭证获取失败(网络/5xx/未配置)时自动回退讯飞; 402/403 门控拦截不回退, 避免绕过核验与积分。
-     */
+    /** 获取本轮连接参数, 引擎在 prepare 阶段固定; 百度统一经登录门控后调用, 失败返回 null 由面板提示。 */
     suspend fun prepare(): VoiceAsrAuth? {
         val local = RemoteConfigStorage.getRemoteConfig().voiceInput
-        val engine = resolveVoiceInputEngine(local)
-        if (engine == VoiceInputEngine.SELF) {
-            android.util.Log.i(TAG, "语音输入引擎: self(自建 FunASR, 网关反代) engine=" + local?.engine)
-            return VoiceAsrAuth(url = buildSelfAsrUrl(), engine = engine)
+        return when (val engine = resolveVoiceInputEngine(local)) {
+            VoiceInputEngine.SELF -> {
+                android.util.Log.i(TAG, "语音输入引擎: self(自建 FunASR, 网关反代) engine=" + local?.engine)
+                VoiceAsrAuth(url = buildSelfAsrUrl(), engine = engine)
+            }
+
+            VoiceInputEngine.BAIDU -> {
+                android.util.Log.i(TAG, "语音输入引擎: baidu(短期 API Key 直连) engine=" + local?.engine)
+                prepareBaiduAuth()
+            }
+
+            VoiceInputEngine.SYSTEM -> null
         }
-        if (engine == VoiceInputEngine.BAIDU) {
-            android.util.Log.i(TAG, "语音输入引擎: baidu(短期 API Key 直连) engine=" + local?.engine)
-            val outcome = prepareBaiduAuth()
-            if (outcome.auth != null) return outcome.auth
-            if (!outcome.allowFallback) return null
-            android.util.Log.i(TAG, "baidu auth prepare failed, fallback to iflytek")
-        }
-        return prepareIflytekAuth(local)
     }
 
-    private suspend fun prepareBaiduAuth(): PrepareOutcome {
+    private suspend fun prepareBaiduAuth(): VoiceAsrAuth? {
         return try {
             val response = apiService.getBaiduAsrWsAuth()
-            if (!response.isSuccessful) {
-                val gateBlocked = handleAuthError(response) == AuthFailureKind.GATE_BLOCKED
-                return PrepareOutcome(auth = null, allowFallback = !gateBlocked)
-            }
-            val auth = response.body()
+            if (handleAuthError(response)) return null
+            response.body()
                 ?.takeIf { it.url.isNotBlank() && it.apiKey.isNotBlank() }
                 ?.let { VoiceAsrAuth(url = it.url, apiKey = it.apiKey, engine = VoiceInputEngine.BAIDU) }
-            PrepareOutcome(auth = auth, allowFallback = auth == null)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            PrepareOutcome(auth = null, allowFallback = true)
-        }
-    }
-
-    private suspend fun prepareIflytekAuth(local: VoiceInputConfig?): VoiceAsrAuth? {
-        android.util.Log.i(TAG, "语音输入引擎: iflytek engine=" + local?.engine)
-        val appId = local?.appId
-        val apiKey = local?.apiKey
-        val apiSecret = local?.apiSecret
-        if (!appId.isNullOrBlank() && !apiKey.isNullOrBlank() && !apiSecret.isNullOrBlank()) {
-            return VoiceAsrAuth(
-                url = IFlytekAuth.buildWsUrl(apiKey, apiSecret),
-                appId = appId,
-                engine = VoiceInputEngine.IFLYTEK,
-            )
-        }
-        return try {
-            val response = apiService.getVoiceAsrWsAuth()
-            if (handleAuthError(response) != AuthFailureKind.NONE) return null
-            response.body()
-                ?.takeIf { it.url.isNotBlank() }
-                ?.let { VoiceAsrAuth(url = it.url, appId = it.appId, engine = VoiceInputEngine.IFLYTEK) }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -168,7 +129,7 @@ class VoiceRecognizer @Inject constructor(
         val newClient: AsrStreamClient = when (auth.engine) {
             VoiceInputEngine.SELF -> FunAsrClient(publish = publish)
             VoiceInputEngine.BAIDU -> BaiduAsrClient(publish = publish)
-            else -> IFlytekAsrClient(appId = auth.appId, publish = publish)
+            VoiceInputEngine.SYSTEM -> throw IllegalArgumentException("SYSTEM engine uses system speech recognizer")
         }
         client = newClient
 
@@ -215,7 +176,6 @@ class VoiceRecognizer @Inject constructor(
                 onReady = onReady,
             )
 
-            is IFlytekAsrClient -> newClient.connect(auth.url, onReady = onReady)
             else -> Unit
         }
     }
@@ -257,7 +217,6 @@ class VoiceRecognizer @Inject constructor(
     /**
      * 绑定会话的状态写入口: 迟到回调被丢弃; 在生产侧同步累计已定稿分段,
      * 给 Listening/SegmentFinal 带上 committed、给 Finished 带上 fullText(避免 StateFlow 合并丢段)。
-     * 讯飞不发 SegmentFinal, committed 恒空, fullText 即其全文。
      */
     private fun sessionPublisher(session: Int): (AsrState) -> Unit {
         val buffer = StringBuilder()
@@ -296,16 +255,13 @@ class VoiceRecognizer @Inject constructor(
     private val AsrState.isTerminal: Boolean
         get() = this is AsrState.Finished || this is AsrState.TimedOut || this is AsrState.Error
 
-    private enum class AuthFailureKind { NONE, GATE_BLOCKED, RETRYABLE }
-
-    /** 云端鉴权失败的统一处理; 402/403 标记为 GATE_BLOCKED, 调用方不应回退绕过门控。 */
-    private fun handleAuthError(response: Response<*>): AuthFailureKind {
-        if (response.isSuccessful) return AuthFailureKind.NONE
+    /** 网关鉴权失败的统一处理, 返回 true 表示本轮不可继续(含 402 积分不足 / 403 未核验兜底)。 */
+    private fun handleAuthError(response: Response<*>): Boolean {
+        if (response.isSuccessful) return false
         val parsed = HttpErrorBodyParser.parse(response)
-        return when {
+        when {
             parsed.isContactVerificationRequired -> {
                 AppEventBus.emit(VerifyContactEvent(source = "voice-asr"))
-                AuthFailureKind.GATE_BLOCKED
             }
 
             parsed.isPointsInsufficient -> {
@@ -316,11 +272,9 @@ class VoiceRecognizer @Inject constructor(
                         type = MainShowType.BUY_COFFEE,
                     )
                 )
-                AuthFailureKind.GATE_BLOCKED
             }
-
-            else -> AuthFailureKind.RETRYABLE
         }
+        return true
     }
 
     /** 自建识别地址: 由业务 baseUrl 推导 wss, 走网关反代(识别端口与内网都不出网关) */

@@ -211,7 +211,7 @@ class FunAsrClient(
     }
 
     private companion object {
-        /** 与讯飞侧一致的 40ms/帧节流 */
+        /** 40ms/帧节流 */
         const val FRAME_INTERVAL_MS = 40L
 
         /** 结束帧后等待尾段结果的兜底时长 */

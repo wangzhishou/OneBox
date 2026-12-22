@@ -355,7 +355,7 @@ private fun StandardInputSection(
     var showVoiceSheet by remember { mutableStateOf(false) }
     val startVoiceInput = rememberVoiceInputLauncher(
         onResult = backfillRecognizedText,
-        onShowIflytekSheet = { showVoiceSheet = true }
+        onShowVoiceSheet = { showVoiceSheet = true }
     )
     val voiceRecognizer = remember {
         EntryPointAccessors.fromApplication(

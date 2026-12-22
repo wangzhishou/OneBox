@@ -31,7 +31,7 @@ enum class SttProviderType {
     /** 端侧离线 ASR 模型（LiteRT-LM / Parakeet / Whisper 等）。 */
     LOCAL_MODEL,
 
-    /** 云端流式识别（自建 FunASR 网关反代 / 讯飞等）。 */
+    /** 云端流式识别（自建 FunASR 网关反代 / 百度实时识别）。 */
     CLOUD,
 }
 

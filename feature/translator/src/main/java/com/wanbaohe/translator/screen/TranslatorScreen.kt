@@ -65,7 +65,7 @@ fun TranslatorScreen(component: TranslatorComponent) {
     val showClearHistory = remember { mutableStateOf(false) }
     val voiceInput = rememberVoiceInputLauncher(
         onResult = component::updateInput,
-        onShowIflytekSheet = { showVoiceInput = true },
+        onShowVoiceSheet = { showVoiceInput = true },
     )
     val camera = rememberImagePicker(mode = ImagePickerMode.CameraCapture) { uris ->
         uris.firstOrNull()?.let(component::recognizeImage)

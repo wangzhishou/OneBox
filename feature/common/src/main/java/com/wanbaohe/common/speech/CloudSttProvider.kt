@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 /**
- * 云端流式 STT 适配器，复用既有 [VoiceRecognizer]（自建 FunASR / 讯飞 / 百度）。
+ * 云端流式 STT 适配器，复用既有 [VoiceRecognizer]（自建 FunASR / 百度）。登录与计费门控由调用方负责。
  */
 @Singleton
 class CloudSttProvider @Inject constructor(
@@ -66,7 +66,6 @@ class CloudSttProvider @Inject constructor(
         return when (engine) {
             VoiceInputEngine.SYSTEM -> SpeechEngineStatus.UnsupportedChannel
             VoiceInputEngine.SELF,
-            VoiceInputEngine.IFLYTEK,
             VoiceInputEngine.BAIDU -> SpeechEngineStatus.Ready
         }
     }
@@ -91,7 +90,7 @@ class CloudSttProvider @Inject constructor(
             var readySent = false
             voiceRecognizer.start(auth = prepared, scope = this)
             // 已定稿分段由 VoiceRecognizer 在生产侧累计(committed / fullText):
-            // 自建/百度的 Finished.text 可能只是尾段, 讯飞已是全文, 各引擎 fullText 语义一致。
+            // Finished.text 只是未在 SegmentFinal 定稿的尾段, fullText 恒为完整全文。
             val stateJob = launch {
                 voiceRecognizer.state.collect { state ->
                     when (state) {
