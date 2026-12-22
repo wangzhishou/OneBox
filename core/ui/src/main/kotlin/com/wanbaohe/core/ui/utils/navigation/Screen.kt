@@ -1802,6 +1802,26 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("MoneyNotes")
+    data object MoneyNotes : Screen(
+        id = 2001,
+        title = 0,
+        subtitle = 0,
+        name = "Money Notes",
+        description = "Track borrowed and lent money, interest and repayments locally",
+    )
+
+    @Serializable
+    @SerialName("LoanTracker")
+    data object LoanTracker : Screen(
+        id = 2002,
+        title = 0,
+        subtitle = 0,
+        name = "Loan Tracker",
+        description = "Track bank loans, EMIs, outstanding balances, due dates and repayment progress locally",
+    )
+
+    @Serializable
     @SerialName("Bookkeeping")
     data class Bookkeeping(
         val type: Type? = null
