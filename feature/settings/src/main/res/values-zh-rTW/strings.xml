@@ -388,7 +388,9 @@
     <string name="local_models_download_failed">下載失敗，請檢查網路後重試。</string>
     <string name="local_models_downloaded_section">已下載</string>
     <string name="local_models_downloaded_supporting">儲存在本機的模型檔案，可設為聊天模型或刪除。</string>
+    <string name="local_models_downloaded_supporting_no_chat">儲存在本機的模型檔案，不再使用時可在下方刪除。</string>
     <string name="local_models_empty">還沒有模型，可從上方匯入檔案，或從下方下載推薦模型。</string>
+    <string name="local_models_empty_no_chat">還沒有已下載的模型，可從下方下載推薦模型。</string>
     <string name="local_models_engine_title">本機模型</string>
     <string name="local_models_import_button">選擇模型檔案</string>
     <string name="local_models_import_failed">匯入失敗</string>
@@ -399,6 +401,7 @@
     <string name="local_models_import_supporting">從儲存空間選擇 .litertlm 模型檔案，複製到本機模型目錄。</string>
     <string name="local_models_recommended_section">推薦下載</string>
     <string name="local_models_recommended_supporting">下載模型後即可在本機離線使用聊天、翻譯和圖片創作功能。</string>
+    <string name="local_models_recommended_supporting_no_chat">下載模型後即可在本機離線使用對應功能。</string>
     <string name="local_models_retry">重試</string>
     <string name="local_models_set_as_chat_model">設為聊天模型</string>
     <string name="local_models_set_failed">切換聊天模型失敗</string>

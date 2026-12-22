@@ -425,12 +425,15 @@
     <string name="skill_usage_high">YOĞUN KULLANIM</string>
     <string name="local_models_recommended_section">Önerilen</string>
     <string name="local_models_recommended_supporting">Bu cihazda sohbet, çeviri ve görsel oluşturma özelliklerini çevrimdışı kullanmak için modelleri indirin.</string>
+    <string name="local_models_recommended_supporting_no_chat">Bu cihazda çevrimdışı kullanmak için modelleri indirin.</string>
     <string name="local_models_downloaded_section">İndirilenler</string>
     <string name="local_models_downloaded_supporting">Bu cihazda saklanan model dosyaları. Birini sohbet modeli olarak ayarlayın veya silin.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Bu cihazda saklanan model dosyaları. Artık ihtiyacınız olmadığında buradan silin.</string>
     <string name="local_models_import_section">Dosyadan İçe Aktar</string>
     <string name="local_models_import_supporting">Cihazdaki model dizinine kopyalamak için depolamadan bir .litertlm model dosyası seçin.</string>
     <string name="local_models_import_button">Model dosyası seç</string>
     <string name="local_models_empty">Henüz model yok. Yukarıdan bir dosya içe aktarın veya aşağıdan önerilen bir modeli indirin.</string>
+    <string name="local_models_empty_no_chat">Henüz indirilmiş model yok. Aşağıdan önerilen bir model indirin.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Alibaba\'nın kompakt çok dilli sohbet modeli. Orta segment telefonlarda bile hızlı.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

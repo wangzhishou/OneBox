@@ -421,12 +421,15 @@
     <string name="skill_usage_high">PEMAKAIAN TINGGI</string>
     <string name="local_models_recommended_section">Disarankan</string>
     <string name="local_models_recommended_supporting">Unduh model untuk menggunakan chat, terjemahan, dan pembuatan gambar secara offline di perangkat ini.</string>
+    <string name="local_models_recommended_supporting_no_chat">Unduh model untuk menggunakannya secara offline di perangkat ini.</string>
     <string name="local_models_downloaded_section">Diunduh</string>
     <string name="local_models_downloaded_supporting">File model tersimpan di perangkat ini. Tetapkan salah satunya sebagai model obrolan atau hapus.</string>
+    <string name="local_models_downloaded_supporting_no_chat">File model yang disimpan di perangkat ini. Hapus di sini jika sudah tidak diperlukan.</string>
     <string name="local_models_import_section">Impor dari File</string>
     <string name="local_models_import_supporting">Pilih file model .litertlm dari penyimpanan untuk menyalinnya ke direktori model di perangkat.</string>
     <string name="local_models_import_button">Pilih file model</string>
     <string name="local_models_empty">Belum ada model. Impor file di atas atau unduh model rekomendasi di bawah.</string>
+    <string name="local_models_empty_no_chat">Belum ada model yang diunduh. Unduh model yang direkomendasikan di bawah.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Model obrolan multibahasa ringkas dari Alibaba. Cepat bahkan di ponsel kelas menengah.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

@@ -426,12 +426,15 @@
     <string name="skill_usage_high">Використовується дуже часто</string>
     <string name="local_models_recommended_section">Рекомендовано завантажити</string>
     <string name="local_models_recommended_supporting">Після завантаження моделі чат, переклад і створення зображень працюватимуть офлайн на цьому пристрої.</string>
+    <string name="local_models_recommended_supporting_no_chat">Завантажте моделі, щоб використовувати їх офлайн на цьому пристрої.</string>
     <string name="local_models_downloaded_section">Завантажено</string>
     <string name="local_models_downloaded_supporting">Файли моделей, збережені на цьому пристрої. Можна призначити як модель чату або видалити.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Файли моделей, збережені на цьому пристрої. Видаліть їх тут, коли вони більше не потрібні.</string>
     <string name="local_models_import_section">Імпорт із файлу</string>
     <string name="local_models_import_supporting">Виберіть файл моделі .litertlm у сховищі, щоб скопіювати його до локальної папки моделей.</string>
     <string name="local_models_import_button">Вибрати файл моделі</string>
     <string name="local_models_empty">Моделей ще немає. Імпортуйте файл вище або завантажте рекомендовану модель нижче.</string>
+    <string name="local_models_empty_no_chat">Моделі ще не завантажено. Завантажте рекомендовану модель нижче.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Мала багатомовна чат-модель від Alibaba, працює плавно навіть на середніх пристроях.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

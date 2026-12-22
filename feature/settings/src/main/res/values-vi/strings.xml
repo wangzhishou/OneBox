@@ -423,12 +423,15 @@
     <string name="skill_usage_high">Sử dụng nhiều</string>
     <string name="local_models_recommended_section">Đề xuất tải xuống</string>
     <string name="local_models_recommended_supporting">Tải mô hình để sử dụng ngoại tuyến tính năng trò chuyện, dịch và tạo ảnh trên thiết bị này.</string>
+    <string name="local_models_recommended_supporting_no_chat">Tải mô hình xuống để sử dụng ngoại tuyến trên thiết bị này.</string>
     <string name="local_models_downloaded_section">Đã tải xuống</string>
     <string name="local_models_downloaded_supporting">Tệp mô hình lưu trên máy, có thể đặt làm mô hình trò chuyện hoặc xóa.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Tệp mô hình được lưu trên thiết bị này. Xóa chúng tại đây khi không còn cần thiết.</string>
     <string name="local_models_import_section">Nhập từ tệp</string>
     <string name="local_models_import_supporting">Chọn tệp mô hình .litertlm từ bộ nhớ, sao chép vào thư mục mô hình cục bộ.</string>
     <string name="local_models_import_button">Chọn tệp mô hình</string>
     <string name="local_models_empty">Chưa có mô hình nào. Nhập tệp ở trên hoặc tải mô hình đề xuất ở dưới.</string>
+    <string name="local_models_empty_no_chat">Chưa tải mô hình nào xuống. Hãy tải một mô hình được đề xuất bên dưới.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Mô hình trò chuyện đa ngôn ngữ tham số nhỏ của Alibaba, máy tầm trung cũng chạy mượt.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

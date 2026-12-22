@@ -485,12 +485,15 @@
     <!-- On-device model management -->
     <string name="local_models_recommended_section">Recommended</string>
     <string name="local_models_recommended_supporting">Download models for offline chat, translation, and image creation on this device.</string>
+    <string name="local_models_recommended_supporting_no_chat">Download models to use them offline on this device.</string>
     <string name="local_models_downloaded_section">Downloaded</string>
     <string name="local_models_downloaded_supporting">Model files stored on this device. Set one as the chat model or delete it.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Model files stored on this device. Delete them here when no longer needed.</string>
     <string name="local_models_import_section">Import from File</string>
     <string name="local_models_import_supporting">Pick a .litertlm model file from storage to copy it into the on-device model directory.</string>
     <string name="local_models_import_button">Choose model file</string>
     <string name="local_models_empty">No models yet. Import a file above or download a recommended model below.</string>
+    <string name="local_models_empty_no_chat">No models downloaded yet. Download a recommended model below.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Alibaba\'s compact multilingual chat model. Fast even on mid-range phones.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

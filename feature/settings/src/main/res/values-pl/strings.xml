@@ -426,12 +426,15 @@
     <string name="skill_usage_high">Bardzo często używane</string>
     <string name="local_models_recommended_section">Polecane do pobrania</string>
     <string name="local_models_recommended_supporting">Po pobraniu modelu możesz korzystać z czatu, tłumaczenia i tworzenia obrazów offline na tym urządzeniu.</string>
+    <string name="local_models_recommended_supporting_no_chat">Pobierz modele, aby korzystać z nich offline na tym urządzeniu.</string>
     <string name="local_models_downloaded_section">Pobrano</string>
     <string name="local_models_downloaded_supporting">Pliki modeli zapisane na tym urządzeniu — możesz ustawić je jako model czatu lub usunąć.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Pliki modeli zapisane na tym urządzeniu. Usuń je tutaj, gdy nie są już potrzebne.</string>
     <string name="local_models_import_section">Importuj z pliku</string>
     <string name="local_models_import_supporting">Wybierz plik modelu .litertlm z pamięci i skopiuj go do lokalnego katalogu modeli.</string>
     <string name="local_models_import_button">Wybierz plik modelu</string>
     <string name="local_models_empty">Brak modeli. Zaimportuj plik powyżej lub pobierz polecany model poniżej.</string>
+    <string name="local_models_empty_no_chat">Nie pobrano jeszcze żadnych modeli. Pobierz polecany model poniżej.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Mały wielojęzyczny model czatu od Alibaba, działa płynnie nawet na średnich urządzeniach.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

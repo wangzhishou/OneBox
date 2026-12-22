@@ -421,12 +421,15 @@
     <string name="skill_usage_high">高頻度</string>
     <string name="local_models_recommended_section">おすすめ</string>
     <string name="local_models_recommended_supporting">モデルをダウンロードすると、チャット・翻訳・画像作成をこの端末でオフライン利用できます。</string>
+    <string name="local_models_recommended_supporting_no_chat">モデルをダウンロードすると、この端末でオフラインで利用できます。</string>
     <string name="local_models_downloaded_section">ダウンロード済み</string>
     <string name="local_models_downloaded_supporting">この端末に保存されたモデルファイルです。チャットモデルに設定するか削除できます。</string>
+    <string name="local_models_downloaded_supporting_no_chat">この端末に保存されているモデルファイルです。不要になったらここで削除できます。</string>
     <string name="local_models_import_section">ファイルからインポート</string>
     <string name="local_models_import_supporting">ストレージから .litertlm モデルファイルを選び、端末内のモデルディレクトリにコピーします。</string>
     <string name="local_models_import_button">モデルファイルを選択</string>
     <string name="local_models_empty">モデルがまだありません。上からファイルをインポートするか、下のおすすめモデルをダウンロードしてください。</string>
+    <string name="local_models_empty_no_chat">ダウンロード済みのモデルはまだありません。下のおすすめモデルからダウンロードしてください。</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Alibaba の小型多言語チャットモデル。ミドルレンジのスマートフォンでも高速に動作します。</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

@@ -423,12 +423,15 @@
     <string name="skill_usage_high">Utilisation intensive</string>
     <string name="local_models_recommended_section">Téléchargement recommandé</string>
     <string name="local_models_recommended_supporting">Téléchargez des modèles pour utiliser le chat, la traduction et la création d’images hors ligne sur cet appareil.</string>
+    <string name="local_models_recommended_supporting_no_chat">Téléchargez des modèles pour les utiliser hors ligne sur cet appareil.</string>
     <string name="local_models_downloaded_section">Téléchargé</string>
     <string name="local_models_downloaded_supporting">Fichier de modèle enregistré localement, peut être défini comme modèle de chat ou supprimé.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Fichiers de modèles enregistrés sur cet appareil. Supprimez-les ici lorsque vous n’en avez plus besoin.</string>
     <string name="local_models_import_section">Importer depuis un fichier</string>
     <string name="local_models_import_supporting">Sélectionnez un fichier de modèle .litertlm dans le stockage et copiez-le dans le répertoire des modèles locaux.</string>
     <string name="local_models_import_button">Sélectionner un fichier de modèle</string>
     <string name="local_models_empty">Aucun modèle pour l\'instant. Importez un fichier ci-dessus ou téléchargez un modèle recommandé ci-dessous.</string>
+    <string name="local_models_empty_no_chat">Aucun modèle téléchargé pour le moment. Téléchargez un modèle recommandé ci-dessous.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Modèle de chat multilingue à petits paramètres d\'Alibaba, fluide même sur les appareils de milieu de gamme.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

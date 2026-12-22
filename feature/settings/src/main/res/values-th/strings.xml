@@ -426,12 +426,15 @@
     <string name="skill_usage_high">ใช้บ่อยมาก</string>
     <string name="local_models_recommended_section">แนะนำให้ดาวน์โหลด</string>
     <string name="local_models_recommended_supporting">หลังดาวน์โหลดโมเดลแล้ว สามารถใช้แชท แปลภาษา และสร้างภาพแบบออฟไลน์บนเครื่องได้</string>
+    <string name="local_models_recommended_supporting_no_chat">ดาวน์โหลดโมเดลเพื่อใช้งานแบบออฟไลน์บนอุปกรณ์นี้</string>
     <string name="local_models_downloaded_section">ดาวน์โหลดแล้ว</string>
     <string name="local_models_downloaded_supporting">ไฟล์โมเดลที่บันทึกไว้ในเครื่อง สามารถตั้งเป็นโมเดลแชทหรือลบได้</string>
+    <string name="local_models_downloaded_supporting_no_chat">ไฟล์โมเดลที่บันทึกไว้บนอุปกรณ์นี้ ลบออกได้ที่นี่เมื่อไม่ต้องการแล้ว</string>
     <string name="local_models_import_section">นำเข้าจากไฟล์</string>
     <string name="local_models_import_supporting">เลือกไฟล์โมเดล .litertlm จากที่จัดเก็บ แล้วคัดลอกไปยังโฟลเดอร์โมเดลในเครื่อง</string>
     <string name="local_models_import_button">เลือกไฟล์โมเดล</string>
     <string name="local_models_empty">ยังไม่มีโมเดล สามารถนำเข้าไฟล์จากด้านบน หรือดาวน์โหลดโมเดลแนะนำจากด้านล่าง</string>
+    <string name="local_models_empty_no_chat">ยังไม่มีโมเดลที่ดาวน์โหลด ดาวน์โหลดโมเดลที่แนะนำด้านล่าง</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">โมเดลแชทหลายภาษาขนาดเล็กจาก Alibaba รันได้ลื่นไหลแม้บนเครื่องระดับกลาง</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

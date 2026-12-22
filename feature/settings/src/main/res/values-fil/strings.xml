@@ -421,12 +421,15 @@
     <string name="skill_usage_high">MATAAS NA GAMIT</string>
     <string name="local_models_recommended_section">Inirerekomenda</string>
     <string name="local_models_recommended_supporting">Mag-download ng mga modelo para magamit offline ang chat, translation, at image creation sa device na ito.</string>
+    <string name="local_models_recommended_supporting_no_chat">Mag-download ng mga modelo para magamit ang mga ito offline sa device na ito.</string>
     <string name="local_models_downloaded_section">Na-download</string>
     <string name="local_models_downloaded_supporting">Mga model file na nakaimbak sa device na ito. Itakda ang isa bilang chat model o i-delete ito.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Mga file ng model na naka-save sa device na ito. Burahin ang mga ito rito kapag hindi na kailangan.</string>
     <string name="local_models_import_section">I-import mula sa File</string>
     <string name="local_models_import_supporting">Pumili ng .litertlm model file mula sa storage para kopyahin ito sa on-device na direktoryo ng model.</string>
     <string name="local_models_import_button">Pumili ng model file</string>
     <string name="local_models_empty">Wala pang modelo. Mag-import ng file sa itaas o mag-download ng inirerekomendang modelo sa ibaba.</string>
+    <string name="local_models_empty_no_chat">Wala pang na-download na modelo. Mag-download ng inirerekomendang modelo sa ibaba.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Ang compact at multilingual na chat model ng Alibaba. Mabilis ito\'t gumagana kahit sa mid-range na phone.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
