@@ -177,6 +177,7 @@ fun DrawerMenu(
         }
         item(key = "theme_preset", contentType = "theme_preset") {
             ThemePresetSelector(
+                wrap = true,
                 onNavigateToThemeSettings = {
                     onCloseDrawer()
                     onNavigate(Screen.ThemeSettings)
