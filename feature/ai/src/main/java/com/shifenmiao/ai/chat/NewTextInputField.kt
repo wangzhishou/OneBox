@@ -21,7 +21,6 @@ package com.shifenmiao.ai.chat
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -96,7 +96,7 @@ fun NewTextInputField(
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
-    val isInternalFocused by interactionSource.collectIsFocusedAsState()
+    var isFocused by remember { mutableStateOf(false) }
     val currentOnValueChange by rememberUpdatedState(onValueChange)
 
     var lineCount by remember { mutableIntStateOf(1) }
@@ -142,22 +142,22 @@ fun NewTextInputField(
         }
     }
 
-    // 软键盘收起且当前为空输入、无附件时，自动失焦回落为紧凑单行胶囊
+    // 软键盘收起时同步清除焦点：有草稿/附件时保持两行展开，空内容时平滑回落为单行胶囊
     val density = LocalDensity.current
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
     var hadImeVisible by remember { mutableStateOf(false) }
-    LaunchedEffect(isImeVisible, isInternalFocused, forceExpanded) {
-        if (isImeVisible && isInternalFocused) {
+    LaunchedEffect(isImeVisible, isFocused) {
+        if (isImeVisible && isFocused) {
             hadImeVisible = true
         } else if (!isImeVisible && hadImeVisible) {
             hadImeVisible = false
-            if (isInternalFocused && fieldState.text.isEmpty() && !forceExpanded) {
+            if (isFocused) {
                 focusManager.clearFocus()
             }
         }
     }
 
-    val isExpanded = isInternalFocused || fieldState.text.isNotEmpty() || forceExpanded
+    val isExpanded = isFocused || fieldState.text.isNotBlank() || forceExpanded
     val shape = ThemeCorners(if (isExpanded) 22.dp else 28.dp)
     val glassStyle = if (isExpanded) GlassStyle.Medium else GlassStyle.Regular
     val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -170,6 +170,12 @@ fun NewTextInputField(
         state = fieldState,
         modifier = Modifier
             .focusRequester(focusRequester)
+            .onFocusChanged { state ->
+                isFocused = state.isFocused
+                if (!state.isFocused && fieldState.text.isNotEmpty() && fieldState.text.isBlank()) {
+                    fieldState.edit { replace(0, length, "") }
+                }
+            }
             .fillMaxWidth(),
         textStyle = inputTextStyle,
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),

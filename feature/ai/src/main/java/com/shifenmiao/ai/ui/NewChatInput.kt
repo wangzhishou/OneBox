@@ -228,8 +228,9 @@ fun NewChatInput(
     }
 
     val isMoreSheetOpen = inputState.value.inputMore
-    val openMoreSheet: () -> Unit = remember(chatInputComponent, keyboardController) {
+    val openMoreSheet: () -> Unit = remember(chatInputComponent, keyboardController, focusManager) {
         {
+            focusManager.clearFocus()
             keyboardController?.hide()
             chatInputComponent.toggleInputMore()
         }
@@ -548,7 +549,9 @@ private fun StandardInputSection(
                     modelTitle = modelTitle,
                     providerValue = currentModel.provider.value,
                     fallbackIconName = currentEngine.iconName,
-                    onClick = { chatInputComponent.showModelPicker() },
+                    onClick = {
+                        chatInputComponent.showModelPicker()
+                    },
                 )
             }
         },
