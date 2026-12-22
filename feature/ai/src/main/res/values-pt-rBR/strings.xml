@@ -1081,7 +1081,7 @@
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
 
-    <string name="agent_tool_gate_disabled">A ferramenta '%1$s' está desativada nesta conversa.</string>
+    <string name="agent_tool_gate_disabled">A ferramenta \'%1$s\' está desativada nesta conversa.</string>
     <string name="ai_tools_mode_auto_short">Auto</string>
     <string name="ai_tools_mode_pinned_short">Fixar</string>
     <string name="ai_tools_mode_disabled_short">Bloquear</string>

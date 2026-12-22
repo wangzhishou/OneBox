@@ -1054,7 +1054,7 @@
     <string name="agent_tool_generate_text_card_deeplink_label">เปิดการ์ดข้อความ</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">เปิดการ์ดข้อความเพื่อปรับสไตล์หรือกระดาษเขียนต่อ</string>
 
-    <string name="agent_tool_gate_disabled">เครื่องมือ '%1$s' ถูกปิดใช้งานในการสนทนานี้</string>
+    <string name="agent_tool_gate_disabled">เครื่องมือ \'%1$s\' ถูกปิดใช้งานในการสนทนานี้</string>
     <string name="ai_tools_mode_auto_short">อัตโนมัติ</string>
     <string name="ai_tools_mode_pinned_short">ปักหมุด</string>
     <string name="ai_tools_mode_disabled_short">บล็อก</string>

@@ -1078,7 +1078,7 @@
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
 
-    <string name="agent_tool_gate_disabled">Công cụ '%1$s' đã bị tắt trong cuộc trò chuyện này.</string>
+    <string name="agent_tool_gate_disabled">Công cụ \'%1$s\' đã bị tắt trong cuộc trò chuyện này.</string>
     <string name="ai_tools_mode_auto_short">Tự động</string>
     <string name="ai_tools_mode_pinned_short">Ghim</string>
     <string name="ai_tools_mode_disabled_short">Chặn</string>

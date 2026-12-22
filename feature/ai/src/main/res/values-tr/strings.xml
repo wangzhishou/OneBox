@@ -1081,7 +1081,7 @@
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
 
-    <string name="agent_tool_gate_disabled">'%1$s' aracı bu sohbette devre dışı.</string>
+    <string name="agent_tool_gate_disabled">\'%1$s\' aracı bu sohbette devre dışı.</string>
     <string name="ai_tools_mode_auto_short">Oto</string>
     <string name="ai_tools_mode_pinned_short">Sabitle</string>
     <string name="ai_tools_mode_disabled_short">Engelle</string>
