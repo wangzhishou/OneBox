@@ -10,6 +10,8 @@ android.namespace = "com.wanbaohe.loantracker"
 dependencies {
     api(projects.core.base)
     implementation(projects.core.interfaces)
+    implementation(projects.feature.ai)
+    implementation(projects.feature.common)
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.feature.common)
