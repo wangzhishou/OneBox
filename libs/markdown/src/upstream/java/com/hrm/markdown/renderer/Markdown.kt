@@ -102,7 +102,7 @@ fun Markdown(
     }
     val snapshot = rememberStreamingDocument(markdown, effectiveStreaming, parserConfig, runtimePipeline)
     if (snapshot == null) {
-        if (!effectiveStreaming) MarkdownLoading(modifier)
+        if (!effectiveStreaming && enableScroll) MarkdownLoading(modifier)
     } else {
         MarkdownDocumentRenderer(
             document = snapshot.document,

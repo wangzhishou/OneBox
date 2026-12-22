@@ -562,7 +562,6 @@ fun RobotMessageContent(
     ModernMarkdownMessage(
         source = robotContent.answerSource,
         isStreaming = robotContent.isStreaming,
-        showCursor = robotContent.showCursor,
         codeActions = codeActions,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier

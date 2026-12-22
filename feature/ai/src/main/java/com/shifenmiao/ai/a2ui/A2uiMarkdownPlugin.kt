@@ -23,7 +23,8 @@ fun rememberA2uiMarkdownPlugin(
     val submitHandler = LocalA2uiSubmitHandler.current
     val currentStreaming by rememberUpdatedState(isStreaming)
     val currentCodeActions by rememberUpdatedState(codeActions)
-    return remember(renderProvider, submitHandler) {
+    val currentSubmitHandler by rememberUpdatedState(submitHandler)
+    return remember(renderProvider) {
         object : OneBoxMarkdownPlugin {
             override val id: String = "a2ui"
             override val inputTransformers = listOf(
@@ -40,7 +41,7 @@ fun rememberA2uiMarkdownPlugin(
                         renderProvider = renderProvider,
                         isStreaming = currentStreaming,
                         onCopy = { currentCodeActions.copy(it) },
-                        onSubmit = { submitHandler?.invoke(it) },
+                        onSubmit = { currentSubmitHandler?.invoke(it) },
                     )
                 }
             )

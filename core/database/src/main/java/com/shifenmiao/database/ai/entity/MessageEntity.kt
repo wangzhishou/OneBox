@@ -138,6 +138,7 @@ data class MessageEntity(
     var attachmentsJson: String = "",
 ) {
     @Ignore
+    @Volatile
     var uId: Int = MessageUIState.NORMAL.value
 }
 

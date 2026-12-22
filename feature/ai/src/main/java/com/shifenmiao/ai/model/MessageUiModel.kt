@@ -123,7 +123,6 @@ sealed class MessageUiModel(open val id: String) {
     data class RobotContent(
         override val id: String,
         val isStreaming: Boolean,
-        val showCursor: Boolean = false,
         val answerSource: String,
         val partIndex: Int = 0,
         val partCount: Int = 1,
@@ -212,8 +211,13 @@ sealed class MessageUiModel(open val id: String) {
             getAIModel: (String) -> String,
             showExpandedReasoning: Boolean = true,
         ): List<MessageUiModel> {
-            val effectiveCompletionId = message.completionId.takeIf { it.isNotBlank() }
-                ?: "msg_${message.id}"
+            // 已落库消息（含流式草稿）行主键在整轮流式期间恒定，优先用作 LazyColumn key 前缀，
+            // 避免 processResponseStarted / Agent 多轮切换 completionId 时销毁并重建气泡导致闪白。
+            val effectiveCompletionId = if (message.id > 0) {
+                "msg_${message.id}"
+            } else {
+                message.completionId.takeIf { it.isNotBlank() } ?: "msg_${message.id}"
+            }
             return if (message.role == RoleType.USER.value) {
                 createUserMessageModels(
                     message = message,

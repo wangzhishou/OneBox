@@ -25,27 +25,30 @@ import com.shifenmiao.database.ai.entity.MessageEntity
 import com.shifenmiao.model.ai.MessageUIState
 import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.logger.makeLog
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * 流式内容处理器 —— 负责流式内容累积、渲染节流、看门狗和消息 UI 模型管理。
+ * 流式内容处理器 —— 负责流式内容累积、平滑吐字节奏、看门狗和消息 UI 模型管理。
  *
  * 从 [AIChatComponent] 中抽离，职责边界：
  * 1. 流式文本缓冲（answer / reasoning）+ O(n) 追加
- * 2. Markdown 源码 → MessageUiModel 列表 + 节流渲染
- * 3. SSE 看门狗（空闲超时检测 + 兜底取消）
- * 4. Placeholder 消息更新
- * 5. 打字机效果
+ * 2. 网络读流与 UI 展示解耦的平滑打字机节拍器（Typewriter Pacer）
+ * 3. Markdown 源码 → MessageUiModel 列表构建与缓存
+ * 4. SSE 看门狗（空闲超时检测 + 兜底取消）
+ * 5. Placeholder 消息更新
  *
  * 线程安全：
- * - [answerBuffer] / [reasoningBuffer] 仅在调用方指定的单协程中读写
- *   （executeStreamingChat 的 IO 协程），无需加锁。
+ * - [answerBuffer] / [reasoningBuffer] 与已展示游标均受 [bufferLock] 保护，
+ *   SSE 收集协程可全速写入，吐字协程按帧独立推进展示前缀，互不阻塞。
+ * - [cachedMessageUiModels] 与 [doRenderMessage] 受 [renderLock] 保护。
  * - 看门狗协程与流式协程通过 [lastChunkAt] / [streamSawEnd] 的 @Volatile 保证可见性。
- * - [cachedMessageUiModels] 与 [doRenderMessage] 同协程，无需加锁。
  */
 class StreamContentProcessor(
     private val sharedState: ChatSharedState,
@@ -53,23 +56,21 @@ class StreamContentProcessor(
     private val onStreamIdleTimeout: () -> Unit,
 ) {
     companion object {
-        /** 流式渲染节流间隔 */
+        /** 普通非流式强制刷新的最小节流间隔 */
         const val RENDER_THROTTLE_MS = 48L
 
+        /** 平滑打字机默认帧间隔（约 28fps，兼顾逐字流畅度与列表重建/Markdown 增量解析开销） */
+        private const val TYPEWRITER_FRAME_INTERVAL_MS = 36L
+        private const val TYPEWRITER_MEDIUM_LENGTH = 2_000
+        private const val TYPEWRITER_LONG_LENGTH = 6_000
+        private const val TYPEWRITER_MEDIUM_FRAME_INTERVAL_MS = 44L
+        private const val TYPEWRITER_LONG_FRAME_INTERVAL_MS = 56L
+
         /**
-         * 自适应流式刷新阈值：内容越长，越不应该在每次 chunk 后都整段重建 Markdown。
-         * 下面这些分段配置只影响 streaming 过程，不影响最终完成态的完整渲染。
+         * 网络流已结束（Completed）但仍有缓冲积压（如国内输出审核整包返回或快模型粘包）时的
+         * 最大平滑收尾时长上限，既保留自然打字感又避免超长回答让用户干等。
          */
-        private const val STREAM_RENDER_MEDIUM_LENGTH = 1_000
-        private const val STREAM_RENDER_LARGE_LENGTH = 3_000
-        private const val STREAM_RENDER_HUGE_LENGTH = 8_000
-        private const val STREAM_RENDER_MEDIUM_INTERVAL_MS = 84L
-        private const val STREAM_RENDER_LARGE_INTERVAL_MS = 120L
-        private const val STREAM_RENDER_HUGE_INTERVAL_MS = 180L
-        private const val STREAM_RENDER_SMALL_CHAR_THRESHOLD = 12
-        private const val STREAM_RENDER_MEDIUM_CHAR_THRESHOLD = 48
-        private const val STREAM_RENDER_LARGE_CHAR_THRESHOLD = 96
-        private const val STREAM_RENDER_HUGE_CHAR_THRESHOLD = 160
+        private const val TYPEWRITER_MAX_DRAIN_MS = 2_400L
 
         /** SSE 空闲超时阈值 */
         const val STREAM_IDLE_TIMEOUT_MS = 60_000L
@@ -81,37 +82,38 @@ class StreamContentProcessor(
         const val ACTIVE_CHAT_MESSAGE_LIMIT = 50
     }
 
-    // ── 流式内容缓冲 ──────────────────────────────────────────
+    // ── 流式内容缓冲（完整已收内容 vs 当前已展示前缀）────────────
+    private val bufferLock = Any()
+    private val renderLock = Any()
     private val answerBuffer = StringBuilder()
     private val reasoningBuffer = StringBuilder()
+    private var displayedAnswerLength: Int = 0
+    private var displayedReasoningLength: Int = 0
     private var hasPendingAnswerUpdate = false
     private var hasPendingReasoningUpdate = false
 
-    /**
-     * reasoning 最后一段在 [reasoningBuffer] 中的起始索引。
-     *
-     * 设计：增量维护，不额外分配 buffer。
-     * - 每次 [updateReasoningContentOptimized] 时，检查增量内容中是否包含段落分隔 \n\n
-     * - 如有，将起始索引移至最后一个 \n\n 之后
-     * - 读取时 O(1) substring，无需正则/split/数组分配
-     */
-    private var reasoningTailStartIndex: Int = 0
+    // ── 平滑吐字器状态 ────────────────────────────────────────
+    private val typewriterSignal = Channel<Unit>(Channel.CONFLATED)
+    private var typewriterJob: Job? = null
+
+    @Volatile
+    private var typewriterDraining: Boolean = false
+
+    @Volatile
+    private var typewriterDrainDeadlineMs: Long = 0L
 
     // ── 渲染状态 ──────────────────────────────────────────────
+    @Volatile
     private var lastRenderTime = 0L
-    private var lastPlaceholderUpdateTime = 0L
-    /** 上一次真正触发整段 UI 重建的时刻，用于自适应 streaming 降频。 */
-    private var lastStreamFrameTime = 0L
 
-    /** 上一次真正渲染到 UI 的 answer/reasoning 长度，用于计算“本轮增长值是否值得重绘”。 */
-    private var lastRenderedAnswerLength = 0
-    private var lastRenderedReasoningLength = 0
+    @Volatile
+    private var lastPlaceholderUpdateTime = 0L
 
     /** UI 模型列表状态流 */
     private val _messageUiModels = MutableStateFlow<List<MessageUiModel>>(emptyList())
     val messageUiModels: MutableStateFlow<List<MessageUiModel>> = _messageUiModels
 
-    /** 缓存已构建的消息 UI 模型，key 为 completionId_role */
+    /** 缓存已构建的消息 UI 模型，key 为 completionId_role_uId_expanded_hash */
     private val cachedMessageUiModels = mutableMapOf<String, List<MessageUiModel>>()
 
     // ── 看门狗状态 ────────────────────────────────────────────
@@ -128,97 +130,137 @@ class StreamContentProcessor(
     private var watchdogJob: Job? = null
 
     // ── 时间追踪 ──────────────────────────────────────────────
+    @Volatile
     var startQuestionTime: Long = 0L
+
+    @Volatile
     var reasoningTime: Long = 0L
 
     // ── 内容追加方法 ──────────────────────────────────────────
 
     /** 追加 LLM 生成的回答内容（干净内容，会被持久化） */
     fun updateAnswerContentOptimized(incrementContent: String) {
-        answerBuffer.append(incrementContent)
-        hasPendingAnswerUpdate = true
+        if (incrementContent.isEmpty()) return
+        synchronized(bufferLock) {
+            answerBuffer.append(incrementContent)
+            hasPendingAnswerUpdate = true
+        }
     }
 
-    /** 追加推理内容，同时增量维护 [reasoningTailStartIndex] */
+    /** 追加推理内容 */
     fun updateReasoningContentOptimized(incrementContent: String) {
-        val cleaned = normalizeReasoningIncrement(incrementContent)
-        if (cleaned.isEmpty()) return
-
-        val insertPos = reasoningBuffer.length
-        reasoningBuffer.append(cleaned)
-        hasPendingReasoningUpdate = true
-
-        // 增量更新 tail 起始索引：检查新增内容中的换行
-        val lastLineBreak = cleaned.lastIndexOf('\n')
-        if (lastLineBreak >= 0) {
-            reasoningTailStartIndex = insertPos + lastLineBreak + 1
+        if (incrementContent.isEmpty()) return
+        synchronized(bufferLock) {
+            val cleaned = normalizeReasoningIncrementLocked(incrementContent)
+            if (cleaned.isEmpty()) return
+            reasoningBuffer.append(cleaned)
+            hasPendingReasoningUpdate = true
         }
     }
 
-    /** 完成事件读取消息前，以及占位消息实际刷新时，统一发布最新缓冲区。 */
+    /** 检查流式缓冲区中是否已收到任意可见正文或思考内容（含尚未吐字完的积压）。 */
+    fun hasAnyStreamContent(): Boolean = synchronized(bufferLock) {
+        answerBuffer.isNotBlank() || reasoningBuffer.isNotBlank()
+    }
+
+    /**
+     * 立即停止吐字器，并将缓冲区中的全部已收内容一次性发布到 live 实体。
+     * 用于流结束落库、工具调用切换、中断持久化或错误收尾。
+     */
     fun flushBufferedContent() {
-        if (!hasPendingAnswerUpdate && !hasPendingReasoningUpdate) return
-        val current = sharedState.answerMessageEntity.value
-        val answer = if (hasPendingAnswerUpdate) answerBuffer.toString() else current.answer
-        val reasoning = if (hasPendingReasoningUpdate) {
-            reasoningBuffer.toString()
-        } else {
-            current.reasoningContent
+        stopTypewriter()
+        val (answer, reasoning, shouldUpdateAnswer, shouldUpdateReasoning) = synchronized(bufferLock) {
+            val updateAnswer = hasPendingAnswerUpdate || displayedAnswerLength < answerBuffer.length
+            val updateReasoning = hasPendingReasoningUpdate || displayedReasoningLength < reasoningBuffer.length
+            displayedAnswerLength = answerBuffer.length
+            displayedReasoningLength = reasoningBuffer.length
+            hasPendingAnswerUpdate = false
+            hasPendingReasoningUpdate = false
+            FlushPayload(
+                answer = if (updateAnswer) answerBuffer.toString() else "",
+                reasoning = if (updateReasoning) reasoningBuffer.toString() else "",
+                updateAnswer = updateAnswer,
+                updateReasoning = updateReasoning,
+            )
         }
-        sharedState.setAnswerMessage(
-            current.copy(answer = answer, reasoningContent = reasoning).also { it.uId = current.uId }
-        )
-        hasPendingAnswerUpdate = false
-        hasPendingReasoningUpdate = false
+        if (!shouldUpdateAnswer && !shouldUpdateReasoning) return
+        sharedState.updateAnswerMessage { current ->
+            current.copy(
+                answer = if (shouldUpdateAnswer) answer else current.answer,
+                reasoningContent = if (shouldUpdateReasoning) reasoning else current.reasoningContent,
+            )
+        }
+    }
+
+    /** 仅将当前吐字器已推进到的展示前缀同步到 live 实体（不提前透出积压尾部）。 */
+    private fun flushDisplayedContentIfStreaming() {
+        if (sharedState.answerMessageEntity.value.uId != MessageUIState.STREAMING.value) return
+        val payload = synchronized(bufferLock) {
+            val hasAnswer = answerBuffer.isNotEmpty()
+            val hasReasoning = reasoningBuffer.isNotEmpty()
+            if (!hasAnswer && !hasReasoning) return
+            FlushPayload(
+                answer = if (hasAnswer) answerBuffer.substring(0, displayedAnswerLength) else "",
+                reasoning = if (hasReasoning) reasoningBuffer.substring(0, displayedReasoningLength) else "",
+                updateAnswer = hasAnswer,
+                updateReasoning = hasReasoning,
+            )
+        }
+        sharedState.updateAnswerMessage { current ->
+            if (current.uId != MessageUIState.STREAMING.value) {
+                current
+            } else {
+                current.copy(
+                    answer = if (payload.updateAnswer) payload.answer else current.answer,
+                    reasoningContent = if (payload.updateReasoning) payload.reasoning else current.reasoningContent,
+                )
+            }
+        }
     }
 
     /**
      * 流中断重试前，把流式内容整体回滚到本回合开始时的快照。
      *
      * 为什么必须连缓冲区一起回滚：增量只写 [answerBuffer]/[reasoningBuffer]，
-     * UI 实体是 [flushBufferedContent] 的产物。只改实体不回滚缓冲区时，
+     * UI 实体是吐字器与 [flushBufferedContent] 的产物。只改实体不回滚缓冲区时，
      * 重试流的第一个增量就会把已作废的文本整段冲回 UI（画面表现为"内容先回退、
      * 随后又跳回旧长度"），且最终回答里会混入失败尝试的重复段落。
      * 缓冲区回滚后，重试输出恰好接在快照之后，实体长度与缓冲区恒等。
      */
     fun restoreStreamSnapshot(answerSnapshot: String, reasoningSnapshot: String) {
-        answerBuffer.setLength(0)
-        answerBuffer.append(answerSnapshot)
-        reasoningBuffer.setLength(0)
-        reasoningBuffer.append(reasoningSnapshot)
-        // 与 updateReasoningContentOptimized 的增量维护口径一致：最后一段的起始索引
-        reasoningTailStartIndex = reasoningBuffer.lastIndexOf('\n') + 1
-        // 标记为待发布，复用统一的发布/驱逐路径（flushBufferedContent + 占位消息重建）
-        hasPendingAnswerUpdate = true
-        hasPendingReasoningUpdate = true
-        // 渲染基线归零，让下一帧按"回滚后的内容"重新计算增量阈值
-        lastStreamFrameTime = 0L
-        lastRenderedAnswerLength = 0
-        lastRenderedReasoningLength = 0
+        stopTypewriter()
+        synchronized(bufferLock) {
+            answerBuffer.setLength(0)
+            answerBuffer.append(answerSnapshot)
+            reasoningBuffer.setLength(0)
+            reasoningBuffer.append(reasoningSnapshot)
+            displayedAnswerLength = answerSnapshot.length
+            displayedReasoningLength = reasoningSnapshot.length
+            hasPendingAnswerUpdate = true
+            hasPendingReasoningUpdate = true
+        }
+        flushBufferedContent()
         updatePlaceHolderMessage(forceUpdate = true)
     }
 
-    fun currentStreamContentLength(): Int = answerBuffer.length + reasoningBuffer.length
+    fun currentStreamContentLength(): Int = synchronized(bufferLock) {
+        answerBuffer.length + reasoningBuffer.length
+    }
 
-    fun currentStreamContentSnapshot(): Pair<String, String> =
+    fun currentStreamContentSnapshot(): Pair<String, String> = synchronized(bufferLock) {
         answerBuffer.toString() to reasoningBuffer.toString()
+    }
 
     /**
      * 归一化 reasoning 增量，避免多轮 Agent Loop 拼接后产生连续空行。
-     *
-     * - 将 \r\n 统一为 \n
-     * - 首段去掉前导换行
-     * - 连续 3 个及以上 \n 折叠为 2 个（\n\n），既保留段落分隔的 Markdown 语义，
-     *   又避免深度思考卡片出现大段空白
+     * 调用方需持有 [bufferLock]。
      */
-    private fun normalizeReasoningIncrement(increment: String): String {
+    private fun normalizeReasoningIncrementLocked(increment: String): String {
         if (increment.isEmpty()) return ""
         val lf = increment.replace("\r\n", "\n")
         if (reasoningBuffer.isEmpty()) {
             return lf.trimStart { it == '\n' || it == '\r' }
         }
-        // 只看 buffer 末尾 2 个字符 + 新内容，把跨边界的 3+ 换行折叠为 2 个，
-        // 避免在流式过程中反复扫描整个 buffer。
         val boundaryPrefix = reasoningBuffer.takeLast(2).toString()
         val combined = boundaryPrefix + lf
         val collapsed = combined.replace(Regex("""\n{3,}"""), "\n\n")
@@ -226,49 +268,59 @@ class StreamContentProcessor(
     }
 
     /**
-     * 获取当前 reasoning 的最后一段内容（用于折叠态 preview）。
-     *
-     * 基于 [reasoningTailStartIndex] 做 O(1) substring，
-     * 无正则、无 split、无数组分配。
+     * 获取当前已展示 reasoning 的最后一段内容（用于折叠态 preview）。
+     * 仅向前回扫至多 [maxLength] + 32 字符，O(1) 且与当前吐字进度一致。
      */
-    fun currentReasoningTail(maxLength: Int = 120): String {
-        if (reasoningTailStartIndex >= reasoningBuffer.length) return ""
-        return reasoningBuffer
-            .substring(reasoningTailStartIndex, reasoningBuffer.length)
-            .trim()
-            .take(maxLength)
+    fun currentReasoningTail(maxLength: Int = 120): String = synchronized(bufferLock) {
+        val end = displayedReasoningLength.coerceIn(0, reasoningBuffer.length)
+        if (end <= 0) return@synchronized ""
+        val scanStart = (end - maxLength - 32).coerceAtLeast(0)
+        var lineStart = scanStart
+        for (i in end - 1 downTo scanStart) {
+            if (reasoningBuffer[i] == '\n') {
+                lineStart = i + 1
+                break
+            }
+        }
+        if (lineStart >= end) return@synchronized ""
+        reasoningBuffer.substring(lineStart, end).trim().take(maxLength)
     }
 
-    /** 更新推理时间和消息 uid 状态 */
+    /** 原子更新推理时间和消息 uid 状态（仅在 LOADING/STREAMING 态推进，防止迟到 delta 覆盖终态） */
     fun updateReasoningTimeAndUid() {
-        val current = sharedState.answerMessageEntity.value
-        if (current.reasoningTime != reasoningTime || current.uId != MessageUIState.STREAMING.value) {
-            sharedState.setAnswerMessage(current.copy(
-                reasoningTime = reasoningTime
-            ).also { it.uId = MessageUIState.STREAMING.value })
+        val currentReasoningTime = reasoningTime
+        sharedState.updateAnswerMessage(preserveUid = false) { current ->
+            if (current.uId != MessageUIState.LOADING.value &&
+                current.uId != MessageUIState.STREAMING.value
+            ) {
+                current
+            } else if (current.reasoningTime == currentReasoningTime &&
+                current.uId == MessageUIState.STREAMING.value
+            ) {
+                current
+            } else {
+                current.copy(reasoningTime = currentReasoningTime)
+                    .also { it.uId = MessageUIState.STREAMING.value }
+            }
         }
-        if (sharedState.questionMessageEntity.value.uId != MessageUIState.STREAMING.value) {
-            sharedState.setQuestionMessage(sharedState.questionMessageEntity.value.copy().also {
-                it.uId = MessageUIState.STREAMING.value
-            })
+        sharedState.updateQuestionMessage(preserveUid = false) { current ->
+            if (current.uId != MessageUIState.LOADING.value) {
+                current
+            } else {
+                current.copy().also { it.uId = MessageUIState.STREAMING.value }
+            }
         }
     }
 
-    // ── 增量追加 ──────────────────────────────────────────────
+    // ── 增量追加与平滑吐字 ─────────────────────────────────────
 
     /**
-     * 追加一段 SSE 增量内容到缓冲区，并触发节流 UI 渲染。
+     * 追加一段 SSE 增量内容到缓冲区，并唤醒后台平滑吐字协程按帧推进展示。
      *
-     * 设计说明（不再做打字机式逐字切分）：
-     * - 上层 [com.shifenmiao.ai.component.AIChatComponent] 以串行 collect +
-     *   processingMutex 消费事件。若在此处对增量做逐字 delay，会把整条 SSE 流
-     *   串行卡住：显示远落后于模型真实进度，并在 Completed 时产生跳变；
-     * - 更严重的是逐字切分会把不完整的 Markdown 语法（未闭合的 ```` ``` ````,
-     *   悬空的 `**`、半截表格行等）反复喂给解析器，产生肉眼可见的错位/闪烁。
-     *
-     * 现在：整段增量直接追加，渲染节奏完全交给 [updatePlaceHolderMessage] →
-     * [shouldRenderStreamingFrame] 的节流策略；视觉上的“打字感”来自 token
-     * 实际到达节奏。
+     * 设计说明：
+     * - SSE 网络读取与收集协程保持零阻塞全速消费，避免 socket 反压与终态延迟；
+     * - 展示节奏交由 [typewriterJob] 按帧推进：实时流逐字跟进，国内输出审核整包返回或
+     *   快模型粘包积压时自适应加速平滑吐出，彻底消除 Release 包“整段瞬间弹出”的现象。
      */
     fun appendDeltaAndRender(
         content: String,
@@ -276,27 +328,200 @@ class StreamContentProcessor(
     ) {
         if (content.isEmpty()) return
         update(content)
-        updatePlaceHolderMessage()
+        ensureTypewriterRunning()
+        typewriterSignal.trySend(Unit)
+    }
+
+    /**
+     * 在网络流正常结束（Completed）后等待吐字器平滑打完剩余积压。
+     *
+     * - 无积压时立即返回；
+     * - 有积压时启用截止时间预算（[TYPEWRITER_MAX_DRAIN_MS]），保证自然打完且不拖沓；
+     * - 可响应协程取消（用户点停止 / 切会话 / 返回），取消时立即停止吐字协程。
+     */
+    suspend fun drainTypewriter() {
+        val hasBacklog = synchronized(bufferLock) {
+            displayedAnswerLength < answerBuffer.length ||
+                displayedReasoningLength < reasoningBuffer.length
+        }
+        if (!hasBacklog) {
+            stopTypewriter()
+            return
+        }
+        typewriterDrainDeadlineMs = System.currentTimeMillis() + TYPEWRITER_MAX_DRAIN_MS
+        typewriterDraining = true
+        val job = ensureTypewriterRunning()
+        typewriterSignal.trySend(Unit)
+        try {
+            job.join()
+        } finally {
+            stopTypewriter()
+        }
+    }
+
+    /** 立即停止吐字协程并重置收尾状态（切会话、取消、出错、重试或销毁时调用）。 */
+    fun stopTypewriter() {
+        typewriterDraining = false
+        typewriterDrainDeadlineMs = 0L
+        val jobToCancel = synchronized(bufferLock) {
+            val current = typewriterJob
+            typewriterJob = null
+            current
+        }
+        jobToCancel?.cancel()
+    }
+
+    private fun ensureTypewriterRunning(): Job = synchronized(bufferLock) {
+        val existing = typewriterJob
+        if (existing != null && existing.isActive) {
+            return@synchronized existing
+        }
+        sharedState.componentScope.launch(Dispatchers.Default) {
+            runTypewriterLoop()
+        }.also { launched ->
+            typewriterJob = launched
+        }
+    }
+
+    private suspend fun runTypewriterLoop() {
+        while (currentCoroutineContext().isActive) {
+            val frame = advanceDisplayedLengths()
+            if (frame.changed) {
+                publishDisplayedFrame(frame)
+            }
+            if (frame.remainingBacklog > 0) {
+                delay(computeFrameIntervalMs(frame.totalDisplayedLength))
+                continue
+            }
+            if (typewriterDraining) {
+                break
+            }
+            typewriterSignal.receiveCatching().getOrNull() ?: break
+        }
+    }
+
+    private fun advanceDisplayedLengths(): TypewriterFrame {
+        val reasoningExpanded = AppSharedStorage.isExpandedReasoningChat.value
+        return synchronized(bufferLock) {
+            val totalReasoning = reasoningBuffer.length
+            val totalAnswer = answerBuffer.length
+            val prevReasoning = displayedReasoningLength
+            val prevAnswer = displayedAnswerLength
+
+            // 思考卡片折叠且正文已到达时，直接同步思考区完整内容，把逐字节奏留给可见正文
+            if (!reasoningExpanded && totalAnswer > 0 && displayedReasoningLength < totalReasoning) {
+                displayedReasoningLength = totalReasoning
+            }
+
+            val reasoningBacklog = (totalReasoning - displayedReasoningLength).coerceAtLeast(0)
+            val answerBacklog = (totalAnswer - displayedAnswerLength).coerceAtLeast(0)
+            val totalBacklog = reasoningBacklog + answerBacklog
+
+            if (totalBacklog > 0) {
+                val displayedTotal = displayedReasoningLength + displayedAnswerLength
+                val step = computeRevealStep(
+                    backlog = totalBacklog,
+                    draining = typewriterDraining,
+                    displayedLength = displayedTotal,
+                )
+                if (reasoningBacklog > 0) {
+                    displayedReasoningLength = advanceIndexSafely(
+                        buffer = reasoningBuffer,
+                        currentIndex = displayedReasoningLength,
+                        step = step,
+                    )
+                } else {
+                    displayedAnswerLength = advanceIndexSafely(
+                        buffer = answerBuffer,
+                        currentIndex = displayedAnswerLength,
+                        step = step,
+                    )
+                }
+            }
+
+            val changed = displayedReasoningLength != prevReasoning || displayedAnswerLength != prevAnswer
+            val remaining = (totalReasoning - displayedReasoningLength).coerceAtLeast(0) +
+                (totalAnswer - displayedAnswerLength).coerceAtLeast(0)
+
+            TypewriterFrame(
+                changed = changed,
+                answer = if (changed && totalAnswer > 0) {
+                    answerBuffer.substring(0, displayedAnswerLength)
+                } else "",
+                reasoning = if (changed && totalReasoning > 0) {
+                    reasoningBuffer.substring(0, displayedReasoningLength)
+                } else "",
+                hasAnswer = totalAnswer > 0,
+                hasReasoning = totalReasoning > 0,
+                remainingBacklog = remaining,
+                totalDisplayedLength = displayedReasoningLength + displayedAnswerLength,
+            )
+        }
+    }
+
+    private fun computeFrameIntervalMs(displayedLength: Int): Long = when {
+        displayedLength >= TYPEWRITER_LONG_LENGTH -> TYPEWRITER_LONG_FRAME_INTERVAL_MS
+        displayedLength >= TYPEWRITER_MEDIUM_LENGTH -> TYPEWRITER_MEDIUM_FRAME_INTERVAL_MS
+        else -> TYPEWRITER_FRAME_INTERVAL_MS
+    }
+
+    private fun computeRevealStep(
+        backlog: Int,
+        draining: Boolean,
+        displayedLength: Int,
+    ): Int {
+        if (backlog <= 0) return 0
+        val baseStep = when {
+            backlog <= 4 -> if (draining) 2 else 1
+            backlog <= 12 -> 2
+            backlog <= 24 -> 3
+            backlog <= 48 -> 5
+            backlog <= 96 -> 8
+            backlog <= 200 -> 12
+            else -> ((backlog + 29) / 30).coerceIn(14, 72)
+        }
+        if (!draining) return baseStep
+
+        val remainingMs = (typewriterDrainDeadlineMs - System.currentTimeMillis()).coerceAtLeast(0L)
+        if (remainingMs <= 0L) return backlog
+        val frameMs = computeFrameIntervalMs(displayedLength)
+        val remainingFrames = (remainingMs / frameMs).coerceAtLeast(1L).toInt()
+        val deadlineStep = (backlog + remainingFrames - 1) / remainingFrames
+        return maxOf(baseStep, deadlineStep)
+    }
+
+    /** 推进索引并避免切开 UTF-16 代理对（emoji）或 CRLF 换行对。 */
+    private fun advanceIndexSafely(buffer: StringBuilder, currentIndex: Int, step: Int): Int {
+        val total = buffer.length
+        var next = (currentIndex + step).coerceAtMost(total)
+        if (next in 1 until total) {
+            val lastChar = buffer[next - 1]
+            if (Character.isHighSurrogate(lastChar) || (lastChar == '\r' && buffer[next] == '\n')) {
+                next++
+            }
+        }
+        return next.coerceAtMost(total)
+    }
+
+    private fun publishDisplayedFrame(frame: TypewriterFrame) {
+        if (sharedState.answerMessageEntity.value.uId != MessageUIState.STREAMING.value) {
+            return
+        }
+        sharedState.updateAnswerMessage { current ->
+            if (current.uId != MessageUIState.STREAMING.value) {
+                current
+            } else {
+                current.copy(
+                    answer = if (frame.hasAnswer) frame.answer else current.answer,
+                    reasoningContent = if (frame.hasReasoning) frame.reasoning else current.reasoningContent,
+                )
+            }
+        }
+        syncLiveMessagesIntoList()
+        renderMessage(forceUpdate = true)
     }
 
     // ── 渲染方法 ──────────────────────────────────────────────
-
-    /**
-     * 定位当前流式消息中应显示打字光标的 answer block 索引。
-     *
-     * UI 模型列表按视觉顺序排列（reverseLayout=true）：footer 在前，answer blocks 居中，
-     * header 在后。footer 之后遇到的第一个 answer block 即为文档末尾 block，光标应加在此处。
-     */
-    private fun findStreamingCursorIndex(uiModels: List<MessageUiModel>): Int? {
-        val footerIndex = uiModels.indexOfFirst { it is MessageUiModel.RobotContainerFooter }
-        val headerIndex = uiModels.indexOfFirst { it is MessageUiModel.RobotContainerHeader }
-        val searchEnd = if (headerIndex >= 0) headerIndex else uiModels.size
-        if (footerIndex < 0 || footerIndex >= searchEnd) return null
-
-        val firstAnswerBlockIndex = uiModels.subList(footerIndex, searchEnd)
-            .indexOfFirst { it is MessageUiModel.RobotContent }
-        return if (firstAnswerBlockIndex >= 0) footerIndex + firstAnswerBlockIndex else null
-    }
 
     /** 带节流的消息渲染 */
     fun renderMessage(forceUpdate: Boolean = false) {
@@ -307,9 +532,8 @@ class StreamContentProcessor(
         doRenderMessage()
     }
 
-    private fun doRenderMessage() {
-        val now = System.currentTimeMillis()
-        lastRenderTime = now
+    private fun doRenderMessage() = synchronized(renderLock) {
+        lastRenderTime = System.currentTimeMillis()
         val showExpandedReasoning = AppSharedStorage.isExpandedReasoningChat.value
 
         val liveQuestion = sharedState.questionMessageEntity.value
@@ -336,6 +560,7 @@ class StreamContentProcessor(
             .sortedByDescending { it.createdAt }
             .toList()
 
+        val hasReasoningBuffer = synchronized(bufferLock) { displayedReasoningLength > 0 }
         val newUiModels = messagesCopy.flatMap { message ->
             val isStreaming = message.uId == MessageUIState.STREAMING.value
             // uId 决定消息的渲染形态(NORMAL / ERROR / ...); 错误态必须与流式/正常态分开缓存,
@@ -360,33 +585,16 @@ class StreamContentProcessor(
                     },
                     showExpandedReasoning = showExpandedReasoning
                 )
-                val finalUiModels = if (isStreaming) {
-                    // streaming 态：在机器人回答的最后一个 block 末尾显示打字光标
-                    val cursorIndex = findStreamingCursorIndex(uiModels)
-                    val withCursor = if (cursorIndex != null) {
-                        uiModels.mapIndexed { index, model ->
-                            when {
-                                index == cursorIndex && model is MessageUiModel.RobotContent ->
-                                    model.copy(showCursor = true)
-
-                                else -> model
-                            }
+                val finalUiModels = if (isStreaming && hasReasoningBuffer) {
+                    // 用 O(1) 的 currentReasoningTail 直接覆盖 preview，
+                    // 跳过 buildReasoningPreview 的正则/split/数组分配
+                    val tail = currentReasoningTail()
+                    uiModels.map { model ->
+                        when (model) {
+                            is MessageUiModel.RobotReasoningHeader -> model.copy(preview = tail)
+                            is MessageUiModel.UserReasoningHeader -> model.copy(preview = tail)
+                            else -> model
                         }
-                    } else uiModels
-
-                    if (reasoningBuffer.isNotEmpty()) {
-                        // 用 O(1) 的 currentReasoningTail 直接覆盖 preview，
-                        // 跳过 buildReasoningPreview 的正则/split/数组分配
-                        val tail = currentReasoningTail()
-                        withCursor.map { model ->
-                            when (model) {
-                                is MessageUiModel.RobotReasoningHeader -> model.copy(preview = tail)
-                                is MessageUiModel.UserReasoningHeader -> model.copy(preview = tail)
-                                else -> model
-                            }
-                        }
-                    } else {
-                        withCursor
                     }
                 } else {
                     uiModels
@@ -399,15 +607,10 @@ class StreamContentProcessor(
         }
 
         _messageUiModels.value = newUiModels
-        recordRenderedStreamingSnapshot(now)
     }
 
     /**
-     * 更新 placeholder 消息。
-     *
-     * 关键点：streaming 期间会先把最新 Q/A 实体写回 messages 头部，但是否立刻整段重建 UI
-     * 由 [shouldRenderStreamingFrame] 决定。这样可以保留最新数据，又避免长文本时几乎每个 chunk
-     * 都重新 parse 整段 Markdown。
+     * 更新 placeholder 消息（用于加载态、工具调用、完成/中断/错误等非吐字帧路径）。
      */
     fun updatePlaceHolderMessage(forceUpdate: Boolean = false) {
         val now = System.currentTimeMillis()
@@ -415,8 +618,12 @@ class StreamContentProcessor(
             return
         }
         lastPlaceholderUpdateTime = now
-        flushBufferedContent()
+        flushDisplayedContentIfStreaming()
+        syncLiveMessagesIntoList()
+        renderMessage(forceUpdate = true)
+    }
 
+    private fun syncLiveMessagesIntoList() {
         val liveQuestion = sharedState.questionMessageEntity.value
         val liveAnswer = sharedState.answerMessageEntity.value
         val currentCompletionId = liveQuestion.completionId
@@ -424,13 +631,13 @@ class StreamContentProcessor(
         sharedState.mutateMessages { msgs ->
             msgs.removeIf {
                 it.uId <= MessageUIState.STREAMING.value ||
-                        it.id <= 0 ||
-                        it.completionId == currentCompletionId ||
-                        // 同一对 DB 行的旧快照按行主键驱逐：cid 会随 Agent 轮次
-                        // (processResponseStarted) 漂移、uId 会随终态翻转，上面三个条件
-                        // 都可能漏掉本回合的旧占位，导致同一问题/回答在列表里渲染两次。
-                        (liveQuestion.id > 0 && it.id == liveQuestion.id) ||
-                        (liveAnswer.id > 0 && it.id == liveAnswer.id)
+                    it.id <= 0 ||
+                    it.completionId == currentCompletionId ||
+                    // 同一对 DB 行的旧快照按行主键驱逐：cid 会随 Agent 轮次
+                    // (processResponseStarted) 漂移、uId 会随终态翻转，上面三个条件
+                    // 都可能漏掉本回合的旧占位，导致同一问题/回答在列表里渲染两次。
+                    (liveQuestion.id > 0 && it.id == liveQuestion.id) ||
+                    (liveAnswer.id > 0 && it.id == liveAnswer.id)
             }
             msgs.addAll(
                 0,
@@ -440,77 +647,6 @@ class StreamContentProcessor(
                 )
             )
         }
-
-        if (!forceUpdate && !shouldRenderStreamingFrame(now)) {
-            return
-        }
-        renderMessage(forceUpdate = true)
-    }
-
-    /**
-     * streaming 帧调度策略：
-     * 1. 命中结构边界（换行/句末/代码块闭合）优先刷新；
-     * 2. 文本越长，时间阈值与字符阈值越高；
-     * 3. 没有新字符时不做无效重绘。
-     */
-    private fun shouldRenderStreamingFrame(now: Long): Boolean {
-        val answer = sharedState.answerMessageEntity.value.answer
-        val reasoning = sharedState.answerMessageEntity.value.reasoningContent
-        val answerLength = answer.length
-        val reasoningLength = reasoning.length
-        val answerDelta = answerLength - lastRenderedAnswerLength
-        val reasoningDelta = reasoningLength - lastRenderedReasoningLength
-        val maxLength = maxOf(answerLength, reasoningLength)
-        val elapsed = now - lastStreamFrameTime
-
-        if (lastStreamFrameTime == 0L) return true
-        if (answerDelta <= 0 && reasoningDelta <= 0) return false
-        if (hasStreamingBoundary(answer, answerDelta) || hasStreamingBoundary(reasoning, reasoningDelta)) {
-            return true
-        }
-
-        val intervalMs = when {
-            maxLength >= STREAM_RENDER_HUGE_LENGTH -> STREAM_RENDER_HUGE_INTERVAL_MS
-            maxLength >= STREAM_RENDER_LARGE_LENGTH -> STREAM_RENDER_LARGE_INTERVAL_MS
-            maxLength >= STREAM_RENDER_MEDIUM_LENGTH -> STREAM_RENDER_MEDIUM_INTERVAL_MS
-            else -> RENDER_THROTTLE_MS
-        }
-        val charThreshold = when {
-            maxLength >= STREAM_RENDER_HUGE_LENGTH -> STREAM_RENDER_HUGE_CHAR_THRESHOLD
-            maxLength >= STREAM_RENDER_LARGE_LENGTH -> STREAM_RENDER_LARGE_CHAR_THRESHOLD
-            maxLength >= STREAM_RENDER_MEDIUM_LENGTH -> STREAM_RENDER_MEDIUM_CHAR_THRESHOLD
-            else -> STREAM_RENDER_SMALL_CHAR_THRESHOLD
-        }
-
-        return elapsed >= intervalMs || maxOf(answerDelta, reasoningDelta) >= charThreshold
-    }
-
-    /**
-     * 轻量边界探测：当新增文本落在“自然停顿”处时提前刷新，提升主观流畅度。
-     * 不做昂贵语法分析，只看新增尾部的少量字符。
-     */
-    private fun hasStreamingBoundary(content: String, delta: Int): Boolean {
-        if (content.isEmpty() || delta <= 0) return false
-        val tailLength = maxOf(delta + 8, 16).coerceAtMost(content.length)
-        val tail = content.takeLast(tailLength)
-        // 注意：不把 `endsWith("|")` 当作边界——表格行没写完时刷新会触发对残缺
-        // Markdown 的解析（竖线字面化），等行尾 \n 自然落点再刷新即可。
-        // `endsWith("\n\n")` 已被 `endsWith("\n")` 覆盖，故不单列。
-        return tail.endsWith("\n") ||
-            tail.endsWith("```") ||
-            tail.endsWith("。") ||
-            tail.endsWith("！") ||
-            tail.endsWith("？") ||
-            tail.endsWith(".") ||
-            tail.endsWith("!") ||
-            tail.endsWith("?")
-    }
-
-    /** 记录一次真正渲染到 UI 的 streaming 快照，供下一轮帧调度计算增量。 */
-    private fun recordRenderedStreamingSnapshot(now: Long) {
-        lastStreamFrameTime = now
-        lastRenderedAnswerLength = sharedState.answerMessageEntity.value.answer.length
-        lastRenderedReasoningLength = sharedState.answerMessageEntity.value.reasoningContent.length
     }
 
     // ── 看门狗 ────────────────────────────────────────────────
@@ -564,32 +700,51 @@ class StreamContentProcessor(
 
     /** 重置所有缓冲区和缓存（新聊天轮次开始时调用） */
     fun resetBuffers() {
-        answerBuffer.clear()
-        reasoningBuffer.clear()
-        hasPendingAnswerUpdate = false
-        hasPendingReasoningUpdate = false
-        reasoningTailStartIndex = 0
-        lastStreamFrameTime = 0L
-        lastRenderedAnswerLength = 0
-        lastRenderedReasoningLength = 0
+        stopTypewriter()
+        synchronized(bufferLock) {
+            answerBuffer.clear()
+            reasoningBuffer.clear()
+            displayedAnswerLength = 0
+            displayedReasoningLength = 0
+            hasPendingAnswerUpdate = false
+            hasPendingReasoningUpdate = false
+        }
     }
 
     /** 清理所有缓存和 UI 模型 */
     fun clearAll() {
         resetBuffers()
-        cachedMessageUiModels.clear()
+        synchronized(renderLock) {
+            cachedMessageUiModels.clear()
+        }
         _messageUiModels.value = emptyList()
         lastRenderTime = 0L
         lastPlaceholderUpdateTime = 0L
-        lastStreamFrameTime = 0L
-        lastRenderedAnswerLength = 0
-        lastRenderedReasoningLength = 0
     }
 
     /** 清理消息缓存（消息列表变化时调用） */
     fun invalidateMessageCache() {
-        cachedMessageUiModels.clear()
+        synchronized(renderLock) {
+            cachedMessageUiModels.clear()
+        }
     }
+
+    private data class FlushPayload(
+        val answer: String,
+        val reasoning: String,
+        val updateAnswer: Boolean,
+        val updateReasoning: Boolean,
+    )
+
+    private data class TypewriterFrame(
+        val changed: Boolean,
+        val answer: String,
+        val reasoning: String,
+        val hasAnswer: Boolean,
+        val hasReasoning: Boolean,
+        val remainingBacklog: Int,
+        val totalDisplayedLength: Int,
+    )
 }
 
 /**

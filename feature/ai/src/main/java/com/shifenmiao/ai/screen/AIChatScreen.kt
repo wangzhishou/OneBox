@@ -532,14 +532,19 @@ fun ChatMessagesList(
     // Foundation 一侧由 TextSelectionMenuContainer 自己登记，这里只管 Markdown 文档。
     val markdownSelectionGroup = remember { MarkdownSelectionGroup() }
 
-    CompositionLocalProvider(
-        LocalA2uiRenderProvider provides aiChatComponent.a2uiRenderProvider,
-        LocalA2uiSubmitHandler provides { formData ->
-            if (!conversation.entryType.isEditor) {
+    val isEditor = conversation.entryType.isEditor
+    val a2uiSubmitHandler = remember(isEditor, selectionState, aiChatComponent) {
+        { formData: String ->
+            if (!isEditor) {
                 selectionState.clear()
                 aiChatComponent.startChatWithStreaming(formData)
             }
-        },
+        }
+    }
+
+    CompositionLocalProvider(
+        LocalA2uiRenderProvider provides aiChatComponent.a2uiRenderProvider,
+        LocalA2uiSubmitHandler provides a2uiSubmitHandler,
         LocalAiMarkdownSelectionItems provides selectionItems,
         LocalMarkdownSelectionGroup provides markdownSelectionGroup,
     ) {
