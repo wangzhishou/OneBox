@@ -125,7 +125,7 @@ fun UserInfoScreen(
             onGoBack = onGoBack,
             supportGlassEffect = true,
             actions = {
-                InvitationCodeAction(loginComponent = loginComponent)
+                InvitationCodeAction(loginComponent = loginComponent, compact = true)
             },
             foreground = {
                 // Countdown overlay for long-press logout
