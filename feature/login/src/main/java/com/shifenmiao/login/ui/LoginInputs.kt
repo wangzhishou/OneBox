@@ -21,15 +21,18 @@ package com.shifenmiao.login.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,13 +40,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
+import com.shifenmiao.model.login.LoginMethod
 import com.shifenmiao.model.login.LoginState
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.EmailTextField
 import com.wanbaohe.base.ui.PasswordTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
-import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 
 @Composable
 fun LoginInputs(
@@ -51,6 +55,7 @@ fun LoginInputs(
     emailOrMobileState: TextFieldState,
     passwordState: TextFieldState,
     captchaState: TextFieldState,
+    isUserAgreementChecked: MutableState<Boolean>,
     onEmailChangedForCaptcha: () -> Unit,
     onClearEmailOrMobileError: () -> Unit,
     onClearPasswordError: () -> Unit,
@@ -111,54 +116,58 @@ fun LoginInputs(
             )
         }
 
-        // Forgot Password
-        GlassTextButton(
-            modifier = Modifier.align(alignment = Alignment.End),
-            onClick = onForgotPasswordClick,
-            contentColor = MaterialTheme.colorScheme.primary,
-        ) {
-            Text(
-                text = stringResource(id = R.string.forgot_password),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-
-        // Login Submit Button
-        OnePrimaryButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = AppTheme.dimens.paddingSmall)
-                .heightIn(min = AppTheme.dimens.normalButtonHeight),
-            enabled = !loginState.isLoggingIn && !loginState.isCaptchaLoading,
-            text = stringResource(id = R.string.login_button_text),
-            onClick = onSubmit
-        )
-
-        // Register Section
+        // Register (left) & Forgot Password (right)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingSmall),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Don't have an account?
-            Text(
-                text = stringResource(id = R.string.do_not_have_account),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            // Register
-            GlassTextButton(
-                onClick = onNavigateToRegistration,
-                contentColor = MaterialTheme.colorScheme.primary,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(id = R.string.register),
+                    text = stringResource(id = R.string.do_not_have_account),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                GlassTextButton(
+                    onClick = onNavigateToRegistration,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.register),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+
+            GlassTextButton(
+                onClick = onForgotPasswordClick,
+                contentColor = MaterialTheme.colorScheme.primary,
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(id = R.string.forgot_password),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
+
+        LoginAgreementRow(
+            isUserAgreementChecked = isUserAgreementChecked,
+            modifier = Modifier.padding(top = AppTheme.dimens.paddingSmall),
+        )
+
+        Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
+
+        // Login Submit Button
+        LoginSubmitButton(
+            enabled = !loginState.isLoggingIn && !loginState.isCaptchaLoading,
+            isLoading = loginState.loggingInMethod == LoginMethod.ACCOUNT,
+            onClick = onSubmit,
+        )
     }
 }

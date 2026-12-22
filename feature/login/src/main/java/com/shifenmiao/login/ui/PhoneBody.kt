@@ -19,6 +19,7 @@
 
 package com.shifenmiao.login.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Row
@@ -83,6 +84,7 @@ fun PhoneBody(
     LaunchedEffect(phoneState.text) {
         if (sendOkPhone.value.isNotEmpty() && sendOkPhone.value != phoneState.text.toString()) {
             sendOkPhone.value = ""
+            loginComponent.prepareSmsCaptcha()
         }
     }
     val interactionSource = remember { MutableInteractionSource() }
@@ -137,7 +139,7 @@ fun PhoneBody(
             isError.value = false
         }
     }
-    if (loginState.captchaRequired) {
+    AnimatedVisibility(visible = loginState.captchaRequired) {
         CaptchaInputRow(
             state = captchaState,
             captchaImageBase64 = loginState.captchaImageBase64,
@@ -223,6 +225,9 @@ fun SendCodeButton(
         LaunchedEffect(countdown.intValue) {
             delay(1000L)
             countdown.intValue -= 1
+            if (countdown.intValue == 0) {
+                loginComponent.prepareSmsCaptcha()
+            }
         }
     }
 

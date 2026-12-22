@@ -20,7 +20,6 @@
 
 package com.shifenmiao.login.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -61,7 +60,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
@@ -89,7 +87,6 @@ fun LoginOther(
     val enableWechat = channelConfig.enableWechat
     // 没装 / 不可用的 Play 服务上 Google 登录点了必失败, 按钮不画。
     // 检测放在 flavor 源集里, main 不引用 GMS 类。
-    // 「或」只出现在 Google 按钮上面。国内渠道没有这条分隔线, 微信登录照常留着。
     val enableGoogle = channelConfig.enableGms && rememberGoogleSignInAvailable()
 
     // 从微信返回时兜底复位 loading：微信侧取消/拒绝可能不回任何回调，
@@ -112,46 +109,29 @@ fun LoginOther(
         modifier = Modifier
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
     ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = AppTheme.dimens.paddingNormal),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            UserAgreement(
-                isUserAgreementChecked = isUserAgreementChecked,
-            )
-        }
-
-        if (enableGoogle) {
+        if (enableWechat || enableGoogle) {
             LoginOrDivider(
                 modifier = Modifier.padding(
                     top = AppTheme.dimens.paddingLarge,
                     bottom = AppTheme.dimens.paddingNormal,
                 )
             )
-        } else if (enableWechat) {
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingLarge))
         }
 
         if (enableWechat) {
-            // 与「登录」按钮共用 OneBoxPillButton：同样的胶囊圆角，品牌绿实底保持对比度
+            // 与 Google 登录统一柔和胶囊风格，避免高饱和绿底抢主登录焦点，仅保留微信图标品牌绿
             OneBoxPillButton(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = AppTheme.dimens.normalButtonHeight),
                 text = stringResource(id = R.string.wechat_login),
                 enabled = !loginState.isLoggingIn,
-                containerColor = Color(0xFF07C160),
-                contentColor = Color.White,
-                // 品牌绿要实底：关掉玻璃时走平涂会被洗淡，白字对比度不够
-                glassStyle = GlassStyle.None,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 leadingIcon = {
                     if (loginState.loggingInMethod == LoginMethod.WECHAT) {
                         GlassCircularProgressIndicator(
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp,
                         )
@@ -159,6 +139,7 @@ fun LoginOther(
                         Icon(
                             painter = painterResource(id = R.drawable.wechat),
                             contentDescription = null,
+                            tint = Color(0xFF07C160),
                             modifier = Modifier.size(22.dp)
                         )
                     }

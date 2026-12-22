@@ -21,7 +21,9 @@ package com.shifenmiao.login.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +31,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -51,15 +53,18 @@ import com.shifenmiao.core.R
 import com.shifenmiao.login.state.LoginShowType
 import com.shifenmiao.login.state.LoginUiEvent
 import com.shifenmiao.login.viewModel.LoginComponent
+import com.shifenmiao.model.login.LoginMethod
 import com.shifenmiao.model.login.LoginState
 import com.shifenmiao.model.login.LoginType
 import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogin
 import com.wanbaohe.base.ui.EmailTextField
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
-import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
+import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
 
 @Composable
 fun LoginBody(
@@ -91,13 +96,6 @@ fun LoginBody(
                 loginComponent.onLoginMethodChanged()
             },
             modifier = Modifier.fillMaxWidth(),
-            selectedIcon = {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-            },
             label = { loginType ->
                 Text(
                     softWrap = false,
@@ -143,6 +141,53 @@ fun LoginBody(
 }
 
 @Composable
+internal fun LoginAgreementRow(
+    isUserAgreementChecked: MutableState<Boolean>,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        UserAgreement(isUserAgreementChecked = isUserAgreementChecked)
+    }
+}
+
+@Composable
+internal fun LoginSubmitButton(
+    enabled: Boolean,
+    isLoading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OneBoxPillButton(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = AppTheme.dimens.normalButtonHeight),
+        text = stringResource(id = R.string.login_button_text),
+        enabled = enabled,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        leadingIcon = {
+            if (isLoading) {
+                GlassCircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                )
+            } else {
+                OneBoxButtonIcon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLogin,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        },
+        onClick = onClick,
+    )
+}
+
+@Composable
 fun PhoneLoginBox(
     loginState: LoginState,
     loginComponent: LoginComponent,
@@ -181,14 +226,14 @@ fun PhoneLoginBox(
             loginComponent = loginComponent,
             sendType = 1
         )
+        LoginAgreementRow(
+            isUserAgreementChecked = isUserAgreementChecked,
+            modifier = Modifier.padding(top = AppTheme.dimens.paddingNormal),
+        )
         Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-        // Login Submit Button
-        OnePrimaryButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = AppTheme.dimens.normalButtonHeight),
+        LoginSubmitButton(
             enabled = !loginState.isLoggingIn,
-            text = stringResource(id = R.string.login_button_text),
+            isLoading = loginState.loggingInMethod == LoginMethod.PHONE,
             onClick = {
                 loginWithAgreementCheck(
                     isUserAgreementChecked = isUserAgreementChecked.value,
@@ -241,14 +286,14 @@ fun CodeLoginBox(
             errorText = stringResource(id = loginState.errorState.verificationCodeErrorState.errorMessageStringResource)
         )
 
+        LoginAgreementRow(
+            isUserAgreementChecked = isUserAgreementChecked,
+            modifier = Modifier.padding(top = AppTheme.dimens.paddingNormal),
+        )
         Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-        // Login Submit Button
-        OnePrimaryButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = AppTheme.dimens.normalButtonHeight),
+        LoginSubmitButton(
             enabled = !loginState.isLoggingIn,
-            text = stringResource(id = R.string.login_button_text),
+            isLoading = loginState.loggingInMethod == LoginMethod.CODE,
             onClick = {
                 loginWithAgreementCheck(
                     isUserAgreementChecked = isUserAgreementChecked.value,
@@ -281,6 +326,7 @@ fun EmailLoginBox(
         emailOrMobileState = loginComponent.emailOrMobileFieldState,
         passwordState = loginComponent.passwordFieldState,
         captchaState = loginComponent.loginCaptchaFieldState,
+        isUserAgreementChecked = isUserAgreementChecked,
         onEmailChangedForCaptcha = loginComponent::resetLoginCaptchaState,
         onClearEmailOrMobileError = loginComponent::clearEmailOrMobileError,
         onClearPasswordError = loginComponent::clearPasswordError,
