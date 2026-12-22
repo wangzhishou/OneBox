@@ -29,12 +29,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -47,12 +49,10 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -74,7 +74,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -95,12 +94,14 @@ import com.shifenmiao.pay.PaymentMethod
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.PersonAdd
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinball
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioUnchecked
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnakeGame
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSlideshow
@@ -112,11 +113,13 @@ import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
+import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxBottomActionBar
@@ -1079,7 +1082,7 @@ fun PaymentOptionsSelector(
     var selectedPayment by remember { mutableStateOf(paymentOptions.firstOrNull()) }
     val current = selectedPayment ?: return
     Row(
-        Modifier
+        modifier = Modifier
             .selectableGroup()
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
@@ -1087,52 +1090,80 @@ fun PaymentOptionsSelector(
     ) {
         paymentOptions.forEach { option ->
             val selected = current.id == option.id
-            Row(
+            GlassCard(
+                onClick = {
+                    selectedPayment = option
+                    onOptionSelected(option)
+                },
                 modifier = Modifier
                     .weight(1f)
-                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                    .selectable(
-                        selected = selected,
-                        onClick = {
-                            selectedPayment = option
-                            onOptionSelected(option)
-                        },
-                        role = Role.RadioButton,
-                    )
-                    .padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = selected, onClick = null)
-                if (option.iconIncludesLabel) {
-                    // 支付宝/微信徽标自带底板+图标+文案, 徽标本身就是选项内容:
-                    // 不再重复渲染 displayName, 只按 120x52 原比例展示, 选中与否由 radio 表达
-                    Image(
-                        painter = painterResource(id = option.getIcon()),
-                        contentDescription = option.displayName,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .widthIn(max = 120.dp)
-                            .aspectRatio(PAY_BADGE_ASPECT_RATIO),
-                    )
+                    .height(64.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                style = if (selected) GlassStyle.Thick else GlassStyle.Regular,
+                colors = if (selected) {
+                    tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
                 } else {
-                    Spacer(modifier = Modifier.width(8.dp))
+                    tintedGlassCardColors(MaterialTheme.colorScheme.surfaceContainer)
+                },
+                borderWidth = 0.dp,
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (option.iconIncludesLabel) {
+                        // 支付宝/微信徽标自带底板+图标+文案, 居中限宽展示, 右上角留给选中角标
+                        Image(
+                            painter = painterResource(id = option.getIcon()),
+                            contentDescription = option.displayName,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .widthIn(max = 96.dp)
+                                .fillMaxWidth()
+                                .aspectRatio(PAY_BADGE_ASPECT_RATIO),
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(id = option.getIcon()),
+                                contentDescription = null,
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(24.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = option.displayName,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                     Icon(
-                        painter = painterResource(id = option.getIcon()),
+                        imageVector = if (selected) {
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckCircleOutline
+                        } else {
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRadioUnchecked
+                        },
                         contentDescription = null,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = option.displayName,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = if (selected) {
+                        tint = if (selected) {
                             MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.onSurface
+                            MaterialTheme.colorScheme.onSurfaceVariant
                         },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp)
+                            .size(20.dp),
                     )
                 }
             }
