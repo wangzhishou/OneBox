@@ -42,7 +42,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -92,6 +94,24 @@ internal fun Sculpted3DBackgroundLayer(
     val primaryColor = scheme.primary
     val secondaryColor = scheme.secondary
     val tertiaryColor = scheme.tertiary
+    val etherealPalette = remember(
+        style,
+        isDark,
+        primaryColor,
+        secondaryColor,
+        tertiaryColor,
+    ) {
+        if (style == GradientBackgroundStyle.Ethereal) {
+            buildEtherealSilkPalette(
+                isDark = isDark,
+                primary = primaryColor,
+                secondary = secondaryColor,
+                tertiary = tertiaryColor,
+            )
+        } else {
+            null
+        }
+    }
 
     Box(
         modifier = modifier
@@ -112,24 +132,24 @@ internal fun Sculpted3DBackgroundLayer(
                     surfaceColor.green,
                     surfaceColor.blue,
                 )
-                if (style == GradientBackgroundStyle.Ethereal) {
+                if (etherealPalette != null) {
                     shader.setFloatUniform(
                         "uPrimary",
-                        primaryColor.red,
-                        primaryColor.green,
-                        primaryColor.blue,
+                        etherealPalette.main.red,
+                        etherealPalette.main.green,
+                        etherealPalette.main.blue,
                     )
                     shader.setFloatUniform(
                         "uSecondary",
-                        secondaryColor.red,
-                        secondaryColor.green,
-                        secondaryColor.blue,
+                        etherealPalette.flow.red,
+                        etherealPalette.flow.green,
+                        etherealPalette.flow.blue,
                     )
                     shader.setFloatUniform(
                         "uTertiary",
-                        tertiaryColor.red,
-                        tertiaryColor.green,
-                        tertiaryColor.blue,
+                        etherealPalette.accent.red,
+                        etherealPalette.accent.green,
+                        etherealPalette.accent.blue,
                     )
                 }
 
@@ -583,12 +603,73 @@ half4 main(float2 fragCoord) {
 }
 """
 
+// ══════════════════════════════════════════════════════════════
+//  丝雾（Ethereal）暗/亮双色 HSL 调色板（规避 M3 暗色 Tone 80 发灰泛白）
+// ══════════════════════════════════════════════════════════════
+
+private data class EtherealSilkPalette(
+    val main: Color,
+    val flow: Color,
+    val accent: Color,
+)
+
+private fun buildEtherealSilkPalette(
+    isDark: Boolean,
+    primary: Color,
+    secondary: Color,
+    tertiary: Color,
+): EtherealSilkPalette {
+    val pHsl = FloatArray(3).also { ColorUtils.colorToHSL(primary.toArgb(), it) }
+    val sHsl = FloatArray(3).also { ColorUtils.colorToHSL(secondary.toArgb(), it) }
+    val tHsl = FloatArray(3).also { ColorUtils.colorToHSL(tertiary.toArgb(), it) }
+
+    // 极低饱和中性主题（如简约灰）回落到轻柔月光蓝紫基调，避免发灰发暗。
+    val isNeutral = pHsl[1] < 0.08f
+    val baseHue = if (isNeutral) 228f else pHsl[0]
+    val baseSat = if (isNeutral) 0.28f else pHsl[1]
+
+    fun pickAnalogHue(candidate: FloatArray, fallbackOffset: Float, maxDist: Float): Float {
+        if (candidate[1] < 0.08f) return (baseHue + fallbackOffset + 360f) % 360f
+        val diff = abs((candidate[0] - baseHue) % 360f).let { if (it > 180f) 360f - it else it }
+        return if (diff in 12f..maxDist) candidate[0] else (baseHue + fallbackOffset + 360f) % 360f
+    }
+
+    val flowHue = pickAnalogHue(sHsl, fallbackOffset = 28f, maxDist = 72f)
+    val accentHue = pickAnalogHue(tHsl, fallbackOffset = -34f, maxDist = 90f)
+
+    fun silkColor(hue: Float, satBoost: Float, lightness: Float): Color {
+        val maxSat = if (isDark) 0.62f else 0.72f
+        val minSat = if (isNeutral) 0.20f else 0.30f
+        val sat = (baseSat * satBoost).coerceIn(minSat, maxSat)
+        return Color(ColorUtils.HSLToColor(floatArrayOf((hue % 360f + 360f) % 360f, sat, lightness)))
+    }
+
+    return if (isDark) {
+        // 暗色模式：克制高级的深邃丝绒明度（L 0.20~0.35、饱和封顶 0.62），
+        // 既彻底避免发灰泛白，也在高饱和主题色下保持夜间护眼与高级克制。
+        EtherealSilkPalette(
+            main = silkColor(baseHue, satBoost = 0.96f, lightness = 0.20f),
+            flow = silkColor(flowHue, satBoost = 1.02f, lightness = 0.26f),
+            accent = silkColor(accentHue, satBoost = 1.06f, lightness = 0.35f),
+        )
+    } else {
+        // 亮色模式：清透水彩珠光粉彩（L 0.76~0.85），既有顶部点缀饱和度又护住深字可读性
+        EtherealSilkPalette(
+            main = silkColor(baseHue, satBoost = 1.10f, lightness = 0.78f),
+            flow = silkColor(flowHue, satBoost = 1.12f, lightness = 0.82f),
+            accent = silkColor(accentHue, satBoost = 1.15f, lightness = 0.84f),
+        )
+    }
+}
+
 /**
- * 丝雾（Ethereal）— 3D 跟随主题色的起伏真丝曲面（3D Draped Silk）
+ * 丝雾（Ethereal）— 顶部倾泻渐隐的 3D 起伏真丝（Top-Cascading 3D Draped Silk）
  *
- * 读取 MaterialTheme 的 surface / primary / secondary / tertiary，
- * 单次解析求导渲染柔和起伏的 3D 丝绸帷幔 + 各向异性绸面光泽 + 柔雾景深，
- * 中央保留舒朗呼吸感，兼顾立体质感与文字可读性。
+ * 作为默认背景，专为首页顶部留白区与下方密集工具网格打造：
+ * - 顶部（0%~38%）展开三层交错的 3D 丝绸弧褶与天光柔晕，优雅点缀标题栏与助手形象；
+ * - 中段至底部（38%~100%）沿自然斜向弧线渐隐融雾，让工具卡片与底栏沉稳通透不花哨；
+ * - 暗色走黑曜石底 + 深宝石色丝绒褶皱与彩调微光脊；亮色走瓷白底 + 清透粉彩丝绸与珠白高光脊；
+ * - 全程单次解析求导计算精确 3D 法线，与之前保持同等低功耗与 0 静止重绘。
  */
 private const val ETHEREAL_SILK_3D_SHADER = """
 uniform float2 uResolution;
@@ -609,80 +690,119 @@ float hash12(float2 p) {
 half4 main(float2 fragCoord) {
     float2 uv = fragCoord / uResolution;
     float aspect = clamp(uResolution.x / max(uResolution.y, 1.0), 0.48, 1.85);
+    // 坐标系原点偏向顶部头图区域（yTop = 0 为顶边，向下增大），方便精准雕刻顶部倾泻弧线。
     float2 p = float2((uv.x - 0.5) * max(aspect, 0.88), 0.5 - uv.y);
+    float2 q = p + float2(uTilt.x * 0.085, -uTilt.y * 0.065);
 
-    // 1. 单次评估 3D 丝绸帷幔高度场并解析求精确法线
-    float2 q = p + float2(uTilt.x * 0.09, -uTilt.y * 0.07);
-
-    float sA = q.y * 1.9 + 0.5;
-    float uA = q.x * 2.30 - q.y * 1.35 + 0.45 * sin(sA);
+    // 1. 单次评估 3D 顶部垂坠丝绸高度场 + 解析偏导数（精确法线 N）
+    // 主弧褶：从左上柔缓弯向中右再轻扬，天然托起首页顶部标题与助手留白区
+    float sA = q.x * 2.25 - 0.35;
+    float uA = q.y * 3.15 + q.x * 1.15 + 0.42 * sin(sA);
     float foldA = sin(uA);
     float cosUA = cos(uA);
-    float dfAdx = cosUA * 2.30;
-    float dfAdy = cosUA * (-1.35 + 0.855 * cos(sA));
+    float dfAdx = cosUA * (1.15 + 0.945 * cos(sA));
+    float dfAdy = cosUA * 3.15;
 
-    float sB = q.x * 1.7 - 0.8;
-    float uB = q.x * 1.40 + q.y * 2.15 + 0.35 * sin(sB);
+    // 次交错斜褶：从右上倾泻至中左，塑造前后叠层 3D 纵深
+    float sB = q.y * 2.10 + 0.40;
+    float uB = -q.x * 1.95 + q.y * 2.35 + 0.36 * cos(sB);
     float foldB = cos(uB);
     float negSinUB = -sin(uB);
-    float dfBdx = negSinUB * (1.40 + 0.595 * cos(sB));
-    float dfBdy = negSinUB * 2.15;
+    float dfBdx = negSinUB * (-1.95);
+    float dfBdy = negSinUB * (2.35 - 0.756 * sin(sB));
 
-    float uR = q.x * 3.8 - q.y * 2.4 + foldA * 0.85;
-    float ripple = sin(uR) * 0.16;
-    float dRdu = 0.16 * cos(uR);
-    float dRdx = dRdu * (3.8 + 0.85 * dfAdx);
-    float dRdy = dRdu * (-2.4 + 0.85 * dfAdy);
+    // 细腻丝绸二次微浪，让大折面呈现真丝质感而非僵硬波纹
+    float uR = q.x * 3.10 + q.y * 4.20 + foldA * 0.72;
+    float ripple = sin(uR) * 0.14;
+    float dRdu = 0.14 * cos(uR);
+    float dRdx = dRdu * (3.10 + 0.72 * dfAdx);
+    float dRdy = dRdu * (4.20 + 0.72 * dfAdy);
 
-    float h = foldA * 0.48 + foldB * 0.34 + ripple;
-    float dHx = 0.48 * dfAdx + 0.34 * dfBdx + dRdx;
-    float dHy = 0.48 * dfAdy + 0.34 * dfBdy + dRdy;
-    float3 N = normalize(float3(-dHx * 0.52, -dHy * 0.52, 1.0));
+    float h = foldA * 0.52 + foldB * 0.34 + ripple;
+    float dHx = 0.52 * dfAdx + 0.34 * dfBdx + dRdx;
+    float dHy = 0.52 * dfAdy + 0.34 * dfBdy + dRdy;
 
-    // 2. 视线、柔光侧打主光与各向异性真丝切向（拉长绸面反光带）
-    float3 V = normalize(float3(-p.x * 0.22 + uTilt.x * 0.28, -p.y * 0.22 + uTilt.y * 0.28, 1.0));
-    float3 L = normalize(float3(-0.52 + uTilt.x * 0.42, 0.58 + uTilt.y * 0.36, 0.76));
+    // 2. 顶部倾泻渐隐包络：顶部丰润立体，沿柔和斜弧向下渐隐化雾，护住下方卡片区干净沉静
+    float waveEdge = 0.065 * sin(uv.x * 4.2 - 0.9) + 0.035 * cos(uv.x * 2.1 + 0.5);
+    float yFlow = uv.y + waveEdge;
+    // 主丝幕浓度：0%~24% 饱满点缀 → 24%~68% 顺滑倾泻过渡 → 68%~100% 留一丝余韵
+    float topCanopy = 1.0 - smoothstep(0.06, 0.74, yFlow);
+    float upperCrown = 1.0 - smoothstep(0.0, 0.44, yFlow);
+    // 顶部右侧柔和主光晕（贴合首页右上搜索/机器人区域）+ 顶部左侧次光晕呼应标题
+    float2 crownPosA = float2(0.76 - uTilt.x * 0.05, 0.12 + uTilt.y * 0.03);
+    float2 crownPosB = float2(0.18 - uTilt.x * 0.04, 0.18 + uTilt.y * 0.03);
+    float2 dA = (uv - crownPosA) * float2(1.0, 1.55);
+    float2 dB = (uv - crownPosB) * float2(1.0, 1.65);
+    float crownGlowA = exp(-dot(dA, dA) * 5.2);
+    float crownGlowB = exp(-dot(dB, dB) * 6.5);
+
+    // 法线立体强度随高度渐柔，底部自然融平为静谧底面
+    float reliefScale = mix(0.16, 0.58, topCanopy);
+    float3 N = normalize(float3(-dHx * reliefScale, -dHy * reliefScale, 1.0));
+
+    // 3. 顶部斜射天光 + 各向异性真丝反光脊（高光随顶部弧褶优雅滑落）
+    float3 V = normalize(float3(-p.x * 0.24 + uTilt.x * 0.28, -p.y * 0.24 + uTilt.y * 0.28, 1.0));
+    float3 L = normalize(float3(0.36 + uTilt.x * 0.44, 0.72 + uTilt.y * 0.34, 0.76));
     float3 H = normalize(L + V);
 
-    // 沿丝绸折痕方向的各向异性高光（Kajiya-Kay 近似）
-    float3 T = normalize(cross(N, float3(0.45, 0.89, 0.0)));
+    float3 T = normalize(cross(N, float3(0.86, 0.51, 0.0)));
     float tdh = dot(T, H);
     float sinTH = sqrt(max(1.0 - tdh * tdh, 0.0001));
-    float silkSheen = pow(max(sinTH, 0.0001), 16.0) * max(dot(N, L) * 0.5 + 0.5, 0.0);
+    float silkSheen = pow(max(sinTH, 0.0001), 18.0) * max(dot(N, L) * 0.55 + 0.45, 0.0);
+    float crispCrest = pow(max(dot(N, H), 0.0001), 44.0);
 
-    float ndl = clamp((dot(N, L) + 0.65) / 1.65, 0.0, 1.0);
+    float ndl = clamp((dot(N, L) + 0.55) / 1.55, 0.0, 1.0);
     float ndv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(max(1.0 - ndv, 0.0001), 2.4);
-    float foldAO = smoothstep(-0.95, 0.75, h) * 0.50 + 0.50;
+    float fresnel = pow(max(1.0 - ndv, 0.0001), 2.5);
+    float foldAO = smoothstep(-0.90, 0.72, h) * 0.58 + 0.42;
 
-    // 3. 动态主题色混合（浅色下把 M3 Tone 40 主色抬升至清透粉彩，避免折谷偏灰）
-    float3 pCol = mix(mix(uPrimary, float3(1.0), 0.50), uPrimary, uIsDark);
-    float3 sCol = mix(mix(uSecondary, float3(1.0), 0.46), uSecondary, uIsDark);
-    float3 tCol = mix(mix(uTertiary, float3(1.0), 0.44), uTertiary, uIsDark);
-
-    float sweep = smoothstep(-0.75, 0.75, p.x * 0.75 + p.y * 0.55 + h * 0.30);
-    float3 silkTint = mix(pCol, sCol, sweep);
-    silkTint = mix(silkTint, tCol, smoothstep(0.15, 0.95, fresnel + (0.5 - uv.y) * 0.35) * 0.52);
-
-    // 中央轻微留白呼吸感，四周丝绸层次更丰富
-    float edgeRichness = 0.72 + 0.28 * smoothstep(0.12, 0.72, length(p));
+    // 4. 三色顺滑丝绸混合（主色铺绸、次色游走右冠、第三色点亮边缘折脊）
+    float hueSweep = smoothstep(0.05, 0.95, uv.x * 0.78 + (1.0 - uv.y) * 0.22 + h * 0.16);
+    float3 silkTint = mix(uPrimary, uSecondary, hueSweep);
+    silkTint = mix(silkTint, uTertiary, clamp(crownGlowA * 0.62 + fresnel * 0.42, 0.0, 0.78));
 
     float3 col;
     if (uIsDark > 0.5) {
-        float3 baseDark = mix(uSurface, float3(0.03, 0.035, 0.055), 0.38);
-        float3 dyedSilk = mix(baseDark, silkTint, 0.28 * edgeRichness);
-        // 折皱明暗雕塑 + 真丝柔润光泽
-        col = dyedSilk * (0.68 + 0.48 * ndl * foldAO);
-        col += mix(silkTint, float3(0.88, 0.92, 0.98), 0.38) * silkSheen * 0.26;
-        col += mix(tCol, sCol, 0.5) * fresnel * 0.18;
+        // 暗色模式：真正深邃的黑曜石底色，彻底杜绝发灰泛白
+        float3 obsidian = mix(uSurface, float3(0.022, 0.025, 0.044), 0.48);
+        // 顶部丝绸幕布：以深宝石丝绒折面展开，向下渐隐归于黑曜石深底
+        float canopyWeight = topCanopy * (0.28 + 0.58 * ndl * foldAO) + 0.06 * foldAO;
+        col = mix(obsidian, silkTint, clamp(canopyWeight, 0.0, 0.76));
+
+        // 顶部柔和天光氛围（烘托顶部标题栏与机器人区，绝不抢字）
+        col += uSecondary * crownGlowA * 0.16;
+        col += uPrimary * crownGlowB * 0.11;
+
+        // 彩调真丝反光脊与菲涅尔轮廓光（严格限定在顶部至中上丝幕区，不冲刷下方卡片）
+        float sheenMask = 0.18 + 0.82 * upperCrown;
+        float3 sheenColor = mix(uTertiary, float3(0.84, 0.90, 1.0), 0.28);
+        col += sheenColor * (silkSheen * 0.22 + crispCrest * 0.16) * topCanopy * sheenMask;
+        col += mix(uTertiary, uSecondary, 0.5) * fresnel * topCanopy * 0.18;
+
+        // 底部轻沉收尾，保证底栏与低区卡片稳重清透
+        col = mix(col, obsidian, smoothstep(0.76, 1.0, uv.y) * 0.42);
     } else {
-        float3 baseLight = mix(uSurface, float3(0.992, 0.994, 0.998), 0.48);
-        // 浅色丝绸：波谷透出清透粉彩主题影，波峰泛起温润珍珠丝光
-        float shadeWeight = clamp((1.0 - ndl * foldAO) * 0.52 + 0.16, 0.0, 0.62) * edgeRichness;
-        col = mix(baseLight, silkTint, shadeWeight);
-        col = mix(col, mix(baseLight, tCol, 0.42), fresnel * 0.38);
-        // 珍珠白丝绸反光带
-        col = mix(col, float3(1.0, 0.998, 1.0), clamp(silkSheen * 0.58, 0.0, 0.68));
+        // 亮色模式：瓷白清透底，顶部绽放柔润 3D 粉彩丝绸与珠白高光脊，向下渐隐如晨雾
+        float3 porcelain = mix(uSurface, float3(0.992, 0.994, 0.999), 0.52);
+
+        // 折谷柔和着彩 + 顶部冠光点缀
+        float valleyDepth = (1.0 - ndl * foldAO) * 0.55 + 0.45;
+        float silkAmount = clamp(
+            topCanopy * (0.34 + 0.44 * valleyDepth) + crownGlowA * 0.22 + crownGlowB * 0.14,
+            0.0,
+            0.78
+        );
+        col = mix(porcelain, silkTint, silkAmount);
+
+        // 折边透出一缕清透第三色空气感
+        col = mix(col, mix(porcelain, uTertiary, 0.58), fresnel * topCanopy * 0.38);
+
+        // 顶部 3D 丝绸波峰泛起温润珍珠白高光脊，强化立体雕塑感
+        float pearlHighlight = clamp((silkSheen * 0.55 + crispCrest * 0.45) * (0.30 + 0.70 * topCanopy), 0.0, 0.72);
+        col = mix(col, float3(1.0, 0.999, 1.0), pearlHighlight);
+
+        // 底部回归洁净瓷白呼吸底面
+        col = mix(col, porcelain, smoothstep(0.74, 1.0, uv.y) * 0.48);
     }
 
     float dither = (hash12(fragCoord) - 0.5) / 255.0;
