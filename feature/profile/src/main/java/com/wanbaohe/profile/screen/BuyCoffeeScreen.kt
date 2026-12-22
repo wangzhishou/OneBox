@@ -112,7 +112,6 @@ import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
-import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -120,6 +119,7 @@ import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxBottomActionBar
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.profile.components.AnimatedViewPager
@@ -400,7 +400,7 @@ fun ColumnScope.BuyCoffeeBody(
         modifier
             .weight(1f)
             .fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = 24.dp),
+        contentPadding = PaddingValues(bottom = AppTheme.dimens.paddingNormal),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "points_header", contentType = "header") {
@@ -558,61 +558,6 @@ fun ColumnScope.BuyCoffeeBody(
                     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
                     // 支付方式选择(国内 微信/支付宝, google 渠道仅 Google Play)
                     PaymentMethodSelector(payComponent)
-                    Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-                    GlassButton(
-                        onClick = {
-                            val handlePayment = {
-                                if (payComponent.playBillingEnabled) {
-                                    selectedPlayProduct.value?.let { product ->
-                                        payComponent.payPlayProduct(
-                                            context = context,
-                                            product = product,
-                                            loginComponent = loginComponent,
-                                        )
-                                    }
-                                } else {
-                                    payPriceState.value.userId = loginState.userId
-                                    payComponent.prePayInfo(
-                                        context,
-                                        selectedPayment,
-                                        payPriceState.value,
-                                        loginComponent,
-                                    )
-                                }
-                            }
-                            if (loginState.isLogin) {
-                                handlePayment.invoke()
-                            } else {
-                                ActionUtils.showLogin(
-                                    source = "BuyCoffeeScreen",
-                                    onSuccess = {
-                                        handlePayment.invoke()
-                                    },
-                                )
-                            }
-                        },
-                        enabled = !isLoading &&
-                                (!payComponent.playBillingEnabled || selectedPlayProduct.value != null),
-                        modifier = Modifier
-                            .heightIn(min = AppTheme.dimens.normalButtonHeight)
-                            .padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        if (isLoading) {
-                            GlassCircularProgressIndicator(modifier = Modifier.size(16.dp))
-                        } else {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
-                                contentDescription = null,
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(id = R.string.donate_confirm),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
                 }
             }
         } else if (FlavorType.fromName() == FlavorType.FOSS) {
@@ -658,6 +603,75 @@ fun ColumnScope.BuyCoffeeBody(
                 )
             }
         }
+    }
+
+    if (hasPaymentOptions) {
+        OneBoxBottomActionBar(
+            primaryText = stringResource(id = R.string.donate_confirm),
+            onPrimaryClick = {
+                val handlePayment = {
+                    if (payComponent.playBillingEnabled) {
+                        selectedPlayProduct.value?.let { product ->
+                            payComponent.payPlayProduct(
+                                context = context,
+                                product = product,
+                                loginComponent = loginComponent,
+                            )
+                        }
+                    } else {
+                        payPriceState.value.userId = loginState.userId
+                        payComponent.prePayInfo(
+                            context,
+                            selectedPayment,
+                            payPriceState.value,
+                            loginComponent,
+                        )
+                    }
+                }
+                if (loginState.isLogin) {
+                    handlePayment.invoke()
+                } else {
+                    ActionUtils.showLogin(
+                        source = "BuyCoffeeScreen",
+                        onSuccess = {
+                            handlePayment.invoke()
+                        },
+                    )
+                }
+            },
+            primaryEnabled = !isLoading &&
+                    (!payComponent.playBillingEnabled || selectedPlayProduct.value != null),
+            primaryIcon = if (isLoading) null else
+                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
+            extraActions = {
+                val amountText = if (payComponent.playBillingEnabled) {
+                    selectedPlayProduct.value?.formattedPrice.orEmpty()
+                } else {
+                    val price = payPriceState.value.price
+                    "¥" + (if (price % 1f == 0f) price.toInt().toString() else price.toString())
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.donate_prices),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = amountText.ifBlank { "--" },
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                    )
+                }
+                if (isLoading) {
+                    GlassCircularProgressIndicator(modifier = Modifier.size(16.dp))
+                }
+            },
+        )
     }
 
     if (showInviteDialog.value) {
