@@ -252,12 +252,12 @@ private fun HomeSectionHeader(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(action, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(action, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(
                 Icons.Outlined.LineExpandMore,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = rotation.value },
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

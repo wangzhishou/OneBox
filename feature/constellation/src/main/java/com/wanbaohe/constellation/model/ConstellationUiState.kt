@@ -1,6 +1,7 @@
 package com.wanbaohe.constellation.model
 
 import androidx.compose.runtime.Immutable
+import com.wanbaohe.core.interfaces.calendar.DailyAlmanacSnapshot
 import com.wanbaohe.core.interfaces.constellation.BirthSkyProfile
 import com.wanbaohe.core.interfaces.constellation.ConstellationStageMode
 import com.wanbaohe.core.interfaces.constellation.MansionProfile
@@ -57,4 +58,8 @@ data class ConstellationUiState(
     val aiQuestion: String = "",
     val aiDirectorStatus: AiDirectorStatus? = null,
     val focusedStarIndex: Int? = null,
+    val showingLiveTransit: Boolean = false,
+    val liveSky: BirthSkyProfile? = null,
+    val todayAlmanac: DailyAlmanacSnapshot? = null,
+    val hasSavedBirthProfile: Boolean = false,
 )

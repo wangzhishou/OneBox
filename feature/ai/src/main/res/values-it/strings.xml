@@ -1053,4 +1053,15 @@
     <string name="agent_tool_generate_text_card_failed">Generazione della scheda grafica non riuscita: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Apri scheda di testo</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Apri la scheda di testo per continuare a modificare lo stile o la carta da lettere</string>
+
+    <string name="agent_tool_gate_disabled">Lo strumento «%1$s» è disattivato in questa conversazione.</string>
+    <string name="ai_tools_mode_auto_short">Auto</string>
+    <string name="ai_tools_mode_pinned_short">Fissa</string>
+    <string name="ai_tools_mode_disabled_short">Blocca</string>
+    <string name="ai_tools_summary_three_state">Rilevamento automatico · Fissati %1$d/%2$d · Bloccati %3$d</string>
+    <string name="ai_tools_pin_limit_reached">Puoi fissare fino a %1$d strumenti al primo turno</string>
+    <string name="ai_tools_reset_auto">Tutto auto</string>
+    <string name="ai_tools_block_group">Blocca tutto</string>
+    <string name="ai_chat_agent_compact_subtitle">Esegui gli strumenti OneBox per attività, note e file</string>
+    <string name="ai_chat_chat_compact_subtitle">Domande rapide, scrittura e brainstorming</string>
 </resources>

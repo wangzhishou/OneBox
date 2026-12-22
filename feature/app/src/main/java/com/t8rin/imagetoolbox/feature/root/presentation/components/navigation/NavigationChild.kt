@@ -287,6 +287,7 @@ import com.wanbaohe.profile.screen.BuyCoffeeScreen
 import com.wanbaohe.profile.clearspace.component.ClearSpaceComponent
 import com.wanbaohe.profile.screen.ClearSpaceScreen
 import com.wanbaohe.profile.screen.CommunityScreen
+import com.wanbaohe.profile.screen.LocalPersonalProfileScreen
 import com.wanbaohe.profile.screen.UserInfoScreen
 import com.wanbaohe.profile.screen.VipLevelScreen
 import com.wanbaohe.profile.viewmodel.PayComponent
@@ -811,7 +812,18 @@ sealed interface NavigationChild {
         override fun Content() = UserInfoScreen(
             loginComponent = loginComponent,
             onGoBack = appComponent.onGoBack,
-            onNavigateToVipLevel = { appComponent.onNavigate(Screen.VipLevel()) }
+            onNavigateToVipLevel = { appComponent.onNavigate(Screen.VipLevel()) },
+            onNavigateToLocalProfile = { appComponent.onNavigate(Screen.LocalPersonalProfile) },
+        )
+    }
+
+    class LocalPersonalProfile(
+        private val appComponent: AppComponent,
+    ) : NavigationChild {
+        @Composable
+        override fun Content() = LocalPersonalProfileScreen(
+            onGoBack = appComponent.onGoBack,
+            onNavigate = appComponent.onNavigate,
         )
     }
 

@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">Bagikan Peta Bintang 3D</string>
+    <string name="constellation_menu_more">Lainnya</string>
+    <string name="constellation_menu_my_sky">Langit Lahir Saya</string>
+    <string name="constellation_menu_open_zodiac">Lihat Shio 3D</string>
+    <string name="constellation_menu_open_bazi">Buka Bagan BaZi</string>
+    <string name="constellation_menu_open_calendar">Almanak Hari Ini</string>
+    <string name="constellation_menu_audio_on">Suara: Aktif</string>
+    <string name="constellation_menu_audio_off">Suara: Mati</string>
+    <string name="constellation_ring_birth_tab">Langit Lahir</string>
+    <string name="constellation_ring_transit_tab">Langit Kini</string>
+    <string name="constellation_today_mansion_badge_fmt">Mansion Hari Ini · %1$s</string>
+    <string name="constellation_ai_followup">Lanjut Chat</string>
+    <string name="constellation_ai_text_card">Kartu Teks</string>
+    <string name="constellation_ai_followup_title_fmt">Orakel Bintang · %1$s</string>
 </resources>

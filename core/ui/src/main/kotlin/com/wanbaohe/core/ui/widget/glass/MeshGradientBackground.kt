@@ -131,6 +131,7 @@ fun MeshGradientBackground(
                         scheme = scheme,
                         surfaceColor = surfaceColor,
                         isDark = isDark,
+                        hasCustomWallpaper = backgroundImageUri != null,
                         themeIntensity = ((primaryAlpha + secondaryAlpha + tertiaryAlpha + accentAlpha) / 0.58f)
                             .coerceIn(0.8f, 1.25f),
                     )
@@ -147,47 +148,58 @@ private fun ThemeGradientLayer(
     scheme: ColorScheme,
     surfaceColor: Color,
     isDark: Boolean,
+    hasCustomWallpaper: Boolean = false,
     themeIntensity: Float = 1f,
 ) {
-    val themePrimary = scheme.primary
-    val themeSecondary = scheme.secondary
-    val themeTertiary = scheme.tertiary
-    val meshSpec = remember(
-        style,
-        isDark,
-        surfaceColor,
-        themePrimary,
-        themeSecondary,
-        themeTertiary,
-        themeIntensity,
-    ) {
-        when (style) {
-            // 品牌色默认背景：保留原有的薄幕极光质感
-            GradientBackgroundStyle.Aurora -> auroraSpec(isDark = isDark)
-            GradientBackgroundStyle.Classic,
-            GradientBackgroundStyle.MorningMist -> contrastingWallpaperSpec(
-                isDark = isDark,
-                surface = surfaceColor,
-                primary = themePrimary,
-                mist = style == GradientBackgroundStyle.MorningMist,
-            )
-            GradientBackgroundStyle.Ethereal -> etherealSilkSpec(
-                isDark = isDark,
-                surface = surfaceColor,
-                primary = themePrimary,
-                secondary = themeSecondary,
-                tertiary = themeTertiary,
-                themeIntensity = themeIntensity,
-            )
-            else -> wallpaperMeshSpec(
-                style = style,
-                isDark = isDark,
-                surface = surfaceColor,
-            )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && supportsSculpted3DShader(style)) {
+        Sculpted3DBackgroundLayer(
+            style = style,
+            scheme = scheme,
+            surfaceColor = surfaceColor,
+            isDark = isDark,
+            opacity = if (hasCustomWallpaper) 0.56f else 1f,
+        )
+    } else {
+        val themePrimary = scheme.primary
+        val themeSecondary = scheme.secondary
+        val themeTertiary = scheme.tertiary
+        val meshSpec = remember(
+            style,
+            isDark,
+            surfaceColor,
+            themePrimary,
+            themeSecondary,
+            themeTertiary,
+            themeIntensity,
+        ) {
+            when (style) {
+                // 品牌色默认背景：保留原有的薄幕极光质感
+                GradientBackgroundStyle.Aurora -> auroraSpec(isDark = isDark)
+                GradientBackgroundStyle.Classic,
+                GradientBackgroundStyle.MorningMist -> contrastingWallpaperSpec(
+                    isDark = isDark,
+                    surface = surfaceColor,
+                    primary = themePrimary,
+                    mist = style == GradientBackgroundStyle.MorningMist,
+                )
+                GradientBackgroundStyle.Ethereal -> etherealSilkSpec(
+                    isDark = isDark,
+                    surface = surfaceColor,
+                    primary = themePrimary,
+                    secondary = themeSecondary,
+                    tertiary = themeTertiary,
+                    themeIntensity = themeIntensity,
+                )
+                else -> wallpaperMeshSpec(
+                    style = style,
+                    isDark = isDark,
+                    surface = surfaceColor,
+                )
+            }
         }
+        val meshPainter = remember(meshSpec) { meshSpec.toPainter() }
+        MeshGradientLayer(meshSpec, meshPainter)
     }
-    val meshPainter = remember(meshSpec) { meshSpec.toPainter() }
-    MeshGradientLayer(meshSpec, meshPainter)
 
     // 顶部与底部极轻呼吸面纱：护住状态栏与底栏可读性，同时不把壁纸洗灰。
     val veilBrush = remember(surfaceColor, isDark) {

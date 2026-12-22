@@ -421,12 +421,15 @@
     <string name="skill_usage_high">ЧАСТО ИСПОЛЬЗУЕТСЯ</string>
     <string name="local_models_recommended_section">Рекомендуется</string>
     <string name="local_models_recommended_supporting">Скачайте модели для офлайн-чата, перевода и создания изображений на этом устройстве.</string>
+    <string name="local_models_recommended_supporting_no_chat">Скачайте модели, чтобы использовать их офлайн на этом устройстве.</string>
     <string name="local_models_downloaded_section">Скачанные</string>
     <string name="local_models_downloaded_supporting">Файлы моделей, хранящиеся на этом устройстве. Назначьте одну моделью чата или удалите её.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Файлы моделей, сохранённые на этом устройстве. Удалите их здесь, когда они больше не нужны.</string>
     <string name="local_models_import_section">Импорт из файла</string>
     <string name="local_models_import_supporting">Выберите файл модели .litertlm в хранилище, чтобы скопировать его в папку моделей на устройстве.</string>
     <string name="local_models_import_button">Выбрать файл модели</string>
     <string name="local_models_empty">Моделей пока нет. Импортируйте файл выше или загрузите рекомендуемую модель ниже.</string>
+    <string name="local_models_empty_no_chat">Модели ещё не скачаны. Скачайте рекомендуемую модель ниже.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Компактная многоязычная модель чата от Alibaba. Быстрая даже на телефонах среднего класса.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

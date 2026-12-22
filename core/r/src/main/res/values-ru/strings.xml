@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Говорите</string>
     <string name="ai_input_voice_unavailable">Голосовой ввод недоступен на этом устройстве</string>
     <string name="ai_voice_listening">Слушаю…</string>
+    <string name="ai_voice_connecting">Подключение…</string>
     <string name="ai_voice_tap_to_finish">Нажмите, чтобы завершить</string>
     <string name="ai_voice_error">Распознавание не удалось, повторите попытку</string>
     <string name="ai_input_image">Изображение</string>
@@ -1122,6 +1123,8 @@
     <string name="compass_dir_sw">ЮЗ</string>
     <string name="compass_dir_w">З</string>
     <string name="compass_dir_nw">СЗ</string>
+    <string name="compass_audio_mute">Выключить звук компаса</string>
+    <string name="compass_audio_unmute">Включить звук компаса</string>
     <string name="loan_calculator">Кредитный калькулятор</string>
     <string name="loan_calculator_description">Поддерживает аннуитетные, дифференцированные, с выплатой процентов и фиксированные методы.</string>
     <string name="dice_roller_title">Бросок кубиков</string>
@@ -2607,13 +2610,6 @@
     <string name="daily_quick_weight_note_label">Заметка (необязательно)</string>
     <string name="daily_quick_weight_invalid">Введите корректный вес от 10 до 500 кг</string>
     <string name="daily_quick_weight_saved">Вес %1$s кг сохранён</string>
-    <string name="daily_quick_todo_title">Быстрая задача</string>
-    <string name="daily_quick_todo_placeholder">Что нужно сделать?</string>
-    <string name="daily_quick_todo_priority">Приоритет</string>
-    <string name="daily_quick_todo_priority_low">Низкий</string>
-    <string name="daily_quick_todo_priority_medium">Средний</string>
-    <string name="daily_quick_todo_priority_high">Высокий</string>
-    <string name="daily_quick_todo_saved">Задача добавлена</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA-аутентификатор</string>
@@ -2841,5 +2837,38 @@
     <string name="constellation_title">3D Созвездия</string>
     <string name="constellation_description">Полноэкранное 3D-небо с реальной глубиной в световых годах, кольцом зодиака, синастрией, 28 восточными стоянками, гироскопом и ИИ-оракулом.</string>
     <string name="chinese_zodiac_title">3D Китайский Зодиак</string>
-    <string name="chinese_zodiac_description">Прозрачные 3D-фигурки восточного зодиака, астролябия Гань-Чжи, точный расчёт по Личунь, 3D-матрицы совместимости и живой ИИ-гид.</string>
+    <string name="chinese_zodiac_description">Прозрачные 3D-фигурки восточного зодиака, столп года Гань-Чжи, точный расчёт по Личунь, круг совместимости и живой ИИ-гид.</string>
+    <string name="local_profile_title">Локальный профиль</string>
+    <string name="local_profile_subtitle">Дата рождения, рост, вес и заметки · Только на устройстве</string>
+    <string name="local_profile_privacy_hint">Хранится только на устройстве. Используется в Здоровье, Зодиаке, Созвездиях, Бацзы и ИИ.</string>
+    <string name="local_profile_gender">Пол</string>
+    <string name="local_profile_gender_unset">Не указан</string>
+    <string name="local_profile_gender_male">Мужской</string>
+    <string name="local_profile_gender_female">Женский</string>
+    <string name="local_profile_birth_date">Дата рождения</string>
+    <string name="local_profile_birth_hour">Время рождения</string>
+    <string name="local_profile_not_set">Не указано</string>
+    <string name="local_profile_height">Рост (см)</string>
+    <string name="local_profile_weight">Вес (кг)</string>
+    <string name="local_profile_body_metrics">Рост и вес</string>
+    <string name="local_profile_note">Заметки</string>
+    <string name="local_profile_note_placeholder">Аллергии, предпочтения или личные заметки для ИИ</string>
+    <string name="local_profile_invalid_metrics">Проверьте рост (50–300 см) или вес (2–500 кг)</string>
+    <string name="local_profile_saved">Локальный профиль сохранён</string>
+    <string name="local_profile_clear">Очистить</string>
+    <string name="local_profile_sync_birth_toggle">Сохранить в локальный профиль</string>
+    <string name="local_profile_short">Профиль</string>
+    <string name="local_profile_only_local_badge">Только локально</string>
+    <string name="local_profile_section_birth">Данные рождения</string>
+    <string name="local_profile_section_health">Тело и здоровье</string>
+    <string name="local_profile_section_note">Личные заметки</string>
+    <string name="local_profile_used_in">Используется в</string>
+    <string name="local_profile_age_fmt">%1$d лет</string>
+    <string name="local_profile_bmi_label">ИМТ</string>
+    <string name="local_profile_bmi_underweight">Недовес</string>
+    <string name="local_profile_bmi_normal">Норма</string>
+    <string name="local_profile_bmi_overweight">Избыток</string>
+    <string name="local_profile_bmi_obese">Высокий</string>
+    <string name="local_profile_tap_to_edit">Нажмите для правки</string>
+    <string name="local_profile_empty_hero">Заполните один раз для всех разделов</string>
 </resources>

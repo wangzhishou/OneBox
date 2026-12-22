@@ -677,6 +677,10 @@ object AppNavigationRegistry {
                 aliases = listOf("user_info", "profile_user_info", "个人信息", "账号信息")
             ),
             staticScreen(
+                screen = Screen.LocalPersonalProfile,
+                aliases = listOf("local_personal_profile", "personal_profile", "my_profile", "个人档案", "本地个人档案", "生辰档案")
+            ),
+            staticScreen(
                 screen = Screen.Demo(),
                 aliases = listOf("demo", "demo_screen", "演示", "演示测试")
             ),
@@ -1673,7 +1677,7 @@ object AppNavigationRegistry {
                 routeKey = "ChineseZodiac",
                 canonicalName = "screen.chinese_zodiac",
                 title = "3D 十二生肖",
-                description = "全屏透明 3D 萌酷十二生肖、干支浑天罗盘、立春查询、三合六合六冲法阵与双人合盘",
+                description = "3D 萌酷十二生肖、干支年柱、立春查询、三合六合六冲方位盘与双人合盘",
                 aliases = listOf(
                     "chinese_zodiac", "shengxiao", "zodiac_3d",
                     "十二生肖", "生肖", "生肖查询", "3D生肖"

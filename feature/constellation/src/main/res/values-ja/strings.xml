@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">3D星図を共有</string>
+    <string name="constellation_menu_more">その他</string>
+    <string name="constellation_menu_my_sky">出生ホロスコープへ</string>
+    <string name="constellation_menu_open_zodiac">3D十二支を見る</string>
+    <string name="constellation_menu_open_bazi">四柱推命を開く</string>
+    <string name="constellation_menu_open_calendar">今日の暦</string>
+    <string name="constellation_menu_audio_on">サウンド：オン</string>
+    <string name="constellation_menu_audio_off">サウンド：オフ</string>
+    <string name="constellation_ring_birth_tab">出生図</string>
+    <string name="constellation_ring_transit_tab">現在の空</string>
+    <string name="constellation_today_mansion_badge_fmt">本日の宿 · %1$s</string>
+    <string name="constellation_ai_followup">AIチャットへ</string>
+    <string name="constellation_ai_text_card">カード作成</string>
+    <string name="constellation_ai_followup_title_fmt">星読み · %1$s</string>
 </resources>

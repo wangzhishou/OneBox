@@ -12,7 +12,6 @@
     <string name="cz_birth_solar_date_label">Geburtsdatum</string>
     <string name="cz_lichun_note_fmt">Solar Term LiChun in %1$d falls on Feb %2$d/%3$d; dates before LiChun belong to the previous Gan-Zhi year.</string>
     <string name="cz_lichun_adjusted_badge">Before %1$d LiChun (%2$d/%3$d) · Shown as %4$d Gan-Zhi</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s · %3$s · %4$s</string>
     <string name="cz_relations_summary_fmt">San-He: %1$s · Liu-He: %2$s · Clash: %3$s</string>
     <string name="cz_relation_sanhe">San-He Trio</string>
     <string name="cz_relation_liuhe">Liu-He Bond</string>
@@ -32,7 +31,7 @@
     <string name="cz_detail_relations_title">San-He · Liu-He · Clash</string>
     <string name="cz_detail_years_title">Typische Jahre</string>
     <string name="cz_ai_panel_title">KI-Tierkreis-Guide</string>
-    <string name="cz_ai_thinking">Channeling 3D astrolabe…</string>
+    <string name="cz_ai_thinking">Stämme und Zweige werden gedeutet…</string>
     <string name="cz_ai_input_hint">Ask about traits, Five Elements, or compatibility…</string>
     <string name="cz_ai_send">Senden</string>
     <string name="cz_prompt_personality">Interpret my mascot traits</string>
@@ -146,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">3D-Karte teilen</string>
+    <string name="cz_menu_more">Mehr</string>
+    <string name="cz_menu_my_profile">Mein Geburtszeichen</string>
+    <string name="cz_menu_open_constellation">3D-Sternbilder ansehen</string>
+    <string name="cz_menu_open_bazi">BaZi-Chart öffnen</string>
+    <string name="cz_menu_open_calendar">Heutiger Almanach</string>
+    <string name="cz_menu_audio_on">Ton: Ein</string>
+    <string name="cz_menu_audio_off">Ton: Aus</string>
+    <string name="cz_today_harmony_fmt">Heute %1$s · %2$s</string>
+    <string name="cz_compare_this_year">Dieses Jahr</string>
+    <string name="cz_this_year_status_fmt">Jahr %1$s · %2$s</string>
+    <string name="cz_ai_followup">Weiterchatten</string>
+    <string name="cz_ai_text_card">Textkarte</string>
+    <string name="cz_ai_followup_title_fmt">Tierkreis · %1$s</string>
 </resources>

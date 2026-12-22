@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">แชร์แผนที่ดาว 3D</string>
+    <string name="constellation_menu_more">เพิ่มเติม</string>
+    <string name="constellation_menu_my_sky">ท้องฟ้าวันเกิดของฉัน</string>
+    <string name="constellation_menu_open_zodiac">ดู 12 นักษัตร 3D</string>
+    <string name="constellation_menu_open_bazi">เปิดดวงปาจื้อ</string>
+    <string name="constellation_menu_open_calendar">ปฏิทินวันนี้</string>
+    <string name="constellation_menu_audio_on">เสียง: เปิด</string>
+    <string name="constellation_menu_audio_off">เสียง: ปิด</string>
+    <string name="constellation_ring_birth_tab">ดวงกำเนิด</string>
+    <string name="constellation_ring_transit_tab">ท้องฟ้าตอนนี้</string>
+    <string name="constellation_today_mansion_badge_fmt">กลุ่มดาวประจำวัน · %1$s</string>
+    <string name="constellation_ai_followup">คุยต่อกับ AI</string>
+    <string name="constellation_ai_text_card">การ์ดข้อความ</string>
+    <string name="constellation_ai_followup_title_fmt">คำพยากรณ์ดาว · %1$s</string>
 </resources>

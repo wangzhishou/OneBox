@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
@@ -41,10 +42,13 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePauseBars
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
@@ -52,6 +56,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.snake.R
 import com.wanbaohe.snake.component.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlin.math.*
@@ -87,6 +92,9 @@ internal fun ArenaScreen(component: SnakeComponent) {
     var world by remember { mutableStateOf(component.arena) }
     val hero = world.hero
     var playing by remember { mutableStateOf(false) }
+    var reviewingDeath by remember(world) { mutableStateOf(false) }
+    var deathFreeze by remember(world) { mutableStateOf(false) }
+    var reviewPan by remember(world) { mutableStateOf(Offset.Zero) }
     val muted by remember(component) { component.uiState.map { it.soundMuted }.distinctUntilChanged() }
         .collectAsState(component.uiState.value.soundMuted)
     val sound = rememberSound(component, playing, muted)
@@ -151,7 +159,25 @@ internal fun ArenaScreen(component: SnakeComponent) {
         world.boosting = false
         steer.active = false
         component.finishArena()
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        // 先定格片刻让玩家看清被咬瞬间，再弹出结算弹窗
+        deathFreeze = true
         playing = false
+    }
+
+    LaunchedEffect(world, deathFreeze) {
+        if (!deathFreeze) return@LaunchedEffect
+        delay(650L)
+        deathFreeze = false
+    }
+
+    fun restartRun() {
+        component.restartArena()
+        world = component.arena
+        reviewingDeath = false
+        deathFreeze = false
+        reviewPan = Offset.Zero
+        playing = true
     }
 
     val colors = MaterialTheme.colorScheme
@@ -174,8 +200,14 @@ internal fun ArenaScreen(component: SnakeComponent) {
                     tint = if (muted) colors.outline else colors.primary,
                 )
             }
-            GlassIconButton(onClick = { playing = false }) {
-                Icon(Icons.Outlined.LinePauseBars, stringResource(R.string.snake_pause))
+            if (playing) {
+                GlassIconButton(onClick = { playing = false }) {
+                    Icon(Icons.Outlined.LinePauseBars, stringResource(R.string.snake_pause))
+                }
+            } else if (!hero.alive && reviewingDeath) {
+                GlassIconButton(onClick = { reviewingDeath = false }) {
+                    Icon(Icons.Outlined.Refresh, stringResource(R.string.snake_show_result))
+                }
             }
         },
         background = {
@@ -185,7 +217,7 @@ internal fun ArenaScreen(component: SnakeComponent) {
                     .onGloballyPositioned { steer.canvasOffsetInRoot = it.positionInRoot() },
             ) {
                 frame.intValue
-                paintArena(world, palette, steer, steerRingRadiusPx)
+                paintArena(world, palette, steer, steerRingRadiusPx, reviewPan)
             }
         },
         content = {
@@ -232,6 +264,22 @@ internal fun ArenaScreen(component: SnakeComponent) {
                             detectTapGestures(onDoubleTap = { world.triggerBurstBoost() })
                         },
                 )
+            } else if (!hero.alive && reviewingDeath) {
+                // 回看模式下支持拖动画面，查看周围大蛇与被咬现场
+                val maxPanPx = with(density) { 260.dp.toPx() }
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .pointerInput(world) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                reviewPan = Offset(
+                                    x = (reviewPan.x + dragAmount.x).coerceIn(-maxPanPx, maxPanPx),
+                                    y = (reviewPan.y + dragAmount.y).coerceIn(-maxPanPx, maxPanPx),
+                                )
+                            }
+                        },
+                )
             }
         },
         foreground = {
@@ -252,33 +300,92 @@ internal fun ArenaScreen(component: SnakeComponent) {
                         .navigationBarsPadding()
                         .padding(end = 16.dp, bottom = 16.dp),
                 )
+            } else if (!hero.alive && (deathFreeze || reviewingDeath)) {
+                if (deathFreeze) {
+                    ArenaHud(
+                        world = world,
+                        frame = frame,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .navigationBarsPadding()
+                            .padding(start = 16.dp, bottom = 16.dp),
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        GlassButton(
+                            onClick = { reviewingDeath = false },
+                            color = colors.surfaceContainer,
+                            contentColor = colors.onSurface,
+                            borderWidth = 0.dp,
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                        ) {
+                            Text(stringResource(R.string.snake_show_result))
+                        }
+                        GlassButton(
+                            onClick = ::restartRun,
+                            color = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer,
+                            borderWidth = 0.dp,
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                        ) {
+                            Text(stringResource(R.string.snake_restart))
+                        }
+                    }
+                }
             } else {
                 val fresh = world.elapsed == 0f
+                val dead = !hero.alive
                 SnakeDialog(
                     title = stringResource(
                         when {
-                            !hero.alive -> R.string.snake_game_over_title
+                            dead -> R.string.snake_game_over_title
                             fresh -> R.string.snake_arena
                             else -> R.string.snake_paused_title
                         },
                     ),
                     primaryLabel = stringResource(
                         when {
-                            !hero.alive -> R.string.snake_restart
+                            dead -> R.string.snake_restart
                             fresh -> R.string.snake_start
                             else -> R.string.snake_resume
                         },
                     ),
-                    primaryIcon = Icons.Outlined.LinePlay,
+                    primaryIcon = if (dead) Icons.Outlined.Refresh else Icons.Outlined.LinePlay,
                     onPrimary = {
-                        if (!hero.alive) {
-                            component.restartArena()
-                            world = component.arena
+                        if (dead) {
+                            restartRun()
+                        } else {
+                            playing = true
                         }
-                        playing = true
                     },
                     onBack = component.onGoBack,
                     onSystemBack = { if (!fresh && hero.alive) playing = true else component.onGoBack() },
+                    primaryContainerColor = if (dead) colors.errorContainer else colors.primaryContainer,
+                    primaryContentColor = if (dead) colors.onErrorContainer else colors.onPrimaryContainer,
+                    secondaryActions = {
+                        if (dead) {
+                            PrimaryButton(
+                                text = stringResource(R.string.snake_review_board),
+                                onClick = { reviewingDeath = true },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                containerColor = colors.surfaceContainer,
+                                contentColor = colors.onSurfaceVariant,
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineVisibility,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                            )
+                        }
+                    },
                 ) {
                     GameSwitch(true, component::switchGame)
                     Text(stringResource(R.string.snake_arena_hint))
@@ -293,7 +400,13 @@ internal fun ArenaScreen(component: SnakeComponent) {
             }
         },
     )
-    BackHandler(playing) { playing = false }
+    BackHandler(playing || reviewingDeath || deathFreeze) {
+        when {
+            playing -> playing = false
+            deathFreeze -> deathFreeze = false
+            reviewingDeath -> reviewingDeath = false
+        }
+    }
 }
 
 @Composable
@@ -463,14 +576,17 @@ private fun DrawScope.paintArena(
     p: ArenaPalette,
     steer: HeadSteerState,
     steerRingRadiusPx: Float,
+    reviewPan: Offset = Offset.Zero,
 ) {
     val h = world.hero
     val scale = size.minDimension / world.viewSpan
     val cx = center.x
     val cy = center.y
+    val camX = h.x - reviewPan.x / scale
+    val camY = h.y - reviewPan.y / scale
 
-    fun pointX(x: Float) = cx + (x - h.x) * scale
-    fun pointY(y: Float) = cy + (y - h.y) * scale
+    fun pointX(x: Float) = cx + (x - camX) * scale
+    fun pointY(y: Float) = cy + (y - camY) * scale
     fun visible(vx: Float, vy: Float, r: Float) =
         vx >= -r && vx <= size.width + r && vy >= -r && vy <= size.height + r
 
@@ -478,10 +594,10 @@ private fun DrawScope.paintArena(
     val gridStep = 80f
     val halfW = size.width / (2f * scale) + gridStep
     val halfH = size.height / (2f * scale) + gridStep
-    val startX = floor((h.x - halfW) / gridStep) * gridStep
-    val endX = h.x + halfW
-    val startY = floor((h.y - halfH) / gridStep) * gridStep
-    val endY = h.y + halfH
+    val startX = floor((camX - halfW) / gridStep) * gridStep
+    val endX = camX + halfW
+    val startY = floor((camY - halfH) / gridStep) * gridStep
+    val endY = camY + halfH
     val dotR = max(1.4f, 1.9f * scale)
     var gy = startY
     while (gy <= endY) {
@@ -522,7 +638,8 @@ private fun DrawScope.paintArena(
     // 3. 蛇体：平滑描边路径（描边 → 主体 → 环纹 → 高光），每条蛇约 6 次绘制
     for (index in world.snakes.indices.reversed()) {
         val s = world.snakes[index]
-        if (!s.alive) continue
+        // 玩家阵亡后仍保留绘制，方便在回看画面看清自己与击杀者的相对位置
+        if (!s.alive && s !== h) continue
         val hx = pointX(s.x)
         val hy = pointY(s.y)
         val head = Offset(hx, hy)
@@ -539,9 +656,12 @@ private fun DrawScope.paintArena(
             pointY(s.maxY) < -m || pointY(s.minY) > size.height + m
         ) continue
         if (s === h) drawCircle(color, 1.8f * r, head, alpha = .18f)
-        drawSnakeBody(s, skin, p, scale, h.x, h.y, r, boosting = s === h && world.isBoosting)
+        drawSnakeBody(s, skin, p, scale, camX, camY, r, boosting = s === h && world.isBoosting)
 
         if (!visible(hx, hy, 3f * r)) continue
+        if (s === world.killer && !h.alive) {
+            drawCircle(p.theme.error, 1.45f * r, head, alpha = .85f, style = Stroke(2.6f * scale))
+        }
         if (s.shield > 0f) {
             drawCircle(p.accents[1], 1.42f * r, head, style = Stroke(2.2f * scale))
         }
@@ -568,9 +688,16 @@ private fun DrawScope.paintArena(
             val ex = hx + dirX * (.39f * r) - dirY * (.43f * r * side)
             val ey = hy + dirY * (.39f * r) + dirX * (.43f * r * side)
             drawCircle(Color.White, .31f * r, Offset(ex, ey))
-            val pupil = Offset(ex + lookX * (.1f * r), ey + lookY * (.1f * r))
-            drawCircle(Color.Black, .19f * r, pupil)
-            drawCircle(Color.White, .065f * r, pupil - Offset(.05f * r, .06f * r))
+            if (!s.alive) {
+                val arm = .17f * r
+                val sw = max(1.6f, .09f * r)
+                drawLine(Color.Black, Offset(ex - arm, ey - arm), Offset(ex + arm, ey + arm), sw, StrokeCap.Round)
+                drawLine(Color.Black, Offset(ex + arm, ey - arm), Offset(ex - arm, ey + arm), sw, StrokeCap.Round)
+            } else {
+                val pupil = Offset(ex + lookX * (.1f * r), ey + lookY * (.1f * r))
+                drawCircle(Color.Black, .19f * r, pupil)
+                drawCircle(Color.White, .065f * r, pupil - Offset(.05f * r, .06f * r))
+            }
         }
         if (s.prize != Prize.Food) {
             drawPrizeBadge(Offset(hx, hy - 1.9f * r), max(7f * scale, r * 0.55f), s.prize, p)
@@ -579,6 +706,18 @@ private fun DrawScope.paintArena(
             p.labelPaint.textSize = max(10f, 11.5f * scale)
             p.labelPaint.color = if (s.length > h.length) p.theme.error.toArgb() else p.theme.onSurfaceVariant.toArgb()
             drawContext.canvas.nativeCanvas.drawText(s.length.toString(), hx, hy - 1.35f * r, p.labelPaint)
+        }
+    }
+
+    // 3.5 被咬命中的精确接触点标记（阵亡定格与回看时展示）
+    if (!h.alive && world.killer != null) {
+        val ix = pointX(world.deathX)
+        val iy = pointY(world.deathY)
+        if (visible(ix, iy, 24f * scale)) {
+            val impact = Offset(ix, iy)
+            drawCircle(p.theme.error, 19f * scale, impact, alpha = .22f)
+            drawCircle(p.theme.error, 13f * scale, impact, alpha = .9f, style = Stroke(2.4f * scale))
+            drawCircle(p.theme.error, 3.6f * scale, impact)
         }
     }
 

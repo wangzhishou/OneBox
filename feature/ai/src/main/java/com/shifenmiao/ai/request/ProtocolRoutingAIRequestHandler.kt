@@ -686,7 +686,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         }.takeIf { it.isNotEmpty() }
         return ResponsesApiRequest(
             model = request.model,
-            input = request.messages.flatMap { it.toResponsesInputItems() },
+            input = buildResponsesInputItems(request.messages),
             stream = request.stream,
             tools = tools,
             reasoning = if (request.reasoningEnabled) {
@@ -705,6 +705,49 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             put("description", function.description)
             function.parameters?.let { put("parameters", AppJson.encodeToJsonElement(it)) }
         }
+    }
+
+    /**
+     * 将统一消息序列转换为 Responses API input 列表。
+     * 连续的工具结果消息会先集中输出所有 FunctionCallOutput，再把其中附带的图片以紧随其后的
+     * user Message(InputImage) 透传给模型，兼顾并行工具调用的协议合法性与多模态回传。
+     */
+    private fun buildResponsesInputItems(messages: List<LlmMessage>): List<ResponsesApiInputItem> {
+        val items = mutableListOf<ResponsesApiInputItem>()
+        val pendingToolImages = mutableListOf<ResponsesApiContentItem.InputImage>()
+
+        fun flushPendingToolImages() {
+            if (pendingToolImages.isEmpty()) return
+            items += ResponsesApiInputItem.Message(
+                role = RoleType.USER.value,
+                content = buildList {
+                    add(
+                        ResponsesApiContentItem.InputText(
+                            text = "Images returned by the preceding tool call(s):"
+                        )
+                    )
+                    addAll(pendingToolImages)
+                }
+            )
+            pendingToolImages.clear()
+        }
+
+        for (message in messages) {
+            if (message.role == RoleType.TOOL.value) {
+                items += ResponsesApiInputItem.FunctionCallOutput(
+                    callId = message.toolCallId ?: "",
+                    output = message.textContent()
+                )
+                message.parts.filterIsInstance<LlmContentPart.ImageUrlPart>().forEach { imagePart ->
+                    pendingToolImages += ResponsesApiContentItem.InputImage(imageUrl = imagePart.url)
+                }
+            } else {
+                flushPendingToolImages()
+                items += message.toResponsesInputItems()
+            }
+        }
+        flushPendingToolImages()
+        return items
     }
 
     private fun LlmMessage.toResponsesInputItems(): List<ResponsesApiInputItem> {
@@ -1308,10 +1351,14 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                     toolUseId = msg.toolCallId ?: "",
                     toolContent = extractTextContent(msg.content)
                 )
+                val imageBlocks = extractAnthropicImageBlocks(msg.content)
                 result.add(
                     AnthropicMessage(
                         role = RoleType.USER.value,
-                        content = listOf(toolResultBlock)
+                        content = buildList {
+                            add(toolResultBlock)
+                            addAll(imageBlocks)
+                        }
                     )
                 )
             }
@@ -1347,7 +1394,14 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                 merged.add(msg)
                 continue
             }
-            val blocks = anthropicContentToBlocks(last.content) + anthropicContentToBlocks(msg.content)
+            val combined = anthropicContentToBlocks(last.content) + anthropicContentToBlocks(msg.content)
+            // Anthropic 要求 user 消息中所有 tool_result block 必须位于其它文本/图片 block 之前
+            val blocks = if (msg.role == RoleType.USER.value) {
+                val (toolResults, others) = combined.partition { it.type == "tool_result" }
+                toolResults + others
+            } else {
+                combined
+            }
             merged[merged.lastIndex] = AnthropicMessage(
                 role = msg.role,
                 content = if (blocks.isEmpty()) "" else blocks
@@ -1448,21 +1502,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                         }
 
                         is ContentItem.ImageContent -> {
-                            val imageUrl = item.imageUrl.url
-                            val imageSource = if (imageUrl.startsWith("data:")) {
-                                val commaIndex = imageUrl.indexOf(',')
-                                if (commaIndex > 0) {
-                                    val header = imageUrl.substring(5, commaIndex)
-                                    val mediaType = header.removeSuffix(";base64")
-                                    val base64Data = imageUrl.substring(commaIndex + 1)
-                                    ImageSource(type = "base64", mediaType = mediaType, data = base64Data)
-                                } else {
-                                    ImageSource(type = "url", url = imageUrl)
-                                }
-                            } else {
-                                ImageSource(type = "url", url = imageUrl)
-                            }
-                            blocks.add(ContentBlock(type = "image", source = imageSource))
+                            blocks.add(imageContentToAnthropicBlock(item))
                         }
                     }
                 }
@@ -1471,6 +1511,30 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
 
             null -> ""
         }
+    }
+
+    private fun extractAnthropicImageBlocks(content: ListOrStringContent?): List<ContentBlock> {
+        val listContent = content as? ListOrStringContent.ListContent ?: return emptyList()
+        return listContent.items.filterIsInstance<ContentItem.ImageContent>()
+            .map(::imageContentToAnthropicBlock)
+    }
+
+    private fun imageContentToAnthropicBlock(item: ContentItem.ImageContent): ContentBlock {
+        val imageUrl = item.imageUrl.url
+        val imageSource = if (imageUrl.startsWith("data:")) {
+            val commaIndex = imageUrl.indexOf(',')
+            if (commaIndex > 0) {
+                val header = imageUrl.substring(5, commaIndex)
+                val mediaType = header.removeSuffix(";base64")
+                val base64Data = imageUrl.substring(commaIndex + 1)
+                ImageSource(type = "base64", mediaType = mediaType, data = base64Data)
+            } else {
+                ImageSource(type = "url", url = imageUrl)
+            }
+        } else {
+            ImageSource(type = "url", url = imageUrl)
+        }
+        return ContentBlock(type = "image", source = imageSource)
     }
 
     companion object {

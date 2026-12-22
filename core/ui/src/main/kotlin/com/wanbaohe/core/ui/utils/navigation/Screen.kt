@@ -1120,6 +1120,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("LocalPersonalProfile")
+    data object LocalPersonalProfile : Screen(
+        id = -13,
+        title = com.shifenmiao.core.R.string.local_profile_title,
+        subtitle = com.shifenmiao.core.R.string.local_profile_subtitle,
+    )
+
+    @Serializable
     @SerialName("Demo")
     class Demo : Screen(
         id = 1011,

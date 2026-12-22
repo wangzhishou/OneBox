@@ -12,7 +12,6 @@
     <string name="cz_birth_solar_date_label">Solar Birth Date</string>
     <string name="cz_lichun_note_fmt">Solar Term LiChun in %1$d falls on Feb %2$d/%3$d; dates before LiChun belong to the previous Gan-Zhi year.</string>
     <string name="cz_lichun_adjusted_badge">Before %1$d LiChun (%2$d/%3$d) · Shown as %4$d Gan-Zhi</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s · %3$s · %4$s</string>
     <string name="cz_relations_summary_fmt">San-He: %1$s · Liu-He: %2$s · Clash: %3$s</string>
     <string name="cz_relation_sanhe">San-He Trio</string>
     <string name="cz_relation_liuhe">Liu-He Bond</string>
@@ -32,7 +31,7 @@
     <string name="cz_detail_relations_title">San-He · Liu-He · Clash</string>
     <string name="cz_detail_years_title">Representative Years</string>
     <string name="cz_ai_panel_title">AI Zodiac Guide</string>
-    <string name="cz_ai_thinking">Channeling 3D astrolabe…</string>
+    <string name="cz_ai_thinking">กำลังอ่านกิ่งฟ้าก้านดิน…</string>
     <string name="cz_ai_input_hint">Ask about traits, Five Elements, or compatibility…</string>
     <string name="cz_ai_send">Send</string>
     <string name="cz_prompt_personality">Interpret my mascot traits</string>
@@ -146,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">แชร์การ์ด 3D</string>
+    <string name="cz_menu_more">เพิ่มเติม</string>
+    <string name="cz_menu_my_profile">นักษัตรของฉัน</string>
+    <string name="cz_menu_open_constellation">ดูกลุ่มดาว 3D</string>
+    <string name="cz_menu_open_bazi">เปิดดวงปาจื้อ</string>
+    <string name="cz_menu_open_calendar">ปฏิทินวันนี้</string>
+    <string name="cz_menu_audio_on">เสียง: เปิด</string>
+    <string name="cz_menu_audio_off">เสียง: ปิด</string>
+    <string name="cz_today_harmony_fmt">วันนี้ %1$s · %2$s</string>
+    <string name="cz_compare_this_year">เทียบปีนี้</string>
+    <string name="cz_this_year_status_fmt">ปี %1$s · %2$s</string>
+    <string name="cz_ai_followup">คุยต่อกับ AI</string>
+    <string name="cz_ai_text_card">การ์ดข้อความ</string>
+    <string name="cz_ai_followup_title_fmt">12 นักษัตร · %1$s</string>
 </resources>

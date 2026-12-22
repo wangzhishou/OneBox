@@ -1707,6 +1707,7 @@ class LoginComponent @AssistedInject internal constructor(
                     clearTextFieldStates(loginCaptchaFieldState)
                     loginStateHolder.update {
                         it.copy(
+                            captchaRequired = false,
                             captchaToken = "",
                             captchaImageBase64 = null,
                             captchaCode = "",

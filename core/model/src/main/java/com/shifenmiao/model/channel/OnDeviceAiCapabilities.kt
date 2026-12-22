@@ -23,10 +23,9 @@ data class OnDeviceAiCapabilities(
     val isLocalChatSupported: Boolean,
     val isLocalTranslationSupported: Boolean,
     val isLocalAsrSupported: Boolean = false,
+    val isLocalModelManagementSupported: Boolean =
+        isLocalChatSupported || isLocalTranslationSupported || isLocalAsrSupported,
 ) {
-    val isLocalModelManagementSupported: Boolean
-        get() = isLocalChatSupported || isLocalTranslationSupported || isLocalAsrSupported
-
     companion object {
         fun fromFlavor(
             flavorType: FlavorType = FlavorType.fromName(),
@@ -41,6 +40,8 @@ data class OnDeviceAiCapabilities(
                 isLocalChatSupported = false,
                 isLocalTranslationSupported = false,
                 isLocalAsrSupported = false,
+                // 国内渠道开放本地模型管理 Tab 管理非聊天模型；端侧聊天受监管限制仍关闭
+                isLocalModelManagementSupported = true,
             )
         }
     }

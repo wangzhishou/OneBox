@@ -111,7 +111,11 @@ class DiscoverToolsTool @Inject constructor(
                 .mapNotNull { it?.trim() }
                 .filter { it.isNotEmpty() }
             val limit = (params.limit ?: DEFAULT_LIMIT).coerceIn(1, MAX_LIMIT)
-            val toolCandidates = buildToolCandidates(keywords, limit)
+            val toolCandidates = buildToolCandidates(
+                keywords = keywords,
+                limit = limit,
+                disabledToolNames = context.disabledToolNames,
+            )
 
             // 只返回工具名列表（JSON 数组），完整定义通过 tools 参数自动下发，避免重复消耗 token
             val toolNames = toolCandidates.map { it.item.name }
@@ -135,14 +139,13 @@ class DiscoverToolsTool @Inject constructor(
 
     private suspend fun buildToolCandidates(
         keywords: List<String>,
-        limit: Int
+        limit: Int,
+        disabledToolNames: Set<String> = emptySet(),
     ): List<ScoredToolCandidate> {
-        // 搜索全部可见工具目录。
-        // discover_tools 的职责是告知 LLM 有哪些工具可用；
-        // 动态扩展由 PromptAssemblyService.buildFollowUpToolsAfterDiscovery 负责将发现的工具加入活跃集。
+        // 搜索全部可见工具目录，排除发现工具自身与当前会话明确禁用的工具。
         val allTools = agentToolRegistry.getTools(includeHidden = false)
             .asSequence()
-            .filter { it.name != name && it.name != "discover_apps" }
+            .filter { it.name != name && it.name != "discover_apps" && it.name !in disabledToolNames }
             .toList()
 
         if (allTools.isEmpty()) return emptyList()
@@ -157,7 +160,8 @@ class DiscoverToolsTool @Inject constructor(
         return if (keywords.isEmpty()) {
             sorted.take(limit)
         } else {
-            sorted.filter { it.score > 0.0 }.ifEmpty { sorted }.take(limit)
+            // 零命中时返回空集，不再把无关工具静默塞进下一轮 tools 污染上下文
+            sorted.filter { it.score > 0.0 }.take(limit)
         }
     }
 

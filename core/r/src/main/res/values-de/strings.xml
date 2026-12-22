@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Jetzt sprechen</string>
     <string name="ai_input_voice_unavailable">Spracheingabe ist auf diesem Gerät nicht verfügbar</string>
     <string name="ai_voice_listening">Hören…</string>
+    <string name="ai_voice_connecting">Verbinde…</string>
     <string name="ai_voice_tap_to_finish">Zum Abschließen tippen</string>
     <string name="ai_voice_error">Erkennung fehlgeschlagen, bitte erneut versuchen</string>
     <string name="ai_input_image">Bild</string>
@@ -1122,6 +1123,8 @@
     <string name="compass_dir_sw">SW</string>
     <string name="compass_dir_w">W</string>
     <string name="compass_dir_nw">NW</string>
+    <string name="compass_audio_mute">Kompass-Ton stummschalten</string>
+    <string name="compass_audio_unmute">Kompass-Ton aktivieren</string>
     <string name="loan_calculator">Darlehensrechner</string>
     <string name="loan_calculator_description">Unterstützt gleiche Raten + Zinsen, gleiche Raten, zinsvorrangig und Festzinsmethoden.</string>
     <string name="dice_roller_title">Würfelwurf</string>
@@ -2573,13 +2576,6 @@
     <string name="daily_quick_weight_note_label">Notiz (optional)</string>
     <string name="daily_quick_weight_invalid">Bitte ein gültiges Gewicht zwischen 10 und 500 kg eingeben</string>
     <string name="daily_quick_weight_saved">Gewicht %1$s kg gespeichert</string>
-    <string name="daily_quick_todo_title">Schnelle Aufgabe</string>
-    <string name="daily_quick_todo_placeholder">Was steht an?</string>
-    <string name="daily_quick_todo_priority">Priorität</string>
-    <string name="daily_quick_todo_priority_low">Niedrig</string>
-    <string name="daily_quick_todo_priority_medium">Mittel</string>
-    <string name="daily_quick_todo_priority_high">Hoch</string>
-    <string name="daily_quick_todo_saved">Aufgabe hinzugefügt</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA-Authentifikator</string>
@@ -2807,5 +2803,38 @@
     <string name="constellation_title">3D-Sternbilder</string>
     <string name="constellation_description">Vollbild-3D-Sternenhimmel mit echter Lichtjahrtiefe, Tierkreis-Ring, Partner-Synastrie, 28 östlichen Mondhäusern, Gyro-Sucher und KI-Sternenorakel.</string>
     <string name="chinese_zodiac_title">3D Chinesischer Tierkreis</string>
-    <string name="chinese_zodiac_description">Transparente 3D-Tierkreis-Figuren, Gan-Zhi-Astrolabium, LiChun-Geburtsabfrage, San-He/Liu-He-3D-Diagramme, Partnerabgleich und KI-Guide.</string>
+    <string name="chinese_zodiac_description">Transparente 3D-Tierkreis-Figuren, Gan-Zhi-Jahressäule, LiChun-Geburtsabfrage, San-He/Liu-He-Beziehungsrad, Partnerabgleich und KI-Guide.</string>
+    <string name="local_profile_title">Lokales Profil</string>
+    <string name="local_profile_subtitle">Geburtsdatum, Größe, Gewicht &amp; Notizen · Nur lokal</string>
+    <string name="local_profile_privacy_hint">Nur lokal auf diesem Gerät gespeichert. Gemeinsam genutzt von Gesundheit, Tierkreis, Sternbildern, BaZi &amp; KI.</string>
+    <string name="local_profile_gender">Geschlecht</string>
+    <string name="local_profile_gender_unset">Offen</string>
+    <string name="local_profile_gender_male">Männlich</string>
+    <string name="local_profile_gender_female">Weiblich</string>
+    <string name="local_profile_birth_date">Geburtsdatum</string>
+    <string name="local_profile_birth_hour">Geburtszeit</string>
+    <string name="local_profile_not_set">Nicht festgelegt</string>
+    <string name="local_profile_height">Größe (cm)</string>
+    <string name="local_profile_weight">Gewicht (kg)</string>
+    <string name="local_profile_body_metrics">Größe &amp; Gewicht</string>
+    <string name="local_profile_note">Notizen</string>
+    <string name="local_profile_note_placeholder">Allergien, Vorlieben oder Notizen für lokale Tools &amp; KI</string>
+    <string name="local_profile_invalid_metrics">Bitte Größe (50–300 cm) oder Gewicht (2–500 kg) prüfen</string>
+    <string name="local_profile_saved">Lokales Profil gespeichert</string>
+    <string name="local_profile_clear">Löschen</string>
+    <string name="local_profile_sync_birth_toggle">Im lokalen Profil speichern</string>
+    <string name="local_profile_short">Profil</string>
+    <string name="local_profile_only_local_badge">Nur lokal</string>
+    <string name="local_profile_section_birth">Geburtsprofil</string>
+    <string name="local_profile_section_health">Körper &amp; Gesundheit</string>
+    <string name="local_profile_section_note">Persönliche Notizen</string>
+    <string name="local_profile_used_in">Verwendet in</string>
+    <string name="local_profile_age_fmt">%1$d J.</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">Untergewicht</string>
+    <string name="local_profile_bmi_normal">Normal</string>
+    <string name="local_profile_bmi_overweight">Übergewicht</string>
+    <string name="local_profile_bmi_obese">Hoch</string>
+    <string name="local_profile_tap_to_edit">Zum Bearbeiten tippen</string>
+    <string name="local_profile_empty_hero">Einmal eintragen, lokal überall nutzen</string>
 </resources>

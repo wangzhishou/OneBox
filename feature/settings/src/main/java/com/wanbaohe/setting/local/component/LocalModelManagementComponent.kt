@@ -117,6 +117,9 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
         RemoteConfigStorage.getRemoteConfig().litertCutoutModel
     )
 
+    private val capabilities = OnDeviceAiCapabilities.fromFlavor()
+    val isChatModelSupported: Boolean get() = capabilities.isLocalChatSupported
+
     // Gemma 优先使用 GPU；Qwen3-0.6B 在部分 Adreno 设备会回退 CPU。
     val recommendedModels: List<RecommendedLocalModel> = listOf(
         RecommendedLocalModel(
@@ -154,7 +157,14 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             url = cutoutModel.downloadUrl,
             sizeLabel = "~84MB",
         ),
-    ).filter { it.role != LocalModelRole.ASR || OnDeviceAiCapabilities.fromFlavor().isLocalAsrSupported }
+    ).filter { model ->
+        when (model.role) {
+            LocalModelRole.CHAT -> capabilities.isLocalChatSupported
+            LocalModelRole.TRANSLATION -> capabilities.isLocalTranslationSupported
+            LocalModelRole.ASR -> capabilities.isLocalAsrSupported
+            LocalModelRole.CUTOUT -> true
+        }
+    }
 
     private val _downloadedModels = MutableStateFlow<List<LocalModelFile>>(emptyList())
     val downloadedModels: StateFlow<List<LocalModelFile>> = _downloadedModels.asStateFlow()
@@ -214,9 +224,11 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     }
 
     private suspend fun updateDownloadedModels() {
-        _downloadedModels.value = localModelRepository.listInstalledModels().map {
-            LocalModelFile(fileName = it.fileName, sizeBytes = it.sizeBytes)
-        }
+        _downloadedModels.value = localModelRepository.listInstalledModels()
+            .filter { isChatModelSupported || resolveLocalModelRole(it.fileName) != LocalModelRole.CHAT }
+            .map {
+                LocalModelFile(fileName = it.fileName, sizeBytes = it.sizeBytes)
+            }
     }
 
     fun startDownload(model: RecommendedLocalModel) {
@@ -232,6 +244,10 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     }
 
     fun importModel(uri: Uri, overwrite: Boolean, onComplete: (ImportResult) -> Unit) {
+        if (!isChatModelSupported) {
+            onComplete(ImportResult.Failed)
+            return
+        }
         if (_isImporting.value) return
         componentScope.launch(ioDispatcher) {
             _isImporting.value = true
@@ -280,7 +296,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     }
 
     fun setAsChatModel(model: LocalModelFile, onComplete: (Boolean) -> Unit) {
-        if (!model.supportsChat) {
+        if (!isChatModelSupported || !model.supportsChat) {
             onComplete(false)
             return
         }

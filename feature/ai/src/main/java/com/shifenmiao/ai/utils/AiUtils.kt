@@ -110,6 +110,10 @@ object AiUtils {
         questionMessageEntityList: List<MessageEntity>
     ): Boolean {
         if (!TokenStorage.isLogin()) return false
+        // 免费代理模型或零费率模型无需扣积分，0 积分登录用户直接放行
+        if (conversation.engine.model.free || conversation.engine.model.basePoints <= 0.0) {
+            return true
+        }
         val inputText = concatenateQuestionsAndAnswers(questionMessageEntityList)
         val tokens = StringUtils.calculateTokens(inputText)
         val estimatedPoints = BaseUtils.tokenToPoints(tokens, conversation.engine.model.basePoints) * 2

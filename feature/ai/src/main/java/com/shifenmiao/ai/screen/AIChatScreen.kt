@@ -25,6 +25,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,6 +91,9 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ai.AIModelsPickerBottomSheet
 import com.shifenmiao.common.ui.rememberMarkdownCodeActions
 import com.shifenmiao.core.R
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import com.shifenmiao.model.ai.AIChatMode
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.Conversation
@@ -346,8 +353,25 @@ fun ChatContent(
                     }
                 )
             }
+            val focusManager = LocalFocusManager.current
+            val keyboardController = LocalSoftwareKeyboardController.current
+            LaunchedEffect(lazyListState.isScrollInProgress) {
+                if (lazyListState.isScrollInProgress) {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                }
+            }
             ChatMessagesList(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .pointerInput(focusManager, keyboardController) {
+                        detectTapGestures(
+                            onTap = {
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                            }
+                        )
+                    },
                 chatUIState = chatUIState,
                 chatInputComponent = chatInputComponent,
                 messageUiModels = messageUiModels,
@@ -369,7 +393,7 @@ fun ChatContent(
                 chatInputComponent = chatInputComponent,
                 chatMode = chatMode,
                 onChatModeSelected = aiChatComponent::setChatMode,
-                enabledToolCount = toolCenterUiState.enabledToolNames.size,
+                enabledToolCount = toolCenterUiState.pinnedToolNames.size,
                 onShowToolCenter = {
                     showToolCenter = true
                 },
@@ -455,11 +479,11 @@ fun ChatContent(
             visible = showToolCenter && !isChatMode,
             uiState = toolCenterUiState,
             onDismiss = { showToolCenter = false },
-            onToggleTool = { toolName, enabled ->
-                aiChatComponent.setToolEnabled(toolName, enabled)
+            onToolModeChange = { toolName, mode ->
+                aiChatComponent.setToolMode(toolName, mode)
             },
-            onToggleTools = { toolNames, enabled ->
-                aiChatComponent.setToolsEnabled(toolNames, enabled)
+            onToolsModeChange = { toolNames, mode ->
+                aiChatComponent.setToolsMode(toolNames, mode)
             },
             onToggleMemory = { enabled ->
                 aiChatComponent.setMemoryEnabled(enabled)
@@ -471,6 +495,7 @@ fun ChatContent(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChatMessagesList(
     modifier: Modifier = Modifier,
@@ -507,14 +532,19 @@ fun ChatMessagesList(
     // Foundation 一侧由 TextSelectionMenuContainer 自己登记，这里只管 Markdown 文档。
     val markdownSelectionGroup = remember { MarkdownSelectionGroup() }
 
-    CompositionLocalProvider(
-        LocalA2uiRenderProvider provides aiChatComponent.a2uiRenderProvider,
-        LocalA2uiSubmitHandler provides { formData ->
-            if (!conversation.entryType.isEditor) {
+    val isEditor = conversation.entryType.isEditor
+    val a2uiSubmitHandler = remember(isEditor, selectionState, aiChatComponent) {
+        { formData: String ->
+            if (!isEditor) {
                 selectionState.clear()
                 aiChatComponent.startChatWithStreaming(formData)
             }
-        },
+        }
+    }
+
+    CompositionLocalProvider(
+        LocalA2uiRenderProvider provides aiChatComponent.a2uiRenderProvider,
+        LocalA2uiSubmitHandler provides a2uiSubmitHandler,
         LocalAiMarkdownSelectionItems provides selectionItems,
         LocalMarkdownSelectionGroup provides markdownSelectionGroup,
     ) {
@@ -523,9 +553,11 @@ fun ChatMessagesList(
             selectionState = selectionState,
             modifier = modifier,
         ) {
+            val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = lazyListState,
+                cacheWindow = cacheWindow,
                 reverseLayout = !isPromptOnly,
                 contentPadding = PaddingValues(
                     horizontal = AppTheme.dimens.pageHorizontal,

@@ -940,6 +940,10 @@ class ChildProvider @Inject constructor(
             loginComponent = loginComponent
         )
 
+        is Screen.LocalPersonalProfile -> NavigationChild.LocalPersonalProfile(
+            appComponent = appComponent
+        )
+
         is Screen.BuyCoffee -> NavigationChild.BuyCoffee(
             appComponent = appComponent,
             loginComponent = loginComponent,
@@ -1422,6 +1426,7 @@ class ChildProvider @Inject constructor(
             component = lifeFactories.get().constellationComponentFactory(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
                 initParams = com.wanbaohe.constellation.model.ConstellationInitParams(
                     signKey = config.signKey,
                     partnerKey = config.partnerKey,
@@ -1436,6 +1441,7 @@ class ChildProvider @Inject constructor(
             component = lifeFactories.get().chineseZodiacComponentFactory(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
                 initParams = com.wanbaohe.chinesezodiac.model.ChineseZodiacInitParams(
                     zodiacKey = config.zodiacKey,
                     partnerKey = config.partnerKey,

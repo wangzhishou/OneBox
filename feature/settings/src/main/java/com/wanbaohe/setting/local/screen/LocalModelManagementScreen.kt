@@ -118,6 +118,7 @@ fun LocalModelManagementContent(
     val downloadStates by component.downloadStates.collectAsState()
     val isImporting by component.isImporting.collectAsState()
     val currentEngine by component.currentAIEngine.collectAsState()
+    val isChatModelSupported = component.isChatModelSupported
 
     // 切回本地 Tab 或页面重新组合时主动校准磁盘列表，防止跨页面删除后残留旧卡片
     LaunchedEffect(component) {
@@ -188,39 +189,41 @@ fun LocalModelManagementContent(
         ),
         verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
     ) {
-        // ─── 1. 顶部置顶：从文件导入自有模型（1 步直达） ───
-        item(key = "section_import", contentType = "import_card") {
-            OneBoxSectionCard {
-                OneBoxSectionHeader(
-                    title = stringResource(R.string.local_models_import_section),
-                    supporting = stringResource(R.string.local_models_import_supporting),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (isImporting) {
-                        GlassLinearProgressIndicator(modifier = Modifier.weight(1f))
-                    } else {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                    EngineFilterChip(
-                        text = stringResource(R.string.local_models_import_button),
-                        isSelected = true,
-                        onClick = {
-                            if (!isImporting) {
-                                runCatching { importLauncher.launch(arrayOf("*/*")) }
-                            }
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.LineUploadFile,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        },
+        // ─── 1. 顶部置顶：从文件导入自有模型（仅开放端侧聊天的渠道展示） ───
+        if (isChatModelSupported) {
+            item(key = "section_import", contentType = "import_card") {
+                OneBoxSectionCard {
+                    OneBoxSectionHeader(
+                        title = stringResource(R.string.local_models_import_section),
+                        supporting = stringResource(R.string.local_models_import_supporting),
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (isImporting) {
+                            GlassLinearProgressIndicator(modifier = Modifier.weight(1f))
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                        EngineFilterChip(
+                            text = stringResource(R.string.local_models_import_button),
+                            isSelected = true,
+                            onClick = {
+                                if (!isImporting) {
+                                    runCatching { importLauncher.launch(arrayOf("*/*")) }
+                                }
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineUploadFile,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -230,14 +233,26 @@ fun LocalModelManagementContent(
             OneBoxSectionCard {
                 OneBoxSectionHeader(
                     title = stringResource(R.string.local_models_downloaded_section),
-                    supporting = stringResource(R.string.local_models_downloaded_supporting),
+                    supporting = stringResource(
+                        if (isChatModelSupported) {
+                            R.string.local_models_downloaded_supporting
+                        } else {
+                            R.string.local_models_downloaded_supporting_no_chat
+                        }
+                    ),
                 )
             }
         }
         if (downloadedModels.isEmpty() && installedGames.isEmpty()) {
             item(key = "downloaded_empty", contentType = "empty_hint") {
                 Text(
-                    text = stringResource(R.string.local_models_empty),
+                    text = stringResource(
+                        if (isChatModelSupported) {
+                            R.string.local_models_empty
+                        } else {
+                            R.string.local_models_empty_no_chat
+                        }
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp),
@@ -283,7 +298,13 @@ fun LocalModelManagementContent(
                 OneBoxSectionCard {
                     OneBoxSectionHeader(
                         title = stringResource(R.string.local_models_recommended_section),
-                        supporting = stringResource(R.string.local_models_recommended_supporting),
+                        supporting = stringResource(
+                            if (isChatModelSupported) {
+                                R.string.local_models_recommended_supporting
+                            } else {
+                                R.string.local_models_recommended_supporting_no_chat
+                            }
+                        ),
                     )
                 }
             }

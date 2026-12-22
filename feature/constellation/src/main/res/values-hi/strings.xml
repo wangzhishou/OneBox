@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">3D तारामंडल साझा करें</string>
+    <string name="constellation_menu_more">अधिक</string>
+    <string name="constellation_menu_my_sky">मेरा जन्म आकाश</string>
+    <string name="constellation_menu_open_zodiac">3D चीनी राशि देखें</string>
+    <string name="constellation_menu_open_bazi">बाज़ी कुंडली खोलें</string>
+    <string name="constellation_menu_open_calendar">आज का पंचांग</string>
+    <string name="constellation_menu_audio_on">ध्वनि: चालू</string>
+    <string name="constellation_menu_audio_off">ध्वनि: बंद</string>
+    <string name="constellation_ring_birth_tab">जन्म आकाश</string>
+    <string name="constellation_ring_transit_tab">वर्तमान आकाश</string>
+    <string name="constellation_today_mansion_badge_fmt">आज का नक्षत्र · %1$s</string>
+    <string name="constellation_ai_followup">आगे चैट करें</string>
+    <string name="constellation_ai_text_card">टेक्स्ट कार्ड</string>
+    <string name="constellation_ai_followup_title_fmt">तारा मार्गदर्शन · %1$s</string>
 </resources>

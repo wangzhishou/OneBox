@@ -1053,4 +1053,15 @@
     <string name="agent_tool_generate_text_card_failed">สร้างการ์ดรูปภาพและข้อความล้มเหลว: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">เปิดการ์ดข้อความ</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">เปิดการ์ดข้อความเพื่อปรับสไตล์หรือกระดาษเขียนต่อ</string>
+
+    <string name="agent_tool_gate_disabled">เครื่องมือ \'%1$s\' ถูกปิดใช้งานในการสนทนานี้</string>
+    <string name="ai_tools_mode_auto_short">อัตโนมัติ</string>
+    <string name="ai_tools_mode_pinned_short">ปักหมุด</string>
+    <string name="ai_tools_mode_disabled_short">บล็อก</string>
+    <string name="ai_tools_summary_three_state">ค้นหาอัตโนมัติตามงาน · ปักหมุด %1$d/%2$d · บล็อก %3$d</string>
+    <string name="ai_tools_pin_limit_reached">ปักหมุดเครื่องมือรอบแรกได้สูงสุด %1$d รายการ</string>
+    <string name="ai_tools_reset_auto">อัตโนมัติทั้งหมด</string>
+    <string name="ai_tools_block_group">บล็อกทั้งหมด</string>
+    <string name="ai_chat_agent_compact_subtitle">เรียกใช้เครื่องมือ OneBox อัตโนมัติสำหรับงาน บันทึก และไฟล์</string>
+    <string name="ai_chat_chat_compact_subtitle">ถาม-ตอบโดยตรง เขียนข้อความ และระดมไอเดีย</string>
 </resources>

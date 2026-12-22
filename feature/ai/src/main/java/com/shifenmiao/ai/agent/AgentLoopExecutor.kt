@@ -194,6 +194,7 @@ class AgentLoopExecutor @Inject constructor(
         completionId: String = "",
         interactionOwnerId: String? = null,
         callbackRouter: ToolCallbackRouter? = null,
+        disabledToolNames: Set<String> = emptySet(),
         onToolStarted: (ToolCall) -> Unit = {},
         onToolCompleted: (ToolCall, AgentToolResult) -> Unit = { _, _ -> },
         onToolWaitingInput: (ToolCall) -> Unit = {},
@@ -216,6 +217,7 @@ class AgentLoopExecutor @Inject constructor(
             interactionOwnerId = interactionOwnerId,
             callbackRouter = callbackRouter,
             conversationId = conversationId.ifEmpty { null },
+            disabledToolNames = disabledToolNames,
             onToolStarted = onToolStarted,
             onToolCompleted = onToolCompleted,
             onToolWaitingInput = onToolWaitingInput,
@@ -319,6 +321,7 @@ class AgentLoopExecutor @Inject constructor(
         interactionOwnerId: String?,
         callbackRouter: ToolCallbackRouter?,
         conversationId: String? = null,
+        disabledToolNames: Set<String> = emptySet(),
         skipConfirmationForTaskIds: Set<String> = emptySet(),
         onToolStarted: (ToolCall) -> Unit,
         onToolCompleted: (ToolCall, AgentToolResult) -> Unit,
@@ -346,6 +349,7 @@ class AgentLoopExecutor @Inject constructor(
                                 interactionOwnerId = interactionOwnerId,
                                 callbackRouter = callbackRouter,
                                 conversationId = conversationId,
+                                disabledToolNames = disabledToolNames,
                                 skipConfirmation = toolCall.id in skipConfirmationForTaskIds,
                                 onToolStarted = onToolStarted,
                                 onToolCompleted = onToolCompleted,
@@ -378,6 +382,7 @@ class AgentLoopExecutor @Inject constructor(
                         interactionOwnerId = interactionOwnerId,
                         callbackRouter = callbackRouter,
                         conversationId = conversationId,
+                        disabledToolNames = disabledToolNames,
                         skipConfirmation = call.id in skipConfirmationForTaskIds,
                         onToolStarted = onToolStarted,
                         onToolCompleted = onToolCompleted,
@@ -436,6 +441,7 @@ class AgentLoopExecutor @Inject constructor(
         arguments: String,
         interactionOwnerId: String? = null,
         conversationId: String? = null,
+        disabledToolNames: Set<String> = emptySet(),
         callbackRouter: ToolCallbackRouter? = null
     ): AgentToolResult {
         val singleToolCallId = "single_${toolName}_${System.currentTimeMillis()}"
@@ -446,7 +452,8 @@ class AgentLoopExecutor @Inject constructor(
         )
         evaluateToolExecutionGuards(
             toolCall = singleToolCall,
-            interactionOwnerId = interactionOwnerId
+            interactionOwnerId = interactionOwnerId,
+            disabledToolNames = disabledToolNames,
         )?.let { guardResult ->
             // 与 executeSingleToolCall 同一语义:guard 拦截不走 before,但结果走 after
             agentLoopInterceptors.forEachInterceptor { it.afterToolExecute(singleToolCall, guardResult) }
@@ -467,7 +474,8 @@ class AgentLoopExecutor @Inject constructor(
                     callback = callbackRouter,
                     toolCallId = singleToolCallId,
                     interactionOwnerId = interactionOwnerId,
-                    conversationId = conversationId
+                    conversationId = conversationId,
+                    disabledToolNames = disabledToolNames,
                 )
             } else {
                 toolRegistry.executeTool(
@@ -475,7 +483,8 @@ class AgentLoopExecutor @Inject constructor(
                     arguments = arguments,
                     toolCallId = singleToolCallId,
                     interactionOwnerId = interactionOwnerId,
-                    conversationId = conversationId
+                    conversationId = conversationId,
+                    disabledToolNames = disabledToolNames,
                 )
             }
         } catch (e: CancellationException) {
@@ -493,6 +502,7 @@ class AgentLoopExecutor @Inject constructor(
         toolCallId: String,
         interactionOwnerId: String?,
         conversationId: String? = null,
+        disabledToolNames: Set<String> = emptySet(),
         callbackRouter: ToolCallbackRouter?
     ): AgentToolResult {
         return if (callbackRouter != null) {
@@ -502,7 +512,8 @@ class AgentLoopExecutor @Inject constructor(
                 callback = callbackRouter,
                 toolCallId = toolCallId,
                 interactionOwnerId = interactionOwnerId,
-                conversationId = conversationId
+                conversationId = conversationId,
+                disabledToolNames = disabledToolNames,
             )
         } else {
             toolRegistry.executeTool(
@@ -510,7 +521,8 @@ class AgentLoopExecutor @Inject constructor(
                 arguments = arguments,
                 toolCallId = toolCallId,
                 interactionOwnerId = interactionOwnerId,
-                conversationId = conversationId
+                conversationId = conversationId,
+                disabledToolNames = disabledToolNames,
             )
         }
     }
@@ -609,6 +621,7 @@ class AgentLoopExecutor @Inject constructor(
         interactionOwnerId: String?,
         callbackRouter: ToolCallbackRouter?,
         conversationId: String? = null,
+        disabledToolNames: Set<String> = emptySet(),
         skipConfirmation: Boolean = false,
         onToolStarted: (ToolCall) -> Unit,
         onToolCompleted: (ToolCall, AgentToolResult) -> Unit,
@@ -624,6 +637,7 @@ class AgentLoopExecutor @Inject constructor(
         val guardResult = evaluateToolExecutionGuards(
             toolCall = toolCall,
             interactionOwnerId = interactionOwnerId,
+            disabledToolNames = disabledToolNames,
             skipConfirmation = skipConfirmation,
             onToolNeedConfirmation = onToolNeedConfirmation
         )
@@ -667,6 +681,7 @@ class AgentLoopExecutor @Inject constructor(
                             toolCallId = toolCall.id,
                             interactionOwnerId = interactionOwnerId,
                             conversationId = conversationId,
+                            disabledToolNames = disabledToolNames,
                             callbackRouter = callbackRouter
                         )
                     }
@@ -677,6 +692,7 @@ class AgentLoopExecutor @Inject constructor(
                         toolCallId = toolCall.id,
                         interactionOwnerId = interactionOwnerId,
                         conversationId = conversationId,
+                        disabledToolNames = disabledToolNames,
                         callbackRouter = callbackRouter
                     )
                 }
@@ -756,10 +772,17 @@ class AgentLoopExecutor @Inject constructor(
     private suspend fun evaluateToolExecutionGuards(
         toolCall: ToolCall,
         interactionOwnerId: String?,
+        disabledToolNames: Set<String> = emptySet(),
         skipConfirmation: Boolean = false,
         onToolNeedConfirmation: (ToolCall, String) -> Unit = { _, _ -> }
     ): AgentToolResult? {
         val toolName = toolCall.function.name
+        if (toolName in disabledToolNames) {
+            return AgentToolResult(
+                content = context.getString(com.shifenmiao.ai.R.string.agent_tool_gate_disabled, toolName),
+                isError = true
+            )
+        }
         val arguments = toolCall.function.arguments
         val metadata = toolRegistry.getToolCatalogItem(toolName)
         when (val authResult = authorizationGuard.evaluate(

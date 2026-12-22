@@ -1053,4 +1053,15 @@
     <string name="agent_tool_generate_text_card_failed">Nie udało się wygenerować karty graficznej: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Otwórz kartę tekstową</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Otwórz kartę tekstową, aby dalej dostosować styl lub papeterię</string>
+
+    <string name="agent_tool_gate_disabled">Narzędzie „%1$s” jest wyłączone w tej rozmowie.</string>
+    <string name="ai_tools_mode_auto_short">Auto</string>
+    <string name="ai_tools_mode_pinned_short">Przypięte</string>
+    <string name="ai_tools_mode_disabled_short">Blokuj</string>
+    <string name="ai_tools_summary_three_state">Automatyczne wykrywanie · Przypięte %1$d/%2$d · Zablokowane %3$d</string>
+    <string name="ai_tools_pin_limit_reached">Można przypiąć maksymalnie %1$d narzędzi w pierwszej turze</string>
+    <string name="ai_tools_reset_auto">Wszystkie auto</string>
+    <string name="ai_tools_block_group">Zablokuj</string>
+    <string name="ai_chat_agent_compact_subtitle">Automatycznie uruchamiaj narzędzia OneBox do zadań, wpisów i plików</string>
+    <string name="ai_chat_chat_compact_subtitle">Bezpośrednie pytania, pisanie i burza mózgów</string>
 </resources>

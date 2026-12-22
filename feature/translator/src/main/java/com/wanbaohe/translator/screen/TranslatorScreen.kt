@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.shifenmiao.common.voice.appendAsrText
 import com.shifenmiao.common.voice.ui.VoiceInputSheet
 import com.shifenmiao.common.voice.ui.rememberVoiceInputLauncher
 import com.shifenmiao.common.ui.BaseScreen
@@ -64,7 +65,7 @@ fun TranslatorScreen(component: TranslatorComponent) {
     val showClearHistory = remember { mutableStateOf(false) }
     val voiceInput = rememberVoiceInputLauncher(
         onResult = component::updateInput,
-        onShowIflytekSheet = { showVoiceInput = true },
+        onShowVoiceSheet = { showVoiceInput = true },
     )
     val camera = rememberImagePicker(mode = ImagePickerMode.CameraCapture) { uris ->
         uris.firstOrNull()?.let(component::recognizeImage)
@@ -170,7 +171,9 @@ fun TranslatorScreen(component: TranslatorComponent) {
     VoiceInputSheet(
         visible = showVoiceInput,
         recognizer = component.voiceRecognizer,
-        onResult = component::updateInput,
+        onResult = { segment ->
+            component.updateInput(appendAsrText(component.uiState.value.inputText, segment))
+        },
         onDismiss = { showVoiceInput = false },
     )
 

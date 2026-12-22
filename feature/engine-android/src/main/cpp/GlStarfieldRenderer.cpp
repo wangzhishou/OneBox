@@ -22,8 +22,7 @@ void main() {
 }
 )";
 
-// ─── 3D 球面星云 + 银河带背景（深浅色主题自适应：深色发光星云 / 浅色清透星图水彩氛围） ───
-
+// 在天球方向上采样连续的三维噪声，镜头旋转时没有接缝或屏幕空间滑动。
 constexpr const char* kNebulaFrag = R"(#version 300 es
 precision highp float;
 in vec2 vNdc;
@@ -33,11 +32,9 @@ uniform vec3 uCamRight;
 uniform vec3 uCamUp;
 uniform float uTanHalfFov;
 uniform float uAspect;
-uniform float uTime;
+uniform highp sampler3D uNoise;
 uniform float uIntensity;
 uniform float uWarp;
-uniform float uIsDark;
-uniform float uTransparentBg;
 uniform vec4 uBgColor;
 uniform vec4 uPrimary;
 uniform vec4 uSecondary;
@@ -45,119 +42,46 @@ uniform vec4 uTertiary;
 
 out vec4 fragColor;
 
-float hash31(vec3 p) {
-    p = fract(p * vec3(443.8975, 397.2973, 491.1871));
-    p += dot(p.zxy, p.yxz + 19.19);
-    return fract(p.x * p.y * p.z);
-}
-
 float noise3(vec3 p) {
-    vec3 i = floor(p);
-    vec3 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
-    float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
-    float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
-    float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
-    float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
-    float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
-    float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
-    float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
-    float nx00 = mix(n000, n100, f.x);
-    float nx10 = mix(n010, n110, f.x);
-    float nx01 = mix(n001, n101, f.x);
-    float nx11 = mix(n011, n111, f.x);
-    float nxy0 = mix(nx00, nx10, f.y);
-    float nxy1 = mix(nx01, nx11, f.y);
-    return mix(nxy0, nxy1, f.z);
-}
-
-float fbm(vec3 p) {
-    float v = 0.0;
-    float a = 0.52;
-    for (int i = 0; i < 4; ++i) {
-        v += a * noise3(p);
-        p = p * 2.05 + vec3(1.7, -1.3, 2.1);
-        a *= 0.5;
-    }
-    return v;
+    return texture(uNoise, p / 64.0).r - 0.5;
 }
 
 void main() {
-    vec3 dir = normalize(
-        uCamForward
-        + uCamRight * (vNdc.x * uAspect * uTanHalfFov)
-        + uCamUp * (vNdc.y * uTanHalfFov)
-    );
-
-    vec3 galNormal = normalize(vec3(0.28, 0.84, -0.46));
-    float galDist = abs(dot(dir, galNormal));
-    float milkyWayBand = exp(-galDist * galDist * 13.0);
-
-    float slowT = uTime * 0.035;
-    float cloudA = fbm(dir * 2.6 + vec3(slowT, -slowT * 0.6, 0.4));
-    float cloudB = fbm(dir * 4.8 - vec3(slowT * 0.5, 0.8, slowT * 0.7));
-    float rift = smoothstep(0.32, 0.72, cloudB);
-
-    float milkyGlow = milkyWayBand * (0.28 + 0.72 * cloudA) * (1.0 - 0.40 * rift);
-    float nebMask1 = smoothstep(0.40, 0.86, cloudA) * (0.45 + 0.55 * milkyWayBand);
-    float nebMask2 = smoothstep(0.46, 0.88, cloudB) * (0.35 + 0.65 * (1.0 - galDist));
-
-    if (uTransparentBg > 0.5) {
-        // 透明画布：仅绘制通透的 3D 银河/主题星云薄纱（Premultiplied Alpha），完全透出应用真实主题背景
-        vec3 nebCol = mix(uPrimary.rgb, uTertiary.rgb, cloudB) * (milkyGlow * 0.55 + nebMask1 * 0.45)
-                    + uSecondary.rgb * (nebMask2 * 0.42);
-        float density = clamp(milkyGlow * 0.48 + nebMask1 * 0.36 + nebMask2 * 0.30, 0.0, 1.0);
-        float maxAlpha = uIsDark > 0.5 ? 0.24 : 0.12;
-        float alpha = clamp(density * maxAlpha * uIntensity, 0.0, maxAlpha);
-        if (uWarp > 0.01) {
-            float r = length(vNdc);
-            float angle = atan(vNdc.y, vNdc.x);
-            float streak = pow(0.5 + 0.5 * sin(angle * 28.0 + uTime * 9.0), 4.0);
-            float warpA = clamp(smoothstep(0.18, 1.15, r) * streak * uWarp * 0.24, 0.0, 0.30);
-            nebCol = mix(nebCol, mix(uPrimary.rgb, uSecondary.rgb, 0.45), warpA);
-            alpha = clamp(alpha + warpA, 0.0, 0.42);
-        }
-        vec3 normCol = clamp(nebCol / max(density, 0.25), 0.0, 1.0);
-        fragColor = vec4(normCol * alpha, alpha);
-        return;
+    vec3 dir = normalize(uCamForward + (uCamRight * vNdc.x * uAspect + uCamUp * vNdc.y) * uTanHalfFov);
+    vec3 p = dir * 3.2;
+    vec3 bend = vec3(noise3(p), noise3(p + 17.3), noise3(p - 9.7));
+    p += bend * 0.68;
+    float cloud = 0.0;
+    float amplitude = 1.0;
+    for (int i = 0; i < 7; ++i) {
+        cloud += noise3(p) * amplitude;
+        p = p.yzx * 2.13 + vec3(1.7, -3.1, 2.7);
+        amplitude *= 0.65;
     }
+    float latitude = dot(dir, normalize(vec3(0.28, 0.84, -0.46)));
+    float d = latitude + 0.14 * bend.x + cloud * 0.065;
+    float band = exp(-d * d * 18.0);
+    float filaments = exp(-abs(d + 0.12 * bend.z) * 13.0);
+    float dust = smoothstep(-0.24, 0.40, cloud);
+    float rift = exp(-abs(d - cloud * 0.15) * 42.0);
+    float veil = (0.20 + 0.31 * band + 0.35 * filaments) * (0.12 + dust * dust);
+    veil *= 1.0 - rift * 0.78;
 
-    vec3 col = uBgColor.rgb;
-    if (uIsDark > 0.5) {
-        float radialVignette = 1.0 - 0.24 * clamp(dot(vNdc, vNdc), 0.0, 1.4);
-        col *= radialVignette;
-        col += mix(uPrimary.rgb, uTertiary.rgb, cloudB) * milkyGlow * 0.28 * uIntensity;
-        col += uPrimary.rgb * nebMask1 * 0.24 * uIntensity;
-        col += uSecondary.rgb * nebMask2 * 0.20 * uIntensity;
-        col += uTertiary.rgb * (nebMask1 * nebMask2) * 0.28 * uIntensity;
-    } else {
-        // 浅色主题：基于主题色、互补色与三角色的柔和星图极光晕染（保持高对比通透感）
-        float edgeTint = clamp(dot(vNdc, vNdc) * 0.14, 0.0, 0.22);
-        col = mix(col, mix(uPrimary.rgb, uBgColor.rgb, 0.84), edgeTint);
-        col = mix(col, mix(uPrimary.rgb, uTertiary.rgb, cloudB), clamp(milkyGlow * 0.18 * uIntensity, 0.0, 0.24));
-        col = mix(col, uPrimary.rgb, clamp(nebMask1 * 0.12 * uIntensity, 0.0, 0.18));
-        col = mix(col, uSecondary.rgb, clamp(nebMask2 * 0.10 * uIntensity, 0.0, 0.15));
-        col = mix(col, uTertiary.rgb, clamp(nebMask1 * nebMask2 * 0.16 * uIntensity, 0.0, 0.20));
-    }
-
-    if (uWarp > 0.01) {
-        float r = length(vNdc);
-        float angle = atan(vNdc.y, vNdc.x);
-        float streak = pow(0.5 + 0.5 * sin(angle * 28.0 + uTime * 9.0), 4.0);
-        float warpGlow = smoothstep(0.18, 1.15, r) * streak * uWarp;
-        if (uIsDark > 0.5) {
-            col += mix(uPrimary.rgb, uSecondary.rgb, 0.45) * warpGlow * 0.28;
-        } else {
-            col = mix(col, uPrimary.rgb, clamp(warpGlow * 0.22, 0.0, 0.30));
-        }
-    }
-
-    fragColor = vec4(clamp(col, 0.0, 1.35), 1.0);
+    vec3 cool = mix(uPrimary.rgb, uTertiary.rgb, smoothstep(-0.28, 0.26, bend.y));
+    vec3 tint = mix(cool, uSecondary.rgb, smoothstep(-0.18, 0.40, bend.z + 0.35 * cloud));
+    vec3 color = uBgColor.rgb * vec3(0.35, 0.48, 0.95);
+    color += vec3(0.014, 0.028, 0.085) * (1.0 + dust);
+    color += (tint * tint * 0.58 + vec3(0.016, 0.05, 0.16)) * veil * uIntensity;
+    color += cool * filaments * dust * dust * 0.15;
+    // 银河带以外也保留一层稀薄的发射星云，避免小视场只剩大片纯色。
+    float wisp = exp(-abs(cloud - bend.x - 0.14) * 7.0);
+    color += (uTertiary.rgb * uTertiary.rgb) * (1.0 - band) * wisp * dust * 0.15 * uIntensity;
+    float vignette = dot(vNdc, vNdc);
+    color *= 1.0 - 0.42 * smoothstep(0.25, 1.85, vignette);
+    color += uPrimary.rgb * uWarp * 0.12 * smoothstep(0.05, 1.1, vignette);
+    fragColor = vec4(color, 1.0);
 }
 )";
-
-// ─── 3D 恒星着色器（深色发光恒星 / 浅色高对比星图宝石点+反色核） ────────────────
 
 constexpr const char* kStarVert = R"(#version 300 es
 precision highp float;
@@ -173,6 +97,7 @@ uniform mat4 uViewProj;
 uniform float uTime;
 uniform float uPixelScale;
 uniform float uWarp;
+uniform bool uBackground;
 
 out vec3 vColor;
 out float vBrightness;
@@ -182,14 +107,17 @@ void main() {
     vec4 clip = uViewProj * vec4(aPos, 1.0);
     gl_Position = clip;
 
-    float w = max(clip.w, 0.25);
-    float twinkle = 0.86 + 0.14 * sin(uTime * (1.8 + fract(aTwinklePhase) * 2.4) + aTwinklePhase * 6.28318);
-    float perspSize = (aSize * uPixelScale) / w;
-    float warpBoost = 1.0 + uWarp * 0.22;
-    gl_PointSize = clamp(perspSize * warpBoost, 2.0, 96.0);
-
+    float pulse = sin(uTime * (0.9 + fract(aTwinklePhase) * 1.6) + aTwinklePhase * 6.28318);
     vColor = aColor;
-    vBrightness = aBrightness * twinkle;
+    if (uBackground) {
+        gl_PointSize = max(1.5, aSize * uPixelScale * 2.15);
+        vBrightness = aBrightness * (0.94 + 0.14 * pulse);
+    } else {
+        // 点精灵包含光晕，星核只占中心一小部分。按深度衰减，避免远近星全被钳到同一尺寸。
+        float scale = sqrt(30.0 / max(clip.w, 2.0));
+        gl_PointSize = clamp(aSize * uPixelScale * 15.0 * scale * (1.0 + uWarp * 0.16), 3.0, 256.0);
+        vBrightness = aBrightness * (0.96 + 0.04 * pulse);
+    }
     vSpike = aSpike;
 }
 )";
@@ -200,45 +128,27 @@ precision highp float;
 in vec3 vColor;
 in float vBrightness;
 in float vSpike;
-
-uniform float uIsDark;
 uniform vec4 uCoreColor;
-
+uniform bool uBackground;
 out vec4 fragColor;
 
 void main() {
-    vec2 p = gl_PointCoord * 2.0 - 1.0;
+    vec2 p = abs(gl_PointCoord * 2.0 - 1.0);
     float r2 = dot(p, p);
-    if (r2 > 1.0) discard;
+    if (uBackground) {
+        float point = exp(-r2 * 5.5) * vBrightness;
+        fragColor = vec4(vColor * point, point);
+        return;
+    }
     float r = sqrt(r2);
-
-    float core = exp(-r2 * 18.0);
-    float halo = exp(-r * 4.2) * 0.72;
-    float outer = pow(max(0.0, 1.0 - r), 2.6) * 0.24;
-
-    float spikes = 0.0;
-    if (vSpike > 0.01) {
-        float sx = exp(-abs(p.y) * 24.0) * exp(-abs(p.x) * 3.1);
-        float sy = exp(-abs(p.x) * 24.0) * exp(-abs(p.y) * 3.1);
-        vec2 pr = vec2(p.x + p.y, p.x - p.y) * 0.7071;
-        float sd = (exp(-abs(pr.y) * 30.0) * exp(-abs(pr.x) * 5.2)
-                  + exp(-abs(pr.x) * 30.0) * exp(-abs(pr.y) * 5.2)) * 0.35;
-        spikes = (sx + sy + sd) * vSpike * 0.88;
-    }
-
-    if (uIsDark > 0.5) {
-        vec3 hotCore = mix(vColor, uCoreColor.rgb, 0.72);
-        vec3 col = hotCore * core * 1.55 + vColor * (halo + outer + spikes);
-        col *= vBrightness;
-        float alpha = clamp((core + halo + outer + spikes) * vBrightness, 0.0, 1.0);
-        fragColor = vec4(col, alpha);
-    } else {
-        // 浅色主题：更深邃饱满的主题色恒星核 + 清晰四芒衍射光晕（Premultiplied Alpha）
-        float shapeA = clamp((core * 1.45 + halo * 0.78 + outer * 0.30 + spikes * 1.10) * clamp(vBrightness, 0.35, 1.35), 0.0, 1.0);
-        vec3 deepCore = mix(vColor, uCoreColor.rgb, 0.42);
-        vec3 col = mix(vColor, deepCore, clamp(core * 1.35, 0.0, 1.0));
-        fragColor = vec4(col * shapeA, shapeA);
-    }
+    float core = 1.0 - smoothstep(0.055, 0.13, r);
+    float corona = 0.82 * exp(-r2 * 53.0) + 0.32 * exp(-r * 3.9);
+    float rays = exp(-min(p.x, p.y) * 72.0) * exp(-r * 2.65);
+    rays += 0.23 * exp(-abs(p.x - p.y) * 56.0 - r * 5.2);
+    float glow = (corona + rays * vSpike * 1.5) * (1.0 - smoothstep(0.73, 1.0, r));
+    vec3 light = mix(vColor * vColor, vColor, 0.16) * glow;
+    light += mix(uCoreColor.rgb, vec3(1.0), 0.80) * core;
+    fragColor = vec4(light * vBrightness, clamp((glow + core) * vBrightness, 0.0, 1.0));
 }
 )";
 
@@ -284,7 +194,7 @@ void main() {
     vec2 normalPx = vec2(-dir.y, dir.x);
 
     // 扩宽 0.75px 留给片元抗锯齿羽化边缘，线条纤细利落
-    float halfWidthPx = max(abs(aWidth) * uPixelRatio * 0.5, 0.65) + 0.75;
+    float halfWidthPx = max(abs(aWidth) * uPixelRatio * 0.5, 0.45) + 0.75;
     vec2 offsetNdc = (normalPx * aSide * halfWidthPx) / (uViewport * 0.5);
 
     gl_Position = vec4(clipA.xy + offsetNdc * clipA.w, clipA.z, clipA.w);
@@ -302,10 +212,9 @@ out vec4 fragColor;
 
 void main() {
     float edge = abs(vSide);
-    float aa = 1.0 - smoothstep(0.52, 1.0, edge);
-    float coreBoost = 1.0 + 0.22 * exp(-edge * edge * 6.0);
-    float a = clamp(vColor.a * aa, 0.0, 1.0);
-    vec3 col = clamp(vColor.rgb * coreBoost, 0.0, 1.0);
+    float aa = 1.0 - smoothstep(0.23, 1.0, edge);
+    float a = vColor.a * aa;
+    vec3 col = vColor.rgb;
     fragColor = vec4(col * a, a);
 }
 )";
@@ -346,7 +255,6 @@ precision highp float;
 in vec3 vColor;
 in float vAlpha;
 
-uniform float uIsDark;
 
 out vec4 fragColor;
 
@@ -356,15 +264,31 @@ void main() {
     if (r2 > 1.0) discard;
     float glow = exp(-r2 * 5.2);
     float core = exp(-r2 * 16.0);
-    if (uIsDark > 0.5) {
-        vec3 col = (vColor * glow + vec3(1.0) * core * 0.45) * vAlpha;
-        fragColor = vec4(col, clamp(glow * vAlpha, 0.0, 1.0));
-    } else {
-        float a = clamp((glow * 0.78 + core * 0.35) * vAlpha, 0.0, 0.92);
-        fragColor = vec4(vColor * a, a);
-    }
+    vec3 col = (vColor * glow + vec3(1.0) * core * 0.45) * vAlpha;
+    fragColor = vec4(col, clamp(glow * vAlpha, 0.0, 1.0));
 }
 )";
+
+// 256 KiB 单通道纹理，硬件三线性插值替代逐片元计算每层噪声的 8 个哈希。
+GLuint createNoiseTexture() {
+    constexpr int side = 64;
+    std::vector<GLubyte> data(side * side * side);
+    std::uint32_t seed = 0x6b17ead3U;
+    for (auto& value : data) {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        value = static_cast<GLubyte>(seed >> 24);
+    }
+    GLuint texture = 0;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_3D, texture);
+    glTexImage3D(GL_TEXTURE_3D, 0, GL_R8, side, side, side, 0, GL_RED, GL_UNSIGNED_BYTE, data.data());
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glBindTexture(GL_TEXTURE_3D, 0);
+    return texture;
+}
 
 GLuint compileShader(GLenum type, const char* source) {
     const GLuint shader = glCreateShader(type);
@@ -452,11 +376,9 @@ bool GlStarfieldRenderer::ensureInitialized() {
     nebCamUpLoc_ = glGetUniformLocation(nebulaProgram_, "uCamUp");
     nebTanHalfFovLoc_ = glGetUniformLocation(nebulaProgram_, "uTanHalfFov");
     nebAspectLoc_ = glGetUniformLocation(nebulaProgram_, "uAspect");
-    nebTimeLoc_ = glGetUniformLocation(nebulaProgram_, "uTime");
+    nebNoiseLoc_ = glGetUniformLocation(nebulaProgram_, "uNoise");
     nebIntensityLoc_ = glGetUniformLocation(nebulaProgram_, "uIntensity");
     nebWarpLoc_ = glGetUniformLocation(nebulaProgram_, "uWarp");
-    nebIsDarkLoc_ = glGetUniformLocation(nebulaProgram_, "uIsDark");
-    nebTransparentLoc_ = glGetUniformLocation(nebulaProgram_, "uTransparentBg");
     nebBgColorLoc_ = glGetUniformLocation(nebulaProgram_, "uBgColor");
     nebPrimaryLoc_ = glGetUniformLocation(nebulaProgram_, "uPrimary");
     nebSecondaryLoc_ = glGetUniformLocation(nebulaProgram_, "uSecondary");
@@ -466,7 +388,7 @@ bool GlStarfieldRenderer::ensureInitialized() {
     starTimeLoc_ = glGetUniformLocation(starProgram_, "uTime");
     starPixelScaleLoc_ = glGetUniformLocation(starProgram_, "uPixelScale");
     starWarpLoc_ = glGetUniformLocation(starProgram_, "uWarp");
-    starIsDarkLoc_ = glGetUniformLocation(starProgram_, "uIsDark");
+    starBackgroundLoc_ = glGetUniformLocation(starProgram_, "uBackground");
     starCoreColorLoc_ = glGetUniformLocation(starProgram_, "uCoreColor");
 
     lineViewProjLoc_ = glGetUniformLocation(lineProgram_, "uViewProj");
@@ -476,9 +398,10 @@ bool GlStarfieldRenderer::ensureInitialized() {
     partViewProjLoc_ = glGetUniformLocation(particleProgram_, "uViewProj");
     partTimeLoc_ = glGetUniformLocation(particleProgram_, "uTime");
     partPixelScaleLoc_ = glGetUniformLocation(particleProgram_, "uPixelScale");
-    partIsDarkLoc_ = glGetUniformLocation(particleProgram_, "uIsDark");
 
     glGenVertexArrays(1, &emptyVao_);
+    noiseTexture_ = createNoiseTexture();
+    setupStarPointVao(backgroundVao_, backgroundVbo_);
     setupStarPointVao(starVao_, starVbo_);
     setupStarPointVao(particleVao_, particleVbo_);
 
@@ -588,14 +511,15 @@ void GlStarfieldRenderer::draw(const Starfield3DScene& scene, GLuint sceneFrameb
     glDepthMask(GL_FALSE);
 
     const float aspect = static_cast<float>(width) / static_cast<float>(std::max(1, height));
-    const float fovRad = std::clamp(scene.fovDegrees, 24.0F, 95.0F) * 0.0174532925F;
-    const float tanHalfFov = std::tan(fovRad * 0.5F);
+    const float tanHalfFov = std::clamp(std::max(scene.framing.x / aspect, scene.framing.y), 0.14F, 1.65F);
+    const float fovRad = 2.0F * std::atan(tanHalfFov);
+    const float pixelRatio = std::clamp(static_cast<float>(std::min(width, height)) / 420.0F, 1.0F, 4.0F);
 
     const Vec3 forward = (scene.cameraTarget - scene.cameraPos).normalized();
     const Vec3 right = forward.cross(scene.cameraUp).normalized();
     const Vec3 up = right.cross(forward).normalized();
 
-    // 1. 3D 射线星云与银河薄纱（透明模式输出 Premultiplied Alpha，完整透出 App 真实主题背景）
+    // 1. 天球星云和远星共用方向与视角，忽略轨道相机位移。
     glDisable(GL_BLEND);
     glUseProgram(nebulaProgram_);
     glUniform3f(nebCamForwardLoc_, forward.x, forward.y, forward.z);
@@ -603,11 +527,11 @@ void GlStarfieldRenderer::draw(const Starfield3DScene& scene, GLuint sceneFrameb
     glUniform3f(nebCamUpLoc_, up.x, up.y, up.z);
     glUniform1f(nebTanHalfFovLoc_, tanHalfFov);
     glUniform1f(nebAspectLoc_, aspect);
-    glUniform1f(nebTimeLoc_, scene.time);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_3D, noiseTexture_);
+    glUniform1i(nebNoiseLoc_, 0);
     glUniform1f(nebIntensityLoc_, scene.nebulaIntensity);
     glUniform1f(nebWarpLoc_, scene.warpFactor);
-    glUniform1f(nebIsDarkLoc_, scene.isDarkTheme);
-    glUniform1f(nebTransparentLoc_, scene.transparentBackground ? 1.0F : 0.0F);
     glUniform4fv(nebBgColorLoc_, 1, scene.bgColor.data());
     glUniform4fv(nebPrimaryLoc_, 1, scene.nebulaPrimary.data());
     glUniform4fv(nebSecondaryLoc_, 1, scene.nebulaSecondary.data());
@@ -618,15 +542,26 @@ void GlStarfieldRenderer::draw(const Starfield3DScene& scene, GLuint sceneFrameb
     const Mat4 view = Mat4::lookAt(scene.cameraPos, scene.cameraTarget, up);
     const Mat4 proj = Mat4::perspective(fovRad, aspect, 0.25F, 260.0F);
     const Mat4 viewProj = proj * view;
-    const float pixelScale = static_cast<float>(std::min(width, height)) * 0.44F / tanHalfFov;
-
     glEnable(GL_BLEND);
-    if (scene.isDarkTheme > 0.5F) {
-        // 深色主题：Additive 发光叠色，配合双 Pass Bloom
-        glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    } else {
-        // 浅色主题：Premultiplied 正常混合，使主题色/互补色/三角色/反色星图清晰锐利不泛白
-        glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+
+    glUseProgram(starProgram_);
+    glUniform1f(starTimeLoc_, scene.time);
+    glUniform1f(starPixelScaleLoc_, pixelRatio);
+    glUniform1f(starWarpLoc_, scene.warpFactor);
+    glUniform4fv(starCoreColorLoc_, 1, scene.invertedCoreColor.data());
+    if (backgroundCount_ == 0 && !scene.backgroundStars.empty()) {
+        backgroundCount_ = static_cast<GLsizei>(scene.backgroundStars.size());
+        glBindBuffer(GL_ARRAY_BUFFER, backgroundVbo_);
+        glBufferData(GL_ARRAY_BUFFER, backgroundCount_ * sizeof(StarPoint3D),
+                     scene.backgroundStars.data(), GL_STATIC_DRAW);
+    }
+    if (backgroundCount_ > 0) {
+        const Mat4 sky = proj * Mat4::lookAt({}, forward, up);
+        glUniformMatrix4fv(starViewProjLoc_, 1, GL_FALSE, sky.m.data());
+        glUniform1i(starBackgroundLoc_, GL_TRUE);
+        glBindVertexArray(backgroundVao_);
+        glDrawArrays(GL_POINTS, 0, backgroundCount_);
     }
 
     // 2. 3D 屏幕空间抗锯齿粗星座连线 / 黄道星环 / 引力轴线
@@ -634,7 +569,6 @@ void GlStarfieldRenderer::draw(const Starfield3DScene& scene, GLuint sceneFrameb
         glUseProgram(lineProgram_);
         glUniformMatrix4fv(lineViewProjLoc_, 1, GL_FALSE, viewProj.m.data());
         glUniform2f(lineViewportLoc_, static_cast<float>(width), static_cast<float>(height));
-        const float pixelRatio = std::clamp(static_cast<float>(std::min(width, height)) / 420.0F, 1.0F, 4.0F);
         glUniform1f(linePixelRatioLoc_, pixelRatio);
         glBindVertexArray(lineVao_);
         glDrawArrays(GL_TRIANGLES, 0, lineVertexCount_);
@@ -644,11 +578,7 @@ void GlStarfieldRenderer::draw(const Starfield3DScene& scene, GLuint sceneFrameb
     if (starCount_ > 0) {
         glUseProgram(starProgram_);
         glUniformMatrix4fv(starViewProjLoc_, 1, GL_FALSE, viewProj.m.data());
-        glUniform1f(starTimeLoc_, scene.time);
-        glUniform1f(starPixelScaleLoc_, pixelScale);
-        glUniform1f(starWarpLoc_, scene.warpFactor);
-        glUniform1f(starIsDarkLoc_, scene.isDarkTheme);
-        glUniform4fv(starCoreColorLoc_, 1, scene.invertedCoreColor.data());
+        glUniform1i(starBackgroundLoc_, GL_FALSE);
         glBindVertexArray(starVao_);
         glDrawArrays(GL_POINTS, 0, starCount_);
     }
@@ -658,8 +588,7 @@ void GlStarfieldRenderer::draw(const Starfield3DScene& scene, GLuint sceneFrameb
         glUseProgram(particleProgram_);
         glUniformMatrix4fv(partViewProjLoc_, 1, GL_FALSE, viewProj.m.data());
         glUniform1f(partTimeLoc_, scene.time);
-        glUniform1f(partPixelScaleLoc_, pixelScale);
-        glUniform1f(partIsDarkLoc_, scene.isDarkTheme);
+        glUniform1f(partPixelScaleLoc_, pixelRatio * 280.0F);
         glBindVertexArray(particleVao_);
         glDrawArrays(GL_POINTS, 0, particleCount_);
     }
@@ -675,6 +604,9 @@ void GlStarfieldRenderer::destroy() {
     if (lineProgram_ != 0) glDeleteProgram(lineProgram_);
     if (particleProgram_ != 0) glDeleteProgram(particleProgram_);
     if (emptyVao_ != 0) glDeleteVertexArrays(1, &emptyVao_);
+    if (noiseTexture_ != 0) glDeleteTextures(1, &noiseTexture_);
+    if (backgroundVao_ != 0) glDeleteVertexArrays(1, &backgroundVao_);
+    if (backgroundVbo_ != 0) glDeleteBuffers(1, &backgroundVbo_);
     if (starVao_ != 0) glDeleteVertexArrays(1, &starVao_);
     if (starVbo_ != 0) glDeleteBuffers(1, &starVbo_);
     if (lineVao_ != 0) glDeleteVertexArrays(1, &lineVao_);
@@ -687,6 +619,10 @@ void GlStarfieldRenderer::destroy() {
     lineProgram_ = 0;
     particleProgram_ = 0;
     emptyVao_ = 0;
+    noiseTexture_ = 0;
+    backgroundVao_ = 0;
+    backgroundVbo_ = 0;
+    backgroundCount_ = 0;
     starVao_ = 0;
     starVbo_ = 0;
     lineVao_ = 0;

@@ -10,7 +10,7 @@ import java.nio.ByteOrder
 
 /**
  * 纯正 `MaterialTheme.colorScheme` 3D 渲染配色桥梁：
- * 完整萃取当前主题 9 大核心色彩角色 + 深浅色标识（112 字节小端序），实时驱动 C++ OpenGL ES 3.0 萌酷生肖与干支浑天仪着色器，
+ * 完整萃取当前主题 9 大核心色彩角色 + 深浅色标识（112 字节小端序），实时驱动 C++ OpenGL ES 3.0 生肖着色器，
  * 搭配透明画布（alpha = 0）让 3D 舞台在任意动态壁纸与主题切换下都自然融合。
  */
 @Immutable

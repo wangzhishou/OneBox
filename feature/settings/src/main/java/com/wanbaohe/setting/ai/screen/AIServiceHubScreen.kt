@@ -83,8 +83,7 @@ fun AIServiceHubScreen(
     onGoBack: () -> Unit,
 ) {
     // 「服务与模型」聚合页: 底部导航切换 文本引擎 / 本地模型 / 语音 / 图片 / Jev
-    // 本地模型(端侧 LiteRT-LM)仅海外渠道(google / foss)开放,
-    // 与原 Profile 入口按 isOverseas 过滤的可见性保持一致
+    // 海外渠道本地 Tab 含端侧聊天模型; 国内渠道仅开放非聊天本地模型管理(端侧聊天受监管限制)
     val tabs = remember {
         buildList {
             add(

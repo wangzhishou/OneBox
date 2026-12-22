@@ -230,14 +230,11 @@ struct Starfield3DScene {
     Vec3 cameraPos{0.0F, 0.0F, 0.0F};
     Vec3 cameraTarget{0.0F, 0.0F, -1.0F};
     Vec3 cameraUp{0.0F, 1.0F, 0.0F};
-    float fovDegrees = 52.0F;
+    // 水平、垂直方向分别需要的半视角正切，渲染时根据实际宽高比取较大值。
+    Vec2 framing{0.0F, 0.49F};
     float time = 0.0F;
-    float depthFactor = 0.0F;
     float warpFactor = 0.0F;
     float nebulaIntensity = 1.0F;
-    float moodEnergy = 0.5F;
-    float isDarkTheme = 1.0F;
-    bool transparentBackground = false;
 
     std::array<float, 4> bgColor{0.014F, 0.018F, 0.048F, 1.0F};
     std::array<float, 4> nebulaPrimary{0.20F, 0.36F, 0.88F, 1.0F};
@@ -245,7 +242,9 @@ struct Starfield3DScene {
     std::array<float, 4> nebulaTertiary{0.16F, 0.68F, 0.74F, 1.0F};
     std::array<float, 4> invertedCoreColor{1.0F, 0.99F, 0.96F, 1.0F};
 
-    // 静态/半静态深空与星座主星
+    // 固定在天球上的远星仅初始化一次，与随镜头平移产生视差的近星分开。
+    std::vector<StarPoint3D> backgroundStars;
+
     std::uint64_t starsRevision = 0;
     std::vector<StarPoint3D> stars;
 
@@ -256,32 +255,6 @@ struct Starfield3DScene {
     // 动态 3D 粒子流（双人合盘引力桥 / 星云旋流 / 跃迁流光）
     std::uint64_t particlesRevision = 0;
     std::vector<StarPoint3D> particles;
-};
-
-struct ZodiacVertex3D {
-    float px = 0.0F;
-    float py = 0.0F;
-    float pz = 0.0F;
-    float nx = 0.0F;
-    float ny = 1.0F;
-    float nz = 0.0F;
-    float r = 1.0F;
-    float g = 1.0F;
-    float b = 1.0F;
-    float roughness = 0.35F;
-    float emissive = 0.0F;
-    float rimStrength = 0.6F;
-};
-
-struct ZodiacLine3D {
-    float x = 0.0F;
-    float y = 0.0F;
-    float z = 0.0F;
-    float r = 1.0F;
-    float g = 1.0F;
-    float b = 1.0F;
-    float a = 1.0F;
-    float width = 2.5F;
 };
 
 struct ZodiacParticle3D {
@@ -302,10 +275,23 @@ struct ZodiacMascotDesc {
     Vec3 position{0.0F, 0.0F, 0.0F};
     float yawRad = 0.0F;
     float scale = 1.0F;
-    float bounce = 0.0F;
-    float blink = 0.0F;
     float energyGlow = 0.0F;
     float animPhase = 0.0F;
+    // 骨架姿态
+    float lift = 0.0F;           // 离地高度（世界单位）
+    float squash = 0.0F;         // 纵向形变，负为压扁
+    float lean = 0.0F;
+    float headYaw = 0.0F;
+    float headPitch = 0.0F;      // 低头为正
+    float headRoll = 0.0F;
+    float gazeX = 0.0F;
+    float gazeY = 0.0F;
+    float leftPaw = 0.0F;        // 0 = 自然垂放, 1 = 高举
+    float rightPaw = 0.0F;
+    float mouth = 0.0F;
+    float earSwing = 0.0F;
+    float tailWag = 0.0F;
+    float blink = 0.0F;
     std::array<float, 4> primaryColor{0.46F, 0.66F, 0.98F, 1.0F};
     std::array<float, 4> secondaryColor{0.68F, 0.56F, 0.94F, 1.0F};
     std::array<float, 4> accentColor{0.96F, 0.62F, 0.54F, 1.0F};
@@ -332,15 +318,95 @@ struct Zodiac3DScene {
     std::uint32_t mascotCount = 0;
     std::array<ZodiacMascotDesc, kMaxMascots> mascots{};
 
-    std::uint64_t meshRevision = 0;
-    std::vector<ZodiacVertex3D> meshVertices;
-    std::vector<std::uint32_t> meshIndices;
-
-    std::uint64_t linesRevision = 0;
-    std::vector<ZodiacLine3D> lines;
+    float floorY = -0.917F;      // 接触阴影所在的地面高度
 
     std::uint64_t particlesRevision = 0;
     std::vector<ZodiacParticle3D> particles;
+};
+
+struct CompassVertex3D {
+    float px = 0.0F;
+    float py = 0.0F;
+    float pz = 0.0F;
+    float nx = 0.0F;
+    float ny = 1.0F;
+    float nz = 0.0F;
+    float u = 0.0F;
+    float v = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float roughness = 0.35F;
+    float metallic = 0.20F;
+    float useTexture = 0.0F;
+};
+
+struct Compass3DScene {
+    Vec3 cameraPos{0.0F, 5.2F, 2.3F};
+    Vec3 cameraTarget{0.0F, 0.0F, 0.0F};
+    Vec3 cameraUp{0.0F, 1.0F, 0.0F};
+    float fovDegrees = 38.0F;
+    float time = 0.0F;
+    float isDarkTheme = 1.0F;
+    bool transparentBackground = true;
+
+    // 0 = Luopan (罗经盘), 1 = Classic Compass (指南针)
+    int mode = 0;
+    float dialAngleRad = 0.0F;
+    float needleAngleRad = 0.0F;
+    float tiltX = 0.0F;
+    float tiltY = 0.0F;
+    float transitionScale = 1.0F;
+    float transitionFlipRad = 0.0F;
+
+    // 视口安全区自适应取景（竖屏避开顶底栏，横屏避开右侧信息栏）
+    float fitRadius = 2.08F;
+    float userZoom = 1.0F;
+    float safeScaleX = 0.90F;
+    float safeScaleY = 0.56F;
+    float safeOffsetX = 0.0F;
+    float safeOffsetY = 0.06F;
+
+    // 玻璃穹顶与水平气泡参数
+    float glassRadius = 1.55F;
+    float glassCenterY = 0.16F;
+    float glassDomeHeight = 0.18F;
+    float glassOpacity = 0.22F;
+    float showSpiritBubble = 0.0F;
+    float bubbleOffsetX = 0.0F;
+    float bubbleOffsetZ = 0.0F;
+    float isLevel = 0.0F;
+
+    std::array<float, 4> keyLightColor{1.0F, 0.98F, 0.94F, 1.0F};
+    std::array<float, 4> rimLightColor{0.48F, 0.74F, 1.0F, 1.0F};
+    std::array<float, 4> ambientTint{0.28F, 0.32F, 0.42F, 1.0F};
+    std::array<float, 4> accentColor{0.86F, 0.26F, 0.24F, 1.0F};
+
+    // 1. 固定外壳（罗盘外方盘+天心十道 / 指南针金属表壳+12点准线）
+    std::uint64_t housingRevision = 0;
+    std::vector<CompassVertex3D> housingVertices;
+    std::vector<std::uint32_t> housingIndices;
+
+    // 2. 旋转表盘（罗盘阶梯圆盘 / 指南针刻度盘，带 UV 贴图）
+    std::uint64_t dialRevision = 0;
+    std::vector<CompassVertex3D> dialVertices;
+    std::vector<std::uint32_t> dialIndices;
+
+    // 3. 3D 立体磁针与轴承帽
+    std::uint64_t needleRevision = 0;
+    std::vector<CompassVertex3D> needleVertices;
+    std::vector<std::uint32_t> needleIndices;
+
+    // 离线烘焙的高清盘面纹理（槽位 0=罗盘，槽位 1=经典指南针）
+    std::uint64_t luopanTexRevision = 0;
+    int luopanTexWidth = 0;
+    int luopanTexHeight = 0;
+    std::vector<std::uint8_t> luopanTexRgba;
+
+    std::uint64_t classicTexRevision = 0;
+    int classicTexWidth = 0;
+    int classicTexHeight = 0;
+    std::vector<std::uint8_t> classicTexRgba;
 };
 
 }  // namespace onebox

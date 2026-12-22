@@ -67,14 +67,16 @@ class DefaultOnDeviceLlmService @Inject constructor(
     private val sessionManager: LocalLlmSessionManager,
 ) : OnDeviceLlmService {
     private val capabilities = OnDeviceAiCapabilities.fromFlavor()
+    private val isLlmRuntimeSupported: Boolean
+        get() = capabilities.isLocalChatSupported || capabilities.isLocalTranslationSupported
 
     override val loadingModelName: StateFlow<String?> = sessionManager.loadingModelName
 
     override fun isModelInstalled(modelId: String): Boolean =
-        capabilities.isLocalModelManagementSupported && modelRegistry.resolve(modelId) != null
+        isLlmRuntimeSupported && modelRegistry.resolve(modelId) != null
 
     override suspend fun prepare(modelId: String): LocalLlmPrepareResult {
-        if (!capabilities.isLocalModelManagementSupported) {
+        if (!isLlmRuntimeSupported) {
             return LocalLlmPrepareResult.Failure(
                 LocalLlmError.Unknown(ON_DEVICE_LLM_UNSUPPORTED_ERROR)
             )
@@ -87,7 +89,7 @@ class DefaultOnDeviceLlmService @Inject constructor(
     }
 
     override fun generate(request: OnDeviceLlmRequest): Flow<LocalLlmGenerateEvent> = flow {
-        if (!capabilities.isLocalModelManagementSupported) {
+        if (!isLlmRuntimeSupported) {
             emit(LocalLlmGenerateEvent.Failed(ON_DEVICE_LLM_UNSUPPORTED_ERROR))
             return@flow
         }

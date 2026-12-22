@@ -12,7 +12,6 @@
     <string name="cz_birth_solar_date_label">公曆出生日期</string>
     <string name="cz_lichun_note_fmt">%1$d 年立春為 %2$d 月 %3$d 日，立春前出生按上一年干支生肖計算。</string>
     <string name="cz_lichun_adjusted_badge">早于 %1$d 年立春（%2$d/%3$d）· 已按 %4$d 干支年歸屬</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s年 · %3$s · %4$s</string>
     <string name="cz_relations_summary_fmt">三合：%1$s · 六合：%2$s · 六沖：%3$s</string>
     <string name="cz_relation_sanhe">三合貴人</string>
     <string name="cz_relation_liuhe">六合佳偶</string>
@@ -32,7 +31,7 @@
     <string name="cz_detail_relations_title">三合 · 六合 · 六沖</string>
     <string name="cz_detail_years_title">代表年份</string>
     <string name="cz_ai_panel_title">AI 生肖文化解讀</string>
-    <string name="cz_ai_thinking">正在驅動 3D 干支渾天儀…</string>
+    <string name="cz_ai_thinking">正在解讀干支…</string>
     <string name="cz_ai_input_hint">問問性格特質、納音五行或合盤建議…</string>
     <string name="cz_ai_send">發送</string>
     <string name="cz_prompt_personality">解讀我的生肖性格與優勢</string>
@@ -146,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">第二個生肖名或出生年份</string>
     <string name="agent_tool_cz_error_params">生肖查詢參數格式有誤。</string>
     <string name="agent_tool_cz_error_not_found">未識別的生肖名称或年份。</string>
+    <string name="cz_share_poster">分享 3D 海報</string>
+    <string name="cz_menu_more">更多</string>
+    <string name="cz_menu_my_profile">回到我的本命</string>
+    <string name="cz_menu_open_constellation">查看同生辰 3D 星座</string>
+    <string name="cz_menu_open_bazi">去萬年曆排八字</string>
+    <string name="cz_menu_open_calendar">今日黃曆</string>
+    <string name="cz_menu_audio_on">音效：開</string>
+    <string name="cz_menu_audio_off">音效：關</string>
+    <string name="cz_today_harmony_fmt">今日%1$s · %2$s</string>
+    <string name="cz_compare_this_year">對照今年</string>
+    <string name="cz_this_year_status_fmt">流年%1$s · %2$s</string>
+    <string name="cz_ai_followup">繼續深聊</string>
+    <string name="cz_ai_text_card">產生卡片</string>
+    <string name="cz_ai_followup_title_fmt">十二生肖 · %1$s</string>
 </resources>

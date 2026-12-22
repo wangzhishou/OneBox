@@ -81,6 +81,7 @@ import com.shifenmiao.model.ai.resolveChatMode
 import com.shifenmiao.model.ai.MessageUIState
 import com.shifenmiao.model.ai.RoleType
 import com.shifenmiao.model.ai.ToolDefinition
+import com.shifenmiao.model.ai.tool.ToolPolicyMode
 import com.shifenmiao.model.ai.Usage
 import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainClickEventFrom
@@ -254,11 +255,18 @@ open class AIChatComponent @AssistedInject internal constructor(
         contentReader = { path -> attachmentContentResolver.readContentFromPath(path) },
         imageDao = imageDao,
         streamCollector = { flow, pendingQuestionMessages, watchdogReason ->
+            val generation = chatGeneration.get()
             streamContentProcessor.startStreamWatchdog(reason = watchdogReason)
             try {
                 flow.collect { streamEvent ->
                     processingMutex.withLock {
-                        handleLlmEvent(streamEvent, pendingQuestionMessages, activeStreamDraft, agentFollowUp = true)
+                        handleLlmEvent(
+                            streamEvent = streamEvent,
+                            questionMessageEntityList = pendingQuestionMessages,
+                            draft = activeStreamDraft,
+                            generation = generation,
+                            agentFollowUp = true,
+                        )
                     }
                 }
             } finally {
@@ -417,6 +425,7 @@ open class AIChatComponent @AssistedInject internal constructor(
     override fun stopActiveTurnForConversationSwitch() {
         chatGeneration.incrementAndGet()
         streamContentProcessor.stopStreamWatchdog()
+        streamContentProcessor.stopTypewriter()
         streamTimeoutByWatchdog = false
         agentLoopOrchestrator.beginShutdown()
         fetchJob?.cancel()
@@ -462,11 +471,11 @@ open class AIChatComponent @AssistedInject internal constructor(
 
     fun refreshToolCenter() = agentLoopOrchestrator.refreshToolCenter()
 
-    fun setToolEnabled(toolName: String, enabled: Boolean) =
-        agentLoopOrchestrator.setToolEnabled(toolName, enabled)
+    fun setToolMode(toolName: String, mode: ToolPolicyMode) =
+        agentLoopOrchestrator.setToolMode(toolName, mode)
 
-    fun setToolsEnabled(toolNames: List<String>, enabled: Boolean) =
-        agentLoopOrchestrator.setToolsEnabled(toolNames, enabled)
+    fun setToolsMode(toolNames: List<String>, mode: ToolPolicyMode) =
+        agentLoopOrchestrator.setToolsMode(toolNames, mode)
 
     fun setMemoryEnabled(enabled: Boolean) =
         agentLoopOrchestrator.setMemoryEnabled(enabled)
@@ -646,7 +655,7 @@ open class AIChatComponent @AssistedInject internal constructor(
             onNext()
             prepareUIForChat(currentQuestionEntity)
             if (replayToolHistory.isNotBlank()) {
-                _answerMessageEntity.value = _answerMessageEntity.value.copy(toolCalls = replayToolHistory)
+                sharedState.updateAnswerMessage { it.copy(toolCalls = replayToolHistory) }
             }
             try {
                 executeStreamingChat(
@@ -865,9 +874,9 @@ open class AIChatComponent @AssistedInject internal constructor(
                 }
                 if (hasPendingAttachmentProcessing) {
                     _chatUIState.value = _chatUIState.value.copy(pageState = PageState.INITIALIZING)
-                    _answerMessageEntity.value = _answerMessageEntity.value.copy(
-                        answer = applicationContext.getString(R.string.ai_chat_uploading_attachments)
-                    )
+                    sharedState.updateAnswerMessage {
+                        it.copy(answer = applicationContext.getString(R.string.ai_chat_uploading_attachments))
+                    }
                     streamContentProcessor.updatePlaceHolderMessage(forceUpdate = true)
                 }
 
@@ -878,7 +887,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                 )
 
                 if (hasPendingAttachmentProcessing) {
-                    _answerMessageEntity.value = _answerMessageEntity.value.copy(answer = "")
+                    sharedState.updateAnswerMessage { it.copy(answer = "") }
                 }
 
                 val currentQuestion = questionMessageEntityList.lastOrNull { it.role == RoleType.USER.value }
@@ -887,10 +896,12 @@ open class AIChatComponent @AssistedInject internal constructor(
                     entity.attachmentsJson = attachmentUploadCoordinator.serializeAttachmentsJson(
                         finalAttachments, stripLocalContent = false
                     )
-                    _questionMessageEntity.value = _questionMessageEntity.value.copy(
-                        contentType = entity.contentType,
-                        attachmentsJson = entity.attachmentsJson
-                    ).also { it.uId = _questionMessageEntity.value.uId }
+                    sharedState.updateQuestionMessage {
+                        it.copy(
+                            contentType = entity.contentType,
+                            attachmentsJson = entity.attachmentsJson
+                        )
+                    }
                 }
                 finalAttachments
             } else {
@@ -975,6 +986,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                             streamEvent = streamEvent,
                             questionMessageEntityList = questionMessageEntityList,
                             draft = draft,
+                            generation = generation,
                             allowToolCalls = canCallTools,
                         )
                     }
@@ -988,6 +1000,9 @@ open class AIChatComponent @AssistedInject internal constructor(
                 throw e
             } finally {
                 streamContentProcessor.stopStreamWatchdog()
+                if (chatGeneration.get() == generation) {
+                    streamContentProcessor.stopTypewriter()
+                }
             }
             // 流正常结束才触发 afterLlmTurn(usage 可能为空: 上游未上报);
             // 中途异常已由上面 catch 走 onLoopError, 不会执行到这里.
@@ -1017,7 +1032,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                 if (draft == null || messageDao.markToolHistory(draft.answerId, draft.completionId, "[]") != 1) {
                     error(applicationContext.getString(R.string.agent_tool_error))
                 }
-                _answerMessageEntity.value = _answerMessageEntity.value.copy(toolCalls = "[]")
+                sharedState.updateAnswerMessage { it.copy(toolCalls = "[]") }
                 if (replaceCompletionId != null && messageDao.claimRetryTools(_conversation.value.id, replaceCompletionId) != 1) {
                     error(applicationContext.getString(R.string.ai_tool_result_uncertain))
                 }
@@ -1058,6 +1073,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                 return
             }
             streamContentProcessor.stopStreamWatchdog()
+            streamContentProcessor.stopTypewriter()
             agentLoopOrchestrator.showToolUiIdle()
             // P1 review M1: 兜底置 shutdown 标记 (覆盖 onDestroy 等未经 cancel 入口的取消来源),
             // 本 catch 块接管期间, 窗口内完成的工具结果只入 DB, 不改 live state.
@@ -1118,9 +1134,11 @@ open class AIChatComponent @AssistedInject internal constructor(
         streamEvent: LlmStreamEvent,
         questionMessageEntityList: List<MessageEntity>,
         draft: MessagePersistenceWorker.StreamDraft?,
+        generation: Int,
         allowToolCalls: Boolean = true,
         agentFollowUp: Boolean = false,
     ) {
+        if (chatGeneration.get() != generation) return
         streamContentProcessor.recordChunkReceived()
 
         if (chatUIState.value.pageState == PageState.ERROR) return
@@ -1175,15 +1193,18 @@ open class AIChatComponent @AssistedInject internal constructor(
             }
 
             is LlmStreamEvent.Completed -> {
-                _answerMessageEntity.value = _answerMessageEntity.value.copy(
-                    responseItemsJson = streamEvent.outputItemsJson.orEmpty(),
-                    finishReason = streamEvent.finishReason.orEmpty()
-                )
-                streamContentProcessor.flushBufferedContent()
+                sharedState.updateAnswerMessage {
+                    it.copy(
+                        responseItemsJson = streamEvent.outputItemsJson.orEmpty(),
+                        finishReason = streamEvent.finishReason.orEmpty()
+                    )
+                }
                 streamContentProcessor.markStreamSawEnd()
-                val hasVisibleAssistantOutput = _answerMessageEntity.value.answer.isNotBlank() ||
+                val hasVisibleAssistantOutput = streamContentProcessor.hasAnyStreamContent() ||
+                    _answerMessageEntity.value.answer.isNotBlank() ||
                     _answerMessageEntity.value.reasoningContent.isNotBlank()
                 if (!hasVisibleAssistantOutput && !agentLoopOrchestrator.hasAccumulatedToolCalls()) {
+                    streamContentProcessor.flushBufferedContent()
                     renderErrorUIForChat(
                         AiChatErrorFactory.emptyResponse(
                             applicationContext.getString(R.string.ai_chat_empty_response_error)
@@ -1194,9 +1215,15 @@ open class AIChatComponent @AssistedInject internal constructor(
                     return
                 }
                 if (agentLoopOrchestrator.hasAccumulatedToolCalls()) {
+                    streamContentProcessor.flushBufferedContent()
                     streamContentProcessor.updatePlaceHolderMessage(forceUpdate = true)
                     return
                 }
+                // 网络流已收齐，停掉空闲看门狗后平滑打完剩余积压（如国内输出审核整包吐出），再切入落库终态
+                streamContentProcessor.stopStreamWatchdog()
+                streamContentProcessor.drainTypewriter()
+                if (chatGeneration.get() != generation) return
+                streamContentProcessor.flushBufferedContent()
                 // 工具续轮由外层在调用链收齐后统一提交，避免提前替换原问答。
                 if (agentFollowUp) return
                 messagePersistenceWorker.calculateUsageIfNull(null, questionMessageEntityList)
@@ -1235,18 +1262,22 @@ open class AIChatComponent @AssistedInject internal constructor(
         val localId = if (activeStreamDraft?.replaceCompletionId != null) {
             _questionMessageEntity.value.completionId
         } else event.responseId
-        _answerMessageEntity.value = _answerMessageEntity.value.copy(
-            completionId = localId,
-            providerResponseId = event.responseId,
-            requestProtocol = _conversation.value.engine.requestProtocol.name,
-            contentUrl = event.responseId
-        )
-        _questionMessageEntity.value = _questionMessageEntity.value.copy(
-            completionId = localId,
-            providerResponseId = event.responseId,
-            requestProtocol = _conversation.value.engine.requestProtocol.name,
-            contentUrl = event.responseId
-        )
+        sharedState.updateAnswerMessage {
+            it.copy(
+                completionId = localId,
+                providerResponseId = event.responseId,
+                requestProtocol = _conversation.value.engine.requestProtocol.name,
+                contentUrl = event.responseId
+            )
+        }
+        sharedState.updateQuestionMessage {
+            it.copy(
+                completionId = localId,
+                providerResponseId = event.responseId,
+                requestProtocol = _conversation.value.engine.requestProtocol.name,
+                contentUrl = event.responseId
+            )
+        }
     }
 
     private suspend fun processTextDelta(content: String) {
@@ -1306,8 +1337,9 @@ open class AIChatComponent @AssistedInject internal constructor(
             if (exitAfterCancel) onCancelledImmediately?.invoke()
             return false
         }
-        // 已生成内容（answer 或 reasoning）时才弹确认弹窗；刚发请求尚无内容时直接取消
-        val hasContent = _answerMessageEntity.value.answer.isNotBlank()
+        // 已生成内容（含尚在吐字缓冲区内的积压）时才弹确认弹窗；刚发请求尚无内容时直接取消
+        val hasContent = streamContentProcessor.hasAnyStreamContent()
+            || _answerMessageEntity.value.answer.isNotBlank()
             || _answerMessageEntity.value.reasoningContent.isNotBlank()
         return if (hasContent) {
             pendingExitOnCancel = exitAfterCancel
@@ -1334,6 +1366,7 @@ open class AIChatComponent @AssistedInject internal constructor(
             attachmentUploadCoordinator.clearPendingImageCaches()
 
             streamContentProcessor.stopStreamWatchdog()
+            streamContentProcessor.stopTypewriter()
             // P1 review M3: 同 [cancelCurrentTool], 防御性重置 watchdog flag.
             streamTimeoutByWatchdog = false
             // P1 review M1: 先置 shutdown 标记再 cancel, 窗口内完成的工具结果只入 DB.
@@ -1527,6 +1560,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         componentScope.launch {
             attachmentUploadCoordinator.clearPendingImageCaches()
             streamContentProcessor.stopStreamWatchdog()
+            streamContentProcessor.stopTypewriter()
             // P1 review M3: 防御性重置 watchdog flag, 避免 cancel 时机晚于 watchdog 触发
             // 导致 flag 残留. 严格说下一轮 executeStreamingChat 入口会再次重置, 这里只是
             // 缩短 flag 残留窗口, 减少误判可能.
@@ -1583,6 +1617,7 @@ open class AIChatComponent @AssistedInject internal constructor(
 
     fun onDestroy() {
         streamContentProcessor.stopStreamWatchdog()
+        streamContentProcessor.stopTypewriter()
         agentLoopOrchestrator.onDestroy()
         observeMessagesJob?.cancel()
         clearMessages()

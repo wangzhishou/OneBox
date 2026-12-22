@@ -31,6 +31,7 @@ import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.network.HttpErrorBodyParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -38,16 +39,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 语音输入识别器(讯飞大模型识别 / 自建 FunASR,按 RemoteConfig.voiceInput.provider 分流)。
+ * 语音输入识别器(百度 / 自建 FunASR,按 RemoteConfig.voiceInput.engine 分流)。
  *
- * provider = [VOICE_PROVIDER_SELF] 时直接连自家网关的反代端点(网关再转发本机 FunASR 2pass 服务);
- * 其余情况走讯飞:[prepare] 获取签名 wss URL + appId(RemoteConfig 下发了凭据则本地签名,
- * 否则经 Go 网关代签,密钥不出服务端)→
- * [start] 建 WebSocket 客户端 + PCM 录音器开始流式识别 →
+ * 自建链路直接连自家网关反代端点; 百度由网关签发短期 API Key, App 直连百度。
+ * [start] 先建 WebSocket 客户端, 连接就绪后再开 PCM 录音器流式识别 →
  * [finish] 用户主动说完(发结束帧,等最终结果)或 [cancel] 放弃。
  * 识别状态经 [state] 输出,录音音量经 [rms] 输出供 UI 脉冲动画。
  */
@@ -84,93 +84,99 @@ class VoiceRecognizer @Inject constructor(
     /** 当前会话的状态写入口(见 [sessionPublisher]), 结束超时兜底复用以拿到同一份已定稿累计 */
     private var sessionPublish: (AsrState) -> Unit = {}
 
-    /** [prepare] 时定下的引擎, [start] 复用: 避免两次读取之间远程配置热切换导致 URL 与客户端不匹配 */
-    @Volatile
-    private var pendingEngine: VoiceInputEngine = VoiceInputEngine.SYSTEM
-
-    /**
-     * 获取 {签名 wss URL, appId}。
-     * 走哪个引擎由后台开关 voiceInput.engine 决定(见 [resolveVoiceInputEngine]):
-     * - self: 直接连自家网关反代端点, 无需向讯飞换签名 URL(第二项 appId 留空);
-     * - iflytek: RemoteConfig 下发了完整凭据(appId/apiKey/apiSecret)时本地签名直连,
-     *   否则向 Go 网关代签(/api/voice/asr/ws-auth,密钥不出服务端)。失败返回 null。
-     */
-    suspend fun prepare(): Pair<String, String>? {
+    /** 获取本轮连接参数, 引擎在 prepare 阶段固定; 百度统一经登录门控后调用, 失败返回 null 由面板提示。 */
+    suspend fun prepare(): VoiceAsrAuth? {
         val local = RemoteConfigStorage.getRemoteConfig().voiceInput
-        val engine = resolveVoiceInputEngine(local)
-        pendingEngine = engine
-        if (engine == VoiceInputEngine.SELF) {
-            android.util.Log.i(TAG, "语音输入引擎: self(自建 FunASR, 网关反代) engine=" + local?.engine)
-            return buildSelfAsrUrl() to ""
-        }
-        android.util.Log.i(TAG, "语音输入引擎: iflytek engine=" + local?.engine)
-        if (!local?.appId.isNullOrBlank() &&
-            !local?.apiKey.isNullOrBlank() &&
-            !local?.apiSecret.isNullOrBlank()
-        ) {
-            return IFlytekAuth.buildWsUrl(local!!.apiKey!!, local.apiSecret!!) to local.appId!!
-        }
-        return try {
-            val response = apiService.getVoiceAsrWsAuth()
-            if (!response.isSuccessful) {
-                val parsed = HttpErrorBodyParser.parse(response)
-                when {
-                    parsed.isContactVerificationRequired -> {
-                        AppEventBus.emit(VerifyContactEvent(source = "voice-asr"))
-                    }
-                    parsed.isPointsInsufficient -> {
-                        AppToastHost.showToast(R.string.no_points)
-                        AppEventBus.emit(
-                            MainClickEvent(
-                                from = MainClickEventFrom.VOICE_STUDIO,
-                                type = MainShowType.BUY_COFFEE,
-                            )
-                        )
-                    }
-                }
-                return null
+        return when (val engine = resolveVoiceInputEngine(local)) {
+            VoiceInputEngine.SELF -> {
+                android.util.Log.i(TAG, "语音输入引擎: self(自建 FunASR, 网关反代) engine=" + local?.engine)
+                VoiceAsrAuth(url = buildSelfAsrUrl(), engine = engine)
             }
+
+            VoiceInputEngine.BAIDU -> {
+                android.util.Log.i(TAG, "语音输入引擎: baidu(短期 API Key 直连) engine=" + local?.engine)
+                prepareBaiduAuth()
+            }
+
+            VoiceInputEngine.SYSTEM -> null
+        }
+    }
+
+    private suspend fun prepareBaiduAuth(): VoiceAsrAuth? {
+        return try {
+            val response = apiService.getBaiduAsrWsAuth()
+            if (handleAuthError(response)) return null
             response.body()
-                ?.takeIf { it.url.isNotBlank() }
-                ?.let { it.url to it.appId }
+                ?.takeIf { it.url.isNotBlank() && it.apiKey.isNotBlank() }
+                ?.let { VoiceAsrAuth(url = it.url, apiKey = it.apiKey, engine = VoiceInputEngine.BAIDU) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             null
         }
     }
 
-    /** 开始识别。防重入:先 cancel 掉上一轮。60s 上限到点自动 finish。 */
-    fun start(url: String, appId: String, scope: CoroutineScope) {
+    /** 开始识别: 先建 WebSocket, 收到服务端连接就绪回调后再开麦克风, 60s 上限从开录时算起。 */
+    fun start(auth: VoiceAsrAuth, scope: CoroutineScope) {
         cancel()
         this.scope = scope
         val session = sessionSeq.incrementAndGet()
         val publish = sessionPublisher(session)
         sessionPublish = publish
-        _state.value = AsrState.Listening("")
-        val newClient: AsrStreamClient = if (pendingEngine == VoiceInputEngine.SELF) {
-            FunAsrClient(publish = publish).also { funAsr ->
-                funAsr.connect(wsUrl = url, token = resolveAuthToken())
-            }
-        } else {
-            IFlytekAsrClient(appId = appId, publish = publish).also { iflytek ->
-                iflytek.connect(url)
-            }
+        _state.value = AsrState.Connecting
+        val recorderStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
+        val newClient: AsrStreamClient = when (auth.engine) {
+            VoiceInputEngine.SELF -> FunAsrClient(publish = publish)
+            VoiceInputEngine.BAIDU -> BaiduAsrClient(publish = publish)
+            VoiceInputEngine.SYSTEM -> throw IllegalArgumentException("SYSTEM engine uses system speech recognizer")
         }
         client = newClient
-        val newRecorder = PcmAudioRecorder()
-        recorder = newRecorder
-        try {
-            newRecorder.start(
-                onChunk = { newClient.sendPcm(it) },
-                onRms = { _rms.value = it.toFloat() }
-            )
-        } catch (e: Exception) {
-            cancel()
-            _state.value = AsrState.Error(e.message ?: "recorder start failed")
-            return
+
+        val onReady: () -> Unit = {
+            scope.launch {
+                if (!recorderStarted.compareAndSet(false, true)) return@launch
+                if (sessionSeq.get() != session || finishing) return@launch
+                val newRecorder = PcmAudioRecorder()
+                recorder = newRecorder
+                try {
+                    newRecorder.start(
+                        onChunk = { chunk ->
+                            if (sessionSeq.get() == session) newClient.sendPcm(chunk)
+                        },
+                        onRms = { rms ->
+                            if (sessionSeq.get() == session) _rms.value = rms.toFloat()
+                        }
+                    )
+                } catch (e: Exception) {
+                    recorder = null
+                    newClient.cancel()
+                    publish(AsrState.Error(e.message ?: "recorder start failed"))
+                    return@launch
+                }
+                publish(AsrState.Listening(""))
+                timeoutJob?.cancel()
+                timeoutJob = scope.launch {
+                    delay(MAX_DURATION_MS)
+                    finish()
+                }
+            }
         }
-        timeoutJob = scope.launch {
-            delay(MAX_DURATION_MS)
-            finish()
+
+        when (newClient) {
+            is FunAsrClient -> newClient.connect(
+                wsUrl = auth.url,
+                token = resolveAuthToken(),
+                onReady = onReady,
+            )
+
+            is BaiduAsrClient -> newClient.connect(
+                wsUrl = auth.url,
+                apiKey = auth.apiKey,
+                onReady = onReady,
+            )
+
+            else -> Unit
         }
     }
 
@@ -211,7 +217,6 @@ class VoiceRecognizer @Inject constructor(
     /**
      * 绑定会话的状态写入口: 迟到回调被丢弃; 在生产侧同步累计已定稿分段,
      * 给 Listening/SegmentFinal 带上 committed、给 Finished 带上 fullText(避免 StateFlow 合并丢段)。
-     * 讯飞不发 SegmentFinal, committed 恒空, fullText 即其全文。
      */
     private fun sessionPublisher(session: Int): (AsrState) -> Unit {
         val buffer = StringBuilder()
@@ -223,11 +228,17 @@ class VoiceRecognizer @Inject constructor(
                 if (current.isTerminal) return@publish
                 val mapped = when (next) {
                     is AsrState.Listening -> next.copy(committed = buffer.toString())
-                    is AsrState.SegmentFinal -> next.copy(committed = buffer.append(next.text).toString())
-                    is AsrState.Finished -> next.copy(fullText = buffer.toString() + next.text)
+                    is AsrState.SegmentFinal -> {
+                        val merged = appendAsrText(buffer.toString(), next.text)
+                        buffer.setLength(0)
+                        buffer.append(merged)
+                        next.copy(committed = merged)
+                    }
+
+                    is AsrState.Finished -> next.copy(fullText = appendAsrText(buffer.toString(), next.text))
                     is AsrState.TimedOut -> {
                         val tail = (current as? AsrState.Listening)?.partialText.orEmpty()
-                        AsrState.TimedOut(text = tail, fullText = buffer.toString() + tail)
+                        AsrState.TimedOut(text = tail, fullText = appendAsrText(buffer.toString(), tail))
                     }
                     else -> next
                 }
@@ -243,6 +254,28 @@ class VoiceRecognizer @Inject constructor(
 
     private val AsrState.isTerminal: Boolean
         get() = this is AsrState.Finished || this is AsrState.TimedOut || this is AsrState.Error
+
+    /** 网关鉴权失败的统一处理, 返回 true 表示本轮不可继续(含 402 积分不足 / 403 未核验兜底)。 */
+    private fun handleAuthError(response: Response<*>): Boolean {
+        if (response.isSuccessful) return false
+        val parsed = HttpErrorBodyParser.parse(response)
+        when {
+            parsed.isContactVerificationRequired -> {
+                AppEventBus.emit(VerifyContactEvent(source = "voice-asr"))
+            }
+
+            parsed.isPointsInsufficient -> {
+                AppToastHost.showToast(R.string.no_points)
+                AppEventBus.emit(
+                    MainClickEvent(
+                        from = MainClickEventFrom.VOICE_STUDIO,
+                        type = MainShowType.BUY_COFFEE,
+                    )
+                )
+            }
+        }
+        return true
+    }
 
     /** 自建识别地址: 由业务 baseUrl 推导 wss, 走网关反代(识别端口与内网都不出网关) */
     private fun buildSelfAsrUrl(): String = NetworkBuilder.getBaseUrl()

@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Bicaralah sekarang</string>
     <string name="ai_input_voice_unavailable">Input suara tidak tersedia di perangkat ini</string>
     <string name="ai_voice_listening">Mendengarkan…</string>
+    <string name="ai_voice_connecting">Menghubungkan…</string>
     <string name="ai_voice_tap_to_finish">Ketuk untuk selesai</string>
     <string name="ai_voice_error">Pengenalan gagal, coba lagi</string>
     <string name="ai_input_image">Gambar</string>
@@ -1122,6 +1123,8 @@
     <string name="compass_dir_sw">BD</string>
     <string name="compass_dir_w">B</string>
     <string name="compass_dir_nw">BL</string>
+    <string name="compass_audio_mute">Bisukan suara kompas</string>
+    <string name="compass_audio_unmute">Aktifkan suara kompas</string>
     <string name="loan_calculator">Kalkulator Pinjaman</string>
     <string name="loan_calculator_description">Mendukung metode anuitas, pokok tetap, bunga di muka, dan bunga flat.</string>
     <string name="dice_roller_title">Lempar Dadu</string>
@@ -2562,13 +2565,6 @@
     <string name="daily_quick_weight_note_label">Catatan (opsional)</string>
     <string name="daily_quick_weight_invalid">Masukkan berat valid antara 10 dan 500 kg</string>
     <string name="daily_quick_weight_saved">Berat %1$s kg tersimpan</string>
-    <string name="daily_quick_todo_title">Tugas cepat</string>
-    <string name="daily_quick_todo_placeholder">Apa yang perlu dikerjakan?</string>
-    <string name="daily_quick_todo_priority">Prioritas</string>
-    <string name="daily_quick_todo_priority_low">Rendah</string>
-    <string name="daily_quick_todo_priority_medium">Sedang</string>
-    <string name="daily_quick_todo_priority_high">Tinggi</string>
-    <string name="daily_quick_todo_saved">Tugas ditambahkan</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Autentikator 2FA</string>
@@ -2796,5 +2792,38 @@
     <string name="constellation_title">Rasi Bintang 3D</string>
     <string name="constellation_description">Langit berbintang 3D layar penuh dengan kedalaman tahun cahaya nyata, cincin zodiak, kecocokan ganda, 28 Mansion Timur, kompas giro, dan AI bintang.</string>
     <string name="chinese_zodiac_title">Shio 3D</string>
-    <string name="chinese_zodiac_description">Maskot 12 Shio 3D berlatar transparan, astrolabe Gan-Zhi, cek tanggal lahir akurat LiChun, matriks 3D San-He/Liu-He, kecocokan pasangan, dan panduan AI.</string>
+    <string name="chinese_zodiac_description">Maskot 12 Shio 3D berlatar transparan, pilar tahun Gan-Zhi, cek tanggal lahir akurat LiChun, roda relasi San-He/Liu-He, kecocokan pasangan, dan panduan AI.</string>
+    <string name="local_profile_title">Profil Pribadi Lokal</string>
+    <string name="local_profile_subtitle">Tanggal lahir, tinggi, berat &amp; catatan · Hanya di perangkat</string>
+    <string name="local_profile_privacy_hint">Disimpan lokal di perangkat ini saja. Dibagikan oleh Catatan Kesehatan, Shio, Zodiak, BaZi &amp; AI.</string>
+    <string name="local_profile_gender">Jenis Kelamin</string>
+    <string name="local_profile_gender_unset">Belum diatur</string>
+    <string name="local_profile_gender_male">Pria</string>
+    <string name="local_profile_gender_female">Wanita</string>
+    <string name="local_profile_birth_date">Tanggal Lahir</string>
+    <string name="local_profile_birth_hour">Jam Lahir</string>
+    <string name="local_profile_not_set">Belum diatur</string>
+    <string name="local_profile_height">Tinggi (cm)</string>
+    <string name="local_profile_weight">Berat (kg)</string>
+    <string name="local_profile_body_metrics">Tinggi &amp; Berat</string>
+    <string name="local_profile_note">Catatan</string>
+    <string name="local_profile_note_placeholder">Alergi, preferensi, atau catatan untuk alat lokal &amp; AI</string>
+    <string name="local_profile_invalid_metrics">Periksa tinggi (50–300 cm) atau berat (2–500 kg)</string>
+    <string name="local_profile_saved">Profil lokal tersimpan</string>
+    <string name="local_profile_clear">Hapus</string>
+    <string name="local_profile_sync_birth_toggle">Simpan ke profil lokal saya</string>
+    <string name="local_profile_short">Profil</string>
+    <string name="local_profile_only_local_badge">Hanya di perangkat</string>
+    <string name="local_profile_section_birth">Profil Lahir</string>
+    <string name="local_profile_section_health">Tubuh &amp; Kesehatan</string>
+    <string name="local_profile_section_note">Catatan Pribadi</string>
+    <string name="local_profile_used_in">Digunakan di</string>
+    <string name="local_profile_age_fmt">%1$d thn</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">Kurus</string>
+    <string name="local_profile_bmi_normal">Normal</string>
+    <string name="local_profile_bmi_overweight">Berlebih</string>
+    <string name="local_profile_bmi_obese">Tinggi</string>
+    <string name="local_profile_tap_to_edit">Ketuk untuk edit</string>
+    <string name="local_profile_empty_hero">Atur sekali, berbagi secara lokal</string>
 </resources>

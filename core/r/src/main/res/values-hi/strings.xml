@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">अब बोलिए</string>
     <string name="ai_input_voice_unavailable">इस डिवाइस पर वॉइस इनपुट उपलब्ध नहीं है</string>
     <string name="ai_voice_listening">सुन रहा है…</string>
+    <string name="ai_voice_connecting">कनेक्ट हो रहा है…</string>
     <string name="ai_voice_tap_to_finish">समाप्त करने के लिए टैप करें</string>
     <string name="ai_voice_error">पहचान विफल, कृपया पुनः प्रयास करें</string>
     <string name="ai_input_image">छवि</string>
@@ -1122,6 +1123,8 @@
     <string name="compass_dir_sw">द-प</string>
     <string name="compass_dir_w">प</string>
     <string name="compass_dir_nw">उ-प</string>
+    <string name="compass_audio_mute">कंपास की ध्वनि म्यूट करें</string>
+    <string name="compass_audio_unmute">कंपास की ध्वनि चालू करें</string>
     <string name="loan_calculator">ऋण कैलकुलेटर</string>
     <string name="loan_calculator_description">समान किस्त + ब्याज, समान मूलधन, ब्याज-पहले, और फ्लैट-रेट विधियों का समर्थन करता है।</string>
     <string name="dice_roller_title">पासा रोलर</string>
@@ -2573,13 +2576,6 @@
     <string name="daily_quick_weight_note_label">नोट (वैकल्पिक)</string>
     <string name="daily_quick_weight_invalid">10 से 500 kg के बीच मान्य वज़न दर्ज करें</string>
     <string name="daily_quick_weight_saved">वज़न %1$s kg सहेजा गया</string>
-    <string name="daily_quick_todo_title">त्वरित कार्य</string>
-    <string name="daily_quick_todo_placeholder">क्या करना है?</string>
-    <string name="daily_quick_todo_priority">प्राथमिकता</string>
-    <string name="daily_quick_todo_priority_low">कम</string>
-    <string name="daily_quick_todo_priority_medium">मध्यम</string>
-    <string name="daily_quick_todo_priority_high">उच्च</string>
-    <string name="daily_quick_todo_saved">कार्य जोड़ा गया</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA प्रमाणक</string>
@@ -2807,5 +2803,38 @@
     <string name="constellation_title">3D नक्षत्र और राशि</string>
     <string name="constellation_description">वास्तविक प्रकाश-वर्ष गहराई वाला फुलस्क्रीन 3D तारामंडल, राशि चक्र रिंग, युगल मिलान, 28 पूर्वी नक्षत्र, जायरो स्काई पॉइंटर और AI तारा मार्गदर्शन।</string>
     <string name="chinese_zodiac_title">3D चीनी राशि चक्र</string>
-    <string name="chinese_zodiac_description">पारदर्शी 3D चीनी राशि शुभंकर, गान-झी खगोल यंत्र, लीचुन जन्म गणना, 3D संबंध चक्र, युगल मिलान और लाइव AI मार्गदर्शक।</string>
+    <string name="chinese_zodiac_description">पारदर्शी 3D चीनी राशि शुभंकर, गान-झी वर्ष स्तंभ, लीचुन जन्म गणना, संबंध चक्र, युगल मिलान और लाइव AI मार्गदर्शक।</string>
+    <string name="local_profile_title">स्थानीय व्यक्तिगत प्रोफ़ाइल</string>
+    <string name="local_profile_subtitle">जन्म तिथि, ऊँचाई, वज़न व नोट्स · केवल डिवाइस पर</string>
+    <string name="local_profile_privacy_hint">केवल इसी डिवाइस पर सुरक्षित। स्वास्थ्य रिकॉर्ड, राशि, नक्षत्र, बाज़ी और AI द्वारा साझा।</string>
+    <string name="local_profile_gender">लिंग</string>
+    <string name="local_profile_gender_unset">सेट नहीं</string>
+    <string name="local_profile_gender_male">पुरुष</string>
+    <string name="local_profile_gender_female">महिला</string>
+    <string name="local_profile_birth_date">जन्म तिथि</string>
+    <string name="local_profile_birth_hour">जन्म समय</string>
+    <string name="local_profile_not_set">सेट नहीं</string>
+    <string name="local_profile_height">ऊँचाई (cm)</string>
+    <string name="local_profile_weight">वज़न (kg)</string>
+    <string name="local_profile_body_metrics">ऊँचाई और वज़न</string>
+    <string name="local_profile_note">नोट्स</string>
+    <string name="local_profile_note_placeholder">एलर्जी, पसंद या स्थानीय टूल व AI के लिए नोट्स</string>
+    <string name="local_profile_invalid_metrics">कृपया ऊँचाई (50–300 cm) या वज़न (2–500 kg) जांचें</string>
+    <string name="local_profile_saved">स्थानीय प्रोफ़ाइल सहेजी गई</string>
+    <string name="local_profile_clear">साफ़ करें</string>
+    <string name="local_profile_sync_birth_toggle">मेरी स्थानीय प्रोफ़ाइल में सहेजें</string>
+    <string name="local_profile_short">प्रोफ़ाइल</string>
+    <string name="local_profile_only_local_badge">केवल डिवाइस पर</string>
+    <string name="local_profile_section_birth">जन्म विवरण</string>
+    <string name="local_profile_section_health">शरीर और स्वास्थ्य</string>
+    <string name="local_profile_section_note">व्यक्तिगत नोट्स</string>
+    <string name="local_profile_used_in">इनमें उपयोग होता है</string>
+    <string name="local_profile_age_fmt">%1$d वर्ष</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">कम वज़न</string>
+    <string name="local_profile_bmi_normal">सामान्य</string>
+    <string name="local_profile_bmi_overweight">अधिक वज़न</string>
+    <string name="local_profile_bmi_obese">उच्च</string>
+    <string name="local_profile_tap_to_edit">संपादित करें</string>
+    <string name="local_profile_empty_hero">एक बार सेट करें, स्थानीय रूप से साझा करें</string>
 </resources>

@@ -31,7 +31,9 @@ data class AgentToolExecutionContext(
     val toolCallId: String? = null,
     val interactionOwnerId: String? = null,
     /** 当前会话 id（conversation.id），memory_write 等工具记录来源会话用；草稿态/恢复链路外为 null */
-    val conversationId: String? = null
+    val conversationId: String? = null,
+    /** 当前会话禁用的工具黑名单，供 discover_tools 等发现类工具过滤 */
+    val disabledToolNames: Set<String> = emptySet(),
 )
 
 /**

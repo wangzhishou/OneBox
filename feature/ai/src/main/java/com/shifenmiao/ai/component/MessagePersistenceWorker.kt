@@ -226,12 +226,8 @@ class MessagePersistenceWorker(
                 questionId = insertedQuestionId.toInt()
                 answerId = insertedAnswerId.toInt()
             }
-            sharedState.setQuestionMessage(
-                sharedState.questionMessageEntity.value.copy(id = questionId)
-            )
-            sharedState.setAnswerMessage(
-                sharedState.answerMessageEntity.value.copy(id = answerId)
-            )
+            sharedState.updateQuestionMessage { it.copy(id = questionId) }
+            sharedState.updateAnswerMessage { it.copy(id = answerId) }
             StreamDraft(
                 questionId = questionId,
                 answerId = answerId,
@@ -505,7 +501,8 @@ class MessagePersistenceWorker(
         skipPoints: Boolean = true,
         draft: StreamDraft? = null,
     ) {
-        // 终态已到：封住本回合还在排队的草稿写入，错误消息随后复用同一组 id 落库。
+        // 终态已到：停掉吐字器并封住本回合还在排队的草稿写入，错误消息随后复用同一组 id 落库。
+        streamContentProcessor.stopTypewriter()
         finishStreamDraft(draft)
         sharedState.updateChatUiState {
             it.copy(
@@ -517,36 +514,40 @@ class MessagePersistenceWorker(
             reasoningContent = "",
             finishReason = error.meta,
         ).also { it.uId = MessageUIState.ERROR.value })
-        streamContentProcessor.updatePlaceHolderMessage()
+        streamContentProcessor.updatePlaceHolderMessage(forceUpdate = true)
 
         questionMessageEntityList?.let { list ->
             val currentTime = Date()
             val insertCompletionId = sharedState.questionMessageEntity.value.completionId
-            sharedState.setQuestionMessage(sharedState.questionMessageEntity.value.copy(
-                completionId = insertCompletionId,
-                question = resolvePersistQuestion(
-                    current = sharedState.questionMessageEntity.value.question,
-                    fallback = list.lastOrNull { it.role == RoleType.USER.value }?.question.orEmpty(),
-                    completionId = insertCompletionId
-                ),
-                createdAt = currentTime,
-                entryType = sharedState.conversation.value.entryType,
-                entryRefId = sharedState.conversation.value.entryRefId,
-                title = sharedState.conversation.value.title,
-                reasoningTime = reasoningTime,
-                requestProtocol = sharedState.conversation.value.engine.requestProtocol.name,
-                expired = true,
-            ))
-            sharedState.setAnswerMessage(sharedState.answerMessageEntity.value.copy(
-                completionId = insertCompletionId,
-                createdAt = Date(currentTime.time + 1),
-                entryType = sharedState.conversation.value.entryType,
-                entryRefId = sharedState.conversation.value.entryRefId,
-                title = sharedState.conversation.value.title,
-                reasoningTime = reasoningTime,
-                requestProtocol = sharedState.conversation.value.engine.requestProtocol.name,
-                expired = true,
-            ))
+            sharedState.updateQuestionMessage { current ->
+                current.copy(
+                    completionId = insertCompletionId,
+                    question = resolvePersistQuestion(
+                        current = current.question,
+                        fallback = list.lastOrNull { it.role == RoleType.USER.value }?.question.orEmpty(),
+                        completionId = insertCompletionId
+                    ),
+                    createdAt = currentTime,
+                    entryType = sharedState.conversation.value.entryType,
+                    entryRefId = sharedState.conversation.value.entryRefId,
+                    title = sharedState.conversation.value.title,
+                    reasoningTime = reasoningTime,
+                    requestProtocol = sharedState.conversation.value.engine.requestProtocol.name,
+                    expired = true,
+                )
+            }
+            sharedState.updateAnswerMessage { current ->
+                current.copy(
+                    completionId = insertCompletionId,
+                    createdAt = Date(currentTime.time + 1),
+                    entryType = sharedState.conversation.value.entryType,
+                    entryRefId = sharedState.conversation.value.entryRefId,
+                    title = sharedState.conversation.value.title,
+                    reasoningTime = reasoningTime,
+                    requestProtocol = sharedState.conversation.value.engine.requestProtocol.name,
+                    expired = true,
+                )
+            }
             messageListUseCase.insertQuestionAndAnswer(
                 sharedState.questionMessageEntity.value.stripLocalContentFromAttachments(),
                 sharedState.answerMessageEntity.value,
@@ -592,16 +593,20 @@ class MessagePersistenceWorker(
 
     /** 更新消息 usage 信息（覆写） */
     fun updateMessageUsage(usage: Usage) {
-        sharedState.setQuestionMessage(sharedState.questionMessageEntity.value.copy(
-            promptTokens = usage.promptTokens,
-            completionTokens = usage.completionTokens,
-            totalTokens = usage.totalTokens
-        ))
-        sharedState.setAnswerMessage(sharedState.answerMessageEntity.value.copy(
-            promptTokens = usage.promptTokens,
-            completionTokens = usage.completionTokens,
-            totalTokens = usage.totalTokens
-        ))
+        sharedState.updateQuestionMessage { current ->
+            current.copy(
+                promptTokens = usage.promptTokens,
+                completionTokens = usage.completionTokens,
+                totalTokens = usage.totalTokens
+            )
+        }
+        sharedState.updateAnswerMessage { current ->
+            current.copy(
+                promptTokens = usage.promptTokens,
+                completionTokens = usage.completionTokens,
+                totalTokens = usage.totalTokens
+            )
+        }
     }
 
     /**
@@ -611,18 +616,20 @@ class MessagePersistenceWorker(
      * 必须累加才能得到整个请求链的真实 token 消耗。
      */
     fun accumulateMessageUsage(usage: Usage) {
-        val currentQ = sharedState.questionMessageEntity.value
-        sharedState.setQuestionMessage(currentQ.copy(
-            promptTokens = currentQ.promptTokens + usage.promptTokens,
-            completionTokens = currentQ.completionTokens + usage.completionTokens,
-            totalTokens = currentQ.totalTokens + usage.totalTokens
-        ))
-        val currentA = sharedState.answerMessageEntity.value
-        sharedState.setAnswerMessage(currentA.copy(
-            promptTokens = currentA.promptTokens + usage.promptTokens,
-            completionTokens = currentA.completionTokens + usage.completionTokens,
-            totalTokens = currentA.totalTokens + usage.totalTokens
-        ))
+        sharedState.updateQuestionMessage { currentQ ->
+            currentQ.copy(
+                promptTokens = currentQ.promptTokens + usage.promptTokens,
+                completionTokens = currentQ.completionTokens + usage.completionTokens,
+                totalTokens = currentQ.totalTokens + usage.totalTokens
+            )
+        }
+        sharedState.updateAnswerMessage { currentA ->
+            currentA.copy(
+                promptTokens = currentA.promptTokens + usage.promptTokens,
+                completionTokens = currentA.completionTokens + usage.completionTokens,
+                totalTokens = currentA.totalTokens + usage.totalTokens
+            )
+        }
     }
 
     /**
@@ -754,9 +761,9 @@ class MessagePersistenceWorker(
                     if (citation.index == 0) citation.copy(index = index + 1) else citation
                 }
             )
-            sharedState.setAnswerMessage(sharedState.answerMessageEntity.value.copy(
-                searchResults = searchResult.toJson()
-            ))
+            sharedState.updateAnswerMessage { current ->
+                current.copy(searchResults = searchResult.toJson())
+            }
         }
     }
 

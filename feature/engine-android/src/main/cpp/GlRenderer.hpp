@@ -4,6 +4,7 @@
 
 #include <vector>
 
+#include "GlCompassRenderer.hpp"
 #include "GlMathPlotRenderer.hpp"
 #include "GlStarfieldRenderer.hpp"
 #include "GlZodiacRenderer.hpp"
@@ -23,6 +24,7 @@ public:
     void drawMathPlot(const MathPlotScene& scene) override;
     void drawStarfield3D(const Starfield3DScene& scene) override;
     void drawZodiac3D(const Zodiac3DScene& scene) override;
+    void drawCompass3D(const Compass3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -107,6 +109,7 @@ private:
     GlMathPlotRenderer mathPlotRenderer_;
     GlStarfieldRenderer starfieldRenderer_;
     GlZodiacRenderer zodiacRenderer_;
+    GlCompassRenderer compassRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

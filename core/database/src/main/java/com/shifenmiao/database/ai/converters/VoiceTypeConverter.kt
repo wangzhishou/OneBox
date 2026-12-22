@@ -31,6 +31,7 @@ class VoiceTypeConverter {
 
     @TypeConverter
     fun toVoiceType(voiceTypeString: String): VoiceType {
-        return VoiceType.valueOf(voiceTypeString)
+        return runCatching { VoiceType.valueOf(voiceTypeString) }
+            .getOrDefault(VoiceType.FEMALE)
     }
 }

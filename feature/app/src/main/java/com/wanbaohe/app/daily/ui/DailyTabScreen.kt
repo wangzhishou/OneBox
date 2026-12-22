@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.marktodo.components.QuickAddTodoSheet
 import com.wanbaohe.app.daily.component.DailyHubComponent
 import com.wanbaohe.app.daily.model.DailyTimeScope
 import com.wanbaohe.app.daily.model.DailyTimelineKind
@@ -57,17 +58,21 @@ fun DailyTabScreen(
 
     val state by component.uiState.collectAsState()
     val onNavigate = LocalOnNavigate.current
+    LaunchedEffect(component, onNavigate) {
+        component.bindNavigate(onNavigate)
+    }
     val listState = rememberLazyListState()
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
 
     var showQuickWeightSheet by remember { mutableStateOf(false) }
-    var showQuickTodoSheet by remember { mutableStateOf(false) }
+
+    val openQuickAddTodo: () -> Unit = { component.quickAddTodoComponent.open() }
 
     val handleQuickAction: (DailyQuickAction) -> Unit = { action ->
         when (action) {
             DailyQuickAction.WEIGHT -> showQuickWeightSheet = true
             DailyQuickAction.NOTE -> onNavigate(Screen.CreateNote())
-            DailyQuickAction.TODO -> showQuickTodoSheet = true
+            DailyQuickAction.TODO -> openQuickAddTodo()
             DailyQuickAction.BOOKKEEPING -> onNavigate(
                 Screen.Bookkeeping(Screen.Bookkeeping.Type.AddRecord())
             )
@@ -216,7 +221,7 @@ fun DailyTabScreen(
                         )
                     )
                 },
-                onQuickAddTodo = { showQuickTodoSheet = true },
+                onQuickAddTodo = openQuickAddTodo,
                 onOpenSchedule = { millis -> onNavigate(Screen.Schedule(focusDateMillis = millis)) },
                 onQuickAddWeight = { showQuickWeightSheet = true },
                 onOpenHealthType = { key ->
@@ -247,14 +252,12 @@ fun DailyTabScreen(
         )
     }
 
-    if (showQuickTodoSheet) {
-        DailyQuickTodoSheet(
-            onSave = { title, priority ->
-                component.quickAddTodo(title, priority) { success ->
-                    if (success) showQuickTodoSheet = false
-                }
-            },
-            onDismiss = { showQuickTodoSheet = false },
-        )
-    }
+    QuickAddTodoSheet(
+        component = component.quickAddTodoComponent,
+        onAddCategory = {
+            onNavigate(
+                Screen.MarkTodoRouter(Screen.MarkTodoRouter.MarkTodoType.AddCategory())
+            )
+        },
+    )
 }

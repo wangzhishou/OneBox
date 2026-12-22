@@ -421,12 +421,15 @@
     <string name="skill_usage_high">USO ALTO</string>
     <string name="local_models_recommended_section">Recomendado</string>
     <string name="local_models_recommended_supporting">Transfira modelos para usar conversas, tradução e criação de imagens offline neste dispositivo.</string>
+    <string name="local_models_recommended_supporting_no_chat">Baixe modelos para usá-los offline neste dispositivo.</string>
     <string name="local_models_downloaded_section">Baixados</string>
     <string name="local_models_downloaded_supporting">Arquivos de modelo armazenados neste dispositivo. Defina um como modelo de chat ou exclua-o.</string>
+    <string name="local_models_downloaded_supporting_no_chat">Arquivos de modelos salvos neste dispositivo. Exclua-os aqui quando não precisar mais deles.</string>
     <string name="local_models_import_section">Importar de Arquivo</string>
     <string name="local_models_import_supporting">Escolha um arquivo de modelo .litertlm do armazenamento para copiá-lo para o diretório de modelos do dispositivo.</string>
     <string name="local_models_import_button">Escolher arquivo de modelo</string>
     <string name="local_models_empty">Nenhum modelo ainda. Importe um arquivo acima ou baixe um modelo recomendado abaixo.</string>
+    <string name="local_models_empty_no_chat">Nenhum modelo baixado ainda. Baixe um modelo recomendado abaixo.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Modelo de chat multilíngue compacto da Alibaba. Rápido até em celulares intermediários.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

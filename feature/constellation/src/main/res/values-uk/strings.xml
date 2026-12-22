@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">Поділитися 3D-картою неба</string>
+    <string name="constellation_menu_more">Ще</string>
+    <string name="constellation_menu_my_sky">Моє небо народження</string>
+    <string name="constellation_menu_open_zodiac">3D-зодіак</string>
+    <string name="constellation_menu_open_bazi">Карта Бацзи</string>
+    <string name="constellation_menu_open_calendar">Альманах дня</string>
+    <string name="constellation_menu_audio_on">Звук: Увімк.</string>
+    <string name="constellation_menu_audio_off">Звук: Вимк.</string>
+    <string name="constellation_ring_birth_tab">Натальне</string>
+    <string name="constellation_ring_transit_tab">Зараз</string>
+    <string name="constellation_today_mansion_badge_fmt">Стоянка дня · %1$s</string>
+    <string name="constellation_ai_followup">У чат ШІ</string>
+    <string name="constellation_ai_text_card">Картка</string>
+    <string name="constellation_ai_followup_title_fmt">Зоряний оракул · %1$s</string>
 </resources>

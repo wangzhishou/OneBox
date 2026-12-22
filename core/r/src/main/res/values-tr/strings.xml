@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Şimdi konuşun</string>
     <string name="ai_input_voice_unavailable">Sesli giriş bu cihazda kullanılamıyor</string>
     <string name="ai_voice_listening">Dinleniyor…</string>
+    <string name="ai_voice_connecting">Bağlanıyor…</string>
     <string name="ai_voice_tap_to_finish">Bitirmek için dokunun</string>
     <string name="ai_voice_error">Tanıma başarısız, lütfen tekrar deneyin</string>
     <string name="ai_input_image">Görsel</string>
@@ -1122,6 +1123,8 @@
     <string name="compass_dir_sw">GB</string>
     <string name="compass_dir_w">B</string>
     <string name="compass_dir_nw">KB</string>
+    <string name="compass_audio_mute">Pusula sesini kapat</string>
+    <string name="compass_audio_unmute">Pusula sesini aç</string>
     <string name="loan_calculator">Kredi Hesaplayıcı</string>
     <string name="loan_calculator_description">Eşit taksitli, eşit anapara, faiz öncelikli ve sabit oran yöntemlerini destekler.</string>
     <string name="dice_roller_title">Zar Atma</string>
@@ -2573,13 +2576,6 @@
     <string name="daily_quick_weight_note_label">Not (isteğe bağlı)</string>
     <string name="daily_quick_weight_invalid">10 ile 500 kg arasında geçerli bir değer girin</string>
     <string name="daily_quick_weight_saved">Kilo %1$s kg kaydedildi</string>
-    <string name="daily_quick_todo_title">Hızlı görev</string>
-    <string name="daily_quick_todo_placeholder">Ne yapılması gerekiyor?</string>
-    <string name="daily_quick_todo_priority">Öncelik</string>
-    <string name="daily_quick_todo_priority_low">Düşük</string>
-    <string name="daily_quick_todo_priority_medium">Orta</string>
-    <string name="daily_quick_todo_priority_high">Yüksek</string>
-    <string name="daily_quick_todo_saved">Görev eklendi</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA Doğrulayıcı</string>
@@ -2807,5 +2803,38 @@
     <string name="constellation_title">3D Takımyıldızlar</string>
     <string name="constellation_description">Gerçek ışık yılı derinliğine sahip tam ekran 3D gökyüzü, zodyak halkası, ikili uyum alanı, 28 Doğu Konağı, jiroskop ve canlı yapay zekâ yorumu.</string>
     <string name="chinese_zodiac_title">3D Çin Zodyağı</string>
-    <string name="chinese_zodiac_description">Şeffaf 3D Çin zodyağı figürleri, Gan-Zhi usturlabı, LiChun doğum sorgusu, San-He/Liu-He 3D matrisleri, çift uyumu ve canlı yapay zeka rehberi.</string>
+    <string name="chinese_zodiac_description">Şeffaf 3D Çin zodyağı figürleri, Gan-Zhi yıl sütunu, LiChun doğum sorgusu, San-He/Liu-He ilişki çarkı, çift uyumu ve canlı yapay zeka rehberi.</string>
+    <string name="local_profile_title">Yerel Kişisel Profil</string>
+    <string name="local_profile_subtitle">Doğum tarihi, boy, kilo ve notlar · Yalnızca cihazda</string>
+    <string name="local_profile_privacy_hint">Yalnızca bu cihazda saklanır. Sağlık, Burçlar, Takımyıldızlar, BaZi ve YZ tarafından paylaşılır.</string>
+    <string name="local_profile_gender">Cinsiyet</string>
+    <string name="local_profile_gender_unset">Belirtilmedi</string>
+    <string name="local_profile_gender_male">Erkek</string>
+    <string name="local_profile_gender_female">Kadın</string>
+    <string name="local_profile_birth_date">Doğum Tarihi</string>
+    <string name="local_profile_birth_hour">Doğum Saati</string>
+    <string name="local_profile_not_set">Ayarlanmadı</string>
+    <string name="local_profile_height">Boy (cm)</string>
+    <string name="local_profile_weight">Kilo (kg)</string>
+    <string name="local_profile_body_metrics">Boy ve Kilo</string>
+    <string name="local_profile_note">Notlar</string>
+    <string name="local_profile_note_placeholder">Alerjiler, tercihler veya yerel araçlar ve YZ için notlar</string>
+    <string name="local_profile_invalid_metrics">Boy (50–300 cm) veya kilo (2–500 kg) değerini kontrol edin</string>
+    <string name="local_profile_saved">Yerel profil kaydedildi</string>
+    <string name="local_profile_clear">Temizle</string>
+    <string name="local_profile_sync_birth_toggle">Yerel profilime kaydet</string>
+    <string name="local_profile_short">Profil</string>
+    <string name="local_profile_only_local_badge">Yalnızca cihazda</string>
+    <string name="local_profile_section_birth">Doğum Profili</string>
+    <string name="local_profile_section_health">Vücut ve Sağlık</string>
+    <string name="local_profile_section_note">Kişisel Notlar</string>
+    <string name="local_profile_used_in">Kullanıldığı yerler</string>
+    <string name="local_profile_age_fmt">%1$d yaş</string>
+    <string name="local_profile_bmi_label">VKİ</string>
+    <string name="local_profile_bmi_underweight">Zayıf</string>
+    <string name="local_profile_bmi_normal">Normal</string>
+    <string name="local_profile_bmi_overweight">Fazla kilolu</string>
+    <string name="local_profile_bmi_obese">Yüksek</string>
+    <string name="local_profile_tap_to_edit">Düzenlemek için dokun</string>
+    <string name="local_profile_empty_hero">Bir kez ayarla, yerel olarak paylaş</string>
 </resources>

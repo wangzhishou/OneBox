@@ -1080,4 +1080,15 @@
     <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
+
+    <string name="agent_tool_gate_disabled">\'%1$s\' aracı bu sohbette devre dışı.</string>
+    <string name="ai_tools_mode_auto_short">Oto</string>
+    <string name="ai_tools_mode_pinned_short">Sabitle</string>
+    <string name="ai_tools_mode_disabled_short">Engelle</string>
+    <string name="ai_tools_summary_three_state">İhtiyaca göre otomatik keşif · Sabit %1$d/%2$d · Engelli %3$d</string>
+    <string name="ai_tools_pin_limit_reached">İlk turda en fazla %1$d araç sabitlenebilir</string>
+    <string name="ai_tools_reset_auto">Tümü oto</string>
+    <string name="ai_tools_block_group">Tümünü engelle</string>
+    <string name="ai_chat_agent_compact_subtitle">Görevler, kayıtlar ve dosyalar için OneBox araçlarını otomatik çalıştırın</string>
+    <string name="ai_chat_chat_compact_subtitle">Doğrudan soru-cevap, metin yazımı ve beyin fırtınası</string>
 </resources>

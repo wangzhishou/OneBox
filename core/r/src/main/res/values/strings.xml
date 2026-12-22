@@ -990,6 +990,7 @@
     <string name="ai_input_voice_prompt">Speak now</string>
     <string name="ai_input_voice_unavailable">Voice input is not available on this device</string>
     <string name="ai_voice_listening">Listening…</string>
+    <string name="ai_voice_connecting">Connecting…</string>
     <string name="ai_voice_tap_to_finish">Tap to finish</string>
     <string name="ai_voice_error">Recognition failed, please try again</string>
     <string name="ai_input_image">Image</string>
@@ -1352,6 +1353,8 @@
     <string name="compass_dir_sw">SW</string>
     <string name="compass_dir_w">W</string>
     <string name="compass_dir_nw">NW</string>
+    <string name="compass_audio_mute">Mute compass audio</string>
+    <string name="compass_audio_unmute">Unmute compass audio</string>
 
     <!-- Loan Calculator -->
     <string name="loan_calculator">Loan Calculator</string>
@@ -2763,13 +2766,6 @@
     <string name="daily_quick_weight_note_label">Note (optional)</string>
     <string name="daily_quick_weight_invalid">Enter a valid weight between 10 and 500 kg</string>
     <string name="daily_quick_weight_saved">Saved weight %1$s kg</string>
-    <string name="daily_quick_todo_title">Quick To-Do</string>
-    <string name="daily_quick_todo_placeholder">What needs to be done?</string>
-    <string name="daily_quick_todo_priority">Priority</string>
-    <string name="daily_quick_todo_priority_low">Low</string>
-    <string name="daily_quick_todo_priority_medium">Medium</string>
-    <string name="daily_quick_todo_priority_high">High</string>
-    <string name="daily_quick_todo_saved">Task added</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA Authenticator</string>
@@ -2992,5 +2988,38 @@
     <string name="constellation_title">3D Constellation</string>
     <string name="constellation_description">Fullscreen 3D real light-year starfield, holographic zodiac ring, dual-sign synastry, 28 Eastern Mansions, gyro sky pointer, and live AI star oracle.</string>
     <string name="chinese_zodiac_title">3D Chinese Zodiac</string>
-    <string name="chinese_zodiac_description">Transparent 3D cute-cool zodiac mascots, Gan-Zhi celestial astrolabe, LiChun birth query, San-He/Liu-He/Clash 3D arrays, dual matching, and live AI guide.</string>
+    <string name="chinese_zodiac_description">Transparent 3D cute-cool zodiac mascots, Gan-Zhi year pillar, LiChun birth query, San-He/Liu-He/Clash branch dial, dual matching, and live AI guide.</string>
+    <string name="local_profile_title">Local Personal Profile</string>
+    <string name="local_profile_subtitle">Birth date, height, weight &amp; notes · Stored on device only</string>
+    <string name="local_profile_privacy_hint">Saved locally on this device only. Shared by Health Records, Zodiac, Constellation, BaZi, and AI context.</string>
+    <string name="local_profile_gender">Gender</string>
+    <string name="local_profile_gender_unset">Unset</string>
+    <string name="local_profile_gender_male">Male</string>
+    <string name="local_profile_gender_female">Female</string>
+    <string name="local_profile_birth_date">Birth Date</string>
+    <string name="local_profile_birth_hour">Birth Time</string>
+    <string name="local_profile_not_set">Not set</string>
+    <string name="local_profile_height">Height (cm)</string>
+    <string name="local_profile_weight">Weight (kg)</string>
+    <string name="local_profile_body_metrics">Height &amp; Weight</string>
+    <string name="local_profile_note">Notes</string>
+    <string name="local_profile_note_placeholder">Allergies, preferences, or notes for local tools &amp; AI</string>
+    <string name="local_profile_invalid_metrics">Please check height (50–300 cm) or weight (2–500 kg)</string>
+    <string name="local_profile_saved">Local profile saved</string>
+    <string name="local_profile_clear">Clear</string>
+    <string name="local_profile_sync_birth_toggle">Save to my local profile</string>
+    <string name="local_profile_short">Profile</string>
+    <string name="local_profile_only_local_badge">On-device only</string>
+    <string name="local_profile_section_birth">Birth Profile</string>
+    <string name="local_profile_section_health">Body &amp; Health</string>
+    <string name="local_profile_section_note">Personal Notes</string>
+    <string name="local_profile_used_in">Used in</string>
+    <string name="local_profile_age_fmt">%1$d yrs</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">Underweight</string>
+    <string name="local_profile_bmi_normal">Healthy</string>
+    <string name="local_profile_bmi_overweight">Overweight</string>
+    <string name="local_profile_bmi_obese">High</string>
+    <string name="local_profile_tap_to_edit">Tap to edit</string>
+    <string name="local_profile_empty_hero">Set once, shared locally</string>
 </resources>

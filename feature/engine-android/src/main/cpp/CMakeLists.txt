@@ -15,6 +15,7 @@ endforeach()
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/periodic-table/native" "${CMAKE_BINARY_DIR}/periodic-table")
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/constellation/native" "${CMAKE_BINARY_DIR}/constellation")
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/chinese-zodiac/native" "${CMAKE_BINARY_DIR}/chinese-zodiac")
+add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/compass/native" "${CMAKE_BINARY_DIR}/compass")
 get_property(ONEBOX_GAME_PLUGIN_TARGETS GLOBAL PROPERTY ONEBOX_GAME_PLUGIN_TARGETS)
 
 find_package(oboe REQUIRED CONFIG)
@@ -23,6 +24,7 @@ find_package(games-frame-pacing REQUIRED CONFIG)
 add_library(onebox_engine SHARED
         EngineAndroid.cpp
         GlRenderer.cpp
+        GlCompassRenderer.cpp
         GlMathPlotRenderer.cpp
         GlStarfieldRenderer.cpp
         GlZodiacRenderer.cpp

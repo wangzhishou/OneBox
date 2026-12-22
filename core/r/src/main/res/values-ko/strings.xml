@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">지금 말씀해 주세요</string>
     <string name="ai_input_voice_unavailable">이 기기에서는 음성 입력을 사용할 수 없습니다</string>
     <string name="ai_voice_listening">듣는 중…</string>
+    <string name="ai_voice_connecting">연결 중…</string>
     <string name="ai_voice_tap_to_finish">탭하여 완료</string>
     <string name="ai_voice_error">인식에 실패했습니다. 다시 시도해 주세요</string>
     <string name="ai_input_image">이미지</string>
@@ -1122,6 +1123,8 @@
     <string name="compass_dir_sw">남서</string>
     <string name="compass_dir_w">서</string>
     <string name="compass_dir_nw">북서</string>
+    <string name="compass_audio_mute">나침반 소리 끄기</string>
+    <string name="compass_audio_unmute">나침반 소리 켜기</string>
     <string name="loan_calculator">대출 계산기</string>
     <string name="loan_calculator_description">원리금 균등, 원금 균등, 선이자, 고정 금리 방식을 지원합니다.</string>
     <string name="dice_roller_title">주사위 굴리기</string>
@@ -2562,13 +2565,6 @@
     <string name="daily_quick_weight_note_label">메모 (선택)</string>
     <string name="daily_quick_weight_invalid">10~500 kg 사이의 유효한 값을 입력하세요</string>
     <string name="daily_quick_weight_saved">체중 %1$s kg 기록됨</string>
-    <string name="daily_quick_todo_title">빠른 할 일</string>
-    <string name="daily_quick_todo_placeholder">할 일을 입력하세요…</string>
-    <string name="daily_quick_todo_priority">우선순위</string>
-    <string name="daily_quick_todo_priority_low">낮음</string>
-    <string name="daily_quick_todo_priority_medium">보통</string>
-    <string name="daily_quick_todo_priority_high">높음</string>
-    <string name="daily_quick_todo_saved">할 일이 추가되었습니다</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">2FA 인증 코드</string>
@@ -2796,5 +2792,38 @@
     <string name="constellation_title">3D 별자리 천구</string>
     <string name="constellation_description">실제 광년 깊이의 전체 화면 3D 별자리, 황도 12궁 링, 듀얼 궁합 중력장, 동양 28수 전환, 자이로 별자리 탐색, AI 실시간 연출 해설.</string>
     <string name="chinese_zodiac_title">3D 십이지신·띠</string>
-    <string name="chinese_zodiac_description">투명 배경 3D 십이지신 피규어, 간지 혼천의, 입춘 기준 정확한 띠 조회, 삼합·육합·육충 3D 진법, 듀얼 궁합, 5음계 사운드와 AI 실시간 해설.</string>
+    <string name="chinese_zodiac_description">투명 배경 3D 십이지신 피규어, 간지 연주, 입춘 기준 정확한 띠 조회, 삼합·육합·육충 방위판, 듀얼 궁합, 5음계 사운드와 AI 실시간 해설.</string>
+    <string name="local_profile_title">로컬 개인 프로필</string>
+    <string name="local_profile_subtitle">생년월일, 키/체중 및 메모 · 기기에만 저장</string>
+    <string name="local_profile_privacy_hint">현재 기기에만 로컬로 저장되며 건강 기록, 띠, 별자리, 사주 및 AI 컨텍스트에서 공유됩니다.</string>
+    <string name="local_profile_gender">성별</string>
+    <string name="local_profile_gender_unset">미설정</string>
+    <string name="local_profile_gender_male">남성</string>
+    <string name="local_profile_gender_female">여성</string>
+    <string name="local_profile_birth_date">생년월일</string>
+    <string name="local_profile_birth_hour">출생 시각</string>
+    <string name="local_profile_not_set">미입력</string>
+    <string name="local_profile_height">키 (cm)</string>
+    <string name="local_profile_weight">체중 (kg)</string>
+    <string name="local_profile_body_metrics">키/체중</string>
+    <string name="local_profile_note">메모</string>
+    <string name="local_profile_note_placeholder">알레르기, 성향 또는 로컬 도구·AI용 메모</string>
+    <string name="local_profile_invalid_metrics">키 (50–300cm) 또는 체중 (2–500kg)을 확인하세요</string>
+    <string name="local_profile_saved">로컬 프로필이 저장되었습니다</string>
+    <string name="local_profile_clear">지우기</string>
+    <string name="local_profile_sync_birth_toggle">내 로컬 프로필에 저장</string>
+    <string name="local_profile_short">개인 프로필</string>
+    <string name="local_profile_only_local_badge">기기 전용</string>
+    <string name="local_profile_section_birth">생년월일 프로필</string>
+    <string name="local_profile_section_health">신체 및 건강</string>
+    <string name="local_profile_section_note">개인 메모</string>
+    <string name="local_profile_used_in">연동된 기능</string>
+    <string name="local_profile_age_fmt">%1$d세</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">저체중</string>
+    <string name="local_profile_bmi_normal">정상</string>
+    <string name="local_profile_bmi_overweight">과체중</string>
+    <string name="local_profile_bmi_obese">비만</string>
+    <string name="local_profile_tap_to_edit">눌러서 편집</string>
+    <string name="local_profile_empty_hero">한 번 입력하면 로컬 전체 연동</string>
 </resources>

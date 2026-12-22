@@ -47,6 +47,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -361,10 +362,19 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
         )
         _uiState.value = current.copy(isSaving = true, showValidationErrors = false)
         componentScope.launch {
-            service.createTask(input = input, source = "UI:QuickAddTodoSheet")
-                .onSuccess {
-                    selectionStore.setLastCategoryId(input.categoryId)
-                    AppToastHost.showToast(context.getString(R.string.snackbar_task_added))
+            val result = service.createTask(input = input, source = "UI:QuickAddTodoSheet")
+            if (result.isSuccess) {
+                selectionStore.setLastCategoryId(input.categoryId)
+                AppToastHost.showToast(context.getString(R.string.snackbar_task_added))
+                _uiState.value = _uiState.value.copy(
+                    isVisible = false,
+                    isSaving = false,
+                    showDatePicker = false,
+                    showTimePicker = false,
+                )
+                // 面板滑出期间保持原布局尺寸，避免高度骤缩打断 hide 动画导致弹窗卡住不消失。
+                delay(DRAFT_RESET_AFTER_CLOSE_MS)
+                if (!_uiState.value.isVisible) {
                     _uiState.value = blankState(
                         current = _uiState.value,
                         isVisible = false,
@@ -372,10 +382,10 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
                         requestFocus = false,
                     )
                 }
-                .onFailure {
-                    _uiState.value = _uiState.value.copy(isSaving = false)
-                    AppToastHost.showToast(context.getString(R.string.error_save_failed))
-                }
+            } else {
+                _uiState.value = _uiState.value.copy(isSaving = false)
+                AppToastHost.showToast(context.getString(R.string.error_save_failed))
+            }
         }
         return true
     }
@@ -491,6 +501,8 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
         ): QuickAddTodoComponent
     }
 }
+
+private const val DRAFT_RESET_AFTER_CLOSE_MS = 500L
 
 private fun startOfDay(millis: Long): Long = Calendar.getInstance().apply {
     timeInMillis = millis

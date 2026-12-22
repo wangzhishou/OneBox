@@ -131,7 +131,8 @@ data class AiEngineEntity(
             isDetestPassed = isDetestPassed,
             apiCanSet = apiCanSet,
             iconName = iconName,
-            fileUploadStrategy = FileUploadStrategy.valueOf(fileUploadStrategy),
+            fileUploadStrategy = runCatching { FileUploadStrategy.valueOf(fileUploadStrategy) }
+                .getOrDefault(FileUploadStrategy.BASE64),
             cloudStorageConnectionId = cloudStorageConnectionId,
             cloudStorageBucket = cloudStorageBucket,
             cloudStoragePrefix = cloudStoragePrefix

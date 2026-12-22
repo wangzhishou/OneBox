@@ -1011,6 +1011,7 @@
     <string name="ai_input_voice_prompt">โปรดเริ่มพูด</string>
     <string name="ai_input_voice_unavailable">อุปกรณ์ปัจจุบันไม่รองรับการป้อนเสียง</string>
     <string name="ai_voice_listening">กำลังฟัง…</string>
+    <string name="ai_voice_connecting">กำลังเชื่อมต่อ…</string>
     <string name="ai_voice_tap_to_finish">แตะเพื่อเสร็จสิ้น</string>
     <string name="ai_voice_error">การรู้จำล้มเหลว โปรดลองอีกครั้ง</string>
     <string name="ai_input_image">รูปภาพ</string>
@@ -1365,6 +1366,8 @@
     <string name="compass_dir_sw">ตะวันตกเฉียงใต้</string>
     <string name="compass_dir_w">ตะวันตก</string>
     <string name="compass_dir_nw">ตะวันตกเฉียงเหนือ</string>
+    <string name="compass_audio_mute">ปิดเสียงเข็มทิศ</string>
+    <string name="compass_audio_unmute">เปิดเสียงเข็มทิศ</string>
     <string name="loan_calculator">เครื่องคำนวณสินเชื่อ</string>
     <string name="loan_calculator_description">รองรับ 4 รูปแบบ ได้แก่ ดอกเบี้ยคงที่ เงินต้นคงที่ เงินต้นลดลง และจ่ายดอกเบี้ยก่อน ช่วยคำนวณค่างวดรายเดือนและดอกเบี้ยรวมได้อย่างรวดเร็ว</string>
     <string name="dice_roller_title">ทอยลูกเต๋า</string>
@@ -2467,13 +2470,6 @@
     <string name="daily_quick_weight_note_label">หมายเหตุ (ไม่บังคับ)</string>
     <string name="daily_quick_weight_invalid">กรอกน้ำหนักที่ถูกต้องระหว่าง 10 ถึง 500 kg</string>
     <string name="daily_quick_weight_saved">บันทึกน้ำหนัก %1$s kg แล้ว</string>
-    <string name="daily_quick_todo_title">เพิ่มงานด่วน</string>
-    <string name="daily_quick_todo_placeholder">มีอะไรต้องทำ?</string>
-    <string name="daily_quick_todo_priority">ความสำคัญ</string>
-    <string name="daily_quick_todo_priority_low">ต่ำ</string>
-    <string name="daily_quick_todo_priority_medium">กลาง</string>
-    <string name="daily_quick_todo_priority_high">สูง</string>
-    <string name="daily_quick_todo_saved">เพิ่มงานแล้ว</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">รหัสยืนยัน 2FA</string>
@@ -2698,5 +2694,38 @@
     <string name="constellation_title">กลุ่มดาว 3 มิติ</string>
     <string name="constellation_description">ท้องฟ้า 3 มิติเต็มจอพร้อมความลึกระยะปีแสงจริง วงแหวนจักรราศี ดวงสมพงษ์คู่ 28 นักษัตรตะวันออก ไจโรชี้ดาว และ AI ทำนายควบคุมฉากสด</string>
     <string name="chinese_zodiac_title">12 นักษัตร 3 มิติ</string>
-    <string name="chinese_zodiac_description">โมเดล 12 นักษัตร 3 มิติพื้นหลังโปร่งใส วงแหวนกานจือ ตรวจปีเกิดตามหลี่ชุน ผังสมพงษ์-ชง 3 มิติ จับคู่ดวง และไกด์ AI สด</string>
+    <string name="chinese_zodiac_description">โมเดล 12 นักษัตร 3 มิติพื้นหลังโปร่งใส เสาปีกานจือ ตรวจปีเกิดตามหลี่ชุน ผังทิศสมพงษ์-ชง จับคู่ดวง และไกด์ AI สด</string>
+    <string name="local_profile_title">โปรไฟล์ส่วนตัวในเครื่อง</string>
+    <string name="local_profile_subtitle">วันเกิด ส่วนสูง น้ำหนัก และบันทึก · เก็บในเครื่องเท่านั้น</string>
+    <string name="local_profile_privacy_hint">เก็บเฉพาะในอุปกรณ์นี้ ใช้ร่วมกันระหว่างสุขภาพ นักษัตร จักรราศี ปาจื้อ และบริบท AI</string>
+    <string name="local_profile_gender">เพศ</string>
+    <string name="local_profile_gender_unset">ไม่ระบุ</string>
+    <string name="local_profile_gender_male">ชาย</string>
+    <string name="local_profile_gender_female">หญิง</string>
+    <string name="local_profile_birth_date">วันเกิด</string>
+    <string name="local_profile_birth_hour">เวลาเกิด</string>
+    <string name="local_profile_not_set">ยังไม่ระบุ</string>
+    <string name="local_profile_height">ส่วนสูง (ซม.)</string>
+    <string name="local_profile_weight">น้ำหนัก (กก.)</string>
+    <string name="local_profile_body_metrics">ส่วนสูงและน้ำหนัก</string>
+    <string name="local_profile_note">บันทึก</string>
+    <string name="local_profile_note_placeholder">ประวัติแพ้ ความชอบ หรือบันทึกสำหรับเครื่องมือในเครื่องและ AI</string>
+    <string name="local_profile_invalid_metrics">กรุณาตรวจสอบส่วนสูง (50–300 ซม.) หรือน้ำหนัก (2–500 กก.)</string>
+    <string name="local_profile_saved">บันทึกโปรไฟล์ในเครื่องแล้ว</string>
+    <string name="local_profile_clear">ล้าง</string>
+    <string name="local_profile_sync_birth_toggle">บันทึกลงโปรไฟล์ในเครื่องของฉัน</string>
+    <string name="local_profile_short">โปรไฟล์</string>
+    <string name="local_profile_only_local_badge">เก็บในเครื่องเท่านั้น</string>
+    <string name="local_profile_section_birth">ข้อมูลวันเกิด</string>
+    <string name="local_profile_section_health">ร่างกายและสุขภาพ</string>
+    <string name="local_profile_section_note">บันทึกส่วนตัว</string>
+    <string name="local_profile_used_in">เชื่อมต่อกับฟีเจอร์</string>
+    <string name="local_profile_age_fmt">%1$d ปี</string>
+    <string name="local_profile_bmi_label">BMI</string>
+    <string name="local_profile_bmi_underweight">น้ำหนักน้อย</string>
+    <string name="local_profile_bmi_normal">ปกติ</string>
+    <string name="local_profile_bmi_overweight">น้ำหนักเกิน</string>
+    <string name="local_profile_bmi_obese">สูง</string>
+    <string name="local_profile_tap_to_edit">แตะเพื่อแก้ไข</string>
+    <string name="local_profile_empty_hero">ตั้งค่าครั้งเดียว ใช้ร่วมกันในเครื่อง</string>
 </resources>

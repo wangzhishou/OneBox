@@ -1080,4 +1080,15 @@
     <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
+
+    <string name="agent_tool_gate_disabled">Das Tool „%1$s“ ist in diesem Chat deaktiviert.</string>
+    <string name="ai_tools_mode_auto_short">Auto</string>
+    <string name="ai_tools_mode_pinned_short">Fix</string>
+    <string name="ai_tools_mode_disabled_short">Aus</string>
+    <string name="ai_tools_summary_three_state">Automatisch bei Bedarf · Angepinnt %1$d/%2$d · Gesperrt %3$d</string>
+    <string name="ai_tools_pin_limit_reached">Maximal %1$d Tools können im ersten Zug angepinnt werden</string>
+    <string name="ai_tools_reset_auto">Alle Auto</string>
+    <string name="ai_tools_block_group">Alle sperren</string>
+    <string name="ai_chat_agent_compact_subtitle">OneBox-Tools automatisch für Aufgaben, Einträge &amp; Dateien nutzen</string>
+    <string name="ai_chat_chat_compact_subtitle">Direkte Fragen, Texte und Ideenfindung</string>
 </resources>

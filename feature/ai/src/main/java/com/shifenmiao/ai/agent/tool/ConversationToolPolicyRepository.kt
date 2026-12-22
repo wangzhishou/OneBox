@@ -68,12 +68,20 @@ class ConversationToolPolicyRepository @Inject constructor(
     }
 
     private fun ConversationToolPolicy.normalize(): ConversationToolPolicy {
+        val normalizedDisabled = disabledToolNames
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .distinct()
+            .sorted()
+        val disabledSet = normalizedDisabled.toSet()
+        val normalizedSelected = selectedToolNames
+            .map(String::trim)
+            .filter { it.isNotEmpty() && it !in disabledSet }
+            .distinct()
+            .sorted()
         return copy(
-            selectedToolNames = selectedToolNames
-                .map(String::trim)
-                .filter(String::isNotEmpty)
-                .distinct()
-                .sorted()
+            selectedToolNames = normalizedSelected,
+            disabledToolNames = normalizedDisabled,
         )
     }
 

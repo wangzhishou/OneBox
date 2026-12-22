@@ -1080,4 +1080,15 @@
     <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
     <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
     <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
+
+    <string name="agent_tool_gate_disabled">इस बातचीत में टूल \'%1$s\' अक्षम है।</string>
+    <string name="ai_tools_mode_auto_short">ऑटो</string>
+    <string name="ai_tools_mode_pinned_short">पिन</string>
+    <string name="ai_tools_mode_disabled_short">ब्लॉक</string>
+    <string name="ai_tools_summary_three_state">आवश्यकता पर ऑटो-खोज · पिन %1$d/%2$d · ब्लॉक %3$d</string>
+    <string name="ai_tools_pin_limit_reached">पहले चरण में अधिकतम %1$d टूल पिन किए जा सकते हैं</string>
+    <string name="ai_tools_reset_auto">सभी ऑटो</string>
+    <string name="ai_tools_block_group">सभी ब्लॉक</string>
+    <string name="ai_chat_agent_compact_subtitle">कार्यों, रिकॉर्ड और फ़ाइलों के लिए OneBox टूल्स स्वतः चलाएँ</string>
+    <string name="ai_chat_chat_compact_subtitle">सीधे प्रश्नोत्तर, लेखन और विचार-मंथन</string>
 </resources>

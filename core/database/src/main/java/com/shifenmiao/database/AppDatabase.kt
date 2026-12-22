@@ -20,11 +20,10 @@
 package com.shifenmiao.database
 
 import com.shifenmiao.database.ai.EditorAiUsage
-import com.wanbaohe.database.weiqi.WeiqiCatalog
-import com.wanbaohe.database.catalog.BuiltInToolCatalog
 import com.shifenmiao.database.ai.EditorAiUsageDao
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
@@ -97,9 +96,11 @@ import com.shifenmiao.model.Source
 import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
@@ -297,6 +298,9 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        /** 串行化 onCreate / onOpen 异步初始化，避免首次建库与连接池打开并发争抢事务或重复写预置行 */
+        private val dbInitMutex = kotlinx.coroutines.sync.Mutex()
+
         @Volatile
         private var INSTANCE_LOCALE: String? = null
 
@@ -335,7 +339,8 @@ abstract class AppDatabase : RoomDatabase() {
                 // 语言切换了，关闭旧实例
                 closeInstance()
 
-                val instance = Room.databaseBuilder(
+                val isDebuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+                val builder = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     currentDbName
@@ -350,106 +355,109 @@ abstract class AppDatabase : RoomDatabase() {
                         *Release145Migrations.app,
                         *Release162Migrations.app,
                     )
-                    .fallbackToDestructiveMigration(true)
+                if (isDebuggable) {
+                    builder.fallbackToDestructiveMigration(true)
+                }
+                val instance = builder
                     .addCallback(object : Callback() {
+                        @Volatile
+                        private var onCreateCompleted: CompletableDeferred<Unit>? = null
+
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
+                            val created = CompletableDeferred<Unit>()
+                            onCreateCompleted = created
                             CoroutineScope(Dispatchers.IO).launch {
                                 try {
-                                    // 系统会自动根据当前语言选择对应的 raw 资源
-                                    context.resources.openRawResource(R.raw.initial_data)
-                                        .use { inputStream ->
-                                            BufferedReader(InputStreamReader(inputStream)).use { reader ->
-                                                var line: String?
-                                                db.beginTransaction()
-                                                try {
-                                                    while (reader.readLine()
-                                                            .also { line = it } != null
-                                                    ) {
-                                                        line?.let { rawLine ->
-                                                            val trimmed = rawLine.trim()
-                                                            if (trimmed.isNotBlank() && !trimmed.startsWith("--")) {
-                                                                val sql = if (trimmed.uppercase()
-                                                                        .startsWith("INSERT INTO ")
-                                                                ) {
-                                                                    "INSERT OR IGNORE INTO " + trimmed.substring(12)
-                                                                } else {
-                                                                    trimmed
-                                                                }
-                                                                try {
-                                                                    db.execSQL(sql)
-                                                                } catch (e: Exception) {
-                                                                    Log.e(
-                                                                        "AppDatabase",
-                                                                        "Error executing SQL: $sql",
-                                                                        e
-                                                                    )
+                                    dbInitMutex.withLock {
+                                        if (!db.isOpen) return@withLock
+                                        try {
+                                            // 系统会自动根据当前语言选择对应的 raw 资源
+                                            context.resources.openRawResource(R.raw.initial_data)
+                                                .use { inputStream ->
+                                                    BufferedReader(InputStreamReader(inputStream)).use { reader ->
+                                                        var line: String?
+                                                        db.beginTransaction()
+                                                        try {
+                                                            while (reader.readLine()
+                                                                    .also { line = it } != null
+                                                            ) {
+                                                                line?.let { rawLine ->
+                                                                    val trimmed = rawLine.trim()
+                                                                    if (trimmed.isNotBlank() && !trimmed.startsWith("--")) {
+                                                                        val sql = if (trimmed.uppercase()
+                                                                                .startsWith("INSERT INTO ")
+                                                                        ) {
+                                                                            "INSERT OR IGNORE INTO " + trimmed.substring(12)
+                                                                        } else {
+                                                                            trimmed
+                                                                        }
+                                                                        try {
+                                                                            db.execSQL(sql)
+                                                                        } catch (e: Exception) {
+                                                                            Log.e(
+                                                                                "AppDatabase",
+                                                                                "Error executing SQL: $sql",
+                                                                                e
+                                                                            )
+                                                                        }
+                                                                    }
                                                                 }
                                                             }
+                                                            Release162Migrations.consolidateLegacyRemoteCategories(db)
+                                                            db.setTransactionSuccessful()
+                                                        } finally {
+                                                            db.endTransaction()
                                                         }
                                                     }
-                                                    Release162Migrations.consolidateLegacyRemoteCategories(db)
-                                                    db.setTransactionSuccessful()
-                                                } finally {
-                                                    db.endTransaction()
                                                 }
-                                            }
+                                        } catch (e: Exception) {
+                                            // 禁止在异常分支关闭 Room 持有的 db 句柄，避免破坏连接池
+                                            Log.e("AppDatabase", "Error reading initial SQL", e)
                                         }
-                                    ensureWeiqiEntry(db)
-                                    ensureBuiltInTools(db)
-                                } catch (e: Exception) {
-                                    if (db.isOpen) {
-                                        db.close()
                                     }
-                                    Log.e("AppDatabase", "Error reading initial SQL", e)
+                                } finally {
+                                    created.complete(Unit)
                                 }
                             }
                         }
 
                         override fun onOpen(db: SupportSQLiteDatabase) {
                             super.onOpen(db)
+                            val pendingCreate = onCreateCompleted
                             CoroutineScope(Dispatchers.IO).launch {
-                                try {
-                                    ensureWeiqiEntry(db)
-                                    ensureBuiltInTools(db)
-                                    val dbVersion = SYSTEM_PRESET_VERSION.toString()
-                                    val lastVersion = AppSharedStorage.loadSystemPresetVersion()
-                                    if (lastVersion != dbVersion) {
-                                        ensureSystemPresets(db, context)
-                                        // v14 一次性清理已删除的 Ask/Plan 工作模式预置行（系统 key 存 placeholder 列）
-                                        db.execSQL(
-                                            "DELETE FROM item_prompt WHERE placeholder IN ('system_working_mode_ask','system_working_mode_plan')"
-                                        )
-                                        AppSharedStorage.saveSystemPresetVersion(dbVersion)
+                                // 若本次打开紧随 onCreate，严格等待建库初始化落盘后再执行预设与水位写入
+                                pendingCreate?.await()
+                                dbInitMutex.withLock {
+                                    if (!db.isOpen) return@withLock
+                                    try {
+                                        val dbVersion = SYSTEM_PRESET_VERSION.toString()
+                                        val lastVersion = AppSharedStorage.loadSystemPresetVersion()
+                                        if (lastVersion != dbVersion) {
+                                            ensureSystemPresets(db, context)
+                                            // v14 一次性清理已删除的 Ask/Plan 工作模式预置行（系统 key 存 placeholder 列）
+                                            db.execSQL(
+                                                "DELETE FROM item_prompt WHERE placeholder IN ('system_working_mode_ask','system_working_mode_plan')"
+                                            )
+                                            AppSharedStorage.saveSystemPresetVersion(dbVersion)
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("AppDatabase", "Error ensuring system presets", e)
                                     }
-                                } catch (e: Exception) {
-                                    Log.e("AppDatabase", "Error ensuring system presets", e)
-                                }
-                                try {
-                                    val skillVersion = SKILL_PRESET_VERSION.toString()
-                                    val lastSkillVersion = AppSharedStorage.loadSkillPresetVersion()
-                                    if (lastSkillVersion != skillVersion) {
-                                        // ensureBundledSkills 内部对每个技能单独 runCatching 隔离，
-                                        // 单个失败不抛出；水位在全部尝试后必写，
-                                        // 避免单个技能失败导致下次启动反复重刷。
-                                        ensureBundledSkills(db, context)
-                                        AppSharedStorage.saveSkillPresetVersion(skillVersion)
+                                    try {
+                                        val skillVersion = SKILL_PRESET_VERSION.toString()
+                                        val lastSkillVersion = AppSharedStorage.loadSkillPresetVersion()
+                                        if (lastSkillVersion != skillVersion) {
+                                            // ensureBundledSkills 内部对每个技能单独 runCatching 隔离，
+                                            // 单个失败不抛出；水位在全部尝试后必写，
+                                            // 避免单个技能失败导致下次启动反复重刷。
+                                            ensureBundledSkills(db, context)
+                                            AppSharedStorage.saveSkillPresetVersion(skillVersion)
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("AppDatabase", "Error ensuring bundled skills", e)
                                     }
-                                } catch (e: Exception) {
-                                    Log.e("AppDatabase", "Error ensuring bundled skills", e)
                                 }
-                            }
-                        }
-
-                        private fun ensureWeiqiEntry(db: SupportSQLiteDatabase) {
-                            runCatching { WeiqiCatalog.ensure(db, context) }
-                                .onFailure { Log.e("AppDatabase", "Unable to add the offline Go entry", it) }
-                        }
-
-                        private fun ensureBuiltInTools(db: SupportSQLiteDatabase) {
-                            BuiltInToolCatalog.entries.forEach { tool ->
-                                runCatching { tool.ensure(db, context) }
-                                    .onFailure { Log.e("AppDatabase", "Unable to add $tool entry", it) }
                             }
                         }
 

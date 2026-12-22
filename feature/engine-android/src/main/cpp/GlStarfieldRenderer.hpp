@@ -37,6 +37,11 @@ private:
 
     GLuint emptyVao_ = 0;
 
+    GLuint noiseTexture_ = 0;
+    GLuint backgroundVao_ = 0;
+    GLuint backgroundVbo_ = 0;
+    GLsizei backgroundCount_ = 0;
+
     GLuint starVao_ = 0;
     GLuint starVbo_ = 0;
     std::uint64_t uploadedStarsRev_ = 0;
@@ -59,11 +64,9 @@ private:
     GLint nebCamUpLoc_ = -1;
     GLint nebTanHalfFovLoc_ = -1;
     GLint nebAspectLoc_ = -1;
-    GLint nebTimeLoc_ = -1;
+    GLint nebNoiseLoc_ = -1;
     GLint nebIntensityLoc_ = -1;
     GLint nebWarpLoc_ = -1;
-    GLint nebIsDarkLoc_ = -1;
-    GLint nebTransparentLoc_ = -1;
     GLint nebBgColorLoc_ = -1;
     GLint nebPrimaryLoc_ = -1;
     GLint nebSecondaryLoc_ = -1;
@@ -74,7 +77,7 @@ private:
     GLint starTimeLoc_ = -1;
     GLint starPixelScaleLoc_ = -1;
     GLint starWarpLoc_ = -1;
-    GLint starIsDarkLoc_ = -1;
+    GLint starBackgroundLoc_ = -1;
     GLint starCoreColorLoc_ = -1;
 
     // Line uniforms
@@ -86,7 +89,6 @@ private:
     GLint partViewProjLoc_ = -1;
     GLint partTimeLoc_ = -1;
     GLint partPixelScaleLoc_ = -1;
-    GLint partIsDarkLoc_ = -1;
 };
 
 }  // namespace onebox::android

@@ -1,5 +1,5 @@
 add_library(onebox_chinese_zodiac OBJECT
-        ZodiacMeshBuilder.cpp
+        ZodiacMascotAnimator.cpp
         ZodiacScene.cpp
 )
 

@@ -27,8 +27,11 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,7 +44,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -49,10 +51,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -60,6 +62,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -92,8 +95,10 @@ import com.shifenmiao.model.remote.AiEngineConfig
 import com.shifenmiao.model.remote.ExternalDonateChannel
 import com.shifenmiao.model.remote.defaultFossDonateChannels
 import com.shifenmiao.pay.PaymentMethod
+import com.shifenmiao.pay.wechat.WechatPay
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.PersonAdd
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
@@ -112,7 +117,6 @@ import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
-import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -120,6 +124,7 @@ import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxBottomActionBar
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.profile.components.AnimatedViewPager
@@ -388,6 +393,11 @@ fun ColumnScope.BuyCoffeeBody(
         }
     }
     val hasPaymentOptions = payComponent.playBillingEnabled || payComponent.getPaymentList().isNotEmpty()
+    val priceList = remember(selectedPayment) {
+        val entries = PayPrice.priceEntries
+        // 微信支付单笔最低 1 元, 直接隐藏低于 1 元的档位避免选后再报错
+        if (selectedPayment is WechatPay) entries.filter { it.price >= 1f } else entries
+    }
     val donateChannels = remember(remoteConfig.fossDonateChannels) {
         remoteConfig.fossDonateChannels
             ?.filter { it.title.isNotBlank() && it.url.isNotBlank() }
@@ -400,7 +410,7 @@ fun ColumnScope.BuyCoffeeBody(
         modifier
             .weight(1f)
             .fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = 24.dp),
+        contentPadding = PaddingValues(bottom = AppTheme.dimens.paddingNormal),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "points_header", contentType = "header") {
@@ -550,6 +560,8 @@ fun ColumnScope.BuyCoffeeBody(
                     } else {
                         BuildLoginSlider(
                             modifier = Modifier.fillMaxWidth(),
+                            priceList = priceList,
+                            selectedPrice = payPriceState.value,
                             onPayPriceSelected = { payPrice ->
                                 payPriceState.value = payPrice
                             },
@@ -558,61 +570,6 @@ fun ColumnScope.BuyCoffeeBody(
                     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
                     // 支付方式选择(国内 微信/支付宝, google 渠道仅 Google Play)
                     PaymentMethodSelector(payComponent)
-                    Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-                    GlassButton(
-                        onClick = {
-                            val handlePayment = {
-                                if (payComponent.playBillingEnabled) {
-                                    selectedPlayProduct.value?.let { product ->
-                                        payComponent.payPlayProduct(
-                                            context = context,
-                                            product = product,
-                                            loginComponent = loginComponent,
-                                        )
-                                    }
-                                } else {
-                                    payPriceState.value.userId = loginState.userId
-                                    payComponent.prePayInfo(
-                                        context,
-                                        selectedPayment,
-                                        payPriceState.value,
-                                        loginComponent,
-                                    )
-                                }
-                            }
-                            if (loginState.isLogin) {
-                                handlePayment.invoke()
-                            } else {
-                                ActionUtils.showLogin(
-                                    source = "BuyCoffeeScreen",
-                                    onSuccess = {
-                                        handlePayment.invoke()
-                                    },
-                                )
-                            }
-                        },
-                        enabled = !isLoading &&
-                                (!payComponent.playBillingEnabled || selectedPlayProduct.value != null),
-                        modifier = Modifier
-                            .heightIn(min = AppTheme.dimens.normalButtonHeight)
-                            .padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        if (isLoading) {
-                            GlassCircularProgressIndicator(modifier = Modifier.size(16.dp))
-                        } else {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
-                                contentDescription = null,
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(id = R.string.donate_confirm),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
                 }
             }
         } else if (FlavorType.fromName() == FlavorType.FOSS) {
@@ -658,6 +615,75 @@ fun ColumnScope.BuyCoffeeBody(
                 )
             }
         }
+    }
+
+    if (hasPaymentOptions) {
+        OneBoxBottomActionBar(
+            primaryText = stringResource(id = R.string.donate_confirm),
+            onPrimaryClick = {
+                val handlePayment = {
+                    if (payComponent.playBillingEnabled) {
+                        selectedPlayProduct.value?.let { product ->
+                            payComponent.payPlayProduct(
+                                context = context,
+                                product = product,
+                                loginComponent = loginComponent,
+                            )
+                        }
+                    } else {
+                        payPriceState.value.userId = loginState.userId
+                        payComponent.prePayInfo(
+                            context,
+                            selectedPayment,
+                            payPriceState.value,
+                            loginComponent,
+                        )
+                    }
+                }
+                if (loginState.isLogin) {
+                    handlePayment.invoke()
+                } else {
+                    ActionUtils.showLogin(
+                        source = "BuyCoffeeScreen",
+                        onSuccess = {
+                            handlePayment.invoke()
+                        },
+                    )
+                }
+            },
+            primaryEnabled = !isLoading &&
+                    (!payComponent.playBillingEnabled || selectedPlayProduct.value != null),
+            primaryIcon = if (isLoading) null else
+                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
+            extraActions = {
+                val amountText = if (payComponent.playBillingEnabled) {
+                    selectedPlayProduct.value?.formattedPrice.orEmpty()
+                } else {
+                    val price = payPriceState.value.price
+                    "¥" + (if (price % 1f == 0f) price.toInt().toString() else price.toString())
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.donate_prices),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = amountText.ifBlank { "--" },
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                    )
+                }
+                if (isLoading) {
+                    GlassCircularProgressIndicator(modifier = Modifier.size(16.dp))
+                }
+            },
+        )
     }
 
     if (showInviteDialog.value) {
@@ -859,6 +885,7 @@ private fun FreePathCard(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            minLines = 3,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1051,75 +1078,118 @@ fun PaymentMethodSelector(
 ) {
     val context = LocalContext.current
     if (context is Activity) {
-        PaymentOptionsSelector(payComponent.getPaymentList()) { paymentMethod ->
-            payComponent.setPaymentMethod(paymentMethod)
-        }
+        PaymentOptionsSelector(
+            paymentOptions = payComponent.getPaymentList(),
+            selectedPayment = payComponent.selectedPayment,
+            onOptionSelected = { paymentMethod ->
+                payComponent.setPaymentMethod(paymentMethod)
+            },
+        )
     }
 }
 
 @Composable
 fun PaymentOptionsSelector(
     paymentOptions: List<PaymentMethod<PrePayResponse>>,
-    onOptionSelected: (PaymentMethod<PrePayResponse>) -> Unit
+    selectedPayment: PaymentMethod<PrePayResponse>,
+    onOptionSelected: (PaymentMethod<PrePayResponse>) -> Unit,
 ) {
-    var selectedPayment by remember { mutableStateOf(paymentOptions.firstOrNull()) }
-    val current = selectedPayment ?: return
+    val cardShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     Row(
-        Modifier
+        modifier = Modifier
             .selectableGroup()
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
     ) {
         paymentOptions.forEach { option ->
-            val selected = current.id == option.id
-            Row(
+            val selected = selectedPayment.id == option.id
+            Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
+                    .width(132.dp)
+                    .clip(cardShape)
                     .selectable(
                         selected = selected,
-                        onClick = {
-                            selectedPayment = option
-                            onOptionSelected(option)
-                        },
+                        onClick = { onOptionSelected(option) },
                         role = Role.RadioButton,
-                    )
-                    .padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                    ),
             ) {
-                RadioButton(selected = selected, onClick = null)
                 if (option.iconIncludesLabel) {
-                    // 支付宝/微信徽标自带底板+图标+文案, 徽标本身就是选项内容:
-                    // 不再重复渲染 displayName, 只按 120x52 原比例展示, 选中与否由 radio 表达
+                    // 品牌徽标按原比例铺满整个按钮, 边框与右上角对勾叠在图片上层
                     Image(
                         painter = painterResource(id = option.getIcon()),
                         contentDescription = option.displayName,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .weight(1f, fill = false)
-                            .widthIn(max = 120.dp)
-                            .aspectRatio(PAY_BADGE_ASPECT_RATIO),
+                            .fillMaxWidth()
+                            .aspectRatio(PAY_BADGE_ASPECT_RATIO)
+                            .background(Color.White),
                     )
                 } else {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(
-                        painter = painterResource(id = option.getIcon()),
-                        contentDescription = null,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = option.displayName,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(PAY_BADGE_ASPECT_RATIO)
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainer
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(id = option.getIcon()),
+                                contentDescription = null,
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(24.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = option.displayName,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .border(
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                            shape = cardShape,
+                        ),
+                )
+                if (selected) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp)
+                            .size(24.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
             }
         }
@@ -1132,10 +1202,11 @@ private const val PAY_BADGE_ASPECT_RATIO = 120f / 52f
 @Composable
 fun BuildLoginSlider(
     modifier: Modifier = Modifier,
+    priceList: List<PayPrice> = PayPrice.priceEntries,
+    selectedPrice: PayPrice = priceList.firstOrNull() ?: PayPrice.WuMaoPrice,
     onPayPriceSelected: (PayPrice) -> Unit,
 ) {
     val screenWidth = LocalScreenSize.current.width
-    val priceList = PayPrice.priceEntries.toMutableList()
 
     val pageWidth = remember(screenWidth) {
         if (screenWidth > 0.dp) {
@@ -1146,12 +1217,15 @@ fun BuildLoginSlider(
     }
 
     if (priceList.isNotEmpty() && pageWidth > 0.dp) {
-        AnimatedViewPager(
-            modifier = modifier,
-            pageSize = pageWidth,
-            priceList = priceList,
-            onPayPriceSelected = onPayPriceSelected,
-        )
+        key(priceList) {
+            AnimatedViewPager(
+                modifier = modifier,
+                pageSize = pageWidth,
+                priceList = priceList,
+                selectedPrice = selectedPrice,
+                onPayPriceSelected = onPayPriceSelected,
+            )
+        }
     }
 }
 

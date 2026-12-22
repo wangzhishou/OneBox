@@ -61,7 +61,7 @@ object ToolResultTruncator {
         if (result.isError && content.length <= limit * 2) return result // 错误信息宽松处理
 
         val truncated = smartTruncate(content, limit)
-        return AgentToolResult(content = truncated, isError = result.isError)
+        return result.copy(content = truncated)
     }
 
     /**

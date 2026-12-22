@@ -71,12 +71,13 @@ class FunAsrClient(
     private var segmentSeq = 0
 
     /** 连接网关并开始识别。token 由调用方从本地登录态取出(网关 JWT 鉴权)。 */
-    fun connect(wsUrl: String, token: String?) {
+    fun connect(wsUrl: String, token: String?, onReady: () -> Unit = {}) {
         val builder = Request.Builder().url(wsUrl)
         if (!token.isNullOrBlank()) builder.header("Authorization", "Bearer $token")
         webSocket = httpClient.newWebSocket(builder.build(), object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 startSender()
+                if (!cancelled) onReady()
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
@@ -210,7 +211,7 @@ class FunAsrClient(
     }
 
     private companion object {
-        /** 与讯飞侧一致的 40ms/帧节流 */
+        /** 40ms/帧节流 */
         const val FRAME_INTERVAL_MS = 40L
 
         /** 结束帧后等待尾段结果的兜底时长 */

@@ -812,6 +812,7 @@
     <string name="ai_input_voice_prompt">Fale agora</string>
     <string name="ai_input_voice_unavailable">A entrada de voz não está disponível neste dispositivo</string>
     <string name="ai_voice_listening">Ouvindo…</string>
+    <string name="ai_voice_connecting">Conectando…</string>
     <string name="ai_voice_tap_to_finish">Toque para concluir</string>
     <string name="ai_voice_error">Reconhecimento falhou, tente novamente</string>
     <string name="ai_input_image">Imagem</string>
@@ -1122,6 +1123,8 @@
     <string name="compass_dir_sw">SO</string>
     <string name="compass_dir_w">O</string>
     <string name="compass_dir_nw">NO</string>
+    <string name="compass_audio_mute">Silenciar som da bússola</string>
+    <string name="compass_audio_unmute">Ativar som da bússola</string>
     <string name="loan_calculator">Calculadora de Empréstimo</string>
     <string name="loan_calculator_description">Suporta métodos de principal + juros iguais, principal igual, juros primeiro e taxa fixa.</string>
     <string name="dice_roller_title">Lançador de Dados</string>
@@ -2573,13 +2576,6 @@
     <string name="daily_quick_weight_note_label">Nota (opcional)</string>
     <string name="daily_quick_weight_invalid">Digite um peso válido entre 10 e 500 kg</string>
     <string name="daily_quick_weight_saved">Peso salvo: %1$s kg</string>
-    <string name="daily_quick_todo_title">Tarefa rápida</string>
-    <string name="daily_quick_todo_placeholder">O que precisa ser feito?</string>
-    <string name="daily_quick_todo_priority">Prioridade</string>
-    <string name="daily_quick_todo_priority_low">Baixa</string>
-    <string name="daily_quick_todo_priority_medium">Média</string>
-    <string name="daily_quick_todo_priority_high">Alta</string>
-    <string name="daily_quick_todo_saved">Tarefa adicionada</string>
 
     <!-- 2FA Authenticator -->
     <string name="authenticator_2fa">Autenticador 2FA</string>
@@ -2807,5 +2803,38 @@
     <string name="constellation_title">Constelações 3D</string>
     <string name="constellation_description">Céu estrelado 3D em tela cheia com profundidade real em anos-luz, anel zodiacal, sinastria dupla, 28 mansões orientais, giroscópio e oráculo de IA.</string>
     <string name="chinese_zodiac_title">Zodíaco Chinês 3D</string>
-    <string name="chinese_zodiac_description">Mascotes 3D transparentes do zodíaco chinês, astrolábio Gan-Zhi, consulta por data com LiChun, matrizes 3D San-He/Liu-He, compatibilidade e guia IA.</string>
+    <string name="chinese_zodiac_description">Mascotes 3D transparentes do zodíaco chinês, pilar anual Gan-Zhi, consulta por data com LiChun, roda de relações San-He/Liu-He, compatibilidade e guia IA.</string>
+    <string name="local_profile_title">Perfil pessoal local</string>
+    <string name="local_profile_subtitle">Nascimento, altura, peso e notas · Apenas neste dispositivo</string>
+    <string name="local_profile_privacy_hint">Salvo apenas neste dispositivo. Compartilhado com Saúde, Zodíaco, Constelações, BaZi e IA.</string>
+    <string name="local_profile_gender">Gênero</string>
+    <string name="local_profile_gender_unset">Não definido</string>
+    <string name="local_profile_gender_male">Masculino</string>
+    <string name="local_profile_gender_female">Feminino</string>
+    <string name="local_profile_birth_date">Data de nascimento</string>
+    <string name="local_profile_birth_hour">Hora de nascimento</string>
+    <string name="local_profile_not_set">Não definido</string>
+    <string name="local_profile_height">Altura (cm)</string>
+    <string name="local_profile_weight">Peso (kg)</string>
+    <string name="local_profile_body_metrics">Altura e peso</string>
+    <string name="local_profile_note">Notas</string>
+    <string name="local_profile_note_placeholder">Alergias, preferências ou notas para uso local e IA</string>
+    <string name="local_profile_invalid_metrics">Verifique a altura (50–300 cm) ou o peso (2–500 kg)</string>
+    <string name="local_profile_saved">Perfil local salvo</string>
+    <string name="local_profile_clear">Limpar</string>
+    <string name="local_profile_sync_birth_toggle">Salvar no meu perfil local</string>
+    <string name="local_profile_short">Perfil</string>
+    <string name="local_profile_only_local_badge">Só no dispositivo</string>
+    <string name="local_profile_section_birth">Perfil de nascimento</string>
+    <string name="local_profile_section_health">Corpo e saúde</string>
+    <string name="local_profile_section_note">Notas pessoais</string>
+    <string name="local_profile_used_in">Usado em</string>
+    <string name="local_profile_age_fmt">%1$d anos</string>
+    <string name="local_profile_bmi_label">IMC</string>
+    <string name="local_profile_bmi_underweight">Abaixo</string>
+    <string name="local_profile_bmi_normal">Saudável</string>
+    <string name="local_profile_bmi_overweight">Sobrepeso</string>
+    <string name="local_profile_bmi_obese">Alto</string>
+    <string name="local_profile_tap_to_edit">Toque para editar</string>
+    <string name="local_profile_empty_hero">Defina uma vez e use localmente</string>
 </resources>

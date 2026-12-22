@@ -419,12 +419,15 @@
     <string name="skill_usage_high">استخدام مرتفع</string>
     <string name="local_models_recommended_section">موصى بها</string>
     <string name="local_models_recommended_supporting">نزّل النماذج لاستخدام الدردشة والترجمة وإنشاء الصور دون اتصال على هذا الجهاز.</string>
+    <string name="local_models_recommended_supporting_no_chat">نزّل النماذج لاستخدامها دون اتصال على هذا الجهاز.</string>
     <string name="local_models_downloaded_section">المُنزَّلة</string>
     <string name="local_models_downloaded_supporting">ملفات النماذج المخزّنة على هذا الجهاز. عيّن أحدها كنموذج للدردشة أو احذفه.</string>
+    <string name="local_models_downloaded_supporting_no_chat">ملفات النماذج المحفوظة على هذا الجهاز. احذفها هنا عند عدم الحاجة إليها.</string>
     <string name="local_models_import_section">استيراد من ملف</string>
     <string name="local_models_import_supporting">اختر ملف نموذج بامتداد .litertlm من التخزين لنسخه إلى دليل النماذج على الجهاز.</string>
     <string name="local_models_import_button">اختيار ملف نموذج</string>
     <string name="local_models_empty">لا توجد نماذج بعد. استورد ملفًا من الأعلى أو نزّل نموذجًا موصى به من الأسفل.</string>
+    <string name="local_models_empty_no_chat">لم يتم تنزيل أي نماذج بعد. نزّل نموذجًا موصى به من الأسفل.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">نموذج دردشة مدمج متعدد اللغات من علي بابا. سريع حتى على الهواتف المتوسطة.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

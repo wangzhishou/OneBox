@@ -485,12 +485,15 @@
     <!-- 本地模型管理 -->
     <string name="local_models_recommended_section">推荐下载</string>
     <string name="local_models_recommended_supporting">下载模型后即可在本机离线使用聊天、翻译和图片创作功能。</string>
+    <string name="local_models_recommended_supporting_no_chat">下载模型后即可在本机离线使用对应功能。</string>
     <string name="local_models_downloaded_section">已下载</string>
     <string name="local_models_downloaded_supporting">保存在本机的模型文件，可设为聊天模型或删除。</string>
+    <string name="local_models_downloaded_supporting_no_chat">保存在本机的模型文件，不再使用时可在下方删除。</string>
     <string name="local_models_import_section">从文件导入</string>
     <string name="local_models_import_supporting">从存储中选择 .litertlm 模型文件，拷贝到本地模型目录。</string>
     <string name="local_models_import_button">选择模型文件</string>
     <string name="local_models_empty">还没有模型，可从上方导入文件，或从下方下载推荐模型。</string>
+    <string name="local_models_empty_no_chat">还没有已下载的模型，可从下方下载推荐模型。</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">阿里出品的小参数多语言聊天模型，中端机型也能流畅运行。</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>

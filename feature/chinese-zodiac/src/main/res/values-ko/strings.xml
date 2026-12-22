@@ -12,7 +12,6 @@
     <string name="cz_birth_solar_date_label">양력 생년월일</string>
     <string name="cz_lichun_note_fmt">%1$d년 입춘은 %2$d월 %3$d일이며, 입춘 이전 출생은 전년 간지 띠로 계산됩니다.</string>
     <string name="cz_lichun_adjusted_badge">%1$d년 입춘(%2$d/%3$d) 이전 · %4$d 간지년 기준</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s · %3$s · %4$s</string>
     <string name="cz_relations_summary_fmt">삼합: %1$s · 육합: %2$s · 육충: %3$s</string>
     <string name="cz_relation_sanhe">삼합</string>
     <string name="cz_relation_liuhe">육합</string>
@@ -32,7 +31,7 @@
     <string name="cz_detail_relations_title">삼합 · 육합 · 육충</string>
     <string name="cz_detail_years_title">대표 연도</string>
     <string name="cz_ai_panel_title">AI 십이지신 가이드</string>
-    <string name="cz_ai_thinking">3D 혼천의 연산 중…</string>
+    <string name="cz_ai_thinking">간지를 풀이하는 중…</string>
     <string name="cz_ai_input_hint">성격, 오행, 궁합에 대해 물어보세요…</string>
     <string name="cz_ai_send">전송</string>
     <string name="cz_prompt_personality">Interpret my mascot traits</string>
@@ -146,4 +145,18 @@
     <string name="agent_tool_cz_param_partner">Second zodiac name or birth year.</string>
     <string name="agent_tool_cz_error_params">Invalid parameters for Chinese Zodiac query.</string>
     <string name="agent_tool_cz_error_not_found">Unrecognized Chinese Zodiac sign or year.</string>
+    <string name="cz_share_poster">3D 카드 공유</string>
+    <string name="cz_menu_more">더보기</string>
+    <string name="cz_menu_my_profile">내 띠로 돌아가기</string>
+    <string name="cz_menu_open_constellation">3D 별자리 보기</string>
+    <string name="cz_menu_open_bazi">사주 만세력 열기</string>
+    <string name="cz_menu_open_calendar">오늘의 만세력</string>
+    <string name="cz_menu_audio_on">사운드: 켜짐</string>
+    <string name="cz_menu_audio_off">사운드: 꺼짐</string>
+    <string name="cz_today_harmony_fmt">오늘 %1$s · %2$s</string>
+    <string name="cz_compare_this_year">올해 대조</string>
+    <string name="cz_this_year_status_fmt">올해 %1$s · %2$s</string>
+    <string name="cz_ai_followup">깊이 대화</string>
+    <string name="cz_ai_text_card">텍스트 카드</string>
+    <string name="cz_ai_followup_title_fmt">십이지신 · %1$s</string>
 </resources>

@@ -23,40 +23,92 @@
 namespace onebox::android {
 namespace {
 
-class RenderRuntime {
+constexpr const char* kEngineLogTag = "OneBoxEngine";
+constexpr auto kStopJoinTimeout = std::chrono::milliseconds(250);
+
+// 串行化全局 SwappyGL 与同引擎渲染会话生命周期，仅在后台渲染线程持锁，绝不阻塞主线程。
+std::mutex& renderSessionMutex() {
+    static std::mutex mutex;
+    return mutex;
+}
+
+class RenderRuntime : public std::enable_shared_from_this<RenderRuntime> {
 public:
-    RenderRuntime(Engine& engine, ANativeWindow* window, JNIEnv* env, jobject activity)
-        : engine_(engine), window_(window), width_(ANativeWindow_getWidth(window)),
-          height_(ANativeWindow_getHeight(window)) {
-        env->GetJavaVM(&jvm_);
-        if (activity) activity_ = env->NewGlobalRef(activity);
-        thread_ = std::thread(&RenderRuntime::run, this);
+    static std::shared_ptr<RenderRuntime> start(
+        std::shared_ptr<Engine> engine,
+        ANativeWindow* window,
+        JNIEnv* env,
+        jobject activity
+    ) {
+        auto runtime = std::shared_ptr<RenderRuntime>(
+            new RenderRuntime(std::move(engine), window, env, activity)
+        );
+        runtime->thread_ = std::thread([runtime] { runtime->run(); });
+        return runtime;
     }
 
     ~RenderRuntime() {
-        running_ = false;
-        requestFrame();
-        if (thread_.joinable()) thread_.join();
-        if (window_) ANativeWindow_release(window_);
-        JNIEnv* env = nullptr;
-        if (jvm_ && jvm_->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) == JNI_EDETACHED) {
-            if (jvm_->AttachCurrentThread(&env, nullptr) == JNI_OK) {
-                if (activity_) env->DeleteGlobalRef(activity_);
-                jvm_->DetachCurrentThread();
+        if (thread_.joinable()) {
+            if (thread_.get_id() == std::this_thread::get_id()) {
+                thread_.detach();
+            } else {
+                thread_.join();
             }
-        } else if (env && activity_) {
-            env->DeleteGlobalRef(activity_);
+        }
+    }
+
+    void stop() {
+        running_.store(false, std::memory_order_release);
+        wakeFrameWaiter();
+
+        bool exited = false;
+        {
+            std::unique_lock lock(exitMutex_);
+            exited = exitCv_.wait_for(lock, kStopJoinTimeout, [this] { return exited_; });
+        }
+
+        if (thread_.joinable()) {
+            if (exited) {
+                thread_.join();
+            } else {
+                // 驱动层（如 GPU 着色器编译或 swap）偶发阻塞时，绝不在主线程无限等待导致 ANR；
+                // 线程闭包持有 shared_ptr<RenderRuntime> 与 shared_ptr<Engine>，返回后会自动安全释放。
+                __android_log_print(
+                    ANDROID_LOG_WARN,
+                    kEngineLogTag,
+                    "Render thread still busy after 250ms; detaching async cleanup"
+                );
+                thread_.detach();
+            }
         }
     }
 
     void resize(int width, int height) {
-        width_ = std::max(1, width);
-        height_ = std::max(1, height);
+        width_.store(std::max(1, width), std::memory_order_release);
+        height_.store(std::max(1, height), std::memory_order_release);
         requestFrame();
     }
 
     void requestFrame() {
-        if (!engine_.context().supportsIdle) return;
+        if (!engine_->context().supportsIdle) return;
+        wakeFrameWaiter();
+    }
+
+private:
+    RenderRuntime(
+        std::shared_ptr<Engine> engine,
+        ANativeWindow* window,
+        JNIEnv* env,
+        jobject activity
+    ) : engine_(std::move(engine)),
+        window_(window),
+        width_(ANativeWindow_getWidth(window)),
+        height_(ANativeWindow_getHeight(window)) {
+        env->GetJavaVM(&jvm_);
+        if (activity) activity_ = env->NewGlobalRef(activity);
+    }
+
+    void wakeFrameWaiter() {
         {
             std::lock_guard lock(frameMutex_);
             frameRequested_ = true;
@@ -64,8 +116,57 @@ public:
         frameReady_.notify_one();
     }
 
-private:
+    void releaseWindowAndActivity(bool jniAttached, JNIEnv* env) {
+        if (window_) {
+            ANativeWindow_release(window_);
+            window_ = nullptr;
+        }
+        if (activity_) {
+            if (jniAttached && env) {
+                env->DeleteGlobalRef(activity_);
+                activity_ = nullptr;
+            } else if (jvm_) {
+                JNIEnv* tempEnv = nullptr;
+                const jint status = jvm_->GetEnv(reinterpret_cast<void**>(&tempEnv), JNI_VERSION_1_6);
+                if (status == JNI_OK && tempEnv) {
+                    tempEnv->DeleteGlobalRef(activity_);
+                    activity_ = nullptr;
+                } else if (status == JNI_EDETACHED && jvm_->AttachCurrentThread(&tempEnv, nullptr) == JNI_OK) {
+                    tempEnv->DeleteGlobalRef(activity_);
+                    activity_ = nullptr;
+                    jvm_->DetachCurrentThread();
+                }
+            }
+        }
+        if (jniAttached && jvm_) {
+            jvm_->DetachCurrentThread();
+        }
+    }
+
+    void markExited() {
+        {
+            std::lock_guard lock(exitMutex_);
+            exited_ = true;
+        }
+        exitCv_.notify_all();
+    }
+
     void run() {
+        bool jniAttached = false;
+        JNIEnv* env = nullptr;
+        struct ExitGuard {
+            RenderRuntime* self;
+            bool* attached;
+            JNIEnv** envPtr;
+            ~ExitGuard() {
+                self->releaseWindowAndActivity(*attached, *envPtr);
+                self->markExited();
+            }
+        } exitGuard{this, &jniAttached, &env};
+
+        std::lock_guard sessionLock(renderSessionMutex());
+        if (!running_.load(std::memory_order_acquire) || !window_) return;
+
         EGLDisplay display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
         if (display == EGL_NO_DISPLAY || eglInitialize(display, nullptr, nullptr) != EGL_TRUE) return;
         const EGLint configAttributes[] = {
@@ -99,17 +200,17 @@ private:
             return;
         }
 
-        JNIEnv* env = nullptr;
-        jvm_->AttachCurrentThread(&env, nullptr);
-        const bool swappyInitialized = activity_ && SwappyGL_init(env, activity_);
+        if (jvm_ && jvm_->AttachCurrentThread(&env, nullptr) == JNI_OK) {
+            jniAttached = true;
+        }
+        const bool swappyInitialized = jniAttached && activity_ && SwappyGL_init(env, activity_);
         const bool useSwappy = swappyInitialized
             && SwappyGL_setWindow(window_)
             && SwappyGL_isEnabled();
         if (useSwappy) SwappyGL_setSwapIntervalNS(8'333'333);
         GlRenderer renderer;
-        if (!renderer.initialize(width_, height_)) {
+        if (!renderer.initialize(width_.load(std::memory_order_acquire), height_.load(std::memory_order_acquire))) {
             if (swappyInitialized) SwappyGL_destroy();
-            jvm_->DetachCurrentThread();
             eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
             eglDestroySurface(display, surface);
             eglDestroyContext(display, context);
@@ -122,6 +223,7 @@ private:
         graph.addPass(std::make_unique<MathPlotPass>());
         graph.addPass(std::make_unique<Starfield3DPass>());
         graph.addPass(std::make_unique<Zodiac3DPass>());
+        graph.addPass(std::make_unique<Compass3DPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));
@@ -130,11 +232,13 @@ private:
         auto previous = std::chrono::steady_clock::now();
         // 首帧立刻执行一次 update，确保 Surface 刚就绪时就能消费全部待处理指令与场景切换
         double accumulator = fixedStep;
-        while (running_) {
-            if (engine_.context().idle) {
+        while (running_.load(std::memory_order_acquire)) {
+            if (engine_->context().idle) {
                 std::unique_lock lock(frameMutex_);
-                frameReady_.wait(lock, [this] { return frameRequested_ || !running_; });
-                if (!running_) break;
+                frameReady_.wait(lock, [this] {
+                    return frameRequested_ || !running_.load(std::memory_order_acquire);
+                });
+                if (!running_.load(std::memory_order_acquire)) break;
                 frameRequested_ = false;
                 previous = std::chrono::steady_clock::now();
                 accumulator = fixedStep;
@@ -145,12 +249,13 @@ private:
             accumulator += frameSeconds;
             int steps = 0;
             while (accumulator >= fixedStep && steps < 6) {
-                engine_.update(static_cast<float>(fixedStep));
+                engine_->update(static_cast<float>(fixedStep));
                 accumulator -= fixedStep;
                 ++steps;
             }
-            renderer.resize(width_, height_);
-            graph.execute(engine_.context().registry(), renderer);
+            renderer.resize(width_.load(std::memory_order_acquire), height_.load(std::memory_order_acquire));
+            graph.execute(engine_->context().registry(), renderer);
+            if (!running_.load(std::memory_order_acquire)) break;
             if (useSwappy) {
                 SwappyGL_swap(display, surface);
             } else {
@@ -160,14 +265,13 @@ private:
 
         renderer.destroy();
         if (swappyInitialized) SwappyGL_destroy();
-        jvm_->DetachCurrentThread();
         eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
         eglDestroySurface(display, surface);
         eglDestroyContext(display, context);
         eglTerminate(display);
     }
 
-    Engine& engine_;
+    std::shared_ptr<Engine> engine_;
     ANativeWindow* window_;
     JavaVM* jvm_ = nullptr;
     jobject activity_ = nullptr;
@@ -176,6 +280,9 @@ private:
     std::mutex frameMutex_;
     std::condition_variable frameReady_;
     bool frameRequested_ = true;
+    std::mutex exitMutex_;
+    std::condition_variable exitCv_;
+    bool exited_ = false;
     std::atomic<bool> running_{true};
     std::thread thread_;
 };
@@ -183,7 +290,7 @@ private:
 class NativeHandle {
 public:
     explicit NativeHandle(std::unique_ptr<IGame> game)
-        : engine_(std::make_unique<Engine>(std::move(game))), audio_(engine_->audioEvents()) {
+        : engine_(std::make_shared<Engine>(std::move(game))), audio_(engine_->audioEvents()) {
         engine_->start();
         if (engine_->context().audioEnabled) audio_.start();
     }
@@ -198,7 +305,7 @@ public:
         stopSurface();
         {
             std::lock_guard lock(mutex_);
-            if (window) runtime_ = std::make_unique<RenderRuntime>(*engine_, window, env, activity);
+            if (window) runtime_ = RenderRuntime::start(engine_, window, env, activity);
         }
         if (engine_->context().audioEnabled && window && !paused_.load(std::memory_order_acquire)) {
             std::lock_guard audioLock(audioMutex_);
@@ -207,12 +314,12 @@ public:
     }
 
     void stopSurface() {
-        std::unique_ptr<RenderRuntime> runtime;
+        std::shared_ptr<RenderRuntime> runtime;
         {
             std::lock_guard lock(mutex_);
             runtime = std::move(runtime_);
         }
-        runtime.reset();
+        if (runtime) runtime->stop();
         std::lock_guard audioLock(audioMutex_);
         audio_.stop();
     }
@@ -248,12 +355,12 @@ public:
     Engine& engine() { return *engine_; }
 
 private:
-    std::unique_ptr<Engine> engine_;
+    std::shared_ptr<Engine> engine_;
     OboeAudio audio_;
     std::mutex mutex_;
     std::mutex audioMutex_;
     std::atomic<bool> paused_{false};
-    std::unique_ptr<RenderRuntime> runtime_;
+    std::shared_ptr<RenderRuntime> runtime_;
 };
 
 NativeHandle* handle(jlong value) {

@@ -87,4 +87,18 @@
     <string name="agent_tool_constellation_param_primary">First zodiac sign (e.g. scorpio, 天蝎座)</string>
     <string name="agent_tool_constellation_param_partner">Second zodiac sign (e.g. pisces, 双鱼座)</string>
     <string name="agent_tool_constellation_error_params">Please provide a valid zodiac sign name or birth date (month &amp; day).</string>
+    <string name="constellation_share_poster">3D-Sternenkarte teilen</string>
+    <string name="constellation_menu_more">Mehr</string>
+    <string name="constellation_menu_my_sky">Mein Geburtshimmel</string>
+    <string name="constellation_menu_open_zodiac">3D-Tierkreis ansehen</string>
+    <string name="constellation_menu_open_bazi">BaZi-Chart öffnen</string>
+    <string name="constellation_menu_open_calendar">Heutiger Almanach</string>
+    <string name="constellation_menu_audio_on">Ton: Ein</string>
+    <string name="constellation_menu_audio_off">Ton: Aus</string>
+    <string name="constellation_ring_birth_tab">Geburt</string>
+    <string name="constellation_ring_transit_tab">Jetzt</string>
+    <string name="constellation_today_mansion_badge_fmt">Heutige Station · %1$s</string>
+    <string name="constellation_ai_followup">Weiterchatten</string>
+    <string name="constellation_ai_text_card">Textkarte</string>
+    <string name="constellation_ai_followup_title_fmt">Sternen-Orakel · %1$s</string>
 </resources>
