@@ -1268,7 +1268,7 @@ private fun InstallmentActionsDialog(
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
                 if (row.status != LoanInstallmentStatus.PAID) {
-                    TextButton(onClick = onPaid) { Text("Record payment") }
+                    TextButton(onClick = onPaid) { Text("Mark Paid") }
                 }
                 TextButton(onClick = { runCatching { LocalDate.parse(date) }.getOrNull()?.let(onReschedule) }) { Text("Save rescheduled date") }
                 TextButton(onClick = { parsePaise(amount)?.takeIf { it > 0L }?.let(onAmount) }) { Text("Save EMI amount") }
@@ -1288,7 +1288,7 @@ private fun LoanPaymentDialog(loan: LoanTrackerLoan, row: LoanTrackerInstallment
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Record EMI payment") },
+        title = { Text("Mark EMI Paid") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(loan.lender + " · EMI " + row.installmentNumber, color = loanSlate, fontSize = 12.sp)
@@ -1309,7 +1309,7 @@ private fun LoanPaymentDialog(loan: LoanTrackerLoan, row: LoanTrackerInstallment
                     parsedDate.isBefore(loan.startDate) -> error = "Payment date cannot be before the loan start date."
                     else -> onSave(parsedAmount, parsedDate, note.trim())
                 }
-            }) { Text("Save payment") }
+            }) { Text("Mark Paid") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
