@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 
@@ -16,9 +17,24 @@ namespace {
 constexpr const char* kLogTag = "OneBoxZodiac3D";
 constexpr float kDegToRad = 3.14159265358979323846F / 180.0F;
 
-GLuint compileShader(GLenum type, const char* source) {
+constexpr std::array<const char*, GlZodiacRenderer::kZodiacCount> kMascotShaderHeaders{{
+    "#version 300 es\n#define MASCOT_ID 0\n",
+    "#version 300 es\n#define MASCOT_ID 1\n",
+    "#version 300 es\n#define MASCOT_ID 2\n",
+    "#version 300 es\n#define MASCOT_ID 3\n",
+    "#version 300 es\n#define MASCOT_ID 4\n",
+    "#version 300 es\n#define MASCOT_ID 5\n",
+    "#version 300 es\n#define MASCOT_ID 6\n",
+    "#version 300 es\n#define MASCOT_ID 7\n",
+    "#version 300 es\n#define MASCOT_ID 8\n",
+    "#version 300 es\n#define MASCOT_ID 9\n",
+    "#version 300 es\n#define MASCOT_ID 10\n",
+    "#version 300 es\n#define MASCOT_ID 11\n",
+}};
+
+GLuint compileShaderParts(GLenum type, const char* const* sources, GLsizei count) {
     GLuint shader = glCreateShader(type);
-    glShaderSource(shader, 1, &source, nullptr);
+    glShaderSource(shader, count, sources, nullptr);
     glCompileShader(shader);
     GLint ok = 0;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
@@ -32,9 +48,10 @@ GLuint compileShader(GLenum type, const char* source) {
     return shader;
 }
 
-GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
-    GLuint vert = compileShader(GL_VERTEX_SHADER, vertSrc);
-    GLuint frag = compileShader(GL_FRAGMENT_SHADER, fragSrc);
+GLuint linkProgramParts(const char* vertSrc, const char* const* fragParts, GLsizei fragPartCount) {
+    const char* vertParts[1] = {vertSrc};
+    GLuint vert = compileShaderParts(GL_VERTEX_SHADER, vertParts, 1);
+    GLuint frag = compileShaderParts(GL_FRAGMENT_SHADER, fragParts, fragPartCount);
     if (!vert || !frag) {
         if (vert) glDeleteShader(vert);
         if (frag) glDeleteShader(frag);
@@ -56,6 +73,11 @@ GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
         return 0;
     }
     return program;
+}
+
+GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
+    const char* fragParts[1] = {fragSrc};
+    return linkProgramParts(vertSrc, fragParts, 1);
 }
 
 // ─── 1. 地面接触阴影 ─────────────────────────────────────────────────────────
@@ -207,43 +229,18 @@ bool GlZodiacRenderer::ensureInitialized() {
     initialized_ = true;
 
     shadowProgram_ = linkProgram(kZodiacShadowVertex, kZodiacShadowFragment);
-    mascotProgram_ = linkProgram(kFullscreenVert, kZodiacMascotSdfFragment);
     particleProgram_ = linkProgram(kZodiacParticleVertex, kZodiacParticleFragment);
-    if (!shadowProgram_ || !mascotProgram_ || !particleProgram_) {
-        destroy();
+    if (!shadowProgram_ || !particleProgram_) {
+        if (shadowProgram_ != 0) glDeleteProgram(shadowProgram_);
+        if (particleProgram_ != 0) glDeleteProgram(particleProgram_);
+        shadowProgram_ = particleProgram_ = 0;
+        ready_ = false;
         return false;
     }
 
     shadowViewProjLoc_ = glGetUniformLocation(shadowProgram_, "uViewProj");
     shadowPlacementLoc_ = glGetUniformLocation(shadowProgram_, "uPlacement");
     shadowTintLoc_ = glGetUniformLocation(shadowProgram_, "uTint");
-
-    mascotViewProjLoc_ = glGetUniformLocation(mascotProgram_, "uViewProj");
-    mascotCamPosLoc_ = glGetUniformLocation(mascotProgram_, "uCamPos");
-    mascotCamForwardLoc_ = glGetUniformLocation(mascotProgram_, "uCamForward");
-    mascotCamRightLoc_ = glGetUniformLocation(mascotProgram_, "uCamRight");
-    mascotCamUpLoc_ = glGetUniformLocation(mascotProgram_, "uCamUp");
-    mascotTanHalfFovLoc_ = glGetUniformLocation(mascotProgram_, "uTanHalfFov");
-    mascotAspectLoc_ = glGetUniformLocation(mascotProgram_, "uAspect");
-    mascotTimeLoc_ = glGetUniformLocation(mascotProgram_, "uTime");
-    mascotIsDarkLoc_ = glGetUniformLocation(mascotProgram_, "uIsDark");
-    mascotKeyLightLoc_ = glGetUniformLocation(mascotProgram_, "uKeyLight");
-    mascotRimLightLoc_ = glGetUniformLocation(mascotProgram_, "uRimLight");
-    mascotAmbientLoc_ = glGetUniformLocation(mascotProgram_, "uAmbient");
-    mascotShadowLoc_ = glGetUniformLocation(mascotProgram_, "uShadow");
-    mascotIdLoc_ = glGetUniformLocation(mascotProgram_, "uMascotId");
-    mascotOriginLoc_ = glGetUniformLocation(mascotProgram_, "uOrigin");
-    mascotTransformLoc_ = glGetUniformLocation(mascotProgram_, "uTransform");
-    mascotAnimLoc_ = glGetUniformLocation(mascotProgram_, "uAnim");
-    mascotPoseLoc_ = glGetUniformLocation(mascotProgram_, "uPose");
-    mascotGazeLoc_ = glGetUniformLocation(mascotProgram_, "uGaze");
-    mascotHeadLoc_ = glGetUniformLocation(mascotProgram_, "uHead");
-    mascotPixelLoc_ = glGetUniformLocation(mascotProgram_, "uPixel");
-    mascotPrimaryLoc_ = glGetUniformLocation(mascotProgram_, "uPrimary");
-    mascotSecondaryLoc_ = glGetUniformLocation(mascotProgram_, "uSecondary");
-    mascotAccentLoc_ = glGetUniformLocation(mascotProgram_, "uAccent");
-    mascotCreamLoc_ = glGetUniformLocation(mascotProgram_, "uCream");
-    mascotInkLoc_ = glGetUniformLocation(mascotProgram_, "uInk");
 
     partViewProjLoc_ = glGetUniformLocation(particleProgram_, "uViewProj");
     partTimeLoc_ = glGetUniformLocation(particleProgram_, "uTime");
@@ -268,6 +265,58 @@ bool GlZodiacRenderer::ensureInitialized() {
     glBindVertexArray(0);
     ready_ = true;
     return true;
+}
+
+const GlZodiacRenderer::MascotProgram* GlZodiacRenderer::ensureMascotProgram(int zodiacIndex) {
+    const std::size_t idx = static_cast<std::size_t>(((zodiacIndex % 12) + 12) % 12);
+    auto& slot = mascotPrograms_[idx];
+    if (slot.attempted) return slot.program != 0 ? &slot : nullptr;
+    slot.attempted = true;
+
+    const auto start = std::chrono::steady_clock::now();
+    const char* fragParts[2] = {kMascotShaderHeaders[idx], kZodiacMascotSdfFragmentBody};
+    const GLuint program = linkProgramParts(kFullscreenVert, fragParts, 2);
+    const double elapsedMs = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - start
+    ).count();
+    if (!program) {
+        __android_log_print(
+            ANDROID_LOG_ERROR, kLogTag, "Failed to link mascot #%zu shader (%.1f ms)", idx, elapsedMs
+        );
+        return nullptr;
+    }
+    __android_log_print(
+        ANDROID_LOG_INFO, kLogTag, "Linked mascot #%zu shader in %.1f ms", idx, elapsedMs
+    );
+
+    slot.program = program;
+    slot.viewProjLoc = glGetUniformLocation(program, "uViewProj");
+    slot.camPosLoc = glGetUniformLocation(program, "uCamPos");
+    slot.camForwardLoc = glGetUniformLocation(program, "uCamForward");
+    slot.camRightLoc = glGetUniformLocation(program, "uCamRight");
+    slot.camUpLoc = glGetUniformLocation(program, "uCamUp");
+    slot.tanHalfFovLoc = glGetUniformLocation(program, "uTanHalfFov");
+    slot.aspectLoc = glGetUniformLocation(program, "uAspect");
+    slot.timeLoc = glGetUniformLocation(program, "uTime");
+    slot.isDarkLoc = glGetUniformLocation(program, "uIsDark");
+    slot.keyLightLoc = glGetUniformLocation(program, "uKeyLight");
+    slot.rimLightLoc = glGetUniformLocation(program, "uRimLight");
+    slot.ambientLoc = glGetUniformLocation(program, "uAmbient");
+    slot.shadowLoc = glGetUniformLocation(program, "uShadow");
+    slot.zeroLoc = glGetUniformLocation(program, "uZero");
+    slot.originLoc = glGetUniformLocation(program, "uOrigin");
+    slot.transformLoc = glGetUniformLocation(program, "uTransform");
+    slot.animLoc = glGetUniformLocation(program, "uAnim");
+    slot.poseLoc = glGetUniformLocation(program, "uPose");
+    slot.gazeLoc = glGetUniformLocation(program, "uGaze");
+    slot.headLoc = glGetUniformLocation(program, "uHead");
+    slot.pixelLoc = glGetUniformLocation(program, "uPixel");
+    slot.primaryLoc = glGetUniformLocation(program, "uPrimary");
+    slot.secondaryLoc = glGetUniformLocation(program, "uSecondary");
+    slot.accentLoc = glGetUniformLocation(program, "uAccent");
+    slot.creamLoc = glGetUniformLocation(program, "uCream");
+    slot.inkLoc = glGetUniformLocation(program, "uInk");
+    return &slot;
 }
 
 void GlZodiacRenderer::uploadParticles(const Zodiac3DScene& scene) {
@@ -341,37 +390,40 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
         const Vec3 camRight = normalize3(cross3(camFwd, scene.cameraUp));
         const Vec3 camUp = normalize3(cross3(camRight, camFwd));
 
-        glUseProgram(mascotProgram_);
-        glUniformMatrix4fv(mascotViewProjLoc_, 1, GL_FALSE, viewProj.m.data());
-        glUniform3f(mascotCamPosLoc_, scene.cameraPos.x, scene.cameraPos.y, scene.cameraPos.z);
-        glUniform3f(mascotCamForwardLoc_, camFwd.x, camFwd.y, camFwd.z);
-        glUniform3f(mascotCamRightLoc_, camRight.x, camRight.y, camRight.z);
-        glUniform3f(mascotCamUpLoc_, camUp.x, camUp.y, camUp.z);
-        glUniform1f(mascotTanHalfFovLoc_, tanHalfFov);
-        glUniform1f(mascotAspectLoc_, aspect);
-        glUniform1f(mascotPixelLoc_, 2.0F * tanHalfFov / static_cast<float>(std::max(1, height)));
-        glUniform1f(mascotTimeLoc_, scene.time);
-        glUniform1f(mascotIsDarkLoc_, scene.isDarkTheme);
-        glUniform4fv(mascotKeyLightLoc_, 1, scene.keyLightColor.data());
-        glUniform4fv(mascotRimLightLoc_, 1, scene.rimLightColor.data());
-        glUniform4fv(mascotAmbientLoc_, 1, scene.ambientTint.data());
-        glUniform4fv(mascotShadowLoc_, 1, scene.shadowTint.data());
-
+        const float pixelScale = 2.0F * tanHalfFov / static_cast<float>(std::max(1, height));
         glBindVertexArray(emptyVao_);
         for (std::uint32_t i = 0; i < mascotCount; ++i) {
             const auto& m = scene.mascots[i];
-            glUniform1i(mascotIdLoc_, m.zodiacIndex);
-            glUniform3f(mascotOriginLoc_, m.position.x, m.position.y + m.lift, m.position.z);
-            glUniform4f(mascotTransformLoc_, m.yawRad, m.scale, m.squash, m.blink);
-            glUniform4f(mascotAnimLoc_, m.energyGlow, m.animPhase, m.earSwing, m.tailWag);
-            glUniform4f(mascotPoseLoc_, m.leftPaw, m.rightPaw, m.mouth, m.lean);
-            glUniform2f(mascotGazeLoc_, m.gazeX, m.gazeY);
-            glUniformMatrix3fv(mascotHeadLoc_, 1, GL_FALSE, headFromBody(m).data());
-            glUniform4fv(mascotPrimaryLoc_, 1, m.primaryColor.data());
-            glUniform4fv(mascotSecondaryLoc_, 1, m.secondaryColor.data());
-            glUniform4fv(mascotAccentLoc_, 1, m.accentColor.data());
-            glUniform4fv(mascotCreamLoc_, 1, m.creamColor.data());
-            glUniform4fv(mascotInkLoc_, 1, m.inkColor.data());
+            const MascotProgram* prog = ensureMascotProgram(m.zodiacIndex);
+            if (!prog) continue;
+
+            glUseProgram(prog->program);
+            glUniformMatrix4fv(prog->viewProjLoc, 1, GL_FALSE, viewProj.m.data());
+            glUniform3f(prog->camPosLoc, scene.cameraPos.x, scene.cameraPos.y, scene.cameraPos.z);
+            glUniform3f(prog->camForwardLoc, camFwd.x, camFwd.y, camFwd.z);
+            glUniform3f(prog->camRightLoc, camRight.x, camRight.y, camRight.z);
+            glUniform3f(prog->camUpLoc, camUp.x, camUp.y, camUp.z);
+            glUniform1f(prog->tanHalfFovLoc, tanHalfFov);
+            glUniform1f(prog->aspectLoc, aspect);
+            glUniform1f(prog->pixelLoc, pixelScale);
+            glUniform1f(prog->timeLoc, scene.time);
+            glUniform1f(prog->isDarkLoc, scene.isDarkTheme);
+            glUniform4fv(prog->keyLightLoc, 1, scene.keyLightColor.data());
+            glUniform4fv(prog->rimLightLoc, 1, scene.rimLightColor.data());
+            glUniform4fv(prog->ambientLoc, 1, scene.ambientTint.data());
+            glUniform4fv(prog->shadowLoc, 1, scene.shadowTint.data());
+            glUniform1i(prog->zeroLoc, 0);
+            glUniform3f(prog->originLoc, m.position.x, m.position.y + m.lift, m.position.z);
+            glUniform4f(prog->transformLoc, m.yawRad, m.scale, m.squash, m.blink);
+            glUniform4f(prog->animLoc, m.energyGlow, m.animPhase, m.earSwing, m.tailWag);
+            glUniform4f(prog->poseLoc, m.leftPaw, m.rightPaw, m.mouth, m.lean);
+            glUniform2f(prog->gazeLoc, m.gazeX, m.gazeY);
+            glUniformMatrix3fv(prog->headLoc, 1, GL_FALSE, headFromBody(m).data());
+            glUniform4fv(prog->primaryLoc, 1, m.primaryColor.data());
+            glUniform4fv(prog->secondaryLoc, 1, m.secondaryColor.data());
+            glUniform4fv(prog->accentLoc, 1, m.accentColor.data());
+            glUniform4fv(prog->creamLoc, 1, m.creamColor.data());
+            glUniform4fv(prog->inkLoc, 1, m.inkColor.data());
             glDrawArrays(GL_TRIANGLES, 0, 3);
         }
     }
@@ -398,12 +450,15 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
 
 void GlZodiacRenderer::destroy() {
     if (shadowProgram_ != 0) glDeleteProgram(shadowProgram_);
-    if (mascotProgram_ != 0) glDeleteProgram(mascotProgram_);
+    for (auto& slot : mascotPrograms_) {
+        if (slot.program != 0) glDeleteProgram(slot.program);
+        slot = {};
+    }
     if (particleProgram_ != 0) glDeleteProgram(particleProgram_);
     if (emptyVao_ != 0) glDeleteVertexArrays(1, &emptyVao_);
     if (particleVbo_ != 0) glDeleteBuffers(1, &particleVbo_);
     if (particleVao_ != 0) glDeleteVertexArrays(1, &particleVao_);
-    shadowProgram_ = mascotProgram_ = particleProgram_ = 0;
+    shadowProgram_ = particleProgram_ = 0;
     emptyVao_ = 0;
     particleVbo_ = particleVao_ = 0;
     particleCount_ = 0;
