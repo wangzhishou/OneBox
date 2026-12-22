@@ -59,12 +59,12 @@ class StreamContentProcessor(
         /** 普通非流式强制刷新的最小节流间隔 */
         const val RENDER_THROTTLE_MS = 48L
 
-        /** 平滑打字机默认帧间隔（约 28fps，兼顾逐字流畅度与列表重建/Markdown 增量解析开销） */
+        /** 平滑打字机默认帧间隔（短文约 28fps，中长文自动降频至 ~15/10fps 以降低列表重建与 GC 压力） */
         private const val TYPEWRITER_FRAME_INTERVAL_MS = 36L
         private const val TYPEWRITER_MEDIUM_LENGTH = 2_000
         private const val TYPEWRITER_LONG_LENGTH = 6_000
-        private const val TYPEWRITER_MEDIUM_FRAME_INTERVAL_MS = 44L
-        private const val TYPEWRITER_LONG_FRAME_INTERVAL_MS = 56L
+        private const val TYPEWRITER_MEDIUM_FRAME_INTERVAL_MS = 64L
+        private const val TYPEWRITER_LONG_FRAME_INTERVAL_MS = 96L
 
         /**
          * 网络流已结束（Completed）但仍有缓冲积压（如国内输出审核整包返回或快模型粘包）时的
@@ -340,30 +340,35 @@ class StreamContentProcessor(
      * - 可响应协程取消（用户点停止 / 切会话 / 返回），取消时立即停止吐字协程。
      */
     suspend fun drainTypewriter() {
-        val hasBacklog = synchronized(bufferLock) {
-            displayedAnswerLength < answerBuffer.length ||
+        val job = synchronized(bufferLock) {
+            val hasBacklog = displayedAnswerLength < answerBuffer.length ||
                 displayedReasoningLength < reasoningBuffer.length
+            if (!hasBacklog) {
+                val current = typewriterJob
+                typewriterDraining = false
+                typewriterDrainDeadlineMs = 0L
+                typewriterJob = null
+                current?.cancel()
+                return
+            }
+            typewriterDrainDeadlineMs = System.currentTimeMillis() + TYPEWRITER_MAX_DRAIN_MS
+            typewriterDraining = true
+            ensureTypewriterRunningLocked()
         }
-        if (!hasBacklog) {
-            stopTypewriter()
-            return
-        }
-        typewriterDrainDeadlineMs = System.currentTimeMillis() + TYPEWRITER_MAX_DRAIN_MS
-        typewriterDraining = true
-        val job = ensureTypewriterRunning()
         typewriterSignal.trySend(Unit)
         try {
             job.join()
         } finally {
-            stopTypewriter()
+            // 仅清理本次 drain 捕获到的 job，避免跨代际误杀新一轮刚启动的吐字协程
+            stopTypewriterIfCurrent(job)
         }
     }
 
     /** 立即停止吐字协程并重置收尾状态（切会话、取消、出错、重试或销毁时调用）。 */
     fun stopTypewriter() {
-        typewriterDraining = false
-        typewriterDrainDeadlineMs = 0L
         val jobToCancel = synchronized(bufferLock) {
+            typewriterDraining = false
+            typewriterDrainDeadlineMs = 0L
             val current = typewriterJob
             typewriterJob = null
             current
@@ -371,12 +376,27 @@ class StreamContentProcessor(
         jobToCancel?.cancel()
     }
 
+    private fun stopTypewriterIfCurrent(expectedJob: Job) {
+        val jobToCancel = synchronized(bufferLock) {
+            if (typewriterJob !== expectedJob) return
+            typewriterDraining = false
+            typewriterDrainDeadlineMs = 0L
+            typewriterJob = null
+            expectedJob
+        }
+        jobToCancel.cancel()
+    }
+
     private fun ensureTypewriterRunning(): Job = synchronized(bufferLock) {
+        ensureTypewriterRunningLocked()
+    }
+
+    private fun ensureTypewriterRunningLocked(): Job {
         val existing = typewriterJob
         if (existing != null && existing.isActive) {
-            return@synchronized existing
+            return existing
         }
-        sharedState.componentScope.launch(Dispatchers.Default) {
+        return sharedState.componentScope.launch(Dispatchers.Default) {
             runTypewriterLoop()
         }.also { launched ->
             typewriterJob = launched
@@ -563,18 +583,18 @@ class StreamContentProcessor(
         val hasReasoningBuffer = synchronized(bufferLock) { displayedReasoningLength > 0 }
         val newUiModels = messagesCopy.flatMap { message ->
             val isStreaming = message.uId == MessageUIState.STREAMING.value
+            val cacheable = !isStreaming && message.uId > 0 && message.id > 0
             // uId 决定消息的渲染形态(NORMAL / ERROR / ...); 错误态必须与流式/正常态分开缓存,
             // 否则本轮流式期间生成的 RobotContent 会被错误消息复用, 错误卡片退化成一坨纯文本.
-            //
-            // 键里必须带上内容本身: cid 由每轮流式响应写入, 同一行会在 stream→normal 间来回切,
-            // 且不同轮次可能落到同一个 cid 上; 只用 cid+uId 做键时, 一轮结束后会命中"这行还是
-            // 短文本时"缓存的模型, 气泡正文/深度思考/token 数会整段回退到上一轮的样子。
-            val cacheKey = "${message.completionId}_${message.role}_${message.uId}_" +
-                "${if (showExpandedReasoning) 1 else 0}_${message.hashCode()}"
+            // 流式消息不进缓存，直接跳过 cacheKey 与全量字符串 hashCode() 计算。
+            val cacheKey = if (cacheable) {
+                "${message.completionId}_${message.role}_${message.uId}_" +
+                    "${if (showExpandedReasoning) 1 else 0}_${message.hashCode()}"
+            } else {
+                null
+            }
 
-            if (!isStreaming && message.uId > 0 && message.id > 0 &&
-                cachedMessageUiModels.containsKey(cacheKey)
-            ) {
+            if (cacheKey != null && cachedMessageUiModels.containsKey(cacheKey)) {
                 cachedMessageUiModels[cacheKey]!!
             } else {
                 val uiModels = MessageUiModel.fromMessage(
@@ -599,7 +619,7 @@ class StreamContentProcessor(
                 } else {
                     uiModels
                 }
-                if (!isStreaming && message.uId > 0 && message.id > 0) {
+                if (cacheKey != null) {
                     cachedMessageUiModels[cacheKey] = finalUiModels
                 }
                 finalUiModels

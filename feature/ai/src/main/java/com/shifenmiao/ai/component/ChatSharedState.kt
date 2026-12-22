@@ -37,6 +37,9 @@ import kotlin.coroutines.CoroutineContext
  *
  * 线程安全说明：
  * - MutableStateFlow 本身是线程安全的（原子写 + conflated 语义）
+ * - [MessageEntity.uId] 是 `@Ignore` 体属性、不参与 data class `equals()`：仅翻转 `uId` 时
+ *   `MutableStateFlow` 不会发射新的流通知，调用方应通过 `.value` 读取并由 `StreamContentProcessor`
+ *   统一驱动 `_messageUiModels` 渲染，勿依赖直接 collect `answerMessageEntity` 感知纯 `uId` 翻转
  * - [messages] 是普通 MutableList，必须通过 [mutateMessages] / [getMessagesSnapshot] 访问
  * - [componentScope] 和 [ioDispatcher] 是不可变的，无需同步
  */

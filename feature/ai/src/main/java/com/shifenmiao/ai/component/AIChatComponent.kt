@@ -1138,6 +1138,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         allowToolCalls: Boolean = true,
         agentFollowUp: Boolean = false,
     ) {
+        if (chatGeneration.get() != generation) return
         streamContentProcessor.recordChunkReceived()
 
         if (chatUIState.value.pageState == PageState.ERROR) return
@@ -1336,8 +1337,9 @@ open class AIChatComponent @AssistedInject internal constructor(
             if (exitAfterCancel) onCancelledImmediately?.invoke()
             return false
         }
-        // 已生成内容（answer 或 reasoning）时才弹确认弹窗；刚发请求尚无内容时直接取消
-        val hasContent = _answerMessageEntity.value.answer.isNotBlank()
+        // 已生成内容（含尚在吐字缓冲区内的积压）时才弹确认弹窗；刚发请求尚无内容时直接取消
+        val hasContent = streamContentProcessor.hasAnyStreamContent()
+            || _answerMessageEntity.value.answer.isNotBlank()
             || _answerMessageEntity.value.reasoningContent.isNotBlank()
         return if (hasContent) {
             pendingExitOnCancel = exitAfterCancel
