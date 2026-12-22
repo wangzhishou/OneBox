@@ -1309,7 +1309,7 @@ private fun LoanPaymentDialog(loan: LoanTrackerLoan, row: LoanTrackerInstallment
                     parsedDate.isBefore(loan.startDate) -> error = "Payment date cannot be before the loan start date."
                     else -> onSave(parsedAmount, parsedDate, note.trim())
                 }
-            }) { Text("Mark Paid") }
+            }) { Text(if (parsePaise(amount) == row.remainingAmountPaise) "Mark Paid" else "Save Partial Payment") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
