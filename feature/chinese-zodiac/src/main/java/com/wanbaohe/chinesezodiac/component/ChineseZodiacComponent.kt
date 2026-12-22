@@ -10,7 +10,6 @@ import com.wanbaohe.chinesezodiac.model.ChineseZodiacUiState
 import com.wanbaohe.chinesezodiac.model.ZodiacAiDirectorCue
 import com.wanbaohe.chinesezodiac.model.ZodiacAiDirectorStatus
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacService
-import com.wanbaohe.core.interfaces.chinesezodiac.WuXingElement
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.engine.android.EngineController
@@ -39,8 +38,8 @@ private const val CMD_RESET_CAMERA = 262
 private const val CMD_TRIGGER_INTERACT = 263
 
 /**
- * 十二生肖 3D 干支浑天仪主组件：
- * 协调原生 OpenGL ES 3.0 萌酷 3D 生肖引擎、干支立春查询、三合六合六冲 3D 法阵、双人合盘与 AI 反向控屏。
+ * 十二生肖 3D 主组件：
+ * 协调原生 3D 生肖引擎、干支立春查询、三合六合六冲关系、双人合盘与 AI 反向控屏。
  */
 class ChineseZodiacComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -92,7 +91,6 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
                 activeZodiac = initZodiac,
                 partnerZodiac = initPartner,
                 yearInfo = initYearInfo,
-                activeElement = initYearInfo.naYinElement,
                 synastry = initSynastry,
             )
         )
@@ -129,7 +127,6 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         val next = _uiState.value.copy(
             activeZodiac = profile,
             yearInfo = yearInfo,
-            activeElement = yearInfo.naYinElement,
             synastry = service.computeSynastry(profile.index, _uiState.value.partnerZodiac.index, yearInfo.naYinElement),
         )
         _uiState.value = next
@@ -141,7 +138,7 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         val cur = _uiState.value
         val next = cur.copy(
             partnerZodiac = partner,
-            synastry = service.computeSynastry(cur.activeZodiac.index, partner.index, cur.activeElement),
+            synastry = service.computeSynastry(cur.activeZodiac.index, partner.index, cur.yearInfo.naYinElement),
             synastryPickerVisible = false,
             mode = ZodiacStageMode.SYNASTRY,
         )
@@ -157,7 +154,6 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
             activeZodiac = cur.partnerZodiac,
             partnerZodiac = cur.activeZodiac,
             yearInfo = nextYearInfo,
-            activeElement = nextYearInfo.naYinElement,
             synastry = service.computeSynastry(cur.partnerZodiac.index, cur.activeZodiac.index, nextYearInfo.naYinElement),
         )
         _uiState.value = next
@@ -170,7 +166,6 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         val next = cur.copy(
             activeZodiac = info.zodiac,
             yearInfo = info,
-            activeElement = info.naYinElement,
             synastry = service.computeSynastry(info.zodiac.index, cur.partnerZodiac.index, info.naYinElement),
         )
         _uiState.value = next
@@ -183,7 +178,6 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         val next = cur.copy(
             activeZodiac = info.zodiac,
             yearInfo = info,
-            activeElement = info.naYinElement,
             synastry = service.computeSynastry(info.zodiac.index, cur.partnerZodiac.index, info.naYinElement),
             birthPickerVisible = false,
         )
@@ -207,13 +201,6 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
             else -> cur
         }
         _uiState.value = next
-        pushStateToNative(next)
-    }
-
-    fun selectElementParticle(element: WuXingElement) {
-        val next = _uiState.value.copy(activeElement = element)
-        _uiState.value = next
-        pushStateToNative(next)
     }
 
     fun toggleAudio() {
@@ -341,13 +328,10 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
     }
 
     private fun pushStateToNative(state: ChineseZodiacUiState) {
-        val buf = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN)
+        val buf = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
             .putInt(state.mode.ordinal)
             .putInt(state.activeZodiac.index)
             .putInt(state.partnerZodiac.index)
-            .putInt(state.activeElement.nativeIndex)
-            .putInt(state.relationMask)
-            .putInt(state.synastry.overallScore)
         engineController.dispatchPayload(CMD_SET_STATE, buf.array())
     }
 

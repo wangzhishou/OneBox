@@ -2798,5 +2798,5 @@
     <string name="constellation_title">3D 별자리 천구</string>
     <string name="constellation_description">실제 광년 깊이의 전체 화면 3D 별자리, 황도 12궁 링, 듀얼 궁합 중력장, 동양 28수 전환, 자이로 별자리 탐색, AI 실시간 연출 해설.</string>
     <string name="chinese_zodiac_title">3D 십이지신·띠</string>
-    <string name="chinese_zodiac_description">투명 배경 3D 십이지신 피규어, 간지 혼천의, 입춘 기준 정확한 띠 조회, 삼합·육합·육충 3D 진법, 듀얼 궁합, 5음계 사운드와 AI 실시간 해설.</string>
+    <string name="chinese_zodiac_description">투명 배경 3D 십이지신 피규어, 간지 연주, 입춘 기준 정확한 띠 조회, 삼합·육합·육충 방위판, 듀얼 궁합, 5음계 사운드와 AI 실시간 해설.</string>
 </resources>

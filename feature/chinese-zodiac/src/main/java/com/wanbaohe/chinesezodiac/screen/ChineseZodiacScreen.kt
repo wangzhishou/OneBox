@@ -45,6 +45,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.chinesezodiac.R
 import com.wanbaohe.chinesezodiac.component.ChineseZodiacComponent
 import com.wanbaohe.chinesezodiac.ui.BirthZodiacPickerSheet
+import com.wanbaohe.chinesezodiac.ui.BranchDial
+import com.wanbaohe.chinesezodiac.ui.BranchDialLines
 import com.wanbaohe.chinesezodiac.ui.SynastryZodiacPickerSheet
 import com.wanbaohe.chinesezodiac.ui.ZodiacAiPanel
 import com.wanbaohe.chinesezodiac.ui.ZodiacBottomDock
@@ -57,10 +59,10 @@ import com.wanbaohe.engine.android.surface.GameSurface
 import kotlin.math.abs
 
 /**
- * 全屏透明背景 C++ 3D 十二生肖干支浑天仪页面：
- * - 背景 100% 透明，实时透出 OneBox 动态主题壁纸/渐变
- * - 3D 萌酷生肖潮玩雕塑、干支浑天罗盘与五行粒子全量驱动自 `MaterialTheme.colorScheme`
- * - 支持 360° 抛转、双指缩放、点击萌兽互动蹦跳 + 五声音阶音效、三合六合六冲 3D 法阵、双人合盘与 AI 反向控屏
+ * 3D 十二生肖页面：
+ * - 透明 3D 画布只放生肖与接触阴影，透出 OneBox 主题壁纸
+ * - 干支全部由 Compose 文字承载：年柱字牌、十二支方位盘、干支字尺
+ * - 支持 360° 抛转、双指缩放、点击互动、双人合盘与 AI 反向控屏
  */
 @Composable
 fun ChineseZodiacScreen(
@@ -144,6 +146,11 @@ fun ChineseZodiacScreen(
         },
         background = {
             Box(modifier = Modifier.fillMaxSize()) {
+                val showDial = state.mode == ZodiacStageMode.RELATIONS
+                AnimatedVisibility(visible = showDial, enter = fadeIn(), exit = fadeOut()) {
+                    BranchDialLines(state = state)
+                }
+
                 GameSurface(
                     controller = component.engineController,
                     modifier = Modifier.fillMaxSize(),
@@ -166,6 +173,14 @@ fun ChineseZodiacScreen(
                         immersiveState.toggle()
                     },
                 )
+
+                AnimatedVisibility(visible = showDial, enter = fadeIn(), exit = fadeOut()) {
+                    BranchDial(
+                        state = state,
+                        zodiacs = component.allZodiacs,
+                        onSelect = component::selectZodiac,
+                    )
+                }
             }
         },
         foreground = {
@@ -213,7 +228,6 @@ fun ChineseZodiacScreen(
                         onSelectZodiac = component::selectZodiac,
                         onToggleRelationFlag = component::toggleRelationFlag,
                         onSelectYear = component::selectYear,
-                        onSelectElement = component::selectElementParticle,
                         onOpenPartnerPicker = { component.setSynastryPickerVisible(true) },
                         onSwapSynastry = component::swapSynastryPair,
                         onOpenAiPanel = { component.setAiSheetVisible(true) },

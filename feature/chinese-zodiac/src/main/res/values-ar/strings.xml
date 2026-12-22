@@ -12,7 +12,6 @@
     <string name="cz_birth_solar_date_label">Solar Birth Date</string>
     <string name="cz_lichun_note_fmt">Solar Term LiChun in %1$d falls on Feb %2$d/%3$d; dates before LiChun belong to the previous Gan-Zhi year.</string>
     <string name="cz_lichun_adjusted_badge">Before %1$d LiChun (%2$d/%3$d) · Shown as %4$d Gan-Zhi</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s · %3$s · %4$s</string>
     <string name="cz_relations_summary_fmt">San-He: %1$s · Liu-He: %2$s · Clash: %3$s</string>
     <string name="cz_relation_sanhe">San-He Trio</string>
     <string name="cz_relation_liuhe">Liu-He Bond</string>
@@ -32,7 +31,7 @@
     <string name="cz_detail_relations_title">San-He · Liu-He · Clash</string>
     <string name="cz_detail_years_title">Representative Years</string>
     <string name="cz_ai_panel_title">AI Zodiac Guide</string>
-    <string name="cz_ai_thinking">Channeling 3D astrolabe…</string>
+    <string name="cz_ai_thinking">جارٍ قراءة السيقان والفروع…</string>
     <string name="cz_ai_input_hint">Ask about traits, Five Elements, or compatibility…</string>
     <string name="cz_ai_send">Send</string>
     <string name="cz_prompt_personality">Interpret my mascot traits</string>

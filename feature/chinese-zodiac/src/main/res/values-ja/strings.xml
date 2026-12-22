@@ -12,7 +12,6 @@
     <string name="cz_birth_solar_date_label">西暦生年月日</string>
     <string name="cz_lichun_note_fmt">%1$d年の立春は%2$d月%3$d日です。立春前は前年の干支として判定されます。</string>
     <string name="cz_lichun_adjusted_badge">%1$d年立春（%2$d/%3$d）以前・%4$d年干支として表示</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s年 · %3$s · %4$s</string>
     <string name="cz_relations_summary_fmt">三合：%1$s · 六合：%2$s · 六衝：%3$s</string>
     <string name="cz_relation_sanhe">三合</string>
     <string name="cz_relation_liuhe">六合</string>
@@ -32,7 +31,7 @@
     <string name="cz_detail_relations_title">三合・六合・六衝</string>
     <string name="cz_detail_years_title">該当する年</string>
     <string name="cz_ai_panel_title">AI 干支ガイド</string>
-    <string name="cz_ai_thinking">3D渾天儀を駆動中…</string>
+    <string name="cz_ai_thinking">干支を読み解いています…</string>
     <string name="cz_ai_input_hint">性格や五行、相性について質問…</string>
     <string name="cz_ai_send">送信</string>
     <string name="cz_prompt_personality">この干支の性格と強みを教えて</string>

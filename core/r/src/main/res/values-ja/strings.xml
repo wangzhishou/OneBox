@@ -2798,5 +2798,5 @@
     <string name="constellation_title">3D 星座・星空</string>
     <string name="constellation_description">本物の光年奥行きを描く全画面3D星空、黄道十二宮リング、相性引力フィールド、二十八宿切替、ジャイロ星空探索、AI連動解説。</string>
     <string name="chinese_zodiac_title">3D 十二支・干支</string>
-    <string name="chinese_zodiac_description">透明背景の3D干支マスコット、干支渾天儀、立春基準の精密判定、三合・六合・六衝3D陣、相性診断、五音階サウンドとAIライブ解説。</string>
+    <string name="chinese_zodiac_description">透明背景の3D干支マスコット、干支の年柱、立春基準の精密判定、三合・六合・六衝の方位盤、相性診断、五音階サウンドとAIライブ解説。</string>
 </resources>

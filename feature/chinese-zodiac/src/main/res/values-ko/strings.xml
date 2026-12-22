@@ -12,7 +12,6 @@
     <string name="cz_birth_solar_date_label">양력 생년월일</string>
     <string name="cz_lichun_note_fmt">%1$d년 입춘은 %2$d월 %3$d일이며, 입춘 이전 출생은 전년 간지 띠로 계산됩니다.</string>
     <string name="cz_lichun_adjusted_badge">%1$d년 입춘(%2$d/%3$d) 이전 · %4$d 간지년 기준</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s · %3$s · %4$s</string>
     <string name="cz_relations_summary_fmt">삼합: %1$s · 육합: %2$s · 육충: %3$s</string>
     <string name="cz_relation_sanhe">삼합</string>
     <string name="cz_relation_liuhe">육합</string>
@@ -32,7 +31,7 @@
     <string name="cz_detail_relations_title">삼합 · 육합 · 육충</string>
     <string name="cz_detail_years_title">대표 연도</string>
     <string name="cz_ai_panel_title">AI 십이지신 가이드</string>
-    <string name="cz_ai_thinking">3D 혼천의 연산 중…</string>
+    <string name="cz_ai_thinking">간지를 풀이하는 중…</string>
     <string name="cz_ai_input_hint">성격, 오행, 궁합에 대해 물어보세요…</string>
     <string name="cz_ai_send">전송</string>
     <string name="cz_prompt_personality">Interpret my mascot traits</string>

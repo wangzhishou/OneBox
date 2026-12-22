@@ -13,7 +13,6 @@
     <string name="cz_birth_solar_date_label">公历出生日期</string>
     <string name="cz_lichun_note_fmt">%1$d 年立春为 %2$d 月 %3$d 日，立春前出生按上一年干支生肖计算。</string>
     <string name="cz_lichun_adjusted_badge">早于 %1$d 年立春（%2$d/%3$d）· 已按 %4$d 干支年归属</string>
-    <string name="cz_header_subtitle_fmt">%1$d %2$s年 · %3$s · %4$s</string>
 
     <string name="cz_relations_summary_fmt">三合：%1$s · 六合：%2$s · 六冲：%3$s</string>
     <string name="cz_relation_sanhe">三合贵人</string>
@@ -37,7 +36,7 @@
     <string name="cz_detail_years_title">代表年份</string>
 
     <string name="cz_ai_panel_title">AI 生肖文化解读</string>
-    <string name="cz_ai_thinking">正在驱动 3D 干支浑天仪…</string>
+    <string name="cz_ai_thinking">正在解读干支…</string>
     <string name="cz_ai_input_hint">问问性格特质、纳音五行或合盘建议…</string>
     <string name="cz_ai_send">发送</string>
     <string name="cz_prompt_personality">解读我的生肖性格与优势</string>

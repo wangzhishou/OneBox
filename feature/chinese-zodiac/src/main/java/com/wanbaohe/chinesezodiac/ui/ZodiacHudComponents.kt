@@ -6,13 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -35,7 +31,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 import com.wanbaohe.chinesezodiac.R
 import com.wanbaohe.chinesezodiac.model.ChineseZodiacUiState
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacProfile
-import com.wanbaohe.core.interfaces.chinesezodiac.WuXingElement
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -68,7 +63,7 @@ internal fun ZodiacGlassPanel(
 }
 
 /**
- * 上方悬浮紧凑信息头卡：展示当前生肖、地支时辰、干支纳音五行，点击直达完整百科或切换合盘伴侣。
+ * 上方信息头卡：年柱字牌（合盘时为双方地支）+ 生肖、纳音与时辰，点击直达百科或切换合盘伴侣。
  */
 @Composable
 internal fun ZodiacStageHeader(
@@ -88,7 +83,7 @@ internal fun ZodiacStageHeader(
         ZodiacGlassPanel(
             style = GlassStyle.Regular,
             shape = RoundedCornerShape(24.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(start = 10.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
@@ -97,11 +92,16 @@ internal fun ZodiacStageHeader(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (state.mode == ZodiacStageMode.SYNASTRY) {
+                    SynastryBranches(first = z, second = state.partnerZodiac)
+                } else {
+                    YearPillar(info = info)
+                }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     if (state.mode == ZodiacStageMode.SYNASTRY) {
                         Row(
@@ -142,7 +142,7 @@ internal fun ZodiacStageHeader(
                                 color = colorScheme.onSurface,
                             )
                             Text(
-                                text = "${z.earthlyBranch} · ${stringResource(zodiacTitleRes(z.index))}",
+                                text = stringResource(zodiacTitleRes(z.index)),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colorScheme.primary,
                                 maxLines = 1,
@@ -150,13 +150,7 @@ internal fun ZodiacStageHeader(
                             )
                         }
                         Text(
-                            text = stringResource(
-                                R.string.cz_header_subtitle_fmt,
-                                info.effectiveYear,
-                                info.ganZhi,
-                                stringResource(naYinNameRes(info.naYinKey)),
-                                z.doubleHourRange,
-                            ),
+                            text = "${info.effectiveYear} · ${stringResource(naYinNameRes(info.naYinKey))} · ${z.doubleHourRange}",
                             style = MaterialTheme.typography.labelSmall,
                             color = colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -164,7 +158,6 @@ internal fun ZodiacStageHeader(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     imageVector = Icons.Outlined.LineChevronRight,
                     contentDescription = null,
@@ -199,7 +192,7 @@ internal fun ZodiacStageHeader(
 }
 
 /**
- * 底部控制坞：按当前模式动态展示法阵开关 / 合盘仪表 / 年历滑块 + 12 生肖横滑条 + 4 模式切换与 AI 解读按钮。
+ * 底部控制坞：按模式展示关系开关 / 合盘仪表 / 干支字尺，舞台与合盘附十二地支横条，底行为模式切换与 AI 解读。
  */
 @Composable
 internal fun ZodiacBottomDock(
@@ -209,7 +202,6 @@ internal fun ZodiacBottomDock(
     onSelectZodiac: (Int) -> Unit,
     onToggleRelationFlag: (Int) -> Unit,
     onSelectYear: (Int) -> Unit,
-    onSelectElement: (WuXingElement) -> Unit,
     onOpenPartnerPicker: () -> Unit,
     onSwapSynastry: () -> Unit,
     onOpenAiPanel: () -> Unit,
@@ -222,35 +214,10 @@ internal fun ZodiacBottomDock(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         when (state.mode) {
-            ZodiacStageMode.STAGE -> {
-                // 舞台模式：五行灵气粒子快捷切换胶囊
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    items(WuXingElement.entries, key = { it.name }, contentType = { "element" }) { elem ->
-                        val selected = elem == state.activeElement
-                        ZodiacGlassPanel(
-                            style = if (selected) GlassStyle.Thick else GlassStyle.Thin,
-                            shape = CircleShape,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable { onSelectElement(elem) },
-                        ) {
-                            Text(
-                                text = stringResource(wuXingNameRes(elem)),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (selected) colorScheme.primary else colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
+            ZodiacStageMode.STAGE -> Unit
 
             ZodiacStageMode.RELATIONS -> {
-                // 合冲法阵模式：三合 / 六合 / 六冲 3D 能量阵图层开关 + 贵人/相冲速览
+                // 三合 / 六合 / 六冲连线开关，配色与方位盘一致
                 ZodiacGlassPanel(
                     style = GlassStyle.Medium,
                     shape = RoundedCornerShape(20.dp),
@@ -265,18 +232,21 @@ internal fun ZodiacBottomDock(
                             RelationToggleChip(
                                 label = stringResource(R.string.cz_relation_sanhe),
                                 active = state.showSanHe,
+                                role = BranchRole.SAN_HE,
                                 onClick = { onToggleRelationFlag(1) },
                                 modifier = Modifier.weight(1f),
                             )
                             RelationToggleChip(
                                 label = stringResource(R.string.cz_relation_liuhe),
                                 active = state.showLiuHe,
+                                role = BranchRole.LIU_HE,
                                 onClick = { onToggleRelationFlag(2) },
                                 modifier = Modifier.weight(1f),
                             )
                             RelationToggleChip(
                                 label = stringResource(R.string.cz_relation_liuchong),
                                 active = state.showLiuChong,
+                                role = BranchRole.LIU_CHONG,
                                 onClick = { onToggleRelationFlag(4) },
                                 modifier = Modifier.weight(1f),
                             )
@@ -314,7 +284,7 @@ internal fun ZodiacBottomDock(
             }
 
             ZodiacStageMode.TIMELINE -> {
-                // 1900–2100 六十甲子时光滑块
+                // 干支字尺 + 1900–2100 年份滑块
                 ZodiacGlassPanel(
                     style = GlassStyle.Medium,
                     shape = RoundedCornerShape(20.dp),
@@ -339,6 +309,12 @@ internal fun ZodiacBottomDock(
                                 color = colorScheme.tertiary,
                             )
                         }
+                        GanZhiRuler(
+                            info = state.yearInfo,
+                            zodiacs = allZodiacs,
+                            onSelectYear = onSelectYear,
+                            onSelectZodiac = onSelectZodiac,
+                        )
                         GlassCustomSlider(
                             value = state.yearInfo.effectiveYear.toFloat(),
                             onValueChange = { onSelectYear(it.roundToInt()) },
@@ -350,40 +326,13 @@ internal fun ZodiacBottomDock(
             }
         }
 
-        // 12 生肖横滑快选条
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            items(allZodiacs, key = { it.index }, contentType = { "zodiac_chip" }) { z ->
-                val selected = z.index == state.activeZodiac.index
-                ZodiacGlassPanel(
-                    style = if (selected) GlassStyle.Thick else GlassStyle.Thin,
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onSelectZodiac(z.index) },
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = z.earthlyBranch,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (selected) colorScheme.tertiary else colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = stringResource(zodiacNameRes(z.index)),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) colorScheme.primary else colorScheme.onSurface,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
+        // 方位盘与字尺本身就能点选，只有另外两种模式需要横条
+        if (state.mode == ZodiacStageMode.STAGE || state.mode == ZodiacStageMode.SYNASTRY) {
+            BranchRail(
+                zodiacs = allZodiacs,
+                activeIndex = state.activeZodiac.index,
+                onSelect = onSelectZodiac,
+            )
         }
 
         // 底行：4 模式分段器 + AI 控屏解读按钮
@@ -445,6 +394,7 @@ internal fun ZodiacBottomDock(
 private fun RelationToggleChip(
     label: String,
     active: Boolean,
+    role: BranchRole,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -465,7 +415,7 @@ private fun RelationToggleChip(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                color = if (active) colorScheme.primary else colorScheme.onSurfaceVariant,
+                color = if (active) colorScheme.relationColor(role) else colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

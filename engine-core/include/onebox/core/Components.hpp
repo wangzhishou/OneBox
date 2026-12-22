@@ -257,32 +257,6 @@ struct Starfield3DScene {
     std::vector<StarPoint3D> particles;
 };
 
-struct ZodiacVertex3D {
-    float px = 0.0F;
-    float py = 0.0F;
-    float pz = 0.0F;
-    float nx = 0.0F;
-    float ny = 1.0F;
-    float nz = 0.0F;
-    float r = 1.0F;
-    float g = 1.0F;
-    float b = 1.0F;
-    float roughness = 0.35F;
-    float emissive = 0.0F;
-    float rimStrength = 0.6F;
-};
-
-struct ZodiacLine3D {
-    float x = 0.0F;
-    float y = 0.0F;
-    float z = 0.0F;
-    float r = 1.0F;
-    float g = 1.0F;
-    float b = 1.0F;
-    float a = 1.0F;
-    float width = 2.5F;
-};
-
 struct ZodiacParticle3D {
     float x = 0.0F;
     float y = 0.0F;
@@ -344,12 +318,7 @@ struct Zodiac3DScene {
     std::uint32_t mascotCount = 0;
     std::array<ZodiacMascotDesc, kMaxMascots> mascots{};
 
-    std::uint64_t meshRevision = 0;
-    std::vector<ZodiacVertex3D> meshVertices;
-    std::vector<std::uint32_t> meshIndices;
-
-    std::uint64_t linesRevision = 0;
-    std::vector<ZodiacLine3D> lines;
+    float floorY = -0.917F;      // 接触阴影所在的地面高度
 
     std::uint64_t particlesRevision = 0;
     std::vector<ZodiacParticle3D> particles;

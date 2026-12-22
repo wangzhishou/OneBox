@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "ZodiacMascotAnimator.hpp"
-#include "ZodiacMeshBuilder.hpp"
+#include "ZodiacPalette.hpp"
 #include "onebox/core/Components.hpp"
 #include "onebox/core/EngineContext.hpp"
 #include "onebox/core/Game.hpp"
@@ -18,9 +18,11 @@ namespace {
 constexpr float kPi = 3.14159265358979323846F;
 constexpr float kTau = 6.28318530717958647692F;
 constexpr float kPairOffset = 0.70F;
-constexpr float kPlinthTop = 0.063F;   // 台面高出罗盘基准的距离
+constexpr float kFloorY = -0.917F;     // 地面高度，脚底与接触阴影共用
 constexpr float kMascotSole = 0.86F;   // 模型原点到脚底的距离
-constexpr int kAmbientParticleCount = 112;
+constexpr float kMascotScale = 1.06F;
+constexpr float kPairScale = 0.89F;
+constexpr float kMascotMiddle = 0.912F; // 脚底到外形中心的距离（单位缩放）
 constexpr int kBurstParticleCount = 96;
 
 // 模型釉色与背光侧的深釉色。与当前主题调和后传给着色器，保留动物的固有色。
@@ -45,7 +47,7 @@ constexpr std::array<Glaze, 12> kGlazes{{
 }};
 
 enum class ZodiacCommand : std::uint32_t {
-    SetState = 256,        // int32[6]: mode(0..3), activeZodiac(0..11), partnerZodiac(0..11), element(0..4), relationMask, synastryScore(0..100)
+    SetState = 256,        // int32[3]: mode(0..3), activeZodiac(0..11), partnerZodiac(0..11)
     OrbitDelta = 257,      // float[3]: deltaYaw, deltaPitch, zoomFactor
     GyroTilt = 258,        // float[2]: tiltX, tiltY
     SetTheme = 259,        // float[28]: 9 * rgb + isDark (112 bytes)
@@ -60,16 +62,6 @@ constexpr std::array<float, 8> kPentatonicHz{
     523.25F, 587.33F, 659.25F, 783.99F, 880.00F, 1046.50F, 1174.66F, 1318.51F,
 };
 
-struct AmbientParticle {
-    float angle = 0.0F;
-    float radius = 1.0F;
-    float height = 0.0F;
-    float speed = 0.5F;
-    float phase = 0.0F;
-    float size = 1.0F;
-    int shape = 0;
-};
-
 struct BurstParticle {
     Vec3 pos{0.0F, 0.0F, 0.0F};
     Vec3 vel{0.0F, 0.0F, 0.0F};
@@ -82,9 +74,6 @@ struct SceneState {
     int mode = 0;           // 0=Stage, 1=Relations, 2=Synastry, 3=Timeline
     int activeZodiac = 4;   // 默认辰龙
     int partnerZodiac = 8;  // 默认申猴（三合贵人）
-    int element = 0;        // 0=木, 1=火, 2=土, 3=金, 4=水
-    int relationMask = 0x7; // bit0=SanHe, bit1=LiuHe, bit2=LiuChong
-    int synastryScore = 92;
     bool audioEnabled = true;
     bool paused = false;
 
@@ -97,12 +86,6 @@ struct SceneState {
     float targetZoom = 1.0F;
     float gyroTiltX = 0.0F;
     float gyroTiltY = 0.0F;
-
-    // 罗盘平滑旋转状态
-    float outerRingAngle = 0.0F;
-    float targetOuterAngle = 0.0F;
-    float middleRingAngle = 0.0F;
-    float innerRingAngle = 0.0F;
 
     // 萌兽趣味动画状态
     float time = 0.0F;
@@ -126,7 +109,6 @@ struct SceneState {
     ZodiacThemePalette targetTheme{};
     bool themeInitialized = false;
 
-    std::vector<AmbientParticle> ambient;
     std::vector<BurstParticle> bursts;
 };
 
@@ -178,20 +160,6 @@ void spawnBurst(SceneState& st, float strength = 1.0F) {
     }
 }
 
-void initAmbientParticles(SceneState& st) {
-    st.ambient.resize(kAmbientParticleCount);
-    for (int i = 0; i < kAmbientParticleCount; ++i) {
-        auto& p = st.ambient[i];
-        p.angle = hashFloat(i * 13 + 1) * kTau;
-        p.radius = 0.92F + hashFloat(i * 23 + 3) * 1.88F;
-        p.height = -0.95F + hashFloat(i * 31 + 5) * 2.55F;
-        p.speed = (0.22F + hashFloat(i * 41 + 7) * 0.55F) * (i % 3 == 0 ? -1.0F : 1.0F);
-        p.phase = hashFloat(i * 59 + 11) * kTau;
-        p.size = 0.26F + hashFloat(i * 67 + 13) * 0.63F;
-        p.shape = (i % 5 == 0) ? 1 : ((i % 13 == 0) ? 2 : 0);
-    }
-}
-
 void lerpPalette(ZodiacThemePalette& cur, const ZodiacThemePalette& target, float t) {
     cur.primary = mixRgb(cur.primary, target.primary, t);
     cur.onPrimary = mixRgb(cur.onPrimary, target.onPrimary, t);
@@ -205,253 +173,9 @@ void lerpPalette(ZodiacThemePalette& cur, const ZodiacThemePalette& target, floa
     cur.isDark += (target.isDark - cur.isDark) * t;
 }
 
-void pushLine(
-    std::vector<ZodiacLine3D>& lines,
-    const Vec3& a,
-    const Vec3& b,
-    const Rgb& color,
-    float alpha,
-    float width
-) {
-    lines.push_back(ZodiacLine3D{a.x, a.y, a.z, color[0], color[1], color[2], alpha, width});
-    lines.push_back(ZodiacLine3D{b.x, b.y, b.z, color[0], color[1], color[2], alpha, width});
-}
-
-Vec3 plaquePos(int index, float outerAngle, float radius, float y) {
-    const float a = outerAngle + kTau * static_cast<float>(index) / 12.0F;
-    return {std::sin(a) * radius, y, std::cos(a) * radius};
-}
-
-// 星盘背环始终落在物体后方。以真实相机位置建立正交基，转动和俯视时都不会切过脸部。
-void buildHalo(const SceneState& st, const Vec3& camera, std::vector<ZodiacLine3D>& lines) {
-    if (st.mode == 1 || st.mode == 2) return;
-    const float yaw = std::atan2(camera.x, camera.z);
-    const float pitch = std::atan2(camera.y, std::hypot(camera.x, camera.z));
-    const float cy = std::cos(yaw), sy = std::sin(yaw);
-    const float cp = std::cos(pitch), sp = std::sin(pitch);
-    const Vec3 right{cy, 0.0F, -sy};
-    const Vec3 up{-sy * sp, cp, -cy * sp};
-    const Vec3 center{-sy * cp, 0.12F - sp, -cy * cp};
-    auto point = [&](float x, float y) -> Vec3 {
-        return {center.x + right.x * x + up.x * y,
-                center.y + up.y * y,
-                center.z + right.z * x + up.z * y};
-    };
-    const Rgb gold = mixRgb({1.0F, 0.70F, 0.26F}, st.theme.tertiary, 0.23F);
-    const Rgb blue = mixRgb(st.theme.primary, st.theme.secondary, 0.36F);
-    constexpr int steps = 120;
-    const float phase = st.innerRingAngle * 0.25F;
-    float x = std::cos(phase);
-    float y = std::sin(phase);
-    for (int i = 0; i < steps; ++i) {
-        const float angle = phase + kTau * (i + 1) / steps;
-        const float nx = std::cos(angle), ny = std::sin(angle);
-        auto radial = [&](float r) { return point(x * r, y * r); };
-        pushLine(lines, radial(1.085F), point(nx * 1.085F, ny * 1.085F), blue, 0.48F, 2.1F);
-        if (i % 10 != 0 && i % 10 != 9) {
-            pushLine(lines, radial(1.17F), point(nx * 1.17F, ny * 1.17F), gold, 0.78F, 2.4F);
-        }
-        if (i % 10 == 0) {
-            const Vec3 inner = radial(1.11F), outer = radial(1.23F);
-            for (float d : {-0.031F, 0.031F}) {
-                const Vec3 side = point(1.17F * x + y * d, 1.17F * y - x * d);
-                pushLine(lines, inner, side, gold, 0.96F, 3.1F);
-                pushLine(lines, side, outer, gold, 0.96F, 3.1F);
-            }
-        } else if (i % 2 == 0) {
-            pushLine(lines, radial(1.126F), radial(1.15F), blue, 0.62F, 2.3F);
-        }
-        x = nx;
-        y = ny;
-    }
-}
-
-void buildRelationLines(const SceneState& st, const AstrolabeAnimParams& astro, Zodiac3DScene& scene) {
-    auto& lines = scene.lines;
-    lines.clear();
-    buildHalo(st, scene.cameraPos, lines);
-    const float sc = astro.ringScale;
-    const float outerR = astro.outerRadius();
-    const float yBase = astro.yOffset + 0.14F * sc;
-
-    // 淡雅浑天仪能量连接光圈
-    const int ringSteps = 48;
-    const Rgb ringGlow = mixRgb(st.theme.primary, st.theme.secondary, 0.45F);
-    for (int i = 0; i < ringSteps; ++i) {
-        const float a0 = st.outerRingAngle + kTau * static_cast<float>(i) / static_cast<float>(ringSteps);
-        const float a1 = st.outerRingAngle + kTau * static_cast<float>(i + 1) / static_cast<float>(ringSteps);
-        const float pulse = 0.24F + 0.12F * std::sin(st.time * 2.4F + a0 * 3.0F);
-        pushLine(
-            lines,
-            {std::sin(a0) * (outerR + 0.22F), yBase - 0.12F, std::cos(a0) * (outerR + 0.22F)},
-            {std::sin(a1) * (outerR + 0.22F), yBase - 0.12F, std::cos(a1) * (outerR + 0.22F)},
-            ringGlow, pulse, 1.8F
-        );
-    }
-
-    const int act = ((st.activeZodiac % 12) + 12) % 12;
-    const int sanHeA = (act + 4) % 12;
-    const int sanHeB = (act + 8) % 12;
-    const int liuHe = (13 - act) % 12;
-    const int liuChong = (act + 6) % 12;
-
-    if (st.mode == 1) {
-        // 1. 三合贵人正三角形发光法阵
-        if (st.relationMask & 1) {
-            const Vec3 p0 = plaquePos(act, st.outerRingAngle, outerR, yBase + 0.08F);
-            const Vec3 p1 = plaquePos(sanHeA, st.outerRingAngle, outerR, yBase + 0.08F);
-            const Vec3 p2 = plaquePos(sanHeB, st.outerRingAngle, outerR, yBase + 0.08F);
-            const Rgb triColor = mixRgb(st.theme.primary, st.theme.tertiary, 0.35F);
-            const std::array<std::pair<Vec3, Vec3>, 3> edges{{{p0, p1}, {p1, p2}, {p2, p0}}};
-            for (const auto& [u, v] : edges) {
-                const int subs = 14;
-                for (int s = 0; s < subs; ++s) {
-                    const float t0 = static_cast<float>(s) / static_cast<float>(subs);
-                    const float t1 = static_cast<float>(s + 1) / static_cast<float>(subs);
-                    const float arch0 = std::sin(t0 * kPi) * 0.15F;
-                    const float arch1 = std::sin(t1 * kPi) * 0.15F;
-                    const Vec3 a{u.x + (v.x - u.x) * t0, u.y + (v.y - u.y) * t0 + arch0, u.z + (v.z - u.z) * t0};
-                    const Vec3 b{u.x + (v.x - u.x) * t1, u.y + (v.y - u.y) * t1 + arch1, u.z + (v.z - u.z) * t1};
-                    const float flow = 0.58F + 0.36F * std::sin(st.time * 4.5F - t0 * kTau);
-                    pushLine(lines, a, b, triColor, flow, 3.6F);
-                }
-            }
-        }
-        // 2. 六合双螺旋发光引力桥
-        if (st.relationMask & 2) {
-            const Vec3 p0 = plaquePos(act, st.outerRingAngle, outerR, yBase + 0.10F);
-            const Vec3 p1 = plaquePos(liuHe, st.outerRingAngle, outerR, yBase + 0.10F);
-            const Rgb bridgeColor = st.theme.tertiary;
-            const int subs = 18;
-            for (int strand = 0; strand < 2; ++strand) {
-                const float phaseOffset = strand * kPi;
-                for (int s = 0; s < subs; ++s) {
-                    const float t0 = static_cast<float>(s) / static_cast<float>(subs);
-                    const float t1 = static_cast<float>(s + 1) / static_cast<float>(subs);
-                    const float env0 = std::sin(t0 * kPi);
-                    const float env1 = std::sin(t1 * kPi);
-                    const float w0 = std::sin(t0 * kTau * 2.0F - st.time * 4.2F + phaseOffset) * 0.11F * env0;
-                    const float w1 = std::sin(t1 * kTau * 2.0F - st.time * 4.2F + phaseOffset) * 0.11F * env1;
-                    const Vec3 a{
-                        p0.x + (p1.x - p0.x) * t0,
-                        p0.y + (p1.y - p0.y) * t0 + env0 * 0.42F + w0,
-                        p0.z + (p1.z - p0.z) * t0,
-                    };
-                    const Vec3 b{
-                        p0.x + (p1.x - p0.x) * t1,
-                        p0.y + (p1.y - p0.y) * t1 + env1 * 0.42F + w1,
-                        p0.z + (p1.z - p0.z) * t1,
-                    };
-                    pushLine(lines, a, b, bridgeColor, 0.85F, 3.0F);
-                }
-            }
-        }
-        // 3. 六冲锯齿电弧裂隙射线
-        if (st.relationMask & 4) {
-            const Vec3 p0 = plaquePos(act, st.outerRingAngle, outerR, yBase + 0.06F);
-            const Vec3 p1 = plaquePos(liuChong, st.outerRingAngle, outerR, yBase + 0.06F);
-            const Rgb clashColor = mixRgb(st.theme.tertiary, {1.0F, 0.36F, 0.34F}, 0.55F);
-            const int subs = 14;
-            Vec3 prev = p0;
-            for (int s = 1; s <= subs; ++s) {
-                const float t = static_cast<float>(s) / static_cast<float>(subs);
-                const float env = std::sin(t * kPi);
-                const float jitterY = std::sin(st.time * 18.0F + s * 2.7F) * 0.14F * env;
-                const float jitterX = std::cos(st.time * 15.0F + s * 3.1F) * 0.10F * env;
-                const Vec3 cur{
-                    p0.x + (p1.x - p0.x) * t + jitterX,
-                    p0.y + (p1.y - p0.y) * t + jitterY + env * 0.12F,
-                    p0.z + (p1.z - p0.z) * t,
-                };
-                pushLine(lines, prev, cur, clashColor, 0.80F, 2.8F);
-                prev = cur;
-            }
-        }
-    } else if (st.mode == 2) {
-        // 双人合盘：左右两只萌兽之间的五行引力双螺旋弧桥
-        const Vec3 leftPos{-kPairOffset, -0.24F, 0.0F};
-        const Vec3 rightPos{kPairOffset, -0.24F, 0.0F};
-        const int subs = 20;
-        const bool harmonious = st.synastryScore >= 75;
-        for (int strand = 0; strand < 2; ++strand) {
-            const Rgb col = strand == 0 ? st.theme.primary : st.theme.tertiary;
-            const float ph = strand * kPi;
-            for (int s = 0; s < subs; ++s) {
-                const float t0 = static_cast<float>(s) / static_cast<float>(subs);
-                const float t1 = static_cast<float>(s + 1) / static_cast<float>(subs);
-                const float env0 = std::sin(t0 * kPi);
-                const float env1 = std::sin(t1 * kPi);
-                const float amp = harmonious ? 0.18F : 0.26F;
-                const float freq = harmonious ? 2.0F : 4.0F;
-                const float y0 = std::sin(t0 * kTau * freq - st.time * 3.6F + ph) * amp * env0;
-                const float z0 = std::cos(t0 * kTau * freq - st.time * 3.6F + ph) * amp * env0;
-                const float y1 = std::sin(t1 * kTau * freq - st.time * 3.6F + ph) * amp * env1;
-                const float z1 = std::cos(t1 * kTau * freq - st.time * 3.6F + ph) * amp * env1;
-                pushLine(
-                    lines,
-                    {leftPos.x + (rightPos.x - leftPos.x) * t0, leftPos.y + y0 + env0 * 0.24F, z0},
-                    {leftPos.x + (rightPos.x - leftPos.x) * t1, leftPos.y + y1 + env1 * 0.24F, z1},
-                    col, 0.85F, 3.2F
-                );
-            }
-        }
-    }
-}
-
 void buildParticles(const SceneState& st, std::vector<ZodiacParticle3D>& out) {
     out.clear();
-    out.reserve(st.ambient.size() + st.bursts.size() + 36);
-
-    // 五行灵气粒子：颜色全部在 MaterialTheme.colorScheme (primary / secondary / tertiary) 家族内柔和偏移
-    const Rgb elemA = (st.element % 3 == 0) ? st.theme.primary : ((st.element % 3 == 1) ? st.theme.tertiary : st.theme.secondary);
-    const Rgb elemB = (st.element % 2 == 0) ? st.theme.tertiary : st.theme.primary;
-
-    for (std::size_t i = 0; i < st.ambient.size(); ++i) {
-        const auto& p = st.ambient[i];
-        float a = p.angle + st.time * p.speed;
-        float r = p.radius;
-        float y = p.height;
-
-        // 按五行赋予极具灵性的运动轨迹（木上升、火跃动、土沉稳环绕、金锐利公转、水柔波涟漪）
-        switch (st.element) {
-            case 0: // 木：轻盈螺旋上升
-                y = std::fmod(p.height + st.time * 0.24F + 1.2F, 2.6F) - 1.0F;
-                r += std::sin(st.time * 1.4F + p.phase) * 0.14F;
-                break;
-            case 1: // 火：热烈跃动升腾星火
-                y = std::fmod(p.height + st.time * 0.42F + 1.2F, 2.7F) - 1.0F;
-                r *= (0.72F + 0.28F * std::sin(st.time * 3.2F + p.phase));
-                break;
-            case 2: // 土：稳重低空星尘光环
-                y = -0.82F + std::sin(a * 2.0F + p.phase) * 0.36F;
-                break;
-            case 3: // 金：凌厉高速环绕光芒
-                a = p.angle + st.time * p.speed * 1.65F;
-                y = std::sin(a * 2.0F + p.phase) * 0.72F + 0.15F;
-                break;
-            case 4: // 水：柔和起伏波纹
-            default:
-                y = -0.25F + std::sin(r * 3.0F - st.time * 2.6F + p.phase) * 0.48F;
-                break;
-        }
-
-        const Rgb rawCol = mixRgb(elemA, elemB, hashFloat(static_cast<int>(i * 17 + 3)));
-        const Rgb col = st.theme.isDark > 0.5F
-            ? rawCol
-            : mixRgb(rawCol, {0.98F, 0.96F, 1.00F}, 0.36F);
-        out.push_back(ZodiacParticle3D{
-            std::cos(a) * r,
-            y,
-            std::sin(a) * r,
-            col[0], col[1], col[2],
-            p.size * (st.theme.isDark > 0.5F ? 1.0F : 0.78F),
-            (0.46F + 0.32F * std::sin(st.time * 2.2F + p.phase)) * (st.theme.isDark > 0.5F ? 1.0F : 0.72F),
-            p.phase,
-            static_cast<float>(p.shape),
-        });
-    }
-
-    // 切换/点击/AI 能量爆发涡流粒子
+    // 只在切换、点击与 AI 提示时迸发，静置时画面保持干净。
     for (const auto& bp : st.bursts) {
         const float ratio = 1.0F - std::clamp(bp.life / std::max(0.01F, bp.maxLife), 0.0F, 1.0F);
         const Rgb col = mixRgb(st.theme.tertiary, st.theme.primary, ratio);
@@ -464,25 +188,6 @@ void buildParticles(const SceneState& st, std::vector<ZodiacParticle3D>& out) {
             1.0F,
         });
     }
-
-    // 合盘中心碰撞能量粒子簇
-    if (st.mode == 2) {
-        for (int i = 0; i < 32; ++i) {
-            const float ang = st.time * 2.8F + kTau * static_cast<float>(i) / 32.0F;
-            const float rad = 0.16F + 0.22F * std::sin(st.time * 3.5F + static_cast<float>(i));
-            const Rgb col = (i % 2 == 0) ? st.theme.primary : st.theme.tertiary;
-            out.push_back(ZodiacParticle3D{
-                std::cos(ang) * rad * 0.55F,
-                0.02F + std::sin(ang * 1.5F) * rad,
-                std::sin(ang) * rad,
-                col[0], col[1], col[2],
-                0.85F,
-                0.92F,
-                static_cast<float>(i),
-                1.0F,
-            });
-        }
-    }
 }
 
 void pushSnapshot(EngineContext& context, const SceneState& st) {
@@ -492,7 +197,6 @@ void pushSnapshot(EngineContext& context, const SceneState& st) {
     snapshot.integers[0] = static_cast<std::uint32_t>(st.mode);
     snapshot.integers[1] = static_cast<std::uint32_t>(st.activeZodiac);
     snapshot.integers[2] = static_cast<std::uint32_t>(st.partnerZodiac);
-    snapshot.integers[3] = static_cast<std::uint32_t>(st.synastryScore);
     snapshot.floats[0] = st.energyGlow;
     snapshot.floats[1] = st.time;
     context.snapshots().publish(snapshot);
@@ -514,10 +218,7 @@ public:
         auto& scene = registry.add<Zodiac3DScene>(sceneEntity);
         scene.transparentBackground = true;
 
-        auto& st = registry.add<SceneState>(sceneEntity);
-        initAmbientParticles(st);
-        st.targetOuterAngle = -kTau * static_cast<float>(st.activeZodiac) / 12.0F;
-        st.outerRingAngle = st.targetOuterAngle;
+        registry.add<SceneState>(sceneEntity);
 
         context.systems().addPostPhysics([](EngineContext& ctx, float dt) {
             auto& states = ctx.registry().pool<SceneState>();
@@ -547,13 +248,6 @@ public:
                 st.spinAnimProgress = std::min(1.0F, st.spinAnimProgress + dt * 1.35F);
             }
             st.zoom += (st.targetZoom - st.zoom) * std::min(1.0F, dt * 9.0F);
-
-            // 干支浑天罗盘三层环机械联动旋转
-            const float outerDelta = shortestAngleDelta(st.outerRingAngle, st.targetOuterAngle);
-            st.outerRingAngle += outerDelta * std::min(1.0F, dt * 6.5F);
-            // 齿轮齿比：12/10 差速联动 + 缓慢匀速自转
-            st.middleRingAngle = -st.outerRingAngle * 1.2F + st.time * 0.18F;
-            st.innerRingAngle = st.outerRingAngle * 0.5F - st.time * 0.28F;
 
             // 能量辉光衰减
             if (st.energyGlow > 0.0F) {
@@ -590,30 +284,28 @@ public:
                 }
             }
 
-            // 按模式平滑计算 3D 相机（完整展现萌酷 3D 雕塑与三层干支浑天罗盘，上下 HUD 留足优雅呼吸空间）
+            // 四种模式共用平视机位，只改变距离与落点，为各自的信息层留出位置。
             float baseDist = 6.35F;
-            float targetPitchBias = 0.18F;
-            Vec3 targetLook{0.0F, -0.10F, 0.0F};
+            float pitchBias = 0.18F;
+            Vec3 targetLook{0.0F, 0.17F, 0.0F};
             if (st.mode == 1) {
-                // 合冲法阵俯瞰视角
-                baseDist = 7.45F;
-                targetPitchBias = 1.06F;
-                targetLook = {0.0F, -0.52F, 0.0F};
+                // 方位盘环绕在外圈：外形中心对准屏幕中心，缩放不参与，避免压住地支。
+                baseDist = 10.4F;
+                pitchBias = 0.12F;
+                targetLook.y = kFloorY + kMascotMiddle * kMascotScale;
             } else if (st.mode == 2) {
-                // 双人合盘双萌兽并肩视角（确保两只萌兽耳朵/鹿角完整留白不裁边）
                 baseDist = 8.70F;
-                targetPitchBias = 0.24F;
-                targetLook = {0.0F, -0.10F, 0.0F};
+                pitchBias = 0.24F;
+                targetLook.y = -0.36F;
             } else if (st.mode == 3) {
-                // 年历时光浑天仪视角
-                baseDist = 6.90F;
-                targetPitchBias = 0.72F;
-                targetLook = {0.0F, -0.32F, 0.0F};
+                baseDist = 7.0F;
+                targetLook.y = -0.16F;
             }
 
-            const float dist = baseDist / std::clamp(st.zoom, 0.65F, 1.75F);
+            const float zoom = st.mode == 1 ? 1.0F : std::clamp(st.zoom, 0.65F, 1.75F);
+            const float dist = baseDist / zoom;
             const float effYaw = st.orbitYaw + st.gyroTiltX * 0.24F;
-            const float effPitch = std::clamp(st.orbitPitch * 0.65F + targetPitchBias * 0.35F + st.gyroTiltY * 0.16F, -0.18F, 1.28F);
+            const float effPitch = std::clamp(st.orbitPitch * 0.65F + pitchBias * 0.35F + st.gyroTiltY * 0.16F, -0.18F, 1.28F);
 
             const float cp = std::cos(effPitch);
             const float sp = std::sin(effPitch);
@@ -699,11 +391,9 @@ public:
             const float cameraPitch = std::atan2(
                 scene.cameraPos.y - 0.3F, std::hypot(scene.cameraPos.x, scene.cameraPos.z)
             );
-            const float plinthTop = (st.mode == 1 ? -0.68F : -0.98F) + kPlinthTop;
             if (st.mode == 2) {
-                constexpr float scale = 0.89F;
                 constexpr float facing = 0.34F;
-                const float y = plinthTop + kMascotSole * scale;
+                const float y = kFloorY + kMascotSole * kPairScale;
                 st.activeMascot.update(
                     st.activeZodiac, dt, {shortestAngleDelta(facing, cameraYaw), cameraPitch, 0.5F}
                 );
@@ -712,45 +402,22 @@ public:
                 );
                 scene.mascotCount = 2;
                 scene.mascots[0] = makeMascotDesc(
-                    st.activeZodiac, {-kPairOffset, y, 0.0F}, facing + sway + spinYaw, scale, 0.0F, false
+                    st.activeZodiac, {-kPairOffset, y, 0.0F}, facing + sway + spinYaw, kPairScale, 0.0F, false
                 );
                 scene.mascots[1] = makeMascotDesc(
-                    st.partnerZodiac, {kPairOffset, y, 0.0F}, -facing - sway - spinYaw, scale, 0.9F, true
+                    st.partnerZodiac, {kPairOffset, y, 0.0F}, -facing - sway - spinYaw, kPairScale, 0.9F, true
                 );
             } else {
-                const float scale = st.mode == 1 ? 0.76F : 1.06F;
                 st.activeMascot.update(
                     st.activeZodiac, dt, {shortestAngleDelta(0.0F, cameraYaw), cameraPitch, 0.0F}
                 );
                 scene.mascotCount = 1;
                 scene.mascots[0] = makeMascotDesc(
-                    st.activeZodiac, {0.0F, plinthTop + kMascotSole * scale, 0.0F}, sway + spinYaw, scale, 0.0F, false
+                    st.activeZodiac, {0.0F, kFloorY + kMascotSole * kMascotScale, 0.0F}, sway + spinYaw, kMascotScale, 0.0F, false
                 );
             }
 
-            // ─── 构建三层干支浑天罗盘 Mesh ────────────────────────────────────
-            scene.meshVertices.clear();
-            scene.meshIndices.clear();
-            ZodiacMeshBuilder builder(scene.meshVertices, scene.meshIndices);
-
-            AstrolabeAnimParams astro{};
-            astro.outerAngleRad = st.outerRingAngle;
-            astro.middleAngleRad = st.middleRingAngle;
-            astro.innerAngleRad = st.innerRingAngle;
-            astro.time = st.time;
-            astro.activeIndex = st.activeZodiac;
-            astro.partnerIndex = st.partnerZodiac;
-            astro.stageMode = st.mode;
-            astro.relationMask = st.relationMask;
-            astro.ringScale = st.mode == 2 ? 0.68F : (st.mode == 1 ? 0.555F : 0.48F);
-            astro.yOffset = plinthTop - kPlinthTop;
-            builder.buildCelestialAstrolabe(st.theme, astro);
-
-            ++scene.meshRevision;
-
-            // 构建 3D 法阵线带与五行粒子
-            buildRelationLines(st, astro, scene);
-            ++scene.linesRevision;
+            scene.floorY = kFloorY;
             buildParticles(st, scene.particles);
             ++scene.particlesRevision;
 
@@ -795,18 +462,14 @@ public:
 
         switch (static_cast<ZodiacCommand>(type)) {
             case ZodiacCommand::SetState: {
-                if (!data || size < 24) return;
-                std::int32_t vals[6]{};
+                if (!data || size < 12) return;
+                std::int32_t vals[3]{};
                 std::memcpy(vals, data, sizeof(vals));
                 const bool signChanged = (vals[1] != st.activeZodiac) || (vals[2] != st.partnerZodiac);
                 const bool modeChanged = (vals[0] != st.mode);
                 st.mode = std::clamp(vals[0], 0, 3);
                 st.activeZodiac = ((vals[1] % 12) + 12) % 12;
                 st.partnerZodiac = ((vals[2] % 12) + 12) % 12;
-                st.element = std::clamp(vals[3], 0, 4);
-                st.relationMask = vals[4];
-                st.synastryScore = std::clamp(vals[5], 0, 100);
-                st.targetOuterAngle = -kTau * static_cast<float>(st.activeZodiac) / 12.0F;
 
                 if (signChanged || modeChanged) {
                     cheerMascots(st, 1.0F);

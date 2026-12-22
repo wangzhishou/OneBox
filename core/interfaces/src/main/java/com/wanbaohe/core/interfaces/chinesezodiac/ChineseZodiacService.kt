@@ -7,12 +7,12 @@ enum class ZodiacStageMode {
     TIMELINE,
 }
 
-enum class WuXingElement(val nativeIndex: Int) {
-    WOOD(0),
-    FIRE(1),
-    EARTH(2),
-    METAL(3),
-    WATER(4),
+enum class WuXingElement {
+    WOOD,
+    FIRE,
+    EARTH,
+    METAL,
+    WATER,
 }
 
 enum class ZodiacRelationType {

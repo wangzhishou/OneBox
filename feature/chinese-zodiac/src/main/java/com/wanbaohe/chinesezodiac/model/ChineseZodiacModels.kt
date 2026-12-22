@@ -3,7 +3,6 @@ package com.wanbaohe.chinesezodiac.model
 import androidx.compose.runtime.Immutable
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacProfile
 import com.wanbaohe.core.interfaces.chinesezodiac.SexagenaryYearInfo
-import com.wanbaohe.core.interfaces.chinesezodiac.WuXingElement
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacSynastryReport
 
@@ -36,7 +35,6 @@ data class ChineseZodiacUiState(
     val activeZodiac: ChineseZodiacProfile,
     val partnerZodiac: ChineseZodiacProfile,
     val yearInfo: SexagenaryYearInfo,
-    val activeElement: WuXingElement,
     val synastry: ZodiacSynastryReport,
     val showSanHe: Boolean = true,
     val showLiuHe: Boolean = true,
@@ -50,9 +48,4 @@ data class ChineseZodiacUiState(
     val aiText: String = "",
     val aiError: String? = null,
     val directorStatus: ZodiacAiDirectorStatus? = null,
-) {
-    val relationMask: Int
-        get() = (if (showSanHe) 1 else 0) or
-            (if (showLiuHe) 2 else 0) or
-            (if (showLiuChong) 4 else 0)
-}
+)
