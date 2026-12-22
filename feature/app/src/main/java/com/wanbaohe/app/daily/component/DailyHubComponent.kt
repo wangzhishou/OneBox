@@ -45,11 +45,14 @@ import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.lifetime.data.CountdownEventRepository
 import com.shifenmiao.lifetime.domain.CountdownCalculator
 import com.shifenmiao.lifetime.domain.model.CountdownEvent
+import com.shifenmiao.marktodo.R as MarkTodoR
+import com.shifenmiao.marktodo.screenLogic.QuickAddTodoComponent
 import com.shifenmiao.model.ListItemType
+import com.shifenmiao.model.ai.AIConversationEntryType
+import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.money.AppCurrency
 import com.shifenmiao.model.money.MoneyFormat
 import com.shifenmiao.model.todo.MarkTodoServiceInterface
-import com.shifenmiao.model.todo.TaskInput
 import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.resource.ResourceManager
@@ -131,9 +134,30 @@ class DailyHubComponent @AssistedInject internal constructor(
     private val countdownCalculator: CountdownCalculator,
     private val householdRepository: HouseholdRepository,
     private val calendarInfoProvider: DailyCalendarInfoProvider,
+    quickAddTodoFactory: QuickAddTodoComponent.Factory,
     resourceManager: ResourceManager,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext), ResourceManager by resourceManager {
+
+    private var onNavigate: ((Screen) -> Unit)? = null
+
+    val quickAddTodoComponent: QuickAddTodoComponent by lazy(LazyThreadSafetyMode.NONE) {
+        quickAddTodoFactory(componentScope) { prompt ->
+            onNavigate?.invoke(
+                Screen.AITabChatScreen(
+                    Conversation(
+                        entryType = AIConversationEntryType.ASSISTANT,
+                        title = AppContext.getString(MarkTodoR.string.quick_add_ai_dialog_title),
+                        template = prompt,
+                    )
+                )
+            )
+        }
+    }
+
+    fun bindNavigate(navigate: (Screen) -> Unit) {
+        onNavigate = navigate
+    }
 
     private val _selectedDate = MutableStateFlow(LocalDate.now())
     private val _timeScope = MutableStateFlow(DailyTimeScope.SINGLE_DAY)
@@ -228,40 +252,6 @@ class DailyHubComponent @AssistedInject internal constructor(
                 taskTitle = todo.title,
                 source = SOURCE_DAILY_UI,
             )
-        }
-    }
-
-    fun quickAddTodo(
-        title: String,
-        priority: Int,
-        onFinished: (Boolean) -> Unit = {},
-    ) {
-        val trimmed = title.trim()
-        if (trimmed.isEmpty()) {
-            onFinished(false)
-            return
-        }
-        val dueMillis = selectedDateEndOfDayMillis(_selectedDate.value)
-        componentScope.launch(Dispatchers.IO) {
-            val result = markTodoService.createTask(
-                input = TaskInput(
-                    categoryId = null,
-                    title = trimmed,
-                    note = null,
-                    dueDateMillis = dueMillis,
-                    tags = emptyList(),
-                    priority = priority.coerceIn(0, 2),
-                    hasDueTime = false,
-                ),
-                source = SOURCE_DAILY_UI,
-            )
-            val ok = result.isSuccess
-            if (ok) {
-                ActionUtils.showToast(AppContext.getString(CoreR.string.daily_quick_todo_saved))
-            }
-            withContext(Dispatchers.Main) {
-                onFinished(ok)
-            }
         }
     }
 
@@ -950,11 +940,6 @@ class DailyHubComponent @AssistedInject internal constructor(
             startMillis = start.atStartOfDay(zone).toInstant().toEpochMilli(),
             endMillis = end.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1L,
         )
-    }
-
-    private fun selectedDateEndOfDayMillis(date: LocalDate): Long {
-        val zone = ZoneId.systemDefault()
-        return date.atTime(23, 59).atZone(zone).toInstant().toEpochMilli()
     }
 
     private fun millisToLocalDate(millis: Long, zone: ZoneId): LocalDate =

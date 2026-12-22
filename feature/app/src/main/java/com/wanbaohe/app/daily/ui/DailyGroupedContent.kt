@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.marktodo.R as MarkTodoR
 import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.shifenmiao.model.money.AppCurrency
 import com.shifenmiao.model.money.MoneyFormat
@@ -376,6 +377,7 @@ private fun DailyTodoScheduleCard(
         pendingCount == 0 -> stringResource(CoreR.string.daily_todos_all_done)
         else -> stringResource(CoreR.string.daily_todos_remaining, pendingCount)
     }
+    val visibleTodos = todos.take(MAX_VISIBLE_DAILY_TODOS)
 
     DailySectionContainer {
         DailySectionHeader(
@@ -453,7 +455,7 @@ private fun DailyTodoScheduleCard(
             }
         }
 
-        todos.forEach { todo ->
+        visibleTodos.forEach { todo ->
             val rowShape = ThemeCorners(14.dp)
             val contentAlpha = dailyItemContentAlpha(todo.isCompleted)
             val titleStyle = dailyItemTitleStyle()
@@ -565,6 +567,23 @@ private fun DailyTodoScheduleCard(
                     }
                 }
             }
+        }
+
+        if (todos.size > visibleTodos.size) {
+            Text(
+                text = stringResource(
+                    MarkTodoR.string.more_tasks_indicator,
+                    todos.size - visibleTodos.size,
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(ThemeCorners(8.dp))
+                    .clickable(onClick = onOpenTodos)
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            )
         }
     }
 }
@@ -1307,6 +1326,7 @@ private fun DailyCardAddButton(
 
 internal val DailyCheckIconSize: Dp = 18.dp
 private val DailyCheckTouchSize: Dp = 36.dp
+private const val MAX_VISIBLE_DAILY_TODOS = 5
 private const val DAILY_FIRST_LINE_GLYPH_CENTER_RATIO = 0.37f
 
 /** 与待办事项卡片列表对齐的正文标题样式（14sp 常规体）。 */
