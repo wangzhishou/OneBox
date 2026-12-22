@@ -60,6 +60,8 @@ private:
 
     bool ensureInitialized();
     const MascotProgram* ensureMascotProgram(int zodiacIndex);
+    bool ensureOffscreenTarget(int width, int height);
+    void destroyOffscreenTarget();
     void uploadParticles(const Zodiac3DScene& scene);
 
     bool initialized_ = false;
@@ -67,6 +69,7 @@ private:
 
     GLuint shadowProgram_ = 0;
     GLuint particleProgram_ = 0;
+    GLuint blitProgram_ = 0;
     std::array<MascotProgram, kZodiacCount> mascotPrograms_{};
 
     GLuint emptyVao_ = 0;
@@ -74,6 +77,12 @@ private:
     GLuint particleVbo_ = 0;
     std::uint64_t uploadedParticlesRev_ = 0;
     GLsizei particleCount_ = 0;
+
+    GLuint offscreenFbo_ = 0;
+    GLuint offscreenColorTex_ = 0;
+    GLuint offscreenDepthRb_ = 0;
+    int offscreenWidth_ = 0;
+    int offscreenHeight_ = 0;
 
     // 接触阴影 uniforms
     GLint shadowViewProjLoc_ = -1;
@@ -85,6 +94,9 @@ private:
     GLint partTimeLoc_ = -1;
     GLint partPixelScaleLoc_ = -1;
     GLint partIsDarkLoc_ = -1;
+
+    // 高分屏缩放合成 uniform
+    GLint blitTexLoc_ = -1;
 };
 
 }  // namespace onebox::android

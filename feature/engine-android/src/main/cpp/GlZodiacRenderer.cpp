@@ -196,6 +196,121 @@ void main() {
 }
 )";
 
+constexpr const char* kZodiacBlitFragment = R"(#version 300 es
+precision mediump float;
+
+in vec2 vNdc;
+uniform sampler2D uTexture;
+out vec4 fragColor;
+
+void main() {
+    fragColor = texture(uTexture, vNdc * 0.5 + 0.5);
+}
+)";
+
+// 平板等高分屏像素预算上限（约 200 万像素），超出时在 [0.65, 1.0] 内自适应降采样渲染再双线性合成。
+constexpr double kMaxRenderPixels = 2'000'000.0;
+constexpr float kMinRenderScale = 0.65F;
+
+struct ScissorRect {
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+    bool visible = false;
+};
+
+ScissorRect computeMascotScissor(
+    const ZodiacMascotDesc& m,
+    float sceneTime,
+    const Mat4& viewProj,
+    int renderWidth,
+    int renderHeight
+) {
+    constexpr float kFloor = -0.86F;
+    constexpr float kPadLocal = 0.05F;
+    constexpr int kPadPixels = 4;
+
+    const int idx = ((m.zodiacIndex % 12) + 12) % 12;
+    const float xs[2] = {-0.88F - kPadLocal, 0.88F + kPadLocal};
+    const float ys[2] = {-0.90F - kPadLocal, (idx == 3 ? 1.44F : 1.22F) + kPadLocal};
+    const float zs[2] = {-0.88F - kPadLocal, 0.74F + kPadLocal};
+
+    const float scale = std::max(m.scale, 0.1F);
+    const float breath = std::sin(sceneTime * 2.3F + m.animPhase) * 0.010F;
+    const float squash = m.squash + breath;
+    const float stretchXZ = 1.0F - squash * 0.52F;
+    const float stretchY = 1.0F + squash;
+    const float lean = m.lean;
+    const float cy = std::cos(m.yawRad);
+    const float sy = std::sin(m.yawRad);
+    const float originX = m.position.x;
+    const float originY = m.position.y + m.lift;
+    const float originZ = m.position.z;
+
+    float minNdcX = 1e9F;
+    float maxNdcX = -1e9F;
+    float minNdcY = 1e9F;
+    float maxNdcY = -1e9F;
+
+    for (float lx : xs) {
+        for (float ly : ys) {
+            for (float lz : zs) {
+                float ox = lx * stretchXZ;
+                float oy = (ly - kFloor) * stretchY;
+                float oz = lz * stretchXZ;
+                ox += lean * oy;
+                oy += kFloor;
+                const float rx = cy * ox + sy * oz;
+                const float rz = -sy * ox + cy * oz;
+                const float wx = originX + rx * scale;
+                const float wy = originY + oy * scale;
+                const float wz = originZ + rz * scale;
+
+                const float cx = viewProj.m[0] * wx + viewProj.m[4] * wy + viewProj.m[8] * wz + viewProj.m[12];
+                const float cY = viewProj.m[1] * wx + viewProj.m[5] * wy + viewProj.m[9] * wz + viewProj.m[13];
+                const float cw = viewProj.m[3] * wx + viewProj.m[7] * wy + viewProj.m[11] * wz + viewProj.m[15];
+                if (cw <= 0.05F) {
+                    return {0, 0, renderWidth, renderHeight, true};
+                }
+                const float nx = cx / cw;
+                const float ny = cY / cw;
+                minNdcX = std::min(minNdcX, nx);
+                maxNdcX = std::max(maxNdcX, nx);
+                minNdcY = std::min(minNdcY, ny);
+                maxNdcY = std::max(maxNdcY, ny);
+            }
+        }
+    }
+
+    if (maxNdcX < -1.0F || minNdcX > 1.0F || maxNdcY < -1.0F || minNdcY > 1.0F) {
+        return {0, 0, 0, 0, false};
+    }
+
+    const int x0 = std::clamp(
+        static_cast<int>(std::floor((minNdcX * 0.5F + 0.5F) * static_cast<float>(renderWidth))) - kPadPixels,
+        0,
+        renderWidth
+    );
+    const int x1 = std::clamp(
+        static_cast<int>(std::ceil((maxNdcX * 0.5F + 0.5F) * static_cast<float>(renderWidth))) + kPadPixels,
+        0,
+        renderWidth
+    );
+    const int y0 = std::clamp(
+        static_cast<int>(std::floor((minNdcY * 0.5F + 0.5F) * static_cast<float>(renderHeight))) - kPadPixels,
+        0,
+        renderHeight
+    );
+    const int y1 = std::clamp(
+        static_cast<int>(std::ceil((maxNdcY * 0.5F + 0.5F) * static_cast<float>(renderHeight))) + kPadPixels,
+        0,
+        renderHeight
+    );
+    if (x1 <= x0 || y1 <= y0) return {0, 0, 0, 0, false};
+    return {x0, y0, x1 - x0, y1 - y0, true};
+}
+
 Vec3 normalize3(const Vec3& v) {
     const float len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
     if (len < 1e-6F) return {0.0F, 0.0F, -1.0F};
@@ -333,15 +448,98 @@ void GlZodiacRenderer::uploadParticles(const Zodiac3DScene& scene) {
     );
 }
 
+bool GlZodiacRenderer::ensureOffscreenTarget(int width, int height) {
+    if (width <= 0 || height <= 0) return false;
+    if (blitProgram_ == 0) {
+        blitProgram_ = linkProgram(kFullscreenVert, kZodiacBlitFragment);
+        if (blitProgram_ == 0) return false;
+        blitTexLoc_ = glGetUniformLocation(blitProgram_, "uTexture");
+    }
+    if (offscreenFbo_ != 0 && offscreenWidth_ == width && offscreenHeight_ == height) {
+        return true;
+    }
+
+    destroyOffscreenTarget();
+
+    glGenTextures(1, &offscreenColorTex_);
+    glBindTexture(GL_TEXTURE_2D, offscreenColorTex_);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glGenRenderbuffers(1, &offscreenDepthRb_);
+    glBindRenderbuffer(GL_RENDERBUFFER, offscreenDepthRb_);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
+    glGenFramebuffers(1, &offscreenFbo_);
+    glBindFramebuffer(GL_FRAMEBUFFER, offscreenFbo_);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, offscreenColorTex_, 0);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, offscreenDepthRb_);
+    const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    if (status != GL_FRAMEBUFFER_COMPLETE) {
+        __android_log_print(
+            ANDROID_LOG_WARN, kLogTag, "Offscreen zodiac target incomplete (0x%x), falling back to native", status
+        );
+        destroyOffscreenTarget();
+        return false;
+    }
+
+    offscreenWidth_ = width;
+    offscreenHeight_ = height;
+    return true;
+}
+
+void GlZodiacRenderer::destroyOffscreenTarget() {
+    if (offscreenFbo_ != 0) glDeleteFramebuffers(1, &offscreenFbo_);
+    if (offscreenColorTex_ != 0) glDeleteTextures(1, &offscreenColorTex_);
+    if (offscreenDepthRb_ != 0) glDeleteRenderbuffers(1, &offscreenDepthRb_);
+    offscreenFbo_ = 0;
+    offscreenColorTex_ = 0;
+    offscreenDepthRb_ = 0;
+    offscreenWidth_ = 0;
+    offscreenHeight_ = 0;
+}
+
 void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer, int width, int height) {
     if (!ensureInitialized()) return;
 
-    glBindFramebuffer(GL_FRAMEBUFFER, sceneFramebuffer);
-    glViewport(0, 0, width, height);
+    const int safeWidth = std::max(1, width);
+    const int safeHeight = std::max(1, height);
+    int renderWidth = safeWidth;
+    int renderHeight = safeHeight;
+    bool useScaledTarget = false;
+
+    const double totalPixels = static_cast<double>(safeWidth) * static_cast<double>(safeHeight);
+    if (totalPixels > kMaxRenderPixels) {
+        const float scale = std::clamp(
+            static_cast<float>(std::sqrt(kMaxRenderPixels / totalPixels)),
+            kMinRenderScale,
+            1.0F
+        );
+        const int scaledW = std::max(1, static_cast<int>(std::lround(safeWidth * scale)));
+        const int scaledH = std::max(1, static_cast<int>(std::lround(safeHeight * scale)));
+        if ((scaledW < safeWidth || scaledH < safeHeight) && ensureOffscreenTarget(scaledW, scaledH)) {
+            renderWidth = scaledW;
+            renderHeight = scaledH;
+            useScaledTarget = true;
+        }
+    } else if (offscreenFbo_ != 0) {
+        destroyOffscreenTarget();
+    }
+
+    const GLuint targetFbo = useScaledTarget ? offscreenFbo_ : sceneFramebuffer;
+    glBindFramebuffer(GL_FRAMEBUFFER, targetFbo);
+    glViewport(0, 0, renderWidth, renderHeight);
 
     uploadParticles(scene);
 
-    const float aspect = static_cast<float>(width) / static_cast<float>(std::max(1, height));
+    const float aspect = static_cast<float>(safeWidth) / static_cast<float>(safeHeight);
     // 窄屏按宽度保留取景空间，阴影与 SDF 射线共用同一个投影。
     const float tanHalfFov = std::tan(scene.fovDegrees * kDegToRad * 0.5F)
         * std::max(1.0F, 0.48F / std::max(aspect, 0.01F));
@@ -351,7 +549,12 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
     const Mat4 viewProj = proj * view;
 
     glDepthMask(GL_TRUE);
-    glClear(GL_DEPTH_BUFFER_BIT);
+    if (useScaledTarget) {
+        glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    } else {
+        glClear(GL_DEPTH_BUFFER_BIT);
+    }
     glDisable(GL_CULL_FACE);
     glEnable(GL_BLEND);
     glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -377,10 +580,11 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     }
 
-    // 2. 生肖 SDF 写入片元深度，轮廓像素按覆盖率输出预乘色。
+    // 2. 生肖 SDF 写入片元深度，按萌兽屏幕包围盒做 glScissor 裁剪，跳过大面积空白像素。
     if (mascotCount > 0) {
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LEQUAL);
+        glEnable(GL_SCISSOR_TEST);
 
         const Vec3 camFwd = normalize3({
             scene.cameraTarget.x - scene.cameraPos.x,
@@ -390,13 +594,17 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
         const Vec3 camRight = normalize3(cross3(camFwd, scene.cameraUp));
         const Vec3 camUp = normalize3(cross3(camRight, camFwd));
 
-        const float pixelScale = 2.0F * tanHalfFov / static_cast<float>(std::max(1, height));
+        const float pixelScale = 2.0F * tanHalfFov / static_cast<float>(renderHeight);
         glBindVertexArray(emptyVao_);
         for (std::uint32_t i = 0; i < mascotCount; ++i) {
             const auto& m = scene.mascots[i];
+            const ScissorRect scissor = computeMascotScissor(m, scene.time, viewProj, renderWidth, renderHeight);
+            if (!scissor.visible) continue;
+
             const MascotProgram* prog = ensureMascotProgram(m.zodiacIndex);
             if (!prog) continue;
 
+            glScissor(scissor.x, scissor.y, scissor.width, scissor.height);
             glUseProgram(prog->program);
             glUniformMatrix4fv(prog->viewProjLoc, 1, GL_FALSE, viewProj.m.data());
             glUniform3f(prog->camPosLoc, scene.cameraPos.x, scene.cameraPos.y, scene.cameraPos.z);
@@ -426,6 +634,7 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
             glUniform4fv(prog->inkLoc, 1, m.inkColor.data());
             glDrawArrays(GL_TRIANGLES, 0, 3);
         }
+        glDisable(GL_SCISSOR_TEST);
     }
 
     // 3. 互动粒子（开启深度测试、关闭深度写入）
@@ -435,10 +644,27 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
         glUseProgram(particleProgram_);
         glUniformMatrix4fv(partViewProjLoc_, 1, GL_FALSE, viewProj.m.data());
         glUniform1f(partTimeLoc_, scene.time);
-        glUniform1f(partPixelScaleLoc_, static_cast<float>(std::min(width, height)) * 0.22F);
+        glUniform1f(partPixelScaleLoc_, static_cast<float>(std::min(renderWidth, renderHeight)) * 0.22F);
         glUniform1f(partIsDarkLoc_, scene.isDarkTheme);
         glBindVertexArray(particleVao_);
         glDrawArrays(GL_POINTS, 0, particleCount_);
+    }
+
+    // 4. 高分屏缩放合成回主场景 FBO（源纹理已是预乘 Alpha）
+    if (useScaledTarget) {
+        glBindFramebuffer(GL_FRAMEBUFFER, sceneFramebuffer);
+        glViewport(0, 0, safeWidth, safeHeight);
+        glDisable(GL_DEPTH_TEST);
+        glDepthMask(GL_FALSE);
+        glEnable(GL_BLEND);
+        glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        glUseProgram(blitProgram_);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, offscreenColorTex_);
+        glUniform1i(blitTexLoc_, 0);
+        glBindVertexArray(emptyVao_);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glBindTexture(GL_TEXTURE_2D, 0);
     }
 
     // 恢复默认渲染状态
@@ -449,16 +675,18 @@ void GlZodiacRenderer::draw(const Zodiac3DScene& scene, GLuint sceneFramebuffer,
 }
 
 void GlZodiacRenderer::destroy() {
+    destroyOffscreenTarget();
     if (shadowProgram_ != 0) glDeleteProgram(shadowProgram_);
     for (auto& slot : mascotPrograms_) {
         if (slot.program != 0) glDeleteProgram(slot.program);
         slot = {};
     }
     if (particleProgram_ != 0) glDeleteProgram(particleProgram_);
+    if (blitProgram_ != 0) glDeleteProgram(blitProgram_);
     if (emptyVao_ != 0) glDeleteVertexArrays(1, &emptyVao_);
     if (particleVbo_ != 0) glDeleteBuffers(1, &particleVbo_);
     if (particleVao_ != 0) glDeleteVertexArrays(1, &particleVao_);
-    shadowProgram_ = particleProgram_ = 0;
+    shadowProgram_ = particleProgram_ = blitProgram_ = 0;
     emptyVao_ = 0;
     particleVbo_ = particleVao_ = 0;
     particleCount_ = 0;
