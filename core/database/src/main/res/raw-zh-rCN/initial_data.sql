@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (124 rows)
+-- table: item (125 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,554,0,1,'图片调整大小和转换','','','1','','','ResizeAndConvert','image resizing and conversion resize convert scale format compress change size tasveer photo',0,0,0,0,0,1793869888020,1793869888020,NULL,'ht5heayvynbsa6efevz1ygq6',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,611,0,1,'缩放图片','修改单张图片的规格','','0','','','SingleEdit','scale image single edit resize enlarge shrink size tasveer',0,0,0,0,0,1793869888424,1793869888424,NULL,'ynn1eyrszlhl7s2roo65b9z9',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,574,0,1,'二维码生成','扫描二维码并获取其内容，或粘贴字符串以生成新的 二维码','','27','','','ScanQrCode','qr code generation scan barcode generator qr code scan code',0,0,0,0,0,1793869888243,1793869888243,NULL,'n4rixr5hossaay2kpvyhidam',NULL);
@@ -129,6 +129,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (129,682,0,2,'小米 MiMo API','在 Token Plan 页面获取 API Key，和 App 里的接口地址一致','https://platform.xiaomimimo.com/token-plan','','','','Mimo','mimo xiaomi token plan api key',0,0,0,1,0,1793869888666,1793869888666,NULL,'f01ytsv5ir0o3kjqqthaqlbo',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (130,705,0,1,'视频播放','本地视频播放，支持退后台画中画','','1108','','','Movie','video player local video picture in picture pip 视频 播放 本地视频',0,0,0,1,0,1793869888558,1793869888558,NULL,'dtc5242g506uyskc711r89p3',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (131,706,0,1,'音乐播放','本地音频播放，支持后台播放','','1109','','','MusicNote','music player audio local songs background playback 音乐 播放 本地音乐',0,0,0,1,0,1793869888558,1793869888558,NULL,'us6hvcxijh123ku4qx174jcb',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (132,800,0,1,'语音工坊','语音转文字 · 文字转语音','','1134','','','GraphicEq','voice studio speech to text text to speech stt tts',1,0,0,1,0,1797944981965,1797944981965,1797944981980,'epfxgxorqquyrwqq33dykwwu',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'IT技术','mtixsjcfkahy9bem4ha5rzt4',0,0,1793869888799,0);
@@ -206,7 +207,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (11,680,'d7cui3ahuzr8n4admy77qswp',0,'DeepSeek API','URL',NULL,'https://platform.deepseek.com/api_keys',NULL,38,1793869888666,1793869888666);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (12,682,'f01ytsv5ir0o3kjqqthaqlbo',0,'小米 MiMo API','URL',NULL,'https://platform.xiaomimimo.com/token-plan',NULL,42,1793869888667,1793869888667);
 
--- table: item_category (203 rows)
+-- table: item_category (204 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (36,1,1793869887966);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (12,1,1793869887988);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (26,1,1793869887991);
@@ -410,6 +411,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (126,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (127,12,1793869888665);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (128,12,1793869888666);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (129,12,1793869888667);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (132,4,1797944981980);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (90,2,1793869888940);
