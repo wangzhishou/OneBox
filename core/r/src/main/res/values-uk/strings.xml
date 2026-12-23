@@ -1329,6 +1329,8 @@
     <string name="altitude_detail_note">Примітки</string>
     <string name="altitude_detail_time">Час запису</string>
     <string name="altitude_daily">Прогноз на 7 днів</string>
+    <string name="altitude_hourly_forecast">Погодинний прогноз</string>
+    <string name="altitude_now">Зараз</string>
     <string name="altitude_air_quality">Якість повітря</string>
     <string name="altitude_primary_pollutant">Основні забруднювачі: %1$s</string>
     <string name="altitude_life_indices">Побутові індекси</string>

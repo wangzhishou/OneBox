@@ -1877,6 +1877,8 @@
     <string name="ai_chat_error_copied">복사됨</string>
     <string name="ai_chat_usage_tokens">%1$s Tokens</string>
     <string name="altitude_daily">7일 예보</string>
+    <string name="altitude_hourly_forecast">시간별 예보</string>
+    <string name="altitude_now">지금</string>
     <string name="altitude_air_quality">대기질</string>
     <string name="altitude_primary_pollutant">주요 오염물질: %1$s</string>
     <string name="altitude_life_indices">생활 지수</string>

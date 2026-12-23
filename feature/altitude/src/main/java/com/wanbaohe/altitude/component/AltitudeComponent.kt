@@ -23,6 +23,7 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import androidx.compose.runtime.Immutable
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -39,11 +40,15 @@ import com.wanbaohe.altitude.domain.AltitudeSource
 import com.wanbaohe.altitude.domain.AltitudeUnit
 import com.wanbaohe.altitude.domain.CitySnapshot
 import com.wanbaohe.altitude.domain.WeatherSnapshot
+import com.wanbaohe.altitude.ui.AltitudeAtmosphereProtocol
 import com.wanbaohe.core.weather.domain.model.AirQuality
 import com.wanbaohe.core.weather.domain.model.CityInfo
 import com.wanbaohe.core.weather.domain.model.PlaceWeather
 import com.wanbaohe.core.weather.domain.model.WeatherInfo
 import com.wanbaohe.core.weather.domain.repository.WeatherRepository
+import com.wanbaohe.engine.android.EngineController
+import com.wanbaohe.engine.android.EngineSnapshot
+import androidx.compose.material3.ColorScheme
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -158,6 +163,8 @@ class AltitudeComponent @AssistedInject internal constructor(
     private val shareProvider: ImageShareProvider<Bitmap>
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
+    val engineController: EngineController = EngineController("altitude_atmosphere")
+
     private val _uiState = MutableStateFlow(
         AltitudeUiState(
             isGpsAvailable = gpsSource.isAvailable,
@@ -165,6 +172,42 @@ class AltitudeComponent @AssistedInject internal constructor(
         )
     )
     val uiState = _uiState.asStateFlow()
+
+    fun setPaused(paused: Boolean) {
+        engineController.setPaused(paused)
+    }
+
+    fun syncAtmosphere(state: AltitudeUiState) {
+        engineController.dispatchPayload(
+            AltitudeAtmosphereProtocol.CMD_SET_ATMOSPHERE,
+            AltitudeAtmosphereProtocol.encodeAtmosphere(state),
+        )
+    }
+
+    fun syncTheme(colorScheme: ColorScheme) {
+        engineController.dispatchPayload(
+            AltitudeAtmosphereProtocol.CMD_SET_THEME,
+            AltitudeAtmosphereProtocol.encodeTheme(colorScheme),
+        )
+    }
+
+    fun updateInteraction(
+        tiltX: Float,
+        tiltY: Float,
+        scrollProgress: Float,
+        heroCenterX: Float = 0.5f,
+        heroCenterY: Float = 0.77f,
+        heroRadius: Float = 0.12f,
+    ) {
+        engineController.dispatchPayload(
+            AltitudeAtmosphereProtocol.CMD_SET_INTERACTION,
+            AltitudeAtmosphereProtocol.encodeInteraction(
+                tiltX, tiltY, scrollProgress, heroCenterX, heroCenterY, heroRadius,
+            ),
+        )
+    }
+
+    fun updateEngineSnapshot(@Suppress("UNUSED_PARAMETER") snapshot: EngineSnapshot) = Unit
 
     /** 上一次海拔读数（用于计算 delta） */
     private var previousAltitudeMeters: Float? = null
@@ -189,6 +232,10 @@ class AltitudeComponent @AssistedInject internal constructor(
             startBarometerFallback()
         } else {
             requestCurrentCityWeather()
+        }
+
+        lifecycle.doOnDestroy {
+            engineController.close()
         }
 
         // 订阅历史记录（实时更新）
@@ -350,7 +397,10 @@ class AltitudeComponent @AssistedInject internal constructor(
             return
         }
         _uiState.update { state ->
-            if (state.placeWeather == null) state.copy(weatherUnavailable = true) else state
+            state.copy(
+                cityInfo = confirmedCity ?: state.cityInfo,
+                weatherUnavailable = state.placeWeather == null,
+            )
         }
     }
 
@@ -568,7 +618,10 @@ private fun WeatherInfo.toSnapshot(air: AirQuality?) = WeatherSnapshot(
         if (windDir.isNotBlank() || windScale.isNotBlank()) {
             if (isNotEmpty()) append(" · ")
             append(windDir)
-            if (windScale.isNotBlank()) append(AppContext.getString(CoreR.string.altitude_wind_scale, windScale))
+            if (windScale.isNotBlank()) {
+                if (windDir.isNotBlank()) append(" · ")
+                append(AppContext.getString(CoreR.string.altitude_wind_scale, windScale))
+            }
         }
     },
     text = text,

@@ -1877,6 +1877,8 @@
     <string name="ai_chat_error_copied">Disalin</string>
     <string name="ai_chat_usage_tokens">%1$s Token</string>
     <string name="altitude_daily">Prakiraan 7 hari</string>
+    <string name="altitude_hourly_forecast">Prakiraan per jam</string>
+    <string name="altitude_now">Sekarang</string>
     <string name="altitude_air_quality">Kualitas udara</string>
     <string name="altitude_primary_pollutant">Polutan utama: %1$s</string>
     <string name="altitude_life_indices">Indeks kehidupan</string>

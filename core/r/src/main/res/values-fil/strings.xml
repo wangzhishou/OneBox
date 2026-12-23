@@ -1888,6 +1888,8 @@
     <string name="ai_chat_error_copied">Nakopya</string>
     <string name="ai_chat_usage_tokens">%1$s Tokens</string>
     <string name="altitude_daily">7 araw na pagtataya</string>
+    <string name="altitude_hourly_forecast">Pronóstiko bawat oras</string>
+    <string name="altitude_now">Ngayon</string>
     <string name="altitude_air_quality">Kalidad ng hangin</string>
     <string name="altitude_primary_pollutant">Pangunahing pollutant: %1$s</string>
     <string name="altitude_life_indices">Mga index ng pamumuhay</string>

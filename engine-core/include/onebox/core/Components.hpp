@@ -409,4 +409,28 @@ struct Compass3DScene {
     std::vector<std::uint8_t> classicTexRgba;
 };
 
+struct Atmosphere3DScene {
+    float time = 0.0F;
+    float altitudeMeters = 0.0F;
+    float sunElevation = 0.35F;
+    float cloudCover = 0.25F;
+    int weatherType = 0;
+    float windSpeed = 0.15F;
+    float windDirRad = 0.0F;
+    float humidity = 0.50F;
+    float tiltX = 0.0F;
+    float tiltY = 0.0F;
+    float scrollProgress = 0.0F;
+    float heroCenterX = 0.5F;
+    float heroCenterY = 0.77F;
+    float heroRadius = 0.12F;
+    float isDarkTheme = 1.0F;
+    bool transparentBackground = false;
+
+    std::array<float, 4> primaryColor{0.38F, 0.62F, 0.96F, 1.0F};
+    std::array<float, 4> secondaryColor{0.52F, 0.48F, 0.88F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.28F, 0.78F, 0.76F, 1.0F};
+    std::array<float, 4> surfaceColor{0.08F, 0.10F, 0.16F, 1.0F};
+};
+
 }  // namespace onebox

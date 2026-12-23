@@ -20,7 +20,6 @@
 package com.wanbaohe.altitude.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInsights
 
@@ -43,8 +43,8 @@ internal fun AltitudeBottomNavBar(
     data class NavItem(val label: Int, val icon: ImageVector)
 
     val items = listOf(
-        NavItem(CoreR.string.altitude_tab_instrument, com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpeedTest),
-        NavItem(CoreR.string.altitude_tab_history, com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInsights)
+        NavItem(CoreR.string.altitude_tab_instrument, Icons.Outlined.LineSpeedTest),
+        NavItem(CoreR.string.altitude_tab_history, Icons.Outlined.LineInsights),
     )
 
     val tabs = items.mapIndexed { index, item ->

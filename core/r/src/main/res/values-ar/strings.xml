@@ -1931,6 +1931,8 @@
     <string name="ai_chat_error_copied">تم النسخ</string>
     <string name="ai_chat_usage_tokens">%1$s رموز</string>
     <string name="altitude_daily">توقعات 7 أيام</string>
+    <string name="altitude_hourly_forecast">توقعات كل ساعة</string>
+    <string name="altitude_now">الآن</string>
     <string name="altitude_air_quality">جودة الهواء</string>
     <string name="altitude_primary_pollutant">الملوث الرئيسي: %1$s</string>
     <string name="altitude_life_indices">مؤشرات الحياة</string>

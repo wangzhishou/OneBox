@@ -1881,6 +1881,8 @@
     <string name="ai_chat_error_copied">コピーしました</string>
     <string name="ai_chat_usage_tokens">%1$s トークン</string>
     <string name="altitude_daily">7日間予報</string>
+    <string name="altitude_hourly_forecast">時間ごとの天気</string>
+    <string name="altitude_now">現在</string>
     <string name="altitude_air_quality">空気質</string>
     <string name="altitude_primary_pollutant">主要汚染物質：%1$s</string>
     <string name="altitude_life_indices">ライフ指数</string>
