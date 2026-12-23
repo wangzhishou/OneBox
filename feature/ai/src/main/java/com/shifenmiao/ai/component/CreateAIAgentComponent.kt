@@ -548,9 +548,17 @@ class CreateAIAgentComponent @AssistedInject internal constructor(
 
                         is LlmStreamEvent.ResponseStarted,
                         is LlmStreamEvent.SearchResultsEvent,
-                        is LlmStreamEvent.ToolCallDeltaEvent,
-                        // 流异常中断: 不置 streamCompleted, collect 结束后落入下方"未完成"分支, 不为残缺内容计费
-                        is LlmStreamEvent.StreamAborted -> Unit
+                        is LlmStreamEvent.ToolCallDeltaEvent -> Unit
+
+                        // 流异常中断: 直接置 FAILED, 避免落入下方"未完成"兜底分支解析半截 JSON 或扣积分
+                        is LlmStreamEvent.StreamAborted -> {
+                            _uiState.update {
+                                it.copy(
+                                    status = GenerationStatus.FAILED,
+                                    errorMessage = getString(R.string.ai_chat_stream_interrupted),
+                                )
+                            }
+                        }
                     }
                 }
 

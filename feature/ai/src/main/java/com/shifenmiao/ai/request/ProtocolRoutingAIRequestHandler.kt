@@ -34,6 +34,7 @@ import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import com.shifenmiao.ai.BuildConfig
+import com.shifenmiao.ai.error.AiChatErrorFactory
 import com.shifenmiao.ai.upload.AttachmentContentResolver
 import com.shifenmiao.ai.utils.AiUtils
 import com.shifenmiao.database.ai.entity.MessageEntity
@@ -97,6 +98,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.ResponseBody
 import retrofit2.Call
 import java.io.IOException
+import java.net.SocketTimeoutException
 import javax.inject.Inject
 
 class ProtocolRoutingAIRequestHandler @Inject constructor(
@@ -213,7 +215,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                         } catch (e: IOException) {
                             if (!isActive) break
                             sawError = true
-                            sendEvent(AiUtils.handleStreamingError(e, "IO error while reading stream").toErrorEvent())
+                            emitStreamBodyIOException(e, emittedResponseId, "chunkCount=$chunkCount")
                             break
                         }
                         val chunk = AiUtils.processStreamLineByProtocol(
@@ -287,7 +289,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             } catch (e: IOException) {
                 if (isActive) {
                     sawError = true
-                    sendEvent(AiUtils.handleStreamingError(e, "IO error while reading stream").toErrorEvent())
+                    emitStreamBodyIOException(e, emittedResponseId, "chunkCount=$chunkCount")
                 }
             } catch (e: Exception) {
                 if (isActive) {
@@ -311,7 +313,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                         )
                     )
                 } else {
-                    // 流在未收到协议结束标记时被对端/中间层关闭(如网关 300s 超时),
+                    // 流在未收到协议结束标记时被对端/中间层关闭,
                     // 已流出的内容不完整 —— 不能当作正常 Completed 收尾, 否则调用方
                     // 会把残缺内容当完整回答持久化/计费。发 StreamAborted 由上层决定重试或报错。
                     "Stream closed without end marker, emitting StreamAborted (chunkCount=$chunkCount)"
@@ -384,6 +386,8 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         val contentStates = mutableMapOf<ResponseContentKey, StringBuilder>()
 
         var channelClosed = false
+        var headersReceived = false
+        var emittedResponseId: String? = null
         try {
             val response = call.execute()
             if (!response.isSuccessful) {
@@ -408,12 +412,12 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                 close()
                 return@callbackFlow
             }
+            headersReceived = true
 
             var currentEvent: String? = null
             val dataBuffer = StringBuilder()
             var sawCompleted = false
             var sawError = false
-            var emittedResponseId: String? = null
             suspend fun flushEvent() {
                 if (dataBuffer.isEmpty()) return
                 val payload = dataBuffer.toString().trim()
@@ -456,7 +460,11 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             throw e
         } catch (t: Throwable) {
             if (isActive) {
-                sendEvent(LlmStreamEvent.Error(errorMessage = t.message ?: "Responses stream failed"))
+                if (headersReceived && t is IOException) {
+                    emitStreamBodyIOException(t, emittedResponseId, "protocol=RESPONSES")
+                } else {
+                    sendEvent(LlmStreamEvent.Error(errorMessage = t.message ?: "Responses stream failed"))
+                }
             }
         }
         close()
@@ -470,6 +478,21 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
      * 向 callbackFlow 投递事件：缓冲未满时走非挂起 trySend，缓冲满时退化为挂起 send，
      * 确保增量、错误及终态事件（Completed / StreamAborted / Error）都不会因缓冲满而静默丢失。
      */
+    private suspend fun ProducerScope<LlmStreamEvent>.emitStreamBodyIOException(
+        error: IOException,
+        responseId: String?,
+        logContext: String = "",
+    ) {
+        if (error is SocketTimeoutException || AiChatErrorFactory.isOffline()) {
+            sendEvent(AiUtils.handleStreamingError(error, "IO error while reading stream").toErrorEvent())
+        } else {
+            val detail = "${error.javaClass.simpleName}: ${error.message.orEmpty()}".trim()
+            "Stream IO interrupted before end marker: $detail $logContext"
+                .makeLog("ProtocolRoutingAIRequestHandler")
+            sendEvent(LlmStreamEvent.StreamAborted(responseId = responseId, detail = detail))
+        }
+    }
+
     private suspend fun ProducerScope<LlmStreamEvent>.sendEvent(event: LlmStreamEvent): Boolean {
         val result = trySend(event)
         if (result.isSuccess) return true

@@ -24,14 +24,18 @@ import com.shifenmiao.base.utils.NetWorkUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.ModelProvider.AppJson
+import java.io.EOFException
 import java.io.IOException
 import java.net.ConnectException
+import java.net.ProtocolException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+
+private const val MAX_META_DETAIL = 200
 
 /**
  * AI 聊天失败的语义分类。
@@ -91,9 +95,15 @@ data class AiChatError(
     /**
      * 落库到 `message.finish_reason` 的轻量元数据。
      * 正常回答的 finish_reason 是 stop/length 等，前置 `error:` 避免语义冲突。
+     * INTERRUPTED 额外附一行单行异常摘要, 便于实时与重启后错误卡详情展示断流原因。
      */
     val meta: String
-        get() = "error:${statusCode ?: 0}:${code.orEmpty()}"
+        get() = buildString {
+            append("error:").append(statusCode ?: 0).append(':').append(code.orEmpty())
+            if (kind == AiChatErrorKind.INTERRUPTED && technicalDetail.isNotBlank()) {
+                append(':').append(technicalDetail.replace(Regex("\\s+"), " ").trim().take(MAX_META_DETAIL))
+            }
+        }
 }
 
 /**
@@ -182,18 +192,21 @@ object AiChatErrorFactory {
     }
 
     fun fromThrowable(error: Throwable): AiChatError {
-        val kind = when (error) {
-            is UnknownHostException -> if (!hasNetwork()) AiChatErrorKind.OFFLINE else AiChatErrorKind.NETWORK
-            is SocketTimeoutException -> AiChatErrorKind.TIMEOUT
-            is ConnectException -> AiChatErrorKind.NETWORK
-            is SSLException -> AiChatErrorKind.NETWORK
-            is IOException -> AiChatErrorKind.NETWORK
+        val kind = when {
+            error is SocketTimeoutException -> AiChatErrorKind.TIMEOUT
+            error is IOException && !hasNetwork() -> AiChatErrorKind.OFFLINE
+            isStreamInterrupted(error) -> AiChatErrorKind.INTERRUPTED
+            error is UnknownHostException -> AiChatErrorKind.NETWORK
+            error is ConnectException -> AiChatErrorKind.NETWORK
+            error is SSLException -> AiChatErrorKind.NETWORK
+            error is IOException -> AiChatErrorKind.NETWORK
             else -> AiChatErrorKind.UNKNOWN
         }
         val code = when (kind) {
             AiChatErrorKind.OFFLINE -> CODE_NETWORK_OFFLINE
             AiChatErrorKind.TIMEOUT -> CODE_NETWORK_TIMEOUT
             AiChatErrorKind.NETWORK -> CODE_NETWORK_ERROR
+            AiChatErrorKind.INTERRUPTED -> CODE_INTERRUPTED
             else -> "UNKNOWN_ERROR"
         }
         val detail = buildString {
@@ -249,7 +262,7 @@ object AiChatErrorFactory {
         val text = message.trim()
         val decoded = decodeMeta(meta)
         if (decoded != null) {
-            val (status, code) = decoded
+            val (status, code, storedDetail) = decoded
             val kind = resolveKind(status, code, text)
             val description = string(kind.descriptionRes)
             val display = if (kind.usesLocalizedBackendMessage) description else text.ifBlank { description }
@@ -264,6 +277,10 @@ object AiChatErrorFactory {
                     if (isNotEmpty()) append('\n')
                     append(display)
                 }
+                if (!storedDetail.isNullOrBlank()) {
+                    if (isNotEmpty()) append('\n')
+                    append(storedDetail)
+                }
             }
             return AiChatError(kind, display, hint, status, code, detail)
         }
@@ -277,10 +294,14 @@ object AiChatErrorFactory {
         code = CODE_STREAM_TIMEOUT,
     )
 
-    fun interrupted(message: String): AiChatError = AiChatError(
+    fun interrupted(
+        message: String = string(AiChatErrorKind.INTERRUPTED.descriptionRes),
+        technicalDetail: String = "",
+    ): AiChatError = AiChatError(
         kind = AiChatErrorKind.INTERRUPTED,
         message = message,
         code = CODE_INTERRUPTED,
+        technicalDetail = technicalDetail,
     )
 
     fun emptyResponse(message: String): AiChatError = AiChatError(
@@ -375,16 +396,14 @@ object AiChatErrorFactory {
         return null
     }
 
-    private fun decodeMeta(meta: String?): Pair<Int?, String?>? {
+    private fun decodeMeta(meta: String?): Triple<Int?, String?, String?>? {
         val value = meta?.trim().orEmpty()
         if (!value.startsWith("error:")) return null
-        val rest = value.removePrefix("error:")
-        val separator = rest.indexOf(':')
-        val statusPart = if (separator >= 0) rest.substring(0, separator) else rest
-        val codePart = if (separator >= 0) rest.substring(separator + 1) else ""
-        val status = statusPart.toIntOrNull()?.takeIf { it > 0 }
-        val code = codePart.trim().takeIf { it.isNotEmpty() }
-        return status to code
+        val parts = value.removePrefix("error:").split(':', limit = 4)
+        val status = parts.getOrNull(0)?.toIntOrNull()?.takeIf { it > 0 }
+        val code = parts.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
+        val detail = parts.getOrNull(2)?.trim()?.takeIf { it.isNotEmpty() }
+        return Triple(status, code, detail)
     }
 
     /**
@@ -468,10 +487,23 @@ object AiChatErrorFactory {
         return false
     }
 
+    private fun isStreamInterrupted(error: Throwable): Boolean {
+        if (error.javaClass.simpleName == "StreamResetException" || error is EOFException || error is ProtocolException) {
+            return true
+        }
+        val message = error.message?.lowercase().orEmpty()
+        return message.contains("stream was reset") ||
+            message.contains("connection reset") ||
+            message.contains("broken pipe") ||
+            message.contains("unexpected end of stream")
+    }
+
     private fun isGenericHttpMessage(message: String, statusMessage: String): Boolean {
         if (statusMessage.isNotBlank() && message.equals(statusMessage, ignoreCase = true)) return true
         return message.lowercase().trim() in GENERIC_HTTP_MESSAGES
     }
+
+    fun isOffline(): Boolean = !hasNetwork()
 
     private fun hasNetwork(): Boolean = runCatching {
         NetWorkUtils.isNetworkAvailable(AppContext.getContext())

@@ -605,11 +605,15 @@ class AgentLoopRunner(
             var turnUsage: Usage? = null
             var streamAborted = false
             var turnErrored = false
+            var lastStreamAbortDetail = ""
             streamCollector.collectStream(
                 followUpFlow.onEach { event ->
                     when (event) {
                         is LlmStreamEvent.UsageUpdated -> turnUsage = event.usage
-                        is LlmStreamEvent.StreamAborted -> streamAborted = true
+                        is LlmStreamEvent.StreamAborted -> {
+                            streamAborted = true
+                            lastStreamAbortDetail = event.detail
+                        }
                         is LlmStreamEvent.Error -> turnErrored = true
                         else -> Unit
                     }
@@ -629,7 +633,10 @@ class AgentLoopRunner(
             if (attempt > MAX_STREAM_ABORT_RETRIES) {
                 "llm turn stream aborted, retries exhausted (attempt=$attempt)"
                     .makeLog("AgentLoopRunner")
-                throw LlmStreamAbortedException("LLM stream aborted after $attempt attempts")
+                throw LlmStreamAbortedException(
+                    "LLM stream aborted after $attempt attempts",
+                    detail = lastStreamAbortDetail,
+                )
             }
             "llm turn stream aborted, retrying (attempt=$attempt/$MAX_STREAM_ABORT_RETRIES)"
                 .makeLog("AgentLoopRunner")
@@ -895,4 +902,4 @@ class AgentLoopRunner(
  * LLM 流多次异常中断(未收到协议结束标记连接即关闭)后放弃重试。
  * 由 executeStreamingChat 的 catch 统一映射为"连接中断"错误 UI。
  */
-class LlmStreamAbortedException(message: String) : java.io.IOException(message)
+class LlmStreamAbortedException(message: String, val detail: String = "") : java.io.IOException(message)

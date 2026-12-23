@@ -239,6 +239,9 @@ sealed class LlmStreamEvent {
      * Agent Loop follow-up 回合由 Runner 捕获后重试；首轮/非 Agent 场景由收集方渲染错误。
      */
     @Serializable
-    data class StreamAborted(val responseId: String? = null) : LlmStreamEvent()
+    data class StreamAborted(
+        val responseId: String? = null,
+        val detail: String = "",
+    ) : LlmStreamEvent()
 }
 

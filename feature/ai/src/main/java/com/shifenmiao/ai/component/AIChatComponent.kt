@@ -971,12 +971,16 @@ open class AIChatComponent @AssistedInject internal constructor(
 
             streamContentProcessor.startStreamWatchdog(reason = "executeStreamingChat")
             var firstTurnAborted = false
+            var firstTurnAbortDetail = ""
             var firstTurnErrored = false
             try {
                 resultFlow.onEach { streamEvent ->
                     when (streamEvent) {
                         is LlmStreamEvent.UsageUpdated -> firstTurnUsage = streamEvent.usage
-                        is LlmStreamEvent.StreamAborted -> firstTurnAborted = true
+                        is LlmStreamEvent.StreamAborted -> {
+                            firstTurnAborted = true
+                            firstTurnAbortDetail = streamEvent.detail
+                        }
                         is LlmStreamEvent.Error -> firstTurnErrored = true
                         else -> Unit
                     }
@@ -1018,9 +1022,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                 // 直接走错误 UI, 不进入 Agent Loop / 完成持久化路径(避免为失败轮次扣积分)。
                 // 首轮不自动重试 —— fetchAndSaveMessages 已落库, 重试可能产生重复消息。
                 renderErrorUIForChat(
-                    AiChatErrorFactory.interrupted(
-                        applicationContext.getString(R.string.ai_chat_stream_interrupted)
-                    ),
+                    AiChatErrorFactory.interrupted(technicalDetail = firstTurnAbortDetail),
                     questionMessageEntityList,
                     draft = draft
                 )
@@ -1110,7 +1112,7 @@ open class AIChatComponent @AssistedInject internal constructor(
                                 applicationContext.getString(R.string.agent_stream_timeout)
                             )
                             e is LlmStreamAbortedException -> AiChatErrorFactory.interrupted(
-                                applicationContext.getString(R.string.ai_chat_stream_interrupted)
+                                technicalDetail = e.detail
                             )
                             else -> AiChatErrorFactory.fromThrowable(e)
                         }
