@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Photo enregistrée dans la galerie</string>
     <string name="camera_video_saved">Vidéo enregistrée dans la galerie</string>
     <string name="camera_save_failed">Impossible d\'enregistrer la capture</string>
-    <string name="camera_capture_failed">Impossible de prendre la photo</string>
+    <string name="camera_capture_failed">Impossible de prendre la photo. Veuillez réessayer.</string>
     <string name="camera_recording_failed">L’enregistrement vidéo a échoué</string>
     <string name="camera_initialization_failed">Cette configuration d’appareil photo n’est pas disponible sur l’appareil</string>
     <string name="camera_effect_failed">L’effet de filigrane en direct n’est pas disponible pour cet appareil photo</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">Rapport d\'aspect</string>
     <string name="camera_ratio_full">Plein format</string>
     <string name="camera_auto">Automatique</string>
-    <string name="camera_shutter">Obturateur</string>
+    <string name="camera_shutter">Prendre une photo</string>
     <string name="camera_timer">Chronomètre</string>
     <string name="camera_grid">Grille de composition</string>
-    <string name="camera_grid_off">Désactivé</string>
+    <string name="camera_grid_off">Masquer la grille</string>
     <string name="camera_grid_thirds">Règle des tiers</string>
     <string name="camera_grid_golden">Nombre d’or</string>
     <string name="camera_grid_diagonal">Diagonale et cercle</string>

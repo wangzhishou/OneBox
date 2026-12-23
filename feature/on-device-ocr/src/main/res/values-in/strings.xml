@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">Baca teks di ponsel ini</string>
     <string name="ocr_intro_body">Unduh model kecil PP-OCRv6 sekali saja (sekitar 26 MB). Setelah itu, foto tetap di perangkat. Tanpa akun dan poin.</string>
     <string name="ocr_download">Unduh model</string>
-    <string name="ocr_downloading">Mengunduh…</string>
+    <string name="ocr_downloading">Mengunduh</string>
     <string name="ocr_download_percent">Mengunduh %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Model tidak dapat diunduh. Periksa jaringan lalu coba lagi.</string>
     <string name="ocr_need_model">Unduh model sebelum membaca foto.</string>

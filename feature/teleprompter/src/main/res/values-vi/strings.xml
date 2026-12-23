@@ -19,7 +19,7 @@
   -->
 
 <resources>
-    <string name="teleprompter_title">Teleprompter</string>
+    <string name="teleprompter_title">Máy nhắc chữ</string>
     <string name="teleprompter_my_scripts">Văn bản của tôi</string>
     <string name="teleprompter_recent_scripts">Văn bản gần đây</string>
     <plurals name="teleprompter_scripts_total">

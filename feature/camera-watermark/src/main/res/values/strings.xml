@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Photo saved to gallery</string>
     <string name="camera_video_saved">Video saved to gallery</string>
     <string name="camera_save_failed">Couldn\'t save the capture</string>
-    <string name="camera_capture_failed">Couldn\'t take the photo</string>
+    <string name="camera_capture_failed">Unable to take a photo. Please try again.</string>
     <string name="camera_recording_failed">Video recording failed</string>
     <string name="camera_initialization_failed">This camera configuration isn\'t available on the device</string>
     <string name="camera_effect_failed">The live watermark effect isn\'t available for this camera</string>
@@ -45,10 +45,10 @@
     <string name="camera_ratio">Aspect ratio</string>
     <string name="camera_ratio_full">Full frame</string>
     <string name="camera_auto">Auto</string>
-    <string name="camera_shutter">Shutter</string>
+    <string name="camera_shutter">Take photo</string>
     <string name="camera_timer">Timer</string>
     <string name="camera_grid">Composition grid</string>
-    <string name="camera_grid_off">Off</string>
+    <string name="camera_grid_off">Hide grid</string>
     <string name="camera_grid_thirds">Rule of thirds</string>
     <string name="camera_grid_golden">Golden ratio</string>
     <string name="camera_grid_diagonal">Diagonal and circle</string>

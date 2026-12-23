@@ -19,7 +19,7 @@
   -->
 
 <resources>
-    <string name="teleprompter_title">Teleprompter</string>
+    <string name="teleprompter_title">Teleprónter</string>
     <string name="teleprompter_my_scripts">Mi guion</string>
     <string name="teleprompter_recent_scripts">Guiones recientes</string>
     <plurals name="teleprompter_scripts_total">

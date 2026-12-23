@@ -1064,4 +1064,19 @@
     <string name="ai_tools_block_group">Блокувати всі</string>
     <string name="ai_chat_agent_compact_subtitle">Автозапуск інструментів OneBox для завдань, записів і файлів</string>
     <string name="ai_chat_chat_compact_subtitle">Швидкі відповіді, тексти та брейншторм</string>
+    <string name="editor_history_chat">Rozmowy</string>
+    <string name="editor_history_tools">Asystent edycji</string>
+    <string name="editor_history_note_metadata">Notatka · Tytuł i podsumowanie</string>
+    <string name="editor_history_note_rewrite">Notatka · Przepisanie treści</string>
+    <string name="editor_history_prompt_create">Промпт · Створити з ШІ</string>
+    <string name="editor_history_prompt_enhance">Промпт · Покращити з ШІ</string>
+    <string name="editor_history_prompt_format">Промпт · Упорядкувати формат</string>
+    <string name="editor_history_prompt_condense">Промпт · Скоротити інструкції</string>
+    <string name="editor_history_success">Завершено</string>
+    <string name="editor_history_stopped">Зупинено</string>
+    <string name="editor_history_failed">Помилка</string>
+    <string name="editor_history_tokens">%1$d токенів</string>
+    <string name="editor_history_unknown">Використання токенів не вказано</string>
+    <string name="editor_history_note_edit">Редагування нотатки</string>
+    <string name="editor_history_prompt_edit">Редагування промпту</string>
 </resources>

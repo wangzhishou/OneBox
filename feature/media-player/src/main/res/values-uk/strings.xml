@@ -72,6 +72,9 @@
     <string name="media_permission_settings_message">Дозвольте доступ до музики та відео в налаштуваннях системи, щоб переглядати весь вміст пристрою.</string>
     <string name="media_open_settings">До налаштувань</string>
     <plurals name="media_queue_count">
+        <item quantity="one">Усього %1$d пісня</item>
+        <item quantity="few">Усього %1$d пісні</item>
+        <item quantity="many">Усього %1$d пісень</item>
         <item quantity="other">Усього %1$d пісень</item>
     </plurals>
     <string name="media_unsupported_format">Формат «%1$s» не підтримується вбудованим плеєром, пропущено</string>

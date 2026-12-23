@@ -38,7 +38,7 @@
     <string name="copied">Скопійовано до буфера обміну</string>
     <string name="exception">Винятки</string>
     <string name="edit_exif">Редагувати EXIF</string>
-    <string name="ok">OK</string>
+    <string name="ok">确定</string>
     <string name="no_exif">EXIF-даних не знайдено</string>
     <string name="add_tag">Додати тег</string>
     <string name="save">Зберегти</string>
@@ -224,7 +224,7 @@
     <string name="light_aka_illumination">Освітлення</string>
     <string name="exposure">Експозиція</string>
     <string name="white_balance">Баланс білого</string>
-    <string name="temperature">Температура кольору</string>
+    <string name="temperature">Колірна температура</string>
     <string name="tint">Тонування</string>
     <string name="monochrome">Монохром</string>
     <string name="gamma">Гама</string>
@@ -346,7 +346,7 @@
     <string name="delete">Видалити</string>
     <string name="delete_color_scheme_warn">Ви збираєтеся видалити вибрану колірну схему. Цю дію неможливо скасувати</string>
     <string name="delete_color_scheme_title">Видалити схему</string>
-    <string name="delete_item_confirm_message">Ви впевнені, що хочете видалити \"%1$s\"?</string>
+    <string name="delete_item_confirm_message">Справді видалити \"%1$s\"?</string>
     <string name="font">Шрифт</string>
     <string name="text">Текст</string>
     <string name="settings_restored">Налаштування успішно відновлено</string>
@@ -432,7 +432,7 @@
     <string name="tolerance">Допуск</string>
     <string name="both">Обидва</string>
     <string name="invert_colors_sub">Якщо ввімкнено, кольори теми замінюються на негативні</string>
-    <string name="fidelity">Fidelity</string>
+    <string name="fidelity">富达</string>
     <string name="brush_softness">М\'якість пензля</string>
     <string name="rainbow">Веселка</string>
     <string name="playful_scheme">Цікава тема — відтінок вихідного кольору не з\'явиться в темі</string>
@@ -562,7 +562,7 @@
     <string name="app_bars_shadow">Панель застосунку</string>
     <string name="highlighter_sub">Намалювати напівпрозорий шлях маркера для підсвічування</string>
     <string name="lasso_sub">Намалювати замкнений заповнений шлях за заданим шляхом</string>
-    <string name="free">Довільно</string>
+    <string name="free">Вільно</string>
     <string name="double_arrow">Подвійна стрілка</string>
     <string name="arrow">Стрілка</string>
     <string name="full_filter_sub">Застосувати довільний ланцюжок фільтрів до заданого одного чи кількох зображень</string>
@@ -1225,9 +1225,9 @@
     <string name="robidoux_sharp">Robidoux Sharp</string>
     <string name="spline16">Сплайн 16</string>
     <string name="spline36">Сплайн 36</string>
-    <string name="spline64">Spline64</string>
+    <string name="spline64">样条64</string>
     <string name="kaiser">Kaiser</string>
-    <string name="box">Box</string>
+    <string name="box">盒</string>
     <string name="bohman">Bohman</string>
     <string name="lanczos2">Lanczos 2</string>
     <string name="lanczos3">Lanczos 3</string>
@@ -1855,7 +1855,7 @@
     <string name="allow_skip_if_larger">Дозволити пропуск, якщо файл завеликий</string>
     <string name="allow_skip_if_larger_sub">Деякі інструменти дозволять пропустити крок збереження зображення, якщо створений файл перевищує розмір оригіналу</string>
     <string name="qr_type_plain">Текст</string>
-    <string name="qr_type_sms">SMS</string>
+    <string name="qr_type_sms">短信</string>
     <string name="qr_type_phone">Телефон</string>
     <string name="qr_type_geo_point">Місцезнаходження</string>
     <string name="qr_type_email">Електронна пошта</string>
@@ -1993,7 +1993,7 @@
     <string name="pixel_melt">Плавлення пікселів</string>
     <string name="max_drop">Максимальне падіння</string>
     <string name="aigc">AIGC</string>
-    <string name="need_required_permissions_to_save_file">Для збереження файлів потрібен дозвіл на доступ до сховища</string>
+    <string name="need_required_permissions_to_save_file">Потрібен дозвіл на зберігання для збереження файлів</string>
     <string name="data_sync">Синхронізація даних</string>
     <string name="data_sync_sub">Імпорт і експорт ваших даних</string>
     <string name="oom_description">Недостатньо пам\'яті для виконання цієї операції. Спробуйте використати менше зображення, закрити інші програми або перезапустити застосунок.</string>
@@ -2003,7 +2003,7 @@
     <string name="cant_remove_all">Не вдалося видалити всі сторінки</string>
     <string name="pages_short">Кількість сторінок</string>
     <string name="blessing_wall">Стіна побажань</string>
-    <string name="blessing_wall_sub">Щодня потроху · Удача поруч</string>
+    <string name="blessing_wall_sub">Щодня потроху · Хай щастить</string>
     <string name="sticker_panel_title">Матеріали наліпок</string>
     <string name="sticker_category_emoji">Емодзі</string>
     <string name="sticker_category_decor">Прикраси</string>

@@ -15,7 +15,7 @@
     <string name="delete_task_confirmation">Ви впевнені, що хочете видалити \"%s\"? Цю дію неможливо скасувати.</string>
     <string name="empty_state_title">Немає завдань</string>
     <string name="create_new_task">Швидкі дії</string>
-    <string name="copied_to_clipboard">Скопійовано в буфер обміну</string>
+    <string name="copied_to_clipboard">Скопійовано до буфера обміну</string>
     <string name="switch_layout">Змінити макет</string>
     <string name="ocr_document_task_list">PDF та зображення в текст</string>
     <string name="doc_convert_task_list">PDF та зображення в Word</string>

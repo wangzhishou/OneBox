@@ -32,7 +32,7 @@
     <string name="file_transfer_wifi_connected">WiFi เชื่อมต่อแล้ว</string>
     <string name="file_transfer_wifi_disconnected">WiFi ไม่ได้เชื่อมต่อ</string>
     <string name="file_transfer_ip_prefix">IP: %s</string>
-    <string name="settings">การตั้งค่า</string>
+    <string name="settings">ตั้งค่า</string>
     <string name="port_setting">พอร์ต</string>
     <string name="port_hint">พอร์ตเริ่มต้น: 8080</string>
     <string name="password_protection">ป้องกันด้วยรหัสผ่าน</string>

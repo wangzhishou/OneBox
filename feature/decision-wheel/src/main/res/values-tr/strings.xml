@@ -26,7 +26,7 @@
     <string name="edit_options">Seçenekleri Düzenle</string>
     <string name="spin_again">Tekrar Döndür</string>
     <string name="options_list">Seçenek Listesi</string>
-    <string name="result_is">Sonuç:</string>
+    <string name="result_is">Sonuç olarak,</string>
     <string name="close">Kapat</string>
     <string name="spin_again_action">Tekrar Döndür</string>
     <string name="start">Başlat</string>
@@ -138,7 +138,7 @@
     <string name="blame_legacy">Suçlu: eski kod</string>
 
     <string name="option_weight">Ağırlık</string>
-    <string name="undo">Geri Al</string>
+    <string name="undo">Geri al</string>
     <string name="option_removed">%1$s kaldırıldı</string>
     <string name="wheel_copy_suffix"> (kopya)</string>
     <string name="all_options_drawn">Tüm seçenekler çekildi</string>

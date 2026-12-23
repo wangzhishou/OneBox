@@ -78,7 +78,7 @@
     <string name="lifetime_milestone_target_date">Data obiettivo</string>
     <string name="lifetime_milestone_target_days">Giorni obiettivo</string>
     <string name="lifetime_milestone_start_date">Data di inizio</string>
-    <string name="lifetime_milestone_note">Note</string>
+    <string name="lifetime_milestone_note">Nota</string>
     <string name="lifetime_action_frequency_events">Evento ricorrente</string>
     <string name="lifetime_action_milestones">Anniversario</string>
     <string name="lifetime_action_countdown">Conto alla rovescia</string>
@@ -202,7 +202,7 @@
     <string name="agent_tool_lifetime_invalid_date">Formato della data «%1$s» non valido, usa yyyy-MM-dd, ad esempio 2026-12-31.</string>
     <string name="agent_tool_lifetime_invalid_type">Tipo «%1$s» non valido, usa countdown o milestone.</string>
     <string name="agent_tool_lifetime_label_target_date">Data obiettivo</string>
-    <string name="agent_tool_lifetime_label_note">Note</string>
+    <string name="agent_tool_lifetime_label_note">Nota</string>
     <string name="agent_tool_lifetime_section_countdown">Conto alla rovescia</string>
     <string name="agent_tool_lifetime_section_milestone">Traguardo della vita</string>
     <string name="agent_tool_lifetime_days_left">Mancano %1$d giorni</string>

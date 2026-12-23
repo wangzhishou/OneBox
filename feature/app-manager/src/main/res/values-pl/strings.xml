@@ -61,13 +61,13 @@
     <string name="app_manager_sdk_cat_analytics">Analityka</string>
     <string name="app_manager_sdk_cat_framework">Framework</string>
     <string name="app_manager_sdk_cat_map">Mapy</string>
-    <string name="app_manager_sdk_cat_media">Media</string>
+    <string name="app_manager_sdk_cat_media">Multimedia</string>
     <string name="app_manager_sdk_cat_network">Sieć</string>
     <string name="app_manager_sdk_cat_other">Inne</string>
     <string name="app_manager_sdk_cat_payment">Płatności</string>
-    <string name="app_manager_sdk_cat_push">Push</string>
+    <string name="app_manager_sdk_cat_push">Powiadomienia push</string>
     <string name="app_manager_sdk_cat_storage">Pamięć</string>
-    <string name="app_manager_sdk_cat_ui">UI</string>
+    <string name="app_manager_sdk_cat_ui">Interfejs</string>
     <string name="app_manager_search_components">Filtruj klasę lub authority…</string>
     <string name="app_manager_search_placeholder">Szukaj nazwy lub pakietu…</string>
     <string name="app_manager_select_all">Zaznacz wszystko</string>
@@ -91,6 +91,6 @@
     <string name="app_manager_title">Menedżer aplikacji</string>
     <string name="app_manager_unaligned_so_count">%1$d niewyrównanych</string>
     <string name="app_manager_version_format">v%1$s</string>
-    <string name="app_manager_version_split_format">v%1$s · Split</string>
+    <string name="app_manager_version_split_format">v%1$s · wiele pakietów</string>
     <string name="app_manager_uninstall_selected">Odinstaluj (%1$d)</string>
 </resources>

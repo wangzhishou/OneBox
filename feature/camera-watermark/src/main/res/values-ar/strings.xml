@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">تم حفظ الصورة في الألبوم</string>
     <string name="camera_video_saved">تم حفظ الفيديو في الألبوم</string>
     <string name="camera_save_failed">تعذّر حفظ اللقطة</string>
-    <string name="camera_capture_failed">فشل في التقاط الصور</string>
+    <string name="camera_capture_failed">تعذّر التقاط الصورة. حاول مرة أخرى.</string>
     <string name="camera_recording_failed">فشل التسجيل</string>
     <string name="camera_initialization_failed">الجهاز الحالي لا يدعم تكوين الكاميرا هذا</string>
     <string name="camera_effect_failed">لا يمكن للكاميرا الحالية استخدام تأثيرات العلامة المائية في الوقت الفعلي</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">نسبة الأبعاد</string>
     <string name="camera_ratio_full">ملء الشاشة</string>
     <string name="camera_auto">آلي</string>
-    <string name="camera_shutter">مصراع</string>
+    <string name="camera_shutter">التقاط صورة</string>
     <string name="camera_timer">مؤقّت</string>
     <string name="camera_grid">شبكة التكوين</string>
-    <string name="camera_grid_off">إيقاف</string>
+    <string name="camera_grid_off">إخفاء الشبكة</string>
     <string name="camera_grid_thirds">قاعدة الأثلاث</string>
     <string name="camera_grid_golden">النسبة الذهبية</string>
     <string name="camera_grid_diagonal">الأقطار والدوائر</string>

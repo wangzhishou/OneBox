@@ -2824,4 +2824,8 @@
     <string name="local_profile_bmi_obese">Cao</string>
     <string name="local_profile_tap_to_edit">Chạm để chỉnh sửa</string>
     <string name="local_profile_empty_hero">Nhập một lần, dùng chung cục bộ</string>
+    <string name="stepper_decrease">Giảm</string>
+    <string name="stepper_increase">Tăng</string>
+    <string name="webview_nothing_to_copy">Không có nội dung để sao chép</string>
+    <string name="emoji_picker_title">Chọn biểu tượng cảm xúc</string>
 </resources>

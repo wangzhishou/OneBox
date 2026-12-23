@@ -15,7 +15,7 @@
     <string name="gomoku_game_title">Partia Gomoku</string>
     <string name="gomoku_restart_confirm_title">Rozpocząć nową partię?</string>
     <string name="gomoku_restart_confirm_message">Zachować bieżącą partię i przygotować nową z tym samym układem początkowym?</string>
-    <string name="gomoku_start_action">Start</string>
+    <string name="gomoku_start_action">Rozpocznij</string>
     <string name="gomoku_game_over_restart">Od nowa</string>
     <string name="gomoku_game_over_subtitle_black">Gratulacje, czarne wygrały tę partię</string>
     <string name="gomoku_game_over_subtitle_white">Gratulacje, białe wygrały tę partię</string>

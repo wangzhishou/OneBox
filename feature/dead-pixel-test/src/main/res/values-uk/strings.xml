@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dead_pixel_test">Перевірка битих пікселів</string>
-    <string name="dead_pixel_test_description">Плавна зміна кольорів для швидкого виявлення битих і завислих пікселів</string>
+    <string name="dead_pixel_test_description">Почерговий показ кольорів для швидкого виявлення битих і залиплих пікселів</string>
     <string name="dead_pixel_color_white">Білий</string>
     <string name="dead_pixel_color_black">Чорний</string>
     <string name="dead_pixel_color_red">Червоний</string>

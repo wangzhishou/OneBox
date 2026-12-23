@@ -96,7 +96,7 @@
     <string name="folder">Katalog wyjściowy</string>
     <string name="def">Domyślny</string>
     <string name="custom">Niestandardowy</string>
-    <string name="unspecified">Nieokreślony</string>
+    <string name="unspecified">Nie określono</string>
     <string name="device_storage">Pamięć urządzenia</string>
     <string name="by_bytes_resize">Kompresja obrazu</string>
     <string name="max_bytes">Maksymalny rozmiar (KB)</string>
@@ -346,7 +346,7 @@
     <string name="delete">Usuń</string>
     <string name="delete_color_scheme_warn">Zamierzasz usunąć wybrany schemat kolorów. Tej operacji nie można cofnąć</string>
     <string name="delete_color_scheme_title">Usuń schemat</string>
-    <string name="delete_item_confirm_message">Czy na pewno chcesz usunąć \"%1$s\"?</string>
+    <string name="delete_item_confirm_message">Czy na pewno chcesz usunąć „%1$s”?</string>
     <string name="font">Czcionka</string>
     <string name="text">Tekst</string>
     <string name="settings_restored">Pomyślnie przywrócono ustawienia</string>
@@ -562,7 +562,7 @@
     <string name="app_bars_shadow">Pasek aplikacji</string>
     <string name="highlighter_sub">Rysuje półprzezroczystą ścieżkę zakreślacza</string>
     <string name="lasso_sub">Rysuje zamkniętą wypełnioną ścieżkę według podanej ścieżki</string>
-    <string name="free">Swobodnie</string>
+    <string name="free">Swobodny</string>
     <string name="double_arrow">Podwójna strzałka</string>
     <string name="arrow">Strzałka</string>
     <string name="full_filter_sub">Stosuje dowolny łańcuch filtrów do podanego obrazu lub obrazów</string>
@@ -609,7 +609,7 @@
     <string name="hermite">Hermite</string>
     <string name="lanczos">Lanczos</string>
     <string name="nearest">Zbliżony do pikseli</string>
-    <string name="spline">Spline</string>
+    <string name="spline">Splajnowy</string>
     <string name="basic">Podstawowy</string>
     <string name="default_value">Wartość domyślna</string>
     <string name="hann">Hann</string>
@@ -823,7 +823,7 @@
     <string name="protanopia">Plazma</string>
     <string name="achromatopsia">Zaburzenia widzenia barw</string>
     <string name="unsharp">Wyostrzanie</string>
-    <string name="pastel">Pastel</string>
+    <string name="pastel">Pastelowy</string>
     <string name="color_matrix_4x4">Macierz kolorów 4x4</string>
     <string name="tritonomaly">Przestrzeń 3D</string>
     <string name="deutaromaly">Deutaromaly</string>
@@ -1993,7 +1993,7 @@
     <string name="pixel_melt">Topienie pikseli</string>
     <string name="max_drop">Maksymalny spadek</string>
     <string name="aigc">AIGC</string>
-    <string name="need_required_permissions_to_save_file">Wymagane uprawnienie do przechowywania, aby zapisać plik</string>
+    <string name="need_required_permissions_to_save_file">Wymagane uprawnienie do przechowywania, aby zapisać pliki</string>
     <string name="data_sync">Synchronizacja danych</string>
     <string name="data_sync_sub">Importuj i eksportuj swoje dane</string>
     <string name="oom_description">Za mało pamięci, aby wykonać tę operację. Spróbuj użyć mniejszego obrazu, zamknąć inne aplikacje lub uruchomić aplikację ponownie.</string>
@@ -2003,7 +2003,7 @@
     <string name="cant_remove_all">Nie można usunąć wszystkich stron</string>
     <string name="pages_short">Liczba stron</string>
     <string name="blessing_wall">Ściana życzeń</string>
-    <string name="blessing_wall_sub">Codziennie odrobina · szczęście Ci towarzyszy</string>
+    <string name="blessing_wall_sub">Codzienna chwila · Szczęście blisko</string>
     <string name="sticker_panel_title">Materiały naklejek</string>
     <string name="sticker_category_emoji">Emoji</string>
     <string name="sticker_category_decor">Dekoracje</string>

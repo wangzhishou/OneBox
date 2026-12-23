@@ -90,6 +90,9 @@
     <string name="gomoku_tts_draw">Оголошення нічиєї</string>
     <string name="gomoku_tts_test_text">Привіт, це звук оголошення для ґомоку.</string>
     <plurals name="gomoku_import_partial">
+        <item quantity="one">Імпортовано %1$d хід, пропущено %2$d</item>
+        <item quantity="few">Імпортовано %1$d ходи, пропущено %2$d</item>
+        <item quantity="many">Імпортовано %1$d ходів, пропущено %2$d</item>
         <item quantity="other">Імпортовано %1$d ходів, пропущено %2$d</item>
     </plurals>
     <string name="gomoku_player_remote">Гравець</string>

@@ -2837,4 +2837,8 @@
     <string name="local_profile_bmi_obese">Yüksek</string>
     <string name="local_profile_tap_to_edit">Düzenlemek için dokun</string>
     <string name="local_profile_empty_hero">Bir kez ayarla, yerel olarak paylaş</string>
+    <string name="stepper_decrease">Azalt</string>
+    <string name="stepper_increase">Artır</string>
+    <string name="webview_nothing_to_copy">Kopyalanacak bir şey yok</string>
+    <string name="emoji_picker_title">Emoji seç</string>
 </resources>

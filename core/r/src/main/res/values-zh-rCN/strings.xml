@@ -2986,4 +2986,8 @@
     <string name="local_profile_bmi_obese">偏胖</string>
     <string name="local_profile_tap_to_edit">点击完善资料</string>
     <string name="local_profile_empty_hero">完善一次，本地全功能共享</string>
+    <string name="stepper_decrease">减少</string>
+    <string name="stepper_increase">增加</string>
+    <string name="webview_nothing_to_copy">没有可复制的内容</string>
+    <string name="emoji_picker_title">选择表情</string>
 </resources>

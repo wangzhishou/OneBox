@@ -52,7 +52,7 @@
     <string name="iching_line_summary">%1$s · %2$s → %3$s, %4$s, %5$s</string>
     <string name="iching_sound_on">Effetti sonori attivati</string>
     <string name="iching_sound_off">Effetti sonori disattivati</string>
-    <string name="iching_history_title">Cronologia delle divinazioni</string>
+    <string name="iching_history_title">Cronologia divinazioni</string>
     <string name="iching_history_empty">Nessuna divinazione registrata</string>
     <string name="iching_history_no_question">Domanda non inserita</string>
     <string name="iching_history_delete">Elimina questo record</string>

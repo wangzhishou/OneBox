@@ -113,7 +113,7 @@
     <string name="ai_duel_rounds">Liczba rund</string>
     <string name="ai_duel_increase_rounds">Zwiększ liczbę rund</string>
     <string name="ai_duel_decrease_rounds">Zmniejsz liczbę rund</string>
-    <string name="ai_duel_model_label">Model</string>
+    <string name="ai_duel_model_label">Modello</string>
     <string name="ai_duel_model_default">Dotknij, aby wybrać model</string>
     <string name="ai_duel_config_title">Czat AI</string>
     <string name="ai_duel_config_subtitle">Dwa AI, jedna rozmowa. Zatrzymaj, kiedy chcesz, i kontynuuj w dowolnym momencie.</string>
@@ -407,8 +407,8 @@
     <string name="pay_medicine">Wzmacniacz nerek, wytrzymasz kolejną noc</string>
     <string name="pay_plus_one">Zaprzyjaźnijmy się, wróć następnym razem</string>
     <string name="donate_prices">Kwota płatności:</string>
-    <string name="pay_price">%s¥</string>
-    <string name="unit">juanów</string>
+    <string name="pay_price">CNY %s</string>
+    <string name="unit">CNY</string>
     <string name="profile_user_info_title">Dane osobowe</string>
     <string name="profile_user_info_avatar">Awatar</string>
     <string name="profile_user_info_exit">Wyloguj obecnego użytkownika</string>
@@ -595,7 +595,7 @@
     <string name="one_box">Agent</string>
     <string name="one_box_description">Kreatywność to przyszłość, każdy jest twórcą.</string>
     <string name="required_field_error">Wprowadź wymagane pola: %s</string>
-    <string name="type_agent">Agent</string>
+    <string name="type_agent">Agente</string>
     <string name="date_range_picker_title">Wybierz zakres dat</string>
     <string name="ai_content_notice">Powyższa treść została wygenerowana przez AI i nie odzwierciedla stanowiska aplikacji.</string>
     <string name="ai_content_notice_short">Wygenerowane przez AI</string>
@@ -623,7 +623,7 @@
     <string name="ai_prompt_working_live_desc">Ta rozmowa działa według bieżącej treści tego promptu — idealne do rozpoczęcia nowego zadania.</string>
     <string name="ai_chat_quick_start_title">Wypróbuj te</string>
     <string name="ai_prompt_placeholder_title">Treść promptu</string>
-    <string name="ai_prompt_badge_system">System</string>
+    <string name="ai_prompt_badge_system">Sistema</string>
     <string name="ai_prompt_placeholder_loading_desc">Ładowanie treści tego promptu. Jeśli długo się nie wyświetla, prompt mógł zostać usunięty lub synchronizacja nie powiodła się.</string>
     <string name="ai_prompt_placeholder_missing_desc">Ten prompt nie ma prawidłowego powiązania, więc nie można wyświetlić oryginalnej treści. Możesz wrócić i spróbować ponownie lub edytować prompt.</string>
     <string name="ai_prompt_system_read_only_desc">Prompt systemowy można tylko kopiować, nie można go bezpośrednio edytować.</string>
@@ -655,7 +655,7 @@
     <string name="ai_chat_jump_to_latest_streaming">Generowanie nowej treści, kliknij, aby wrócić na dół</string>
     <string name="ai_chat_jump_to_latest_message">Nowa wiadomość, kliknij, aby zobaczyć</string>
     <string name="ai_chat_message_limit_notice">Załadowano tylko ostatnie 50 wiadomości, starsze zostały zarchiwizowane</string>
-    <string name="ai_chat_status_model">Model</string>
+    <string name="ai_chat_status_model">Modello</string>
     <string name="ai_chat_status_mode">Tryb</string>
     <string name="ai_chat_status_online">Sieć</string>
     <string name="ai_chat_status_standard">Standardowy</string>
@@ -1022,7 +1022,7 @@
     <string name="ai_input_tools">Narzędzia</string>
     <string name="ai_input_tools_with_count">Narzędzia (%1$d)</string>
     <string name="ai_input_share">Udostępnij</string>
-    <string name="ai_input_system">System</string>
+    <string name="ai_input_system">Sistema</string>
     <string name="ai_input_prompts">Polecenie</string>
     <string name="ai_tools_center_title">Centrum narzędzi</string>
     <string name="ai_tools_mode_auto">Automatycznie</string>
@@ -1044,7 +1044,7 @@
     <string name="ai_tools_search_placeholder">Szukaj narzędzi, opisów lub słów kluczowych</string>
     <string name="ai_tools_no_results">Brak pasujących narzędzi</string>
     <string name="ai_tools_category_all">Wszystkie kategorie</string>
-    <string name="ai_tools_category_system">System</string>
+    <string name="ai_tools_category_system">Sistema</string>
     <string name="ai_tools_category_device">Urządzenie</string>
     <string name="ai_tools_category_form">Formularz</string>
     <string name="ai_tools_category_file">Plik</string>
@@ -1773,10 +1773,10 @@
     <string name="vip_level_description">Zobacz korzyści poziomu i postęp doładowań</string>
     <string name="vip_level_current">Aktualny poziom</string>
     <string name="vip_level_total_recharged">Łączne doładowania</string>
-    <string name="vip_level_next_level_progress">Do następnego poziomu brakuje %s CNY</string>
+    <string name="vip_level_next_level_progress">Jeszcze CNY %s do następnego poziomu</string>
     <string name="vip_level_max_reached">Osiągnięto najwyższy poziom</string>
-    <string name="vip_level_recharge_amount">Łączne doładowania ≥ %s CNY</string>
-    <string name="vip_level_recharge_from_zero">Łączne doładowania %s CNY</string>
+    <string name="vip_level_recharge_amount">Łączne doładowania: CNY %s</string>
+    <string name="vip_level_recharge_from_zero">Łączne doładowania: CNY %s</string>
     <string name="vip_level_0_name">Przechodzień</string>
     <string name="vip_level_0_desc">Nowy tutaj, rozpocznij swoją podróż</string>
     <string name="vip_level_1_name">Początkujący uczeń</string>
@@ -2594,7 +2594,7 @@
     <string name="text_studio_tab_parse">Analizuj</string>
     <string name="text_studio_tab_regex">Regex</string>
     <string name="text_studio_tab_batch">Wsad</string>
-    <string name="text_studio_tab_diff">Diff</string>
+    <string name="text_studio_tab_diff">Porównanie</string>
     <string name="text_studio_copied">Skopiowano</string>
     <string name="text_studio_paste">Wklej</string>
     <string name="text_studio_paste_and_parse">Wklej i analizuj</string>
@@ -2773,4 +2773,8 @@
     <string name="local_profile_bmi_obese">Wysokie</string>
     <string name="local_profile_tap_to_edit">Dotknij, aby edytować</string>
     <string name="local_profile_empty_hero">Ustaw raz, używaj lokalnie wszędzie</string>
+    <string name="stepper_decrease">Zmniejsz</string>
+    <string name="stepper_increase">Zwiększ</string>
+    <string name="webview_nothing_to_copy">Brak treści do skopiowania</string>
+    <string name="emoji_picker_title">Wybierz emoji</string>
 </resources>

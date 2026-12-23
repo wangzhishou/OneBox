@@ -5,7 +5,7 @@
     <string name="snake_pause">Pauza</string>
     <string name="snake_resume">Wznów</string>
     <string name="snake_restart">Od nowa</string>
-    <string name="snake_start">Start</string>
+    <string name="snake_start">Rozpocznij grę</string>
     <string name="snake_review_board">Podgląd</string>
     <string name="snake_show_result">Wynik</string>
     <string name="snake_sound_on">Dźwięk wł.</string>
@@ -23,7 +23,7 @@
     <string name="snake_best_label">Rekord</string>
     <string name="snake_new_best">Nowy!</string>
     <string name="snake_combo">Kombo ×%1$d</string>
-    <string name="snake_bonus_active">Bonus · %1$ds</string>
+    <string name="snake_bonus_active">Złote owoce · %1$d s</string>
     <string name="snake_shield_active">Tarcza · %1$ds</string>
     <string name="snake_milestone_short">Cel %1$d/%2$d</string>
     <string name="snake_milestone_reached_short">Cel zdobyty</string>

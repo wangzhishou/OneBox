@@ -13,7 +13,7 @@
     <string name="camera_settings">拍摄设置</string>
     <string name="camera_flash">闪光灯模式</string>
     <string name="camera_torch">常亮补光</string>
-    <string name="camera_switch">切换前后摄像头</string>
+    <string name="camera_switch">切换摄像头</string>
     <string name="camera_mute">录像静音或恢复声音</string>
     <string name="camera_pause">暂停或继续录像</string>
     <string name="camera_last_capture">最近拍摄</string>
@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">照片已保存到相册</string>
     <string name="camera_video_saved">视频已保存到相册</string>
     <string name="camera_save_failed">保存拍摄结果失败</string>
-    <string name="camera_capture_failed">拍照失败</string>
+    <string name="camera_capture_failed">拍照失败，请重试。</string>
     <string name="camera_recording_failed">录像失败</string>
     <string name="camera_initialization_failed">当前设备不支持这套相机配置</string>
     <string name="camera_effect_failed">当前相机无法使用实时水印效果</string>
@@ -45,10 +45,10 @@
     <string name="camera_ratio">画面比例</string>
     <string name="camera_ratio_full">全画面</string>
     <string name="camera_auto">自动</string>
-    <string name="camera_shutter">快门</string>
+    <string name="camera_shutter">拍照</string>
     <string name="camera_timer">倒计时</string>
     <string name="camera_grid">构图网格</string>
-    <string name="camera_grid_off">关闭</string>
+    <string name="camera_grid_off">隐藏网格</string>
     <string name="camera_grid_thirds">三分法</string>
     <string name="camera_grid_golden">黄金比例</string>
     <string name="camera_grid_diagonal">对角线与圆</string>

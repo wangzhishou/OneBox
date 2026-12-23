@@ -29,9 +29,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.wanbaohe.core.ui.R
 import java.time.LocalDate
+import java.time.Month
+import java.time.format.TextStyle
 
 enum class DateType {
     YEAR,
@@ -166,14 +169,16 @@ private fun rememberRangesSource(
 private fun rememberCurrentRanges(
     ranges: Array<List<Int>>
 ): State<Array<List<String>>> {
-    val units = remember { arrayOf("年", "月", "日") }
+    val locale = LocalConfiguration.current.locales[0]
     val currentRanges by rememberUpdatedState(newValue = ranges)
 
-    return remember {
+    return remember(locale) {
         derivedStateOf {
             currentRanges.mapIndexed { index, options ->
-                val unit = units[index]
-                options.map { it.toString() + unit }
+                when (index) {
+                    1 -> options.map { Month.of(it).getDisplayName(TextStyle.FULL, locale) }
+                    else -> options.map(Int::toString)
+                }
             }.toTypedArray()
         }
     }

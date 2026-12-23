@@ -52,7 +52,7 @@
     <string name="iching_line_summary">%1$s · %2$s → %3$s，%4$s，%5$s</string>
     <string name="iching_sound_on">เปิดเสียงแล้ว</string>
     <string name="iching_sound_off">ปิดเสียงแล้ว</string>
-    <string name="iching_history_title">บันทึกการเสี่ยงทาย</string>
+    <string name="iching_history_title">บันทึกการทำนาย</string>
     <string name="iching_history_empty">ยังไม่มีบันทึกการเสี่ยงทาย</string>
     <string name="iching_history_no_question">ไม่ได้ระบุคำถาม</string>
     <string name="iching_history_delete">ลบบันทึกนี้</string>

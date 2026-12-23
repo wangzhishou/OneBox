@@ -2837,4 +2837,8 @@
     <string name="local_profile_bmi_obese">Élevé</string>
     <string name="local_profile_tap_to_edit">Appuyer pour modifier</string>
     <string name="local_profile_empty_hero">Défini une fois, partagé localement</string>
+    <string name="stepper_decrease">Diminuer</string>
+    <string name="stepper_increase">Augmenter</string>
+    <string name="webview_nothing_to_copy">Rien à copier</string>
+    <string name="emoji_picker_title">Choisir un emoji</string>
 </resources>

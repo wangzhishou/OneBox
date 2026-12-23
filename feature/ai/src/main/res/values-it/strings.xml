@@ -1064,4 +1064,19 @@
     <string name="ai_tools_block_group">Blocca tutto</string>
     <string name="ai_chat_agent_compact_subtitle">Esegui gli strumenti OneBox per attività, note e file</string>
     <string name="ai_chat_chat_compact_subtitle">Domande rapide, scrittura e brainstorming</string>
+    <string name="editor_history_chat">Conversazioni</string>
+    <string name="editor_history_tools">Assistente editor</string>
+    <string name="editor_history_note_metadata">Nota · Titolo e riepilogo</string>
+    <string name="editor_history_note_rewrite">Nota · Riscrittura del testo</string>
+    <string name="editor_history_prompt_create">Prompt · Creazione intelligente</string>
+    <string name="editor_history_prompt_enhance">Prompt · Miglioramento intelligente</string>
+    <string name="editor_history_prompt_format">Prompt · Organizza formato</string>
+    <string name="editor_history_prompt_condense">Prompt · Semplifica istruzioni</string>
+    <string name="editor_history_success">Completato</string>
+    <string name="editor_history_stopped">Interrotto</string>
+    <string name="editor_history_failed">Non riuscito</string>
+    <string name="editor_history_tokens">%1$d Token</string>
+    <string name="editor_history_unknown">Utilizzo dei token non segnalato</string>
+    <string name="editor_history_note_edit">Modifica nota</string>
+    <string name="editor_history_prompt_edit">Modifica prompt</string>
 </resources>

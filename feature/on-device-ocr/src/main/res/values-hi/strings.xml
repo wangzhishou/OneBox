@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">इस फ़ोन पर टेक्स्ट पढ़ें</string>
     <string name="ocr_intro_body">PP-OCRv6 स्मॉल मॉडल एक बार डाउनलोड करें (लगभग 26 MB)। इसके बाद फ़ोटो डिवाइस पर ही रहेंगी। न खाता, न पॉइंट।</string>
     <string name="ocr_download">मॉडल डाउनलोड करें</string>
-    <string name="ocr_downloading">डाउनलोड हो रहा है…</string>
+    <string name="ocr_downloading">डाउनलोड हो रहा है</string>
     <string name="ocr_download_percent">डाउनलोड हो रहा है %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">मॉडल डाउनलोड नहीं हो सका। नेटवर्क जाँचें और फिर कोशिश करें।</string>
     <string name="ocr_need_model">फ़ोटो पढ़ने से पहले मॉडल डाउनलोड करें।</string>

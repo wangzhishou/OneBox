@@ -20,7 +20,7 @@
 
 <resources>
     <string name="file_transfer_title">Truyền tệp</string>
-    <string name="file_transfer_description">Truy cập tệp điện thoại qua trình duyệt</string>
+    <string name="file_transfer_description">Truy cập tệp trên điện thoại qua trình duyệt</string>
     <string name="file_transfer_tab_transfer">Truyền</string>
     <string name="file_transfer_tab_chat">Trò chuyện</string>
     <string name="file_transfer_chat_empty">Chưa có tin nhắn</string>

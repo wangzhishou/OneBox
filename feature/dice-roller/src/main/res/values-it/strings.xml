@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dice_roller_title">Tira i dadi</string>
+    <string name="dice_roller_title">Lancia i dadi</string>
     <string name="dice_roller_roll">Scuoti</string>
     <string name="dice_roller_history">Cronologia</string>
     <string name="dice_roller_history_empty">Nessuna cronologia</string>

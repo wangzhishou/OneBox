@@ -2837,4 +2837,8 @@
     <string name="local_profile_bmi_obese">Mataas</string>
     <string name="local_profile_tap_to_edit">I-tap upang i-edit</string>
     <string name="local_profile_empty_hero">Itakda nang minsan, ibahagi nang lokal</string>
+    <string name="stepper_decrease">Bawasan</string>
+    <string name="stepper_increase">Dagdagan</string>
+    <string name="webview_nothing_to_copy">Walang kopyahin</string>
+    <string name="emoji_picker_title">Pumili ng emoji</string>
 </resources>

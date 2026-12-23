@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="blessing_wall_title">กำแพงอธิษฐาน</string>
-    <string name="blessing_wall_sub">วันละนิด · โชคดีอยู่เคียงข้าง</string>
+    <string name="blessing_wall_sub">วันละนิด · โชคดีทุกวัน</string>
     <string name="blessing_record_title">บันทึกการอธิษฐาน</string>
     <string name="blessing_tab_wooden_fish">ช่วงเวลาแห่งความสงบ</string>
     <string name="blessing_tab_wealth_god">โชคดีต่อเนื่อง</string>

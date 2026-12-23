@@ -28,4 +28,5 @@ data class PlayProductInfo(
     val productId: String,
     val name: String,
     val formattedPrice: String,
+    val currencyCode: String = "",
 )

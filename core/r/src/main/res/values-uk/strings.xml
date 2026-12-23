@@ -407,8 +407,8 @@
     <string name="pay_medicine">Підкріпи нирки — ще одну ніч витримаєш</string>
     <string name="pay_plus_one">Заведи друга — повертайся ще</string>
     <string name="donate_prices">Сума до сплати:</string>
-    <string name="pay_price">%s¥</string>
-    <string name="unit">юанів</string>
+    <string name="pay_price">CNY %s</string>
+    <string name="unit">CNY</string>
     <string name="profile_user_info_title">Особиста інформація</string>
     <string name="profile_user_info_avatar">Аватар</string>
     <string name="profile_user_info_exit">Вийти з поточного користувача</string>
@@ -723,7 +723,7 @@
     <string name="ai_model_default_kimi_title">Kimi K3</string>
     <string name="ai_model_default_doubao_title">Doubao-Seed-2.1-pro</string>
     <string name="ai_model_default_doubao_description">Нове покоління основної моделі з повним оновленням продуктивності та видатними результатами в знаннях, коді й логічному мисленні.</string>
-    <string name="ai_model_default_tencent_title">Hunyuan Hy4 Preview</string>
+    <string name="ai_model_default_tencent_title">混元 Hy4 Preview</string>
     <string name="ai_model_default_deepseek_title">DeepSeek Flash</string>
     <string name="ai_model_default_mimo_title">MiMo-V2.6-Flash</string>
     <string name="ai_model_default_zhipu_title">GLM 5.3 Flash</string>
@@ -1197,7 +1197,7 @@
     <string name="data_backup_success">Резервну копію успішно створено! Збережено в папку %1$s</string>
     <string name="lifetime">Пісочний годинник часу</string>
     <string name="lifetime_description">Записуйте частоту свого часу, щоб кожна секунда мала вагу.</string>
-    <string name="camera_watermark">Камера з водяним знаком</string>
+    <string name="camera_watermark">Камера з водяними знаками</string>
     <string name="camera_watermark_description">Додавання інформації водяного знака внизу зображення</string>
     <string name="id_photo">Створення фото на документи</string>
     <string name="id_photo_description">Створення фото на документи та фото для друку стандартних розмірів</string>
@@ -1773,10 +1773,10 @@
     <string name="vip_level_description">Переглянути права рівня та прогрес поповнення</string>
     <string name="vip_level_current">Поточний рівень</string>
     <string name="vip_level_total_recharged">Загальна сума поповнень</string>
-    <string name="vip_level_next_level_progress">До наступного рівня потрібно поповнити ще %s грн</string>
+    <string name="vip_level_next_level_progress">Ще CNY %s до наступного рівня</string>
     <string name="vip_level_max_reached">Досягнуто найвищого рівня</string>
-    <string name="vip_level_recharge_amount">Загальна сума поповнень ≥ %s грн</string>
-    <string name="vip_level_recharge_from_zero">Загальна сума поповнень %s грн</string>
+    <string name="vip_level_recharge_amount">Загальна сума поповнень: CNY %s</string>
+    <string name="vip_level_recharge_from_zero">Загальна сума поповнень: CNY %s</string>
     <string name="vip_level_0_name">Перехожий</string>
     <string name="vip_level_0_desc">Новачок, почніть свою подорож</string>
     <string name="vip_level_1_name">Учень-початківець</string>
@@ -1822,7 +1822,7 @@
     <string name="ai_chat_message_content_missing">Вміст повідомлення відсутній</string>
     <string name="ai_execution_paused_friendly_summary">AI виконав кілька раундів викликів інструментів і може потребувати більше кроків для завершення завдання. Згенерований вміст збережено, ви можете продовжити або завершити.</string>
     <string name="ai_execution_action_continue_execution">Продовжити виконання</string>
-    <string name="home_tab_tools">Інструмент</string>
+    <string name="home_tab_tools">Інструменти</string>
     <string name="home_tab_web_title">URL-адреса</string>
     <string name="home_chip_all">Усі</string>
     <string name="home_chip_close">Згорнути фільтри</string>
@@ -1861,6 +1861,9 @@
     <string name="comment">Повідомлення</string>
     <string name="comments_title">Повідомлення</string>
     <plurals name="comments_count_format">
+        <item quantity="one">Усього повідомлень: %1$d</item>
+        <item quantity="few">Усього повідомлень: %1$d</item>
+        <item quantity="many">Усього повідомлень: %1$d</item>
         <item quantity="other">Усього повідомлень: %1$d</item>
     </plurals>
     <string name="comment_close">Закрити</string>
@@ -1919,33 +1922,63 @@
     <string name="app_update_dialog_confirm">Оновити зараз</string>
     <string name="app_update_dialog_later">Пізніше</string>
     <plurals name="d_seconds_ago">
+        <item quantity="one">%d с тому</item>
+        <item quantity="few">%d с тому</item>
+        <item quantity="many">%d с тому</item>
         <item quantity="other">%d с тому</item>
     </plurals>
     <plurals name="d_minutes_ago">
+        <item quantity="one">%d хв тому</item>
+        <item quantity="few">%d хв тому</item>
+        <item quantity="many">%d хв тому</item>
         <item quantity="other">%d хв тому</item>
     </plurals>
     <plurals name="d_hours_ago">
+        <item quantity="one">%1$d год тому</item>
+        <item quantity="few">%1$d год тому</item>
+        <item quantity="many">%1$d год тому</item>
         <item quantity="other">%1$d год тому</item>
     </plurals>
     <plurals name="favorite_usage_count">
+        <item quantity="one">Використано %d раз</item>
+        <item quantity="few">Використано %d рази</item>
+        <item quantity="many">Використано %d разів</item>
         <item quantity="other">Використано %d разів</item>
     </plurals>
     <plurals name="favorite_time_minutes_ago">
+        <item quantity="one">%d хв тому</item>
+        <item quantity="few">%d хв тому</item>
+        <item quantity="many">%d хв тому</item>
         <item quantity="other">%d хв тому</item>
     </plurals>
     <plurals name="favorite_time_hours_ago">
+        <item quantity="one">%d год тому</item>
+        <item quantity="few">%d год тому</item>
+        <item quantity="many">%d год тому</item>
         <item quantity="other">%d год тому</item>
     </plurals>
     <plurals name="favorite_time_days_ago">
+        <item quantity="one">%d дн тому</item>
+        <item quantity="few">%d дн тому</item>
+        <item quantity="many">%d дн тому</item>
         <item quantity="other">%d дн тому</item>
     </plurals>
     <plurals name="time_minutes_ago_format">
+        <item quantity="one">%1$d хв тому</item>
+        <item quantity="few">%1$d хв тому</item>
+        <item quantity="many">%1$d хв тому</item>
         <item quantity="other">%1$d хв тому</item>
     </plurals>
     <plurals name="time_hours_ago_format">
+        <item quantity="one">%1$d год тому</item>
+        <item quantity="few">%1$d год тому</item>
+        <item quantity="many">%1$d год тому</item>
         <item quantity="other">%1$d год тому</item>
     </plurals>
     <plurals name="time_days_ago_format">
+        <item quantity="one">%1$d дн тому</item>
+        <item quantity="few">%1$d дн тому</item>
+        <item quantity="many">%1$d дн тому</item>
         <item quantity="other">%1$d дн тому</item>
     </plurals>
     <string name="time_due_today">Термін спливає сьогодні</string>
@@ -1959,15 +1992,27 @@
     <string name="card_more_actions">Більше дій</string>
     <string name="expand">Розгорнути</string>
     <plurals name="ai_reasoning_seconds">
+        <item quantity="one">Глибоке міркування (за %d с)</item>
+        <item quantity="few">Глибоке міркування (за %d с)</item>
+        <item quantity="many">Глибоке міркування (за %d с)</item>
         <item quantity="other">Глибоке міркування (за %d с)</item>
     </plurals>
     <plurals name="ai_chat_token_count">
+        <item quantity="one">%1$s токен</item>
+        <item quantity="few">%1$s токени</item>
+        <item quantity="many">%1$s токенів</item>
         <item quantity="other">%1$s токенів</item>
     </plurals>
     <plurals name="play_points_count">
+        <item quantity="one">Отримано %s бал</item>
+        <item quantity="few">Отримано %s бали</item>
+        <item quantity="many">Отримано %s балів</item>
         <item quantity="other">Отримано %s балів</item>
     </plurals>
     <plurals name="token_usage_request_times">
+        <item quantity="one">%d запит</item>
+        <item quantity="few">%d запити</item>
+        <item quantity="many">%d запитів</item>
         <item quantity="other">%d запитів</item>
     </plurals>
     <string name="file_viewer_title">Перегляд файлу</string>
@@ -2327,7 +2372,7 @@
     <string name="video_tools_tab_audio">Аудіо</string>
     <string name="video_tools_export">Експорт</string>
     <string name="video_tools_more">Більше</string>
-    <string name="video_tools_ok">OK</string>
+    <string name="video_tools_ok">确定</string>
     <string name="video_tools_play">Відтворити</string>
     <string name="video_tools_reset">Скинути</string>
     <string name="video_tools_retry">Повторити</string>
@@ -2395,8 +2440,8 @@
     <string name="bing_wallpapers_load_failed">Не вдалося завантажити шпалери</string>
     <string name="bing_wallpapers_retry">Повторити</string>
     <!-- Daily Hub Tab -->
-    <string name="daily_tab_title">День</string>
-    <string name="daily_tab_description">Відкриває вкладку «День» для звичок, завдань, витрат, ваги й здоров\'я, нотаток, відліку та календаря.</string>
+    <string name="daily_tab_title">Щоденне</string>
+    <string name="daily_tab_description">Відкриває вкладку «Щоденне» для звичок, завдань, витрат, ваги й здоров\'я, нотаток, відліку та календаря.</string>
     <string name="daily_back_to_today">Сьогодні</string>
     <string name="daily_scope_all">Усе</string>
     <string name="daily_view_grouped">Групи</string>
@@ -2547,9 +2592,9 @@
     <string name="text_studio_subtitle">Форматування JSON/YAML, розбір JWT/часових міток/URL, regex, пакет і diff</string>
     <string name="text_studio_tab_format">Формат</string>
     <string name="text_studio_tab_parse">Розбір</string>
-    <string name="text_studio_tab_regex">Regex</string>
+    <string name="text_studio_tab_regex">正则</string>
     <string name="text_studio_tab_batch">Пакет</string>
-    <string name="text_studio_tab_diff">Diff</string>
+    <string name="text_studio_tab_diff">对比</string>
     <string name="text_studio_copied">Скопійовано</string>
     <string name="text_studio_paste">Вставити</string>
     <string name="text_studio_paste_and_parse">Вставити й розібрати</string>
@@ -2614,7 +2659,7 @@
     <string name="text_studio_stat_words">Слова</string>
     <string name="text_studio_stat_lines">Рядки</string>
     <string name="text_studio_stat_bytes">Байти UTF-8</string>
-    <string name="text_studio_stat_cjk">CJK</string>
+    <string name="text_studio_stat_cjk">中日韩字</string>
     <string name="text_studio_stat_tokens">Токени</string>
     <string name="text_studio_dedupe">Без дублікатів</string>
     <string name="text_studio_trim_lines">Обрізати краї</string>
@@ -2728,4 +2773,8 @@
     <string name="local_profile_bmi_obese">Високий</string>
     <string name="local_profile_tap_to_edit">Натисніть для правки</string>
     <string name="local_profile_empty_hero">Заповніть раз для всіх локальних модулів</string>
+    <string name="stepper_decrease">Зменшити</string>
+    <string name="stepper_increase">Збільшити</string>
+    <string name="webview_nothing_to_copy">Немає чого копіювати</string>
+    <string name="emoji_picker_title">Вибір емодзі</string>
 </resources>

@@ -136,7 +136,7 @@ android {
      * Android 13+ 系统设置里暴露英文等全部语种，而国内后端并无英文数据。
      * 改为仅在海外渠道（src/google 与 src/foss 的 AndroidManifest.xml）显式声明
      * android:localeConfig="@xml/locales_config"；国内渠道不声明 localeConfig。
-     * 注意：google/foss 增删语种时须同步更新 app/src/main/res/xml/locales_config.xml，
+     * 注意：google/foss 增删语种时须同步更新 app/src/main/res/xml/locales_config.xml 与 xml-v35/locales_config.xml，
      * 避免 Android 15 切换到包内不存在的 locale 时抛 NPE。
      */
 

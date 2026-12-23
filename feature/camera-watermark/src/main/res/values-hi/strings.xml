@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">फ़ोटो एल्बम में सहेजा गया</string>
     <string name="camera_video_saved">वीडियो एल्बम में सहेजा गया</string>
     <string name="camera_save_failed">कैप्चर सेव नहीं हो सका</string>
-    <string name="camera_capture_failed">चित्र लेने में विफल</string>
+    <string name="camera_capture_failed">फ़ोटो नहीं ली जा सकी। कृपया फिर से कोशिश करें।</string>
     <string name="camera_recording_failed">रिकॉर्डिंग विफल रही</string>
     <string name="camera_initialization_failed">वर्तमान डिवाइस इस कैमरा कॉन्फ़िगरेशन का समर्थन नहीं करता है</string>
     <string name="camera_effect_failed">वर्तमान कैमरा वास्तविक समय वॉटरमार्क प्रभावों का उपयोग नहीं कर सकता है</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">पहलू अनुपात</string>
     <string name="camera_ratio_full">पूर्ण स्क्रीन</string>
     <string name="camera_auto">स्वचालित</string>
-    <string name="camera_shutter">शटर</string>
+    <string name="camera_shutter">फ़ोटो लें</string>
     <string name="camera_timer">टाइमर</string>
     <string name="camera_grid">रचना ग्रिड</string>
-    <string name="camera_grid_off">बंद</string>
+    <string name="camera_grid_off">ग्रिड छिपाएँ</string>
     <string name="camera_grid_thirds">तिहाई का नियम</string>
     <string name="camera_grid_golden">सुनहरा अनुपात</string>
     <string name="camera_grid_diagonal">विकर्ण और वृत्त</string>

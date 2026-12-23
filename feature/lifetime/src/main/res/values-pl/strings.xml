@@ -46,7 +46,7 @@
     <string name="lifetime_hide_progress">Ukryj postęp życia</string>
     <string name="lifetime_welcome_title">Klepsydra czasu</string>
     <string name="lifetime_welcome_subtitle">Czas nigdy nie czeka, ale możesz go zapamiętać.</string>
-    <string name="lifetime_welcome_start">Start</string>
+    <string name="lifetime_welcome_start">Rozpocznij</string>
     <string name="lifetime_demo_hint">Dane demonstracyjne — dotknij, aby ustawić prawdziwą datę urodzenia</string>
     <string name="lifetime_demo_action">Przejdź do ustawień</string>
     <string name="lifetime_empty_events_title">Brak częstotliwości czasu</string>

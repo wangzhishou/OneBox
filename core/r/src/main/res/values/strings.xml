@@ -3022,4 +3022,8 @@
     <string name="local_profile_bmi_obese">High</string>
     <string name="local_profile_tap_to_edit">Tap to edit</string>
     <string name="local_profile_empty_hero">Set once, shared locally</string>
+    <string name="stepper_decrease">Decrease</string>
+    <string name="stepper_increase">Increase</string>
+    <string name="webview_nothing_to_copy">Nothing to copy</string>
+    <string name="emoji_picker_title">Select emoji</string>
 </resources>

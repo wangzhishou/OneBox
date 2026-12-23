@@ -2871,4 +2871,8 @@
     <string name="local_profile_bmi_obese">Высокий</string>
     <string name="local_profile_tap_to_edit">Нажмите для правки</string>
     <string name="local_profile_empty_hero">Заполните один раз для всех разделов</string>
+    <string name="stepper_decrease">Уменьшить</string>
+    <string name="stepper_increase">Увеличить</string>
+    <string name="webview_nothing_to_copy">Нечего копировать</string>
+    <string name="emoji_picker_title">Выбор эмодзи</string>
 </resources>

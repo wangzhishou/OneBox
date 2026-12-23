@@ -2826,4 +2826,8 @@
     <string name="local_profile_bmi_obese">肥満</string>
     <string name="local_profile_tap_to_edit">タップして編集</string>
     <string name="local_profile_empty_hero">一度の設定で各機能と共有</string>
+    <string name="stepper_decrease">減らす</string>
+    <string name="stepper_increase">増やす</string>
+    <string name="webview_nothing_to_copy">コピーする内容がありません</string>
+    <string name="emoji_picker_title">絵文字を選択</string>
 </resources>

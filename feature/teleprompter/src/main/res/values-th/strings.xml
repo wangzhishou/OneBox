@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="teleprompter_title">ทีเลอร์โปรเตอร์</string>
+    <string name="teleprompter_title">เครื่องอ่านบท</string>
     <string name="teleprompter_my_scripts">เอกสารของฉัน</string>
     <string name="teleprompter_recent_scripts">เอกสารล่าสุด</string>
     <plurals name="teleprompter_scripts_total">

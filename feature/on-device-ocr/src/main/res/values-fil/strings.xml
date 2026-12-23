@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">Magbasa ng teksto sa phone na ito</string>
     <string name="ocr_intro_body">I-download nang isang beses ang maliit na PP-OCRv6 model (mga 26 MB). Pagkatapos, mananatili sa device ang mga larawan. Walang account at points.</string>
     <string name="ocr_download">I-download ang model</string>
-    <string name="ocr_downloading">Nagda-download…</string>
+    <string name="ocr_downloading">Nagda-download</string>
     <string name="ocr_download_percent">Nagda-download %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Hindi na-download ang model. Suriin ang network at subukan muli.</string>
     <string name="ocr_need_model">I-download muna ang model bago magbasa ng larawan.</string>

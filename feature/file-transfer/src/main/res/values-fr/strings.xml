@@ -43,7 +43,7 @@
     <string name="copy_address">Copier l\'adresse</string>
     <string name="refresh">Actualiser</string>
     <string name="access_address">Adresse d\'accès</string>
-    <string name="scan_qr_code">Scanner le QR code pour accéder</string>
+    <string name="scan_qr_code">Scanner un QR code pour accéder</string>
     <string name="qr_code_hint">Scannez le QR code ou saisissez l\'adresse dans le navigateur de l\'ordinateur</string>
     <string name="connected_clients">Connecté : %d</string>
     <string name="file_transfer_wifi_connected">WiFi connecté</string>

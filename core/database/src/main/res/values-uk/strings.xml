@@ -71,9 +71,15 @@
     <string name="activity_log_archive_unnamed">Архів</string>
     <string name="activity_log_archive_unknown_folder">Вибрана папка</string>
     <plurals name="activity_log_archive_created_description">
+        <item quantity="one">Збережено «%1$s», усього файлів: %2$d</item>
+        <item quantity="few">Збережено «%1$s», усього файлів: %2$d</item>
+        <item quantity="many">Збережено «%1$s», усього файлів: %2$d</item>
         <item quantity="other">Збережено «%1$s», усього файлів: %2$d</item>
     </plurals>
     <plurals name="activity_log_archive_extracted_description">
+        <item quantity="one">Розпаковано файлів: %1$d до «%2$s»</item>
+        <item quantity="few">Розпаковано файлів: %1$d до «%2$s»</item>
+        <item quantity="many">Розпаковано файлів: %1$d до «%2$s»</item>
         <item quantity="other">Розпаковано файлів: %1$d до «%2$s»</item>
     </plurals>
 </resources>

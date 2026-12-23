@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="theme_settings_title">การตั้งค่าธีม</string>
+    <string name="theme_settings_title">ตั้งค่าธีม</string>
     <string name="theme_night_mode_section">โหมดกลางวัน/กลางคืน</string>
     <string name="theme_preset_new">สร้างใหม่</string>
     <string name="theme_preset_save">บันทึก</string>
@@ -32,19 +32,19 @@
     <string name="theme_preset_preview_gradient">ตัวอย่าง: %s</string>
     <string name="theme_color_picker_done">เสร็จสิ้น</string>
     <string name="theme_delete_confirm_title">ลบธีม</string>
-    <string name="theme_delete_confirm_message">ต้องการลบธีม \"%s\" หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
+    <string name="theme_delete_confirm_message">ยืนยันที่จะลบธีม \"%s\" หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
     <string name="theme_delete_confirm_ok">ลบ</string>
     <string name="theme_delete_confirm_cancel">ยกเลิก</string>
     <string name="theme_discard_title">ละทิ้งการแก้ไข</string>
-    <string name="theme_discard_message">ต้องการละทิ้งการแก้ไขที่ยังไม่ได้บันทึกหรือไม่?</string>
+    <string name="theme_discard_message">ยืนยันที่จะละทิ้งการแก้ไขที่ยังไม่ได้บันทึกหรือไม่?</string>
     <string name="theme_discard_confirm">ละทิ้ง</string>
     <string name="theme_discard_dismiss">แก้ไขต่อ</string>
-    <string name="glass_alpha_effect">กระจกโปร่งใส</string>
+    <string name="glass_alpha_effect">กระจกใส</string>
     <string name="liquid_glass_effect">กระจกเหลว</string>
     <string name="theme_glass_card_shadow">เงาการ์ดนุ่มนวล</string>
-    <string name="mesh_gradient_background">พื้นหลังไล่ระดับ</string>
+    <string name="mesh_gradient_background">พื้นหลังไล่สี</string>
     <string name="gradient_style_classic">คลาสสิก</string>
-    <string name="gradient_style_aurora">แสงออโรรา</string>
+    <string name="gradient_style_aurora">ออโรรา</string>
     <string name="gradient_style_ocean">ทะเลลึก</string>
     <string name="gradient_style_sunset">พระอาทิตย์ตก</string>
     <string name="gradient_style_sakura_mist">หมอกซากุระ</string>
@@ -75,10 +75,10 @@
     <string name="theme_image_load_failed">โหลดรูปภาพไม่สำเร็จ</string>
     <string name="theme_image_retry">ลองอีกครั้ง</string>
     <string name="theme_overlay_global_hint">การตั้งค่านี้มีผลทั่วทั้งแอป ไม่เปลี่ยนตามธีม</string>
-    <string name="custom_background">พื้นหลังที่กำหนดเอง</string>
+    <string name="custom_background">พื้นหลังกำหนดเอง</string>
     <string name="custom_background_pick">เลือกรูปภาพพื้นหลัง</string>
     <string name="custom_background_clear">ล้าง</string>
-    <string name="custom_background_overlay_alpha">ความทึบของมาสก์</string>
+    <string name="custom_background_overlay_alpha">ความโปร่งใสของมาสก์</string>
     <string name="custom_background_ai_generate">พื้นหลังที่สร้างโดย AI</string>
     <string name="custom_background_ai_title">สร้างรูปภาพพื้นหลังด้วย AI</string>
     <string name="custom_background_ai_hint">อธิบายพื้นหลังที่คุณต้องการ เช่น ป่าในหมอกยามเช้า</string>
@@ -306,7 +306,7 @@
     <string name="tts_settings_cache_size_loading">กำลังคำนวณ…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI ที่เข้ากันได้</string>
-    <string name="tts_settings_provider_system">System TTS</string>
+    <string name="tts_settings_provider_system">เสียงระบบ</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="image_settings_configs_section">บริการรูปภาพ</string>
     <string name="image_settings_detail_section">การกำหนดค่าบริการ</string>
@@ -332,7 +332,7 @@
     <string name="image_settings_save_success">บันทึกการกำหนดค่าบริการรูปภาพแล้ว</string>
     <string name="image_settings_active_success">อัปเดตบริการรูปภาพปัจจุบันแล้ว</string>
     <string name="image_settings_delete_success">ลบการกำหนดค่าบริการรูปภาพแล้ว</string>
-    <string name="auth_code_settings_title">การป้องกันด้วยรหัสผ่าน</string>
+    <string name="auth_code_settings_title">ป้องกันด้วยรหัสผ่าน</string>
     <string name="auth_code_settings_subtitle">ใช้ยืนยันตัวตนก่อนดำเนินการที่ละเอียดอ่อน</string>
     <string name="auth_code_settings_status_on">เปิดใช้งานแล้ว</string>
     <string name="auth_code_settings_status_off">ยังไม่ได้ตั้งค่า</string>

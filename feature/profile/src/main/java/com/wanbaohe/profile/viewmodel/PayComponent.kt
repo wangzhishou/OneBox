@@ -173,6 +173,7 @@ class PayComponent @AssistedInject internal constructor(
                 points = product.points,
                 title = details.name,
                 formattedPrice = details.formattedPrice,
+                currencyCode = details.currencyCode,
             )
         }
         if (_playProducts.value.isEmpty()) _playProductsError.value = failure

@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">照片已儲存到相冊</string>
     <string name="camera_video_saved">影片已儲存至相冊</string>
     <string name="camera_save_failed">保存拍攝結果失敗</string>
-    <string name="camera_capture_failed">拍照失敗</string>
+    <string name="camera_capture_failed">拍照失敗，請重試。</string>
     <string name="camera_recording_failed">錄影失敗</string>
     <string name="camera_initialization_failed">目前設備不支援這套相機配置</string>
     <string name="camera_effect_failed">目前相機無法使用即時浮水印效果</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">長寬比</string>
     <string name="camera_ratio_full">全畫面</string>
     <string name="camera_auto">自動</string>
-    <string name="camera_shutter">快門</string>
+    <string name="camera_shutter">拍照</string>
     <string name="camera_timer">計時器</string>
     <string name="camera_grid">構圖網格</string>
-    <string name="camera_grid_off">關閉</string>
+    <string name="camera_grid_off">隱藏網格</string>
     <string name="camera_grid_thirds">三分法</string>
     <string name="camera_grid_golden">黃金比例</string>
     <string name="camera_grid_diagonal">對角線與圓</string>

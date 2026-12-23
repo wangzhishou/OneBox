@@ -24,7 +24,7 @@
     <string name="stacking_need_more_images">Aggiungi almeno un\'altra foto per la composizione dello stack</string>
     <string name="stacking_two_frame_hint">Con 2 immagini si esegue solo la media; aggiungi 3-5+ scatti in raffica per rimuovere i pedoni in modo pulito</string>
     <string name="stacking_canvas_size">Dimensioni tela</string>
-    <string name="stacking_frame_label">Frame %1$d</string>
+    <string name="stacking_frame_label">Fotogramma %1$d</string>
     <string name="stacking_move_left">Sposta avanti</string>
     <string name="stacking_move_right">Sposta indietro</string>
     <string name="stacking_set_base">Imposta come frame di riferimento</string>

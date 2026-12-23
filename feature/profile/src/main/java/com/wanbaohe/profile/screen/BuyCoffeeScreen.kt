@@ -657,10 +657,13 @@ fun ColumnScope.BuyCoffeeBody(
                 com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
             extraActions = {
                 val amountText = if (payComponent.playBillingEnabled) {
-                    selectedPlayProduct.value?.formattedPrice.orEmpty()
+                    selectedPlayProduct.value?.displayPrice.orEmpty()
                 } else {
                     val price = payPriceState.value.price
-                    "¥" + (if (price % 1f == 0f) price.toInt().toString() else price.toString())
+                    context.getString(
+                        R.string.pay_price,
+                        if (price % 1f == 0f) price.toInt().toString() else price.toString(),
+                    )
                 }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -794,18 +797,17 @@ private fun PaidVipProgressBar(
                 style = MaterialTheme.typography.labelMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(
-                    id = R.string.vip_level_next_level_progress,
-                    String.format("%.0f", remaining),
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
+        Text(
+            text = stringResource(
+                id = R.string.vip_level_next_level_progress,
+                String.format("%.0f", remaining),
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         GlassLinearProgressIndicator(
             progress = { animatedProgress },
             modifier = Modifier

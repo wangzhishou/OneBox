@@ -31,18 +31,33 @@
     <string name="zip_archive_closed">Архів закрито, відкрийте його знову</string>
     <string name="zip_encrypted_open">Відкриття архівів із паролем наразі не підтримується</string>
     <plurals name="zip_file_count">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файли</item>
+        <item quantity="many">%d файлів</item>
         <item quantity="other">%d файлів</item>
     </plurals>
     <plurals name="zip_added_summary">
+        <item quantity="one">Усього %1$d файл · разом %2$s</item>
+        <item quantity="few">Усього %1$d файли · разом %2$s</item>
+        <item quantity="many">Усього %1$d файлів · разом %2$s</item>
         <item quantity="other">Усього %1$d файлів · разом %2$s</item>
     </plurals>
     <plurals name="zip_archive_summary">
+        <item quantity="one">%1$d файл · %2$s</item>
+        <item quantity="few">%1$d файли · %2$s</item>
+        <item quantity="many">%1$d файлів · %2$s</item>
         <item quantity="other">%1$d файлів · %2$s</item>
     </plurals>
     <plurals name="zip_archive_summary_compressed">
+        <item quantity="one">%1$d файл · %2$s · стиснуто на %3$d%%</item>
+        <item quantity="few">%1$d файли · %2$s · стиснуто на %3$d%%</item>
+        <item quantity="many">%1$d файлів · %2$s · стиснуто на %3$d%%</item>
         <item quantity="other">%1$d файлів · %2$s · стиснуто на %3$d%%</item>
     </plurals>
     <plurals name="zip_extract_success">
+        <item quantity="one">Розпаковано %d файл</item>
+        <item quantity="few">Розпаковано %d файли</item>
+        <item quantity="many">Розпаковано %d файлів</item>
         <item quantity="other">Розпаковано %d файлів</item>
     </plurals>
     <string name="zip_extract_destination_unavailable">Не розпаковано: система не дозволяє застосунку писати безпосередньо в корінь Download. Виберіть підкаталог усередині (або створіть новий).</string>

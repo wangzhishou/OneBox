@@ -50,7 +50,7 @@
     <string name="theme_preset_preview_gradient">Vista previa: %s</string>
     <string name="theme_color_picker_done">Listo</string>
     <string name="theme_delete_confirm_title">Eliminar tema</string>
-    <string name="theme_delete_confirm_message">¿Eliminar el tema \"%s\"? Esta acción no se puede deshacer.</string>
+    <string name="theme_delete_confirm_message">¿Eliminar el tema \\"%s\\"? Esta acción no se puede deshacer.</string>
     <string name="theme_delete_confirm_ok">Eliminar</string>
     <string name="theme_delete_confirm_cancel">Cancelar</string>
     <string name="theme_discard_title">Descartar cambios</string>

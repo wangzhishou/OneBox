@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dead_pixel_test">ตรวจสอบจุดเสียบนหน้าจอ</string>
-    <string name="dead_pixel_test_description">สลับสีพื้นหลังล้วนเพื่อตรวจหาจุดเสียและจุดค้างบนหน้าจออย่างรวดเร็ว</string>
+    <string name="dead_pixel_test">ตรวจสอบจุดเสียของหน้าจอ</string>
+    <string name="dead_pixel_test_description">แสดงสีล้วนหมุนเวียน ตรวจหาจุดเสียและจุดค้างของหน้าจออย่างรวดเร็ว</string>
     <string name="dead_pixel_color_white">สีขาว</string>
     <string name="dead_pixel_color_black">สีดำ</string>
     <string name="dead_pixel_color_red">สีแดง</string>

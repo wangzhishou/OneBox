@@ -59,7 +59,15 @@ data class PlayProduct(
     val points: Int = 0,
     val title: String = "",
     val formattedPrice: String = "",
-)
+    val currencyCode: String = "",
+) {
+    val displayPrice: String
+        get() = if (currencyCode.isBlank() || formattedPrice.contains(currencyCode, ignoreCase = true)) {
+            formattedPrice
+        } else {
+            "$formattedPrice $currencyCode"
+        }
+}
 
 /**
  * Google Play 商品档位 → 国内同款打赏形象(图标 + 俏皮文案),

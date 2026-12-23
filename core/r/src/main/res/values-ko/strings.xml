@@ -2826,4 +2826,8 @@
     <string name="local_profile_bmi_obese">비만</string>
     <string name="local_profile_tap_to_edit">눌러서 편집</string>
     <string name="local_profile_empty_hero">한 번 입력하면 로컬 전체 연동</string>
+    <string name="stepper_decrease">감소</string>
+    <string name="stepper_increase">증가</string>
+    <string name="webview_nothing_to_copy">복사할 내용이 없습니다</string>
+    <string name="emoji_picker_title">이모지 선택</string>
 </resources>

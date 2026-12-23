@@ -7,7 +7,7 @@
     <string name="camera_settings">Ustawienia nagrywania</string>
     <string name="camera_flash">Tryb lampy błyskowej</string>
     <string name="camera_torch">Ciągłe doświetlanie</string>
-    <string name="camera_switch">Przełącz przednią/tylną kamerę</string>
+    <string name="camera_switch">Przełącz kamerę</string>
     <string name="camera_mute">Wycisz lub przywróć dźwięk nagrania</string>
     <string name="camera_pause">Wstrzymaj lub wznów nagrywanie</string>
     <string name="camera_last_capture">Ostatnie nagrania</string>
@@ -24,7 +24,7 @@
     <string name="camera_photo_saved">Zdjęcie zapisano w galerii</string>
     <string name="camera_video_saved">Wideo zapisano w galerii</string>
     <string name="camera_save_failed">Nie udało się zapisać wyniku nagrania</string>
-    <string name="camera_capture_failed">Nie udało się zrobić zdjęcia</string>
+    <string name="camera_capture_failed">Nie udało się zrobić zdjęcia. Spróbuj ponownie.</string>
     <string name="camera_recording_failed">Nie udało się nagrać wideo</string>
     <string name="camera_initialization_failed">To urządzenie nie obsługuje tej konfiguracji aparatu</string>
     <string name="camera_effect_failed">Ten aparat nie obsługuje efektu znaku wodnego na żywo</string>
@@ -38,10 +38,10 @@
     <string name="camera_ratio">Proporcje obrazu</string>
     <string name="camera_ratio_full">Pełny ekran</string>
     <string name="camera_auto">Automatycznie</string>
-    <string name="camera_shutter">Migawka</string>
+    <string name="camera_shutter">Zrób zdjęcie</string>
     <string name="camera_timer">Odliczanie</string>
     <string name="camera_grid">Siatka kompozycji</string>
-    <string name="camera_grid_off">Wyłączone</string>
+    <string name="camera_grid_off">Ukryj siatkę</string>
     <string name="camera_grid_thirds">Trójpodział</string>
     <string name="camera_grid_golden">Złoty podział</string>
     <string name="camera_grid_diagonal">Przekątne i okręgi</string>
@@ -66,7 +66,7 @@
     <string name="camera_watermark_info_hint">Po włączeniu odpowiednie informacje są automatycznie dodawane do znaku wodnego podczas fotografowania</string>
     <string name="camera_tab_watermark">Znak wodny</string>
     <string name="camera_tab_capture">Zdjęcie</string>
-    <string name="camera_tab_professional">Pro</string>
+    <string name="camera_tab_professional">Profesjonalny</string>
     <string name="camera_tab_video">Wideo</string>
     <string name="camera_filter">Filtr obrazu</string>
     <string name="camera_info_location">Lokalizacja i adres</string>
@@ -115,7 +115,7 @@
     <string name="camera_filter_aqua">Cyjan</string>
     <string name="camera_filter_blackboard">Tablica</string>
     <string name="camera_filter_whiteboard">Biała tablica</string>
-    <string name="camera_scene_auto">Auto</string>
+    <string name="camera_scene_auto">Automatycznie</string>
     <string name="camera_scene_portrait">Portret</string>
     <string name="camera_scene_landscape">Krajobraz</string>
     <string name="camera_scene_night">Noc</string>
@@ -131,7 +131,7 @@
     <string name="camera_scene_steady_photo">Stabilizacja</string>
     <string name="camera_scene_action">Ruch</string>
     <string name="camera_scene_barcode">Kod kreskowy</string>
-    <string name="camera_wb_auto">Auto</string>
+    <string name="camera_wb_auto">Automatycznie</string>
     <string name="camera_wb_incandescent">Żarówka</string>
     <string name="camera_wb_fluorescent">Świetlówka</string>
     <string name="camera_wb_warm_fluorescent">Ciepła świetlówka</string>

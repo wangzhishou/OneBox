@@ -2899,4 +2899,8 @@
     <string name="local_profile_bmi_obese">مرتفع</string>
     <string name="local_profile_tap_to_edit">اضغط للتعديل</string>
     <string name="local_profile_empty_hero">اضبطه مرة واحدة للاستخدام المحلي</string>
+    <string name="stepper_decrease">تقليل</string>
+    <string name="stepper_increase">زيادة</string>
+    <string name="webview_nothing_to_copy">لا يوجد محتوى للنسخ</string>
+    <string name="emoji_picker_title">اختيار رمز تعبيري</string>
 </resources>

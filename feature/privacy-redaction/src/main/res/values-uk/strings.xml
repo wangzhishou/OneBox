@@ -18,7 +18,7 @@
     <string name="privacy_category_phone">Номер телефону</string>
     <string name="privacy_category_id">Номер ID</string>
     <string name="privacy_category_bank">Номер банківської картки</string>
-    <string name="privacy_category_email">Email</string>
+    <string name="privacy_category_email">Електронна пошта</string>
     <string name="privacy_category_manual">Ручна область</string>
     <string name="privacy_scale">Масштабувати область маскування</string>
     <string name="privacy_rotate">Обертати область маскування</string>

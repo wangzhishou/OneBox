@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">اقرأ النص على هذا الهاتف</string>
     <string name="ocr_intro_body">نزّل نموذج PP-OCRv6 small مرة واحدة (نحو 26 ميغابايت). بعدها تبقى الصور على الجهاز، دون حساب أو نقاط.</string>
     <string name="ocr_download">تنزيل النموذج</string>
-    <string name="ocr_downloading">جارٍ التنزيل…</string>
+    <string name="ocr_downloading">جارٍ التنزيل</string>
     <string name="ocr_download_percent">جارٍ التنزيل %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">تعذر تنزيل النموذج. تحقق من الشبكة وحاول مجددًا.</string>
     <string name="ocr_need_model">نزّل النموذج قبل قراءة صورة.</string>

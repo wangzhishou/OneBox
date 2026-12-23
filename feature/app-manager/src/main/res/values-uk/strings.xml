@@ -67,7 +67,7 @@
     <string name="app_manager_sdk_cat_payment">Оплата</string>
     <string name="app_manager_sdk_cat_push">Пуш</string>
     <string name="app_manager_sdk_cat_storage">Сховище</string>
-    <string name="app_manager_sdk_cat_ui">UI</string>
+    <string name="app_manager_sdk_cat_ui">界面</string>
     <string name="app_manager_search_components">Фільтр за класом або authority…</string>
     <string name="app_manager_search_placeholder">Пошук за назвою або пакетом…</string>
     <string name="app_manager_select_all">Вибрати все</string>
@@ -91,6 +91,6 @@
     <string name="app_manager_title">Менеджер додатків</string>
     <string name="app_manager_unaligned_so_count">%1$d не вирівн.</string>
     <string name="app_manager_version_format">v%1$s</string>
-    <string name="app_manager_version_split_format">v%1$s · Split</string>
+    <string name="app_manager_version_split_format">v%1$s · 多包</string>
     <string name="app_manager_uninstall_selected">Видалити (%1$d)</string>
 </resources>

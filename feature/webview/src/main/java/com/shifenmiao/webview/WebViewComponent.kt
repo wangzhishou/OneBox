@@ -686,10 +686,10 @@ class WebViewComponent @AssistedInject internal constructor(
                 if (it.isNotEmpty()) {
                     copyToClipboard(it)
                 } else {
-                    Toast.makeText(context, "没有可复制的内容", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.webview_nothing_to_copy), Toast.LENGTH_SHORT).show()
                 }
             } ?: run {
-                Toast.makeText(context, "没有可复制的内容", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.webview_nothing_to_copy), Toast.LENGTH_SHORT).show()
             }
         }
     }

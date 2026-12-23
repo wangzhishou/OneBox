@@ -145,14 +145,13 @@ class GooglePlayBilling : PaymentMethod<PrePayResponse>, PurchasesUpdatedListene
         val list = result.productDetailsList.orEmpty()
         list.forEach { productDetailsCache[it.productId] = it }
         return list.map {
-            val formattedPrice = it.oneTimePurchaseOfferDetailsList
-                ?.firstOrNull()
-                ?.formattedPrice
-                ?: it.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty()
+            val offer = it.oneTimePurchaseOfferDetailsList?.firstOrNull()
+                ?: it.oneTimePurchaseOfferDetails
             PlayProductInfo(
                 productId = it.productId,
                 name = it.name,
-                formattedPrice = formattedPrice,
+                formattedPrice = offer?.formattedPrice.orEmpty(),
+                currencyCode = offer?.priceCurrencyCode.orEmpty(),
             )
         }
     }

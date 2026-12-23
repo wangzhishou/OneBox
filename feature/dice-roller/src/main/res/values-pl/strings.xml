@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dice_roller_title">Rzuć kostką</string>
+    <string name="dice_roller_title">Rzut kośćmi</string>
     <string name="dice_roller_roll">Potrząśnij</string>
     <string name="dice_roller_history">Historia</string>
     <string name="dice_roller_history_empty">Brak historii</string>

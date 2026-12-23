@@ -109,7 +109,7 @@
     <string name="pick_image_alt">Seleziona immagine</string>
     <string name="reset_image_sub">Le modifiche alle immagini torneranno ai valori iniziali</string>
     <string name="restart_app">Riavvia l\'app</string>
-    <string name="clear">Cancella</string>
+    <string name="clear">Svuota</string>
     <string name="settings">Impostazioni</string>
     <string name="night_mode">Modalità notturna</string>
     <string name="dark">Scuro</string>
@@ -1993,7 +1993,7 @@
     <string name="pixel_melt">Scioglimento pixel</string>
     <string name="max_drop">Caduta massima</string>
     <string name="aigc">AIGC</string>
-    <string name="need_required_permissions_to_save_file">Autorizzazione di archiviazione necessaria per salvare i file</string>
+    <string name="need_required_permissions_to_save_file">È necessario il permesso di archiviazione per salvare i file</string>
     <string name="data_sync">Sincronizzazione dati</string>
     <string name="data_sync_sub">Importa ed esporta i tuoi dati</string>
     <string name="oom_description">Memoria insufficiente per completare l\'operazione. Prova con un\'immagine più piccola, chiudi altre app o riavvia l\'applicazione.</string>
@@ -2002,8 +2002,8 @@
     <string name="processing">Elaborazione in corso</string>
     <string name="cant_remove_all">Impossibile eliminare tutte le pagine</string>
     <string name="pages_short">Numero di pagine</string>
-    <string name="blessing_wall">Muro delle preghiere</string>
-    <string name="blessing_wall_sub">Un po\' ogni giorno · Buona fortuna sempre</string>
+    <string name="blessing_wall">Muro dei desideri</string>
+    <string name="blessing_wall_sub">Un pensiero al giorno · Buona fortuna</string>
     <string name="sticker_panel_title">Materiali adesivi</string>
     <string name="sticker_category_emoji">Emoji</string>
     <string name="sticker_category_decor">Decorazioni</string>

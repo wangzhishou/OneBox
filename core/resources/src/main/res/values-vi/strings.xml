@@ -1865,7 +1865,7 @@
     <string name="body">Nội dung</string>
     <string name="name">Tên</string>
     <string name="organization">Tổ chức</string>
-    <string name="title">Chức vụ</string>
+    <string name="title">Vị trí</string>
     <string name="phones">Điện thoại</string>
     <string name="emails">Email</string>
     <string name="urls">URL</string>
@@ -1985,7 +1985,7 @@
     <string name="pixel_melt">Tan chảy điểm ảnh</string>
     <string name="max_drop">Rơi tối đa</string>
     <string name="aigc">AIGC</string>
-    <string name="need_required_permissions_to_save_file">Cần quyền lưu trữ để lưu tệp</string>
+    <string name="need_required_permissions_to_save_file">Cần quyền truy cập bộ nhớ để lưu tệp</string>
     <string name="data_sync">Đồng bộ dữ liệu</string>
     <string name="data_sync_sub">Nhập và xuất dữ liệu của bạn</string>
     <string name="oom_description">Không đủ bộ nhớ để hoàn tất thao tác này. Vui lòng thử dùng ảnh nhỏ hơn, đóng các ứng dụng khác hoặc khởi động lại ứng dụng.</string>

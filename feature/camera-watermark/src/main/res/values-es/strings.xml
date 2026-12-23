@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Foto guardada en la galería</string>
     <string name="camera_video_saved">Vídeo guardado en la galería</string>
     <string name="camera_save_failed">No se ha podido guardar la captura</string>
-    <string name="camera_capture_failed">No se ha podido hacer la foto</string>
+    <string name="camera_capture_failed">No se pudo tomar la foto. Inténtalo de nuevo.</string>
     <string name="camera_recording_failed">Error al grabar el vídeo</string>
     <string name="camera_initialization_failed">Esta configuración de la cámara no está disponible en el dispositivo</string>
     <string name="camera_effect_failed">El efecto de marca de agua en tiempo real no está disponible para esta cámara</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">Relación de aspecto</string>
     <string name="camera_ratio_full">Sensor de fotograma completo</string>
     <string name="camera_auto">Automático</string>
-    <string name="camera_shutter">Obturador</string>
+    <string name="camera_shutter">Tomar foto</string>
     <string name="camera_timer">Temporizador</string>
     <string name="camera_grid">Cuadrícula de composición</string>
-    <string name="camera_grid_off">Desactivado</string>
+    <string name="camera_grid_off">Ocultar cuadrícula</string>
     <string name="camera_grid_thirds">Regla de los tercios</string>
     <string name="camera_grid_golden">Proporción áurea</string>
     <string name="camera_grid_diagonal">Diagonal y círculo</string>

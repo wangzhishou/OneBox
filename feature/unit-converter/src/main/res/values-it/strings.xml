@@ -105,7 +105,7 @@
     <string name="unit_name_btu_per_hour">BTU/h</string>
     <string name="unit_name_byte">Byte</string>
     <string name="unit_name_cad">Dollaro canadese</string>
-    <string name="unit_name_calorie">Calorie</string>
+    <string name="unit_name_calorie">Caloria</string>
     <string name="unit_name_carat">Carati</string>
     <string name="unit_name_celsius">Celsius</string>
     <string name="unit_name_centimeter">Centimetri</string>
@@ -172,7 +172,7 @@
     <string name="unit_name_kilonewton">Kilonewton</string>
     <string name="unit_name_kiloohm">Kiloohm</string>
     <string name="unit_name_kilopascal">Kilopascal</string>
-    <string name="unit_name_kilowatt">Kilowatt</string>
+    <string name="unit_name_kilowatt">Chilowatt</string>
     <string name="unit_name_kilowatt_hour">Kilowattora</string>
     <string name="unit_name_knot">Miglio nautico/ora (nodo)</string>
     <string name="unit_name_krw">Won sudcoreano</string>

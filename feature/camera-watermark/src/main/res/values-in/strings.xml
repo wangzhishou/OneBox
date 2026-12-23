@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Foto disimpan ke album</string>
     <string name="camera_video_saved">Video disimpan ke album</string>
     <string name="camera_save_failed">Tidak dapat menyimpan hasil jepretan</string>
-    <string name="camera_capture_failed">Gagal mengambil gambar</string>
+    <string name="camera_capture_failed">Tidak dapat mengambil foto. Coba lagi.</string>
     <string name="camera_recording_failed">Perekaman gagal</string>
     <string name="camera_initialization_failed">Perangkat saat ini tidak mendukung konfigurasi kamera ini</string>
     <string name="camera_effect_failed">Kamera saat ini tidak dapat menggunakan efek tanda air secara real-time</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">Rasio aspek</string>
     <string name="camera_ratio_full">layar penuh</string>
     <string name="camera_auto">Otomatis</string>
-    <string name="camera_shutter">rana</string>
+    <string name="camera_shutter">Ambil foto</string>
     <string name="camera_timer">Pengatur waktu</string>
     <string name="camera_grid">kisi komposisi</string>
-    <string name="camera_grid_off">बंद</string>
+    <string name="camera_grid_off">Sembunyikan kisi</string>
     <string name="camera_grid_thirds">aturan sepertiga</string>
     <string name="camera_grid_golden">rasio emas</string>
     <string name="camera_grid_diagonal">Diagonal dan lingkaran</string>

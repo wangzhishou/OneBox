@@ -41,7 +41,7 @@
     <string name="app_manager_info_apk_paths">File APK (%1$d)</string>
     <string name="app_manager_info_apk_size">Dimensione APK</string>
     <string name="app_manager_info_install_time">Prima installazione</string>
-    <string name="app_manager_info_installer">Installer</string>
+    <string name="app_manager_info_installer">Origine installazione</string>
     <string name="app_manager_info_native_dir">Cartella librerie native</string>
     <string name="app_manager_info_package">Nome pacchetto</string>
     <string name="app_manager_info_permissions_header">Permessi (%1$d totali · %2$d concessi)</string>
@@ -67,7 +67,7 @@
     <string name="app_manager_sdk_cat_payment">Pagamenti</string>
     <string name="app_manager_sdk_cat_push">Push</string>
     <string name="app_manager_sdk_cat_storage">Archiviazione</string>
-    <string name="app_manager_sdk_cat_ui">UI</string>
+    <string name="app_manager_sdk_cat_ui">Interfaccia</string>
     <string name="app_manager_search_components">Filtra classe o authority…</string>
     <string name="app_manager_search_placeholder">Cerca nome app o pacchetto…</string>
     <string name="app_manager_select_all">Selez. tutto</string>
@@ -84,7 +84,7 @@
     <string name="app_manager_split_apk_count">%1$d APK split</string>
     <string name="app_manager_summary_format">%1$d app · %2$s</string>
     <string name="app_manager_tab_components">Comp. (%1$d)</string>
-    <string name="app_manager_tab_native_libs">Libs (%1$d)</string>
+    <string name="app_manager_tab_native_libs">Librerie native (%1$d)</string>
     <string name="app_manager_tab_sdks">SDK (%1$d)</string>
     <string name="app_manager_tab_system">App di sistema</string>
     <string name="app_manager_tab_user">App utente</string>

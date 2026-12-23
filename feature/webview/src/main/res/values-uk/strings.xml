@@ -52,7 +52,7 @@
     <string name="browser_no_matches">Немає збігів</string>
     <string name="browser_copy_link">Копіювати посилання</string>
     <string name="browser_error">Помилка</string>
-    <string name="browser_url_label">URL: %1$s</string>
+    <string name="browser_url_label">URL-адреса: %1$s</string>
     <string name="browser_check_network_hint">Перевірте підключення до мережі або правильність URL</string>
     <string name="browser_more">Ще</string>
     <string name="browser_add_bookmark">Додати закладку</string>

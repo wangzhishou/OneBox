@@ -30,7 +30,7 @@
     <string name="markdown_editor_toolbar_task_list">Elenco attività</string>
     <string name="markdown_editor_toolbar_blockquote">Citazione</string>
     <string name="markdown_editor_toolbar_code_block">Blocco di codice</string>
-    <string name="markdown_editor_toolbar_link">Link</string>
+    <string name="markdown_editor_toolbar_link">链接</string>
     <string name="markdown_editor_toolbar_image">Immagine</string>
     <string name="markdown_editor_toolbar_divider">Linea divisoria</string>
     <string name="markdown_editor_toolbar_copy">Copia</string>

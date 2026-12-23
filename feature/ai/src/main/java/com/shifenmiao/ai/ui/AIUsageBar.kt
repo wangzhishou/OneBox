@@ -142,7 +142,7 @@ fun AIUsageBar(
                         text = pluralStringResource(
                             R.plurals.ai_chat_token_count,
                             message.totalTokens.coerceAtLeast(0),
-                            message.totalTokens.toString(),
+                            message.totalTokens.coerceAtLeast(0),
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = contentColor,
@@ -151,7 +151,7 @@ fun AIUsageBar(
                 }
                 ActionButton(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-                    contentDescription = stringResource(R.string.share_title),
+                    contentDescription = stringResource(R.string.share_url),
                     contentColor = contentColor,
                     touchSize = CompactActionTouchSize,
                     onClick = {

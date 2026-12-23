@@ -19,7 +19,7 @@
   -->
 
 <resources>
-    <string name="dead_pixel_test">Test des pixels morts</string>
+    <string name="dead_pixel_test">Test de pixels morts</string>
     <string name="dead_pixel_test_description">Défilement de couleurs unies pour détecter rapidement les pixels morts et bloqués</string>
     <string name="dead_pixel_color_white">Blanc</string>
     <string name="dead_pixel_color_black">Noir</string>

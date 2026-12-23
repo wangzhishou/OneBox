@@ -52,7 +52,7 @@
     <string name="iching_line_summary">%1$s · %2$s → %3$s, %4$s, %5$s</string>
     <string name="iching_sound_on">Звук увімкнено</string>
     <string name="iching_sound_off">Звук вимкнено</string>
-    <string name="iching_history_title">Історія ворожінь</string>
+    <string name="iching_history_title">Записи ворожінь</string>
     <string name="iching_history_empty">Немає записів ворожінь</string>
     <string name="iching_history_no_question">Питання не вказано</string>
     <string name="iching_history_delete">Видалити цей запис</string>

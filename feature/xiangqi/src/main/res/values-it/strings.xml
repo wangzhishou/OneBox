@@ -96,7 +96,7 @@
     <string name="xiangqi_settings_vip_level">Livello VIP</string>
     <string name="xiangqi_settings_empty_value">—</string>
     <string name="xiangqi_game_title">Partita</string>
-    <string name="xiangqi_analysis_title">Replay</string>
+    <string name="xiangqi_analysis_title">Riproduzione</string>
     <string name="xiangqi_analysis_back_to_game">Torna alla partita</string>
     <string name="xiangqi_new_local_game">Due giocatori locali</string>
     <string name="xiangqi_new_ai_as_black">AI gioca Nero</string>
@@ -105,7 +105,7 @@
     <string name="xiangqi_import_fen">Importa posizione</string>
     <string name="xiangqi_import_json">Importa cronologia partite</string>
     <string name="xiangqi_continue">Continua</string>
-    <string name="xiangqi_analyze">Replay</string>
+    <string name="xiangqi_analyze">Riproduzione</string>
     <string name="xiangqi_export">Esporta</string>
     <string name="xiangqi_undo">Annulla</string>
     <string name="xiangqi_redo">Ripeti</string>
@@ -139,7 +139,7 @@
     <string name="xiangqi_settings_tts_current_voice">Voce attuale</string>
     <string name="xiangqi_settings_tts_provider_mimo">Xiaomi MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">Compatibile OpenAI</string>
-    <string name="xiangqi_settings_tts_provider_system">System TTS</string>
+    <string name="xiangqi_settings_tts_provider_system">Voce di sistema</string>
     <string name="xiangqi_settings_generate">Genera</string>
     <string name="xiangqi_settings_generate_loading">Generazione…</string>
     <string name="xiangqi_settings_regenerate">Rigenera</string>

@@ -45,8 +45,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R
 import com.wanbaohe.base.ui.utils.StringUtils
 import kotlinx.coroutines.launch
 
@@ -75,7 +77,7 @@ fun EmojiSelectionSheet(
                     )
             ) {
                 Text(
-                    text = "选择表情",
+                    text = stringResource(R.string.emoji_picker_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )

@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Fotoğraf albüme kaydedildi</string>
     <string name="camera_video_saved">Video albüme kaydedildi</string>
     <string name="camera_save_failed">Çekim kaydedilemedi</string>
-    <string name="camera_capture_failed">Fotoğraf çekilemedi</string>
+    <string name="camera_capture_failed">Fotoğraf çekilemedi. Lütfen tekrar deneyin.</string>
     <string name="camera_recording_failed">Kayıt başarısız oldu</string>
     <string name="camera_initialization_failed">Geçerli cihaz bu kamera yapılandırmasını desteklemiyor</string>
     <string name="camera_effect_failed">Mevcut kamera gerçek zamanlı filigran efektlerini kullanamıyor</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">En-boy oranı</string>
     <string name="camera_ratio_full">Tam ekran</string>
     <string name="camera_auto">Otomatik</string>
-    <string name="camera_shutter">deklanşör</string>
+    <string name="camera_shutter">Fotoğraf çek</string>
     <string name="camera_timer">Zamanlayıcı</string>
     <string name="camera_grid">kompozisyon ızgarası</string>
-    <string name="camera_grid_off">Kapalı</string>
+    <string name="camera_grid_off">Izgarayı gizle</string>
     <string name="camera_grid_thirds">üçte bir kuralı</string>
     <string name="camera_grid_golden">altın oran</string>
     <string name="camera_grid_diagonal">Köşegenler ve daireler</string>

@@ -139,7 +139,7 @@
     <string name="xiangqi_settings_tts_current_voice">Поточний тембр</string>
     <string name="xiangqi_settings_tts_provider_mimo">Xiaomi MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">Сумісний з OpenAI</string>
-    <string name="xiangqi_settings_tts_provider_system">System TTS</string>
+    <string name="xiangqi_settings_tts_provider_system">Системний синтез мовлення</string>
     <string name="xiangqi_settings_generate">Створити</string>
     <string name="xiangqi_settings_generate_loading">Створення…</string>
     <string name="xiangqi_settings_regenerate">Створити повторно</string>
@@ -198,9 +198,15 @@
     <string name="xiangqi_result_unknown">Не завершено</string>
     <string name="xiangqi_import_success">Імпорт успішний</string>
     <plurals name="xiangqi_import_partial">
+        <item quantity="one">Імпортовано %1$d хід, пропущено %2$d</item>
+        <item quantity="few">Імпортовано %1$d ходи, пропущено %2$d</item>
+        <item quantity="many">Імпортовано %1$d ходів, пропущено %2$d</item>
         <item quantity="other">Імпортовано %1$d ходів, пропущено %2$d</item>
     </plurals>
     <plurals name="xiangqi_ply_count">
+        <item quantity="one">%1$d хід</item>
+        <item quantity="few">%1$d ходи</item>
+        <item quantity="many">%1$d ходів</item>
         <item quantity="other">%1$d ходів</item>
     </plurals>
     <string name="xiangqi_copy_notation">Копіювати</string>

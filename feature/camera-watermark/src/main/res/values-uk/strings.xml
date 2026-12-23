@@ -24,7 +24,7 @@
     <string name="camera_photo_saved">Фото збережено в галерею</string>
     <string name="camera_video_saved">Відео збережено в галерею</string>
     <string name="camera_save_failed">Не вдалося зберегти результат зйомки</string>
-    <string name="camera_capture_failed">Не вдалося зробити фото</string>
+    <string name="camera_capture_failed">Не вдалося зробити фото. Спробуйте ще раз.</string>
     <string name="camera_recording_failed">Не вдалося записати відео</string>
     <string name="camera_initialization_failed">Цей пристрій не підтримує таку конфігурацію камери</string>
     <string name="camera_effect_failed">Поточна камера не підтримує водяні знаки в реальному часі</string>
@@ -38,10 +38,10 @@
     <string name="camera_ratio">Співвідношення сторін</string>
     <string name="camera_ratio_full">Повний екран</string>
     <string name="camera_auto">Авто</string>
-    <string name="camera_shutter">Затвор</string>
+    <string name="camera_shutter">Зробити фото</string>
     <string name="camera_timer">Таймер</string>
     <string name="camera_grid">Сітка композиції</string>
-    <string name="camera_grid_off">Вимк.</string>
+    <string name="camera_grid_off">Приховати сітку</string>
     <string name="camera_grid_thirds">Правило третин</string>
     <string name="camera_grid_golden">Золотий перетин</string>
     <string name="camera_grid_diagonal">Діагоналі та коло</string>

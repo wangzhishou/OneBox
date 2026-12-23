@@ -23,9 +23,9 @@
     <string name="new_wheel">Nouvelle roue</string>
     <string name="edit_wheel">Modifier la roue</string>
     <string name="edit_options">Modifier les options</string>
-    <string name="spin_again">Relancer</string>
+    <string name="spin_again">Pivoter à nouveau</string>
     <string name="options_list">Liste des options</string>
-    <string name="result_is">Résultat</string>
+    <string name="result_is">Le résultat est</string>
     <string name="close">Fermer</string>
     <string name="spin_again_action">Relancer</string>
     <string name="start">Démarrer</string>
@@ -84,7 +84,7 @@
     <string name="delete_option_confirm">Confirmer la suppression de cette option ?</string>
     <string name="delete_option_min_two_tip">Conserver au moins deux options</string>
     <string name="option_weight">Poids</string>
-    <string name="undo">Annuler</string>
+    <string name="undo">Défaire</string>
     <string name="option_removed">« %1$s » supprimé</string>
     <string name="wheel_copy_suffix">(copie)</string>
     <string name="all_options_drawn">Toutes les options ont été tirées</string>

@@ -22,7 +22,7 @@
     <string name="password_vault_entry_category">Categoria</string>
     <string name="password_vault_entry_account">Account/nome utente</string>
     <string name="password_vault_entry_password">Password</string>
-    <string name="password_vault_entry_note">Note</string>
+    <string name="password_vault_entry_note">Nota</string>
     <string name="password_vault_secret_fields">Campo privato</string>
     <string name="password_vault_new_field_label">Nome campo</string>
     <string name="password_vault_new_field_value">Contenuto campo</string>
@@ -145,7 +145,7 @@
     <string name="password_vault_expiring_on">Scade presto il %1$s</string>
     <string name="password_vault_expires_on">Scade il %1$s</string>
     <string name="password_vault_generator_mode_random">Casuale</string>
-    <string name="password_vault_generator_mode_passphrase">Passphrase</string>
+    <string name="password_vault_generator_mode_passphrase">Frase d\'accesso</string>
     <string name="password_vault_generator_entropy_bits">Entropia: %1$d bit</string>
     <string name="password_vault_generator_word_count">Numero di parole</string>
     <string name="password_vault_generator_separator">Separatore</string>
@@ -158,7 +158,7 @@
     <string name="password_vault_setting_autolock">Blocco automatico in background</string>
     <string name="password_vault_autolock_immediate">Subito</string>
     <string name="password_vault_autolock_30s">30 s</string>
-    <string name="password_vault_autolock_1m">1 min</string>
+    <string name="password_vault_autolock_1m">1 minuto</string>
     <string name="password_vault_autolock_5m">5 min</string>
     <string name="password_vault_autolock_never">Mai</string>
     <string name="password_vault_setting_biometric">Sblocco biometrico</string>

@@ -34,9 +34,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
 
@@ -74,13 +76,13 @@ fun GlassStepper(
     minusIcon: @Composable () -> Unit = {
         Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMinus,
-            contentDescription = "decrease",
+            contentDescription = stringResource(R.string.stepper_decrease),
         )
     },
     plusIcon: @Composable () -> Unit = {
         Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-            contentDescription = "increase",
+            contentDescription = stringResource(R.string.stepper_increase),
         )
     },
     enabled: Boolean = true,

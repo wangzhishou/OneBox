@@ -3,7 +3,7 @@
     <string name="ocr_intro_title">รู้จำข้อความบนมือถือ</string>
     <string name="ocr_intro_body">ดาวน์โหลดโมเดล PP-OCRv6 small ครั้งแรก (ประมาณ 26 MB) หลังจากนั้นรูปภาพจะไม่ออกจากอุปกรณ์ ไม่ต้องเข้าสู่ระบบ ไม่ใช้เครดิต</string>
     <string name="ocr_download">ดาวน์โหลดโมเดล</string>
-    <string name="ocr_downloading">กำลังดาวน์โหลด…</string>
+    <string name="ocr_downloading">กำลังดาวน์โหลด</string>
     <string name="ocr_download_percent">กำลังดาวน์โหลด %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">ดาวน์โหลดโมเดลล้มเหลว ตรวจสอบเครือข่ายแล้วลองอีกครั้ง</string>
     <string name="ocr_need_model">ดาวน์โหลดโมเดลก่อน แล้วจึงรู้จำรูปภาพ</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="camera_watermark_title">กล้องลายน้ำ</string>
-    <string name="camera_back">กลับ</string>
+    <string name="camera_back">ย้อนกลับ</string>
     <string name="camera_mode_photo">ถ่ายรูป</string>
     <string name="camera_mode_video">บันทึกวิดีโอ</string>
     <string name="camera_settings">การตั้งค่าการถ่าย</string>
     <string name="camera_flash">โหมดแฟลช</string>
     <string name="camera_torch">ไฟสว่างตลอดเวลา</string>
-    <string name="camera_switch">สลับกล้องหน้า/หลัง</string>
+    <string name="camera_switch">สลับกล้อง</string>
     <string name="camera_mute">ปิดเสียงหรือเปิดเสียงวิดีโอ</string>
     <string name="camera_pause">หยุดชั่วคราวหรือบันทึกวิดีโอต่อ</string>
     <string name="camera_last_capture">ถ่ายล่าสุด</string>
@@ -24,7 +24,7 @@
     <string name="camera_photo_saved">บันทึกรูปลงอัลบั้มแล้ว</string>
     <string name="camera_video_saved">บันทึกวิดีโอลงอัลบั้มแล้ว</string>
     <string name="camera_save_failed">บันทึกผลการถ่ายไม่สำเร็จ</string>
-    <string name="camera_capture_failed">ถ่ายรูปไม่สำเร็จ</string>
+    <string name="camera_capture_failed">ถ่ายภาพไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="camera_recording_failed">บันทึกวิดีโอไม่สำเร็จ</string>
     <string name="camera_initialization_failed">อุปกรณ์ปัจจุบันไม่รองรับการตั้งค่ากล้องชุดนี้</string>
     <string name="camera_effect_failed">กล้องปัจจุบันไม่สามารถใช้เอฟเฟกต์ลายน้ำแบบเรียลไทม์ได้</string>
@@ -38,10 +38,10 @@
     <string name="camera_ratio">อัตราส่วนภาพ</string>
     <string name="camera_ratio_full">เต็มหน้าจอ</string>
     <string name="camera_auto">อัตโนมัติ</string>
-    <string name="camera_shutter">ชัตเตอร์</string>
+    <string name="camera_shutter">ถ่ายภาพ</string>
     <string name="camera_timer">ตัวจับเวลา</string>
     <string name="camera_grid">ตารางการจัดองค์ประกอบ</string>
-    <string name="camera_grid_off">ปิด</string>
+    <string name="camera_grid_off">ซ่อนตาราง</string>
     <string name="camera_grid_thirds">กฎสามส่วน</string>
     <string name="camera_grid_golden">อัตราส่วนทองคำ</string>
     <string name="camera_grid_diagonal">เส้นทแยงมุมและวงกลม</string>

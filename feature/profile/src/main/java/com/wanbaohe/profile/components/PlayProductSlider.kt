@@ -200,7 +200,7 @@ internal fun PlayProductSlider(
                             Spacer(modifier = Modifier.width(4.dp))
                         }
                         Text(
-                            text = product.formattedPrice,
+                            text = product.displayPrice,
                             style = MaterialTheme.typography.labelMedium,
                             color = if (pagerState.currentPage == index) {
                                 MaterialTheme.colorScheme.onPrimaryContainer
@@ -236,7 +236,7 @@ private fun PlayProductCard(
                 verticalArrangement = Arrangement.SpaceEvenly,
             ) {
                 Text(
-                    text = product.formattedPrice,
+                    text = product.displayPrice,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )

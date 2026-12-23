@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="minesweeper_title">Saper</string>
-    <string name="minesweeper_restart">Restart</string>
+    <string name="minesweeper_restart">Uruchom ponownie</string>
     <string name="minesweeper_sound_on">Dźwięk włączony</string>
     <string name="minesweeper_sound_off">Dźwięk wyłączony</string>
     <string name="minesweeper_mode_dig">Tryb odkrywania</string>

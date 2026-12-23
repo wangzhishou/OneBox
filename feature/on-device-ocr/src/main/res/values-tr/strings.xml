@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">Bu telefonda metni okuyun</string>
     <string name="ocr_intro_body">Küçük PP-OCRv6 modelini bir kez indirin (yaklaşık 26 MB). Sonrasında fotoğraflar cihazda kalır. Hesap ve puan gerekmez.</string>
     <string name="ocr_download">Modeli indir</string>
-    <string name="ocr_downloading">İndiriliyor…</string>
+    <string name="ocr_downloading">İndiriliyor</string>
     <string name="ocr_download_percent">İndiriliyor: %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Model indirilemedi. Ağı kontrol edip tekrar deneyin.</string>
     <string name="ocr_need_model">Bir fotoğrafı okumadan önce modeli indirin.</string>

@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">写真をギャラリーに保存しました</string>
     <string name="camera_video_saved">動画をギャラリーに保存しました</string>
     <string name="camera_save_failed">キャプチャを保存できませんでした</string>
-    <string name="camera_capture_failed">写真を撮影できませんでした</string>
+    <string name="camera_capture_failed">写真を撮影できませんでした。もう一度お試しください。</string>
     <string name="camera_recording_failed">動画の録画に失敗しました</string>
     <string name="camera_initialization_failed">このカメラ構成は、このデバイスでは利用できません</string>
     <string name="camera_effect_failed">このカメラではライブ透かし効果は利用できません</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">アスペクト比</string>
     <string name="camera_ratio_full">フルフレーム</string>
     <string name="camera_auto">自動</string>
-    <string name="camera_shutter">シャッター</string>
+    <string name="camera_shutter">写真を撮る</string>
     <string name="camera_timer">タイマー</string>
     <string name="camera_grid">構図グリッド</string>
-    <string name="camera_grid_off">オフ</string>
+    <string name="camera_grid_off">グリッドを非表示</string>
     <string name="camera_grid_thirds">三分割法</string>
     <string name="camera_grid_golden">黄金比</string>
     <string name="camera_grid_diagonal">対角線と円</string>

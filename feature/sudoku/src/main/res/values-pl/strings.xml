@@ -13,7 +13,7 @@
     <string name="sudoku_hint">Podpowiedź</string>
     <string name="sudoku_undo">Cofnij</string>
     <string name="sudoku_more">Więcej</string>
-    <string name="sudoku_menu_restart">Restart</string>
+    <string name="sudoku_menu_restart">Uruchom ponownie</string>
     <string name="sudoku_menu_change_difficulty">Zmień poziom</string>
     <string name="sudoku_stat_difficulty">Poziom</string>
     <string name="sudoku_stat_filled">Wypełnione</string>

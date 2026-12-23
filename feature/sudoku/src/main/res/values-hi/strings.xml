@@ -19,7 +19,7 @@
   -->
 
 <resources>
-    <string name="sudoku_title">सुडोकू</string>
+    <string name="sudoku_title">सुडोकु</string>
     <string name="sudoku_tab_game">खेल</string>
     <string name="sudoku_tab_stats">आँकड़े</string>
     <string name="sudoku_tab_settings">सेटिंग्स</string>

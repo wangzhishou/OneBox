@@ -2826,4 +2826,8 @@
     <string name="local_profile_bmi_obese">Tinggi</string>
     <string name="local_profile_tap_to_edit">Ketuk untuk edit</string>
     <string name="local_profile_empty_hero">Atur sekali, berbagi secara lokal</string>
+    <string name="stepper_decrease">Kurangi</string>
+    <string name="stepper_increase">Tambah</string>
+    <string name="webview_nothing_to_copy">Tidak ada yang dapat disalin</string>
+    <string name="emoji_picker_title">Pilih emoji</string>
 </resources>

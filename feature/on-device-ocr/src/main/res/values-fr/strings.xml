@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">Lire du texte sur ce téléphone</string>
     <string name="ocr_intro_body">Téléchargez le petit modèle PP-OCRv6 une seule fois (environ 26 Mo). Ensuite, les photos restent sur l\'appareil. Aucun compte ni point requis.</string>
     <string name="ocr_download">Télécharger le modèle</string>
-    <string name="ocr_downloading">Téléchargement…</string>
+    <string name="ocr_downloading">Téléchargement en cours</string>
     <string name="ocr_download_percent">Téléchargement : %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Impossible de télécharger le modèle. Vérifiez le réseau et réessayez.</string>
     <string name="ocr_need_model">Téléchargez le modèle avant de lire une photo.</string>

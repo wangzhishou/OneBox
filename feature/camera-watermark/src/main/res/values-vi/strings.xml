@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Đã lưu ảnh vào album</string>
     <string name="camera_video_saved">Đã lưu video vào album</string>
     <string name="camera_save_failed">Không thể lưu ảnh chụp</string>
-    <string name="camera_capture_failed">Không thể chụp ảnh</string>
+    <string name="camera_capture_failed">Không thể chụp ảnh. Vui lòng thử lại.</string>
     <string name="camera_recording_failed">Ghi không thành công</string>
     <string name="camera_initialization_failed">Thiết bị hiện tại không hỗ trợ cấu hình camera này</string>
     <string name="camera_effect_failed">Máy ảnh hiện tại không thể sử dụng hiệu ứng hình mờ thời gian thực</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">Tỷ lệ khung hình</string>
     <string name="camera_ratio_full">toàn màn hình</string>
     <string name="camera_auto">Tự động</string>
-    <string name="camera_shutter">màn trập</string>
+    <string name="camera_shutter">Chụp ảnh</string>
     <string name="camera_timer">Hẹn giờ</string>
     <string name="camera_grid">lưới thành phần</string>
-    <string name="camera_grid_off">Tắt</string>
+    <string name="camera_grid_off">Ẩn lưới</string>
     <string name="camera_grid_thirds">quy tắc một phần ba</string>
     <string name="camera_grid_golden">tỷ lệ vàng</string>
     <string name="camera_grid_diagonal">Đường chéo và hình tròn</string>

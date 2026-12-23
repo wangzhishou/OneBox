@@ -3,7 +3,7 @@
     <string name="ocr_intro_title">Rozpoznawaj tekst na telefonie</string>
     <string name="ocr_intro_body">Przy pierwszym pobraniu modelu PP-OCRv6 small (około 26 MB). Później zdjęcia nie opuszczają urządzenia, bez logowania, bez zużywania punktów.</string>
     <string name="ocr_download">Pobierz model</string>
-    <string name="ocr_downloading">Pobieranie…</string>
+    <string name="ocr_downloading">Pobieranie w toku</string>
     <string name="ocr_download_percent">Pobieranie %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Pobieranie modelu nie powiodło się, sprawdź sieć i spróbuj ponownie</string>
     <string name="ocr_need_model">Najpierw pobierz model, potem rozpoznawaj zdjęcia.</string>

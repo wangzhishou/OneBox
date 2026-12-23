@@ -407,8 +407,8 @@
     <string name="pay_medicine">บำรุงไตสักหน่อย ยังอดนอนได้อีกคืน</string>
     <string name="pay_plus_one">มาเป็นเพื่อนกัน ครั้งหน้ามาอีกนะ</string>
     <string name="donate_prices">จำนวนเงินที่ชำระ:</string>
-    <string name="pay_price">%s¥</string>
-    <string name="unit">หยวน</string>
+    <string name="pay_price">CNY %s</string>
+    <string name="unit">CNY</string>
     <string name="profile_user_info_title">ข้อมูลส่วนตัว</string>
     <string name="profile_user_info_avatar">รูปโปรไฟล์</string>
     <string name="profile_user_info_exit">ออกจากผู้ใช้ปัจจุบัน</string>
@@ -1773,10 +1773,10 @@
     <string name="vip_level_description">ดูสิทธิประโยชน์ระดับและความคืบหน้าการเติมเงิน</string>
     <string name="vip_level_current">ระดับปัจจุบัน</string>
     <string name="vip_level_total_recharged">ยอดเติมสะสม</string>
-    <string name="vip_level_next_level_progress">ต้องเติมอีก %s หยวนเพื่อถึงระดับถัดไป</string>
+    <string name="vip_level_next_level_progress">เติมอีก CNY %s เพื่อถึงระดับถัดไป</string>
     <string name="vip_level_max_reached">ถึงระดับสูงสุดแล้ว</string>
-    <string name="vip_level_recharge_amount">ยอดเติมสะสม ≥ %s หยวน</string>
-    <string name="vip_level_recharge_from_zero">ยอดเติมสะสม %s หยวน</string>
+    <string name="vip_level_recharge_amount">ยอดเติมเงินสะสม: CNY %s</string>
+    <string name="vip_level_recharge_from_zero">ยอดเติมเงินสะสม: CNY %s</string>
     <string name="vip_level_0_name">ผู้มาใหม่</string>
     <string name="vip_level_0_desc">เริ่มต้นการเดินทางของคุณ</string>
     <string name="vip_level_1_name">มือใหม่</string>
@@ -2728,4 +2728,8 @@
     <string name="local_profile_bmi_obese">สูง</string>
     <string name="local_profile_tap_to_edit">แตะเพื่อแก้ไข</string>
     <string name="local_profile_empty_hero">ตั้งค่าครั้งเดียว ใช้ร่วมกันในเครื่อง</string>
+    <string name="stepper_decrease">ลด</string>
+    <string name="stepper_increase">เพิ่ม</string>
+    <string name="webview_nothing_to_copy">ไม่มีเนื้อหาให้คัดลอก</string>
+    <string name="emoji_picker_title">เลือกอิโมจิ</string>
 </resources>

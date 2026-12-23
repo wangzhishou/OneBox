@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">在手機上辨識文字</string>
     <string name="ocr_intro_body">首次下載 PP-OCRv6 small 模型（約 26 MB）。之後照片不離開裝置，不用登入，不耗點數。</string>
     <string name="ocr_download">下載模型</string>
-    <string name="ocr_downloading">正在下載…</string>
+    <string name="ocr_downloading">正在下載中</string>
     <string name="ocr_download_percent">正在下載 %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">模型下載失敗，檢查網路後再試</string>
     <string name="ocr_need_model">先下載模型，再辨識照片。</string>

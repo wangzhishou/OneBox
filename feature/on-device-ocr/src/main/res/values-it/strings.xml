@@ -3,7 +3,7 @@
     <string name="ocr_intro_title">Riconosci testo sul telefono</string>
     <string name="ocr_intro_body">Al primo download del modello PP-OCRv6 small (circa 26 MB). Poi le foto non lasciano il dispositivo, nessun accesso, nessun credito consumato.</string>
     <string name="ocr_download">Scarica modello</string>
-    <string name="ocr_downloading">Download in corso…</string>
+    <string name="ocr_downloading">Download in corso</string>
     <string name="ocr_download_percent">Download in corso %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Download del modello non riuscito, controlla la rete e riprova</string>
     <string name="ocr_need_model">Scarica prima il modello, poi riconosci le foto.</string>
@@ -28,7 +28,7 @@
     <string name="ocr_text_result">Testo riconosciuto</string>
     <string name="ocr_image">Foto da riconoscere</string>
     <string name="ocr_tap_hint">Tocca il testo per aprire il menu, tieni premuto e trascina per selezionare parte del testo; anche il testo completo sotto è selezionabile</string>
-    <string name="ocr_save_note">Note</string>
+    <string name="ocr_save_note">Nota</string>
     <string name="ocr_note_saved">Salvato nelle note</string>
     <string name="ocr_note_save_failed">Salvataggio della nota non riuscito</string>
     <string name="ocr_recognize_again">Riconosci di nuovo</string>

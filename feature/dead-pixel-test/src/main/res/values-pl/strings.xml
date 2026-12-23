@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dead_pixel_test">Test martwych pikseli ekranu</string>
-    <string name="dead_pixel_test_description">Karuzela jednolitych kolorów do szybkiego wykrywania martwych i zablokowanych pikseli</string>
+    <string name="dead_pixel_test">Test martwych pikseli</string>
+    <string name="dead_pixel_test_description">Karuzela jednolitych kolorów do szybkiego wykrywania martwych pikseli i zawieszeń</string>
     <string name="dead_pixel_color_white">Biały</string>
     <string name="dead_pixel_color_black">Czarny</string>
     <string name="dead_pixel_color_red">Czerwony</string>

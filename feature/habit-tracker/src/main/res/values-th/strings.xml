@@ -130,5 +130,5 @@
     <string name="agent_tool_habit_label_name">ชื่อ</string>
     <string name="agent_tool_habit_open_link">เปิดการเช็คอินนิสัย</string>
     <string name="agent_tool_habit_edit_link">ดูนิสัย</string>
-    <string name="agent_tool_unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <string name="agent_tool_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
 </resources>

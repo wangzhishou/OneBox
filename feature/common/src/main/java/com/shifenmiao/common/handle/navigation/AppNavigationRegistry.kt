@@ -1803,14 +1803,20 @@ object AppNavigationRegistry {
         }
 
         val host = Uri.decode(uri.host.orEmpty())
-        val firstPath = uri.pathSegments.firstOrNull().orEmpty()
+        val routePath = uri.pathSegments.filter { it.isNotBlank() }.joinToString("/")
 
         val target = when (host.lowercase(Locale.ROOT)) {
-            UrlConstants.DEEP_LINK_HOST_SCREEN -> resolve(firstPath)
+            UrlConstants.DEEP_LINK_HOST_SCREEN -> resolve(routePath)
                 ?.takeIf { it.targetType == AppNavigationTargetType.SCREEN }
-            UrlConstants.DEEP_LINK_HOST_ACTION -> resolve(firstPath)
+            UrlConstants.DEEP_LINK_HOST_ACTION -> resolve(routePath)
                 ?.takeIf { it.targetType == AppNavigationTargetType.ACTION }
-            else -> resolve(host.ifBlank { firstPath })
+            else -> {
+                val hostAndPath = listOf(host, routePath)
+                    .filter { it.isNotBlank() }
+                    .joinToString("/")
+                resolve(hostAndPath)?.takeIf { routePath.isNotBlank() }
+                    ?: resolve(host.ifBlank { routePath })
+            }
         } ?: return null
 
         return AppNavigationResolvedTarget(
@@ -1870,7 +1876,19 @@ object AppNavigationRegistry {
                 targetType = AppNavigationTargetType.SCREEN,
                 routeKey = screen.routeKey
             ),
-            screenBuilder = { screen }
+            screenBuilder = { params ->
+                if (screen is Screen.WebBrowser) {
+                    screen.copy(
+                        url = params["url"] ?: params["link"] ?: screen.url,
+                        bookmarkItemId = params["bookmarkItemId"]?.toIntOrNull()
+                            ?: screen.bookmarkItemId,
+                        localUri = params["localUri"]?.toUri() ?: screen.localUri,
+                        searchQuery = params["searchQuery"] ?: params["q"] ?: screen.searchQuery,
+                    )
+                } else {
+                    screen
+                }
+            }
         )
     }
 

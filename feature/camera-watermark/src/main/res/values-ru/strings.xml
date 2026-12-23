@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Фотография сохранена в альбоме.</string>
     <string name="camera_video_saved">Видео сохранено в альбоме</string>
     <string name="camera_save_failed">Не удалось сохранить снимок</string>
-    <string name="camera_capture_failed">Не удалось сделать снимки</string>
+    <string name="camera_capture_failed">Не удалось сделать фото. Попробуйте ещё раз.</string>
     <string name="camera_recording_failed">Запись не удалась</string>
     <string name="camera_initialization_failed">Текущее устройство не поддерживает эту конфигурацию камеры.</string>
     <string name="camera_effect_failed">Текущая камера не может использовать эффекты водяных знаков в реальном времени.</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">Соотношение сторон</string>
     <string name="camera_ratio_full">полноэкранный</string>
     <string name="camera_auto">Авто</string>
-    <string name="camera_shutter">затвор</string>
+    <string name="camera_shutter">Сделать фото</string>
     <string name="camera_timer">Таймер</string>
     <string name="camera_grid">сетка композиции</string>
-    <string name="camera_grid_off">Выкл.</string>
+    <string name="camera_grid_off">Скрыть сетку</string>
     <string name="camera_grid_thirds">правило третей</string>
     <string name="camera_grid_golden">золотое сечение</string>
     <string name="camera_grid_diagonal">Диагонали и круги</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="file_transfer_title">Transfer plików</string>
+    <string name="file_transfer_title">Przesyłanie plików</string>
     <string name="file_transfer_description">Dostęp do plików telefonu przez przeglądarkę</string>
     <string name="file_transfer_tab_transfer">Transfer</string>
     <string name="file_transfer_tab_chat">Czat</string>

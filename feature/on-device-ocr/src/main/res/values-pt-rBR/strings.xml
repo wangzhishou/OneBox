@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">Reconheça texto neste telefone</string>
     <string name="ocr_intro_body">Baixe o modelo pequeno PP-OCRv6 apenas uma vez (cerca de 26 MB). Depois, as fotos ficam no dispositivo. Sem conta nem pontos.</string>
     <string name="ocr_download">Baixar modelo</string>
-    <string name="ocr_downloading">Baixando…</string>
+    <string name="ocr_downloading">Baixando</string>
     <string name="ocr_download_percent">Baixando %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Não foi possível baixar o modelo. Verifique a rede e tente novamente.</string>
     <string name="ocr_need_model">Baixe o modelo antes de reconhecer uma foto.</string>

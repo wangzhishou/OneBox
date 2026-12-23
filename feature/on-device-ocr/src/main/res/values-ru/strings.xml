@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">Распознавайте текст на телефоне</string>
     <string name="ocr_intro_body">Один раз загрузите малую модель PP-OCRv6 (около 26 МБ). После этого фото остаются на устройстве. Без аккаунта и баллов.</string>
     <string name="ocr_download">Загрузить модель</string>
-    <string name="ocr_downloading">Загрузка…</string>
+    <string name="ocr_downloading">Загрузка</string>
     <string name="ocr_download_percent">Загрузка: %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Не удалось загрузить модель. Проверьте сеть и повторите попытку.</string>
     <string name="ocr_need_model">Загрузите модель перед распознаванием фото.</string>

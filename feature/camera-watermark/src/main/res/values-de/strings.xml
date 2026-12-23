@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Foto in der Galerie gespeichert</string>
     <string name="camera_video_saved">Video in der Galerie gespeichert</string>
     <string name="camera_save_failed">Die Aufnahme konnte nicht gespeichert werden</string>
-    <string name="camera_capture_failed">Das Foto konnte nicht aufgenommen werden</string>
+    <string name="camera_capture_failed">Das Foto konnte nicht aufgenommen werden. Bitte erneut versuchen.</string>
     <string name="camera_recording_failed">Videoaufnahme fehlgeschlagen</string>
     <string name="camera_initialization_failed">Diese Kamerakonfiguration ist auf dem Gerät nicht verfügbar</string>
     <string name="camera_effect_failed">Der Live-Wasserzeicheneffekt ist für diese Kamera nicht verfügbar</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">Seitenverhältnis</string>
     <string name="camera_ratio_full">Vollformat</string>
     <string name="camera_auto">Automatisch</string>
-    <string name="camera_shutter">Verschluss</string>
+    <string name="camera_shutter">Foto aufnehmen</string>
     <string name="camera_timer">Timer</string>
     <string name="camera_grid">Kompositionsraster</string>
-    <string name="camera_grid_off">Aus</string>
+    <string name="camera_grid_off">Raster ausblenden</string>
     <string name="camera_grid_thirds">Drittelregel</string>
     <string name="camera_grid_golden">Goldener Schnitt</string>
     <string name="camera_grid_diagonal">Diagonale und Kreis</string>

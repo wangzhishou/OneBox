@@ -36,7 +36,7 @@
     <string name="demo_navigation_deeplink_example_home_agent">Home · Scheda Agenti</string>
     <string name="demo_navigation_deeplink_example_home_prompt">Home · Scheda Prompt</string>
     <string name="demo_navigation_deeplink_example_home_web">Home · Scheda Siti</string>
-    <string name="home">Home</string>
+    <string name="home">หน้าแรก</string>
     <string name="home_description">Tutti gli strumenti sono qui</string>
     <string name="profile">Profilo</string>
     <string name="profile_description">Account e impostazioni</string>
@@ -56,7 +56,7 @@
     <string name="search_place_holder">Cerca</string>
     <string name="no_item_found">Nessun elemento trovato</string>
     <string name="no_search_history">Nessuna cronologia di ricerca</string>
-    <string name="ai_chat_title">Chat</string>
+    <string name="ai_chat_title">แชต</string>
     <string name="ai_chat_send">Invia</string>
     <string name="ai_chat_uploading_attachments">Caricamento allegati…</string>
     <string name="ai_attachment_limit_reached">Massimo 6 allegati</string>
@@ -104,7 +104,7 @@
     <string name="ai_prompt_picker_create">Crea prompt</string>
     <string name="ai_duel_seed_start">Inizia.</string>
     <string name="ai_duel_first_turn_instruction">Ora parla tu per primo, esponi direttamente il tuo punto di vista e sviluppalo, senza ripetere il prompt o le istruzioni.</string>
-    <string name="ai_duel_selected_prompt">Prompt: %s</string>
+    <string name="ai_duel_selected_prompt">พรอมต์: %s</string>
     <string name="ai_duel_open_config">Apri configurazione</string>
     <string name="ai_duel_speaker_a">A</string>
     <string name="ai_duel_speaker_b">B</string>
@@ -223,7 +223,7 @@
     <string name="marquee_mode_clock">Orologio</string>
     <string name="marquee_mode_clock_desc">Ora in tempo reale</string>
     <string name="marquee_mode_countdown">Conto alla rovescia</string>
-    <string name="marquee_mode_countdown_desc">Timer</string>
+    <string name="marquee_mode_countdown_desc">ตัวจับเวลา</string>
     <string name="marquee_mode_bouncing">Rimbalzo</string>
     <string name="marquee_mode_bouncing_desc">Rimbalzo con collisione</string>
     <string name="last_updated">Ultimo aggiornamento %s</string>
@@ -407,8 +407,8 @@
     <string name="pay_medicine">Un tonico ai reni, e si tira fino all\'alba</string>
     <string name="pay_plus_one">Facciamo amicizia, torna la prossima volta</string>
     <string name="donate_prices">Importo da pagare:</string>
-    <string name="pay_price">%s¥</string>
-    <string name="unit">yuan</string>
+    <string name="pay_price">CNY %s</string>
+    <string name="unit">CNY</string>
     <string name="profile_user_info_title">Informazioni personali</string>
     <string name="profile_user_info_avatar">Avatar</string>
     <string name="profile_user_info_exit">Esci dall\'utente corrente</string>
@@ -1308,7 +1308,7 @@
     <string name="altitude_share">Condividi</string>
     <string name="altitude_export_csv">Esporta CSV</string>
     <string name="altitude_recalibrate">Ricalibra</string>
-    <string name="altitude_tab_instrument">Dashboard</string>
+    <string name="altitude_tab_instrument">Cruscotto</string>
     <string name="altitude_tab_history">Cronologia</string>
     <string name="altitude_tab_bookmarks">Segnalibri</string>
     <string name="altitude_clear_all_confirm">Eliminare tutti i %1$d record della cronologia?</string>
@@ -1326,7 +1326,7 @@
     <string name="altitude_detail_wind">Vento</string>
     <string name="altitude_detail_humidity">Umidità</string>
     <string name="altitude_detail_pressure">Pressione</string>
-    <string name="altitude_detail_note">Note</string>
+    <string name="altitude_detail_note">Nota</string>
     <string name="altitude_detail_time">Ora registrata</string>
     <string name="altitude_daily">Previsioni 7 giorni</string>
     <string name="altitude_air_quality">Qualità dell\'aria</string>
@@ -1520,7 +1520,7 @@
     <string name="ai_model_tag_speed">Alta velocità</string>
     <string name="ai_model_tag_fast">Rapido</string>
     <string name="ai_model_tier_rapid">Ultra rapido</string>
-    <string name="ai_model_tier_flagship">Flagship</string>
+    <string name="ai_model_tier_flagship">Di punta</string>
     <string name="ai_model_tag_code">Codice</string>
     <string name="ai_engine_capability_fast">Modello rapido</string>
     <string name="ai_engine_capability_code">Modello per codice</string>
@@ -1740,7 +1740,7 @@
     <string name="select_text">Seleziona testo</string>
     <string name="ai_chat_text_selection_mode_hint">Modalità selezione attiva, tieni premuto sul testo per iniziare la selezione</string>
     <string name="share_as_image">Condividi come immagine</string>
-    <string name="text_selection_action_note">Note</string>
+    <string name="text_selection_action_note">Nota</string>
     <string name="token_usage_total_consumption">Consumo totale</string>
     <string name="token_usage_prompt_tokens">Prompt Tokens</string>
     <string name="token_usage_completion_tokens">Completion Tokens</string>
@@ -1773,10 +1773,10 @@
     <string name="vip_level_description">Visualizza i vantaggi del livello e i progressi di ricarica</string>
     <string name="vip_level_current">Livello attuale</string>
     <string name="vip_level_total_recharged">Ricarica totale</string>
-    <string name="vip_level_next_level_progress">Mancano %s yuan di ricarica per il livello successivo</string>
+    <string name="vip_level_next_level_progress">Ancora CNY %s al livello successivo</string>
     <string name="vip_level_max_reached">Livello massimo raggiunto</string>
-    <string name="vip_level_recharge_amount">Ricarica totale ≥ %s yuan</string>
-    <string name="vip_level_recharge_from_zero">Ricarica totale %s yuan</string>
+    <string name="vip_level_recharge_amount">Ricarica totale: CNY %s</string>
+    <string name="vip_level_recharge_from_zero">Ricarica totale: CNY %s</string>
     <string name="vip_level_0_name">Principiante</string>
     <string name="vip_level_0_desc">Appena arrivato, inizia il tuo viaggio</string>
     <string name="vip_level_1_name">Apprendista</string>
@@ -2549,7 +2549,7 @@
     <string name="text_studio_tab_parse">Analizza</string>
     <string name="text_studio_tab_regex">Regex</string>
     <string name="text_studio_tab_batch">Batch</string>
-    <string name="text_studio_tab_diff">Diff</string>
+    <string name="text_studio_tab_diff">Confronto</string>
     <string name="text_studio_copied">Copiato</string>
     <string name="text_studio_paste">Incolla</string>
     <string name="text_studio_paste_and_parse">Incolla e analizza</string>
@@ -2728,4 +2728,8 @@
     <string name="local_profile_bmi_obese">Alto</string>
     <string name="local_profile_tap_to_edit">Tocca per modificare</string>
     <string name="local_profile_empty_hero">Imposta una volta, condividi in locale</string>
+    <string name="stepper_decrease">Riduci</string>
+    <string name="stepper_increase">Aumenta</string>
+    <string name="webview_nothing_to_copy">Niente da copiare</string>
+    <string name="emoji_picker_title">Scegli emoji</string>
 </resources>

@@ -110,7 +110,7 @@
     <string name="reset_image_sub">การเปลี่ยนแปลงรูปภาพจะกลับเป็นค่าเริ่มต้น</string>
     <string name="restart_app">รีสตาร์ทแอป</string>
     <string name="clear">ล้าง</string>
-    <string name="settings">การตั้งค่า</string>
+    <string name="settings">ตั้งค่า</string>
     <string name="night_mode">โหมดกลางคืน</string>
     <string name="dark">มืด</string>
     <string name="light">สว่าง</string>
@@ -346,7 +346,7 @@
     <string name="delete">ลบ</string>
     <string name="delete_color_scheme_warn">คุณกำลังจะลบชุดสีที่เลือก การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
     <string name="delete_color_scheme_title">ลบชุดสี</string>
-    <string name="delete_item_confirm_message">คุณแน่ใจหรือไม่ว่าต้องการลบ \"%1$s\"?</string>
+    <string name="delete_item_confirm_message">ยืนยันการลบ \"%1$s\" หรือไม่？</string>
     <string name="font">แบบอักษร</string>
     <string name="text">ข้อความ</string>
     <string name="settings_restored">กู้คืนการตั้งค่าสำเร็จ</string>
@@ -1873,7 +1873,7 @@
     <string name="body">เนื้อหา</string>
     <string name="name">ชื่อ</string>
     <string name="organization">องค์กร</string>
-    <string name="title">ตำแหน่งงาน</string>
+    <string name="title">ตำแหน่ง</string>
     <string name="phones">มือถือ</string>
     <string name="emails">อีเมล</string>
     <string name="urls">URLs</string>
@@ -1993,7 +1993,7 @@
     <string name="pixel_melt">พิกเซลละลาย</string>
     <string name="max_drop">การร่วงสูงสุด</string>
     <string name="aigc">AIGC</string>
-    <string name="need_required_permissions_to_save_file">ต้องมีสิทธิ์เข้าถึงที่จัดเก็บเพื่อบันทึกไฟล์</string>
+    <string name="need_required_permissions_to_save_file">ต้องใช้สิทธิ์การจัดเก็บเพื่อบันทึกไฟล์</string>
     <string name="data_sync">ซิงค์ข้อมูล</string>
     <string name="data_sync_sub">นำเข้าและส่งออกข้อมูลของคุณ</string>
     <string name="oom_description">หน่วยความจำไม่เพียงพอสำหรับการดำเนินการนี้ โปรดลองใช้รูปภาพที่เล็กลง ปิดแอปอื่น หรือรีสตาร์ทแอป</string>
@@ -2003,7 +2003,7 @@
     <string name="cant_remove_all">ไม่สามารถลบหน้าทั้งหมดได้</string>
     <string name="pages_short">จำนวนหน้า</string>
     <string name="blessing_wall">กำแพงอธิษฐาน</string>
-    <string name="blessing_wall_sub">ทุกวันสักนิด · โชคดีอยู่เคียงข้าง</string>
+    <string name="blessing_wall_sub">วันละนิด · โชคดีทุกวัน</string>
     <string name="sticker_panel_title">สติกเกอร์</string>
     <string name="sticker_category_emoji">อีโมจิ</string>
     <string name="sticker_category_decor">ตกแต่ง</string>

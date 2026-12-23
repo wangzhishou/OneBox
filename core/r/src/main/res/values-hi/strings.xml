@@ -2837,4 +2837,8 @@
     <string name="local_profile_bmi_obese">उच्च</string>
     <string name="local_profile_tap_to_edit">संपादित करें</string>
     <string name="local_profile_empty_hero">एक बार सेट करें, स्थानीय रूप से साझा करें</string>
+    <string name="stepper_decrease">घटाएँ</string>
+    <string name="stepper_increase">बढ़ाएँ</string>
+    <string name="webview_nothing_to_copy">कॉपी करने के लिए कुछ नहीं</string>
+    <string name="emoji_picker_title">इमोजी चुनें</string>
 </resources>

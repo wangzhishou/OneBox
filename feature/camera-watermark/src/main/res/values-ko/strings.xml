@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">사진이 갤러리에 저장되었습니다.</string>
     <string name="camera_video_saved">동영상이 갤러리에 저장되었습니다.</string>
     <string name="camera_save_failed">캡처를 저장할 수 없습니다.</string>
-    <string name="camera_capture_failed">사진을 촬영할 수 없습니다.</string>
+    <string name="camera_capture_failed">사진을 촬영하지 못했습니다. 다시 시도해 주세요.</string>
     <string name="camera_recording_failed">동영상 녹화에 실패했습니다.</string>
     <string name="camera_initialization_failed">이 카메라 구성은 기기에서 사용할 수 없습니다.</string>
     <string name="camera_effect_failed">이 카메라에서는 실시간 워터마크 효과를 사용할 수 없습니다.</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">가로 세로 비율</string>
     <string name="camera_ratio_full">풀프레임</string>
     <string name="camera_auto">자동</string>
-    <string name="camera_shutter">셔터</string>
+    <string name="camera_shutter">사진 촬영</string>
     <string name="camera_timer">타이머</string>
     <string name="camera_grid">컴포지션 그리드</string>
-    <string name="camera_grid_off">꺼짐</string>
+    <string name="camera_grid_off">격자 숨기기</string>
     <string name="camera_grid_thirds">삼분할 법칙</string>
     <string name="camera_grid_golden">황금비</string>
     <string name="camera_grid_diagonal">대각선 및 원</string>

@@ -125,6 +125,9 @@
     <string name="boardgame_start_play">Почати гру</string>
     <string name="boardgame_game_missing">Оригінальну партію видалено або вона недоступна, але збережену позицію-джерело все ще можна переглянути.</string>
     <plurals name="boardgame_ply_count">
+        <item quantity="one">Хід %1$d</item>
+        <item quantity="few">Хід %1$d</item>
+        <item quantity="many">Хід %1$d</item>
         <item quantity="other">Хід %1$d</item>
     </plurals>
     <string name="boardgame_vs_short">VS</string>

@@ -19,7 +19,7 @@
   -->
 
 <resources>
-    <string name="dice_roller_title">Lancer les dés</string>
+    <string name="dice_roller_title">Lancer de dés</string>
     <string name="dice_roller_roll">Secouer</string>
     <string name="dice_roller_history">Historique</string>
     <string name="dice_roller_history_empty">Aucun historique</string>
@@ -32,5 +32,5 @@
     <string name="dice_roller_total">Total</string>
     <string name="dice_roller_shake_hint">Secouez le téléphone ou appuyez sur \"Secouer\"</string>
     <string name="dice_roller_result_prefix">Résultat :</string>
-    <string name="dice_roller_description">Dés de jeu de société D4/D6/D8/D10/D12/D20</string>
+    <string name="dice_roller_description">Dés de jeu D4/D6/D8/D10/D12/D20</string>
 </resources>

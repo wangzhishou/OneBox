@@ -21,8 +21,8 @@
     <string name="theme_corner_radius_label">Zaokrąglenie komponentów</string>
     <string name="theme_corner_radius_hint">Ujednolicone skalowanie zaokrągleń kart, przycisków i pól tekstowych; wartość domyślna 100 oznacza zachowanie oryginalnego kształtu.</string>
     <string name="theme_preset_primary_color">Kolor główny</string>
-    <string name="theme_preset_secondary_color">Kolor drugorzędny</string>
-    <string name="theme_preset_tertiary_color">Kolor trzeciorzędny</string>
+    <string name="theme_preset_secondary_color">Kolor dodatkowy</string>
+    <string name="theme_preset_tertiary_color">Kolor trzeci</string>
     <string name="theme_preset_surface_color">Kolor tła</string>
     <string name="theme_preset_glass_section">Efekt szkła</string>
     <string name="theme_preset_glass_alpha">Przezroczystość szkła</string>
@@ -36,7 +36,7 @@
     <string name="theme_delete_confirm_ok">Usuń</string>
     <string name="theme_delete_confirm_cancel">Anuluj</string>
     <string name="theme_discard_title">Odrzuć zmiany</string>
-    <string name="theme_discard_message">Czy na pewno chcesz odrzucić bieżące niezapisane zmiany?</string>
+    <string name="theme_discard_message">Czy na pewno chcesz odrzucić niezapisane zmiany?</string>
     <string name="theme_discard_confirm">Odrzuć</string>
     <string name="theme_discard_dismiss">Kontynuuj edycję</string>
     <string name="glass_alpha_effect">Przezroczyste szkło</string>
@@ -44,7 +44,7 @@
     <string name="theme_glass_card_shadow">Miękki cień karty</string>
     <string name="mesh_gradient_background">Tło gradientowe</string>
     <string name="gradient_style_classic">Klasyczny</string>
-    <string name="gradient_style_aurora">Zorza polarna</string>
+    <string name="gradient_style_aurora">Zorza</string>
     <string name="gradient_style_ocean">Głębokie morze</string>
     <string name="gradient_style_sunset">Zachód słońca</string>
     <string name="gradient_style_sakura_mist">Mgła wiśniowa</string>
@@ -53,7 +53,7 @@
     <string name="gradient_style_lavender">Pole lawendy</string>
     <string name="gradient_style_warm_glow">Karmelowy blask</string>
     <string name="gradient_style_ethereal">Jedwabna mgła</string>
-    <string name="gradient_style_morning_mist">Minimalistyczna mgła</string>
+    <string name="gradient_style_morning_mist">Minimalistyczna mgła poranna</string>
     <string name="gradient_style_neon_cyber">Elektroniczny sen</string>
     <string name="gradient_style_prism_flow">Mieniące światło</string>
     <string name="theme_preview_banner">Podgląd · niezapisane zmiany</string>
@@ -78,7 +78,7 @@
     <string name="custom_background">Niestandardowe tło</string>
     <string name="custom_background_pick">Wybierz obraz tła</string>
     <string name="custom_background_clear">Wyczyść</string>
-    <string name="custom_background_overlay_alpha">Krycie nakładki</string>
+    <string name="custom_background_overlay_alpha">Krycie maski</string>
     <string name="custom_background_ai_generate">Tło generowane przez AI</string>
     <string name="custom_background_ai_title">Obraz tła generowany przez AI</string>
     <string name="custom_background_ai_hint">Opisz tło, które chcesz, np.: las we mgle o poranku</string>
@@ -131,7 +131,7 @@
     <string name="ai_engine_protocol_badge_openai">Zgodny</string>
     <string name="ai_engine_protocol_badge_responses">Responses</string>
     <string name="ai_engine_protocol_badge_anthropic">Anthropic</string>
-    <string name="ai_engine_protocol_badge_proxy">Proxy</string>
+    <string name="ai_engine_protocol_badge_proxy">Serwer proxy</string>
     <string name="ai_engine_protocol_badge_local">Lokalnie</string>
     <string name="ai_engine_protocol_badge_jev">Jev</string>
     <string name="ai_engine_protocol_badge_pikafish">Pikafish</string>
@@ -146,7 +146,7 @@
     <string name="ai_engine_edit_action">Edytuj</string>
     <string name="ai_engine_delete_action">Usuń</string>
     <string name="ai_engine_local_badge">Bezpośrednio</string>
-    <string name="ai_engine_remote_badge">Proxy</string>
+    <string name="ai_engine_remote_badge">Serwer proxy</string>
     <string name="ai_engine_delete_confirm_title">Usuń usługę lokalną</string>
     <string name="ai_engine_delete_confirm_message">Czy na pewno usunąć usługę modelu „%1$s”? Jeśli nie pozostanie usługa o tej samej nazwie, powiązane modele również zostaną usunięte.</string>
     <string name="ai_engine_delete_success">Usunięto usługę modelu „%1$s”</string>
@@ -227,7 +227,7 @@
     <string name="ai_engine_capability_video">Obsługa wideo</string>
     <string name="ai_engine_capability_temp_api">Obsługa tymczasowego API</string>
     <string name="ai_engine_capability_fast">Szybki model</string>
-    <string name="ai_engine_capability_code">Model do kodu</string>
+    <string name="ai_engine_capability_code">Model kodu</string>
     <string name="ai_engine_capability_tools">Obsługa wywoływania narzędzi</string>
     <string name="ai_engine_capability_free">Darmowy model</string>
     <string name="ai_engine_stream_title">Odpowiedź strumieniowa</string>
@@ -306,7 +306,7 @@
     <string name="tts_settings_cache_size_loading">Obliczanie…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">Zgodny z OpenAI</string>
-    <string name="tts_settings_provider_system">System TTS</string>
+    <string name="tts_settings_provider_system">Systemowa synteza mowy</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="image_settings_configs_section">Usługa obrazów</string>
     <string name="image_settings_detail_section">Konfiguracja usługi</string>

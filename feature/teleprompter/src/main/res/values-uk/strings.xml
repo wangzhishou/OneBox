@@ -4,6 +4,9 @@
     <string name="teleprompter_my_scripts">Мої тексти</string>
     <string name="teleprompter_recent_scripts">Останні тексти</string>
     <plurals name="teleprompter_scripts_total">
+        <item quantity="one">Усього текстів: %d</item>
+        <item quantity="few">Усього текстів: %d</item>
+        <item quantity="many">Усього текстів: %d</item>
         <item quantity="other">Усього текстів: %d</item>
     </plurals>
     <string name="teleprompter_empty">Текстів немає. Натисніть + у правому верхньому куті, щоб створити</string>
@@ -14,6 +17,9 @@
     <string name="teleprompter_ai_assist_prompt">Ви — помічник користувача з текстів для телесуфлера. Коли користувач описує сцену, тривалість або тему, використовуйте інструмент manage_teleprompter для створення або оновлення тексту. Пишіть розмовно, короткими реченнями, придатними для читання вголос, контролюйте кількість слів відповідно до зазначеної користувачем тривалості (китайською приблизно 4 символи на секунду). Після генерації коротко підтвердьте назву та кількість слів.</string>
     <string name="teleprompter_ai_assist_fill_in">Напиши 30-секундну вступну промову та збережи її в телесуфлер</string>
     <plurals name="teleprompter_word_count">
+        <item quantity="one">%d символ</item>
+        <item quantity="few">%d символи</item>
+        <item quantity="many">%d символів</item>
         <item quantity="other">%d символів</item>
     </plurals>
     <string name="teleprompter_new_script">Новий текст</string>
@@ -69,6 +75,9 @@
     <string name="teleprompter_log_updated_desc">Оновлено текст суфлера «%1$s» (%2$d слів)</string>
     <string name="teleprompter_log_deleted_desc">Видалено текст суфлера «%1$s»</string>
     <plurals name="teleprompter_word_count_latin">
+        <item quantity="one">%d слово</item>
+        <item quantity="few">%d слова</item>
+        <item quantity="many">%d слів</item>
         <item quantity="other">%d слів</item>
     </plurals>
 </resources>

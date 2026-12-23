@@ -30,7 +30,7 @@
     <string name="camera_photo_saved">Na-save ang larawan sa album</string>
     <string name="camera_video_saved">Na-save ang video sa album</string>
     <string name="camera_save_failed">Nabigong i-save ang kuha</string>
-    <string name="camera_capture_failed">Nabigong kumuha ng mga larawan</string>
+    <string name="camera_capture_failed">Hindi nakakuha ng litrato. Subukan ulit.</string>
     <string name="camera_recording_failed">Nabigo ang pagre-record</string>
     <string name="camera_initialization_failed">Hindi sinusuportahan ng kasalukuyang device ang configuration ng camera na ito</string>
     <string name="camera_effect_failed">Ang kasalukuyang camera ay hindi maaaring gumamit ng real-time na mga watermark effect</string>
@@ -44,10 +44,10 @@
     <string name="camera_ratio">aspect ratio</string>
     <string name="camera_ratio_full">Buong frame</string>
     <string name="camera_auto">Awtomatiko</string>
-    <string name="camera_shutter">shutter</string>
+    <string name="camera_shutter">Kumuha ng litrato</string>
     <string name="camera_timer">Countdown</string>
     <string name="camera_grid">grid ng komposisyon</string>
-    <string name="camera_grid_off">Naka-off</string>
+    <string name="camera_grid_off">Itago ang grid</string>
     <string name="camera_grid_thirds">panuntunan ng ikatlo</string>
     <string name="camera_grid_golden">gintong ratio</string>
     <string name="camera_grid_diagonal">Mga diagonal at bilog</string>

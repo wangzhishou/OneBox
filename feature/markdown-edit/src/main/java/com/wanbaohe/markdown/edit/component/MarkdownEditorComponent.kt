@@ -21,6 +21,7 @@ package com.wanbaohe.markdown.edit.component
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.compose.runtime.Immutable
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.InstanceKeeper
@@ -562,10 +563,7 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
                     outputStream.write(content.toByteArray(Charsets.UTF_8))
                 }
 
-                val summary = MarkdownSummary.derive(content, titleMaxChars = 30)
-                val displayName = summary.title.ifBlank {
-                    uri.lastPathSegment?.substringAfterLast('/') ?: "untitled.md"
-                }
+                val displayName = resolveDocumentFileName(context, uri)
 
                 recordRecent(uri, displayName)
                 draftRepository.clear(draftKey())
@@ -582,7 +580,7 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
                         )
                     }
                     val savePath = uri.toString().getPath(context)
-                    val fileName = ensureMarkdownExtension(displayName)
+                    val fileName = displayName
                     onSuccess(
                         SaveResult.Success(
                             fileName = fileName,
@@ -628,10 +626,7 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
                     outputStream.write(content.toByteArray(Charsets.UTF_8))
                 }
 
-                val summary = MarkdownSummary.derive(content, titleMaxChars = 30)
-                val displayName = summary.title.ifBlank {
-                    uri.lastPathSegment?.substringAfterLast('/') ?: "untitled.md"
-                }
+                val displayName = resolveDocumentFileName(context, uri)
 
                 recordRecent(uri, displayName)
                 if (shouldClearPreviousDraft) {
@@ -652,7 +647,7 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
                         )
                     }
                     val savePath = uri.toString().getPath(context)
-                    val fileName = ensureMarkdownExtension(displayName)
+                    val fileName = displayName
                     onSuccess(
                         SaveResult.Success(
                             fileName = fileName,
@@ -684,11 +679,11 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
             if (sanitized.isNotBlank()) return ensureMarkdownExtension(sanitized)
         }
 
-        val summary = MarkdownSummary.derive(content, titleMaxChars = 30)
-        val titleName = summary.title
+        val summary = MarkdownSummary.derive(content, titleMaxChars = 60)
+        val cleanedTitle = summary.title
             .replace(Regex("[\\\\/:*?\"<>|]"), "")
             .trim()
-            .take(10)
+        val titleName = truncateAtWordBoundary(cleanedTitle, maxLength = 30)
 
         return if (titleName.isNotBlank()) {
             ensureMarkdownExtension(titleName)
@@ -710,6 +705,35 @@ class MarkdownEditorComponent @AssistedInject internal constructor(
     private fun ensureMarkdownExtension(name: String): String {
         val ext = name.substringAfterLast('.', "").lowercase()
         return if (ext in MARKDOWN_EXTENSIONS) name else "$name.md"
+    }
+
+    private fun resolveDocumentFileName(context: Context, uri: Uri): String {
+        val providerName = runCatching {
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+            }
+        }.getOrNull()?.takeIf { it.isNotBlank() }
+        val fallbackName = uri.lastPathSegment
+            ?.substringAfterLast('/')
+            ?.substringAfterLast(':')
+            .orEmpty()
+        val rawName = (providerName ?: fallbackName).ifBlank { "untitled.md" }
+        val sanitized = rawName.replace(Regex("[\\\\/:*?\"<>|]"), "").trim()
+        return ensureMarkdownExtension(sanitized.ifBlank { "untitled.md" })
+    }
+
+    private fun truncateAtWordBoundary(value: String, maxLength: Int): String {
+        if (value.length <= maxLength) return value
+        val window = value.take(maxLength)
+        val lastSpace = window.lastIndexOf(' ')
+        return (if (lastSpace > 0) window.substring(0, lastSpace) else window).trimEnd(' ', '-', '_')
     }
 
     /**

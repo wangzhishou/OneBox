@@ -93,9 +93,15 @@
     <string name="activity_log_archive_unknown_folder">Выбранная папка</string>
     <string name="activity_log_archive_unnamed">Архив</string>
     <plurals name="activity_log_archive_created_description">
+        <item quantity="one">Сохранено «%1$s», файлов: %2$d</item>
+        <item quantity="few">Сохранено «%1$s», файлов: %2$d</item>
+        <item quantity="many">Сохранено «%1$s», файлов: %2$d</item>
         <item quantity="other">Сохранено «%1$s», файлов: %2$d</item>
     </plurals>
     <plurals name="activity_log_archive_extracted_description">
+        <item quantity="one">Распаковано файлов: %1$d в «%2$s»</item>
+        <item quantity="few">Распаковано файлов: %1$d в «%2$s»</item>
+        <item quantity="many">Распаковано файлов: %1$d в «%2$s»</item>
         <item quantity="other">Распаковано файлов: %1$d в «%2$s»</item>
     </plurals>
 </resources>

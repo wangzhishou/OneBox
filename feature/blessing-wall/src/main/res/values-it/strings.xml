@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="blessing_wall_title">Muro delle preghiere</string>
-    <string name="blessing_wall_sub">Un tocco al giorno · La buona sorte ti accompagna</string>
+    <string name="blessing_wall_sub">Un pensiero al giorno · Buona fortuna</string>
     <string name="blessing_record_title">Registro delle preghiere</string>
     <string name="blessing_tab_wooden_fish">Un momento di quiete</string>
     <string name="blessing_tab_wealth_god">Fortuna continua</string>

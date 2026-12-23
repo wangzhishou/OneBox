@@ -23,7 +23,7 @@
     <string name="theme_preset_primary_color">Colore primario</string>
     <string name="theme_preset_secondary_color">Colore secondario</string>
     <string name="theme_preset_tertiary_color">Colore terziario</string>
-    <string name="theme_preset_surface_color">Colore di sfondo</string>
+    <string name="theme_preset_surface_color">Colore sfondo</string>
     <string name="theme_preset_glass_section">Effetto vetro</string>
     <string name="theme_preset_glass_alpha">Trasparenza vetro</string>
     <string name="theme_preset_glass_border_alpha">Trasparenza bordo vetro</string>
@@ -32,12 +32,12 @@
     <string name="theme_preset_preview_gradient">Anteprima: %s</string>
     <string name="theme_color_picker_done">Fatto</string>
     <string name="theme_delete_confirm_title">Elimina tema</string>
-    <string name="theme_delete_confirm_message">Sei sicuro di voler eliminare il tema \"%s\"? Questa operazione non può essere annullata.</string>
+    <string name="theme_delete_confirm_message">Vuoi davvero eliminare il tema \"%s\"? Questa operazione è irreversibile.</string>
     <string name="theme_delete_confirm_ok">Elimina</string>
     <string name="theme_delete_confirm_cancel">Annulla</string>
-    <string name="theme_discard_title">Ignora modifiche</string>
-    <string name="theme_discard_message">Sei sicuro di voler ignorare le modifiche non salvate?</string>
-    <string name="theme_discard_confirm">Ignora</string>
+    <string name="theme_discard_title">Annulla modifiche</string>
+    <string name="theme_discard_message">Vuoi davvero annullare le modifiche non salvate?</string>
+    <string name="theme_discard_confirm">Annulla</string>
     <string name="theme_discard_dismiss">Continua a modificare</string>
     <string name="glass_alpha_effect">Vetro trasparente</string>
     <string name="liquid_glass_effect">Vetro liquido</string>
@@ -53,8 +53,8 @@
     <string name="gradient_style_lavender">Campo di lavanda</string>
     <string name="gradient_style_warm_glow">Bagliore caramello</string>
     <string name="gradient_style_ethereal">Nebbia di seta</string>
-    <string name="gradient_style_morning_mist">Nebbia mattutina minimal</string>
-    <string name="gradient_style_neon_cyber">Sogno digitale</string>
+    <string name="gradient_style_morning_mist">Foschia mattutina minimal</string>
+    <string name="gradient_style_neon_cyber">Sogno elettronico</string>
     <string name="gradient_style_prism_flow">Scintillio</string>
     <string name="theme_preview_banner">Anteprima · modifiche non salvate</string>
     <string name="theme_mode_editing_user">In modifica · il salvataggio aggiornerà questo tema</string>
@@ -76,7 +76,7 @@
     <string name="theme_image_retry">Riprova</string>
     <string name="theme_overlay_global_hint">Questa impostazione è globale e non cambia con il tema</string>
     <string name="custom_background">Sfondo personalizzato</string>
-    <string name="custom_background_pick">Scegli immagine di sfondo</string>
+    <string name="custom_background_pick">Seleziona immagine di sfondo</string>
     <string name="custom_background_clear">Cancella</string>
     <string name="custom_background_overlay_alpha">Opacità maschera</string>
     <string name="custom_background_ai_generate">Sfondo generato con AI</string>
@@ -306,7 +306,7 @@
     <string name="tts_settings_cache_size_loading">Calcolo in corso…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">Compatibile OpenAI</string>
-    <string name="tts_settings_provider_system">System TTS</string>
+    <string name="tts_settings_provider_system">TTS di sistema</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="image_settings_configs_section">Servizio immagini</string>
     <string name="image_settings_detail_section">Configurazione servizio</string>
@@ -333,7 +333,7 @@
     <string name="image_settings_active_success">Servizio immagini attuale aggiornato</string>
     <string name="image_settings_delete_success">Configurazione del servizio immagini eliminata</string>
     <string name="auth_code_settings_title">Protezione con password</string>
-    <string name="auth_code_settings_subtitle">Verifica l\'identità prima delle operazioni sensibili</string>
+    <string name="auth_code_settings_subtitle">Per verificare l\'identità prima di operazioni sensibili</string>
     <string name="auth_code_settings_status_on">Attivata</string>
     <string name="auth_code_settings_status_off">Non impostata</string>
     <string name="auth_code_settings_action_set">Imposta password</string>

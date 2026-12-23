@@ -22,7 +22,7 @@
     <string name="ocr_intro_title">Read text on this phone</string>
     <string name="ocr_intro_body">Downloads the PP-OCRv6 small model once (about 26 MB). After that, photos stay on the device. No account and no points.</string>
     <string name="ocr_download">Download model</string>
-    <string name="ocr_downloading">Downloading…</string>
+    <string name="ocr_downloading">Downloading</string>
     <string name="ocr_download_percent">Downloading %1$d%%</string>
     <string name="on_device_ocr_model_download_failed">Could not download the model. Check the network and try again.</string>
     <string name="ocr_need_model">Download the model before reading a photo.</string>

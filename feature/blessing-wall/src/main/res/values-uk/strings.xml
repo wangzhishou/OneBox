@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="blessing_wall_title">Стіна благословень</string>
-    <string name="blessing_wall_sub">Щодня потроху · Удача поруч</string>
+    <string name="blessing_wall_sub">Щодня потроху · Хай щастить</string>
     <string name="blessing_record_title">Записи благословень</string>
     <string name="blessing_tab_wooden_fish">Хвилина спокою</string>
     <string name="blessing_tab_wealth_god">Удача за удачею</string>
