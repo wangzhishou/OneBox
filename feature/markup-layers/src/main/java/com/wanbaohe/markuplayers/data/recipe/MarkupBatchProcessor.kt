@@ -30,6 +30,7 @@ import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
 import com.t8rin.imagetoolbox.core.domain.model.IntegerSize
@@ -234,7 +235,7 @@ class MarkupBatchProcessor @Inject constructor(
             "Batch images must be local content:// or file:// images."
         }
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        checkNotNull(context.contentResolver.openInputStream(uri)) {
+        checkNotNull(context.contentResolver.safeOpenInputStream(uri)) {
             "The source image could not be opened."
         }.use { BitmapFactory.decodeStream(it, null, options) }
         require(options.outWidth > 0 && options.outHeight > 0) {

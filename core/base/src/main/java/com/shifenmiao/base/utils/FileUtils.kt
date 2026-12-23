@@ -35,6 +35,7 @@ import android.text.TextUtils
 import android.util.Log
 import androidx.core.net.toFile
 import androidx.core.net.toUri
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.wanbaohe.core.ui.utils.helper.contentUriToFilePath
 import java.io.File
 import java.io.FileOutputStream
@@ -159,7 +160,7 @@ object FileUtils {
 
     fun isApkFile(context: Context, uri: Uri): Boolean {
         val apkMagicNumber = byteArrayOf(0x50, 0x4B, 0x03, 0x04) // APK文件头的魔数
-        val inputStream: InputStream? = context.contentResolver.openInputStream(uri)
+        val inputStream: InputStream? = context.contentResolver.safeOpenInputStream(uri)
         val buffer = ByteArray(4)
         inputStream?.use {
             it.read(buffer, 0, 4)
@@ -208,7 +209,11 @@ object FileUtils {
      * @param uri     The Uri to query.
      */
     @SuppressLint("NewApi")
-    fun getPath(context: Context, uri: Uri): String? {
+    fun getPath(context: Context, uri: Uri): String? = runCatching {
+        getPathInternal(context, uri)
+    }.getOrNull()
+
+    private fun getPathInternal(context: Context, uri: Uri): String? {
         // check here to KITKAT or new version
         val isKitKat = true
         var selection: String? = null

@@ -34,6 +34,7 @@ import com.shifenmiao.common.handle.navigation.DeeplinkRecentRecorder
 import com.shifenmiao.common.handle.navigation.ItemDeeplinkResolver
 import com.shifenmiao.model.image.ImageViewerInfo
 import com.t8rin.imagetoolbox.core.data.utils.SafUriUtils
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.scanqrcode.domain.ScanCodeContentType
 import com.wanbaohe.scanqrcode.domain.ScanCodeResultResolver
@@ -161,7 +162,7 @@ internal class DefaultScanCodeResultResolver @Inject constructor(
 
         return when {
             accessibleUri.scheme == "content" -> {
-                val mimeType = context.contentResolver.getType(accessibleUri)
+                val mimeType = context.contentResolver.safeGetType(accessibleUri)
                 mimeType?.startsWith("image/") == true || pathLooksLikeImage(accessibleUri)
             }
 

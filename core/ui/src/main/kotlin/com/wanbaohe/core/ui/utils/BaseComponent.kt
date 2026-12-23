@@ -49,6 +49,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import java.io.IOException
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Duration.Companion.milliseconds
@@ -181,11 +182,20 @@ abstract class BaseComponent(
         context: CoroutineContext = EmptyCoroutineContext,
         start: CoroutineStart = CoroutineStart.DEFAULT,
         block: suspend CoroutineScope.() -> Unit
-    ): Job = internalLaunch(context, start) {
+    ): Job = internalLaunch(defaultLaunchExceptionHandler + context, start) {
         block()
     }
 
     companion object {
+        private val defaultLaunchExceptionHandler = CoroutineExceptionHandler { _, t ->
+            when (t) {
+                is SecurityException, is IOException -> t.makeLog("BaseComponent")
+                else -> Thread.currentThread().let { thread ->
+                    thread.uncaughtExceptionHandler?.uncaughtException(thread, t) ?: throw t
+                }
+            }
+        }
+
         internal var keepAliveService: KeepAliveService = object : KeepAliveService {
             override fun updateOrStart(
                 title: String,

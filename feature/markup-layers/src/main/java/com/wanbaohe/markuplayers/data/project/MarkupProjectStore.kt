@@ -29,6 +29,9 @@ import android.system.Os
 import android.system.OsConstants
 import android.util.AtomicFile
 import android.webkit.MimeTypeMap
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
+import com.t8rin.imagetoolbox.core.domain.content.safeQueryString
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
 import com.t8rin.imagetoolbox.core.filters.presentation.serialization.UiFilterCodec
 import com.t8rin.imagetoolbox.core.settings.domain.model.FontType
@@ -286,7 +289,7 @@ class MarkupProjectStore @Inject constructor(
             "content" -> {
                 if (uri.authority.isNullOrBlank()) throw IOException("Content URI has no authority")
                 val extension = contentExtension(uri)
-                val input = context.contentResolver.openInputStream(uri)
+                val input = context.contentResolver.safeOpenInputStream(uri)
                     ?: throw IOException("Could not open content asset")
                 input.use {
                     writeAsset(extension, directories, cancellation) { output ->
@@ -451,17 +454,10 @@ class MarkupProjectStore @Inject constructor(
     }
 
     private fun contentExtension(uri: Uri): String {
-        val displayName = context.contentResolver.query(
-            uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
-        )?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (index >= 0 && !cursor.isNull(index)) cursor.getString(index) else null
-            } else null
-        }
+        val displayName = context.contentResolver.safeQueryString(uri, OpenableColumns.DISPLAY_NAME)
         val named = displayName?.let(::safeExtension)?.takeUnless { it == "asset" }
         if (named != null) return named
-        val mimeExtension = context.contentResolver.getType(uri)?.let {
+        val mimeExtension = context.contentResolver.safeGetType(uri)?.let {
             MimeTypeMap.getSingleton().getExtensionFromMimeType(it)
         }
         return mimeExtension?.lowercase()?.takeIf { it.matches(ExtensionPattern) } ?: "asset"

@@ -28,6 +28,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import io.github.g00fy2.quickie.extensions.readQrCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -88,7 +89,7 @@ object GalleryQrDecoder {
             }
         } else {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use {
+            context.contentResolver.safeOpenInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, bounds)
             }
             var sampleSize = 1
@@ -100,7 +101,7 @@ object GalleryQrDecoder {
                 inSampleSize = sampleSize
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
-            context.contentResolver.openInputStream(uri)?.use {
+            context.contentResolver.safeOpenInputStream(uri)?.use {
                 BitmapFactory.decodeStream(it, null, opts)
             }
         }

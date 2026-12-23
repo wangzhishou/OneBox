@@ -30,6 +30,7 @@ import android.util.Base64
 import androidx.exifinterface.media.ExifInterface
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.ProcessingStep
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -250,7 +251,7 @@ class FileAnalyzer @Inject constructor(
                 detail = formatSize(originalSize)
             ))
 
-            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            val bytes = context.contentResolver.safeOpenInputStream(uri)?.use { it.readBytes() }
                 ?: throw IllegalStateException(context.getString(R.string.attachment_read_failed))
             val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
             val (width, height) = readImageBounds(uri)
@@ -827,7 +828,7 @@ class FileAnalyzer @Inject constructor(
         mimeType: String,
         originalSize: Long = getFileSize(uri)
     ): ImageProcessingResult {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        val bytes = context.contentResolver.safeOpenInputStream(uri)?.use { it.readBytes() }
             ?: throw IllegalStateException(context.getString(R.string.attachment_read_failed))
         val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
         val (width, height) = readImageBounds(uri)

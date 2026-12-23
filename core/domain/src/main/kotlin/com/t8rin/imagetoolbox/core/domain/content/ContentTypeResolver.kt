@@ -66,6 +66,14 @@ class DefaultContentTypeResolver : ContentTypeResolver {
         uri: Uri,
         context: Context,
         mimeTypeHint: String?
+    ): ContentType = runCatching {
+        resolveContentType(uri, context, mimeTypeHint)
+    }.getOrElse { ContentType.Unknown(mimeTypeHint) }
+
+    private fun resolveContentType(
+        uri: Uri,
+        context: Context,
+        mimeTypeHint: String?
     ): ContentType {
         val detectedMimeType = resolveMimeType(uri, context)
         // zip 的 MIME 提示优先于被文件管理器误标的 text/plain 等类型；
@@ -120,7 +128,7 @@ class DefaultContentTypeResolver : ContentTypeResolver {
     }
 
     private fun resolveMimeType(uri: Uri, context: Context): String? {
-        return context.contentResolver.getType(uri) ?: run {
+        return context.contentResolver.safeGetType(uri) ?: run {
             val extension = MimeTypeMap.getFileExtensionFromUrl(uri.toString())
             if (extension.isNullOrBlank()) null
             else MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.lowercase())
@@ -145,39 +153,15 @@ class DefaultContentTypeResolver : ContentTypeResolver {
 
     private fun resolveDisplayName(uri: Uri, context: Context): String? {
         if (uri.scheme != "content") return null
-        return try {
-            context.contentResolver.query(
-                uri,
-                arrayOf(OpenableColumns.DISPLAY_NAME),
-                null, null, null
-            )?.use { cursor ->
-                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (idx != -1 && cursor.moveToFirst()) cursor.getString(idx) else null
-            }
-        } catch (_: Exception) {
-            null
-        }
+        return context.contentResolver.safeQueryString(uri, OpenableColumns.DISPLAY_NAME)
     }
 
     private fun isDirectory(uri: Uri, context: Context): Boolean {
-        return try {
-            val cursor = context.contentResolver.query(
-                uri,
-                arrayOf(DocumentsContract.Document.COLUMN_MIME_TYPE),
-                null, null, null
-            )
-            cursor?.use {
-                if (it.moveToFirst()) {
-                    val idx = it.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
-                    if (idx != -1) {
-                        it.getString(idx) == DocumentsContract.Document.MIME_TYPE_DIR
-                    } else false
-                } else false
-            } ?: false
-        } catch (_: Exception) {
-            val mimeType = context.contentResolver.getType(uri)
-            mimeType?.contains("directory") == true
-        }
+        return context.contentResolver.safeQueryString(
+            uri,
+            DocumentsContract.Document.COLUMN_MIME_TYPE
+        )?.let { it == DocumentsContract.Document.MIME_TYPE_DIR }
+            ?: (context.contentResolver.safeGetType(uri)?.contains("directory") == true)
     }
 
     private fun String?.isZipMime(): Boolean =

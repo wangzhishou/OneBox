@@ -33,6 +33,9 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
+import com.t8rin.imagetoolbox.core.domain.content.safeQueryLong
+import com.t8rin.imagetoolbox.core.domain.content.safeQueryString
 import com.t8rin.imagetoolbox.core.domain.model.FileModel
 import com.t8rin.imagetoolbox.core.domain.model.ImageModel
 import com.t8rin.imagetoolbox.core.domain.model.SortType
@@ -66,51 +69,31 @@ fun Uri?.toUiPath(
         }
 } ?: default
 
-fun Uri.lastModified(context: Context): Long? = with(context.contentResolver) {
-    val query = query(this@lastModified, null, null, null, null)
-
-    query?.use { cursor ->
+fun Uri.lastModified(context: Context): Long? = runCatching {
+    context.contentResolver.query(this, null, null, null, null)?.use { cursor ->
         if (cursor.moveToFirst()) {
-            val columnNames = listOf(
+            listOf(
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED,
                 "datetaken", // When sharing an Image from Google Photos into the app.
-            )
-
-            val millis = columnNames.firstNotNullOfOrNull {
-                val index = cursor.getColumnIndex(it)
-                if (!cursor.isNull(index)) {
-                    cursor.getLong(index)
-                } else {
-                    null
-                }
+            ).firstNotNullOfOrNull { name ->
+                val index = cursor.getColumnIndex(name)
+                if (index != -1 && !cursor.isNull(index)) cursor.getLong(index) else null
             }
-
-            return millis
+        } else {
+            null
         }
     }
-
-    return null
-}
+}.getOrNull()
 
 private fun Uri.addedTime(context: Context): Long? =
     getLongColumn(context, MediaStore.MediaColumns.DATE_ADDED)?.times(1000)
 
 
 private fun Uri.getLongColumn(context: Context, column: String): Long? =
-    context.contentResolver.query(this, arrayOf(column), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            val index = cursor.getColumnIndex(column)
-            if (index != -1 && !cursor.isNull(index)) cursor.getLong(index) else null
-        } else null
-    }
+    context.contentResolver.safeQueryLong(this, column)
 
 private fun Uri.getStringColumn(context: Context, column: String): String? =
-    context.contentResolver.query(this, arrayOf(column), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            val index = cursor.getColumnIndex(column)
-            if (index != -1 && !cursor.isNull(index)) cursor.getString(index) else null
-        } else null
-    }
+    context.contentResolver.safeQueryString(this, column)
 
 
 suspend fun List<Uri>.sortedByType(
@@ -208,19 +191,22 @@ fun String.encodeEscaped(): String {
 }
 
 fun Uri.isApng(context: Context): Boolean {
+    val mimeType = context.contentResolver.safeGetType(this)
     return context.getFilename(this).toString().endsWith(".png")
-        .or(context.contentResolver.getType(this)?.contains("png") == true)
-        .or(context.contentResolver.getType(this)?.contains("apng") == true)
+        .or(mimeType?.contains("png") == true)
+        .or(mimeType?.contains("apng") == true)
 }
 
 fun Uri.isWebp(context: Context): Boolean {
+    val mimeType = context.contentResolver.safeGetType(this)
     return context.getFilename(this).toString().endsWith(".webp")
-        .or(context.contentResolver.getType(this)?.contains("webp") == true)
+        .or(mimeType?.contains("webp") == true)
 }
 
 fun Uri.isGif(context: Context): Boolean {
+    val mimeType = context.contentResolver.safeGetType(this)
     return context.getFilename(this).toString().endsWith(".gif")
-        .or(context.contentResolver.getType(this)?.contains("gif") == true)
+        .or(mimeType?.contains("gif") == true)
 }
 
 /**

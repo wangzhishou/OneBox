@@ -30,6 +30,8 @@ import com.shifenmiao.model.webview.WebViewParams
 import com.shifenmiao.model.webview.WebViewType
 import com.t8rin.imagetoolbox.core.domain.content.ContentType
 import com.t8rin.imagetoolbox.core.domain.content.ContentTypeResolver
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
+import com.t8rin.logger.makeLog
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.t8rin.imagetoolbox.core.utils.fileProviderAuthority
 import java.io.File
@@ -93,7 +95,7 @@ class DefaultContentRouter(
         allSiblings: List<Uri>,
         fallbackToExternal: Boolean,
         mimeTypeHint: String?
-    ): Boolean {
+    ): Boolean = runCatching {
         val contentType = contentTypeResolver.resolve(uri, context, mimeTypeHint)
 
         var shouldRecordFile = false
@@ -226,8 +228,8 @@ class DefaultContentRouter(
         if (handled && shouldRecordFile) {
             onFileOpened?.invoke(uri, context)
         }
-        return handled
-    }
+        handled
+    }.onFailure { it.makeLog("ContentRouter") }.getOrDefault(false)
 
     private fun openImageViewer(
         uri: Uri,
@@ -254,7 +256,7 @@ class DefaultContentRouter(
     private fun openWithExternalApp(uri: Uri, context: Context): Boolean {
         return try {
             val resolvedUri = resolveUriForExternalOpen(uri, context)
-            val mimeType = context.contentResolver.getType(resolvedUri) ?: "*/*"
+            val mimeType = context.contentResolver.safeGetType(resolvedUri) ?: "*/*"
 
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(resolvedUri, mimeType)

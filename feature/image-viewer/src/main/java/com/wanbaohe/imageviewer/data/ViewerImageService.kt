@@ -27,6 +27,8 @@ import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import coil3.imageLoader
 import com.t8rin.imagetoolbox.core.data.saving.io.StreamReadable
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ShareProvider
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
@@ -45,7 +47,7 @@ internal class ViewerImageService @Inject constructor(
     suspend fun share(source: String) {
         val uri = contentUri(source)
         val type = withContext(dispatchers.ioDispatcher) {
-            context.contentResolver.getType(uri)?.takeIf { it.startsWith("image/") } ?: "image/*"
+            context.contentResolver.safeGetType(uri)?.takeIf { it.startsWith("image/") } ?: "image/*"
         }
         shareProvider.shareUri(uri.toString(), MimeType.Single(type)) {}
     }
@@ -89,7 +91,7 @@ internal class ViewerImageService @Inject constructor(
             }
             else -> {
                 val fileUri = if (uri.scheme == null) Uri.fromFile(File(source)) else uri
-                requireNotNull(context.contentResolver.openInputStream(fileUri)).use {
+                requireNotNull(context.contentResolver.safeOpenInputStream(fileUri)).use {
                     cacheOriginal(source, it)
                 }
             }

@@ -47,6 +47,7 @@ import com.t8rin.imagetoolbox.core.data.utils.listFilesInDirectoryProgressive
 import com.t8rin.imagetoolbox.core.data.utils.openFileDescriptor
 import com.t8rin.imagetoolbox.core.data.utils.openWriteableStream
 import com.t8rin.imagetoolbox.core.data.utils.toUiPath
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.t8rin.imagetoolbox.core.domain.coroutines.AppScope
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.Metadata
@@ -439,7 +440,7 @@ internal class AndroidFileController @Inject constructor(
     ): SaveResult = writeBytes(
         uri = toUri,
         block = { output ->
-            context.contentResolver.openInputStream(fromUri.toUri())?.buffered()?.use { input ->
+            context.contentResolver.safeOpenInputStream(fromUri.toUri())?.buffered()?.use { input ->
                 val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                 while (true) {
                     val count = input.read(buffer)
@@ -457,7 +458,7 @@ internal class AndroidFileController @Inject constructor(
         to: Writeable
     ): SaveResult = withContext(ioDispatcher) {
         runSuspendCatching {
-            context.contentResolver.openInputStream(fromUri.toUri())?.buffered()?.use { input ->
+            context.contentResolver.safeOpenInputStream(fromUri.toUri())?.buffered()?.use { input ->
                 val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                 while (true) {
                     val count = input.read(buffer)

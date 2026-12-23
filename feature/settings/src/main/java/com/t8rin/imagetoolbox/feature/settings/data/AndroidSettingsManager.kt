@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.feature.settings.data
 
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.t8rin.imagetoolbox.feature.settings.data.keys.ITEM_LIST_STYLE
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.content.ContentResolver
@@ -965,9 +966,10 @@ internal class AndroidSettingsManager @Inject constructor(
     override suspend fun importCustomFont(
         uri: String
     ): DomainFontFamily.Custom? = withContext(ioDispatcher) {
-        val font = context.contentResolver.openInputStream(uri.toUri())?.use {
+        val font = context.contentResolver.safeOpenInputStream(uri.toUri())?.use {
             it.buffered().readBytes()
-        } ?: ByteArray(0)
+        } ?: return@withContext null
+        if (font.isEmpty()) return@withContext null
         val fontUri = uri.toUri()
         val filename = fontUri.getFilename(context)
             ?: fontUri.takeIf { it.scheme == ContentResolver.SCHEME_FILE }?.lastPathSegment

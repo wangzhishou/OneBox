@@ -25,15 +25,19 @@
 
 package com.t8rin.imagetoolbox.feature.pdf_tools.presentation.preview.screenLogic
 
+import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.MediaStore
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
@@ -51,6 +55,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import kotlinx.coroutines.withContext
 
 class PreviewPdfToolComponent @AssistedInject internal constructor(
     @Assisted val initialUri: Uri?,
@@ -80,37 +85,66 @@ class PreviewPdfToolComponent @AssistedInject internal constructor(
     private val _loadFailed: MutableState<Boolean> = mutableStateOf(false)
     val loadFailed by _loadFailed
 
-    private fun normalizePreviewUri(uri: Uri): Uri {
+    private suspend fun normalizePreviewUri(uri: Uri): Uri = withContext(ioDispatcher) {
         val normalizedUri = uri.takePersistablePermission()
-        val shouldCopyToAppStorage =
-            normalizedUri.scheme == "content" &&
-                !normalizedUri.isFromAppFileProvider() &&
-                normalizedUri.authority == "com.android.providers.downloads.documents"
+        if (!shouldCopyToAppStorage(normalizedUri)) return@withContext normalizedUri
 
-        if (!shouldCopyToAppStorage) return normalizedUri
-
-        return runCatching {
+        var targetFile: File? = null
+        runCatching {
             val previewDir = File(context.cacheDir, "pdf-preview").apply {
                 mkdirs()
             }
             val sourceName = normalizedUri.filename().orEmpty().ifBlank { "preview.pdf" }
             val targetName = sourceName.takeIf { it.endsWith(".pdf", ignoreCase = true) }
                 ?: "$sourceName.pdf"
-            val targetFile = File(previewDir, "${System.currentTimeMillis()}_$targetName")
+            val file = File(previewDir, "${System.currentTimeMillis()}_$targetName")
+            targetFile = file
 
-            context.contentResolver.openInputStream(normalizedUri)?.use { input ->
-                targetFile.outputStream().use { output ->
+            context.contentResolver.safeOpenInputStream(normalizedUri)?.use { input ->
+                file.outputStream().use { output ->
                     input.copyTo(output)
                 }
-            } ?: return normalizedUri
+            } ?: return@runCatching normalizedUri
 
             FileProvider.getUriForFile(
                 context,
                 context.fileProviderAuthority,
-                targetFile
+                file
             )
         }.onFailure {
+            targetFile?.delete()
         }.getOrElse { normalizedUri }
+    }
+
+    private fun shouldCopyToAppStorage(uri: Uri): Boolean {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.isFromAppFileProvider()) return false
+        if (uri.authority == "com.android.providers.downloads.documents") return true
+        // MediaStore 走运行时媒体权限即可长期读取,不必额外落缓存
+        if (uri.authority == MediaStore.AUTHORITY) return false
+        // 无持久化授权的临时 content://(如 WhatsApp)随时会被撤权,趁当前可读先复制到本地
+        return !hasPersistedReadPermission(uri)
+    }
+
+    private fun hasPersistedReadPermission(uri: Uri): Boolean {
+        return runCatching {
+            val docId = if (DocumentsContract.isDocumentUri(context, uri)) {
+                DocumentsContract.getDocumentId(uri)
+            } else {
+                null
+            }
+            context.contentResolver.persistedUriPermissions.any { grant ->
+                grant.isReadPermission && runCatching {
+                    when {
+                        DocumentsContract.isTreeUri(grant.uri) && docId != null -> {
+                            val treeDocId = DocumentsContract.getTreeDocumentId(grant.uri)
+                            docId == treeDocId || docId.startsWith("$treeDocId/")
+                        }
+
+                        else -> grant.uri == uri
+                    }
+                }.getOrDefault(false)
+            }
+        }.getOrDefault(false)
     }
 
     private fun updatePreviewUri(uri: Uri) {

@@ -25,6 +25,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,7 +37,7 @@ class OcrBitmapDecoder @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     fun decode(uri: Uri): Bitmap {
-        val orientation = context.contentResolver.openInputStream(uri)?.use { stream ->
+        val orientation = context.contentResolver.safeOpenInputStream(uri)?.use { stream ->
             ExifInterface(stream).getAttributeInt(
                 ExifInterface.TAG_ORIENTATION,
                 ExifInterface.ORIENTATION_NORMAL,
@@ -44,14 +45,14 @@ class OcrBitmapDecoder @Inject constructor(
         } ?: ExifInterface.ORIENTATION_NORMAL
 
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { stream ->
+        context.contentResolver.safeOpenInputStream(uri)?.use { stream ->
             BitmapFactory.decodeStream(stream, null, bounds)
         }
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, MAX_SIDE)
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
-        val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
+        val decoded = context.contentResolver.safeOpenInputStream(uri)?.use { stream ->
             BitmapFactory.decodeStream(stream, null, options)
         } ?: error("bitmap decode failed")
         return applyOrientation(decoded, orientation)

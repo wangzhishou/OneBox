@@ -372,7 +372,7 @@ object ContextUtils {
     ): String? = if (uri.toString().startsWith("file:///")) {
         uri.toString().takeLastWhile { it != '/' }
     } else {
-        DocumentFile.fromSingleUri(this, uri)?.name
+        runCatching { DocumentFile.fromSingleUri(this, uri)?.name }.getOrNull()
     }?.decodeEscaped()
 
     @Composable
@@ -860,16 +860,18 @@ object ContextUtils {
     }
 
     fun Uri.moveToCache(): Uri? = appContext.run {
-        contentResolver.openInputStream(this@moveToCache)?.use { stream ->
-            val file = File(
-                cacheDir,
-                filename() ?: "cache_${Random.nextInt()}.tmp"
-            ).apply { createNewFile() }
+        runCatching {
+            contentResolver.openInputStream(this@moveToCache)?.use { stream ->
+                val file = File(
+                    cacheDir,
+                    filename() ?: "cache_${Random.nextInt()}.tmp"
+                ).apply { createNewFile() }
 
-            file.outputStream().use { stream.copyTo(it) }
+                file.outputStream().use { stream.copyTo(it) }
 
-            file.toUri()
-        }
+                file.toUri()
+            }
+        }.getOrNull()
     }
 
     fun Uri.isFromAppFileProvider() = toString().run {

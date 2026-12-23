@@ -21,6 +21,7 @@ package com.wanbaohe.textcard.data.textimport
 
 import android.content.Context
 import android.net.Uri
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.wanbaohe.textcard.domain.TextCardImportService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
@@ -33,7 +34,7 @@ internal class AndroidTextCardImportService @Inject constructor(
 ) : TextCardImportService {
 
     override suspend fun readText(uri: String): String = withContext(Dispatchers.IO) {
-        val input = context.contentResolver.openInputStream(Uri.parse(uri))
+        val input = context.contentResolver.safeOpenInputStream(Uri.parse(uri))
             ?: throw IOException("Could not open text document")
         input.bufferedReader(Charsets.UTF_8).use { reader ->
             val result = StringBuilder()

@@ -43,6 +43,7 @@ import com.t8rin.imagetoolbox.core.data.utils.getFilename
 import com.t8rin.imagetoolbox.core.data.utils.openFileDescriptor
 import com.t8rin.imagetoolbox.core.data.utils.toCoil
 import com.t8rin.imagetoolbox.core.data.utils.tryRequireOriginal
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
 import com.t8rin.imagetoolbox.core.domain.coroutines.AppScope
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
@@ -191,7 +192,7 @@ internal class AndroidImageGetter @Inject constructor(
         return if (ContentResolver.SCHEME_CONTENT == uri.toUri().scheme) {
             MimeTypeMap.getSingleton()
                 .getExtensionFromMimeType(
-                    context.contentResolver.getType(uri.toUri())
+                    context.contentResolver.safeGetType(uri.toUri())
                 )
         } else {
             MimeTypeMap.getFileExtensionFromUrl(uri).lowercase(Locale.getDefault())

@@ -37,6 +37,9 @@ import android.webkit.MimeTypeMap
 import androidx.core.net.toFile
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
+import com.t8rin.imagetoolbox.core.domain.content.safeQueryLong
+import com.t8rin.imagetoolbox.core.domain.content.safeQueryString
 import com.t8rin.imagetoolbox.core.domain.model.FileModel
 import com.t8rin.imagetoolbox.core.domain.model.ImageModel
 import com.t8rin.imagetoolbox.core.domain.model.SortType
@@ -141,7 +144,9 @@ fun Uri.filename(
     if (this.toString().startsWith("file:///")) {
         this.toString().takeLastWhile { it != '/' }
     } else {
-        DocumentFile.fromSingleUri(context, this)?.name
+        runCatching {
+            DocumentFile.fromSingleUri(context, this)?.name
+        }.getOrNull()
     }?.decodeEscaped()
 }
 
@@ -154,7 +159,7 @@ fun Uri.extension(
     return if (ContentResolver.SCHEME_CONTENT == scheme) {
         MimeTypeMap.getSingleton()
             .getExtensionFromMimeType(
-                context.contentResolver.getType(this)
+                context.contentResolver.safeGetType(this)
             )
     } else {
         MimeTypeMap.getFileExtensionFromUrl(this.toString()).lowercase(Locale.getDefault())
@@ -254,19 +259,22 @@ fun String.encodeEscaped(): String {
 }
 
 fun Uri.isApng(): Boolean {
+    val mimeType = appContext.contentResolver.safeGetType(this)
     return filename().toString().endsWith(".png")
-        .or(appContext.contentResolver.getType(this)?.contains("png") == true)
-        .or(appContext.contentResolver.getType(this)?.contains("apng") == true)
+        .or(mimeType?.contains("png") == true)
+        .or(mimeType?.contains("apng") == true)
 }
 
 fun Uri.isWebp(): Boolean {
+    val mimeType = appContext.contentResolver.safeGetType(this)
     return filename().toString().endsWith(".webp")
-        .or(appContext.contentResolver.getType(this)?.contains("webp") == true)
+        .or(mimeType?.contains("webp") == true)
 }
 
 fun Uri.isGif(): Boolean {
+    val mimeType = appContext.contentResolver.safeGetType(this)
     return filename().toString().endsWith(".gif")
-        .or(appContext.contentResolver.getType(this)?.contains("gif") == true)
+        .or(mimeType?.contains("gif") == true)
 }
 
 suspend fun Uri.listFilesInDirectory(): List<Uri> =
@@ -383,17 +391,7 @@ private fun List<Uri>.sortedByDateAdded(
 }
 
 private fun Uri.getLongColumn(column: String): Long? =
-    appContext.contentResolver.query(this, arrayOf(column), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            val index = cursor.getColumnIndex(column)
-            if (index != -1 && !cursor.isNull(index)) cursor.getLong(index) else null
-        } else null
-    }
+    appContext.contentResolver.safeQueryLong(this, column)
 
 private fun Uri.getStringColumn(column: String): String? =
-    appContext.contentResolver.query(this, arrayOf(column), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            val index = cursor.getColumnIndex(column)
-            if (index != -1 && !cursor.isNull(index)) cursor.getString(index) else null
-        } else null
-    }
+    appContext.contentResolver.safeQueryString(this, column)

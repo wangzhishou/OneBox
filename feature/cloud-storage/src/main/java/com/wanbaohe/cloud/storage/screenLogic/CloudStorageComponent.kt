@@ -24,6 +24,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.OpenableColumns
 import com.arkivanov.decompose.ComponentContext
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.cloud.storage.R
@@ -247,7 +248,7 @@ class CloudStorageComponent @AssistedInject internal constructor(
                 for ((index, uri) in targets.withIndex()) {
                     val fileName = resolveDisplayName(uri)
                     val key = "${_currentPrefix.value}$fileName"
-                    val contentType = context.contentResolver.getType(uri) ?: "application/octet-stream"
+                    val contentType = context.contentResolver.safeGetType(uri) ?: "application/octet-stream"
                     val size = resolveSize(uri)
                     val result = runCatching {
                         repository.uploadStream(
@@ -489,8 +490,10 @@ class CloudStorageComponent @AssistedInject internal constructor(
     }
 
     private suspend fun resolveDisplayName(uri: Uri): String = withContext(ioDispatcher) {
-        val cursor = context.contentResolver.query(uri, null, null, null, null)
-        cursor.useDisplayName() ?: "upload-${System.currentTimeMillis()}"
+        runCatching {
+            val cursor = context.contentResolver.query(uri, null, null, null, null)
+            cursor.useDisplayName()
+        }.getOrNull() ?: "upload-${System.currentTimeMillis()}"
     }
 
     private fun resolveSize(uri: Uri): Long = runCatching {

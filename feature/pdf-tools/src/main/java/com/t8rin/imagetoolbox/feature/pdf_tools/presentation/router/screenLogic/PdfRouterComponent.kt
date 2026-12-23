@@ -34,6 +34,7 @@ import com.shifenmiao.database.activity.repository.ActivityLogRepository
 import com.shifenmiao.database.recent_access.entity.RecentAccessEntity
 import com.shifenmiao.model.activity.ActivityLogEntry
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.t8rin.imagetoolbox.core.domain.utils.runSuspendCatching
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
@@ -108,13 +109,15 @@ class PdfRouterComponent @AssistedInject internal constructor(
 
     fun recordPdfAccess(uri: Uri) {
         componentScope.launch(ioDispatcher) {
-            val fileName = uri.filename().orEmpty().ifBlank { "PDF" }
-            recentAccessRepository.recordAccess(
-                uri = uri.toString(),
-                displayName = fileName,
-                accessType = RecentAccessRepository.TYPE_FILE,
-                pathHint = uri.path(),
-            )
+            runSuspendCatching {
+                val fileName = uri.filename().orEmpty().ifBlank { "PDF" }
+                recentAccessRepository.recordAccess(
+                    uri = uri.toString(),
+                    displayName = fileName,
+                    accessType = RecentAccessRepository.TYPE_FILE,
+                    pathHint = uri.path(),
+                )
+            }
         }
     }
 

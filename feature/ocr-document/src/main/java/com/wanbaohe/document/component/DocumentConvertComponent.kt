@@ -42,6 +42,8 @@ import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.network.downloader.DownloadState
 import com.shifenmiao.network.downloader.ResumableFileDownloader
 import com.shifenmiao.webview.HtmlMarkdownConverter
+import com.t8rin.imagetoolbox.core.domain.content.safeQueryLong
+import com.t8rin.imagetoolbox.core.domain.content.safeQueryString
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.utils.fileProviderAuthority
 import com.wanbaohe.core.ui.utils.BaseComponent
@@ -792,14 +794,7 @@ class DocumentConvertComponent @AssistedInject constructor(
 
     private fun getFileName(context: Context, uri: Uri): String? {
         if (uri.scheme == "content") {
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (index >= 0) {
-                        cursor.getString(index)?.takeIf { it.isNotBlank() }?.let { return it }
-                    }
-                }
-            }
+            context.contentResolver.safeQueryString(uri, OpenableColumns.DISPLAY_NAME)?.takeIf { it.isNotBlank() }?.let { return it }
         }
         val path = uri.path ?: return null
         val cut = path.lastIndexOf('/')
@@ -809,14 +804,8 @@ class DocumentConvertComponent @AssistedInject constructor(
     private fun resolveFileSizeBytes(context: Context, uri: Uri, fallback: Long): Long {
         if (fallback > 0) return fallback
         if (uri.scheme != "content") return 0
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val index = cursor.getColumnIndex(OpenableColumns.SIZE)
-                if (index >= 0) {
-                    val size = cursor.getLong(index)
-                    if (size > 0) return size
-                }
-            }
+        context.contentResolver.safeQueryLong(uri, OpenableColumns.SIZE)?.let { size ->
+            if (size > 0) return size
         }
         return 0
     }

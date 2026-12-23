@@ -106,6 +106,7 @@ import com.shifenmiao.model.state.ChatUIState
 import com.shifenmiao.model.state.PageState
 import com.shifenmiao.storage.AIChatStorage
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
@@ -190,7 +191,7 @@ fun NewChatInput(
         mimeType = MimeType.UploadImage
     ) { uris ->
         uris.forEach { uri ->
-            val mimeType = context.contentResolver.getType(uri) ?: "image/*"
+            val mimeType = context.contentResolver.safeGetType(uri) ?: "image/*"
             chatInputComponent.addAttachment(uri, mimeType)
         }
     }
@@ -199,13 +200,13 @@ fun NewChatInput(
         mimeType = MimeType.All
     ) { uris ->
         uris.forEach { uri ->
-            val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
+            val mimeType = context.contentResolver.safeGetType(uri) ?: "application/octet-stream"
             chatInputComponent.addAttachment(uri, mimeType)
         }
     }
     val cameraImagePicker = rememberImagePicker(picker = Picker.Single) { uris ->
         uris.forEach { uri ->
-            val mimeType = context.contentResolver.getType(uri) ?: "image/*"
+            val mimeType = context.contentResolver.safeGetType(uri) ?: "image/*"
             chatInputComponent.addAttachment(uri, mimeType)
         }
     }

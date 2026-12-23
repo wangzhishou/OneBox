@@ -27,6 +27,8 @@ import com.shifenmiao.model.ai.AttachedMedia
 import com.shifenmiao.model.ai.AttachmentProcessingState
 import com.shifenmiao.model.ai.FileUploadStrategy
 import com.shifenmiao.model.ai.ProcessingStep
+import com.t8rin.imagetoolbox.core.domain.content.safeGetType
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -324,10 +326,10 @@ class FileUploadRouter @Inject constructor(
      * 直接编码为Base64（不压缩）
      */
     private fun encodeToBase64(uri: Uri): String {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        val bytes = context.contentResolver.safeOpenInputStream(uri)?.use { it.readBytes() }
             ?: throw IllegalStateException(context.getString(R.string.attachment_read_failed))
         val base64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+        val mimeType = context.contentResolver.safeGetType(uri) ?: "image/jpeg"
         return "data:$mimeType;base64,$base64"
     }
 

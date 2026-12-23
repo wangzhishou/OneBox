@@ -28,16 +28,19 @@ package com.t8rin.imagetoolbox.core.data.saving.io
 import android.content.Context
 import android.net.Uri
 import com.t8rin.imagetoolbox.core.data.utils.openWriteableStream
+import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.t8rin.logger.makeLog
 import io.ktor.utils.io.charsets.Charset
 import java.io.ByteArrayOutputStream
+import java.io.FileNotFoundException
 
 
 class UriReadable(
     private val uri: Uri,
     private val context: Context
 ) : StreamReadable by StreamReadable(
-    inputStream = context.contentResolver.openInputStream(uri) ?: ByteArray(0).inputStream()
+    inputStream = context.contentResolver.safeOpenInputStream(uri)
+        ?: throw FileNotFoundException("Could not open URI: $uri")
 )
 
 class UriWriteable(
