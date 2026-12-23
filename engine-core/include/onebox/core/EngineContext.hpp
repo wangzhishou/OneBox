@@ -61,6 +61,7 @@ public:
     bool audioEnabled = true;
     bool supportsIdle = false;
     bool idle = false;
+    float maxFps = 0.0F;
     float elapsedSeconds = 0.0F;
     Vec2 gravity{0.0F, 0.0F};
 

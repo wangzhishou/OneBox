@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,9 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.core.R as CoreR
@@ -96,7 +92,6 @@ fun ChineseZodiacScreen(
     component: ChineseZodiacComponent,
 ) {
     val state by component.uiState.collectAsState()
-    val lifecycleOwner = LocalLifecycleOwner.current
     val immersiveState = rememberImmersiveModeState()
     val colorScheme = MaterialTheme.colorScheme
     val harmony = remember(colorScheme) { ZodiacThemeHarmony.fromColorScheme(colorScheme) }
@@ -169,18 +164,6 @@ fun ChineseZodiacScreen(
             immersiveState.isImmersive -> immersiveState.exitImmersive()
             else -> component.onGoBack()
         }
-    }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> component.setPaused(true)
-                Lifecycle.Event.ON_RESUME -> component.setPaused(false)
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val bottomInsetPadding = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()

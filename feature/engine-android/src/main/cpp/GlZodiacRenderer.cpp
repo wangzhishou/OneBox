@@ -208,9 +208,9 @@ void main() {
 }
 )";
 
-// 平板等高分屏像素预算上限（约 200 万像素），超出时在 [0.65, 1.0] 内自适应降采样渲染再双线性合成。
-constexpr double kMaxRenderPixels = 2'000'000.0;
-constexpr float kMinRenderScale = 0.65F;
+// 平板等高分屏像素预算上限（约 150 万像素），超出时在 [0.45, 1.0] 内自适应降采样渲染再双线性合成。
+constexpr double kMaxRenderPixels = 1'500'000.0;
+constexpr float kMinRenderScale = 0.45F;
 
 struct ScissorRect {
     int x = 0;

@@ -205,6 +205,8 @@ void pushSnapshot(EngineContext& context, const SceneState& st) {
 class ChineseZodiacScene final : public IGame {
 public:
     void onAttach(EngineContext& context) override {
+        context.supportsIdle = true;
+        context.maxFps = 60.0F;
         auto& registry = context.registry();
         const Entity cameraEntity = registry.create();
         auto& cam = registry.add<Camera2D>(cameraEntity);
@@ -446,8 +448,11 @@ public:
         auto& st = states.front();
         if (command.type == static_cast<std::uint32_t>(CommonCommand::Pause)) {
             st.paused = true;
+            st.chimeRemaining = 0;
+            context.idle = true;
         } else if (command.type == static_cast<std::uint32_t>(CommonCommand::Resume)) {
             st.paused = false;
+            context.idle = false;
         }
     }
 

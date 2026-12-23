@@ -2,6 +2,7 @@ package com.wanbaohe.chinesezodiac.component
 
 import android.graphics.Bitmap
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
@@ -133,7 +134,13 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         startTiltStream()
         observeProfileChanges()
 
+        val lifecycleCallbacks = object : Lifecycle.Callbacks {
+            override fun onPause() = setPaused(true)
+            override fun onResume() = setPaused(false)
+        }
+        lifecycle.subscribe(lifecycleCallbacks)
         lifecycle.doOnDestroy {
+            lifecycle.unsubscribe(lifecycleCallbacks)
             tiltJob?.cancel()
             aiJob?.cancel()
             profileJob?.cancel()

@@ -164,7 +164,14 @@ private:
             }
         } exitGuard{this, &jniAttached, &env};
 
-        std::lock_guard sessionLock(renderSessionMutex());
+        std::unique_lock<std::mutex> sessionLock;
+        while (running_.load(std::memory_order_acquire)) {
+            if (renderSessionMutex().try_lock()) {
+                sessionLock = std::unique_lock<std::mutex>(renderSessionMutex(), std::adopt_lock);
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
         if (!running_.load(std::memory_order_acquire) || !window_) return;
 
         EGLDisplay display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -207,7 +214,8 @@ private:
         const bool useSwappy = swappyInitialized
             && SwappyGL_setWindow(window_)
             && SwappyGL_isEnabled();
-        if (useSwappy) SwappyGL_setSwapIntervalNS(8'333'333);
+        const float maxFps = engine_->context().maxFps;
+        if (useSwappy && maxFps <= 0.0F) SwappyGL_setSwapIntervalNS(8'333'333);
         GlRenderer renderer;
         if (!renderer.initialize(width_.load(std::memory_order_acquire), height_.load(std::memory_order_acquire))) {
             if (swappyInitialized) SwappyGL_destroy();
@@ -260,6 +268,13 @@ private:
                 SwappyGL_swap(display, surface);
             } else {
                 eglSwapBuffers(display, surface);
+            }
+            if (maxFps > 0.0F) {
+                const auto minFrameDuration = std::chrono::duration<double>(1.0 / maxFps);
+                const auto elapsed = std::chrono::steady_clock::now() - now;
+                if (elapsed < minFrameDuration) {
+                    std::this_thread::sleep_for(minFrameDuration - elapsed);
+                }
             }
         }
 
@@ -347,6 +362,14 @@ public:
 
     void dispatch(const Command& command) {
         if (engine_->dispatch(command) && engine_->context().supportsIdle) {
+            std::lock_guard lock(mutex_);
+            if (runtime_) runtime_->requestFrame();
+        }
+    }
+
+    void dispatchPayload(std::uint32_t type, std::vector<std::uint8_t> data) {
+        engine_->dispatchPayload(type, std::move(data));
+        if (engine_->context().supportsIdle) {
             std::lock_guard lock(mutex_);
             if (runtime_) runtime_->requestFrame();
         }
@@ -476,7 +499,7 @@ Java_com_wanbaohe_engine_android_EngineNative_nativeDispatchPayload(
             env->GetByteArrayRegion(payload, 0, length, reinterpret_cast<jbyte*>(bytes.data()));
         }
     }
-    target->engine().dispatchPayload(static_cast<std::uint32_t>(type), std::move(bytes));
+    target->dispatchPayload(static_cast<std::uint32_t>(type), std::move(bytes));
 }
 
 extern "C" JNIEXPORT void JNICALL
