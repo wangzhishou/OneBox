@@ -20,6 +20,7 @@
 package com.shifenmiao.ai.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,7 +61,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
@@ -77,14 +77,9 @@ fun WorkspaceIndicatorPill(
 ) {
     val needsPermission = workspace.needsPermission
     val isReadOnly = !workspace.hasWriteAccess && workspace.hasReadAccess
-    val containerColor = when {
-        needsPermission -> MaterialTheme.colorScheme.errorContainer
-        isReadOnly -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-    }
     val contentColor = when {
-        needsPermission -> MaterialTheme.colorScheme.onErrorContainer
-        isReadOnly -> MaterialTheme.colorScheme.onTertiaryContainer
+        needsPermission -> MaterialTheme.colorScheme.error
+        isReadOnly -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.onSurface
     }
     val statusDotColor = when {
@@ -103,52 +98,47 @@ fun WorkspaceIndicatorPill(
         else -> stringResource(R.string.ai_workspace_status_writable)
     }
 
-    GlassSurface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = ThemeCorners(12.dp),
-        color = containerColor,
-        contentColor = contentColor,
-        style = GlassStyle.Regular,
+    // 与底部 CompactModelSelectorPill 保持一致：无背景、无边框，只有可点击的文字胶囊
+    Row(
+        modifier = modifier
+            .clip(ThemeCorners(999.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(
-                text = workspace.displayName,
-                style = MaterialTheme.typography.labelMedium,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 150.dp),
-            )
-            Box(
-                modifier = Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(statusDotColor),
-            )
-            Text(
-                text = statusText,
-                style = MaterialTheme.typography.labelSmall,
-                color = contentColor,
-                maxLines = 1,
-            )
-            Icon(
-                imageVector = Icons.Outlined.LineExpandMore,
-                contentDescription = stringResource(R.string.ai_workspace_select_title),
-                tint = contentColor,
-                modifier = Modifier.size(14.dp),
-            )
-        }
+        Icon(
+            imageVector = leadingIcon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = workspace.displayName,
+            style = MaterialTheme.typography.labelLarge,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 150.dp),
+        )
+        Box(
+            modifier = Modifier
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(statusDotColor),
+        )
+        Text(
+            text = statusText,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Icon(
+            imageVector = Icons.Outlined.LineExpandMore,
+            contentDescription = stringResource(R.string.ai_workspace_select_title),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(14.dp),
+        )
     }
 }
 
