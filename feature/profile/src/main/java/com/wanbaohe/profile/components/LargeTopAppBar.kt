@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -47,7 +49,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
@@ -93,10 +98,11 @@ fun InvitationCodeAction(
     } else {
         Column(
             modifier = Modifier
+                .widthIn(max = 76.dp)
                 .minimumInteractiveComponentSize()
                 .clip(ThemeCorners(12.dp))
                 .clickable(onClick = onClick)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -104,10 +110,8 @@ fun InvitationCodeAction(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
+            ProfileActionLabel(
                 text = stringResource(R.string.profile_user_info_invitation_code),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
             )
         }
     }
@@ -137,6 +141,25 @@ fun InvitationCodeAction(
             }
         )
     }
+}
+
+/** 个人主页顶栏入口标签: 限宽内自适应字号并居中, 最多两行(超出省略), 避免长语种撑大按钮挤压昵称 */
+@Composable
+fun ProfileActionLabel(text: String) {
+    val style = MaterialTheme.typography.labelMedium
+    Text(
+        text = text,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = style,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 10.sp,
+            maxFontSize = style.fontSize,
+            stepSize = 0.5.sp,
+        ),
+    )
 }
 
 @Composable

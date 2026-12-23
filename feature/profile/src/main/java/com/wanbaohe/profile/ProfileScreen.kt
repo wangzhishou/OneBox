@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.shape.CircleShape
@@ -103,6 +104,7 @@ import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.notification.di.NotificationEntryPoint
 import com.wanbaohe.profile.components.InvitationCodeAction
+import com.wanbaohe.profile.components.ProfileActionLabel
 import com.wanbaohe.profile.model.ProfileSetting
 import com.wanbaohe.profile.screen.vipLevelList
 import com.wanbaohe.profile.settingItem.ProfileGroup
@@ -364,7 +366,7 @@ private fun ProfileUserSection(
             loginComponent = loginComponent,
             compact = compact
         )
-        Spacer(modifier = Modifier.width(if (compact) 4.dp else 16.dp))
+        Spacer(modifier = Modifier.width(if (compact) 4.dp else 8.dp))
         if (loginState.isLogin) {
             MessageCenterAction(compact = compact)
         } else {
@@ -391,18 +393,15 @@ private fun LocalProfileAction(compact: Boolean = false) {
     } else {
         Column(
             modifier = Modifier
+                .widthIn(max = 76.dp)
                 .minimumInteractiveComponentSize()
                 .clip(ThemeCorners(12.dp))
                 .clickable { onNavigate(Screen.LocalPersonalProfile) }
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             profileIcon()
-            Text(
-                text = stringResource(R.string.local_profile_short),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-            )
+            ProfileActionLabel(text = stringResource(R.string.local_profile_short))
         }
     }
 }
@@ -460,18 +459,15 @@ private fun MessageCenterAction(compact: Boolean = false) {
     } else {
         Column(
             modifier = Modifier
+                .widthIn(max = 76.dp)
                 .minimumInteractiveComponentSize()
                 .clip(ThemeCorners(12.dp))
                 .clickable { onNavigate(Screen.Notification) }
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             bellWithBadge()
-            Text(
-                text = stringResource(R.string.notification_center),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
-            )
+            ProfileActionLabel(text = stringResource(R.string.notification_center))
         }
     }
 }
