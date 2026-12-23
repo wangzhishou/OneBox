@@ -40,10 +40,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
-import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * 毛玻璃风格 [IconButton]（标准变体，无填充）—— 参数与 M3 对齐。
@@ -70,7 +68,7 @@ fun GlassIconButton(
     showBackground: Boolean = true,
     glassBorderWidth: Dp = 0.9.dp,
     shape: Shape = ThemeCorners(50),
-    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
+    pressedShape: Shape = shape,
     content: @Composable () -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
@@ -155,7 +153,7 @@ fun GlassFilledIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = ThemeCorners(50),
-    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
+    pressedShape: Shape = shape,
     colors: IconButtonColors = IconButtonDefaults.filledIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -237,7 +235,7 @@ fun GlassOutlinedIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = ThemeCorners(50),
-    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
+    pressedShape: Shape = shape,
     colors: IconButtonColors = IconButtonDefaults.outlinedIconButtonColors(),
     border: BorderStroke? = IconButtonDefaults.outlinedIconButtonBorder(enabled),
     interactionSource: MutableInteractionSource? = null,

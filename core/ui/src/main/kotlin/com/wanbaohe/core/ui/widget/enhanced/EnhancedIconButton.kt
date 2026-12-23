@@ -72,7 +72,7 @@ fun EnhancedIconButton(
     contentColor: Color = contentColor(containerColor),
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant(onTopOf = containerColor),
     shape: Shape = IconButtonDefaults.smallRoundShape,
-    pressedShape: Shape = IconButtonDefaults.smallPressedShape,
+    pressedShape: Shape = shape,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     forceMinimumInteractiveComponentSize: Boolean = true,
     enableAutoShadowAndBorder: Boolean = containerColor != Color.Transparent,

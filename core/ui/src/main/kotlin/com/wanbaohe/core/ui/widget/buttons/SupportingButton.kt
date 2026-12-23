@@ -47,7 +47,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 
@@ -64,7 +63,7 @@ fun SupportingButton(
     val interactionSource = remember { MutableInteractionSource() }
     val shape = shapeByInteraction(
         shape = IconButtonDefaults.smallRoundShape,
-        pressedShape = ShapeDefaults.extraSmall,
+        pressedShape = IconButtonDefaults.smallRoundShape,
         interactionSource = interactionSource
     )
 

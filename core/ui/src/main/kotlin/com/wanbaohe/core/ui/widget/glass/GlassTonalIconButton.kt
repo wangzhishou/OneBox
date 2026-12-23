@@ -41,10 +41,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
-import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * Glass-styled tonal icon button that stays as close as possible to Material3
@@ -56,7 +54,7 @@ fun GlassTonalIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = ThemeCorners(50),
-    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
+    pressedShape: Shape = shape,
     colors: IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors(),
     interactionSource: MutableInteractionSource? = null,
     style: GlassStyle = GlassStyle.Medium,
