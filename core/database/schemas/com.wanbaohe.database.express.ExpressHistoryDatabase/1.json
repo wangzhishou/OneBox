@@ -1,0 +1,186 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "e32c850e501c794448f7dbc16a2740aa",
+    "entities": [
+      {
+        "tableName": "express_history",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `com` TEXT NOT NULL, `num` TEXT NOT NULL, `phone_last4` TEXT, `alias` TEXT, `is_pinned` INTEGER NOT NULL, `state` TEXT NOT NULL, `status_code` TEXT, `is_check` INTEGER NOT NULL, `latest_context` TEXT NOT NULL, `latest_time` TEXT NOT NULL, `from_name` TEXT, `cur_name` TEXT, `to_name` TEXT, `location` TEXT NOT NULL, `eta_text` TEXT, `courier_name` TEXT, `courier_phone` TEXT, `is_loop` INTEGER NOT NULL, `traces_json` TEXT NOT NULL, `predicted_json` TEXT NOT NULL, `last_queried_at` INTEGER NOT NULL, `last_success_at` INTEGER NOT NULL, `last_error_code` TEXT, `created_at` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "com",
+            "columnName": "com",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "num",
+            "columnName": "num",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "phoneLast4",
+            "columnName": "phone_last4",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "alias",
+            "columnName": "alias",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isPinned",
+            "columnName": "is_pinned",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "statusCode",
+            "columnName": "status_code",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isCheck",
+            "columnName": "is_check",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latestContext",
+            "columnName": "latest_context",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latestTime",
+            "columnName": "latest_time",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fromName",
+            "columnName": "from_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "curName",
+            "columnName": "cur_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "toName",
+            "columnName": "to_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "location",
+            "columnName": "location",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "etaText",
+            "columnName": "eta_text",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "courierName",
+            "columnName": "courier_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "courierPhone",
+            "columnName": "courier_phone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isLoop",
+            "columnName": "is_loop",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tracesJson",
+            "columnName": "traces_json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "predictedJson",
+            "columnName": "predicted_json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastQueriedAt",
+            "columnName": "last_queried_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSuccessAt",
+            "columnName": "last_success_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastErrorCode",
+            "columnName": "last_error_code",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_express_history_is_pinned_last_success_at",
+            "unique": false,
+            "columnNames": [
+              "is_pinned",
+              "last_success_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_express_history_is_pinned_last_success_at` ON `${TABLE_NAME}` (`is_pinned`, `last_success_at`)"
+          },
+          {
+            "name": "index_express_history_last_success_at",
+            "unique": false,
+            "columnNames": [
+              "last_success_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_express_history_last_success_at` ON `${TABLE_NAME}` (`last_success_at`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e32c850e501c794448f7dbc16a2740aa')"
+    ]
+  }
+}

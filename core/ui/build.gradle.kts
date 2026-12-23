@@ -44,6 +44,8 @@ androidComponents.finalizeDsl { android ->
         // 不能和国内渠道共用同签名 stub,否则两类渠道会被同一个 no-op 吞掉
         listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/nogms/java")
+            getByName(flavor).kotlin.directories.add("src/cn/java")
+            getByName(flavor).res.directories.add("src/cn/res")
         }
     }
 }

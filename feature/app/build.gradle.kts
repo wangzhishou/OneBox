@@ -26,6 +26,14 @@ plugins {
 
 android.namespace = "com.wanbaohe.app"
 
+androidComponents.finalizeDsl { android ->
+    android.sourceSets {
+        listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+            getByName(flavor).kotlin.directories.add("src/cn/java")
+        }
+    }
+}
+
 dependencies {
 
     implementation(projects.core.camera)
@@ -157,6 +165,10 @@ dependencies {
     implementation(projects.feature.a2ui)
     implementation(projects.core.network)
     implementation(projects.core.storage)
+
+    listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+        add("${flavor}Implementation", projects.feature.express)
+    }
 
     implementation(libs.androidx.window)
 }

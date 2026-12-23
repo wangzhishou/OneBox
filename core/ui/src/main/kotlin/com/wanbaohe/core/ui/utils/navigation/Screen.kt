@@ -94,7 +94,7 @@ sealed class Screen(
     val canonicalName: String by lazy { canonicalName() }
     val slug: String by lazy { slug() }
 
-    val icon: ImageVector? by lazy { icon() }
+    open val icon: ImageVector? by lazy { icon() }
 
     val twoToneIcon: ImageVector? by lazy { twoToneIcon() }
 

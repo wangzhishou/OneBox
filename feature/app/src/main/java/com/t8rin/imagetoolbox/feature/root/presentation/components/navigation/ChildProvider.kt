@@ -199,6 +199,7 @@ class ChildProvider @Inject constructor(
     internal val imageFactories: Provider<ImageNavigationFactories>,
     internal val lifeFactories: Provider<LifeNavigationFactories>,
     internal val demoScreenProvider: DemoScreenProvider,
+    internal val flavorChildProviders: Set<@JvmSuppressWildcards FlavorChildProvider>,
 
 ) {
     init {
@@ -1828,15 +1829,26 @@ class ChildProvider @Inject constructor(
         )
 
             else -> {
-                // 兜底：未映射的屏幕不再抛异常（会触发全局崩溃层），记录日志后回首页。
-                // 新增 Screen 时请在上方补显式分支，避免悄悄降级。
-                "Unknown screen, fallback to home: $config".makeLog("ChildProvider")
-                createChild(
-                    config = Screen.NewApp(),
-                    componentContext = componentContext,
-                    appComponent = appComponent,
-                    loginComponent = loginComponent
-                )
+                val flavorChild = flavorChildProviders.firstNotNullOfOrNull { provider ->
+                    provider.create(
+                        config = config,
+                        componentContext = componentContext,
+                        onGoBack = ::navigateBack,
+                        onNavigate = ::navigateTo,
+                    )
+                }
+                if (flavorChild != null) {
+                    flavorChild
+                } else {
+                    // 兜底：未映射的屏幕不再抛异常（会触发全局崩溃层），记录日志后回首页。
+                    "Unknown screen, fallback to home: $config".makeLog("ChildProvider")
+                    createChild(
+                        config = Screen.NewApp(),
+                        componentContext = componentContext,
+                        appComponent = appComponent,
+                        loginComponent = loginComponent
+                    )
+                }
             }
         }
     }

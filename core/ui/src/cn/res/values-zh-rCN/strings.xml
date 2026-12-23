@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="express_screen_subtitle">物流轨迹追踪与本地包裹管理</string>
+    <string name="express_screen_title">快递查询</string>
+</resources>

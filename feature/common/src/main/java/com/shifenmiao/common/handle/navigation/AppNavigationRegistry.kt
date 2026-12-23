@@ -1720,12 +1720,24 @@ object AppNavigationRegistry {
             ),
         )
 
-    val screenTargets: List<AppNavigationTarget> by lazy {
+    @Volatile
+    private var cachedScreenTargets: List<AppNavigationTarget>? = null
+
+    val screenTargets: List<AppNavigationTarget>
+        get() {
+            cachedScreenTargets?.let { return it }
+            val extra = loadExtraAppNavigationTargetsOrNull()
+            val mergedTargets = mergeScreenTargets(extra.orEmpty())
+            if (extra != null) cachedScreenTargets = mergedTargets
+            return mergedTargets
+        }
+
+    private fun mergeScreenTargets(extra: List<AppNavigationTarget>): List<AppNavigationTarget> {
         // extraScreenTargets 在前，同名时以它的 screenBuilder 为准，但保留两边全部别名：
         // 否则 entries 里的类名别名（如 MarkTodoRouter）会被 distinctBy 丢掉，
         // onebox://screen/<类名> 就只能回退到 Screen.valueOf。
         val merged = LinkedHashMap<String, AppNavigationTarget>()
-        (extraScreenTargets + Screen.entries.map(::staticScreen)).forEach { target ->
+        (extraScreenTargets + extra + Screen.entries.map(::staticScreen)).forEach { target ->
             val existing = merged[target.routeKey]
             merged[target.routeKey] = if (existing == null) {
                 target
@@ -1733,13 +1745,11 @@ object AppNavigationRegistry {
                 existing.copy(aliases = (existing.aliases + target.aliases).distinct())
             }
         }
-        merged.values.toList()
+        return merged.values.toList()
     }
 
-    val allTargets: List<AppNavigationTarget> by lazy {
-        (screenTargets + actionTargets)
-            .distinctBy { it.canonicalName }
-    }
+    val allTargets: List<AppNavigationTarget>
+        get() = (screenTargets + actionTargets).distinctBy { it.canonicalName }
 
     // 搜索与 Agent 发现不暴露不支持入口；resolve 保留旧深链，由目标页统一降级。
     private fun AppNavigationTarget.isDiscoverable(): Boolean =

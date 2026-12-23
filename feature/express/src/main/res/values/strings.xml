@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_label_carrier">Carrier</string>
+    <string name="agent_tool_label_eta">Estimated arrival</string>
+    <string name="agent_tool_label_location">Location</string>
+    <string name="agent_tool_label_num">Tracking number</string>
+    <string name="agent_tool_label_route">Route</string>
+    <string name="agent_tool_label_status">Status</string>
+    <string name="agent_tool_latest_traces_header">Latest tracking events:</string>
+    <string name="agent_tool_list_express_description">Reads locally saved parcel history snapshots without network calls or point charges. Use when user asks about previously tracked parcels.</string>
+    <string name="agent_tool_list_express_empty">No matching parcel history saved locally. Ask the user for a tracking number and use query_express.</string>
+    <string name="agent_tool_list_express_param_filter">Optional filter: all (default), active, signed, or exception</string>
+    <string name="agent_tool_list_express_param_keyword">Optional keyword filter by number, note, or carrier</string>
+    <string name="agent_tool_list_express_param_limit">Max items to return (1–20, default 10)</string>
+    <string name="agent_tool_list_express_summary">Read locally saved parcel history for free without network</string>
+    <string name="agent_tool_list_express_tip">These are the latest locally saved snapshots. Tapping opens local details for free; use query_express only with user consent to refresh.</string>
+    <string name="agent_tool_list_express_title">Parcel history</string>
+    <string name="agent_tool_open_detail">View full timeline in OneBox (free)</string>
+    <string name="agent_tool_points_charged">%1$d points charged for this query</string>
+    <string name="agent_tool_query_express_description">Real-time parcel tracking that saves results to local history. Each successful query costs points (default 50), failures are free. Use only when the user explicitly asks to track or refresh a parcel; for saved history prefer list_express_history.</string>
+    <string name="agent_tool_query_express_err_carrier">Carrier could not be determined. Ask the user for the carrier or its code (e.g. yuantong).</string>
+    <string name="agent_tool_query_express_err_generic">This query failed and no points were charged. User can retry later or use the Tracking page manually.</string>
+    <string name="agent_tool_query_express_err_invalid_num">Invalid tracking number format (6–40 letters/digits). Ask the user to confirm it before calling again.</string>
+    <string name="agent_tool_query_express_err_login">The user is not signed in. Ask them to sign in to the app before retrying.</string>
+    <string name="agent_tool_query_express_err_no_result">No tracking info found (number may be wrong or not shipped yet). No points were charged. Verify details before retrying.</string>
+    <string name="agent_tool_query_express_err_phone">This carrier requires phone verification. Ask the user for their phone last 4 digits, then retry with the phone parameter.</string>
+    <string name="agent_tool_query_express_err_points">Insufficient points: %1$d points are required. Ask the user to top up or invite friends; do not retry automatically.</string>
+    <string name="agent_tool_query_express_err_rate">Rate limited or cooling down. Wait about a minute and let the user decide whether to retry. Do not retry in a loop.</string>
+    <string name="agent_tool_query_express_err_service">Tracking service is temporarily unavailable. Do not retry continuously.</string>
+    <string name="agent_tool_query_express_err_verify">Contact verification is incomplete. Ask the user to verify email or phone in the Profile tab.</string>
+    <string name="agent_tool_query_express_param_com">Optional carrier code (e.g. yuantong, shunfeng); auto-detected when omitted</string>
+    <string name="agent_tool_query_express_param_num">Tracking number (6–40 letters or digits)</string>
+    <string name="agent_tool_query_express_param_phone">Optional recipient/sender phone or last 4 digits (often required for SF, ZTO)</string>
+    <string name="agent_tool_query_express_param_to">Optional standard destination province/city/district to request estimated arrival</string>
+    <string name="agent_tool_query_express_summary">Query live parcel tracking via number. Login required; 50 points per successful query</string>
+    <string name="agent_tool_query_express_title">Track parcel</string>
+    <string name="carrier_4px">4PX Express</string>
+    <string name="carrier_baishi">Best Express</string>
+    <string name="carrier_debang">Deppon Express</string>
+    <string name="carrier_dhl_cn">DHL China</string>
+    <string name="carrier_dhl_global">DHL Global</string>
+    <string name="carrier_ems">EMS</string>
+    <string name="carrier_fedex">FedEx</string>
+    <string name="carrier_guotong">Guotong Express</string>
+    <string name="carrier_jd">JD Logistics</string>
+    <string name="carrier_jt">J&amp;T Express</string>
+    <string name="carrier_kuayue">KYE Express</string>
+    <string name="carrier_post">China Post</string>
+    <string name="carrier_sf_freight">SF Freight</string>
+    <string name="carrier_shentong">STO Express</string>
+    <string name="carrier_shunfeng">SF Express</string>
+    <string name="carrier_tnt">TNT</string>
+    <string name="carrier_ups">UPS</string>
+    <string name="carrier_yanwen">Yanwen Logistics</string>
+    <string name="carrier_yt_intl">YTO International</string>
+    <string name="carrier_yuantong">YTO Express</string>
+    <string name="carrier_yunda">Yunda Express</string>
+    <string name="carrier_zhaijisong">ZJS Express</string>
+    <string name="carrier_zhongtong">ZTO Express</string>
+    <string name="express_action_copy_num">Copy tracking number</string>
+    <string name="express_action_delete">Delete record</string>
+    <string name="express_action_edit_note">Edit note</string>
+    <string name="express_action_pin">Pin parcel</string>
+    <string name="express_action_query">Track</string>
+    <string name="express_action_refresh">Refresh</string>
+    <string name="express_action_share">Share progress</string>
+    <string name="express_action_unpin">Unpin parcel</string>
+    <string name="express_auto_carrier">Auto detect</string>
+    <string name="express_call_courier">Call courier</string>
+    <string name="express_cancel">Cancel</string>
+    <string name="express_carrier_search_hint">Search name or code, e.g. SF, YTO</string>
+    <string name="express_choose_carrier_action">Select</string>
+    <string name="express_clear_history">Clear history</string>
+    <string name="express_clipboard_empty">Clipboard is empty</string>
+    <string name="express_clipboard_no_number">No tracking number found in clipboard</string>
+    <string name="express_copied">Tracking number copied</string>
+    <string name="express_copy_number">Copy number</string>
+    <string name="express_cost_note">%1$d pts per query · History is free</string>
+    <string name="express_count_active_short">%1$d active</string>
+    <string name="express_count_delivering_short">%1$d delivering</string>
+    <string name="express_count_exception_short">%1$d exception</string>
+    <string name="express_count_total_short">%1$d total</string>
+    <string name="express_delete_confirm_again">Tap again to confirm delete</string>
+    <string name="express_description">Track parcel routes and manage local parcel history</string>
+    <string name="express_detail_missing">Local record for this parcel was not found</string>
+    <string name="express_empty_subtitle">Paste a number for auto carrier detection or scan the barcode</string>
+    <string name="express_empty_title">Every mile, accounted for</string>
+    <string name="express_err_carrier_required">Carrier not recognized. Please choose one manually.</string>
+    <string name="express_err_contact_verify">Please verify your email or phone number first</string>
+    <string name="express_err_cooldown_short">Too many requests. Please refresh shortly.</string>
+    <string name="express_err_feature_disabled">Parcel tracking is currently unavailable</string>
+    <string name="express_err_generic">Query failed. Please try again later.</string>
+    <string name="express_err_invalid_number">Invalid tracking number format (6–40 letters or digits)</string>
+    <string name="express_err_invalid_params">Invalid tracking number or phone format. Please check and retry.</string>
+    <string name="express_err_login_required">Please sign in to track parcels</string>
+    <string name="express_err_network">Network connection failed. Check your connection.</string>
+    <string name="express_err_no_result">No tracking info yet. Check the number or wait for pickup.</string>
+    <string name="express_err_phone_required">Sender/recipient phone number or last 4 digits required</string>
+    <string name="express_err_rate_limited">Too many requests. Please try again later.</string>
+    <string name="express_err_service_unavailable">Tracking service is busy. Please try again later.</string>
+    <string name="express_err_unsupported_com">Unsupported carrier. Please select a carrier manually.</string>
+    <string name="express_estimated_node">Estimated</string>
+    <string name="express_eta_format">Est. arrival: %1$s (estimated)</string>
+    <string name="express_filter_active">Active</string>
+    <string name="express_filter_all">All</string>
+    <string name="express_filter_empty">No parcels under this filter</string>
+    <string name="express_filter_exception">Exception</string>
+    <string name="express_filter_signed">Signed</string>
+    <string name="express_history_cleared">History cleared</string>
+    <string name="express_input_placeholder">Enter or paste tracking number</string>
+    <string name="express_more_actions">More options</string>
+    <string name="express_no_points">Not enough points. Top up or invite friends to earn points.</string>
+    <string name="express_note_input_hint">e.g. Gift for Mom, office sample (optional)</string>
+    <string name="express_note_sheet_title">Parcel note</string>
+    <string name="express_paste_action">Paste number</string>
+    <string name="express_phone_confirm_query">Verify &amp; track</string>
+    <string name="express_phone_input_hint">Last 4 digits or full phone number</string>
+    <string name="express_phone_invalid_hint">Enter 4–15 digits</string>
+    <string name="express_phone_sheet_desc">Carriers like SF and ZTO require a phone number. Enter the full number or last 4 digits; only the last 4 are stored locally.</string>
+    <string name="express_phone_sheet_title">Phone verification required</string>
+    <string name="express_popular_carriers">Popular carriers</string>
+    <string name="express_predicted_section">Estimated waypoints</string>
+    <string name="express_refresh_cooldown_format">Refresh in %1$ds</string>
+    <string name="express_refresh_cost_note">%1$d pts per manual refresh · Free on failure</string>
+    <string name="express_refresh_failed_short">Refresh failed</string>
+    <string name="express_route_dest_fallback">Destination</string>
+    <string name="express_route_origin_fallback">Origin</string>
+    <string name="express_save_action">Save</string>
+    <string name="express_scan_waybill">Scan waybill barcode</string>
+    <string name="express_select_carrier_title">Select carrier</string>
+    <string name="express_stage_delivery">Out for delivery</string>
+    <string name="express_stage_picked">Picked up</string>
+    <string name="express_stage_transit">In transit / Customs</string>
+    <string name="express_status_customs">Customs clearance</string>
+    <string name="express_status_customs_done">Customs cleared</string>
+    <string name="express_status_customs_pending">Awaiting customs</string>
+    <string name="express_status_customs_problem">Customs issue</string>
+    <string name="express_status_delivering">Delivering</string>
+    <string name="express_status_in_transit">In transit</string>
+    <string name="express_status_ordered">Order placed</string>
+    <string name="express_status_picked_up">Picked up</string>
+    <string name="express_status_problem">Exception</string>
+    <string name="express_status_redirect">Redirected</string>
+    <string name="express_status_returned">Returned / Refused</string>
+    <string name="express_status_returning">Returning</string>
+    <string name="express_status_signed">Signed</string>
+    <string name="express_status_signed_cabinet">Signed at locker</string>
+    <string name="express_status_signed_proxy">Signed by proxy</string>
+    <string name="express_status_station">Ready for pickup</string>
+    <string name="express_status_waiting_pickup">Awaiting pickup</string>
+    <string name="express_title">Parcel Tracking</string>
+    <string name="express_today">Today</string>
+    <string name="express_traces_count">Tracking timeline (%1$d)</string>
+    <string name="express_traces_empty">No detailed tracking events yet</string>
+    <string name="express_undo">Undo</string>
+    <string name="express_updated_at_format">Updated %1$s</string>
+    <string-array name="agent_tool_list_express_examples">
+        <item>Which parcels did I track?</item>
+        <item>Show my active parcels from history</item>
+        <item>What was the last status of my parcel?</item>
+    </string-array>
+    <string-array name="agent_tool_list_express_keywords">
+        <item>parcel history</item>
+        <item>tracked parcels</item>
+        <item>shipping history</item>
+        <item>快递历史</item>
+    </string-array>
+    <string-array name="agent_tool_query_express_examples">
+        <item>Track parcel YT25569986666541</item>
+        <item>Where is my SF Express package?</item>
+        <item>Refresh the logistics of my last parcel</item>
+    </string-array>
+    <string-array name="agent_tool_query_express_keywords">
+        <item>express</item>
+        <item>parcel</item>
+        <item>tracking</item>
+        <item>shipment</item>
+        <item>delivery</item>
+        <item>物流</item>
+        <item>快递</item>
+    </string-array>
+</resources>

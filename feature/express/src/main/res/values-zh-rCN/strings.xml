@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_label_carrier">快递公司</string>
+    <string name="agent_tool_label_eta">预计送达（预估）</string>
+    <string name="agent_tool_label_location">当前位置</string>
+    <string name="agent_tool_label_num">快递单号</string>
+    <string name="agent_tool_label_route">路线</string>
+    <string name="agent_tool_label_status">当前状态</string>
+    <string name="agent_tool_latest_traces_header">最近物流节点：</string>
+    <string name="agent_tool_list_express_description">查看本机已保存的快递查询历史与最近一次物流快照，不联网、不扣积分。用于用户问「我之前查过哪些快递」「那个包裹上次到哪了」等场景。</string>
+    <string name="agent_tool_list_express_empty">本地暂无匹配的快递历史记录。可询问用户单号后使用 query_express 查询。</string>
+    <string name="agent_tool_list_express_param_filter">可选筛选：all（默认全部）、active（进行中）、signed（已签收）、exception（异常）</string>
+    <string name="agent_tool_list_express_param_keyword">可选关键词，按单号、备注或公司筛选</string>
+    <string name="agent_tool_list_express_param_limit">最多返回条数，1–20，默认 10</string>
+    <string name="agent_tool_list_express_summary">读取本地保存的包裹历史快照，免费不联网</string>
+    <string name="agent_tool_list_express_tip">以上为本地最近一次成功查询的快照，点击条目可免费查看完整本地轨迹；如需实时刷新请征得用户同意后用 query_express。</string>
+    <string name="agent_tool_list_express_title">快递历史记录</string>
+    <string name="agent_tool_open_detail">在万宝盒中查看完整轨迹（免费）</string>
+    <string name="agent_tool_points_charged">本次查询已消耗 %1$d 积分</string>
+    <string name="agent_tool_query_express_description">实时查询快递物流轨迹与当前状态，并保存到本地快递历史。每次成功查询消耗积分（默认 50），查询失败不扣分；仅在用户明确要求查询/刷新包裹时使用，查看历史请优先用 list_express_history。</string>
+    <string name="agent_tool_query_express_err_carrier">无法确定快递公司编码 com，请向用户确认快递公司或提供公司编码（如 yuantong）后重试。</string>
+    <string name="agent_tool_query_express_err_generic">本次查询未成功且未扣积分，可稍后重试或让用户在快递查询页手动确认。</string>
+    <string name="agent_tool_query_express_err_invalid_num">单号格式不正确，应为 6–40 位字母或数字，请向用户核对后再调用。</string>
+    <string name="agent_tool_query_express_err_login">用户尚未登录快递查询账号，请先引导用户在 App 内登录后再试。</string>
+    <string name="agent_tool_query_express_err_no_result">暂未查询到物流信息，可能单号有误或快递尚未揽收。本次未扣积分，请核对单号或快递公司后再决定。</string>
+    <string name="agent_tool_query_express_err_phone">该快递公司（如顺丰、中通）需要收/寄件人手机号或后四位验证。请向用户询问手机号后四位，然后带上 phone 参数重新调用。</string>
+    <string name="agent_tool_query_express_err_points">积分不足，本次查询需要 %1$d 积分。请引导用户充值或邀请好友获取积分，不要重复调用本工具。</string>
+    <string name="agent_tool_query_express_err_rate">查询过于频繁或触发限流，请等待约 1 分钟后再由用户决定是否重试，不要连续重试。</string>
+    <string name="agent_tool_query_express_err_service">快递查询服务暂时不可用或正在维护，请稍后再试，不要连续重试。</string>
+    <string name="agent_tool_query_express_err_verify">账号未完成邮箱或手机号核验，请引导用户前往「我的」页面完成联系方式验证。</string>
+    <string name="agent_tool_query_express_param_com">可选，快递公司编码（如 yuantong、shunfeng）；不填自动识别</string>
+    <string name="agent_tool_query_express_param_num">快递单号（6–40 位字母数字）</string>
+    <string name="agent_tool_query_express_param_phone">可选，收/寄件人手机号或后四位（顺丰、中通通常必填）</string>
+    <string name="agent_tool_query_express_param_to">可选，标准省市区目的地（如 江苏省南京市玄武区），填写后尝试获取预计送达</string>
+    <string name="agent_tool_query_express_summary">通过单号实时查询物流轨迹，需登录，每次成功查询扣 50 积分</string>
+    <string name="agent_tool_query_express_title">查询快递物流</string>
+    <string name="carrier_4px">递四方</string>
+    <string name="carrier_baishi">百世快递</string>
+    <string name="carrier_debang">德邦快递</string>
+    <string name="carrier_dhl_cn">DHL 中国</string>
+    <string name="carrier_dhl_global">DHL 全球</string>
+    <string name="carrier_ems">EMS</string>
+    <string name="carrier_fedex">FedEx 联邦快递</string>
+    <string name="carrier_guotong">国通快递</string>
+    <string name="carrier_jd">京东物流</string>
+    <string name="carrier_jt">极兔速递</string>
+    <string name="carrier_kuayue">跨越速运</string>
+    <string name="carrier_post">邮政包裹</string>
+    <string name="carrier_sf_freight">顺丰快运</string>
+    <string name="carrier_shentong">申通快递</string>
+    <string name="carrier_shunfeng">顺丰速运</string>
+    <string name="carrier_tnt">TNT</string>
+    <string name="carrier_ups">UPS</string>
+    <string name="carrier_yanwen">燕文物流</string>
+    <string name="carrier_yt_intl">圆通国际</string>
+    <string name="carrier_yuantong">圆通速递</string>
+    <string name="carrier_yunda">韵达快递</string>
+    <string name="carrier_zhaijisong">宅急送</string>
+    <string name="carrier_zhongtong">中通快递</string>
+    <string name="express_action_copy_num">复制快递单号</string>
+    <string name="express_action_delete">删除记录</string>
+    <string name="express_action_edit_note">修改备注</string>
+    <string name="express_action_pin">置顶包裹</string>
+    <string name="express_action_query">查询</string>
+    <string name="express_action_refresh">刷新</string>
+    <string name="express_action_share">分享物流进度</string>
+    <string name="express_action_unpin">取消置顶</string>
+    <string name="express_auto_carrier">自动识别</string>
+    <string name="express_call_courier">联系快递员</string>
+    <string name="express_cancel">取消</string>
+    <string name="express_carrier_search_hint">搜索名称、编码或简称，如 SF、圆通</string>
+    <string name="express_choose_carrier_action">选择公司</string>
+    <string name="express_clear_history">清空历史</string>
+    <string name="express_clipboard_empty">剪贴板为空</string>
+    <string name="express_clipboard_no_number">未识别出有效快递单号</string>
+    <string name="express_copied">单号已复制</string>
+    <string name="express_copy_number">复制单号</string>
+    <string name="express_cost_note">每次查询 %1$d 积分 · 查看历史免费</string>
+    <string name="express_count_active_short">%1$d 在途</string>
+    <string name="express_count_delivering_short">%1$d 派送中</string>
+    <string name="express_count_exception_short">%1$d 异常</string>
+    <string name="express_count_total_short">共 %1$d 件</string>
+    <string name="express_delete_confirm_again">再点一次确认删除</string>
+    <string name="express_description">查询快递物流轨迹、预计到达与本地包裹历史</string>
+    <string name="express_detail_missing">未找到该包裹的本地记录</string>
+    <string name="express_empty_subtitle">粘贴单号自动识别公司，扫码面单条码也能查</string>
+    <string name="express_empty_title">每一次出发，都有迹可循</string>
+    <string name="express_err_carrier_required">未能自动确认快递公司，请手动选择后再查询</string>
+    <string name="express_err_contact_verify">请先完成邮箱或手机号核验后再查询</string>
+    <string name="express_err_cooldown_short">查询太频繁，请稍后再刷新</string>
+    <string name="express_err_feature_disabled">快递查询服务暂未开放</string>
+    <string name="express_err_generic">查询失败，请稍后重试</string>
+    <string name="express_err_invalid_number">单号格式不正确，应为 6–40 位字母或数字</string>
+    <string name="express_err_invalid_params">快递单号或手机号格式不正确，请检查后重试</string>
+    <string name="express_err_login_required">请先登录后再查询快递</string>
+    <string name="express_err_network">网络连接异常，请检查网络后重试</string>
+    <string name="express_err_no_result">暂未查到物流信息，请确认单号正确或包裹尚未揽收</string>
+    <string name="express_err_phone_required">该快递需要收/寄件人手机号或后四位验证</string>
+    <string name="express_err_rate_limited">查询请求过于频繁，请稍后再试</string>
+    <string name="express_err_service_unavailable">快递查询服务繁忙，请稍后再试</string>
+    <string name="express_err_unsupported_com">未识别或不支持的快递公司，请手动选择快递公司</string>
+    <string name="express_estimated_node">预估</string>
+    <string name="express_eta_format">预计送达：%1$s（预估）</string>
+    <string name="express_filter_active">进行中</string>
+    <string name="express_filter_all">全部</string>
+    <string name="express_filter_empty">当前筛选下没有包裹</string>
+    <string name="express_filter_exception">异常</string>
+    <string name="express_filter_signed">已签收</string>
+    <string name="express_history_cleared">已清空快递历史</string>
+    <string name="express_input_placeholder">输入或粘贴快递单号</string>
+    <string name="express_more_actions">更多操作</string>
+    <string name="express_no_points">积分不足，请充值或邀请好友获取积分</string>
+    <string name="express_note_input_hint">如：给妈妈的礼物、公司样品（选填）</string>
+    <string name="express_note_sheet_title">包裹备注</string>
+    <string name="express_paste_action">粘贴单号</string>
+    <string name="express_phone_confirm_query">验证并查询</string>
+    <string name="express_phone_input_hint">输入手机号后 4 位或完整手机号</string>
+    <string name="express_phone_invalid_hint">请输入 4–15 位数字</string>
+    <string name="express_phone_sheet_desc">顺丰、中通等快递需验证收/寄件人手机号。支持仅填后四位，本地只保存尾号 4 位，不落完整手机号。</string>
+    <string name="express_phone_sheet_title">补充手机号验证</string>
+    <string name="express_popular_carriers">常用快递</string>
+    <string name="express_predicted_section">预估途经节点</string>
+    <string name="express_refresh_cooldown_format">%1$d 秒后可刷新</string>
+    <string name="express_refresh_cost_note">手动刷新每次 %1$d 积分，失败不扣</string>
+    <string name="express_refresh_failed_short">刷新未成功</string>
+    <string name="express_route_dest_fallback">目的地</string>
+    <string name="express_route_origin_fallback">始发地</string>
+    <string name="express_save_action">保存</string>
+    <string name="express_scan_waybill">扫码面单条码</string>
+    <string name="express_select_carrier_title">选择快递公司</string>
+    <string name="express_stage_delivery">派送 / 签收</string>
+    <string name="express_stage_picked">揽收</string>
+    <string name="express_stage_transit">运输 / 清关</string>
+    <string name="express_status_customs">清关中</string>
+    <string name="express_status_customs_done">已清关</string>
+    <string name="express_status_customs_pending">待清关</string>
+    <string name="express_status_customs_problem">清关异常</string>
+    <string name="express_status_delivering">派送中</string>
+    <string name="express_status_in_transit">运输中</string>
+    <string name="express_status_ordered">已下单</string>
+    <string name="express_status_picked_up">已揽收</string>
+    <string name="express_status_problem">物流异常</string>
+    <string name="express_status_redirect">转投中</string>
+    <string name="express_status_returned">退件/拒收</string>
+    <string name="express_status_returning">退回中</string>
+    <string name="express_status_signed">已签收</string>
+    <string name="express_status_signed_cabinet">入柜/站签收</string>
+    <string name="express_status_signed_proxy">代签收</string>
+    <string name="express_status_station">驿站/柜待取</string>
+    <string name="express_status_waiting_pickup">待揽收</string>
+    <string name="express_title">快递查询</string>
+    <string name="express_today">今天</string>
+    <string name="express_traces_count">物流轨迹（%1$d）</string>
+    <string name="express_traces_empty">暂无物流轨迹明细</string>
+    <string name="express_undo">撤销</string>
+    <string name="express_updated_at_format">更新于 %1$s</string>
+    <string-array name="agent_tool_list_express_examples">
+        <item>我查过哪些快递</item>
+        <item>我那个还在途的包裹有哪些</item>
+        <item>最近查的快递上次更新到哪了</item>
+    </string-array>
+    <string-array name="agent_tool_list_express_keywords">
+        <item>快递历史</item>
+        <item>包裹记录</item>
+        <item>查过的快递</item>
+        <item>历史包裹</item>
+    </string-array>
+    <string-array name="agent_tool_query_express_examples">
+        <item>帮我查一下快递 YT25569986666541</item>
+        <item>这个顺丰单号现在到哪了</item>
+        <item>刷新一下我刚查的包裹物流</item>
+    </string-array>
+    <string-array name="agent_tool_query_express_keywords">
+        <item>快递</item>
+        <item>查快递</item>
+        <item>物流</item>
+        <item>包裹</item>
+        <item>单号</item>
+        <item>快递100</item>
+    </string-array>
+</resources>

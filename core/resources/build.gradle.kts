@@ -49,6 +49,14 @@ android {
     }
 }
 
+androidComponents.finalizeDsl { android ->
+    android.sourceSets {
+        listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+            getByName(flavor).kotlin.directories.add("src/cn/java")
+        }
+    }
+}
+
 dependencies {
     implementation(libs.material)
     // 「更多」等自绘入口的内容改用系统图标（见 icons/line/LineMore.kt），

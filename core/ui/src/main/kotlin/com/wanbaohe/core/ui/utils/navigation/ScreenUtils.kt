@@ -818,7 +818,9 @@ internal object ScreenConstantsImpl : ScreenConstants {
                 "Filter", "filter" -> return Filter()
                 else -> {
                     return entries.find {
-                        it.simpleName().equals(path, ignoreCase = true)
+                        it.simpleName().equals(path, ignoreCase = true) ||
+                            it.routeKey.equals(path, ignoreCase = true) ||
+                            it.name.equals(path, ignoreCase = true)
                     } ?: NewApp()
                 }
             }
@@ -829,8 +831,17 @@ internal object ScreenConstantsImpl : ScreenConstants {
 
     }
 
-    override val typedEntries by lazy {
-        listOf(
+    @Volatile
+    private var cachedTypedEntries: List<ScreenGroup>? = null
+
+    override val typedEntries: List<ScreenGroup>
+        get() {
+            cachedTypedEntries?.let { return it }
+            val extra = loadExtraScreenEntriesOrNull() ?: return buildTypedEntries(emptyList())
+            return buildTypedEntries(extra).also { cachedTypedEntries = it }
+        }
+
+    private fun buildTypedEntries(extraScreens: List<Screen>): List<ScreenGroup> = listOf(
             ScreenGroup(
                 entries = listOf(
                     Screen.FileTransfer(),
@@ -896,7 +907,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                 baseIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
             ),
             ScreenGroup(
-                entries = listOf(
+                entries = (listOf(
                     PickColorFromImage(),
                     Compare(),
                     ImagePreview(),
@@ -969,7 +980,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.VideoTools(),
                     Screen.VoiceStudio(),
                     Screen.TextStudio(),
-                ).filterNot {
+                ) + extraScreens).filterNot {
                     it is Screen.ProductRanking && FlavorType.fromName().isOverseas
                 },
                 title = R.string.tools,
@@ -977,11 +988,10 @@ internal object ScreenConstantsImpl : ScreenConstants {
                 baseIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Toolbox
             )
         )
-    }
 
-    override val entries by lazy {
-        typedEntries.flatMap { it.entries }.sortedBy { it.id }
-    }
+    override val entries: List<Screen>
+        get() = typedEntries.flatMap { it.entries }.sortedBy { it.id }
 
-    override val FEATURES_COUNT = 87
+    override val FEATURES_COUNT: Int
+        get() = 87 + (loadExtraScreenEntriesOrNull()?.size ?: 0)
 }

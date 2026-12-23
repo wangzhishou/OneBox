@@ -25,6 +25,14 @@ plugins {
 
 android.namespace = "com.shifenmiao.database"
 
+androidComponents.finalizeDsl { android ->
+    android.sourceSets {
+        listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+            getByName(flavor).kotlin.directories.add("src/cn/java")
+        }
+    }
+}
+
 // 在现有的plugins和dependencies之间添加此配置块
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
