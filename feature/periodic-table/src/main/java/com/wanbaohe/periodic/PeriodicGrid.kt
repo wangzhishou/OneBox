@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.sin
@@ -87,7 +88,8 @@ internal class TableCamera(private val scope: CoroutineScope) {
         travel?.cancel()
         val from = pan
         val start = scale
-        travel = scope.launch {
+        // componentScope 只有 Dispatchers.Main,缺少 animate 所需的 MonotonicFrameClock,须切到 Compose 的 UI 调度器
+        travel = scope.launch(AndroidUiDispatcher.Main) {
             animate(0f, 1f, animationSpec = tween(320)) { t, _ ->
                 move(start + (zoom - start) * t, from + (destination - from) * t)
             }
