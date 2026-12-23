@@ -397,6 +397,9 @@ fun ChatContent(
                 onShowToolCenter = {
                     showToolCenter = true
                 },
+                onOpenFileBrowser = { uri ->
+                    onNavigate(Screen.FileBrowser(initialUri = uri))
+                },
                 onImagePreview = { uri ->
                     onNavigate(
                         Screen.ImageViewer(

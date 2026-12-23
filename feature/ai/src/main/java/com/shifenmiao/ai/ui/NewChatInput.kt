@@ -53,6 +53,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -73,6 +74,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.shifenmiao.ai.chat.NewTextInputField
 import com.shifenmiao.ai.component.AIChatComponent
@@ -109,6 +114,7 @@ import com.wanbaohe.base.ui.icon.IconRegistry
 import com.wanbaohe.core.ui.utils.content_pickers.FileType
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFolderPicker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
@@ -127,6 +133,8 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
+import com.t8rin.imagetoolbox.core.data.workspace.ActiveWorkspaceInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
@@ -146,6 +154,7 @@ fun NewChatInput(
     onChatModeSelected: (AIChatMode) -> Unit,
     enabledToolCount: Int = 0,
     onShowToolCenter: () -> Unit = {},
+    onOpenFileBrowser: (Uri?) -> Unit = {},
     onSendMessage: () -> Unit = {},
     onImagePreview: (Uri) -> Unit = {}
 ) {
@@ -159,6 +168,21 @@ fun NewChatInput(
     val keyboardController = LocalSoftwareKeyboardController.current
     val coroutineScope = rememberCoroutineScope()
     var showUnavailableEngineDialog by remember { mutableStateOf(false) }
+    var showWorkspaceSheet by remember { mutableStateOf(false) }
+    val activeWorkspace by chatInputComponent.activeWorkspace.collectAsState()
+    val recentWorkspaceFolders by chatInputComponent.recentWorkspaceFolders.collectAsState(initial = emptyList())
+    val defaultWorkspace = remember(activeWorkspace) { chatInputComponent.defaultWorkspaceInfo() }
+    val isAgentMode = conversation.value.resolveChatMode(chatMode) != AIChatMode.CHAT
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                chatInputComponent.refreshWorkspaceStatus()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     // 将文件/相册/拍照 launcher 提升到常驻作用域，避免关闭「+」BottomSheet 时反注册导致丢回调
     val imagePicker = rememberFilePicker(
@@ -185,6 +209,12 @@ fun NewChatInput(
             chatInputComponent.addAttachment(uri, mimeType)
         }
     }
+    val workspaceFolderPicker = rememberFolderPicker(
+        onFailure = {},
+        onSuccess = { uri ->
+            chatInputComponent.selectWorkspaceFolder(uri)
+        }
+    )
 
     val eventHandler = remember(
         chatUIState,
@@ -254,6 +284,14 @@ fun NewChatInput(
                 chatUIState = chatUIState,
                 eventHandler = eventHandler,
                 chatInputComponent = chatInputComponent,
+                isAgentMode = isAgentMode,
+                activeWorkspace = activeWorkspace,
+                onWorkspaceClick = {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                    chatInputComponent.refreshWorkspaceStatus()
+                    showWorkspaceSheet = true
+                },
                 onOpenMoreSheet = openMoreSheet,
                 onImagePreview = onImagePreview,
             )
@@ -287,6 +325,11 @@ fun NewChatInput(
                     chatInputComponent.hideInputMore()
                     onShowToolCenter()
                 },
+                onShowWorkspaceSelector = {
+                    chatInputComponent.hideInputMore()
+                    chatInputComponent.refreshWorkspaceStatus()
+                    showWorkspaceSheet = true
+                },
                 onPickImage = {
                     chatInputComponent.hideInputMore()
                     imagePicker.pickFile()
@@ -306,6 +349,35 @@ fun NewChatInput(
             )
         }
     }
+
+    WorkspaceSelectorSheet(
+        visible = showWorkspaceSheet,
+        activeWorkspace = activeWorkspace,
+        defaultWorkspace = defaultWorkspace,
+        recentFolders = recentWorkspaceFolders,
+        inspectUri = chatInputComponent::inspectWorkspaceUri,
+        onSelectDefault = {
+            chatInputComponent.resetWorkspaceToDefault()
+            showWorkspaceSheet = false
+        },
+        onSelectRecent = { entity, info ->
+            showWorkspaceSheet = false
+            if (info.hasWriteAccess) {
+                chatInputComponent.selectWorkspaceFolder(entity.uri.toUri())
+            } else {
+                workspaceFolderPicker.pickFolder()
+            }
+        },
+        onPickNewFolder = {
+            showWorkspaceSheet = false
+            workspaceFolderPicker.pickFolder()
+        },
+        onOpenFileBrowser = {
+            showWorkspaceSheet = false
+            onOpenFileBrowser(activeWorkspace.uri.toUri())
+        },
+        onDismiss = { showWorkspaceSheet = false },
+    )
 
     // 全屏写作态：用 ModalBottomSheet 占满屏幕
     if (inputState.value.isExpanded) {
@@ -379,6 +451,9 @@ private fun StandardInputSection(
     chatUIState: ChatUIState,
     eventHandler: ChatInputEventHandler,
     chatInputComponent: ChatInputComponent,
+    isAgentMode: Boolean,
+    activeWorkspace: ActiveWorkspaceInfo,
+    onWorkspaceClick: () -> Unit,
     onOpenMoreSheet: () -> Unit,
     onImagePreview: (Uri) -> Unit,
 ) {
@@ -473,9 +548,9 @@ private fun StandardInputSection(
                 }
             }
         },
-        // 两行展开态顶部：多行/长文时显示「清空（左上）+ 放大（右上）」；有附件或提示词时内嵌其下
+        // 两行展开态顶部：Agent 模式下左侧展示工作目录胶囊，右侧为「清空图标 + 放大图标」；有附件或提示词时内嵌其下
         expandedTopContent = { lineCount ->
-            val showTopActionRow = lineCount >= 2 || showClear
+            val showTopActionRow = isAgentMode || lineCount >= 2 || showClear
             if (showTopActionRow || hasAttachments || hasSelectedPrompt) {
                 Column(
                     modifier = Modifier
@@ -489,32 +564,50 @@ private fun StandardInputSection(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            if (!textEmpty && !isLoading) {
-                                Text(
-                                    text = stringResource(R.string.clear),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .clip(ThemeCorners(8.dp))
-                                        .clickable { chatInputComponent.clearInputText() }
-                                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                            if (isAgentMode) {
+                                WorkspaceIndicatorPill(
+                                    workspace = activeWorkspace,
+                                    onClick = onWorkspaceClick,
                                 )
                             } else {
                                 Spacer(modifier = Modifier.width(1.dp))
                             }
-                            Box(
-                                modifier = Modifier
-                                    .clip(ThemeCorners(999.dp))
-                                    .clickable(onClick = eventHandler.toggleExpand)
-                                    .padding(6.dp),
-                                contentAlignment = Alignment.Center,
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreen,
-                                    contentDescription = stringResource(R.string.create_ai_agent_expand),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
+                                if (!textEmpty && !isLoading) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(ThemeCorners(999.dp))
+                                            .clickable { chatInputComponent.clearInputText() }
+                                            .padding(6.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteOutline,
+                                            contentDescription = stringResource(R.string.clear),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                                if (lineCount >= 2 || showClear || isAgentMode) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(ThemeCorners(999.dp))
+                                            .clickable(onClick = eventHandler.toggleExpand)
+                                            .padding(6.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreen,
+                                            contentDescription = stringResource(R.string.create_ai_agent_expand),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

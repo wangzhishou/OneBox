@@ -3026,4 +3026,12 @@
     <string name="stepper_increase">Increase</string>
     <string name="webview_nothing_to_copy">Nothing to copy</string>
     <string name="emoji_picker_title">Select emoji</string>
+    <string name="ai_workspace_select_title">Workspace Folder</string>
+    <string name="ai_workspace_section_default">Default Workspace</string>
+    <string name="ai_workspace_section_recent">Recent Folders</string>
+    <string name="ai_workspace_status_writable">Writable</string>
+    <string name="ai_workspace_status_read_only">Read-only</string>
+    <string name="ai_workspace_status_needs_permission">Needs access</string>
+    <string name="ai_workspace_open_file_browser">Open File Browser</string>
+    <string name="ai_workspace_pick_and_authorize">Choose &amp; Authorize</string>
 </resources>

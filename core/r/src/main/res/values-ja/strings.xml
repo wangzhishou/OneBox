@@ -2832,4 +2832,12 @@
     <string name="emoji_picker_title">絵文字を選択</string>
     <string name="ai_model_tier_rapid">高速</string>
     <string name="ai_model_tier_flagship">フラッグシップ</string>
+    <string name="ai_workspace_select_title">ワークスペースフォルダ</string>
+    <string name="ai_workspace_section_default">デフォルトのワークスペース</string>
+    <string name="ai_workspace_section_recent">最近のフォルダ</string>
+    <string name="ai_workspace_status_writable">読み書き可</string>
+    <string name="ai_workspace_status_read_only">読み取り専用</string>
+    <string name="ai_workspace_status_needs_permission">許可が必要</string>
+    <string name="ai_workspace_open_file_browser">ファイルブラウザを開く</string>
+    <string name="ai_workspace_pick_and_authorize">フォルダを選択して許可</string>
 </resources>

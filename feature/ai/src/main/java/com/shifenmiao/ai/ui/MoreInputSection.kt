@@ -68,6 +68,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBuild
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.Check
@@ -92,6 +93,7 @@ fun MoreInputSection(
     isChatMode: Boolean,
     enabledToolCount: Int = 0,
     onShowToolCenter: () -> Unit = {},
+    onShowWorkspaceSelector: () -> Unit = {},
     onPickImage: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
     onPickFile: () -> Unit = {},
@@ -280,6 +282,13 @@ fun MoreInputSection(
                             stringResource(R.string.ai_input_tools)
                         },
                         onClick = onShowToolCenter
+                    )
+                )
+                add(
+                    PanelAction(
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
+                        label = stringResource(R.string.ai_workspace_select_title),
+                        onClick = onShowWorkspaceSelector
                     )
                 )
             }

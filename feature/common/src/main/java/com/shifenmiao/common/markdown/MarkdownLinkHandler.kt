@@ -41,7 +41,10 @@ fun rememberInAppLinkHandler(): (String) -> Unit {
     return remember(navigator, uriHandler) {
         { url ->
             if (!navigator.navigate(url)) {
-                uriHandler.openUri(url)
+                // 避免原始 file:// URI 传给 AndroidUriHandler.openUri() 触发 FileUriExposedException
+                if (!url.startsWith("file://", ignoreCase = true)) {
+                    uriHandler.openUri(url)
+                }
             }
         }
     }

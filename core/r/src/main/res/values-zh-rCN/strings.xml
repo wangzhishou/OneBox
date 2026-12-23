@@ -2990,4 +2990,12 @@
     <string name="stepper_increase">增加</string>
     <string name="webview_nothing_to_copy">没有可复制的内容</string>
     <string name="emoji_picker_title">选择表情</string>
+    <string name="ai_workspace_select_title">工作目录</string>
+    <string name="ai_workspace_section_default">默认工作目录</string>
+    <string name="ai_workspace_section_recent">最近文件夹</string>
+    <string name="ai_workspace_status_writable">可读写</string>
+    <string name="ai_workspace_status_read_only">只读</string>
+    <string name="ai_workspace_status_needs_permission">需授权</string>
+    <string name="ai_workspace_open_file_browser">打开文件浏览器</string>
+    <string name="ai_workspace_pick_and_authorize">选择并授权目录</string>
 </resources>

@@ -29,6 +29,7 @@ import com.shifenmiao.ai.agent.tool.ContextAwareAgentTool
 import com.shifenmiao.ai.agent.tool.FolderPickerRequest
 import com.shifenmiao.ai.agent.tool.InteractiveAgentTool
 import com.shifenmiao.ai.agent.tool.InteractiveToolRuntime
+import com.shifenmiao.common.recent.RecentAccessRepository
 import com.shifenmiao.model.jsonStringOf
 import com.shifenmiao.model.ModelProvider.AppJson
 import com.shifenmiao.model.ai.ToolParameterProperty
@@ -36,6 +37,7 @@ import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
 import com.t8rin.imagetoolbox.core.data.utils.SafUriUtils
+import com.t8rin.imagetoolbox.core.data.workspace.AppWorkspaceResolver
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.serialization.Serializable
@@ -45,13 +47,13 @@ import kotlinx.serialization.decodeFromString
  * 让用户通过系统目录选择器选取一个工作目录。
  *
  * 当 agent 需要知道文件输出目录、扫描目录或操作目录时，
- * 但不知道具体路径时，调用此工具让用户手动选取。
- *
- * 返回目录的 file:// URI，可直接传给其他文件操作工具。
+ * 或当前目录缺少读写授权时，调用此工具让用户手动选取并授予持久权限。
  */
 class PickFolderTool @Inject constructor(
     private val bridge: InteractiveToolRuntime,
     private val textProvider: AgentToolTextProvider,
+    private val appWorkspaceResolver: AppWorkspaceResolver,
+    private val recentAccessRepository: RecentAccessRepository,
     @ApplicationContext private val context: Context
 ) : InteractiveAgentTool, ContextAwareAgentTool {
 
@@ -131,13 +133,25 @@ class PickFolderTool @Inject constructor(
         }.getOrElse { PickFolderParams() }
     }
 
-    private fun buildSuccessResult(uriString: String): AgentToolResult {
-        val fileUri = convertToFileUri(uriString) ?: uriString
+    private suspend fun buildSuccessResult(uriString: String): AgentToolResult {
+        val parsedUri = uriString.toUri()
+        val writable = appWorkspaceResolver.selectWorkspace(parsedUri, takePersistablePermission = true)
+        val info = appWorkspaceResolver.inspectUri(uriString, isDefault = false)
+        recentAccessRepository.recordAccess(
+            uri = uriString,
+            displayName = info.displayName,
+            accessType = RecentAccessRepository.TYPE_FOLDER,
+            pathHint = info.displayPath,
+        )
+        val fileUri = convertToFileUri(uriString)
         return AgentToolResult(
             content = jsonStringOf(
                 mapOf(
                     "status" to "selected",
-                    "folderUri" to fileUri
+                    "folderUri" to (fileUri ?: uriString),
+                    "treeUri" to uriString,
+                    "displayPath" to info.displayPath,
+                    "writable" to writable.toString(),
                 )
             ),
             isError = false
@@ -161,4 +175,3 @@ class PickFolderTool @Inject constructor(
         val message: String? = null
     )
 }
-

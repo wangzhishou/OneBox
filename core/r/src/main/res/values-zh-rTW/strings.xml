@@ -2833,4 +2833,12 @@
     <string name="stepper_increase">增加</string>
     <string name="webview_nothing_to_copy">沒有可複製的內容</string>
     <string name="emoji_picker_title">選擇表情</string>
+    <string name="ai_workspace_select_title">工作目錄</string>
+    <string name="ai_workspace_section_default">預設工作目錄</string>
+    <string name="ai_workspace_section_recent">最近資料夾</string>
+    <string name="ai_workspace_status_writable">可讀寫</string>
+    <string name="ai_workspace_status_read_only">唯讀</string>
+    <string name="ai_workspace_status_needs_permission">需授權</string>
+    <string name="ai_workspace_open_file_browser">開啟檔案瀏覽器</string>
+    <string name="ai_workspace_pick_and_authorize">選擇並授權目錄</string>
 </resources>

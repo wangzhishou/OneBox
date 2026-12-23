@@ -227,6 +227,7 @@ object UrlHandlerFactory {
     fun getHandler(url: String, contentRouter: ContentRouter? = null): UrlHandler {
         return when {
             url.startsWith("dir://") -> DirContentUrlHandler()
+            url.startsWith("file://", ignoreCase = true) -> FileUrlHandler(contentRouter)
             url.startsWith("content://") -> ContentUrlHandler(contentRouter)
             else -> baseHandlers.find { it.canHandle(url) } ?: DefaultUrlHandler()
         }
@@ -311,6 +312,50 @@ class DirContentUrlHandler : UrlHandler {
             return false
         }
         return true
+    }
+}
+
+/**
+ * 处理本地文件/目录链接 (file://...) — 例如 AI 回复中的工作目录或生成文件超链接。
+ *
+ * 避免把原始 file:// URI 直接交给系统 Intent（Android 7.0+ 会抛出 FileUriExposedException）：
+ * - 目录直接打开 [Screen.FileBrowser]
+ * - 存在的文件优先尝试 [ContentRouter]（如图片/文本/HTML 预览），未命中时回退到所在目录的 [Screen.FileBrowser]
+ */
+class FileUrlHandler(
+    private val contentRouter: ContentRouter? = null,
+) : UrlHandler {
+
+    override fun canHandle(url: String): Boolean {
+        return url.startsWith("file://", ignoreCase = true)
+    }
+
+    override fun handleUrl(url: String, context: Context, onNavigate: (Screen) -> Unit): Boolean {
+        return runCatching {
+            val uri = url.toUri()
+            val path = uri.path?.takeIf { it.isNotBlank() } ?: return false
+            val target = java.io.File(path)
+            if (target.isDirectory) {
+                onNavigate(Screen.FileBrowser(Uri.fromFile(target)))
+                return true
+            }
+            if (target.exists() && contentRouter != null) {
+                if (contentRouter.route(uri, context, onNavigate, emptyList(), fallbackToExternal = false)) {
+                    return true
+                }
+            }
+            val looksLikeFile = target.name.contains('.') && !path.endsWith("/")
+            val navTarget = if (looksLikeFile) {
+                target.parentFile ?: target
+            } else {
+                target
+            }
+            onNavigate(Screen.FileBrowser(Uri.fromFile(navTarget)))
+            true
+        }.getOrElse {
+            it.printStackTrace()
+            false
+        }
     }
 }
 

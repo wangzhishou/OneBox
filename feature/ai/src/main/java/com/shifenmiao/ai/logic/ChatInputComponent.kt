@@ -36,6 +36,10 @@ import com.shifenmiao.model.ai.AttachmentProcessingState
 import com.shifenmiao.model.ai.ChatInputState
 import com.shifenmiao.network.api.ApiService
 import android.net.Uri
+import com.shifenmiao.common.recent.RecentAccessRepository
+import com.shifenmiao.database.recent_access.entity.RecentAccessEntity
+import com.t8rin.imagetoolbox.core.data.workspace.ActiveWorkspaceInfo
+import com.t8rin.imagetoolbox.core.data.workspace.AppWorkspaceResolver
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
@@ -71,6 +75,8 @@ class ChatInputComponent @AssistedInject internal constructor(
     apiService: ApiService,
     fileController: FileController,
     private val fileAnalyzer: FileAnalyzer,
+    private val appWorkspaceResolver: AppWorkspaceResolver,
+    private val recentAccessRepository: RecentAccessRepository,
     onDeviceLlmService: OnDeviceLlmService,
 ) : CommonComponent(
     settingsManager,
@@ -83,6 +89,39 @@ class ChatInputComponent @AssistedInject internal constructor(
 
     /** 端侧模型加载状态(非 null = 正在加载),UI 据此展示"正在加载本地模型…"提示。 */
     val localLlmLoadingModelName: StateFlow<String?> = onDeviceLlmService.loadingModelName
+
+    /** 当前激活的 AI 工作目录及读写权限状态。 */
+    val activeWorkspace: StateFlow<ActiveWorkspaceInfo> = appWorkspaceResolver.activeWorkspace
+
+    /** 文件浏览器中最近访问过的文件夹，用于工作目录选择器快捷切换。 */
+    val recentWorkspaceFolders: Flow<List<RecentAccessEntity>> =
+        recentAccessRepository.observeByType(RecentAccessRepository.TYPE_FOLDER, limit = 12)
+
+    fun defaultWorkspaceInfo(): ActiveWorkspaceInfo = appWorkspaceResolver.defaultWorkspaceInfo()
+
+    fun inspectWorkspaceUri(rawUri: String): ActiveWorkspaceInfo = appWorkspaceResolver.inspectUri(rawUri)
+
+    fun selectWorkspaceFolder(uri: Uri): Boolean {
+        val writable = appWorkspaceResolver.selectWorkspace(uri, takePersistablePermission = true)
+        val info = appWorkspaceResolver.inspectUri(uri.toString())
+        componentScope.launch(ioDispatcher) {
+            recentAccessRepository.recordAccess(
+                uri = uri.toString(),
+                displayName = info.displayName,
+                accessType = RecentAccessRepository.TYPE_FOLDER,
+                pathHint = info.displayPath,
+            )
+        }
+        return writable
+    }
+
+    fun resetWorkspaceToDefault() {
+        appWorkspaceResolver.resetToDefault()
+    }
+
+    fun refreshWorkspaceStatus() {
+        appWorkspaceResolver.refreshStatus()
+    }
 
     // 使用 InstanceKeeper 保持输入状态，确保跳转第三方返回后输入内容不丢失
     private val inputStateHolder: InputStateHolder =

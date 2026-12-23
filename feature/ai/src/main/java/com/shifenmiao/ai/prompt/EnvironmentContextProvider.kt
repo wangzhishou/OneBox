@@ -85,12 +85,19 @@ class AndroidEnvironmentContextProvider @Inject constructor(
             )
         )
 
+        val workspace = appWorkspaceResolver.resolve()
+        val accessStatus = when {
+            workspace.hasWriteAccess -> "writable"
+            workspace.hasReadAccess -> "read-only (write permission required)"
+            else -> "permission required (use pick_folder or ask user to authorize workspace)"
+        }
         appendLine(
             getString(
                 R.string.ai_environment_context_work_dir,
-                appWorkspaceResolver.resolve().file.absolutePath
+                "${workspace.file.absolutePath} [uri=${workspace.uri}, access=$accessStatus]"
             )
         )
+        appendLine("- Link local paths with file://, e.g. [${workspace.file.name}](file://${workspace.file.absolutePath})")
     }.trimEnd()
 
     /** 例: 2026-08-11T08:18:16.717+08:00 星期二 (Asia/Shanghai) — 含时区与星期,便于 LLM 推算"今天/明天/上周五" */
