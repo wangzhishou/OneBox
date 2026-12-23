@@ -471,7 +471,7 @@ class AltitudeComponent @AssistedInject internal constructor(
     }
 
     fun selectTab(index: Int) {
-        _uiState.value = _uiState.value.copy(selectedTab = index)
+        _uiState.update { it.copy(selectedTab = index, selectedRecord = null) }
     }
 
     /** 截图分享：将传入的 Bitmap 通过 ImageShareProvider 分享 */
@@ -592,11 +592,15 @@ class AltitudeComponent @AssistedInject internal constructor(
     }
 
     fun selectRecord(record: AltitudeRecord) {
-        _uiState.value = _uiState.value.copy(selectedRecord = record)
+        _uiState.update { it.copy(selectedRecord = record, selectedTab = 0) }
     }
 
     fun dismissRecordDetail() {
-        _uiState.value = _uiState.value.copy(selectedRecord = null)
+        _uiState.update { it.copy(selectedRecord = null) }
+    }
+
+    fun backToHistoryFromPreview() {
+        _uiState.update { it.copy(selectedRecord = null, selectedTab = 1) }
     }
 
     // ─── 私有 ─────────────────────────────────────────────────────────────

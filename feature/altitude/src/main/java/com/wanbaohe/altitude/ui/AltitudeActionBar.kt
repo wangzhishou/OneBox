@@ -137,7 +137,7 @@ internal fun UnitToggleBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -231,7 +231,7 @@ private fun UnitSegment(
             .clip(CircleShape)
             .background(bgColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = if (compact) 10.dp else 13.dp, vertical = 6.dp),
+            .padding(horizontal = if (compact) 10.dp else 13.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

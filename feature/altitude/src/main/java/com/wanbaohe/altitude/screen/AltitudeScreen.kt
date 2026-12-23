@@ -93,6 +93,7 @@ import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.model.event.PermissionRequest
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.wanbaohe.altitude.component.AltitudeComponent
@@ -101,7 +102,10 @@ import com.wanbaohe.altitude.domain.AltitudeRecord
 import com.wanbaohe.altitude.ui.SaveRecordFooterButton
 import com.wanbaohe.altitude.ui.UnitToggleBar
 import com.wanbaohe.altitude.ui.AltitudeBottomNavBar
-import com.wanbaohe.altitude.ui.AltitudeHistoryDetailSheet
+import androidx.compose.ui.text.style.TextOverflow
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.wanbaohe.altitude.ui.ElevationGaugeSection
 import com.wanbaohe.altitude.ui.LocationInfoCard
 import com.wanbaohe.altitude.ui.ObservationTimeBar
@@ -128,6 +132,30 @@ private data class HeroFocus(val x: Float, val y: Float, val r: Float)
 
 private fun Float.r3(): Float = round(this * 1000f) / 1000f
 
+private val previewDateFormatter = ThreadLocal.withInitial {
+    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+}
+
+private fun AltitudeUiState.withHistoryRecord(record: AltitudeRecord): AltitudeUiState = copy(
+    currentAltitudeMeters = record.altitudeMeters.takeIf { it.isFinite() },
+    accuracyMeters = record.accuracyMeters.takeIf { it.isFinite() } ?: 0f,
+    verticalAccuracyMeters = 0f,
+    isVerticalAccuracyAvailable = false,
+    isAcquiring = false,
+    altitudeDeltaMeters = null,
+    latitude = record.latitude,
+    longitude = record.longitude,
+    altitudeSource = record.source,
+    cityInfo = record.citySnapshot?.toCityInfo(
+        lat = record.latitude ?: 0.0,
+        lon = record.longitude ?: 0.0,
+    ),
+    placeWeather = record.weatherSnapshot?.toPlaceWeather(),
+    weatherInfo = record.weatherSnapshot?.toWeatherInfo(),
+    weatherUnavailable = false,
+    trendPoints = emptyList(),
+)
+
 /**
  * 海拔与天气主屏幕 — 大气观测站舞台 + 无框精密仪表 + 厚玻璃气象面板
  *
@@ -138,6 +166,10 @@ private fun Float.r3(): Float = round(this * 1000f) / 1000f
 @Composable
 fun AltitudeScreen(component: AltitudeComponent) {
     val state by component.uiState.collectAsState()
+    val previewRecord = state.selectedRecord
+    val displayState = remember(state, previewRecord) {
+        if (previewRecord == null) state else state.withHistoryRecord(previewRecord)
+    }
     val activity = LocalComponentActivity.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val colorScheme = MaterialTheme.colorScheme
@@ -170,11 +202,11 @@ fun AltitudeScreen(component: AltitudeComponent) {
         component.syncTheme(colorScheme)
     }
     LaunchedEffect(
-        state.currentAltitudeMeters,
-        state.weatherInfo,
-        state.cityInfo?.tz,
+        displayState.currentAltitudeMeters,
+        displayState.weatherInfo,
+        displayState.cityInfo?.tz,
     ) {
-        component.syncAtmosphere(state)
+        component.syncAtmosphere(displayState)
     }
 
     val locationPermissions = arrayOf(
@@ -229,7 +261,13 @@ fun AltitudeScreen(component: AltitudeComponent) {
 
     BaseScreen(
         title = stringResource(CoreR.string.altitude),
-        onGoBack = component.onGoBack,
+        onGoBack = {
+            if (previewRecord != null && state.selectedTab == 0) {
+                component.backToHistoryFromPreview()
+            } else {
+                component.onGoBack()
+            }
+        },
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
         onTitleClick = {
@@ -291,14 +329,16 @@ fun AltitudeScreen(component: AltitudeComponent) {
             ) {
                 when (state.selectedTab) {
                     0 -> InstrumentTab(
-                        state = state,
+                        state = displayState,
+                        previewRecord = previewRecord,
+                        onExitPreview = component::backToHistoryFromPreview,
                         isWide = isWide,
-                        dialDp = if (isWide) 148.dp else 228.dp,
+                        dialDp = if (isWide) 142.dp else 210.dp,
                         rootCoordsProvider = { rootCoordsHolder[0] },
                         onHeroFocus = { heroFocus = it },
                         scrollState = instrumentScrollState,
                         captureController = captureController,
-                        showLocationGrant = !permissionGranted,
+                        showLocationGrant = !permissionGranted && previewRecord == null,
                         isPermissionPermanentlyDenied = isPermanentlyDenied,
                         onScrollProgress = { progress -> currentScrollProgress = progress },
                         onToggleUnit = component::toggleUnit,
@@ -383,6 +423,8 @@ private fun compositeAtmospherePoster(
 @Composable
 private fun InstrumentTab(
     state: AltitudeUiState,
+    previewRecord: AltitudeRecord?,
+    onExitPreview: () -> Unit,
     isWide: Boolean,
     dialDp: Dp,
     rootCoordsProvider: () -> LayoutCoordinates?,
@@ -416,7 +458,6 @@ private fun InstrumentTab(
     val windowSize = LocalWindowInfo.current.containerSize
     val heroModifier = Modifier
         .fillMaxWidth()
-        .padding(vertical = 8.dp)
         .onGloballyPositioned { coords ->
             val root = rootCoordsProvider() ?: return@onGloballyPositioned
             val posInRoot = root.localPositionOf(coords, Offset.Zero)
@@ -449,13 +490,18 @@ private fun InstrumentTab(
                         .fillMaxWidth()
                         .verticalScroll(leftScrollState),
                     verticalArrangement = if (contentFits) {
-                        Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+                        Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
                     } else {
-                        Arrangement.spacedBy(8.dp)
+                        Arrangement.spacedBy(4.dp)
                     },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Spacer(Modifier.height(4.dp))
+                    if (previewRecord != null) {
+                        HistoryPreviewBanner(
+                            record = previewRecord,
+                            onClose = onExitPreview,
+                        )
+                    }
                     Column(
                         modifier = heroModifier,
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -474,7 +520,7 @@ private fun InstrumentTab(
                         onToggleUnit = onToggleUnit,
                         compact = true,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(4.dp))
                 }
             }
 
@@ -487,10 +533,12 @@ private fun InstrumentTab(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 InstrumentWeatherStack(state = state)
-                SaveRecordFooterButton(
-                    onSaveRecord = onSaveRecord,
-                    saveEnabled = state.currentAltitudeMeters != null,
-                )
+                if (previewRecord == null) {
+                    SaveRecordFooterButton(
+                        onSaveRecord = onSaveRecord,
+                        saveEnabled = state.currentAltitudeMeters != null,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -499,33 +547,98 @@ private fun InstrumentTab(
             modifier = modifier
                 .verticalScroll(scrollState)
                 .padding(horizontal = AppTheme.dimens.pageHorizontal),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(
-                modifier = heroModifier,
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                ElevationGaugeSection(
-                    state = state,
-                    frameless = true,
+                if (previewRecord != null) {
+                    HistoryPreviewBanner(
+                        record = previewRecord,
+                        onClose = onExitPreview,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
+                Column(
+                    modifier = heroModifier,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    ElevationGaugeSection(
+                        state = state,
+                        frameless = true,
+                        onToggleUnit = onToggleUnit,
+                        onRequestLocation = locationGrantAction,
+                        locationAccessPermanentlyDenied = isPermissionPermanentlyDenied,
+                        dialSize = dialDp,
+                    )
+                }
+                UnitToggleBar(
+                    unit = state.unit,
                     onToggleUnit = onToggleUnit,
-                    onRequestLocation = locationGrantAction,
-                    locationAccessPermanentlyDenied = isPermissionPermanentlyDenied,
-                    dialSize = dialDp,
+                    compact = true,
                 )
             }
 
-            UnitToggleBar(
-                unit = state.unit,
-                onToggleUnit = onToggleUnit,
-            )
-
             InstrumentWeatherStack(state = state)
-            SaveRecordFooterButton(
-                onSaveRecord = onSaveRecord,
-                saveEnabled = state.currentAltitudeMeters != null,
-            )
+            if (previewRecord == null) {
+                SaveRecordFooterButton(
+                    onSaveRecord = onSaveRecord,
+                    saveEnabled = state.currentAltitudeMeters != null,
+                )
+            }
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun HistoryPreviewBanner(
+    record: AltitudeRecord,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val timeText = remember(record.recordedAt) {
+        previewDateFormatter.get()?.format(Date(record.recordedAt)).orEmpty()
+    }
+    val label = remember(timeText, record.note) {
+        listOf(timeText, record.note.trim()).filter { it.isNotBlank() }.joinToString(" · ")
+    }
+    GlassCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = ThemeCorners(50),
+        style = GlassStyle.Regular,
+        containerAlpha = 0.42f,
+        borderWidth = 0.dp,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            GlassIconButton(
+                onClick = onClose,
+                modifier = Modifier.size(32.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineClose,
+                    contentDescription = stringResource(android.R.string.cancel),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }
@@ -717,13 +830,4 @@ private fun AltitudeDialogs(
             },
         )
     }
-
-    AltitudeHistoryDetailSheet(
-        record = state.selectedRecord,
-        unit = state.unit,
-        onDismiss = component::dismissRecordDetail,
-        onShareBitmap = { bitmap ->
-            component.shareBitmap(bitmap = bitmap, onComplete = {})
-        },
-    )
 }

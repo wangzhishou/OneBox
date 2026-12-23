@@ -166,13 +166,13 @@ void main() {
         horizon = mix(horizon, snowH, 0.62);
     }
 
-    float skyY = clamp((uv.y - 0.30) / 0.72 + uScroll * 0.06, 0.0, 1.0);
+    float skyY = clamp((uv.y - 0.36) / 0.66 + uScroll * 0.06, 0.0, 1.0);
     vec3 col = mix(horizon, zenith, pow(skyY, 0.78));
     // Keep the base sky translucent so the host theme background gently shows through
     float outAlpha = mix(0.30, 0.20, skyY);
 
     // Twilight rose-amber ribbon hugging the horizon (below hero text zone)
-    float glowBand = exp(-pow((uv.y - 0.56) / 0.13, 2.0));
+    float glowBand = exp(-pow((uv.y - 0.62) / 0.13, 2.0));
     vec3 twilightCol = mix(scaleLuma(uSecondary.rgb, mix(0.62, 0.20, uIsDark)), vec3(0.86, 0.50, 0.36), 0.45 * (1.0 - uIsDark));
     col = mix(col, twilightCol, twilightFactor * glowBand * (1.0 - overcastAmt * 0.75) * 0.55);
 
@@ -188,7 +188,7 @@ void main() {
     // Celestial body: compact warm sun / silver crescent moon positioned clear of dial on upper-left
     vec2 bodyP = vec2(
         -0.36 * aspect - uTilt.x * 0.025,
-        mix(0.855, 0.885, dayFactor) - uScroll * 0.06 + uTilt.y * 0.018
+        mix(0.895, 0.92, dayFactor) - uScroll * 0.06 + uTilt.y * 0.018
     );
     float dBody = length(p - bodyP);
     float bodyVis = (1.0 - overcastAmt * 0.88) * (1.0 - snow * 0.75);
@@ -209,7 +209,7 @@ void main() {
     // High-altitude stars (kept out of dial interior for digit crispness)
     float starVis = clamp(nightFactor * 0.90 + twilightFactor * 0.22 + altNorm * 0.38, 0.0, 1.0)
                   * (1.0 - overcastAmt * 0.92)
-                  * smoothstep(0.44, 0.72, uv.y)
+                  * smoothstep(0.50, 0.76, uv.y)
                   * (1.0 - heroField * 0.88);
     starVis *= mix(0.55, 1.0, uIsDark);
     if (starVis > 0.02) {
@@ -229,7 +229,7 @@ void main() {
     }
 
     // Cloud veil: evaluated only inside the atmospheric cloud band (GPU cost cut ~45%)
-    float cloudBand = smoothstep(0.28, 0.50, uv.y) * (1.0 - smoothstep(0.84, 1.02, uv.y));
+    float cloudBand = smoothstep(0.36, 0.56, uv.y) * (1.0 - smoothstep(0.88, 1.02, uv.y));
     if (cloudBand > 0.005) {
         float cloudDrift = uTime * (0.007 + uWindSpeed * 0.024);
         vec2 cUv = vec2(uv.x * aspect * 2.2 + cloudDrift + uTilt.x * 0.03, uv.y * 3.6 + uScroll * 0.10);
@@ -260,7 +260,7 @@ void main() {
         float fl = float(layer) / 3.0; // 0 = farthest, 1 = nearest
         float parallaxX = uTilt.x * (0.022 + fl * 0.068);
         float parallaxY = uTilt.y * (0.010 + fl * 0.022) - scrollDrop * (0.35 + fl * 0.85);
-        float yBase = mix(0.575, 0.43, fl) + baseShift * (1.0 - fl) + parallaxY;
+        float yBase = mix(0.635, 0.49, fl) + baseShift * (1.0 - fl) + parallaxY;
         float freq = mix(2.6, 1.7, fl);
         float amp = mix(0.13, 0.105, fl);
         float seed = 1.7 + float(layer) * 4.13;
@@ -308,7 +308,7 @@ void main() {
     outAlpha = mix(outAlpha, 0.22, heroField * 0.28);
 
     // Very gentle bottom anchor so theme background remains visible behind lower cards
-    float bottomCalm = 1.0 - smoothstep(0.0, 0.32, uv.y);
+    float bottomCalm = 1.0 - smoothstep(0.0, 0.38, uv.y);
     vec3 anchorBg = scaleLuma(mix(uSurface.rgb, uTertiary.rgb, 0.14), mix(0.88, 0.05, uIsDark));
     col = mix(col, anchorBg, bottomCalm * 0.22);
     outAlpha = mix(outAlpha, 0.24, bottomCalm * 0.30);

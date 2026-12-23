@@ -112,7 +112,7 @@ internal fun ElevationGaugeSection(
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
+                .padding(horizontal = 4.dp),
             contentAlignment = Alignment.Center,
         ) {
             content()
@@ -197,7 +197,7 @@ private fun ElevationHeroContent(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(4.dp))
         }
 
         val dialClickModifier = if (onToggleUnit != null) {
@@ -261,26 +261,28 @@ private fun ElevationHeroContent(
                     }
                 }
 
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 TrendInlineBadge(trendBadge = state.trendBadge)
             }
-        }
 
-        if (state.altitudeSource != null) {
-            Spacer(Modifier.height(6.dp))
-            val sourceText = when (state.altitudeSource) {
-                AltitudeSource.GPS -> stringResource(CoreR.string.altitude_source_gps)
-                AltitudeSource.BAROMETER -> stringResource(CoreR.string.altitude_source_barometer)
+            if (state.altitudeSource != null) {
+                val sourceText = when (state.altitudeSource) {
+                    AltitudeSource.GPS -> stringResource(CoreR.string.altitude_source_gps)
+                    AltitudeSource.BAROMETER -> stringResource(CoreR.string.altitude_source_barometer)
+                }
+                val sourceLine = remember(sourceText, state.accuracyMeters) {
+                    val acc = (state.accuracyMeters * 10f).roundToInt() / 10f
+                    "$sourceText · ±$acc m"
+                }
+                Text(
+                    text = sourceLine,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 14.dp),
+                )
             }
-            val sourceLine = remember(sourceText, state.accuracyMeters) {
-                val acc = (state.accuracyMeters * 10f).roundToInt() / 10f
-                "$sourceText  ·  ±$acc m"
-            }
-            Text(
-                text = sourceLine,
-                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                color = colorScheme.onSurfaceVariant,
-            )
         }
 
         if (onRequestLocation != null && !state.locationPermissionGranted) {
