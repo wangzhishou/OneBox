@@ -68,6 +68,8 @@ fun defaultCategoryNameResId(id: String): Int? = when (id) {
     "c_income_other" -> R.string.bookkeeping_cat_income_other
     "c_investment" -> R.string.bookkeeping_cat_investment
     "c_loan" -> R.string.bookkeeping_cat_loan
+    "c_borrow_in" -> R.string.bookkeeping_cat_borrow_in
+    "c_lend_out" -> R.string.bookkeeping_cat_lend_out
     "c_creditcard" -> R.string.bookkeeping_cat_creditcard
     "c_transfer_out" -> R.string.bookkeeping_cat_transfer_out
     "c_excl_other" -> R.string.bookkeeping_cat_excl_other

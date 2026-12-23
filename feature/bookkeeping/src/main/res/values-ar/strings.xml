@@ -185,6 +185,8 @@
     <string name="bookkeeping_cat_income_other">دخل آخر</string>
     <string name="bookkeeping_cat_investment">الاستثمارات</string>
     <string name="bookkeeping_cat_loan">القرض</string>
+    <string name="bookkeeping_cat_borrow_in">اقتراض</string>
+    <string name="bookkeeping_cat_lend_out">إقراض</string>
     <string name="bookkeeping_cat_creditcard">سداد بطاقة الائتمان</string>
     <string name="bookkeeping_cat_transfer_out">تحويل</string>
     <string name="bookkeeping_cat_excl_other">أخرى</string>

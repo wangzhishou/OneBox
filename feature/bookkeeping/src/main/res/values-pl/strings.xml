@@ -166,6 +166,8 @@
     <string name="bookkeeping_cat_income_other">Inne przychody</string>
     <string name="bookkeeping_cat_investment">Inwestycje</string>
     <string name="bookkeeping_cat_loan">Pożyczki i spłaty</string>
+    <string name="bookkeeping_cat_borrow_in">Pożyczone</string>
+    <string name="bookkeeping_cat_lend_out">Użyczone</string>
     <string name="bookkeeping_cat_creditcard">Spłata karty kredytowej</string>
     <string name="bookkeeping_cat_transfer_out">Przelew</string>
     <string name="bookkeeping_cat_excl_other">Inne</string>

@@ -194,6 +194,8 @@
     <string name="bookkeeping_cat_income_other">Other Income</string>
     <string name="bookkeeping_cat_investment">Investments</string>
     <string name="bookkeeping_cat_loan">Loan</string>
+    <string name="bookkeeping_cat_borrow_in">Borrow In</string>
+    <string name="bookkeeping_cat_lend_out">Lend Out</string>
     <string name="bookkeeping_cat_creditcard">Credit Card Payment</string>
     <string name="bookkeeping_cat_transfer_out">Transfer</string>
     <string name="bookkeeping_cat_excl_other">Other</string>

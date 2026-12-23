@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">Sonstige Einnahmen</string>
     <string name="bookkeeping_cat_investment">Investitionen</string>
     <string name="bookkeeping_cat_loan">Darlehen</string>
+    <string name="bookkeeping_cat_borrow_in">Geliehen (erhalten)</string>
+    <string name="bookkeeping_cat_lend_out">Verliehen</string>
     <string name="bookkeeping_cat_creditcard">Kreditkartenzahlung</string>
     <string name="bookkeeping_cat_transfer_out">Überweisung</string>
     <string name="bookkeeping_cat_excl_other">Sonstiges</string>

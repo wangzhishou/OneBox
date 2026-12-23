@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">Iba pang Kita</string>
     <string name="bookkeeping_cat_investment">Mga Pamumuhunan</string>
     <string name="bookkeeping_cat_loan">Pautang</string>
+    <string name="bookkeeping_cat_borrow_in">Hiram</string>
+    <string name="bookkeeping_cat_lend_out">Pautang</string>
     <string name="bookkeeping_cat_creditcard">Pagbabayad sa Credit Card</string>
     <string name="bookkeeping_cat_transfer_out">Paglipat</string>
     <string name="bookkeeping_cat_excl_other">Iba pa</string>

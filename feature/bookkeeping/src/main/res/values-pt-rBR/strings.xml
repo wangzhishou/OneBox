@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">Outras Receitas</string>
     <string name="bookkeeping_cat_investment">Investimentos</string>
     <string name="bookkeeping_cat_loan">Empréstimo</string>
+    <string name="bookkeeping_cat_borrow_in">Empréstimo recebido</string>
+    <string name="bookkeeping_cat_lend_out">Empréstimo concedido</string>
     <string name="bookkeeping_cat_creditcard">Pagamento de Cartão de Crédito</string>
     <string name="bookkeeping_cat_transfer_out">Transferência</string>
     <string name="bookkeeping_cat_excl_other">Outros</string>

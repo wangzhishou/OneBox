@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">その他の収入</string>
     <string name="bookkeeping_cat_investment">投資</string>
     <string name="bookkeeping_cat_loan">ローン</string>
+    <string name="bookkeeping_cat_borrow_in">借入</string>
+    <string name="bookkeeping_cat_lend_out">貸出</string>
     <string name="bookkeeping_cat_creditcard">クレジットカード支払い</string>
     <string name="bookkeeping_cat_transfer_out">送金</string>
     <string name="bookkeeping_cat_excl_other">その他</string>

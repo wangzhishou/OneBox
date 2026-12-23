@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">अन्य आय</string>
     <string name="bookkeeping_cat_investment">निवेश</string>
     <string name="bookkeeping_cat_loan">ऋण</string>
+    <string name="bookkeeping_cat_borrow_in">उधार लिया</string>
+    <string name="bookkeeping_cat_lend_out">उधार दिया</string>
     <string name="bookkeeping_cat_creditcard">क्रेडिट कार्ड भुगतान</string>
     <string name="bookkeeping_cat_transfer_out">स्थानांतरण</string>
     <string name="bookkeeping_cat_excl_other">अन्य</string>

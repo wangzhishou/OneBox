@@ -25,7 +25,7 @@ import com.shifenmiao.database.bookkeeping.entity.BookkeepingCategoryEntity
  * 系统预置的记账分类。
  * 首次启动时通过 `BookkeepingRepository.ensureDefaults` 写入数据库，用户可在此基础上增减自定义分类。
  *
- * 支出 26 项 / 入账 11 项 / 不计入收支 5 项。
+ * 支出 26 项 / 入账 11 项 / 不计入收支 7 项。
  *
  * 分类名经 [localizedDefaultCategoryName] 按当前 locale 解析: FeatureDatabase 按语言分库,
  * 每个语言的库在首次播种时写入对应语言的分类名。
@@ -80,12 +80,14 @@ object DefaultCategories {
         category("c_refund",        I, "refund",        9),
         category("c_income_other",  I, "income_other",  10),
 
-        // ── 不计入收支 (5 项) ────────────────────────────────────────────────────
+        // ── 不计入收支 (7 项) ────────────────────────────────────────────────────
         category("c_investment",    X, "investment",    0),
         category("c_loan",          X, "loan",          1),
-        category("c_creditcard",    X, "creditcard",    2),
-        category("c_transfer_out",  X, "transfer_out",  3),
-        category("c_excl_other",    X, "excl_other",    4),
+        category("c_borrow_in",     X, "loan",          2),
+        category("c_lend_out",      X, "loan",          3),
+        category("c_creditcard",    X, "creditcard",    4),
+        category("c_transfer_out",  X, "transfer_out",  5),
+        category("c_excl_other",    X, "excl_other",    6),
     )
 
     private fun category(id: String, type: Int, iconKey: String, sortOrder: Int) =

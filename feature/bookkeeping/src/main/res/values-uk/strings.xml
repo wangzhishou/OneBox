@@ -166,6 +166,8 @@
     <string name="bookkeeping_cat_income_other">Інший дохід</string>
     <string name="bookkeeping_cat_investment">Інвестиції</string>
     <string name="bookkeeping_cat_loan">Позика/погашення</string>
+    <string name="bookkeeping_cat_borrow_in">Позичив (отримано)</string>
+    <string name="bookkeeping_cat_lend_out">Позичив (надано)</string>
     <string name="bookkeeping_cat_creditcard">Погашення кредитної картки</string>
     <string name="bookkeeping_cat_transfer_out">Переказ</string>
     <string name="bookkeeping_cat_excl_other">Інше</string>

@@ -166,6 +166,8 @@
     <string name="bookkeeping_cat_income_other">รายได้อื่นๆ</string>
     <string name="bookkeeping_cat_investment">การลงทุน</string>
     <string name="bookkeeping_cat_loan">กู้ยืม/คืนเงิน</string>
+    <string name="bookkeeping_cat_borrow_in">ยืมมา</string>
+    <string name="bookkeeping_cat_lend_out">ให้ยืม</string>
     <string name="bookkeeping_cat_creditcard">ชำระบัตรเครดิต</string>
     <string name="bookkeeping_cat_transfer_out">โอนเงิน</string>
     <string name="bookkeeping_cat_excl_other">อื่นๆ</string>

@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">Прочий доход</string>
     <string name="bookkeeping_cat_investment">Инвестиции</string>
     <string name="bookkeeping_cat_loan">Кредит</string>
+    <string name="bookkeeping_cat_borrow_in">Взял в долг</string>
+    <string name="bookkeeping_cat_lend_out">Дал в долг</string>
     <string name="bookkeeping_cat_creditcard">Оплата кредитной карты</string>
     <string name="bookkeeping_cat_transfer_out">Перевод</string>
     <string name="bookkeeping_cat_excl_other">Прочее</string>

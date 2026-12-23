@@ -166,6 +166,8 @@
     <string name="bookkeeping_cat_income_other">Altre entrate</string>
     <string name="bookkeeping_cat_investment">Investimenti</string>
     <string name="bookkeeping_cat_loan">Prestiti e rimborsi</string>
+    <string name="bookkeeping_cat_borrow_in">Prestito ricevuto</string>
+    <string name="bookkeeping_cat_lend_out">Prestito concesso</string>
     <string name="bookkeeping_cat_creditcard">Pagamento carta di credito</string>
     <string name="bookkeeping_cat_transfer_out">Bonifico</string>
     <string name="bookkeeping_cat_excl_other">Altro</string>

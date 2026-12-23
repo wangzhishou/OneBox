@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">Pendapatan Lainnya</string>
     <string name="bookkeeping_cat_investment">Investasi</string>
     <string name="bookkeeping_cat_loan">Pinjaman</string>
+    <string name="bookkeeping_cat_borrow_in">Pinjam Masuk</string>
+    <string name="bookkeeping_cat_lend_out">Pinjamkan</string>
     <string name="bookkeeping_cat_creditcard">Pembayaran Kartu Kredit</string>
     <string name="bookkeeping_cat_transfer_out">Transfer</string>
     <string name="bookkeeping_cat_excl_other">Lainnya</string>

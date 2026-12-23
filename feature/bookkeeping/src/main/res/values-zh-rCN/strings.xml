@@ -194,6 +194,8 @@
     <string name="bookkeeping_cat_income_other">其他收入</string>
     <string name="bookkeeping_cat_investment">理财</string>
     <string name="bookkeeping_cat_loan">借还款</string>
+    <string name="bookkeeping_cat_borrow_in">借入</string>
+    <string name="bookkeeping_cat_lend_out">借出</string>
     <string name="bookkeeping_cat_creditcard">信用卡还款</string>
     <string name="bookkeeping_cat_transfer_out">转账</string>
     <string name="bookkeeping_cat_excl_other">其他</string>

@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">Otros ingresos</string>
     <string name="bookkeeping_cat_investment">Inversiones</string>
     <string name="bookkeeping_cat_loan">Préstamo</string>
+    <string name="bookkeeping_cat_borrow_in">Préstamo recibido</string>
+    <string name="bookkeeping_cat_lend_out">Préstamo otorgado</string>
     <string name="bookkeeping_cat_creditcard">Pago con tarjeta de crédito</string>
     <string name="bookkeeping_cat_transfer_out">Transferencia</string>
     <string name="bookkeeping_cat_excl_other">Otros</string>

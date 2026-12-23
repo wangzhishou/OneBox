@@ -185,6 +185,8 @@
     <string name="bookkeeping_cat_income_other">Autres revenus</string>
     <string name="bookkeeping_cat_investment">Placement</string>
     <string name="bookkeeping_cat_loan">Prêt et remboursement</string>
+    <string name="bookkeeping_cat_borrow_in">Emprunt</string>
+    <string name="bookkeeping_cat_lend_out">Prêt</string>
     <string name="bookkeeping_cat_creditcard">Remboursement de carte de crédit</string>
     <string name="bookkeeping_cat_transfer_out">Virement</string>
     <string name="bookkeeping_cat_excl_other">Autre</string>

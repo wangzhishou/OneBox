@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">Diğer Gelir</string>
     <string name="bookkeeping_cat_investment">Yatırımlar</string>
     <string name="bookkeeping_cat_loan">Kredi</string>
+    <string name="bookkeeping_cat_borrow_in">Borç Alındı</string>
+    <string name="bookkeeping_cat_lend_out">Borç Verildi</string>
     <string name="bookkeeping_cat_creditcard">Kredi Kartı Ödemesi</string>
     <string name="bookkeeping_cat_transfer_out">Transfer</string>
     <string name="bookkeeping_cat_excl_other">Diğer</string>

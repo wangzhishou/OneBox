@@ -185,6 +185,8 @@
     <string name="bookkeeping_cat_income_other">Thu nhập khác</string>
     <string name="bookkeeping_cat_investment">Đầu tư tài chính</string>
     <string name="bookkeeping_cat_loan">Vay/Trả nợ</string>
+    <string name="bookkeeping_cat_borrow_in">Đi vay</string>
+    <string name="bookkeeping_cat_lend_out">Cho vay</string>
     <string name="bookkeeping_cat_creditcard">Thanh toán thẻ tín dụng</string>
     <string name="bookkeeping_cat_transfer_out">Chuyển khoản</string>
     <string name="bookkeeping_cat_excl_other">Khác</string>

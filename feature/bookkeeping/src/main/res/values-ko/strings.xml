@@ -177,6 +177,8 @@
     <string name="bookkeeping_cat_income_other">기타 수입</string>
     <string name="bookkeeping_cat_investment">투자</string>
     <string name="bookkeeping_cat_loan">대출</string>
+    <string name="bookkeeping_cat_borrow_in">차입</string>
+    <string name="bookkeeping_cat_lend_out">대여</string>
     <string name="bookkeeping_cat_creditcard">신용카드 결제</string>
     <string name="bookkeeping_cat_transfer_out">송금</string>
     <string name="bookkeeping_cat_excl_other">기타</string>
