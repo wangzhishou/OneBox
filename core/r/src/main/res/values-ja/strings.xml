@@ -122,7 +122,7 @@
     <string name="ai_duel_sensitive_blocked">入力に制限されたコンテンツが含まれています。修正してもう一度お試しください。</string>
     <string name="ai_duel_message_stopped">停止しました</string>
     <string name="latest_updates">最新アップデート</string>
-    <string name="recent_visits">最近</string>
+    <string name="recent_visits">最近使った項目</string>
     <string name="clear_recent_records">クリア</string>
     <string name="recent_empty_hint">最近のアクティビティはありません</string>
     <string name="calendar">中国暦</string>
@@ -298,7 +298,7 @@
     <string name="community_x_subtitle">@OneBoxAndroid</string>
     <string name="community_youtube">YouTube</string>
     <string name="community_youtube_subtitle">@OneBoxAndroid</string>
-    <string name="profile_item_donate">開発者を支援 / ポイントを寄付</string>
+    <string name="profile_item_donate">開発者を支援してポイントを獲得</string>
     <string name="profile_item_auth_code">パスワード保護</string>
     <string name="profile_item_clear">ローカルデータとキャッシュを削除</string>
     <string name="profile_item_found_cache">ローカルデータと %1$s のキャッシュを削除しました</string>
@@ -340,7 +340,7 @@
     <string name="buy_coffee">開発者を支援</string>
     <string name="buy_coffee_description">開発者にポイントを寄付</string>
     <string name="donate_description">OneBoxのほとんどの機能は無料です。開発者を支援するとポイントがもらえ、AI計算やサーバー費用の負担を軽減し、革新を促進します。</string>
-    <string name="buy_coffee_title">寄付してポイントを獲得</string>
+    <string name="buy_coffee_title">投げ銭でポイントを獲得</string>
     <string name="donate_mode">支払い方法：</string>
     <string name="donate_recommend">おすすめ</string>
     <string name="donate_confirm">確認して支払う</string>
@@ -350,8 +350,8 @@
     <string name="pay_desc">%sポイントを獲得</string>
     <string name="pay_coffee">開発者へのコーヒー</string>
     <string name="pay_tea">一杯のインスピレーション</string>
-    <string name="pay_juice">充電してリフレッシュ</string>
-    <string name="pay_beer">乾杯、友よ</string>
+    <string name="pay_juice">元気オレンジ</string>
+    <string name="pay_beer">乾杯！いつもありがとう</string>
     <string name="pay_sauna">肩の力を抜いて</string>
     <string name="pay_travel">大きな夢を、ボスが払う</string>
     <string name="pay_movie">今日はVIP待遇</string>
@@ -403,7 +403,7 @@
     <string name="webview_title_feedback">フィードバック</string>
     <string name="ai_chat_description">百度、Alibaba Qwen、MoonshotなどのLLM APIをサポートしています。</string>
     <string name="ai_chat_menu_new_conversation">新しいチャット</string>
-    <string name="search_hint">機能を検索（例：AI、マーキー、カレンダー…）</string>
+    <string name="search_hint">機能を検索（例：AI、弾幕、万年暦…）</string>
     <string name="no_search_result">結果が見つかりませんでした！</string>
     <string name="privacy_title">プライバシーポリシー</string>
     <string name="privacy_item_1">ストレージ権限</string>
@@ -643,7 +643,7 @@
     <string name="current_points">現在のポイント: %s</string>
     <string name="input_invitation_code">友達の招待コードを入力</string>
     <string name="profile_invitation_code_hint">8文字の文字列</string>
-    <string name="copy_invitation_code_hint">あなたの招待コード:</string>
+    <string name="copy_invitation_code_hint">あなたの招待コード：</string>
     <string name="profile_invitation_code_same">自分の招待コードは使用できません。</string>
     <string name="ai_prompt_suffix" />
     <string name="ai_default_name">AIアシスタント</string>
@@ -656,8 +656,8 @@
     <string name="local_title">ローカル</string>
     <string name="local_total">%d個のツール</string>
     <string name="common_settings">クイック設定</string>
-    <string name="ai_history">履歴</string>
-    <string name="ai_history_empty">履歴はまだありません</string>
+    <string name="ai_history">操作履歴</string>
+    <string name="ai_history_empty">操作履歴はまだありません</string>
     <string name="favorite_title">お気に入り</string>
     <string name="favorite_empty_toast">お気に入りはまだありません。カードを長押しして追加してください。</string>
     <string name="cancel_favorite">お気に入りから削除</string>
@@ -782,7 +782,7 @@
     <string name="no_file_browser_available">フォルダが存在しません</string>
     <string name="file_explorer">ファイルマネージャー</string>
     <string name="file_explorer_escription">ファイルを閲覧・管理</string>
-    <string name="ai_reasoning_time">深く考え中（%d秒）</string>
+    <string name="ai_reasoning_time">思考完了（%d秒）</string>
     <string name="ai_reasoning_collapse">折りたたむ</string>
     <string name="ai_reasoning_collapsed_hint">スクロールしてプレビュー。展開して全推論を表示</string>
     <string name="ai_reasoning_expanded_hint">全推論を表示中</string>
@@ -1464,7 +1464,7 @@
     <string name="share_as_image">画像として共有</string>
     <string name="token_usage_total_consumption">合計</string>
     <string name="token_usage_prompt_tokens">プロンプトトークン</string>
-    <string name="token_usage_completion_tokens">完了トークン</string>
+    <string name="token_usage_completion_tokens">出力トークン</string>
     <string name="token_usage_request_count">リクエスト</string>
     <string name="token_usage_model_distribution">モデル分布</string>
     <string name="token_usage_top_queries">上位クエリ</string>
@@ -1498,7 +1498,7 @@
     <string name="vip_level_max_reached">最高レベルに到達しました</string>
     <string name="vip_level_recharge_amount">消費額 ≥ ¥%s</string>
     <string name="vip_level_recharge_from_zero">消費額 ¥%s</string>
-    <string name="vip_level_0_name">新人</string>
+    <string name="vip_level_0_name">一般</string>
     <string name="vip_level_0_desc">ようこそ、旅を始めましょう</string>
     <string name="vip_level_1_name">見習い</string>
     <string name="vip_level_1_desc">OneBoxを探索中</string>
@@ -1778,7 +1778,7 @@
     <string name="profile_item_analytics">使用状況とクラッシュレポート</string>
     <string name="profile_item_analytics_sub">匿名の使用状況データとクラッシュレポートを共有して、アプリの改善にご協力ください</string>
     <string name="profile_item_support_dev_sub">Ko-fiで開発者にコーヒーをおごってください ☕</string>
-    <string name="profile_item_support_dev">開発者を支援</string>
+    <string name="profile_item_support_dev">Ko-fiで開発者を支援</string>
     <string name="on_device_model_not_supported">選択したオンデバイスモデルはこの機能に対応していません。設定からクラウドモデルに切り替えてください。</string>
     <string name="profile_change_nickname">ニックネームを変更</string>
     <string name="profile_nickname_rule">2〜20文字。使用できるのは英数字、スペース、_ - · のみです。</string>
@@ -1892,13 +1892,13 @@
     <string name="altitude_aqi_value">空気質 %1$s</string>
 
     <plurals name="ai_reasoning_seconds">
-        <item quantity="other">深く考え中（%d秒）</item>
+        <item quantity="other">思考完了（%d秒）</item>
     </plurals>
     <plurals name="ai_chat_token_count">
         <item quantity="other">%1$s トークン</item>
     </plurals>
     <plurals name="play_points_count">
-        <item quantity="other">%s ポイントを獲得</item>
+        <item quantity="other">%s ポイント</item>
     </plurals>
     <plurals name="token_usage_request_times">
         <item quantity="other">%d リクエスト</item>
@@ -2135,7 +2135,7 @@
     <string name="ai_content_report_image_preview">現在のAI生成画像</string>
     <!-- Floating Robot & AI Assistant Hub -->
     <string name="robot_quick_switch_skin">スキン</string>
-    <string name="robot_quick_daily_whisper">AIのひとこと</string>
+    <string name="robot_quick_daily_whisper">AIウィスパー</string>
     <string name="robot_quick_whisper_short">ひとこと</string>
     <string name="robot_quick_hide">隠す</string>
     <string name="floating_robot_channel_name">フローティングAIアシスタント</string>
@@ -2296,7 +2296,7 @@
     <string name="boardgame_earn_subtitle">標準対局でAIエンジンに勝利してポイント獲得</string>
     <string name="points_reward_boardgame_tag">+%d pt</string>
     <string name="profile_item_daily_whisper">AIアシスタント</string>
-    <string name="profile_item_daily_whisper_sub">着せ替え、AI物語、アシスタントのスイッチ</string>
+    <string name="profile_item_daily_whisper_sub">AIウィスパー、フローティング助手、会話設定</string>
     <string name="captcha_code_label">画像認証コード</string>
     <string name="captcha_code_required">画像に表示された6桁の数字を入力</string>
     <string name="captcha_code_invalid">コードが正しくないか、期限切れまたは使用済みです。新しい画像のコードを入力してください。</string>
@@ -2830,4 +2830,6 @@
     <string name="stepper_increase">増やす</string>
     <string name="webview_nothing_to_copy">コピーする内容がありません</string>
     <string name="emoji_picker_title">絵文字を選択</string>
+    <string name="ai_model_tier_rapid">高速</string>
+    <string name="ai_model_tier_flagship">フラッグシップ</string>
 </resources>

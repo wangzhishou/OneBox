@@ -19,6 +19,7 @@
 
 package com.wanbaohe.base.ui.loading
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,7 +47,8 @@ fun EmptyBox(
         contentAlignment = Alignment.Center
     ) {
         Row(
-            modifier = modifier.padding(AppTheme.dimens.spaceLarge),
+            modifier = Modifier.padding(AppTheme.dimens.spaceLarge),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(

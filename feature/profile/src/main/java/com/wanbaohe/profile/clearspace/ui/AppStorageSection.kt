@@ -611,7 +611,8 @@ internal fun bucketLabel(bucket: CacheBucket): String = when (bucket.kind) {
     CacheBucketKind.UI_AUTOMATION -> stringResource(R.string.clear_space_bucket_ui_automation)
     CacheBucketKind.CODE_CACHE -> stringResource(R.string.clear_space_bucket_code)
     CacheBucketKind.LOOSE_FILES -> stringResource(R.string.clear_space_bucket_loose)
-    CacheBucketKind.OTHER -> bucket.rawName.orEmpty()
+    CacheBucketKind.OTHER -> bucket.rawName?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.clear_space_bucket_loose)
 }
 
 private sealed interface CacheRow {

@@ -59,11 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -501,7 +497,6 @@ fun GenericTonalCard(
                     text = highlightedDescription ?: AnnotatedString(description),
                     color = resolvedPalette.descriptionColor,
                     maxLines = spec.descriptionLines,
-                    fadeOverflow = !spec.isHeightAdaptive,
                 )
             }
 
@@ -535,49 +530,20 @@ private fun CardDescription(
     text: AnnotatedString,
     color: Color,
     maxLines: Int,
-    fadeOverflow: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    var overflows by remember(text) { mutableStateOf(false) }
     val descriptionStyle = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp)
     Text(
         text = text,
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (fadeOverflow && overflows) {
-                    Modifier.fadedBottomEdge()
-                } else {
-                    Modifier
-                }
-            ),
+        modifier = modifier.fillMaxWidth(),
         textAlign = TextAlign.Start,
         style = descriptionStyle,
         color = color,
         minLines = maxLines,
         maxLines = maxLines,
-        overflow = if (fadeOverflow) TextOverflow.Clip else TextOverflow.Ellipsis,
-        onTextLayout = { overflows = it.hasVisualOverflow },
+        overflow = TextOverflow.Ellipsis,
     )
 }
-
-/** 把文本自身的底部淡出, 玻璃底色会透出来, 不依赖卡片填色。 */
-private fun Modifier.fadedBottomEdge(): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithCache {
-            val fadeBrush = Brush.verticalGradient(
-                0f to Color.Black,
-                0.68f to Color.Black,
-                1f to Color.Transparent,
-            )
-            onDrawWithContent {
-                drawContent()
-                drawRect(
-                    brush = fadeBrush,
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-        }
 
 
 @Composable

@@ -89,4 +89,7 @@
     <string name="browser_share_page">Ibahagi ang pahina</string>
     <string name="browser_share_unavailable">Wala pang maibabahagi</string>
     <string name="browser_shared">Naibahagi</string>
+    <string name="webview_pdf_export_preparing">Inihahanda ang PDF export…</string>
+    <string name="webview_pdf_export_failed">Nabigo ang pag-export ng PDF. Pakisubukan muli.</string>
+    <string name="webview_capture_not_ready">Nire-render pa ang pahina. Pakisubukan muli maya-maya.</string>
 </resources>

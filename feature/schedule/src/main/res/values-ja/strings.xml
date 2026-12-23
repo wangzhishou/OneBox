@@ -33,8 +33,8 @@
     <string name="schedule_action_open_todo">Todoを開く</string>
     <string name="schedule_action_open_calendar">カレンダーを開く</string>
     <string name="schedule_event_section_title">イベント</string>
-    <string name="schedule_empty_title">Nothing on your schedule</string>
-    <string name="schedule_empty_description">Add a task with a due date, then put it on the schedule. You will be reminded when it is due.</string>
+    <string name="schedule_empty_title">予定はまだありません</string>
+    <string name="schedule_empty_description">期限つきのタスクを追加すると、ここに予定として表示されます。時間になったらお知らせします。</string>
     <string name="schedule_provider_local">ローカル</string>
     <string name="schedule_provider_system">システムカレンダー</string>
     <string name="schedule_provider_google">Googleカレンダー</string>

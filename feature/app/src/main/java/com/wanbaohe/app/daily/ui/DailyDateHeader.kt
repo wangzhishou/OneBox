@@ -715,15 +715,19 @@ private fun DailyMonthCalendarSheet(
 }
 
 private fun formatDateHeaderTitle(date: LocalDate, locale: Locale): String {
-    val pattern = if (locale.language == Locale.CHINESE.language) {
-        if (date.year == LocalDate.now().year) "M月d日 E" else "yyyy年M月d日 E"
-    } else {
-        if (date.year == LocalDate.now().year) "MMM d, EEE" else "yyyy MMM d"
+    val pattern = when (locale.language) {
+        Locale.CHINESE.language -> if (date.year == LocalDate.now().year) "M月d日 E" else "yyyy年M月d日 E"
+        Locale.JAPANESE.language -> if (date.year == LocalDate.now().year) "M月d日(E)" else "yyyy年M月d日(E)"
+        else -> if (date.year == LocalDate.now().year) "MMM d, EEE" else "yyyy MMM d"
     }
     return date.format(DateTimeFormatter.ofPattern(pattern, locale))
 }
 
 private fun formatYearMonthTitle(ym: YearMonth, locale: Locale): String {
-    val pattern = if (locale.language == Locale.CHINESE.language) "yyyy年M月" else "MMMM yyyy"
+    val pattern = if (locale.language == Locale.CHINESE.language || locale.language == Locale.JAPANESE.language) {
+        "yyyy年M月"
+    } else {
+        "MMMM yyyy"
+    }
     return ym.format(DateTimeFormatter.ofPattern(pattern, locale))
 }

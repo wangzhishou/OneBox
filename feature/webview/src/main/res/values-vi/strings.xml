@@ -87,4 +87,7 @@
     <string name="browser_share_page">Chia sẻ trang</string>
     <string name="browser_share_unavailable">Hiện không có nội dung để chia sẻ</string>
     <string name="browser_shared">Đã chia sẻ</string>
+    <string name="webview_pdf_export_preparing">Đang chuẩn bị xuất PDF…</string>
+    <string name="webview_pdf_export_failed">Xuất PDF thất bại. Vui lòng thử lại.</string>
+    <string name="webview_capture_not_ready">Trang vẫn đang kết xuất. Vui lòng thử lại sau giây lát.</string>
 </resources>

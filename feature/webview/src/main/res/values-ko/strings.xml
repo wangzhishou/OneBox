@@ -89,4 +89,7 @@
     <string name="browser_share_page">페이지 공유</string>
     <string name="browser_share_unavailable">아직 공유할 내용이 없습니다</string>
     <string name="browser_shared">공유됨</string>
+    <string name="webview_pdf_export_preparing">PDF 내보내기를 준비하는 중…</string>
+    <string name="webview_pdf_export_failed">PDF 내보내기에 실패했습니다. 다시 시도해 주세요.</string>
+    <string name="webview_capture_not_ready">페이지를 아직 렌더링하는 중입니다. 잠시 후 다시 시도해 주세요.</string>
 </resources>

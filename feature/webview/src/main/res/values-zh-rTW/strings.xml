@@ -89,4 +89,7 @@
     <string name="browser_share_page">分享頁面</string>
     <string name="browser_share_unavailable">目前沒有可分享的內容</string>
     <string name="browser_shared">已分享</string>
+    <string name="webview_pdf_export_preparing">正在準備 PDF 匯出…</string>
+    <string name="webview_pdf_export_failed">PDF 匯出失敗，請重試</string>
+    <string name="webview_capture_not_ready">網頁尚未完成算繪，請稍候再試</string>
 </resources>

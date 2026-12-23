@@ -89,4 +89,7 @@
     <string name="browser_share_page">Bagikan halaman</string>
     <string name="browser_share_unavailable">Belum ada yang bisa dibagikan</string>
     <string name="browser_shared">Dibagikan</string>
+    <string name="webview_pdf_export_preparing">Menyiapkan ekspor PDF…</string>
+    <string name="webview_pdf_export_failed">Gagal mengekspor PDF. Silakan coba lagi.</string>
+    <string name="webview_capture_not_ready">Halaman masih dirender. Silakan coba sebentar lagi.</string>
 </resources>

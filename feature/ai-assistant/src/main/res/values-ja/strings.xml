@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">AIアシスタント</string>
+    <string name="ai_assistant_tab_whisper">AIウィスパー</string>
+    <string name="ai_assistant_tab_settings">設定</string>
+
+    <string name="ai_assistant_robot_section_title">フローティング助手</string>
+    <string name="ai_assistant_robot_section_desc">フローティングAIアシスタントの表示と、振って起動するジェスチャーを設定します。</string>
+    <string name="ai_assistant_show_robot_title">AIアシスタントを表示</string>
+    <string name="ai_assistant_show_robot_desc">ホームやよく使う画面に、操作できるフローティングAIアシスタントを表示します。</string>
+    <string name="ai_assistant_shake_wake_title">振ってAIアシスタントを起動</string>
+    <string name="ai_assistant_shake_wake_desc">スマホを軽く振るだけで、すぐにAIチャットを開けます。</string>
+
+    <string name="ai_assistant_toggle_section_title">チャット設定</string>
+    <string name="ai_assistant_toggle_section_desc">AIチャット中の自動動作や表示の好みを設定します。</string>
+    <string name="ai_assistant_title_summary_toggle_title">履歴タイトルを自動生成</string>
+    <string name="ai_assistant_title_summary_toggle_desc">最初のやり取りが保存された後、AIが会話の要約タイトルを自動で付けます。オフにすると既定名または最初の文が使われます。</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">思考プロセスを最初から展開</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">AIの回答に含まれる思考プロセスをデフォルトで展開して表示します。</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">プロンプトを最初から展開</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">チャット内のプロンプト内容をデフォルトで展開して表示します。</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">ツールカードを最初から展開</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">AIの回答に含まれるツール実行カードをデフォルトで展開して表示します。</string>
+
+    <string name="ai_assistant_agent_section_title">エージェント実行</string>
+    <string name="ai_assistant_agent_section_desc">1回の自動実行でエージェントが連続処理する最大回数を設定します。上限に達してもチャット画面から手動で続けられます。</string>
+    <string name="ai_assistant_max_iterations_title">最大連続実行回数</string>
+    <string name="ai_assistant_max_iterations_desc">1回の自動実行の上限回数を制限します（設定範囲：%1$d〜%2$d回）。</string>
+    <string name="ai_assistant_max_iterations_decrement">最大連続実行回数を減らす</string>
+    <string name="ai_assistant_max_iterations_increment">最大連続実行回数を増やす</string>
+    <string name="ai_assistant_context_compaction_toggle_title">コンテキストを自動圧縮</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">コンテキストが上限に近づいたとき、古い会話をAIで要約して残します。オフにすると古いメッセージがそのまま切り捨てられます。</string>
+</resources>

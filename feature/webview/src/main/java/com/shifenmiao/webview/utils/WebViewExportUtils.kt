@@ -30,6 +30,7 @@ import android.view.View
 import android.webkit.WebView
 import android.widget.Toast
 import com.shifenmiao.common.file.TempBitmapFileUtils
+import com.shifenmiao.webview.R
 import com.t8rin.logger.makeLog
 import kotlin.math.sqrt
 
@@ -39,8 +40,6 @@ import kotlin.math.sqrt
 object WebViewExportUtils {
 
     private const val MAX_CAPTURE_BITMAP_PIXELS = 24_000_000
-
-    private const val CAPTURE_NOT_READY = "WebView 尚未完成渲染，请稍候再试"
 
     /**
      * 导出 WebView 内容为 PDF（指定URI和文件名）
@@ -65,11 +64,11 @@ object WebViewExportUtils {
                     .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                     .build()
             )
-            Toast.makeText(context, "正在准备PDF导出...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.webview_pdf_export_preparing), Toast.LENGTH_SHORT).show()
             onComplete(true, null)
         } catch (e: Exception) {
-            Toast.makeText(context, "PDF导出失败: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-            e.printStackTrace()
+            e.makeLog("WebViewExportUtils")
+            Toast.makeText(context, context.getString(R.string.webview_pdf_export_failed), Toast.LENGTH_SHORT).show()
             onComplete(false, null)
         }
     }
@@ -92,10 +91,10 @@ object WebViewExportUtils {
         val viewWidth = webView.width
         val viewHeight = webView.height
         if (viewWidth <= 0 || viewHeight <= 0) {
-            throw IllegalStateException(CAPTURE_NOT_READY)
+            throw IllegalStateException(webView.context.getString(R.string.webview_capture_not_ready))
         }
         if (webView.progress < 100) {
-            throw IllegalStateException(CAPTURE_NOT_READY)
+            throw IllegalStateException(webView.context.getString(R.string.webview_capture_not_ready))
         }
 
         val picture = webView.capturePicture()
@@ -169,10 +168,10 @@ object WebViewExportUtils {
         val viewWidth = webView.width.coerceAtLeast(1)
         val viewHeight = webView.height.coerceAtLeast(1)
         if (viewWidth <= 0 || viewHeight <= 0) {
-            throw IllegalStateException(CAPTURE_NOT_READY)
+            throw IllegalStateException(webView.context.getString(R.string.webview_capture_not_ready))
         }
         if (webView.progress < 100) {
-            throw IllegalStateException(CAPTURE_NOT_READY)
+            throw IllegalStateException(webView.context.getString(R.string.webview_capture_not_ready))
         }
 
         // 1. 先尝试 capturePicture（高效且通常已包含完整页面）

@@ -310,7 +310,7 @@ fun formatTodoDate(timestamp: Long): String {
         -1 -> stringResource(R.string.date_yesterday)
         else -> {
             val locale = Locale.getDefault()
-            val pattern = if (locale.language == "zh") "M月d日" else "MMM d"
+            val pattern = if (locale.language == "zh" || locale.language == "ja") "M月d日" else "MMM d"
             SimpleDateFormat(pattern, locale).format(Date(timestamp))
         }
     }

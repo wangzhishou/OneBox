@@ -89,4 +89,7 @@
     <string name="browser_share_page">Sayfayı paylaş</string>
     <string name="browser_share_unavailable">Henüz paylaşılacak bir şey yok</string>
     <string name="browser_shared">Paylaşıldı</string>
+    <string name="webview_pdf_export_preparing">PDF dışa aktarma hazırlanıyor…</string>
+    <string name="webview_pdf_export_failed">PDF dışa aktarılamadı. Lütfen tekrar deneyin.</string>
+    <string name="webview_capture_not_ready">Sayfa hâlâ oluşturuluyor. Lütfen biraz sonra tekrar deneyin.</string>
 </resources>

@@ -89,4 +89,7 @@
     <string name="browser_share_page">पृष्ठ साझा करें</string>
     <string name="browser_share_unavailable">अभी साझा करने के लिए कुछ नहीं है</string>
     <string name="browser_shared">साझा किया गया</string>
+    <string name="webview_pdf_export_preparing">PDF एक्सपोर्ट तैयार किया जा रहा है…</string>
+    <string name="webview_pdf_export_failed">PDF एक्सपोर्ट विफल रहा। कृपया फिर से प्रयास करें।</string>
+    <string name="webview_capture_not_ready">पेज अभी रेंडर हो रहा है। कृपया थोड़ी देर बाद फिर से प्रयास करें।</string>
 </resources>

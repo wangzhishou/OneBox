@@ -62,10 +62,12 @@ data class PlayProduct(
     val currencyCode: String = "",
 ) {
     val displayPrice: String
-        get() = if (currencyCode.isBlank() || formattedPrice.contains(currencyCode, ignoreCase = true)) {
-            formattedPrice
-        } else {
-            "$formattedPrice $currencyCode"
+        get() {
+            val raw = formattedPrice.trim()
+            if (raw.isEmpty() || currencyCode.isBlank()) return raw
+            if (raw.contains(currencyCode, ignoreCase = true)) return raw
+            val hasCurrencySymbol = raw.any { !it.isDigit() && it != '.' && it != ',' && !it.isWhitespace() }
+            return if (hasCurrencySymbol) raw else "$raw $currencyCode"
         }
 }
 

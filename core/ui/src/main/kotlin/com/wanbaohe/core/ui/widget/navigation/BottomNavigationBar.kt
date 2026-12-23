@@ -125,7 +125,7 @@ data class BottomNavigationBarStyle(
     val containerShape: Shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp),
     val outerHorizontalPadding: Dp = 0.dp,
     /** 容器内容左右的内边距:胶囊贴合文字后,避免多 tab 时首尾胶囊顶到容器边缘 */
-    val innerHorizontalPadding: Dp = 12.dp,
+    val innerHorizontalPadding: Dp = 8.dp,
     val outerTopPadding: Dp = 0.dp,
     val innerTopPadding: Dp = 6.dp,
     val innerBottomPadding: Dp = 2.dp,
@@ -136,7 +136,7 @@ data class BottomNavigationBarStyle(
     val tabMinWidth: Dp = 60.dp,
     /** 选中胶囊的最大宽度:短词贴合文字,长词按槽位宽度自适应展开,上限兜底平板不至于过宽 */
     val tabMaxWidth: Dp = 180.dp,
-    val tabHorizontalPadding: Dp = 12.dp,
+    val tabHorizontalPadding: Dp = 6.dp,
     val tabVerticalPadding: Dp = 4.dp,
     val tabIconSize: Dp = 24.dp,
     val centerButtonOffsetY: Dp = 0.dp,
@@ -506,12 +506,12 @@ private fun BottomNavigationTabItem(
             }
             Text(
                 text = item.label,
-                style = resolvedTextStyle,
+                style = resolvedTextStyle.copy(letterSpacing = 0.sp),
                 maxLines = 1,
                 // 按可用宽度自动降字号:日语 アシスタント / プロフィール 等长标签整词显示,不再被硬裁成残词。
                 // 注意不能同时用 basicMarquee —— marquee 会用无界宽度测量,autoSize 会失效。
                 autoSize = TextAutoSize.StepBased(
-                    minFontSize = 10.sp,
+                    minFontSize = 9.sp,
                     maxFontSize = resolvedTextStyle.fontSize,
                     stepSize = 0.5.sp,
                 ),

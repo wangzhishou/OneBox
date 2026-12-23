@@ -150,12 +150,12 @@ fun ProfileActionLabel(text: String) {
     Text(
         text = text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = style,
-        maxLines = 2,
+        style = style.copy(letterSpacing = 0.sp),
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
         autoSize = TextAutoSize.StepBased(
-            minFontSize = 10.sp,
+            minFontSize = 9.sp,
             maxFontSize = style.fontSize,
             stepSize = 0.5.sp,
         ),

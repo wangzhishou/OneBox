@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_list_separator">、</string>
+    <string name="calendar_lunar_compact_day">%1$d日</string>
+    <string name="calendar_lunar_compact_leap_month">閏%1$d月</string>
+    <string name="calendar_lunar_compact_month">%1$d月</string>
+    <string name="calendar_lunar_daily_strip_fmt">旧暦 %1$d月%2$d日</string>
+    <string name="calendar_lunar_daily_strip_leap_fmt">旧暦 閏%1$d月%2$d日</string>
+    <string name="calendar_luck_auspicious">吉</string>
+    <string name="calendar_luck_inauspicious">凶</string>
+    <string name="calendar_holiday_badge_rest">休</string>
+
+    <string-array name="calendar_yiji_names">
+        <item>祭祀</item>
+        <item>祈願</item>
+        <item>子宝祈願</item>
+        <item>開眼供養</item>
+        <item>仏像制作</item>
+        <item>斉醮</item>
+        <item>斎醮</item>
+        <item>沐浴</item>
+        <item>お礼参り</item>
+        <item>寺社造営</item>
+        <item>かまど祭</item>
+        <item>焼香</item>
+        <item>謝土</item>
+        <item>火起こし</item>
+        <item>彫刻</item>
+        <item>婚礼</item>
+        <item>婚約</item>
+        <item>結納</item>
+        <item>縁談確認</item>
+        <item>婿入り</item>
+        <item>里帰り</item>
+        <item>寝具設置</item>
+        <item>帳掛け</item>
+        <item>元服・成人の儀</item>
+        <item>縁結び・契り</item>
+        <item>養子・雇い入れ</item>
+        <item>裁縫</item>
+        <item>顔そり・手入れ</item>
+        <item>身支度</item>
+        <item>墓修理</item>
+        <item>改葬</item>
+        <item>破土（埋葬）</item>
+        <item>埋葬</item>
+        <item>建碑</item>
+        <item>喪服着用</item>
+        <item>忌明け</item>
+        <item>寿陵造営</item>
+        <item>棺作り</item>
+        <item>納棺</item>
+        <item>出棺</item>
+        <item>施餓鬼</item>
+        <item>転居・入居</item>
+        <item>香炉設置</item>
+        <item>門設置</item>
+        <item>修繕</item>
+        <item>基礎工事</item>
+        <item>着工</item>
+        <item>上棟</item>
+        <item>柱立て</item>
+        <item>井戸・池掘り</item>
+        <item>堤・水路調整</item>
+        <item>解体</item>
+        <item>家屋解体</item>
+        <item>壁解体</item>
+        <item>壁修繕</item>
+        <item>梁材伐採</item>
+        <item>かまど作り</item>
+        <item>お祓い</item>
+        <item>柱穴あけ</item>
+        <item>間仕切り設置</item>
+        <item>屋根葺き・棟上げ</item>
+        <item>便所設置</item>
+        <item>倉造営</item>
+        <item>穴ふさぎ</item>
+        <item>道直し</item>
+        <item>橋かけ</item>
+        <item>厠作り</item>
+        <item>堤防築造</item>
+        <item>池掘り</item>
+        <item>伐採</item>
+        <item>水路掘り</item>
+        <item>井戸掘り</item>
+        <item>大掃除</item>
+        <item>放水</item>
+        <item>家屋建築</item>
+        <item>棟合わせ</item>
+        <item>畜舎造営</item>
+        <item>門修繕</item>
+        <item>礎石据え</item>
+        <item>梁作り</item>
+        <item>壁塗り</item>
+        <item>足場組み</item>
+        <item>開店・開業</item>
+        <item>看板掛け</item>
+        <item>金運・収入</item>
+        <item>求財</item>
+        <item>蔵開き</item>
+        <item>車購入</item>
+        <item>不動産取得</item>
+        <item>雇用</item>
+        <item>出荷・発送</item>
+        <item>機械設置</item>
+        <item>車両製造</item>
+        <item>機織り</item>
+        <item>醸造</item>
+        <item>染色</item>
+        <item>鋳造</item>
+        <item>造船</item>
+        <item>採蜜</item>
+        <item>種まき・植栽</item>
+        <item>漁</item>
+        <item>網結び</item>
+        <item>牧畜</item>
+        <item>臼据え</item>
+        <item>習い事</item>
+        <item>入学</item>
+        <item>散髪</item>
+        <item>見舞い</item>
+        <item>目上との面会</item>
+        <item>乗船</item>
+        <item>川・海渡り</item>
+        <item>鍼灸</item>
+        <item>旅行</item>
+        <item>移転</item>
+        <item>別居</item>
+        <item>剃髪</item>
+        <item>爪切り</item>
+        <item>家畜購入</item>
+        <item>捕獲</item>
+        <item>狩猟</item>
+        <item>調教</item>
+        <item>親族・友人と会う</item>
+        <item>着任</item>
+        <item>受診</item>
+        <item>治療</item>
+        <item>訴訟</item>
+        <item>基礎・着工</item>
+        <item>解体・壁壊し</item>
+        <item>屋根葺き</item>
+        <item>倉庫建設</item>
+        <item>契約・取引</item>
+        <item>取引</item>
+        <item>契約締結</item>
+        <item>機械据付</item>
+        <item>友人との交流</item>
+        <item>受診・療養</item>
+        <item>万事控えめ</item>
+        <item>その他は控える</item>
+        <item>葬儀</item>
+        <item>害虫駆除</item>
+        <item>帰宅</item>
+        <item>なし</item>
+    </string-array>
+</resources>

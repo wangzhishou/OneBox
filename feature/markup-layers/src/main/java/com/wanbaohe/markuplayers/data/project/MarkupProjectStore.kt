@@ -613,7 +613,7 @@ class MarkupProjectStore @Inject constructor(
             throw IOException("Invalid project storage directory")
         }
         if (!directory.isDirectory) {
-            if (!directory.mkdirs() || !directory.isDirectory) {
+            if (!directory.mkdirs() && !directory.isDirectory) {
                 throw IOException("Could not create project storage directory")
             }
             syncDirectory(parent)

@@ -68,4 +68,7 @@
     <string name="browser_share_page">แชร์หน้า</string>
     <string name="browser_share_unavailable">ไม่มีเนื้อหาที่แชร์ได้ในขณะนี้</string>
     <string name="browser_shared">แชร์แล้ว</string>
+    <string name="webview_pdf_export_preparing">กำลังเตรียมส่งออก PDF…</string>
+    <string name="webview_pdf_export_failed">ส่งออก PDF ไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <string name="webview_capture_not_ready">หน้าเว็บยังแสดงผลไม่เสร็จ โปรดลองอีกครั้งในอีกสักครู่</string>
 </resources>

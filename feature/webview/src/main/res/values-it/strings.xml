@@ -68,4 +68,7 @@
     <string name="browser_share_page">Condividi pagina</string>
     <string name="browser_share_unavailable">Nessun contenuto da condividere</string>
     <string name="browser_shared">Condiviso</string>
+    <string name="webview_pdf_export_preparing">Preparazione dell’esportazione PDF…</string>
+    <string name="webview_pdf_export_failed">Esportazione PDF non riuscita. Riprova.</string>
+    <string name="webview_capture_not_ready">La pagina è ancora in fase di rendering. Riprova tra poco.</string>
 </resources>

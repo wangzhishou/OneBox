@@ -89,4 +89,7 @@
     <string name="browser_share_page">ページを共有</string>
     <string name="browser_share_unavailable">共有できる内容がまだありません</string>
     <string name="browser_shared">共有しました</string>
+    <string name="webview_pdf_export_preparing">PDF出力を準備しています…</string>
+    <string name="webview_pdf_export_failed">PDF出力に失敗しました。もう一度お試しください。</string>
+    <string name="webview_capture_not_ready">ページの読み込み中です。しばらくしてからもう一度お試しください。</string>
 </resources>

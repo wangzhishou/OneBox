@@ -53,7 +53,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
@@ -230,7 +233,7 @@ private fun PlayProductCard(
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
-                    .padding(AppTheme.dimens.paddingNormal)
+                    .padding(horizontal = 8.dp, vertical = AppTheme.dimens.paddingNormal)
                     .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly,
@@ -240,12 +243,20 @@ private fun PlayProductCard(
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
+                val smallLabelStyle = MaterialTheme.typography.labelSmall
                 if (tier != null) {
                     Text(
                         text = stringResource(id = tier.name),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = smallLabelStyle,
                         color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 9.sp,
+                            maxFontSize = smallLabelStyle.fontSize,
+                            stepSize = 0.5.sp,
+                        ),
                     )
                     Icon(
                         modifier = Modifier.size(48.dp),
@@ -256,9 +267,16 @@ private fun PlayProductCard(
                 } else {
                     Text(
                         text = product.title,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = smallLabelStyle,
                         color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 9.sp,
+                            maxFontSize = smallLabelStyle.fontSize,
+                            stepSize = 0.5.sp,
+                        ),
                     )
                 }
                 Text(
@@ -267,9 +285,16 @@ private fun PlayProductCard(
                         product.points.coerceAtLeast(0),
                         product.points,
                     ),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = smallLabelStyle,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 9.sp,
+                        maxFontSize = smallLabelStyle.fontSize,
+                        stepSize = 0.5.sp,
+                    ),
                 )
             }
             if (isRecommended) {

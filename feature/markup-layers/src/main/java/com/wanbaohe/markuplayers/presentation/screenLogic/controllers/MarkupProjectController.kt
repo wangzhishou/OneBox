@@ -101,7 +101,10 @@ internal class MarkupProjectController(
             } catch (failure: Exception) {
                 failure.makeLog(LOG_TAG)
                 AppToastHost.showFailureToast(
-                    appContext.getString(R.string.studio_project_load_failed, failure.message.orEmpty())
+                    appContext.getString(
+                        R.string.studio_project_load_failed,
+                        appContext.getString(com.t8rin.imagetoolbox.core.resources.R.string.something_went_wrong)
+                    )
                 )
             }
         }
@@ -238,7 +241,8 @@ internal class MarkupProjectController(
         } catch (failure: Exception) {
             failure.makeLog(LOG_TAG)
             val message = appContext.getString(
-                R.string.studio_project_save_failed, failure.message.orEmpty()
+                R.string.studio_project_save_failed,
+                appContext.getString(com.t8rin.imagetoolbox.core.resources.R.string.something_went_wrong)
             )
             if (interactive && projectId == id) _projectSaveError.value = message
             AppToastHost.showFailureToast(message)
@@ -257,7 +261,10 @@ internal class MarkupProjectController(
             } catch (failure: Exception) {
                 failure.makeLog(LOG_TAG)
                 AppToastHost.showFailureToast(
-                    appContext.getString(R.string.studio_project_save_failed, failure.message.orEmpty())
+                    appContext.getString(
+                        R.string.studio_project_save_failed,
+                        appContext.getString(com.t8rin.imagetoolbox.core.resources.R.string.something_went_wrong)
+                    )
                 )
             }
         }

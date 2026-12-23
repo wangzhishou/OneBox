@@ -89,4 +89,7 @@
     <string name="browser_share_page">Поделиться страницей</string>
     <string name="browser_share_unavailable">Пока нечем поделиться</string>
     <string name="browser_shared">Отправлено</string>
+    <string name="webview_pdf_export_preparing">Подготовка экспорта PDF…</string>
+    <string name="webview_pdf_export_failed">Не удалось экспортировать PDF. Повторите попытку.</string>
+    <string name="webview_capture_not_ready">Страница ещё отрисовывается. Попробуйте через несколько секунд.</string>
 </resources>
