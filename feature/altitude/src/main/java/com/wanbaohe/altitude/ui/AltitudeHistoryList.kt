@@ -191,8 +191,8 @@ private fun AltitudeHistoryCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(22.dp),
-        style = GlassStyle.Dense,
-        containerAlpha = 0.78f,
+        style = GlassStyle.Regular,
+        containerAlpha = 0.42f,
         borderWidth = 0.dp,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {

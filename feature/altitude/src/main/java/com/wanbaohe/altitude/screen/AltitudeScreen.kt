@@ -98,7 +98,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.wanbaohe.altitude.component.AltitudeComponent
 import com.wanbaohe.altitude.component.AltitudeUiState
 import com.wanbaohe.altitude.domain.AltitudeRecord
-import com.wanbaohe.altitude.ui.ActionButtonsBar
+import com.wanbaohe.altitude.ui.SaveRecordFooterButton
+import com.wanbaohe.altitude.ui.UnitToggleBar
 import com.wanbaohe.altitude.ui.AltitudeBottomNavBar
 import com.wanbaohe.altitude.ui.AltitudeHistoryDetailSheet
 import com.wanbaohe.altitude.ui.ElevationGaugeSection
@@ -468,11 +469,9 @@ private fun InstrumentTab(
                             dialSize = dialDp,
                         )
                     }
-                    ActionButtonsBar(
-                        onSaveRecord = onSaveRecord,
+                    UnitToggleBar(
                         unit = state.unit,
                         onToggleUnit = onToggleUnit,
-                        saveEnabled = state.currentAltitudeMeters != null,
                         compact = true,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -488,6 +487,10 @@ private fun InstrumentTab(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 InstrumentWeatherStack(state = state)
+                SaveRecordFooterButton(
+                    onSaveRecord = onSaveRecord,
+                    saveEnabled = state.currentAltitudeMeters != null,
+                )
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -512,14 +515,16 @@ private fun InstrumentTab(
                 )
             }
 
-            ActionButtonsBar(
-                onSaveRecord = onSaveRecord,
+            UnitToggleBar(
                 unit = state.unit,
                 onToggleUnit = onToggleUnit,
-                saveEnabled = state.currentAltitudeMeters != null,
             )
 
             InstrumentWeatherStack(state = state)
+            SaveRecordFooterButton(
+                onSaveRecord = onSaveRecord,
+                saveEnabled = state.currentAltitudeMeters != null,
+            )
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -542,8 +547,8 @@ private fun InstrumentWeatherStack(state: AltitudeUiState) {
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = ThemeCorners(22.dp),
-                style = GlassStyle.Dense,
-                containerAlpha = 0.80f,
+                style = GlassStyle.Regular,
+                containerAlpha = 0.42f,
                 borderWidth = 0.dp,
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {

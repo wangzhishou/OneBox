@@ -945,6 +945,7 @@ void GlRenderer::drawCompass3D(const Compass3DScene& scene) {
 }
 
 void GlRenderer::drawAtmosphere3D(const Atmosphere3DScene& scene) {
+    if (scene.transparentBackground) transparentBackground_ = true;
     atmosphereRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 

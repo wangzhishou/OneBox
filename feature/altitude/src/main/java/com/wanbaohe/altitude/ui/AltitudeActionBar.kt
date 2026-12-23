@@ -24,14 +24,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlexAlignItems
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexJustifyContent
-import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -130,47 +125,51 @@ private fun displayClock(raw: String): String {
 }
 
 /**
- * 就近海拔操作栏：m / ft 分段胶囊 + 保存记录按钮，无需滚到底部才能保存峰值
+ * 单位切换胶囊（居中悬浮于 Hero 表盘下方）
  */
 @Composable
-internal fun ActionButtonsBar(
-    onSaveRecord: () -> Unit,
+internal fun UnitToggleBar(
+    unit: AltitudeUnit,
+    onToggleUnit: () -> Unit,
     modifier: Modifier = Modifier,
-    unit: AltitudeUnit = AltitudeUnit.METERS,
-    onToggleUnit: (() -> Unit)? = null,
-    saveEnabled: Boolean = true,
     compact: Boolean = false,
 ) {
-    FlexBox(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp, vertical = 2.dp),
-        config = {
-            wrap(FlexWrap.Wrap)
-            justifyContent(FlexJustifyContent.End)
-            alignItems(FlexAlignItems.Center)
-            columnGap(if (compact) 8.dp else 10.dp)
-            rowGap(8.dp)
-        },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onToggleUnit != null) {
-            UnitSegmentedPill(
-                unit = unit,
-                onToggleUnit = onToggleUnit,
-                compact = compact,
-            )
-        }
+        UnitSegmentedPill(
+            unit = unit,
+            onToggleUnit = onToggleUnit,
+            compact = compact,
+        )
+    }
+}
 
+/**
+ * 底部居中的保存记录按钮
+ */
+@Composable
+internal fun SaveRecordFooterButton(
+    onSaveRecord: () -> Unit,
+    modifier: Modifier = Modifier,
+    saveEnabled: Boolean = true,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         GlassButton(
             onClick = onSaveRecord,
             enabled = saveEnabled,
             borderWidth = 0.dp,
-            containerAlpha = 0.75f,
-            contentPadding = if (compact) {
-                PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-            } else {
-                androidx.compose.material3.ButtonDefaults.ContentPadding
-            },
+            containerAlpha = 0.55f,
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineSave,
@@ -195,7 +194,7 @@ private fun UnitSegmentedPill(
 ) {
     GlassSurface(
         shape = CircleShape,
-        style = GlassStyle.Dense,
+        style = GlassStyle.Regular,
         borderWidth = 0.dp,
     ) {
         Row(

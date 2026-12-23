@@ -91,7 +91,7 @@ public:
 
         const Entity cameraEntity = registry.create();
         auto& cam = registry.add<Camera2D>(cameraEntity);
-        cam.clearColor = {0.0F, 0.0F, 0.0F, 1.0F};
+        cam.clearColor = {0.0F, 0.0F, 0.0F, 0.0F};
         cam.bloomStrength = 0.0F;
         cam.toneMappingExposure = 0.0F;
 
@@ -148,7 +148,7 @@ public:
             scene.heroCenterY = st.heroCenterY;
             scene.heroRadius = st.heroRadius;
             scene.isDarkTheme = st.isDark;
-            scene.transparentBackground = false;
+            scene.transparentBackground = true;
             scene.primaryColor = {st.primary.r, st.primary.g, st.primary.b, 1.0F};
             scene.secondaryColor = {st.secondary.r, st.secondary.g, st.secondary.b, 1.0F};
             scene.tertiaryColor = {st.tertiary.r, st.tertiary.g, st.tertiary.b, 1.0F};

@@ -167,8 +167,8 @@ private fun DailyForecastCard(days: List<DailyOutlook>) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(28.dp),
-        style = GlassStyle.Dense,
-        containerAlpha = 0.80f,
+        style = GlassStyle.Regular,
+        containerAlpha = 0.42f,
         borderWidth = 0.dp,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
@@ -331,7 +331,7 @@ private fun LifeIndexRow(indices: List<LifeIndex>) {
         ) { index ->
             GlassSurface(
                 shape = ThemeCorners(16.dp),
-                style = GlassStyle.Dense,
+                style = GlassStyle.Regular,
                 borderWidth = 0.dp,
             ) {
                 Column(

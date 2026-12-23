@@ -80,8 +80,8 @@ internal fun TrendBarChartSection(
     GlassCard(
         modifier = modifier.fillMaxWidth(),
         shape = ThemeCorners(28.dp),
-        style = GlassStyle.Dense,
-        containerAlpha = 0.80f,
+        style = GlassStyle.Regular,
+        containerAlpha = 0.42f,
         borderWidth = 0.dp,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {

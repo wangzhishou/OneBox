@@ -190,7 +190,7 @@ fun AltitudeHistoryDetailSheet(
                         },
                         shape = ThemeCorners(50),
                         borderWidth = 0.dp,
-                        containerAlpha = 0.75f,
+                        containerAlpha = 0.55f,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,

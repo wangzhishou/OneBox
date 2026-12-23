@@ -168,6 +168,8 @@ void main() {
 
     float skyY = clamp((uv.y - 0.30) / 0.72 + uScroll * 0.06, 0.0, 1.0);
     vec3 col = mix(horizon, zenith, pow(skyY, 0.78));
+    // Keep the base sky translucent so the host theme background gently shows through
+    float outAlpha = mix(0.30, 0.20, skyY);
 
     // Twilight rose-amber ribbon hugging the horizon (below hero text zone)
     float glowBand = exp(-pow((uv.y - 0.56) / 0.13, 2.0));
@@ -201,6 +203,8 @@ void main() {
     vec3 sunLayer = sunCol * (halo * 0.85 + disc * 0.80);
     vec3 moonLayer = vec3(0.62, 0.72, 0.92) * halo * 0.42 + moonDiscCol * crescent * 0.85;
     col += (sunLayer * (1.0 - moonVis * 0.85) + moonLayer * moonVis) * bodyVis;
+    float bodyAlpha = clamp((disc * 0.88 + crescent * 0.88 + halo * 0.48) * bodyVis, 0.0, 1.0);
+    outAlpha = max(outAlpha, bodyAlpha);
 
     // High-altitude stars (kept out of dial interior for digit crispness)
     float starVis = clamp(nightFactor * 0.90 + twilightFactor * 0.22 + altNorm * 0.38, 0.0, 1.0)
@@ -218,7 +222,9 @@ void main() {
             float dist = length(f - offset * 0.55);
             float twinkle = 0.62 + 0.38 * sin(uTime * (1.1 + h * 3.0) + h * 62.8);
             float s = exp(-dist * dist * 52.0) * twinkle;
-            col += mix(vec3(0.92, 0.95, 1.0), uPrimary.rgb * 0.4 + vec3(0.55), 0.25) * s * starVis * (0.5 + 0.5 * fract(h * 17.3));
+            float starGlow = s * starVis * (0.5 + 0.5 * fract(h * 17.3));
+            col += mix(vec3(0.92, 0.95, 1.0), uPrimary.rgb * 0.4 + vec3(0.55), 0.25) * starGlow;
+            outAlpha = max(outAlpha, clamp(starGlow * 1.4, 0.0, 0.90));
         }
     }
 
@@ -234,8 +240,9 @@ void main() {
         cloudBright = mix(cloudBright, twilightCol * 1.22, twilightFactor * 0.38);
         vec3 cloudDark = scaleLuma(mix(uPrimary.rgb, vec3(0.30, 0.36, 0.50), 0.62), 0.13);
         vec3 cloudCol = mix(cloudBright, cloudDark, uIsDark);
-        float cloudAlpha = cloudDensity * cloudBand * (0.14 + uCloudCover * 0.30) * (1.0 - heroField * 0.62);
+        float cloudAlpha = cloudDensity * cloudBand * (0.18 + uCloudCover * 0.34) * (1.0 - heroField * 0.55);
         col = mix(col, cloudCol, cloudAlpha);
+        outAlpha = mix(outAlpha, 0.64, clamp(cloudAlpha * 1.15, 0.0, 1.0));
     }
 
     // Soften residual bright/dark patches right behind dial typography
@@ -291,22 +298,28 @@ void main() {
             layerCol = mix(layerCol, horizon, footHaze * (0.16 + fog * 0.28 + uHumidity * 0.10));
 
             col = mix(col, layerCol, mask);
+            float layerAlpha = mix(0.36, 0.58, fl);
+            outAlpha = mix(outAlpha, layerAlpha, mask);
         }
     }
 
-    // Final clear-air veil AFTER mountains so dial digits/labels never cross dark slopes
-    col = mix(col, heroAnchor, heroField * 0.74);
+    // Soft clear-air veil AFTER mountains so dial digits/labels stay crisp
+    col = mix(col, heroAnchor, heroField * 0.42);
+    outAlpha = mix(outAlpha, 0.22, heroField * 0.28);
 
-    // Gentle bottom tonal anchor so lower glass panels & bottom nav sit on a calm field
+    // Very gentle bottom anchor so theme background remains visible behind lower cards
     float bottomCalm = 1.0 - smoothstep(0.0, 0.32, uv.y);
     vec3 anchorBg = scaleLuma(mix(uSurface.rgb, uTertiary.rgb, 0.14), mix(0.88, 0.05, uIsDark));
-    col = mix(col, anchorBg, bottomCalm * 0.82);
+    col = mix(col, anchorBg, bottomCalm * 0.22);
+    outAlpha = mix(outAlpha, 0.24, bottomCalm * 0.30);
 
     // Anti-banding dither
     float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 37.0) - 0.5) * (1.5 / 255.0);
     col = clamp(col + vec3(grain), 0.0, 1.0);
 
-    fragColor = vec4(col, 1.0);
+    // Output standard Premultiplied Alpha for seamless blending over the app theme background
+    outAlpha = clamp(outAlpha, 0.0, 1.0);
+    fragColor = vec4(col * outAlpha, outAlpha);
 }
 )";
 

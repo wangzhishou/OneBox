@@ -64,6 +64,11 @@ import kotlinx.coroutines.flow.update
 private const val TREND_LIMIT = 50
 /** 城市/天气刷新最小间隔（毫秒） */
 private const val WEATHER_THROTTLE_MS = 60_000L
+/** 自动保存触发阈值：海拔变化 >= 5m 或水平位移 >= 50m */
+private const val AUTO_SAVE_ALTITUDE_DELTA_METERS = 5f
+private const val AUTO_SAVE_DISTANCE_METERS = 50.0
+/** 自动保存最小间隔（毫秒），防止定位刚收敛时连续落库 */
+private const val AUTO_SAVE_MIN_INTERVAL_MS = 10_000L
 
 /**
  * UI 状态（不可变快照）
@@ -223,6 +228,12 @@ class AltitudeComponent @AssistedInject internal constructor(
 
     private var savedWeatherFallbackStarted = false
 
+    private var hasLoadedHistory = false
+    private var lastSavedAltitudeMeters: Float? = null
+    private var lastSavedLatitude: Double? = null
+    private var lastSavedLongitude: Double? = null
+    private var lastAutoSaveMs: Long = 0L
+
     init {
         componentScope.launch(ioDispatcher) {
             restoreLatestWeather()
@@ -241,15 +252,24 @@ class AltitudeComponent @AssistedInject internal constructor(
         // 订阅历史记录（实时更新）
         repository.getAll()
             .onEach { records ->
+                val latest = records.firstOrNull()
+                if (!hasLoadedHistory) {
+                    hasLoadedHistory = true
+                    lastSavedAltitudeMeters = latest?.altitudeMeters?.takeIf { it.isFinite() }
+                    lastSavedLatitude = latest?.latitude
+                    lastSavedLongitude = latest?.longitude
+                }
                 val trend = records.take(TREND_LIMIT).reversed()
                     .map { it.altitudeMeters }
                     .filter { it.isFinite() }
                 _uiState.update { current ->
                     val base = current.copy(history = records, trendPoints = trend)
-                    if (current.locationPermissionGranted) base else base.withSavedAltitude(records.firstOrNull())
+                    if (current.locationPermissionGranted) base else base.withSavedAltitude(latest)
                 }
-                if (!_uiState.value.locationPermissionGranted && networkCityFailed) {
-                    fallbackSavedWeather(records.firstOrNull())
+                if (_uiState.value.locationPermissionGranted) {
+                    maybeAutoSave(_uiState.value)
+                } else if (networkCityFailed) {
+                    fallbackSavedWeather(latest)
                 }
             }
             .catch { }
@@ -476,6 +496,7 @@ class AltitudeComponent @AssistedInject internal constructor(
         val uiState = _uiState.value
         val meters = uiState.currentAltitudeMeters ?: return
         val source = uiState.altitudeSource ?: AltitudeSource.GPS
+        markSavedBaseline(meters, uiState.latitude, uiState.longitude)
         componentScope.launch(defaultDispatcher) {
             repository.save(
                 AltitudeRecord(
@@ -491,6 +512,53 @@ class AltitudeComponent @AssistedInject internal constructor(
             )
         }
         _uiState.value = _uiState.value.copy(showSaveDialog = false)
+    }
+
+    private fun markSavedBaseline(meters: Float, lat: Double?, lon: Double?) {
+        lastSavedAltitudeMeters = meters
+        lastSavedLatitude = lat
+        lastSavedLongitude = lon
+        lastAutoSaveMs = System.currentTimeMillis()
+    }
+
+    private fun maybeAutoSave(state: AltitudeUiState) {
+        if (!hasLoadedHistory || !state.locationPermissionGranted) return
+        val meters = state.currentAltitudeMeters?.takeIf { it.isFinite() } ?: return
+        val source = state.altitudeSource ?: return
+
+        val prevAlt = lastSavedAltitudeMeters
+        val prevLat = lastSavedLatitude
+        val prevLon = lastSavedLongitude
+        val lat = state.latitude
+        val lon = state.longitude
+
+        val isFirstRecord = prevAlt == null
+        val altitudeChanged = prevAlt != null &&
+            kotlin.math.abs(meters - prevAlt) >= AUTO_SAVE_ALTITUDE_DELTA_METERS
+        val gainedCoordinates = (prevLat == null || prevLon == null) && lat != null && lon != null
+        val locationChanged = prevLat != null && prevLon != null && lat != null && lon != null &&
+            haversineDistanceMeters(prevLat, prevLon, lat, lon) >= AUTO_SAVE_DISTANCE_METERS
+
+        if (!isFirstRecord && !altitudeChanged && !gainedCoordinates && !locationChanged) return
+
+        val now = System.currentTimeMillis()
+        if (!isFirstRecord && now - lastAutoSaveMs < AUTO_SAVE_MIN_INTERVAL_MS) return
+
+        markSavedBaseline(meters, lat, lon)
+        componentScope.launch(defaultDispatcher) {
+            repository.save(
+                AltitudeRecord(
+                    altitudeMeters = meters,
+                    source = source,
+                    accuracyMeters = state.accuracyMeters,
+                    latitude = lat,
+                    longitude = lon,
+                    citySnapshot = state.cityInfo?.toSnapshot(),
+                    weatherSnapshot = state.weatherInfo?.toSnapshot(state.placeWeather?.air),
+                    note = ""
+                )
+            )
+        }
     }
 
     fun deleteRecord(id: Long) {
@@ -515,6 +583,10 @@ class AltitudeComponent @AssistedInject internal constructor(
     fun dismissClearAllDialog() { _uiState.value = _uiState.value.copy(showClearAllDialog = false) }
 
     fun clearAll() {
+        lastSavedAltitudeMeters = null
+        lastSavedLatitude = null
+        lastSavedLongitude = null
+        lastAutoSaveMs = 0L
         componentScope.launch(defaultDispatcher) { repository.clearAll() }
         _uiState.value = _uiState.value.copy(showClearAllDialog = false)
     }
@@ -557,6 +629,7 @@ class AltitudeComponent @AssistedInject internal constructor(
                         longitude = reading.longitude
                     )
                 }
+                maybeAutoSave(_uiState.value)
                 fetchLocationDataThrottled()
             }
             .catch { _uiState.value = _uiState.value.copy(isAcquiring = false) }
@@ -584,6 +657,7 @@ class AltitudeComponent @AssistedInject internal constructor(
                         altitudeDeltaMeters = delta,
                         altitudeSource = AltitudeSource.BAROMETER
                     )
+                    maybeAutoSave(_uiState.value)
                 }
             }
             .catch { }
@@ -643,4 +717,21 @@ private fun WeatherInfo.toSnapshot(air: AirQuality?) = WeatherSnapshot(
     aqi = air?.aqi.orEmpty(),
     aqiCategory = air?.category.orEmpty(),
 )
+
+private fun haversineDistanceMeters(
+    lat1: Double,
+    lon1: Double,
+    lat2: Double,
+    lon2: Double,
+): Double {
+    val earthRadiusMeters = 6_371_000.0
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val a = kotlin.math.sin(dLat / 2.0).let { it * it } +
+        kotlin.math.cos(Math.toRadians(lat1)) *
+        kotlin.math.cos(Math.toRadians(lat2)) *
+        kotlin.math.sin(dLon / 2.0).let { it * it }
+    val c = 2.0 * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt((1.0 - a).coerceAtLeast(0.0)))
+    return earthRadiusMeters * c
+}
 
