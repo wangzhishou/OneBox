@@ -1888,6 +1888,8 @@
     <string name="ai_chat_error_copied">Kopyalandı</string>
     <string name="ai_chat_usage_tokens">%1$s Token</string>
     <string name="altitude_daily">7 günlük tahmin</string>
+    <string name="altitude_hourly_forecast">Saatlik tahmin</string>
+    <string name="altitude_now">Şimdi</string>
     <string name="altitude_air_quality">Hava kalitesi</string>
     <string name="altitude_primary_pollutant">Başlıca kirletici: %1$s</string>
     <string name="altitude_life_indices">Yaşam endeksleri</string>

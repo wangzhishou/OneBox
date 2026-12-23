@@ -1329,6 +1329,8 @@
     <string name="altitude_detail_note">Nota</string>
     <string name="altitude_detail_time">Ora registrata</string>
     <string name="altitude_daily">Previsioni 7 giorni</string>
+    <string name="altitude_hourly_forecast">Previsioni orarie</string>
+    <string name="altitude_now">Ora</string>
     <string name="altitude_air_quality">Qualità dell\'aria</string>
     <string name="altitude_primary_pollutant">Inquinante principale: %1$s</string>
     <string name="altitude_life_indices">Indici di vita</string>

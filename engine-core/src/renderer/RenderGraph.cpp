@@ -59,6 +59,12 @@ void Compass3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawCompass3D(scenes.front());
 }
 
+void Atmosphere3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Atmosphere3DScene>();
+    if (scenes.empty()) return;
+    backend.drawAtmosphere3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

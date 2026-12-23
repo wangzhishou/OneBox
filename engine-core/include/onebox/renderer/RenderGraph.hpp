@@ -29,6 +29,7 @@ public:
     virtual void drawStarfield3D(const Starfield3DScene& scene) { (void)scene; }
     virtual void drawZodiac3D(const Zodiac3DScene& scene) { (void)scene; }
     virtual void drawCompass3D(const Compass3DScene& scene) { (void)scene; }
+    virtual void drawAtmosphere3D(const Atmosphere3DScene& scene) { (void)scene; }
     virtual void drawSdfBatch(const std::vector<SdfInstance>& instances) = 0;
     virtual void drawParticles(const std::vector<SdfInstance>& instances) = 0;
     virtual void postProcess(bool bloomEnabled) = 0;
@@ -66,6 +67,11 @@ public:
 };
 
 class Compass3DPass final : public RenderPass {
+public:
+    void execute(const Registry& registry, RenderBackend& backend) override;
+};
+
+class Atmosphere3DPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
 };

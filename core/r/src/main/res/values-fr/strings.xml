@@ -1886,6 +1886,8 @@
     <string name="ai_chat_error_copied">Copié</string>
     <string name="ai_chat_usage_tokens">%1$s Tokens</string>
     <string name="altitude_daily">Prévisions à 7 jours</string>
+    <string name="altitude_hourly_forecast">Prévisions horaires</string>
+    <string name="altitude_now">Maintenant</string>
     <string name="altitude_air_quality">Qualité de l\'air</string>
     <string name="altitude_primary_pollutant">Polluant principal : %1$s</string>
     <string name="altitude_life_indices">Indices de vie</string>

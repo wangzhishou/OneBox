@@ -232,6 +232,7 @@ private:
         graph.addPass(std::make_unique<Starfield3DPass>());
         graph.addPass(std::make_unique<Zodiac3DPass>());
         graph.addPass(std::make_unique<Compass3DPass>());
+        graph.addPass(std::make_unique<Atmosphere3DPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));

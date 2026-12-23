@@ -1885,6 +1885,8 @@
     <string name="ai_chat_error_copied">已複製</string>
     <string name="ai_chat_usage_tokens">%1$s Tokens</string>
     <string name="altitude_daily">7 天預報</string>
+    <string name="altitude_hourly_forecast">逐小時預報</string>
+    <string name="altitude_now">現在</string>
     <string name="altitude_air_quality">空氣品質</string>
     <string name="altitude_primary_pollutant">首要污染物：%1$s</string>
     <string name="altitude_life_indices">生活指數</string>

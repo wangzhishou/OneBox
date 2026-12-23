@@ -22,7 +22,7 @@ package com.wanbaohe.altitude.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,9 +35,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,28 +45,35 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAltitude
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.wanbaohe.altitude.domain.AltitudeRecord
 import com.wanbaohe.altitude.domain.AltitudeUnit
-import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.shifenmiao.core.R as CoreR
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsFixed
+import kotlin.math.abs
 
-private val dateFormatter = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+private val dateFormatterThreadLocal = ThreadLocal.withInitial {
+    SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+}
 
 /**
  * 历史记录列表节（注入 LazyListScope，共享父 LazyColumn，避免嵌套滚动）
@@ -79,30 +84,29 @@ fun LazyListScope.altitudeHistoryItems(
     history: List<AltitudeRecord>,
     unit: AltitudeUnit,
     onDelete: (Long) -> Unit,
-    onClick: (AltitudeRecord) -> Unit = {}
+    onClick: (AltitudeRecord) -> Unit = {},
 ) {
     if (history.isEmpty()) {
-        item {
-            Box(
+        item(key = "empty_history", contentType = "empty") {
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 40.dp),
-                contentAlignment = Alignment.Center
+                    .padding(horizontal = 32.dp, vertical = 64.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsFixed,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
-                        modifier = Modifier.size(40.dp)
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(CoreR.string.altitude_no_history),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Outlined.LineAltitude,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(40.dp),
+                )
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    text = stringResource(CoreR.string.altitude_no_history),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
         return
@@ -110,17 +114,21 @@ fun LazyListScope.altitudeHistoryItems(
 
     itemsIndexed(
         items = history,
-        key = { _, record -> record.id }
+        key = { _, record -> record.id },
+        contentType = { _, _ -> "altitude_history_item" },
     ) { index, record ->
-        // 与相邻记录计算差值（列表已按时间倒序）
         val prevRecord = history.getOrNull(index + 1)
         val deltaMeters = prevRecord?.let { record.altitudeMeters - it.altitudeMeters }
 
         val dismissState = rememberSwipeToDismissBoxState(
             confirmValueChange = { value ->
-                if (value == SwipeToDismissBoxValue.EndToStart) { onDelete(record.id); true }
-                else false
-            }
+                if (value == SwipeToDismissBoxValue.EndToStart) {
+                    onDelete(record.id)
+                    true
+                } else {
+                    false
+                }
+            },
         )
 
         val bgColor by animateColorAsState(
@@ -128,7 +136,7 @@ fun LazyListScope.altitudeHistoryItems(
                 MaterialTheme.colorScheme.errorContainer
             else Color.Transparent,
             animationSpec = tween(200),
-            label = "dismiss_bg"
+            label = "dismiss_bg",
         )
 
         SwipeToDismissBox(
@@ -137,22 +145,30 @@ fun LazyListScope.altitudeHistoryItems(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(ThemeCorners(16.dp))
+                        .padding(vertical = 4.dp)
+                        .clip(ThemeCorners(22.dp))
                         .background(bgColor)
-                        .padding(end = 20.dp),
-                    contentAlignment = Alignment.CenterEnd
-                ) {}
+                        .padding(end = 22.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineDeleteOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             },
-            enableDismissFromStartToEnd = false
+            enableDismissFromStartToEnd = false,
         ) {
             AltitudeHistoryCard(
                 record = record,
                 unit = unit,
                 deltaMeters = deltaMeters,
-                onClick = { onClick(record) }
+                onClick = { onClick(record) },
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
 
@@ -161,117 +177,131 @@ private fun AltitudeHistoryCard(
     record: AltitudeRecord,
     unit: AltitudeUnit,
     deltaMeters: Float?,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
 ) {
+    val valueText = remember(record.altitudeMeters, unit) {
+        val v = unit.fromMeters(record.altitudeMeters)
+        if (abs(v) >= 100f) "%.0f".format(v) else "%.1f".format(v)
+    }
+    val dateTime = remember(record.recordedAt) {
+        dateFormatterThreadLocal.get()?.format(Date(record.recordedAt)).orEmpty().split(' ')
+    }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassBackground(
-                shape = ThemeCorners(16.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+    GlassCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = ThemeCorners(22.dp),
+        style = GlassStyle.Dense,
+        containerAlpha = 0.78f,
+        borderWidth = 0.dp,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        // ── 左侧高度徽章 ──────────────────────────────────────────────
-        Box(
+        Row(
             modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = record.formattedAltitude(unit),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 1
-            )
-        }
-
-        Spacer(Modifier.width(12.dp))
-
-        // ── 中间：单位 + 备注 ─────────────────────────────────────────
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = record.resolvedTitle,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.width(76.dp)) {
                 Text(
-                    text = "${record.formattedAltitude(unit)} ${unit.suffix}",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface
+                    text = valueText,
+                    style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                // delta 徽章
+                Text(
+                    text = unit.suffix.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 1.dp),
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = record.resolvedTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                record.weatherSnapshot?.brief
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { weatherBrief ->
+                        Text(
+                            text = weatherBrief,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                if (record.note.isNotBlank() && record.note != record.resolvedTitle) {
+                    Text(
+                        text = record.note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            Spacer(Modifier.width(10.dp))
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = dateTime.getOrNull(0).orEmpty(),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = dateTime.getOrNull(1).orEmpty(),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 deltaMeters?.let { delta ->
-                    Spacer(Modifier.width(6.dp))
                     DeltaBadge(delta = delta, unit = unit)
                 }
             }
-
-            record.weatherSnapshot?.brief
-                ?.takeIf { it.isNotBlank() }
-                ?.let { weatherBrief ->
-                    Text(
-                        text = weatherBrief,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-            if (record.note.isNotBlank() && record.note != record.resolvedTitle) {
-                Text(
-                    text = record.note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
-
-        // ── 右侧时间 ──────────────────────────────────────────────────
-        Text(
-            text = dateFormatter.format(Date(record.recordedAt)),
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-        )
     }
 }
 
-/** 相对前一条的高度变化徽章 */
 @Composable
 private fun DeltaBadge(delta: Float, unit: AltitudeUnit) {
-    val absDelta = kotlin.math.abs(delta)
-    if (absDelta < 0.5f) return
-    val risingColor = MaterialTheme.colorScheme.onTertiaryContainer
-    val fallingColor = MaterialTheme.colorScheme.onErrorContainer
-    val (icon, color) = if (delta > 0f)
-        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ArrowUpward to risingColor
-    else
-        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowDownward to fallingColor
+    if (abs(delta) < 0.5f) return
+    val bg = if (delta > 0f) MaterialTheme.colorScheme.secondaryContainer
+    else MaterialTheme.colorScheme.tertiaryContainer
+    val fg = if (delta > 0f) MaterialTheme.colorScheme.onSecondaryContainer
+    else MaterialTheme.colorScheme.onTertiaryContainer
+    val icon = if (delta > 0f) Icons.Outlined.ArrowUpward else Icons.Outlined.LineArrowDownward
+
     Row(
         modifier = Modifier
             .clip(ThemeCorners(50))
-            .background(color.copy(alpha = 0.12f))
+            .background(bg)
             .padding(horizontal = 5.dp, vertical = 1.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(10.dp))
+        Icon(imageVector = icon, contentDescription = null, tint = fg, modifier = Modifier.size(10.dp))
         Text(
-            text = "${"%.1f".format(kotlin.math.abs(unit.fromMeters(delta)))}${unit.suffix}",
-            fontSize = 10.sp,
-            color = color,
-            fontWeight = FontWeight.Medium
+            text = "%.1f".format(abs(unit.fromMeters(delta))),
+            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+            color = fg,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
         )
     }
 }

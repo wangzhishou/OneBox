@@ -1416,6 +1416,8 @@
     <string name="altitude_detail_note">备注</string>
     <string name="altitude_detail_time">记录时间</string>
     <string name="altitude_daily">7 天预报</string>
+    <string name="altitude_hourly_forecast">逐小时预报</string>
+    <string name="altitude_now">现在</string>
     <string name="altitude_air_quality">空气质量</string>
     <string name="altitude_primary_pollutant">首要污染物：%1$s</string>
     <string name="altitude_life_indices">生活指数</string>

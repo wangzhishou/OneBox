@@ -19,24 +19,25 @@
 
 package com.wanbaohe.altitude.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,286 +49,429 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shifenmiao.theme.AppTheme
+import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsFixed
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocationOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
 import com.wanbaohe.altitude.component.AltitudeUiState
 import com.wanbaohe.altitude.domain.AltitudeSource
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.altitude.domain.AltitudeUnit
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import kotlin.math.ln
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.roundToInt
 import kotlin.math.sin
-import com.shifenmiao.core.R as CoreR
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
+private const val DIAL_START_ANGLE = 144f
+private const val DIAL_SWEEP_ANGLE = 252f
 
 /**
- * 海拔仪表盘区域 — 大型圆弧仪表 + 海拔数字 + 趋势徽章
+ * 沉浸式海拔 Hero 仪表：
+ * - 精密发丝刻度环（60 格细分 + 主刻度）悬浮于大气天空之上，无笨重粗弧与灰底徽章
+ * - 数字与单位同基线排布，收窄数字动画重组范围
+ * - 支持点击表盘切换 m / ft，兼容历史详情弹窗的卡片模式
  */
 @Composable
 internal fun ElevationGaugeSection(
     state: AltitudeUiState,
+    modifier: Modifier = Modifier,
+    frameless: Boolean = false,
+    onToggleUnit: (() -> Unit)? = null,
     onRequestLocation: (() -> Unit)? = null,
     locationAccessPermanentlyDenied: Boolean = false,
-    modifier: Modifier = Modifier
+    dialSize: Dp = 228.dp,
 ) {
-    val safeAltitudeMeters = state.currentAltitudeMeters?.takeIf { it.isFinite() }
-    val animatedMeters by animateFloatAsState(
-        targetValue = safeAltitudeMeters ?: 0f,
-        animationSpec = tween(durationMillis = 800),
-        label = "altitude_anim"
-    )
-    val displayValue = remember(animatedMeters, state.unit, safeAltitudeMeters) {
-        if (safeAltitudeMeters == null) "--"
-        else "%,.0f".format(state.unit.fromMeters(animatedMeters))
+    val content: @Composable () -> Unit = {
+        ElevationHeroContent(
+            state = state,
+            onToggleUnit = onToggleUnit,
+            onRequestLocation = onRequestLocation,
+            locationAccessPermanentlyDenied = locationAccessPermanentlyDenied,
+            dialSize = dialSize,
+        )
     }
 
-    val colorScheme = MaterialTheme.colorScheme
-    val gaugeStart = lerp(colorScheme.onPrimaryContainer, colorScheme.onTertiaryContainer, 0.18f)
-    val gaugeMid = lerp(colorScheme.primaryContainer, colorScheme.secondaryContainer, 0.46f)
-    val gaugeEnd = lerp(colorScheme.onSecondaryContainer, colorScheme.surface, 0.4f)
-    val ringTrack = lerp(colorScheme.primaryContainer, colorScheme.surface, 0.55f).copy(alpha = 0.24f)
-    val onSurface = colorScheme.onSurface
-    val numberFontSize = remember(displayValue) {
-        when {
-            displayValue.length >= 7 -> 48.sp
-            displayValue.length >= 6 -> 54.sp
-            displayValue.length >= 5 -> 60.sp
-            else -> 66.sp
-        }
-    }
-    val unitFontSize = remember(displayValue) {
-        if (displayValue.length >= 6) 16.sp else 20.sp
-    }
-
-    // 仪表弧度进度（0~1），使用对数映射让中低海拔视觉更接近设计稿。
-    // 负海拔（海平面以下或高气压下气压计读数偏负）先钳位到 0，避免 ln(负数) 产生 NaN 导致动画崩溃。
-    val maxAlt = 9000f
-    val clampedAltitude = (safeAltitudeMeters ?: 0f).coerceAtLeast(0f)
-    val targetProgress = (ln(clampedAltitude + 1f) / ln(maxAlt + 1f))
-        .let { if (it.isFinite()) it.coerceIn(0f, 1f) else 0f }
-    val progress by animateFloatAsState(
-        targetValue = targetProgress,
-        animationSpec = tween(1000),
-        label = "gauge_progress"
-    )
-
-    GlassSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+    if (frameless) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = stringResource(CoreR.string.altitude_elevation),
-                style = MaterialTheme.typography.labelSmall,
-                color = onSurface.copy(alpha = 0.55f),
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 2.sp
-            )
-
-            Spacer(Modifier.height(4.dp))
-
+            content()
+        }
+    } else {
+        GlassCard(
+            modifier = modifier.fillMaxWidth(),
+            shape = ThemeCorners(28.dp),
+            style = GlassStyle.Dense,
+            containerAlpha = 0.80f,
+            borderWidth = 0.dp,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
             Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 22.dp),
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(190.dp)
             ) {
-                Canvas(modifier = Modifier.size(190.dp)) {
-                    val strokeWidth = 11.dp.toPx()
-                    val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-                    val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    val gapAngle = 120f
-                    // Center gap at 6 o'clock (90deg in Canvas polar coordinates).
-                    val startAngle = 90f + gapAngle / 2f
-                    val sweepAngle = 360f - gapAngle
-                    val radius = (size.minDimension - strokeWidth) / 2f
-
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(gaugeStart.copy(alpha = 0.08f), colorScheme.surface.copy(alpha = 0f)),
-                            center = center,
-                            radius = size.minDimension * 0.5f
-                        ),
-                        radius = size.minDimension * 0.48f,
-                        center = center
-                    )
-
-                    drawArc(
-                        color = ringTrack,
-                        startAngle = startAngle,
-                        sweepAngle = sweepAngle,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-                    )
-
-                    withTransform({ rotate(degrees = startAngle, pivot = center) }) {
-                        drawArc(
-                            brush = Brush.sweepGradient(
-                                colorStops = arrayOf(
-                                    0f to gaugeStart.copy(alpha = 0.95f),
-                                    (sweepAngle * 0.5f / 360f) to gaugeMid.copy(alpha = 0.72f),
-                                    (sweepAngle / 360f) to gaugeEnd.copy(alpha = 0.5f),
-                                    1f to gaugeEnd.copy(alpha = 0.5f)
-                                ),
-                                center = center
-                            ),
-                            startAngle = 0f,
-                            sweepAngle = sweepAngle,
-                            useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-                        )
-                    }
-
-                    val markerAngle = (startAngle + sweepAngle * progress) * (PI / 180f).toFloat()
-                    val marker = Offset(
-                        x = center.x + radius * cos(markerAngle),
-                        y = center.y + radius * sin(markerAngle)
-                    )
-                    drawCircle(
-                        color = gaugeStart.copy(alpha = 0.2f),
-                        radius = 8.dp.toPx(),
-                        center = marker
-                    )
-                    drawCircle(
-                        color = gaugeStart.copy(alpha = 0.95f),
-                        radius = 3.5.dp.toPx(),
-                        center = marker
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AnimatedContent(
-                        targetState = displayValue,
-                        transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) },
-                        label = "altitude_num"
-                    ) { value ->
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(
-                                text = value,
-                                fontSize = numberFontSize,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = if (safeAltitudeMeters != null) onSurface
-                                else onSurface.copy(alpha = 0.3f),
-                                textAlign = TextAlign.Center,
-                                letterSpacing = (-1.6).sp
-                            )
-                            if (safeAltitudeMeters != null) {
-                                Text(
-                                    text = state.unit.suffix.uppercase(),
-                                    fontSize = unitFontSize,
-                                    fontWeight = FontWeight.Bold,
-                                    color = gaugeStart,
-                                    modifier = Modifier.padding(bottom = 8.dp, start = 4.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(6.dp))
-
-            val badge = state.trendBadge
-            val badgeText = when (badge) {
-                "ASCENDING" -> stringResource(CoreR.string.altitude_ascending)
-                "DESCENDING" -> stringResource(CoreR.string.altitude_descending)
-                else -> stringResource(CoreR.string.altitude_level)
-            }
-            val badgeColor = when (badge) {
-                "ASCENDING" -> gaugeStart
-                "DESCENDING" -> MaterialTheme.colorScheme.onErrorContainer
-                else -> onSurface.copy(alpha = 0.4f)
-            }
-            GlassSurface(
-                shape = ThemeCorners(50),
-                color = badgeColor.copy(alpha = 0.12f),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWaterDrop,
-                        contentDescription = null,
-                        tint = badgeColor,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = badgeText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = badgeColor,
-                        letterSpacing = 1.sp
-                    )
-                }
-            }
-
-            // ── 数据来源 + 精度 ──────────────────────────────────────
-            if (state.altitudeSource != null) {
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val sourceText = when (state.altitudeSource) {
-                        AltitudeSource.GPS -> stringResource(CoreR.string.altitude_source_gps)
-                        AltitudeSource.BAROMETER -> stringResource(CoreR.string.altitude_source_barometer)
-                    }
-                    Text(
-                        text = "${stringResource(CoreR.string.altitude_detail_source)}: $sourceText",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = onSurface.copy(alpha = 0.45f)
-                    )
-                    Text(
-                        text = "•",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = onSurface.copy(alpha = 0.25f)
-                    )
-                    Text(
-                        text = "${stringResource(CoreR.string.altitude_detail_accuracy)}: ±${"%.1f".format(state.accuracyMeters)} m",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = onSurface.copy(alpha = 0.45f)
-                    )
-                }
-            }
-
-            if (onRequestLocation != null && !state.locationPermissionGranted) {
-                Spacer(Modifier.height(12.dp))
-                FilledTonalButton(
-                    onClick = onRequestLocation,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = AppTheme.colors.filledTonalButtonColors(),
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (locationAccessPermanentlyDenied) {
-                                CoreR.string.altitude_open_settings
-                            } else {
-                                CoreR.string.altitude_grant_permission
-                            }
-                        )
-                    )
-                }
+                content()
             }
         }
     }
 }
 
+@Composable
+private fun ElevationHeroContent(
+    state: AltitudeUiState,
+    onToggleUnit: (() -> Unit)?,
+    onRequestLocation: (() -> Unit)?,
+    locationAccessPermanentlyDenied: Boolean,
+    dialSize: Dp,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val safeAltitudeMeters = state.currentAltitudeMeters?.takeIf { it.isFinite() }
+
+    val clampedAltitude = (safeAltitudeMeters ?: 0f).coerceAtLeast(0f)
+    val targetProgress = remember(clampedAltitude) {
+        (ln(clampedAltitude + 1f) / ln(9001f)).let {
+            if (it.isFinite()) it.coerceIn(0f, 1f) else 0f
+        }
+    }
+    val progress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = tween(durationMillis = 900),
+        label = "gauge_progress",
+    )
+
+    val cityName = state.cityInfo?.let { runCatching { it.name }.getOrNull().orEmpty() }.orEmpty()
+    val regionName = state.cityInfo?.let {
+        val adm1 = runCatching { it.adm1 }.getOrNull().orEmpty()
+        val adm2 = runCatching { it.adm2 }.getOrNull().orEmpty()
+        when {
+            adm2.isNotBlank() && adm2 != cityName -> adm2
+            adm1.isNotBlank() && adm1 != cityName -> adm1
+            else -> ""
+        }
+    }.orEmpty()
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (cityName.isNotBlank()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                modifier = Modifier.padding(horizontal = 16.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineLocationOn,
+                    contentDescription = null,
+                    tint = colorScheme.primary,
+                    modifier = Modifier.size(15.dp),
+                )
+                Text(
+                    text = if (regionName.isNotBlank()) "$cityName · $regionName" else cityName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
+        val dialClickModifier = if (onToggleUnit != null) {
+            Modifier.clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onToggleUnit,
+            )
+        } else {
+            Modifier
+        }
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(dialSize)
+                .then(dialClickModifier),
+        ) {
+            PrecisionAltitudeDial(
+                progress = progress,
+                hasValue = safeAltitudeMeters != null,
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(horizontal = 34.dp),
+            ) {
+                Text(
+                    text = stringResource(CoreR.string.altitude_elevation).uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 2.sp,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.height(4.dp))
+
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        AnimatedAltitudeNumber(
+                            targetMeters = safeAltitudeMeters,
+                            unit = state.unit,
+                            modifier = Modifier.widthIn(max = 142.dp),
+                        )
+                        if (safeAltitudeMeters != null) {
+                            Text(
+                                text = state.unit.suffix,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = colorScheme.primary,
+                                modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(6.dp))
+                TrendInlineBadge(trendBadge = state.trendBadge)
+            }
+        }
+
+        if (state.altitudeSource != null) {
+            Spacer(Modifier.height(6.dp))
+            val sourceText = when (state.altitudeSource) {
+                AltitudeSource.GPS -> stringResource(CoreR.string.altitude_source_gps)
+                AltitudeSource.BAROMETER -> stringResource(CoreR.string.altitude_source_barometer)
+            }
+            val sourceLine = remember(sourceText, state.accuracyMeters) {
+                val acc = (state.accuracyMeters * 10f).roundToInt() / 10f
+                "$sourceText  ·  ±$acc m"
+            }
+            Text(
+                text = sourceLine,
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                color = colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (onRequestLocation != null && !state.locationPermissionGranted) {
+            Spacer(Modifier.height(14.dp))
+            GlassTonalButton(
+                onClick = onRequestLocation,
+                borderWidth = 0.dp,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineGpsFixed,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(
+                        if (locationAccessPermanentlyDenied) {
+                            CoreR.string.altitude_open_settings
+                        } else {
+                            CoreR.string.altitude_grant_permission
+                        }
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrecisionAltitudeDial(
+    progress: Float,
+    hasValue: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val tertiary = MaterialTheme.colorScheme.tertiary
+    val trackColor = MaterialTheme.colorScheme.outline
+    val surfaceColor = MaterialTheme.colorScheme.surface
+
+    Canvas(modifier = modifier) {
+        val ringRadius = size.minDimension / 2f - 7.dp.toPx()
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val ringTopLeft = Offset(center.x - ringRadius, center.y - ringRadius)
+        val ringSize = Size(ringRadius * 2f, ringRadius * 2f)
+
+        // 顶部基准三角（12 点方向的仪器基准索引）
+        val triTipY = center.y - ringRadius - 1.5.dp.toPx()
+        val triBaseY = triTipY - 6.5.dp.toPx()
+        drawPath(
+            path = Path().apply {
+                moveTo(center.x, triTipY)
+                lineTo(center.x - 4.2.dp.toPx(), triBaseY)
+                lineTo(center.x + 4.2.dp.toPx(), triBaseY)
+                close()
+            },
+            color = primary,
+        )
+
+        // 细发线外环轨道
+        drawArc(
+            color = trackColor,
+            startAngle = DIAL_START_ANGLE,
+            sweepAngle = DIAL_SWEEP_ANGLE,
+            useCenter = false,
+            topLeft = ringTopLeft,
+            size = ringSize,
+            style = Stroke(width = 1.1.dp.toPx(), cap = StrokeCap.Round),
+        )
+
+        // 60 格精密刻度（每 5 格长刻度），位于环内侧
+        val tickCount = 60
+        for (i in 0..tickCount) {
+            val frac = i.toFloat() / tickCount
+            val angleRad = (DIAL_START_ANGLE + DIAL_SWEEP_ANGLE * frac) * (PI / 180.0)
+            val isMajor = i % 5 == 0
+            val tickOuter = ringRadius - 5.dp.toPx()
+            val tickInner = tickOuter - if (isMajor) 9.dp.toPx() else 4.5.dp.toPx()
+            val active = hasValue && frac <= progress + 0.002f
+            val startPt = Offset(
+                center.x + (tickInner * cos(angleRad)).toFloat(),
+                center.y + (tickInner * sin(angleRad)).toFloat(),
+            )
+            val endPt = Offset(
+                center.x + (tickOuter * cos(angleRad)).toFloat(),
+                center.y + (tickOuter * sin(angleRad)).toFloat(),
+            )
+            drawLine(
+                color = if (active) primary else trackColor,
+                start = startPt,
+                end = endPt,
+                strokeWidth = if (isMajor) 1.6.dp.toPx() else 1.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
+
+        // 主进度细弧 + 环心端点指针
+        val activeSweep = (DIAL_SWEEP_ANGLE * progress).coerceAtLeast(if (hasValue) 2.5f else 0f)
+        if (activeSweep > 0f) {
+            drawArc(
+                brush = Brush.linearGradient(listOf(primary, tertiary)),
+                startAngle = DIAL_START_ANGLE,
+                sweepAngle = activeSweep,
+                useCenter = false,
+                topLeft = ringTopLeft,
+                size = ringSize,
+                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+            )
+
+            val markerAngle = (DIAL_START_ANGLE + activeSweep) * (PI / 180.0)
+            val markerCenter = Offset(
+                center.x + (ringRadius * cos(markerAngle)).toFloat(),
+                center.y + (ringRadius * sin(markerAngle)).toFloat(),
+            )
+            drawCircle(color = primary, radius = 5.dp.toPx(), center = markerCenter)
+            drawCircle(color = surfaceColor, radius = 2.dp.toPx(), center = markerCenter)
+        }
+    }
+}
+
+@Composable
+private fun AnimatedAltitudeNumber(
+    targetMeters: Float?,
+    unit: AltitudeUnit,
+    modifier: Modifier = Modifier,
+) {
+    val animatedMeters by animateFloatAsState(
+        targetValue = targetMeters ?: 0f,
+        animationSpec = tween(durationMillis = 800),
+        label = "altitude_num_anim",
+    )
+    val wholeUnits = unit.fromMeters(animatedMeters).roundToInt()
+    val displayValue = remember(wholeUnits, targetMeters == null) {
+        if (targetMeters == null) "--" else wholeUnits.toString()
+    }
+
+    Text(
+        text = displayValue,
+        modifier = modifier,
+        style = MaterialTheme.typography.displayLarge.copy(
+            fontSize = 62.sp,
+            fontWeight = FontWeight.Light,
+            fontFeatureSettings = "tnum",
+            letterSpacing = (-2).sp,
+        ),
+        color = if (targetMeters != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 32.sp,
+            maxFontSize = 62.sp,
+        ),
+    )
+}
+
+@Composable
+private fun TrendInlineBadge(trendBadge: String) {
+    val (icon, label, color) = when (trendBadge) {
+        "ASCENDING" -> Triple(
+            Icons.Outlined.ArrowUpward,
+            stringResource(CoreR.string.altitude_ascending),
+            MaterialTheme.colorScheme.primary,
+        )
+        "DESCENDING" -> Triple(
+            Icons.Outlined.LineArrowDownward,
+            stringResource(CoreR.string.altitude_descending),
+            MaterialTheme.colorScheme.tertiary,
+        )
+        else -> Triple(
+            Icons.Outlined.LineMinus,
+            stringResource(CoreR.string.altitude_level),
+            MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(13.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+            fontWeight = FontWeight.Medium,
+        )
+    }
+}

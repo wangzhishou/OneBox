@@ -1329,6 +1329,8 @@
     <string name="altitude_detail_note">หมายเหตุ</string>
     <string name="altitude_detail_time">เวลาบันทึก</string>
     <string name="altitude_daily">พยากรณ์ 7 วัน</string>
+    <string name="altitude_hourly_forecast">พยากรณ์รายชั่วโมง</string>
+    <string name="altitude_now">ตอนนี้</string>
     <string name="altitude_air_quality">คุณภาพอากาศ</string>
     <string name="altitude_primary_pollutant">มลพิษหลัก: %1$s</string>
     <string name="altitude_life_indices">ดัชนีชีวิต</string>

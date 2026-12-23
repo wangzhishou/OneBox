@@ -35,10 +35,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.wanbaohe.core.ui.widget.glass.GlassButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -127,7 +126,9 @@ fun AltitudeHistoryDetailSheet(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .capturable(captureController),
+                        .capturable(captureController)
+                        .background(MaterialTheme.colorScheme.surface, ThemeCorners(28.dp))
+                        .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // ── 1. 海拔仪表盘（复用 ElevationGaugeSection）──────
@@ -142,13 +143,12 @@ fun AltitudeHistoryDetailSheet(
                         LocationInfoCard(cityInfo = cityInfo)
                     }
 
-                    // ── 4. 天气卡片（复用 WeatherCard + WeatherDetailsCard + SmallDetailCards）
+                    // ── 4. 天气卡片（复用 WeatherCard + WeatherDetailsCard）
                     record.weatherSnapshot?.let { snapshot ->
                         if (snapshot.temp.isNotBlank() || snapshot.text.isNotBlank()) {
                             val weatherInfo = snapshot.toWeatherInfo()
                             WeatherCard(weather = weatherInfo)
                             WeatherDetailsCard(weather = weatherInfo)
-                            SmallDetailCards(weather = weatherInfo)
                             if (snapshot.aqi.isNotBlank() || snapshot.aqiCategory.isNotBlank()) {
                                 Text(
                                     text = listOf(
@@ -182,13 +182,15 @@ fun AltitudeHistoryDetailSheet(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    OutlinedButton(
+                    GlassButton(
                         onClick = {
                             scope.launch {
                                 onShareBitmap(captureController.bitmap())
                             }
                         },
-                        shape = ThemeCorners(50)
+                        shape = ThemeCorners(50),
+                        borderWidth = 0.dp,
+                        containerAlpha = 0.75f,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
@@ -236,7 +238,7 @@ private fun DetailItem(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp)
             )
         }

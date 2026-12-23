@@ -1875,6 +1875,8 @@
     <string name="ai_chat_error_copied">Đã sao chép</string>
     <string name="ai_chat_usage_tokens">%1$s Tokens</string>
     <string name="altitude_daily">Dự báo 7 ngày</string>
+    <string name="altitude_hourly_forecast">Dự báo theo giờ</string>
+    <string name="altitude_now">Bây giờ</string>
     <string name="altitude_air_quality">Chất lượng không khí</string>
     <string name="altitude_primary_pollutant">Chất ô nhiễm chính: %1$s</string>
     <string name="altitude_life_indices">Chỉ số sinh hoạt</string>

@@ -1888,6 +1888,8 @@
     <string name="ai_chat_error_copied">कॉपी किया गया</string>
     <string name="ai_chat_usage_tokens">%1$s टोकन</string>
     <string name="altitude_daily">7 दिनों का पूर्वानुमान</string>
+    <string name="altitude_hourly_forecast">प्रति घंटा पूर्वानुमान</string>
+    <string name="altitude_now">अभी</string>
     <string name="altitude_air_quality">वायु गुणवत्ता</string>
     <string name="altitude_primary_pollutant">प्रमुख प्रदूषक: %1$s</string>
     <string name="altitude_life_indices">जीवन सूचकांक</string>

@@ -1305,6 +1305,8 @@
     <string name="altitude_detail_note">Note</string>
     <string name="altitude_detail_time">Recorded At</string>
     <string name="altitude_daily">7-day forecast</string>
+    <string name="altitude_hourly_forecast">Hourly forecast</string>
+    <string name="altitude_now">Now</string>
     <string name="altitude_air_quality">Air quality</string>
     <string name="altitude_primary_pollutant">Primary pollutant: %1$s</string>
     <string name="altitude_life_indices">Lifestyle indices</string>

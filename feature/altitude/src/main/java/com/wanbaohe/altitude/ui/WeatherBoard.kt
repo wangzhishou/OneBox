@@ -19,23 +19,30 @@
 
 package com.wanbaohe.altitude.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,21 +53,30 @@ import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.weather.domain.model.AirQuality
 import com.wanbaohe.core.weather.domain.model.DailyOutlook
 import com.wanbaohe.core.weather.domain.model.LifeIndex
 import com.wanbaohe.core.weather.domain.model.PlaceWeather
 import com.wanbaohe.core.weather.domain.model.WeatherAlertItem
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
+private val isoDateParser = ThreadLocal.withInitial {
+    SimpleDateFormat("yyyy-MM-dd", Locale.US)
+}
+private val todayDateFormatter = ThreadLocal.withInitial {
+    SimpleDateFormat("yyyy-MM-dd", Locale.US)
+}
 
 /**
- * 仪表盘里的天气块：实况、小时、逐日、空气、预警、生活指数。
+ * 天气看板：3 块职责清晰的厚玻璃面板 + 生活指数胶囊流，消灭卡片套卡片
+ * 1. 实况 + 分钟级降水 + 逐时曲线（WeatherCard）
+ * 2. 逐日预报温度区间条（DailyForecastCard）
+ * 3. 气象指标矩阵 + 空气质量整合（WeatherDetailsCard）
  */
 @Composable
 internal fun WeatherBoard(
@@ -69,43 +85,39 @@ internal fun WeatherBoard(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         place.alerts.forEach { alert ->
             AlertBanner(alert)
         }
-        if (place.minutelySummary.isNotBlank()) {
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = ThemeCorners(16.dp),
-                colors = tintedGlassCardColors(MaterialTheme.colorScheme.secondaryContainer),
-            ) {
-                Text(
-                    text = place.minutelySummary,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-        WeatherCard(weather = place.current, hourly = place.hourly)
-        WeatherDetailsCard(weather = place.current)
-        SmallDetailCards(weather = place.current)
+
+        WeatherCard(
+            weather = place.current,
+            hourly = place.hourly,
+            minutelySummary = place.minutelySummary,
+        )
+
         if (place.daily.isNotEmpty()) {
             DailyForecastCard(place.daily)
         }
-        place.air?.let { air ->
-            if (air.aqi.isNotBlank() || air.category.isNotBlank()) {
-                AirQualityCard(air)
-            }
-        }
+
+        WeatherDetailsCard(
+            weather = place.current,
+            air = place.air,
+        )
+
         if (place.indices.isNotEmpty()) {
             LifeIndexRow(place.indices)
         }
+
         Text(
             text = stringResource(CoreR.string.altitude_weather_source),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -114,19 +126,24 @@ internal fun WeatherBoard(
 private fun AlertBanner(alert: WeatherAlertItem) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = ThemeCorners(16.dp),
+        shape = ThemeCorners(22.dp),
         colors = tintedGlassCardColors(MaterialTheme.colorScheme.errorContainer),
+        borderWidth = 0.dp,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
             Text(
                 text = alert.headline,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onErrorContainer,
             )
             if (alert.instruction.isNotBlank()) {
                 Text(
                     text = alert.instruction,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
@@ -135,210 +152,223 @@ private fun AlertBanner(alert: WeatherAlertItem) {
 
 @Composable
 private fun DailyForecastCard(days: List<DailyOutlook>) {
-    GlassSurface(
+    val weekMin = remember(days) {
+        days.mapNotNull { it.tempMin.toFloatOrNull() }.minOrNull() ?: 0f
+    }
+    val weekMax = remember(days) {
+        days.mapNotNull { it.tempMax.toFloatOrNull() }.maxOrNull() ?: (weekMin + 1f)
+    }
+    val weekRange = remember(weekMin, weekMax) { (weekMax - weekMin).coerceAtLeast(1f) }
+    val todayDate = remember { todayDateFormatter.get()?.format(Date()).orEmpty() }
+    val locale = LocalConfiguration.current.locales[0]
+    val weekdayFormatter = remember(locale) { SimpleDateFormat("EEE", locale) }
+    val todayLabel = stringResource(CoreR.string.activity_log_today)
+
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        shape = ThemeCorners(28.dp),
+        style = GlassStyle.Dense,
+        containerAlpha = 0.80f,
+        borderWidth = 0.dp,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp),
         ) {
-            Text(
-                text = stringResource(CoreR.string.altitude_daily),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(CoreR.string.altitude_daily),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "${weekMin.toInt()}° — ${weekMax.toInt()}°",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             days.forEach { day ->
-                DailyRow(day)
+                val isToday = day.date.take(10) == todayDate
+                val dayLabel = if (isToday) {
+                    todayLabel
+                } else {
+                    formatWeekday(day.date, weekdayFormatter)
+                }
+                DailyRow(
+                    day = day,
+                    dayLabel = dayLabel,
+                    isToday = isToday,
+                    weekMin = weekMin,
+                    weekRange = weekRange,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun DailyRow(day: DailyOutlook) {
-    val onSurface = MaterialTheme.colorScheme.onSurface
+private fun DailyRow(
+    day: DailyOutlook,
+    dayLabel: String,
+    isToday: Boolean,
+    weekMin: Float,
+    weekRange: Float,
+) {
+    val colorScheme = MaterialTheme.colorScheme
     val numberStyle = MaterialTheme.typography.bodyMedium.copy(
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontFeatureSettings = "tnum",
     )
     val precipRaw = day.precipProbability.takeIf { it.isNotBlank() && it != "0" }
-    val precip = precipRaw
-        ?.let { stringResource(CoreR.string.altitude_precip_probability, it) }
-        .orEmpty()
+    val lowVal = day.tempMin.toFloatOrNull() ?: weekMin
+    val highVal = day.tempMax.toFloatOrNull() ?: (weekMin + weekRange)
+    val startFrac = ((lowVal - weekMin) / weekRange).coerceIn(0f, 1f)
+    val endFrac = ((highVal - weekMin) / weekRange).coerceIn(startFrac, 1f)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = weekdayLabel(day.date),
-            modifier = Modifier.width(44.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = onSurface,
+            text = dayLabel,
+            modifier = Modifier.width(58.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (isToday) colorScheme.primary else colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Icon(
-            imageVector = weatherIcon(day.iconDay),
-            contentDescription = day.textDay,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(22.dp),
-        )
-        Text(
-            text = day.textDay,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 8.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        // 降水概率带个水滴图标：只写 "98%" 夹在天气图标和温度中间看不出是什么
+
         Row(
-            modifier = Modifier.width(56.dp),
+            modifier = Modifier.width(78.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
+            Icon(
+                imageVector = weatherIcon(day.iconDay),
+                contentDescription = day.textDay,
+                tint = colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
             if (precipRaw != null) {
                 Icon(
                     imageVector = Icons.Outlined.LineWaterDrop,
-                    contentDescription = stringResource(CoreR.string.altitude_precipitation),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(12.dp),
+                    contentDescription = null,
+                    tint = colorScheme.tertiary,
+                    modifier = Modifier.size(10.dp),
                 )
-                Spacer(Modifier.width(2.dp))
                 Text(
-                    text = precip,
+                    text = "$precipRaw%",
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    textAlign = TextAlign.End,
+                    color = colorScheme.tertiary,
                     maxLines = 1,
                 )
             }
         }
-        Text(
-            text = stringResource(CoreR.string.altitude_temp_value, day.tempMin),
-            modifier = Modifier.width(52.dp),
-            style = numberStyle,
-            color = onSurface,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-        )
-        Text(
-            text = "/",
-            modifier = Modifier.width(16.dp),
-            style = numberStyle,
-            color = onSurface,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-        )
-        Text(
-            text = stringResource(CoreR.string.altitude_temp_value, day.tempMax),
-            modifier = Modifier.width(52.dp),
-            style = numberStyle,
-            color = onSurface,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-        )
-    }
-}
 
-@Composable
-private fun AirQualityCard(air: AirQuality) {
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Text(
+            text = "${formatDailyTemp(day.tempMin)}°",
+            modifier = Modifier.width(36.dp),
+            style = numberStyle,
+            color = colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
+
+        Canvas(
+            modifier = Modifier
+                .weight(1f)
+                .height(5.dp)
+                .padding(horizontal = 10.dp),
         ) {
-            Text(
-                text = stringResource(CoreR.string.altitude_air_quality),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            val radius = CornerRadius(size.height / 2f, size.height / 2f)
+            drawRoundRect(
+                color = colorScheme.onSurfaceVariant.copy(alpha = 0.16f),
+                size = size,
+                cornerRadius = radius,
             )
-            Text(
-                text = listOf(air.aqi, air.category).filter { it.isNotBlank() }.joinToString(" · "),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+            val barStart = size.width * startFrac
+            val barWidth = (size.width * (endFrac - startFrac)).coerceAtLeast(size.height)
+            drawRoundRect(
+                brush = Brush.horizontalGradient(listOf(colorScheme.primary, colorScheme.tertiary)),
+                topLeft = Offset(barStart, 0f),
+                size = Size(barWidth.coerceAtMost(size.width - barStart), size.height),
+                cornerRadius = radius,
             )
-            if (air.primaryPollutant.isNotBlank()) {
-                Text(
-                    text = stringResource(CoreR.string.altitude_primary_pollutant, air.primaryPollutant),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            if (air.advice.isNotBlank()) {
-                Text(
-                    text = air.advice,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
         }
+
+        Text(
+            text = "${formatDailyTemp(day.tempMax)}°",
+            modifier = Modifier.width(36.dp),
+            style = numberStyle.copy(fontWeight = FontWeight.SemiBold),
+            color = colorScheme.onSurface,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
     }
 }
 
 @Composable
 private fun LifeIndexRow(indices: List<LifeIndex>) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(CoreR.string.altitude_life_indices),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(end = 4.dp),
-        ) {
-            items(indices) { index ->
-                GlassSurface(
-                    shape = ThemeCorners(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(end = 4.dp),
+    ) {
+        items(
+            items = indices,
+            key = { "${it.name}_${it.category}" },
+            contentType = { "life_index" },
+        ) { index ->
+            GlassSurface(
+                shape = ThemeCorners(16.dp),
+                style = GlassStyle.Dense,
+                borderWidth = 0.dp,
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = index.name,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                        Text(
-                            text = index.category,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
+                    Text(
+                        text = index.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        text = index.category,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
                 }
             }
         }
     }
 }
 
-@Composable
-private fun weekdayLabel(date: String): String {
+private fun formatDailyTemp(raw: String): String =
+    raw.toFloatOrNull()?.let { kotlin.math.round(it).toInt().toString() } ?: raw.ifEmpty { "--" }
+
+private fun formatWeekday(date: String, formatter: SimpleDateFormat): String {
     if (date.length < 10) return date
-    val locale = LocalConfiguration.current.locales[0]
     return runCatching {
-        val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date.take(10)) ?: return date
-        SimpleDateFormat("EEE", locale).format(parsed)
+        val parsed = isoDateParser.get()?.parse(date.take(10)) ?: return date
+        formatter.format(parsed)
     }.getOrDefault(date)
 }

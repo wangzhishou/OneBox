@@ -1910,6 +1910,8 @@
     <string name="ai_chat_error_copied">Скопировано</string>
     <string name="ai_chat_usage_tokens">%1$s токенов</string>
     <string name="altitude_daily">Прогноз на 7 дней</string>
+    <string name="altitude_hourly_forecast">Почасовой прогноз</string>
+    <string name="altitude_now">Сейчас</string>
     <string name="altitude_air_quality">Качество воздуха</string>
     <string name="altitude_primary_pollutant">Основной загрязнитель: %1$s</string>
     <string name="altitude_life_indices">Жизненные индексы</string>

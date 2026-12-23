@@ -22,50 +22,79 @@ package com.wanbaohe.altitude.screen
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Matrix
+import android.graphics.Paint
 import android.net.Uri
 import android.provider.Settings
+import android.view.TextureView
+import android.view.View
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import kotlin.math.round
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
-import com.wanbaohe.core.ui.utils.capturable.CaptureController
-import com.wanbaohe.core.ui.utils.capturable.capturable
-import com.wanbaohe.core.ui.utils.capturable.rememberCaptureController
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
-import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
+import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.model.event.PermissionRequest
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.wanbaohe.altitude.component.AltitudeComponent
 import com.wanbaohe.altitude.component.AltitudeUiState
 import com.wanbaohe.altitude.domain.AltitudeRecord
@@ -79,37 +108,88 @@ import com.wanbaohe.altitude.ui.SaveNoteDialog
 import com.wanbaohe.altitude.ui.TrendBarChartSection
 import com.wanbaohe.altitude.ui.WeatherBoard
 import com.wanbaohe.altitude.ui.altitudeHistoryItems
+import com.wanbaohe.core.ui.utils.capturable.CaptureController
+import com.wanbaohe.core.ui.utils.capturable.capturable
+import com.wanbaohe.core.ui.utils.capturable.rememberCaptureController
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
+import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.engine.android.surface.GameSurface
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import com.shifenmiao.core.R as CoreR
+
+private data class HeroFocus(val x: Float, val y: Float, val r: Float)
+
+private fun Float.r3(): Float = round(this * 1000f) / 1000f
 
 /**
- * 海拔仪主屏幕 — Material3 极致扁平化仪表盘设计
+ * 海拔与天气主屏幕 — 大气观测站舞台 + 无框精密仪表 + 厚玻璃气象面板
+ *
+ * - 全屏单 `GameSurface(translucent = true)` 运行 `altitude_atmosphere` OpenGL ES 3.0 渲染器
+ * - Hero 无框悬浮于天空之上，下方便捷切换 m / ft 与保存记录
+ * - 横屏/平板自适应双栏（左侧沉浸大气舞台，右侧玻璃气象面板）
  */
 @Composable
 fun AltitudeScreen(component: AltitudeComponent) {
     val state by component.uiState.collectAsState()
     val activity = LocalComponentActivity.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val colorScheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val captureController = rememberCaptureController()
+    val instrumentScrollState = rememberScrollState()
 
-    // ── 定位权限检查 ──────────────────────────────────────────────────────
+    var engineView by remember { mutableStateOf<View?>(null) }
+    var parallaxTiltX by remember { mutableFloatStateOf(0f) }
+    var currentScrollProgress by remember { mutableFloatStateOf(0f) }
+    var heroFocus by remember { mutableStateOf(HeroFocus(0.5f, 0.77f, 0.12f)) }
+
+    LaunchedEffect(parallaxTiltX, currentScrollProgress, heroFocus) {
+        component.updateInteraction(parallaxTiltX, 0f, currentScrollProgress, heroFocus.x, heroFocus.y, heroFocus.r)
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> component.setPaused(true)
+                Lifecycle.Event.ON_RESUME -> component.setPaused(false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(colorScheme) {
+        component.syncTheme(colorScheme)
+    }
+    LaunchedEffect(
+        state.currentAltitudeMeters,
+        state.weatherInfo,
+        state.cityInfo?.tz,
+    ) {
+        component.syncAtmosphere(state)
+    }
+
     val locationPermissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
-        Manifest.permission.ACCESS_COARSE_LOCATION
+        Manifest.permission.ACCESS_COARSE_LOCATION,
     )
 
     fun isPermissionGranted(): Boolean =
         ContextCompat.checkSelfPermission(
             activity,
-            Manifest.permission.ACCESS_FINE_LOCATION
+            Manifest.permission.ACCESS_FINE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
 
     var permissionGranted by remember { mutableStateOf(isPermissionGranted()) }
     var isPermanentlyDenied by remember { mutableStateOf(false) }
 
-    // 统一走全局权限申请: 先弹用途说明(同屏告知目的), 同意后再拉起系统权限框。
-    // 应用商店的隐私检测按"申请前有没有说明"判定, 直接 requestPermissions 会被判违规。
     fun requestLocationPermission() {
         activity.requestPermissions(
             permissions = locationPermissions,
@@ -123,9 +203,9 @@ fun AltitudeScreen(component: AltitudeComponent) {
                 permissionGranted = false
                 isPermanentlyDenied = !ActivityCompat.shouldShowRequestPermissionRationale(
                     activity,
-                    Manifest.permission.ACCESS_FINE_LOCATION
+                    Manifest.permission.ACCESS_FINE_LOCATION,
                 )
-            }
+            },
         )
     }
 
@@ -138,184 +218,390 @@ fun AltitudeScreen(component: AltitudeComponent) {
         onPauseOrDispose { }
     }
 
-    // ── 主屏幕 BaseScreen ────────────────────────────────────────────────
+    val onSharePoster: () -> Unit = {
+        scope.launch {
+            val foregroundBitmap = captureController.bitmap()
+            val composed = compositeAtmospherePoster(engineView, foregroundBitmap)
+            component.shareBitmap(bitmap = composed, onComplete = {})
+        }
+    }
+
     BaseScreen(
         title = stringResource(CoreR.string.altitude),
         onGoBack = component.onGoBack,
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
-    ) {
-        when (state.selectedTab) {
-            0 -> InstrumentTab(
-                state = state,
-                captureController = captureController,
-                showLocationGrant = !permissionGranted,
-                isPermissionPermanentlyDenied = isPermanentlyDenied,
-                onRequestPermission = { requestLocationPermission() },
-                onOpenSettings = {
-                    activity.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = Uri.fromParts("package", activity.packageName, null)
-                        }
-                    )
-                },
-                onSaveRecord = {
-                    if (state.currentAltitudeMeters != null) {
-                        component.showSaveDialog()
-                    }
-                },
-                onShare = {
-                    scope.launch {
-                        component.shareBitmap(
-                            bitmap = captureController.bitmap(),
-                            onComplete = {}
-                        )
-                    }
-                }
-            )
-
-            1 -> HistoryTab(
-                state = state,
-                onClearAll = component::showClearAllDialog,
-                onDelete = component::requestDelete,
-                onClick = component::selectRecord
-            )
-        }
-        AltitudeBottomNavBar(
-            selectedTab = state.selectedTab,
-            onTabSelected = { index ->
-                component.selectTab(index)
+        onTitleClick = {
+            if (state.selectedTab == 0) {
+                scope.launch { instrumentScrollState.animateScrollTo(0) }
             }
-        )
-    }
+        },
+        colors = topAppBarColors().copy(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            titleContentColor = colorScheme.onSurface,
+            navigationIconContentColor = colorScheme.onSurface,
+            actionIconContentColor = colorScheme.onSurface,
+        ),
+        actions = {
+            if (state.selectedTab == 0) {
+                GlassIconButton(onClick = onSharePoster) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineShare,
+                        contentDescription = stringResource(CoreR.string.altitude_share),
+                        tint = colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        },
+        background = {
+            GameSurface(
+                controller = component.engineController,
+                modifier = Modifier.fillMaxSize(),
+                onSnapshot = component::updateEngineSnapshot,
+                translucent = true,
+                handleTouchInView = false,
+                onViewReady = { view -> engineView = view },
+            )
+        },
+        bottomBar = {
+            AltitudeBottomNavBar(
+                selectedTab = state.selectedTab,
+                onTabSelected = component::selectTab,
+            )
+        },
+        content = {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val isWide = maxWidth > maxHeight * 1.15f && maxWidth >= 400.dp
+            val rootCoordsHolder = remember { arrayOfNulls<LayoutCoordinates>(1) }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onGloballyPositioned { rootCoordsHolder[0] = it }
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = { parallaxTiltX = 0f },
+                            onDragCancel = { parallaxTiltX = 0f },
+                        ) { _, dragAmount ->
+                            parallaxTiltX = (parallaxTiltX + dragAmount * 0.0028f).coerceIn(-1f, 1f)
+                        }
+                    },
+            ) {
+                when (state.selectedTab) {
+                    0 -> InstrumentTab(
+                        state = state,
+                        isWide = isWide,
+                        dialDp = if (isWide) 148.dp else 228.dp,
+                        rootCoordsProvider = { rootCoordsHolder[0] },
+                        onHeroFocus = { heroFocus = it },
+                        scrollState = instrumentScrollState,
+                        captureController = captureController,
+                        showLocationGrant = !permissionGranted,
+                        isPermissionPermanentlyDenied = isPermanentlyDenied,
+                        onScrollProgress = { progress -> currentScrollProgress = progress },
+                        onToggleUnit = component::toggleUnit,
+                        onRequestPermission = { requestLocationPermission() },
+                        onOpenSettings = {
+                            activity.startActivity(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = Uri.fromParts("package", activity.packageName, null)
+                                },
+                            )
+                        },
+                        onSaveRecord = {
+                            if (state.currentAltitudeMeters != null) {
+                                component.showSaveDialog()
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-    // ── 对话框 & 弹窗 ────────────────────────────────────────────────────
+                    1 -> HistoryTab(
+                        state = state,
+                        onClearAll = component::showClearAllDialog,
+                        onDelete = component::requestDelete,
+                        onClick = component::selectRecord,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            }
+        },
+    )
+
     AltitudeDialogs(
         state = state,
-        component = component
+        component = component,
     )
 }
 
-// ─── Tab 0: 仪表盘 ──────────────────────────────────────────────────────
-
 /**
- * 仪表盘 Tab — 海拔仪表 + 趋势图 + 位置信息 + 天气卡片 + 操作按钮
+ * 合成 3D TextureView 大气层背景与 Compose 前景（天空居中裁切不变形）
  */
+private fun compositeAtmospherePoster(
+    engineView: View?,
+    foregroundBitmap: Bitmap,
+): Bitmap {
+    val textureBitmap = (engineView as? TextureView)
+        ?.takeIf { it.isAvailable && it.width > 0 && it.height > 0 }
+        ?.let { runCatching { it.bitmap }.getOrNull() }
+        ?: return foregroundBitmap
+
+    return try {
+        val w = foregroundBitmap.width
+        val h = foregroundBitmap.height
+        val result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = AndroidCanvas(result)
+        val scale = maxOf(
+            w.toFloat() / textureBitmap.width,
+            h.toFloat() / textureBitmap.height,
+        )
+        val dx = (w - textureBitmap.width * scale) * 0.5f
+        val dy = (h - textureBitmap.height * scale) * 0.5f
+        val matrix = Matrix().apply {
+            setScale(scale, scale)
+            postTranslate(dx, dy)
+        }
+        canvas.drawBitmap(
+            textureBitmap,
+            matrix,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true },
+        )
+        canvas.drawBitmap(foregroundBitmap, 0f, 0f, null)
+        result
+    } catch (_: Throwable) {
+        foregroundBitmap
+    } finally {
+        if (!textureBitmap.isRecycled) textureBitmap.recycle()
+    }
+}
+
+// ─── Tab 0: 沉浸式仪表台 ────────────────────────────────────────────────
+
 @Composable
-private fun ColumnScope.InstrumentTab(
+private fun InstrumentTab(
     state: AltitudeUiState,
+    isWide: Boolean,
+    dialDp: Dp,
+    rootCoordsProvider: () -> LayoutCoordinates?,
+    onHeroFocus: (HeroFocus) -> Unit,
+    scrollState: ScrollState,
     captureController: CaptureController,
     showLocationGrant: Boolean,
     isPermissionPermanentlyDenied: Boolean,
+    onScrollProgress: (Float) -> Unit,
+    onToggleUnit: () -> Unit,
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
     onSaveRecord: () -> Unit,
-    onShare: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // ── 可截图区域（卡片 + 观测时间，不含按钮）──────────
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .capturable(captureController),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // 1. 海拔仪表盘。未授权时按钮就在这张卡片上。
-            ElevationGaugeSection(
-                state = state,
-                onRequestLocation = if (showLocationGrant) {
-                    if (isPermissionPermanentlyDenied) onOpenSettings else onRequestPermission
-                } else {
-                    null
-                },
-                locationAccessPermanentlyDenied = isPermissionPermanentlyDenied,
+    LaunchedEffect(scrollState) {
+        snapshotFlow {
+            if (scrollState.maxValue <= 0) 0f
+            else (scrollState.value.toFloat() / scrollState.maxValue.coerceAtLeast(1)).coerceIn(0f, 1f)
+        }
+            .distinctUntilChanged()
+            .collect { onScrollProgress(it) }
+    }
+
+    val locationGrantAction: (() -> Unit)? = if (showLocationGrant) {
+        if (isPermissionPermanentlyDenied) onOpenSettings else onRequestPermission
+    } else {
+        null
+    }
+    val density = LocalDensity.current
+    val windowSize = LocalWindowInfo.current.containerSize
+    val heroModifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = 8.dp)
+        .onGloballyPositioned { coords ->
+            val root = rootCoordsProvider() ?: return@onGloballyPositioned
+            val posInRoot = root.localPositionOf(coords, Offset.Zero)
+            val rootWin = root.localToWindow(Offset.Zero)
+            val cw = windowSize.width.toFloat().coerceAtLeast(1f)
+            val ch = windowSize.height.toFloat().coerceAtLeast(1f)
+            val cx = rootWin.x + posInRoot.x + coords.size.width / 2f
+            val cy = rootWin.y + posInRoot.y + coords.size.height / 2f
+            val radiusPx = with(density) { (dialDp / 2).toPx() }
+            onHeroFocus(
+                HeroFocus(
+                    x = (cx / cw).r3(),
+                    y = (1f - cy / ch).r3(),
+                    r = (radiusPx / ch).r3(),
+                )
             )
+        }
+        .capturable(captureController)
 
-            // 2. 趋势柱状图
-            if (state.trendPoints.size >= 2) {
-                TrendBarChartSection(points = state.trendPoints)
+    if (isWide) {
+        Row(
+            modifier = modifier.padding(horizontal = AppTheme.dimens.pageHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            val leftScrollState = rememberScrollState()
+            BoxWithConstraints(modifier = Modifier.weight(0.44f).fillMaxHeight()) {
+                val contentFits = maxHeight >= 320.dp
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(leftScrollState),
+                    verticalArrangement = if (contentFits) {
+                        Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+                    } else {
+                        Arrangement.spacedBy(8.dp)
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Spacer(Modifier.height(4.dp))
+                    Column(
+                        modifier = heroModifier,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        ElevationGaugeSection(
+                            state = state,
+                            frameless = true,
+                            onToggleUnit = onToggleUnit,
+                            onRequestLocation = locationGrantAction,
+                            locationAccessPermanentlyDenied = isPermissionPermanentlyDenied,
+                            dialSize = dialDp,
+                        )
+                    }
+                    ActionButtonsBar(
+                        onSaveRecord = onSaveRecord,
+                        unit = state.unit,
+                        onToggleUnit = onToggleUnit,
+                        saveEnabled = state.currentAltitudeMeters != null,
+                        compact = true,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
             }
 
-            // 3. 位置信息卡片
-            val cityInfo = state.cityInfo
-            if (cityInfo != null) {
-                LocationInfoCard(cityInfo = cityInfo)
+            Column(
+                modifier = Modifier
+                    .weight(0.56f)
+                    .fillMaxHeight()
+                    .verticalScroll(scrollState)
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                InstrumentWeatherStack(state = state)
+                Spacer(Modifier.height(8.dp))
             }
-
-            // 4. 天气：和海拔同页，某一段没有数据就不画
-            val placeWeather = state.placeWeather
-            if (placeWeather != null) {
-                WeatherBoard(place = placeWeather)
-            } else if (state.weatherUnavailable) {
-                Text(
-                    text = stringResource(CoreR.string.altitude_weather_unavailable),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .verticalScroll(scrollState)
+                .padding(horizontal = AppTheme.dimens.pageHorizontal),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(
+                modifier = heroModifier,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ElevationGaugeSection(
+                    state = state,
+                    frameless = true,
+                    onToggleUnit = onToggleUnit,
+                    onRequestLocation = locationGrantAction,
+                    locationAccessPermanentlyDenied = isPermissionPermanentlyDenied,
+                    dialSize = dialDp,
                 )
             }
 
-            // 观测/更新时间（参与截图）
-            ObservationTimeBar(weather = state.weatherInfo)
+            ActionButtonsBar(
+                onSaveRecord = onSaveRecord,
+                unit = state.unit,
+                onToggleUnit = onToggleUnit,
+                saveEnabled = state.currentAltitudeMeters != null,
+            )
+
+            InstrumentWeatherStack(state = state)
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun InstrumentWeatherStack(state: AltitudeUiState) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (state.trendPoints.size >= 2) {
+            TrendBarChartSection(points = state.trendPoints, unit = state.unit)
         }
 
-        // ── 按钮区（不参与截图，但跟着滚动）──────────────────
-        ActionButtonsBar(
-            onSaveRecord = onSaveRecord,
-            onShare = onShare
-        )
+        val placeWeather = state.placeWeather
+        if (placeWeather != null) {
+            WeatherBoard(place = placeWeather)
+        } else if (state.weatherUnavailable) {
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = ThemeCorners(22.dp),
+                style = GlassStyle.Dense,
+                containerAlpha = 0.80f,
+                borderWidth = 0.dp,
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            ) {
+                Text(
+                    text = stringResource(CoreR.string.altitude_weather_unavailable),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                )
+            }
+        }
+
+        val cityInfo = state.cityInfo
+        if (cityInfo != null) {
+            LocationInfoCard(cityInfo = cityInfo, frameless = true)
+        }
+
+        ObservationTimeBar(weather = state.weatherInfo)
     }
 }
 
 // ─── Tab 1: 历史记录 ────────────────────────────────────────────────────
 
-/**
- * 历史记录 Tab — 标题栏 + 可滑动删除的历史列表
- */
 @Composable
-private fun ColumnScope.HistoryTab(
+private fun HistoryTab(
     state: AltitudeUiState,
     onClearAll: () -> Unit,
     onDelete: (Long) -> Unit,
     onClick: (AltitudeRecord) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxWidth()
-    ) {
+    val listState = rememberLazyListState()
+
+    Column(modifier = modifier) {
         HistoryTitleBar(
             count = state.history.size,
-            onClearAll = onClearAll
+            onClearAll = onClearAll,
         )
 
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(
                 start = AppTheme.dimens.pageHorizontal,
                 end = AppTheme.dimens.pageHorizontal,
-                bottom = 16.dp
-            )
+                bottom = 16.dp,
+            ),
         ) {
             altitudeHistoryItems(
                 history = state.history,
                 unit = state.unit,
                 onDelete = onDelete,
-                onClick = onClick
+                onClick = onClick,
             )
         }
     }
 }
 
-/**
- * 历史记录标题栏 — 标题 + 记录数量 + 清空按钮
- */
 @Composable
 private fun HistoryTitleBar(
     count: Int,
@@ -324,44 +610,48 @@ private fun HistoryTitleBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
             text = stringResource(CoreR.string.altitude_history),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f)
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (count > 0) {
             Text(
                 text = stringResource(CoreR.string.altitude_history_count, count),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(0.45f)
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onClearAll) {
+            GlassTextButton(
+                onClick = onClearAll,
+                color = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
+                    imageVector = Icons.Outlined.LineDeleteOutline,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = stringResource(CoreR.string.altitude_clear_all),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
+        } else {
+            Spacer(Modifier.weight(1f))
         }
     }
 }
 
 // ─── 对话框 & 弹窗 ──────────────────────────────────────────────────────
 
-/**
- * 所有对话框集中管理 — 保存 / 清空确认 / 删除确认 / 历史详情
- */
 @Composable
 private fun AltitudeDialogs(
     state: AltitudeUiState,
@@ -372,7 +662,7 @@ private fun AltitudeDialogs(
             currentDisplay = state.displayAltitude,
             unit = state.unit.suffix,
             onConfirm = component::saveRecord,
-            onDismiss = component::dismissSaveDialog
+            onDismiss = component::dismissSaveDialog,
         )
     }
 
@@ -385,21 +675,21 @@ private fun AltitudeDialogs(
                 Text(
                     stringResource(
                         CoreR.string.altitude_clear_all_confirm,
-                        state.history.size
-                    )
+                        state.history.size,
+                    ),
                 )
             },
             confirmButton = {
                 FilledTonalButton(
                     onClick = component::clearAll,
-                    colors = AppTheme.colors.filledTonalButtonColors()
+                    colors = AppTheme.colors.filledTonalButtonColors(),
                 ) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
                 TextButton(onClick = component::dismissClearAllDialog) {
                     Text(stringResource(android.R.string.cancel))
                 }
-            }
+            },
         )
     }
 
@@ -412,14 +702,14 @@ private fun AltitudeDialogs(
             confirmButton = {
                 FilledTonalButton(
                     onClick = component::confirmDelete,
-                    colors = AppTheme.colors.filledTonalButtonColors()
+                    colors = AppTheme.colors.filledTonalButtonColors(),
                 ) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
                 TextButton(onClick = component::dismissDeleteDialog) {
                     Text(stringResource(android.R.string.cancel))
                 }
-            }
+            },
         )
     }
 
@@ -429,6 +719,6 @@ private fun AltitudeDialogs(
         onDismiss = component::dismissRecordDetail,
         onShareBitmap = { bitmap ->
             component.shareBitmap(bitmap = bitmap, onComplete = {})
-        }
+        },
     )
 }
