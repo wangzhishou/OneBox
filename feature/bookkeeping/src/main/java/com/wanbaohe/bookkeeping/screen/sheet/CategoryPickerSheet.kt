@@ -30,11 +30,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,27 +43,29 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.bookkeeping.R
+import com.wanbaohe.bookkeeping.model.CategoriesGrouped
+import com.wanbaohe.bookkeeping.screen.util.bookkeepingCategoryIcon
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
-import com.wanbaohe.bookkeeping.R
-import com.wanbaohe.bookkeeping.model.CategoriesGrouped
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
- * 分类筛选底部弹出表单。
- *
- * 视觉风格：
- * - 色块按可用宽度自适应列数（无 divider、无 border）
- * - 支出 / 入账 / 不计入 三色系区分（secondary / primary / tertiary container）
- * - Section header 轻量化：仅文字 + 上下留白，无背景条
+ * 分类筛选/选择底部弹出表单：图标 + 分类名，玻璃色块无描边。
  */
 @Composable
 internal fun CategoryPickerSheet(
@@ -81,109 +83,109 @@ internal fun CategoryPickerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(TopAppBarDefaults.TopAppBarExpandedHeight),
-                contentAlignment = Alignment.TopEnd,
+                contentAlignment = Alignment.Center,
             ) {
-                Row(
-                    modifier = Modifier
-                        .height(TopAppBarDefaults.TopAppBarExpandedHeight)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 8.dp),
                 ) {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose, contentDescription = null)
+                    Icon(Icons.Outlined.LineClose, contentDescription = stringResource(R.string.bookkeeping_close))
                 }
             }
         },
         onDismiss = { if (!it) onDismiss() },
         sheetContent = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 96.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 4.dp,
-                        bottom = 16.dp,
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    if (showAllOption) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            CategorySectionHeader(
-                                title = stringResource(R.string.bookkeeping_filter_all),
-                            )
-                        }
-                        item {
-                            CategoryCell(
-                                name = stringResource(R.string.bookkeeping_filter_all),
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                onClick = onSelectAll,
-                            )
-                        }
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 84.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 4.dp,
+                    bottom = 20.dp,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (showAllOption) {
+                    item(key = "header_all", span = { GridItemSpan(maxLineSpan) }) {
+                        CategorySectionHeader(title = stringResource(R.string.bookkeeping_filter_all))
                     }
-
-                    if (grouped.expense.isNotEmpty()) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            CategorySectionHeader(
-                                title = stringResource(R.string.bookkeeping_expense),
-                            )
-                        }
-                        items(grouped.expense.size) { idx ->
-                            val cat = grouped.expense[idx]
-                            CategoryCell(
-                                name = cat.name,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            ) { onSelectCategory(cat.id, cat.name) }
-                        }
+                    item(key = "cell_all") {
+                        CategoryCell(
+                            name = stringResource(R.string.bookkeeping_filter_all),
+                            icon = Icons.Outlined.LineCategory,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            onClick = onSelectAll,
+                        )
                     }
+                }
 
-                    if (grouped.income.isNotEmpty()) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            CategorySectionHeader(
-                                title = stringResource(R.string.bookkeeping_income),
-                            )
-                        }
-                        items(grouped.income.size) { idx ->
-                            val cat = grouped.income[idx]
-                            CategoryCell(
-                                name = cat.name,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ) { onSelectCategory(cat.id, cat.name) }
-                        }
+                if (grouped.expense.isNotEmpty()) {
+                    item(key = "header_expense", span = { GridItemSpan(maxLineSpan) }) {
+                        CategorySectionHeader(title = stringResource(R.string.bookkeeping_expense))
                     }
+                    items(
+                        items = grouped.expense,
+                        key = { "exp_${it.id}" },
+                        contentType = { "category_cell" },
+                    ) { cat ->
+                        CategoryCell(
+                            name = cat.name,
+                            icon = bookkeepingCategoryIcon(cat.iconKey),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            onClick = { onSelectCategory(cat.id, cat.name) },
+                        )
+                    }
+                }
 
-                    if (grouped.excluded.isNotEmpty()) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            CategorySectionHeader(
-                                title = stringResource(R.string.bookkeeping_excluded),
-                            )
-                        }
-                        items(grouped.excluded.size) { idx ->
-                            val cat = grouped.excluded[idx]
-                            CategoryCell(
-                                name = cat.name,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                            ) { onSelectCategory(cat.id, cat.name) }
-                        }
+                if (grouped.income.isNotEmpty()) {
+                    item(key = "header_income", span = { GridItemSpan(maxLineSpan) }) {
+                        CategorySectionHeader(title = stringResource(R.string.bookkeeping_income))
+                    }
+                    items(
+                        items = grouped.income,
+                        key = { "inc_${it.id}" },
+                        contentType = { "category_cell" },
+                    ) { cat ->
+                        CategoryCell(
+                            name = cat.name,
+                            icon = bookkeepingCategoryIcon(cat.iconKey),
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            onClick = { onSelectCategory(cat.id, cat.name) },
+                        )
+                    }
+                }
+
+                if (grouped.excluded.isNotEmpty()) {
+                    item(key = "header_excluded", span = { GridItemSpan(maxLineSpan) }) {
+                        CategorySectionHeader(title = stringResource(R.string.bookkeeping_excluded))
+                    }
+                    items(
+                        items = grouped.excluded,
+                        key = { "exc_${it.id}" },
+                        contentType = { "category_cell" },
+                    ) { cat ->
+                        CategoryCell(
+                            name = cat.name,
+                            icon = bookkeepingCategoryIcon(cat.iconKey),
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            onClick = { onSelectCategory(cat.id, cat.name) },
+                        )
                     }
                 }
             }
@@ -191,50 +193,54 @@ internal fun CategoryPickerSheet(
     )
 }
 
-// ── 内部子组件 ───────────────────────────────────────────────────────────────
-
-/**
- * 极简 section header：仅文字 + 上下留白，无背景条、无 divider。
- */
 @Composable
 private fun CategorySectionHeader(title: String) {
     OneBoxSectionHeader(
         title = title,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 12.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
     )
 }
 
-/**
- * 色块 chip：纯色块（无 border/无 divider），文字居中。
- */
 @Composable
 private fun CategoryCell(
     name: String,
+    icon: ImageVector,
     containerColor: Color,
     contentColor: Color,
     onClick: () -> Unit,
 ) {
-    Box(
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 68.dp)
+            .clip(shape)
             .coloredGlass(
                 color = containerColor,
-                style = GlassStyle.Regular,
-                shape = ThemeCorners(16.dp),
+                style = GlassStyle.Thin,
+                shape = shape,
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(20.dp),
+        )
         Text(
             text = name,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
             color = contentColor,
             textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
