@@ -19,15 +19,16 @@
 
 package com.wanbaohe.bookkeeping.screen.tab
 
-import com.shifenmiao.model.money.AppCurrency
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,15 +36,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,12 +58,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.picker.ChineseDateRangePickerDialog
+import com.shifenmiao.model.money.AppCurrency
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedTimeFilterBar
-import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
+import com.wanbaohe.base.ui.empty.EmptyStateGuide
+import com.wanbaohe.base.ui.empty.EmptyStateGuideAction
+import com.wanbaohe.base.ui.picker.ChineseDateRangePickerDialog
 import com.wanbaohe.bookkeeping.R
 import com.wanbaohe.bookkeeping.component.BookkeepingComponent
 import com.wanbaohe.bookkeeping.model.BookkeepingRecentPreset
@@ -72,23 +81,24 @@ import com.wanbaohe.bookkeeping.model.displayLabel
 import com.wanbaohe.bookkeeping.model.rememberBookkeepingTimePresets
 import com.wanbaohe.bookkeeping.model.selectedPresetKey
 import com.wanbaohe.bookkeeping.screen.component.PrimaryTypeChip
+import com.wanbaohe.bookkeeping.screen.component.SplitAmountText
 import com.wanbaohe.bookkeeping.screen.sheet.CategoryPickerSheet
+import com.wanbaohe.bookkeeping.screen.util.bookkeepingCategoryIcon
 import com.wanbaohe.bookkeeping.screen.util.centsText
 import com.wanbaohe.bookkeeping.screen.util.recordLineSubtitle
 import com.wanbaohe.bookkeeping.screen.util.signedAmount
+import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedTimeFilterBar
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import java.time.LocalDate
-import com.wanbaohe.base.ui.empty.EmptyStateGuide
-import com.wanbaohe.base.ui.empty.EmptyStateGuideAction
-import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
+import java.time.LocalDate
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 分类筛选状态
+// 分类筛选与分组模型
 // ─────────────────────────────────────────────────────────────────────────────
 
 private sealed class DetailFilter {
@@ -103,19 +113,10 @@ private data class DetailSummaryUi(
 
 private data class DaySectionCardUi(
     val date: LocalDate,
-    val items: List<DetailSectionUi>,
+    val expenseCents: Long,
+    val incomeCents: Long,
+    val records: List<BookkeepingRecordUi>,
 )
-
-private sealed interface DetailSectionUi {
-    data class SummaryChip(
-        val expenseCents: Long,
-        val incomeCents: Long,
-    ) : DetailSectionUi
-
-    data class RecordItem(
-        val record: BookkeepingRecordUi,
-    ) : DetailSectionUi
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 明细 Tab 入口
@@ -142,29 +143,41 @@ internal fun DetailTab(
 
     val filteredRecords = remember(rangeRecords, detailFilter) {
         when (val f = detailFilter) {
-            is DetailFilter.All        -> rangeRecords
+            is DetailFilter.All -> rangeRecords
             is DetailFilter.ByCategory -> rangeRecords.filter { it.categoryId == f.id }
         }
     }
 
-    val daySections = remember(filteredRecords) {
-        filteredRecords.toDaySectionCards()
-    }
+    val rangeSummary = remember(filteredRecords) { filteredRecords.toSummary() }
+    val daySections = remember(filteredRecords) { filteredRecords.toDaySectionCards() }
 
     val chipLabel = when (val f = detailFilter) {
-        is DetailFilter.All        -> stringResource(R.string.bookkeeping_filter_all)
+        is DetailFilter.All -> stringResource(R.string.bookkeeping_filter_all)
         is DetailFilter.ByCategory -> f.name
     }
 
+    val listState = rememberLazyListState(
+        cacheWindow = LazyLayoutCacheWindow(ahead = 120.dp, behind = 120.dp)
+    )
+
     LazyColumn(
+        state = listState,
         modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = OneBoxDesignSystem.screenPadding)
             .fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(top = 10.dp, bottom = 56.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item {
-            DetailTopHeader(
+        item(key = "detail_hero", contentType = "hero") {
+            DetailHeroSummaryCard(
+                summary = rangeSummary,
+                currency = uiState.currency,
+                onAiAssistClick = component::navigateToAiAssist,
+            )
+        }
+
+        item(key = "detail_filters", contentType = "filters") {
+            DetailFilterHeader(
                 timeFilter = timeFilter,
                 chipLabel = chipLabel,
                 onChipClick = { showCategoryPicker = true },
@@ -174,33 +187,39 @@ internal fun DetailTab(
         }
 
         if (daySections.isEmpty()) {
-            item {
+            item(key = "detail_empty", contentType = "empty") {
                 if (allRecords.isEmpty()) {
                     EmptyStateGuide(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping,
+                        icon = Icons.Outlined.LineBookkeeping,
                         title = stringResource(R.string.bookkeeping_empty_title),
                         description = stringResource(R.string.bookkeeping_empty_description),
                         actions = listOf(
                             EmptyStateGuideAction(
-                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                                icon = Icons.Outlined.Edit,
                                 title = stringResource(R.string.bookkeeping_add_manually),
                                 onClick = component::navigateToAddRecord,
                             ),
                             EmptyStateGuideAction(
-                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAutoFix,
+                                icon = Icons.Outlined.LineAutoFix,
                                 title = stringResource(R.string.bookkeeping_add_with_ai),
                                 onClick = component::navigateToAiAssist,
                             ),
                         ),
                         footerHint = stringResource(R.string.bookkeeping_created_content_hint),
-                        modifier = Modifier.fillParentMaxSize(),
+                        modifier = Modifier.fillParentMaxHeight(0.68f),
                     )
                 } else {
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(200.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(text = stringResource(R.string.bookkeeping_no_records))
+                        Text(
+                            text = stringResource(R.string.bookkeeping_no_records),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -208,6 +227,7 @@ internal fun DetailTab(
             items(
                 items = daySections,
                 key = { section -> section.date.toString() },
+                contentType = { "day_section" },
             ) { section ->
                 DaySectionCard(
                     section = section,
@@ -215,8 +235,8 @@ internal fun DetailTab(
                     onDeleteRecord = { recordId -> pendingDeleteRecordId = recordId },
                     onEditRecord = { recordId ->
                         component.onNavigate(
-                            com.wanbaohe.core.ui.utils.navigation.Screen.Bookkeeping(
-                                com.wanbaohe.core.ui.utils.navigation.Screen.Bookkeeping.Type.AddRecord(
+                            Screen.Bookkeeping(
+                                Screen.Bookkeeping.Type.AddRecord(
                                     editingRecordId = recordId
                                 )
                             )
@@ -225,11 +245,8 @@ internal fun DetailTab(
                 )
             }
         }
-
-        item { Spacer(modifier = Modifier.height(40.dp)) }
     }
 
-    // 删除确认弹窗
     pendingDeleteRecordId?.let { recordId ->
         EnhancedAlertDialog(
             visible = true,
@@ -239,7 +256,7 @@ internal fun DetailTab(
             title = { Text(text = stringResource(R.string.bookkeeping_delete_confirm_title)) },
             text = { Text(text = stringResource(R.string.bookkeeping_delete_confirm_message)) },
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                TextButton(
                     onClick = {
                         component.removeRecord(recordId)
                         pendingDeleteRecordId = null
@@ -252,14 +269,13 @@ internal fun DetailTab(
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { pendingDeleteRecordId = null }) {
+                TextButton(onClick = { pendingDeleteRecordId = null }) {
                     Text(text = stringResource(R.string.bookkeeping_cancel))
                 }
             },
         )
     }
 
-    // 分类筛选表单
     if (showCategoryPicker) {
         CategoryPickerSheet(
             title = stringResource(R.string.bookkeeping_filter_title),
@@ -291,125 +307,161 @@ internal fun DetailTab(
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 首屏 Hero 收支摘要卡
+// ─────────────────────────────────────────────────────────────────────────────
+
 @Composable
-private fun DaySectionCard(
-    section: DaySectionCardUi,
-    onDeleteRecord: (String) -> Unit,
-    onEditRecord: (String) -> Unit,
+private fun DetailHeroSummaryCard(
+    summary: DetailSummaryUi,
     currency: AppCurrency,
+    onAiAssistClick: () -> Unit,
 ) {
-    Column(
+    val netCents = summary.incomeCents - summary.expenseCents
+    val totalFlow = (summary.expenseCents + summary.incomeCents).coerceAtLeast(1L)
+    val expenseRatio = (summary.expenseCents.toFloat() / totalFlow.toFloat()).coerceIn(0f, 1f)
+    val hasFlow = summary.expenseCents > 0L || summary.incomeCents > 0L
+
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+        style = GlassStyle.Regular,
+        borderWidth = 0.dp,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp, bottom = 2.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                text = section.date.inlineDayHeader(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-
-            val summary = section.items.firstOrNull() as? DetailSectionUi.SummaryChip
-            if (summary != null) {
-                SummaryChip(
-                    expenseText = centsText(summary.expenseCents, currency),
-                    incomeText = centsText(summary.incomeCents, currency),
-                )
-            }
-        }
-
-        section.items.drop(1).forEachIndexed { index, item ->
-            when (item) {
-                is DetailSectionUi.RecordItem -> {
-                    RecordItemRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(if (index > 0) Modifier.padding(top = 8.dp) else Modifier),
-                        record = item.record,
-                        onDelete = { onDeleteRecord(item.record.id) },
-                        onEdit = { onEditRecord(item.record.id) },
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.bookkeeping_current_balance),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SplitAmountText(
+                        cents = netCents,
                         currency = currency,
+                        integerFontSize = MaterialTheme.typography.headlineLarge.fontSize,
+                        secondaryFontSize = MaterialTheme.typography.titleMedium.fontSize,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        secondaryColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
-                is DetailSectionUi.SummaryChip -> Unit
+                GlassIconButton(onClick = onAiAssistClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineAutoFix,
+                        contentDescription = stringResource(R.string.bookkeeping_add_with_ai),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+
+            if (hasFlow) {
+                val animatedRatio by animateFloatAsState(
+                    targetValue = expenseRatio,
+                    label = "hero_expense_ratio",
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(ThemeCorners(99.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                ) {
+                    if (animatedRatio > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(animatedRatio)
+                                .fillMaxHeight()
+                                .clip(ThemeCorners(99.dp))
+                                .background(MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.72f)),
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                HeroFlowItem(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.bookkeeping_total_expense),
+                    value = centsText(summary.expenseCents, currency),
+                    dotColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                )
+                HeroFlowItem(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(R.string.bookkeeping_total_income),
+                    value = centsText(summary.incomeCents, currency),
+                    dotColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SummaryChip(
-    expenseText: String,
-    incomeText: String,
+private fun HeroFlowItem(
     modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SummaryMetricPill(
-            label = stringResource(R.string.bookkeeping_expense_short),
-            value = expenseText,
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        )
-        SummaryMetricPill(
-            label = stringResource(R.string.bookkeeping_income_short),
-            value = incomeText,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
-}
-
-@Composable
-private fun SummaryMetricPill(
     label: String,
     value: String,
-    containerColor: androidx.compose.ui.graphics.Color,
-    contentColor: androidx.compose.ui.graphics.Color,
+    dotColor: androidx.compose.ui.graphics.Color,
 ) {
-    GlassCard(
-        shape = ThemeCorners(99.dp),
-        borderWidth = 0.dp,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(ThemeCorners(99.dp))
+                    .background(dotColor),
+            )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = contentColor.copy(alpha = 0.88f),
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelLarge,
-                color = contentColor,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 顶部摘要区
+// 筛选条
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun DetailTopHeader(
+private fun DetailFilterHeader(
     timeFilter: BookkeepingTimeFilter,
     chipLabel: String,
     onChipClick: () -> Unit,
@@ -418,7 +470,7 @@ private fun DetailTopHeader(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         PrimaryTypeChip(text = chipLabel, onClick = onChipClick)
 
@@ -439,54 +491,147 @@ private fun DetailTopHeader(
     }
 }
 
-
 // ─────────────────────────────────────────────────────────────────────────────
-// 账单条目行
+// 合并式日账单组（一张玻璃卡片收纳当日全部流水）
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-@Suppress("DEPRECATION")
+private fun DaySectionCard(
+    section: DaySectionCardUi,
+    onDeleteRecord: (String) -> Unit,
+    onEditRecord: (String) -> Unit,
+    currency: AppCurrency,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = section.date.inlineDayHeader(),
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (section.expenseCents > 0L) {
+                    Text(
+                        text = "${stringResource(R.string.bookkeeping_expense_short)} ${centsText(section.expenseCents, currency)}",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFeatureSettings = "tnum",
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (section.incomeCents > 0L) {
+                    Text(
+                        text = "${stringResource(R.string.bookkeeping_income_short)} +${centsText(section.incomeCents, currency)}",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFeatureSettings = "tnum",
+                        ),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+        }
+
+        GlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+            style = GlassStyle.Regular,
+            borderWidth = 0.dp,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                section.records.forEachIndexed { index, record ->
+                    RecordItemRow(
+                        record = record,
+                        currency = currency,
+                        onDelete = { onDeleteRecord(record.id) },
+                        onEdit = { onEditRecord(record.id) },
+                    )
+                    if (index < section.records.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 64.dp, end = 14.dp),
+                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 单条账单行（整行点击编辑，左滑删除，无多余编辑按钮）
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
 private fun RecordItemRow(
-    modifier: Modifier = Modifier,
     record: BookkeepingRecordUi,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
     currency: AppCurrency,
 ) {
-    val dismissState = androidx.compose.material3.rememberSwipeToDismissBoxState(
+    val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
-            if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) {
+            if (value == SwipeToDismissBoxValue.EndToStart) {
                 onDelete()
             }
             false
         },
     )
 
-    androidx.compose.material3.SwipeToDismissBox(
-        modifier = modifier,
+    val (badgeBg, badgeFg) = when (record.type) {
+        BookkeepingRecordType.EXPENSE ->
+            MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        BookkeepingRecordType.INCOME ->
+            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        BookkeepingRecordType.EXCLUDED ->
+            MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+    }
+
+    val amountColor = when (record.type) {
+        BookkeepingRecordType.INCOME -> MaterialTheme.colorScheme.onPrimaryContainer
+        BookkeepingRecordType.EXCLUDED -> MaterialTheme.colorScheme.onSurfaceVariant
+        BookkeepingRecordType.EXPENSE -> MaterialTheme.colorScheme.onSurface
+    }
+
+    SwipeToDismissBox(
+        modifier = Modifier.fillMaxWidth(),
         state = dismissState,
         backgroundContent = {
-            val isSwipingToDelete = dismissState.dismissDirection == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
-            val color by animateFloatAsState(
+            val isSwipingToDelete = dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart
+            val alpha by animateFloatAsState(
                 targetValue = if (isSwipingToDelete) 1f else 0f,
                 label = "swipe_bg",
             )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        MaterialTheme.colorScheme.errorContainer.copy(alpha = color * 0.8f),
-                        ThemeCorners(OneBoxDesignSystem.mediumRadius)
-                    )
+                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = alpha * 0.85f))
                     .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 if (isSwipingToDelete) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                        imageVector = Icons.Outlined.Delete,
                         contentDescription = stringResource(R.string.bookkeeping_swipe_delete),
                         tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
@@ -494,73 +639,66 @@ private fun RecordItemRow(
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = true,
     ) {
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = ThemeCorners(16.dp),
-            borderWidth = 0.dp,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onEdit)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .size(38.dp)
+                    .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
+                    .background(badgeBg),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = record.categoryName.take(1),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 12.dp),
-                ) {
-                    Text(
-                        text = record.categoryName,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = recordLineSubtitle(record),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.padding(start = 12.dp),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = signedAmount(record, currency),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    IconButton(
-                        onClick = onEdit,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                            contentDescription = stringResource(R.string.bookkeeping_edit_action),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
+                Icon(
+                    imageVector = bookkeepingCategoryIcon(record.categoryIconKey),
+                    contentDescription = null,
+                    tint = badgeFg,
+                    modifier = Modifier.size(20.dp),
+                )
             }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = record.categoryName,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = recordLineSubtitle(record),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Text(
+                text = signedAmount(record, currency),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = if (record.type == BookkeepingRecordType.EXCLUDED) {
+                        FontWeight.Medium
+                    } else {
+                        FontWeight.SemiBold
+                    },
+                    fontFeatureSettings = "tnum",
+                ),
+                color = amountColor,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -590,17 +728,9 @@ private fun List<BookkeepingRecordUi>.toDaySectionCards(): List<DaySectionCardUi
             val summary = sortedRecords.toSummary()
             DaySectionCardUi(
                 date = date,
-                items = buildList {
-                    add(
-                        DetailSectionUi.SummaryChip(
-                            expenseCents = summary.expenseCents,
-                            incomeCents = summary.incomeCents,
-                        )
-                    )
-                    sortedRecords.forEach { record ->
-                        add(DetailSectionUi.RecordItem(record = record))
-                    }
-                },
+                expenseCents = summary.expenseCents,
+                incomeCents = summary.incomeCents,
+                records = sortedRecords,
             )
         }
 }

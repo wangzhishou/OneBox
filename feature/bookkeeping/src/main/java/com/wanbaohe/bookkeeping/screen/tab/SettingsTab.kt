@@ -19,17 +19,10 @@
 
 package com.wanbaohe.bookkeeping.screen.tab
 
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.shifenmiao.model.money.AppCurrency
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.TextButton
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,20 +38,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-// (Rules feature removed)
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,54 +60,58 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.category.CategoryManagementDialog
 import com.shifenmiao.common.components.category.ManageableItem
 import com.shifenmiao.model.Source
+import com.shifenmiao.model.money.AppCurrency
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.data.utils.getPath
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
-import com.wanbaohe.core.ui.utils.content_pickers.FileType
-import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
-import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
-import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccountBalance
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArchive
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
 import com.wanbaohe.bookkeeping.R
 import com.wanbaohe.bookkeeping.component.BookkeepingComponent
 import com.wanbaohe.bookkeeping.model.BookkeepingCategoryUi
 import com.wanbaohe.bookkeeping.model.BookkeepingRecordType
+import com.wanbaohe.bookkeeping.screen.util.bookkeepingCategoryIcon
+import com.wanbaohe.core.ui.utils.content_pickers.FileType
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
+import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxGroupDivider
+import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
+import com.wanbaohe.core.ui.widget.system.OneBoxListItem
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccountBalance
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineArchive
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingDown
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingUp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 设置 Tab 入口
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * 设置 Tab：美化后的分类管理页面。
- * - 三个分类区块（支出/入账/不计入收支），每块用卡片展示
- * - FlexBox chip 展示所有分类，分类多时自动换行
- * - 卡片内置"快速新增"输入框
- * - "管理"按钮打开 CategoryManagementDialog，支持拖拽排序/重命名/删除
- */
 @Composable
 internal fun SettingsTab(
     component: BookkeepingComponent,
     modifier: Modifier = Modifier,
 ) {
     val allCategories by component.allCategoriesFlow.collectAsState()
+    val uiState by component.uiState.collectAsState()
 
     val context = LocalComponentActivity.current
     val backupFailedText = stringResource(R.string.bookkeeping_backup_failed)
@@ -138,7 +130,6 @@ internal fun SettingsTab(
 
     var managingType by remember { mutableStateOf<BookkeepingRecordType?>(null) }
     var showCurrencyPicker by remember { mutableStateOf(false) }
-    val uiState by component.uiState.collectAsState()
 
     val backupCreator = rememberFileCreator(
         mimeType = MimeType.Json,
@@ -155,9 +146,7 @@ internal fun SettingsTab(
                         AppToastHost.showToast(backupFailedText)
                     }
                 },
-                onFailure = {
-                    AppToastHost.showToast(backupFailedText)
-                },
+                onFailure = { AppToastHost.showToast(backupFailedText) },
             )
         }
     )
@@ -193,7 +182,6 @@ internal fun SettingsTab(
             )
         }
     )
-
     val csvExportCreator = rememberFileCreator(
         mimeType = MimeType.Csv,
         onSuccess = { uri ->
@@ -211,7 +199,6 @@ internal fun SettingsTab(
             )
         }
     )
-
     val csvImportPicker = rememberFilePicker(
         type = FileType.Single,
         mimeType = MimeType.Csv,
@@ -230,151 +217,134 @@ internal fun SettingsTab(
         }
     )
 
+    val listState = rememberLazyListState(
+        cacheWindow = LazyLayoutCacheWindow(ahead = 120.dp, behind = 120.dp)
+    )
+
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(
+            start = OneBoxDesignSystem.screenPadding,
+            end = OneBoxDesignSystem.screenPadding,
+            top = 10.dp,
+            bottom = 80.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item {
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                borderWidth = 0.dp,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.bookkeeping_category_settings),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = stringResource(R.string.bookkeeping_visual_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+        item(key = "header_categories", contentType = "header") {
+            OneBoxSectionHeader(
+                title = stringResource(R.string.bookkeeping_category_settings),
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
         }
 
-        item {
+        item(key = "cat_expense", contentType = "category_section") {
             CategorySectionCard(
                 title = stringResource(R.string.bookkeeping_expense),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTrendingDown,
-                accentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 chipContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                 onChipContainerColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                containerColor = MaterialTheme.colorScheme.surface,
                 categories = allCategories.expense,
                 onManage = { managingType = BookkeepingRecordType.EXPENSE },
                 onAdd = { component.addCategory(it, BookkeepingRecordType.EXPENSE) },
             )
         }
 
-        item {
+        item(key = "cat_income", contentType = "category_section") {
             CategorySectionCard(
                 title = stringResource(R.string.bookkeeping_income),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTrendingUp,
-                accentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 chipContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 onChipContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                containerColor = MaterialTheme.colorScheme.surface,
                 categories = allCategories.income,
                 onManage = { managingType = BookkeepingRecordType.INCOME },
                 onAdd = { component.addCategory(it, BookkeepingRecordType.INCOME) },
             )
         }
 
-        item {
+        item(key = "cat_excluded", contentType = "category_section") {
             CategorySectionCard(
                 title = stringResource(R.string.bookkeeping_excluded),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSwapHoriz,
-                accentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 chipContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 onChipContainerColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                containerColor = MaterialTheme.colorScheme.surface,
                 categories = allCategories.excluded,
                 onManage = { managingType = BookkeepingRecordType.EXCLUDED },
                 onAdd = { component.addCategory(it, BookkeepingRecordType.EXCLUDED) },
             )
         }
 
-        item {
-            Text(
-                text = stringResource(R.string.bookkeeping_preference_section),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+        item(key = "header_prefs", contentType = "header") {
+            OneBoxSectionHeader(
+                title = stringResource(R.string.bookkeeping_preference_section),
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp),
             )
         }
 
-        item {
-            SettingsActionCard(
-                title = stringResource(R.string.bookkeeping_currency_title),
-                description = "${uiState.currency.symbol} ${uiState.currency.code} · " +
-                    stringResource(R.string.bookkeeping_currency_desc),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAccountBalance,
-                iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                onIconContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                onClick = { showCurrencyPicker = true },
+        item(key = "pref_currency", contentType = "action_group") {
+            OneBoxSectionCard(
+                contentPadding = PaddingValues(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) {
+                SettingsRowItem(
+                    title = stringResource(R.string.bookkeeping_currency_title),
+                    description = "${uiState.currency.symbol} ${uiState.currency.code} · " +
+                        stringResource(R.string.bookkeeping_currency_desc),
+                    icon = Icons.Outlined.LineAccountBalance,
+                    iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    onClick = { showCurrencyPicker = true },
+                )
+            }
+        }
+
+        item(key = "header_tools", contentType = "header") {
+            OneBoxSectionHeader(
+                title = stringResource(R.string.bookkeeping_tool_section),
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp),
             )
         }
 
-        item {
-            Text(
-                text = stringResource(R.string.bookkeeping_tool_section),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
+        item(key = "tools_group", contentType = "action_group") {
+            OneBoxSectionCard(
+                contentPadding = PaddingValues(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) {
+                SettingsRowItem(
+                    title = stringResource(R.string.bookkeeping_tool_backup_title),
+                    description = stringResource(R.string.bookkeeping_tool_backup_desc),
+                    icon = Icons.Outlined.LineArchive,
+                    iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    onClick = { backupCreator.make(backupFileName) },
+                )
+                OneBoxGroupDivider(modifier = Modifier.padding(start = 64.dp, end = 14.dp))
+                SettingsRowItem(
+                    title = stringResource(R.string.bookkeeping_tool_restore_title),
+                    description = stringResource(R.string.bookkeeping_tool_restore_desc),
+                    icon = Icons.Outlined.LineUploadFile,
+                    iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                    onClick = { restorePicker.pickFile() },
+                )
+                OneBoxGroupDivider(modifier = Modifier.padding(start = 64.dp, end = 14.dp))
+                SettingsRowItem(
+                    title = stringResource(R.string.bookkeeping_tool_csv_export_title),
+                    description = stringResource(R.string.bookkeeping_tool_csv_export_desc),
+                    icon = Icons.Outlined.LineArchive,
+                    iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    onClick = { csvExportCreator.make(csvFileName) },
+                )
+                OneBoxGroupDivider(modifier = Modifier.padding(start = 64.dp, end = 14.dp))
+                SettingsRowItem(
+                    title = stringResource(R.string.bookkeeping_tool_csv_import_title),
+                    description = stringResource(R.string.bookkeeping_tool_csv_import_desc),
+                    icon = Icons.Outlined.LineUploadFile,
+                    iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                    onClick = { csvImportPicker.pickFile() },
+                )
+            }
         }
-
-        item {
-            SettingsActionCard(
-                title = stringResource(R.string.bookkeeping_tool_backup_title),
-                description = stringResource(R.string.bookkeeping_tool_backup_desc),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArchive,
-                iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                onIconContainerColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                onClick = { backupCreator.make(backupFileName) },
-            )
-        }
-
-        item {
-            SettingsActionCard(
-                title = stringResource(R.string.bookkeeping_tool_restore_title),
-                description = stringResource(R.string.bookkeeping_tool_restore_desc),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUploadFile,
-                iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                onIconContainerColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                onClick = { restorePicker.pickFile() },
-            )
-        }
-
-        item {
-            SettingsActionCard(
-                title = stringResource(R.string.bookkeeping_tool_csv_export_title),
-                description = stringResource(R.string.bookkeeping_tool_csv_export_desc),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArchive,
-                iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                onIconContainerColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                onClick = { csvExportCreator.make(csvFileName) },
-            )
-        }
-
-        item {
-            SettingsActionCard(
-                title = stringResource(R.string.bookkeeping_tool_csv_import_title),
-                description = stringResource(R.string.bookkeeping_tool_csv_import_desc),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUploadFile,
-                iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                onIconContainerColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                onClick = { csvImportPicker.pickFile() },
-            )
-        }
-
-        item { Spacer(modifier = Modifier.height(80.dp)) }
     }
 
     if (showCurrencyPicker) {
@@ -390,15 +360,16 @@ internal fun SettingsTab(
 
     managingType?.let { type ->
         val rawList = when (type) {
-            BookkeepingRecordType.EXPENSE  -> allCategories.expense
-            BookkeepingRecordType.INCOME   -> allCategories.income
+            BookkeepingRecordType.EXPENSE -> allCategories.expense
+            BookkeepingRecordType.INCOME -> allCategories.income
             BookkeepingRecordType.EXCLUDED -> allCategories.excluded
         }
         val manageableItems = rawList.map {
-            BookkeepingManageableItem(it, if (it.isDefault) Source.SYSTEM else Source.LOCAL) }
+            BookkeepingManageableItem(it, if (it.isDefault) Source.SYSTEM else Source.LOCAL)
+        }
         val dialogTitle = when (type) {
-            BookkeepingRecordType.EXPENSE  -> "${stringResource(R.string.bookkeeping_expense)}${stringResource(R.string.bookkeeping_category_settings)}"
-            BookkeepingRecordType.INCOME   -> "${stringResource(R.string.bookkeeping_income)}${stringResource(R.string.bookkeeping_category_settings)}"
+            BookkeepingRecordType.EXPENSE -> "${stringResource(R.string.bookkeeping_expense)}${stringResource(R.string.bookkeeping_category_settings)}"
+            BookkeepingRecordType.INCOME -> "${stringResource(R.string.bookkeeping_income)}${stringResource(R.string.bookkeeping_category_settings)}"
             BookkeepingRecordType.EXCLUDED -> stringResource(R.string.bookkeeping_excluded)
         }
         CategoryManagementDialog(
@@ -413,21 +384,17 @@ internal fun SettingsTab(
             },
         )
     }
-
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 分类区块卡片
+// 分类区块卡片（精简头部 + 语义图标胶囊 + 修复勾选按钮隐身 Bug）
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 private fun CategorySectionCard(
     title: String,
-    icon: ImageVector,
-    accentColor: Color,
     chipContainerColor: Color,
     onChipContainerColor: Color,
-    containerColor: Color,
     categories: List<BookkeepingCategoryUi>,
     onManage: () -> Unit,
     onAdd: (String) -> Unit,
@@ -438,15 +405,15 @@ private fun CategorySectionCard(
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.dp,
-        style = GlassStyle.None,
+        style = GlassStyle.Regular,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -455,49 +422,26 @@ private fun CategorySectionCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(accentColor),
-                    )
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(18.dp),
-                    )
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
-                    // 数量气泡：与 chip 保持同一对 *Container/on*Container 配色，
-                    // 在深浅色模式下都有稳定对比度，避免 alpha 叠加产生的对比漂移。
-                    Box(
-                        modifier = Modifier
-                            .clip(ThemeCorners(99.dp))
-                            .background(chipContainerColor)
-                            .padding(horizontal = 7.dp, vertical = 2.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "${categories.size}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = onChipContainerColor,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
+                    Text(
+                        text = "${categories.size}",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFeatureSettings = "tnum",
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    // 极致扁平：裸 IconButton，无 background / 无 clip
                     IconButton(
                         onClick = {
                             showAddInput = !showAddInput
@@ -506,26 +450,31 @@ private fun CategorySectionCard(
                         modifier = Modifier.size(34.dp),
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                            imageVector = Icons.Outlined.Add,
                             contentDescription = stringResource(R.string.bookkeeping_add_new_category),
-                            modifier = Modifier.size(20.dp),
-                            tint = accentColor,
+                            modifier = Modifier.size(18.dp),
+                            tint = onChipContainerColor,
                         )
                     }
-                    OutlinedButton(
-                        onClick = onManage,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                        modifier = Modifier.height(32.dp),
+                    Row(
+                        modifier = Modifier
+                            .clip(ThemeCorners(99.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .clickable(onClick = onManage)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune,
+                            imageVector = Icons.Outlined.LineTune,
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(13.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
                             text = stringResource(R.string.bookkeeping_category_manage),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(start = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -541,26 +490,32 @@ private fun CategorySectionCard(
                 FlexBox(
                     config = {
                         wrap(FlexWrap.Wrap)
-                        columnGap(6.dp)
-                        rowGap(6.dp)
+                        columnGap(8.dp)
+                        rowGap(8.dp)
                     },
                 ) {
                     categories.forEach { cat ->
-                        SuggestionChip(
-                            onClick = {},
-                            label = {
-                                Text(
-                                    text = cat.name,
-                                    style = MaterialTheme.typography.labelLarge,
-                                )
-                            },
-                            colors = SuggestionChipDefaults.suggestionChipColors(
-                                containerColor = chipContainerColor,
-                                labelColor = onChipContainerColor,
-                            ),
-                            border = null,
-                            shape = OneBoxDesignSystem.chipShape,
-                        )
+                        Row(
+                            modifier = Modifier
+                                .clip(OneBoxDesignSystem.chipShape)
+                                .background(chipContainerColor)
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(
+                                imageVector = bookkeepingCategoryIcon(cat.iconKey),
+                                contentDescription = null,
+                                tint = onChipContainerColor,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = cat.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = onChipContainerColor,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
@@ -579,6 +534,7 @@ private fun CategorySectionCard(
                         singleLine = true,
                         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     )
+                    // 修复原前景/背景同色导致勾选图标隐身的 Bug
                     IconButton(
                         onClick = {
                             if (addName.isNotBlank()) {
@@ -590,18 +546,58 @@ private fun CategorySectionCard(
                         modifier = Modifier
                             .size(46.dp)
                             .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                            .background(accentColor),
+                            .background(chipContainerColor),
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            imageVector = Icons.Outlined.Check,
+                            contentDescription = stringResource(R.string.bookkeeping_confirm),
+                            tint = onChipContainerColor,
                         )
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SettingsRowItem(
+    title: String,
+    description: String,
+    icon: ImageVector,
+    iconContainerColor: Color,
+    iconTint: Color,
+    onClick: () -> Unit,
+) {
+    OneBoxListItem(
+        headlineContent = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        leadingContent = {
+            OneBoxLeadingIconBadge(
+                icon = icon,
+                containerColor = iconContainerColor,
+                iconTint = iconTint,
+            )
+        },
+        onClick = onClick,
+        contained = false,
+    )
 }
 
 @Composable
@@ -628,8 +624,10 @@ private fun CurrencyPickerDialog(
                     ) {
                         Text(
                             text = currency.symbol,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontFeatureSettings = "tnum",
+                            ),
                             modifier = Modifier.width(36.dp),
                         )
                         Text(
@@ -639,9 +637,9 @@ private fun CurrencyPickerDialog(
                         )
                         if (currency == selected) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                                imageVector = Icons.Outlined.Check,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
@@ -654,63 +652,6 @@ private fun CurrencyPickerDialog(
             }
         },
     )
-}
-
-@Composable
-private fun SettingsActionCard(
-    title: String,
-    description: String,
-    icon: ImageVector,
-    iconContainerColor: Color,
-    onIconContainerColor: Color,
-    onClick: () -> Unit,
-) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        borderWidth = 0.dp,
-        style = GlassStyle.None,
-        onClick = onClick,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                    .background(iconContainerColor)
-                    .padding(12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = onIconContainerColor,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
 }
 
 private fun Context.writeTextToUri(uri: Uri, content: String): Boolean {
@@ -729,22 +670,13 @@ private fun Context.readTextFromUri(uri: Uri): String? {
     }.getOrNull()
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ManageableItem 包装器（桥接 BookkeepingCategoryUi ↔ CategoryManagementDialog）
-// ─────────────────────────────────────────────────────────────────────────────
-
 private data class BookkeepingManageableItem(
     private val categoryUi: BookkeepingCategoryUi,
     override val source: Source,
 ) : ManageableItem {
-    /** 对外暴露原始 String id，用于 Component 回调 */
     val categoryId: String get() = categoryUi.id
-
-    /** ManageableItem 要求 Int，用 hashCode 保证 LazyColumn key 唯一性 */
     override val id: Int get() = categoryUi.id.hashCode()
     override val name: String get() = categoryUi.name
     override val order: Int get() = categoryUi.sortOrder
-
-    /** 预置分类不可编辑/删除 */
     override val canEdit: Boolean? get() = !categoryUi.isDefault
 }

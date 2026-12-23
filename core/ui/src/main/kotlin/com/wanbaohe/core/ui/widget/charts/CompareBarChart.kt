@@ -23,15 +23,19 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,9 +51,27 @@ fun CompareBarChart(
     modifier: Modifier = Modifier,
     chartHeight: Dp = 180.dp,
     barColor: Color,
+    showAverageLine: Boolean = true,
+    maxLabels: Int = 7,
 ) {
-    val max = entries.maxOfOrNull { it.value }?.takeIf { it > 0f } ?: 1f
-    val axisColor = MaterialTheme.colorScheme.outlineVariant
+    val max = remember(entries) {
+        entries.maxOfOrNull { it.value }?.takeIf { it > 0f } ?: 1f
+    }
+    val average = remember(entries) {
+        val nonZero = entries.filter { it.value > 0f }
+        if (nonZero.size >= 3) nonZero.map { it.value }.average().toFloat() else 0f
+    }
+    val axisColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f) }
+
+    val labelIndices = remember(entries.size, maxLabels) {
+        if (entries.size <= maxLabels) {
+            entries.indices.toSet()
+        } else {
+            val step = (entries.size - 1).toFloat() / (maxLabels - 1).coerceAtLeast(1)
+            (0 until maxLabels).map { i -> (i * step).toInt().coerceIn(0, entries.lastIndex) }.toSet()
+        }
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -57,9 +79,11 @@ fun CompareBarChart(
                 .fillMaxWidth()
                 .height(chartHeight)
         ) {
-            val widthPerItem = size.width / entries.size.coerceAtLeast(1)
-            val barWidth = widthPerItem * 0.56f
+            val count = entries.size.coerceAtLeast(1)
+            val widthPerItem = size.width / count
+            val barWidth = (widthPerItem * 0.56f).coerceAtMost(28.dp.toPx()).coerceAtLeast(2.dp.toPx())
             val bottom = size.height
+            val usableHeight = size.height * 0.88f
 
             drawLine(
                 color = axisColor,
@@ -68,33 +92,52 @@ fun CompareBarChart(
                 strokeWidth = 1.dp.toPx()
             )
 
-            entries.forEachIndexed { index, entry ->
-                val xCenter = widthPerItem * (index + 0.5f)
-                val barHeight = (entry.value / max) * size.height * 0.9f
+            if (showAverageLine && average > 0f) {
+                val avgY = bottom - (average / max) * usableHeight
                 drawLine(
-                    color = barColor,
-                    start = Offset(xCenter, bottom),
-                    end = Offset(xCenter, bottom - barHeight),
-                    strokeWidth = barWidth,
-                    cap = StrokeCap.Butt
+                    color = barColor.copy(alpha = 0.35f),
+                    start = Offset(0f, avgY),
+                    end = Offset(size.width, avgY),
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = dashEffect,
+                )
+            }
+
+            entries.forEachIndexed { index, entry ->
+                if (entry.value <= 0f) return@forEachIndexed
+                val xCenter = widthPerItem * (index + 0.5f)
+                val barHeight = ((entry.value / max) * usableHeight).coerceAtLeast(3.dp.toPx())
+                val isPeak = entry.value == max
+                val radius = (barWidth / 2f).coerceAtMost(6.dp.toPx()).coerceAtMost(barHeight / 2f)
+
+                drawRoundRect(
+                    color = if (isPeak) barColor else barColor.copy(alpha = 0.65f),
+                    topLeft = Offset(xCenter - barWidth / 2f, bottom - barHeight),
+                    size = Size(barWidth, barHeight),
+                    cornerRadius = CornerRadius(radius, radius),
                 )
             }
         }
 
+        Spacer(modifier = Modifier.height(6.dp))
+
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceAround
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            entries.forEach { entry ->
-                Text(
-                    text = entry.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1
-                )
+            entries.forEachIndexed { index, entry ->
+                if (index in labelIndices) {
+                    Text(
+                        text = entry.label,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFeatureSettings = "tnum",
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }
 }
-
-

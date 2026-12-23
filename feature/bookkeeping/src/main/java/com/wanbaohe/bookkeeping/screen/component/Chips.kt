@@ -24,26 +24,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuickTiles
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuickTiles
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-
 /**
- * 通用状态筛选 chip，用于浅色背景（如底部弹出表单、设置页）。
- * selected 时以 primaryContainer 填充，使用玻璃质感组件。
+ * 通用状态筛选 chip，使用玻璃质感组件。
  */
 @Composable
 internal fun TypeChip(
@@ -64,22 +63,24 @@ internal fun TypeChip(
         },
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        glassContainerColor = MaterialTheme.colorScheme.surface,
+        glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
     )
 }
 
 /**
- * 用于筛选的 chip，显示当前激活的分类过滤条件。
- * 右侧带 Apps 图标提示可点击切换，使用玻璃质感组件。
+ * 分类筛选触发胶囊，使用轻薄玻璃层级。
  */
 @Composable
 internal fun PrimaryTypeChip(
     text: String,
     onClick: () -> Unit,
 ) {
+    val shape = ThemeCorners(99.dp)
     GlassSurface(
-        modifier = Modifier.clickable(onClick = onClick),
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        modifier = Modifier
+            .clip(shape)
+            .clickable(onClick = onClick),
+        shape = shape,
         color = MaterialTheme.colorScheme.primaryContainer,
         borderWidth = 0.dp,
         style = GlassStyle.Thin,
@@ -87,19 +88,19 @@ internal fun PrimaryTypeChip(
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
+            Icon(
+                imageVector = Icons.Outlined.LineQuickTiles,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(15.dp),
+            )
             Text(
                 text = text,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQuickTiles,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(16.dp),
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
