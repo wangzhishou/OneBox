@@ -253,7 +253,8 @@ class AltitudeComponent @AssistedInject internal constructor(
         repository.getAll()
             .onEach { records ->
                 val latest = records.firstOrNull()
-                if (!hasLoadedHistory) {
+                val isInitialLoad = !hasLoadedHistory
+                if (isInitialLoad) {
                     hasLoadedHistory = true
                     lastSavedAltitudeMeters = latest?.altitudeMeters?.takeIf { it.isFinite() }
                     lastSavedLatitude = latest?.latitude
@@ -266,9 +267,9 @@ class AltitudeComponent @AssistedInject internal constructor(
                     val base = current.copy(history = records, trendPoints = trend)
                     if (current.locationPermissionGranted) base else base.withSavedAltitude(latest)
                 }
-                if (_uiState.value.locationPermissionGranted) {
+                if (isInitialLoad && _uiState.value.locationPermissionGranted) {
                     maybeAutoSave(_uiState.value)
-                } else if (networkCityFailed) {
+                } else if (!_uiState.value.locationPermissionGranted && networkCityFailed) {
                     fallbackSavedWeather(latest)
                 }
             }
@@ -583,12 +584,19 @@ class AltitudeComponent @AssistedInject internal constructor(
     fun dismissClearAllDialog() { _uiState.value = _uiState.value.copy(showClearAllDialog = false) }
 
     fun clearAll() {
-        lastSavedAltitudeMeters = null
-        lastSavedLatitude = null
-        lastSavedLongitude = null
-        lastAutoSaveMs = 0L
+        val current = _uiState.value
+        val meters = current.currentAltitudeMeters?.takeIf { it.isFinite() }
+        if (meters != null) {
+            // 用当前读数锁住基线，避免清空后原地被自动保存立刻写回
+            markSavedBaseline(meters, current.latitude, current.longitude)
+        } else {
+            lastSavedAltitudeMeters = null
+            lastSavedLatitude = null
+            lastSavedLongitude = null
+            lastAutoSaveMs = System.currentTimeMillis()
+        }
         componentScope.launch(defaultDispatcher) { repository.clearAll() }
-        _uiState.value = _uiState.value.copy(showClearAllDialog = false)
+        _uiState.update { it.copy(showClearAllDialog = false, selectedRecord = null) }
     }
 
     fun selectRecord(record: AltitudeRecord) {
