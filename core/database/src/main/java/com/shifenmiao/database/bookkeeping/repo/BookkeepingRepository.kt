@@ -40,12 +40,9 @@ class BookkeepingRepository @Inject constructor(
 ) {
 
     suspend fun ensureDefaults(categories: List<BookkeepingCategoryEntity>) {
-        if (categoryDao.count() > 0) return
+        // 幂等补齐缺失的预置分类，不覆盖已有记录（保留老用户自定义排序与名称）
         categories.forEach { category ->
-            val inserted = categoryDao.insertIgnore(category)
-            if (inserted == -1L) {
-                categoryDao.update(category)
-            }
+            categoryDao.insertIgnore(category)
         }
     }
 
