@@ -25,8 +25,6 @@ import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -138,15 +136,12 @@ private fun rememberCardWidth(label: String): Dp {
  *
  * 在 TopAppBarEmoji 弹窗、DrawerMenu、DisplaySettingItem 中共用。
  *
- * @param wrap true 时卡片自动换行平铺（用于抽屉等窄容器，避免卡片在视口右缘被裁半）；
- *             false 时保持横向滚动卡片行。
  * @param onNavigateToThemeSettings 点击"更多设置"或"+新建"时导航到全屏主题设置页。
  *                                  传 null 时不显示"更多设置"链接。
  */
 @Composable
 fun ThemePresetSelector(
     modifier: Modifier = Modifier,
-    wrap: Boolean = false,
     onNavigateToThemeSettings: (() -> Unit)? = null,
 ) {
     val settingsManager = LocalSettingsManager.current
@@ -208,33 +203,18 @@ fun ThemePresetSelector(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        if (wrap) {
-            ThemePresetGrid(
-                allThemes = allThemes,
-                activeThemeId = activeThemeId,
-                onCreate = onNavigateToThemeSettings,
-                onSelect = { preset ->
-                    scope.launch {
-                        settingsManager.applyThemePreset(preset)
-                        settingsManager.setNightMode(preset.nightMode)
-                    }
-                },
-                onDelete = { pendingDeletePreset = it },
-            )
-        } else {
-            ThemePresetRow(
-                allThemes = allThemes,
-                activeThemeId = activeThemeId,
-                onCreate = onNavigateToThemeSettings,
-                onSelect = { preset ->
-                    scope.launch {
-                        settingsManager.applyThemePreset(preset)
-                        settingsManager.setNightMode(preset.nightMode)
-                    }
-                },
-                onDelete = { pendingDeletePreset = it },
-            )
-        }
+        ThemePresetRow(
+            allThemes = allThemes,
+            activeThemeId = activeThemeId,
+            onCreate = onNavigateToThemeSettings,
+            onSelect = { preset ->
+                scope.launch {
+                    settingsManager.applyThemePreset(preset)
+                    settingsManager.setNightMode(preset.nightMode)
+                }
+            },
+            onDelete = { pendingDeletePreset = it },
+        )
     }
 
     // ── 删除确认弹窗 ──
@@ -338,48 +318,6 @@ fun ThemePresetRow(
                 onClick = { onSelect(preset) },
                 onDelete = if (!preset.isBuiltin) ({ onDelete(preset) }) else null,
                 onCopy = onCopy?.let { copy -> { copy(preset) } },
-            )
-        }
-    }
-}
-
-/** 窄容器（抽屉）用的换行平铺变体：与 [ThemePresetRow] 同卡片同行为，仅布局换行。 */
-@Composable
-fun ThemePresetGrid(
-    allThemes: List<AppThemePreset>,
-    activeThemeId: String,
-    onCreate: (() -> Unit)?,
-    onSelect: (AppThemePreset) -> Unit,
-    onDelete: (AppThemePreset) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val shadowRoom = if (
-        LocalSettingsState.current.drawContainerShadows &&
-        LocalSettingsState.current.isGlassAlphaEnabled
-    ) 12.dp else 0.dp
-
-    val reserveActions = remember(allThemes) { allThemes.any { !it.isBuiltin } }
-    FlexBox(
-        modifier = modifier.fillMaxWidth(),
-        config = {
-            wrap(FlexWrap.Wrap)
-            columnGap(CARD_SPACING)
-            rowGap(CARD_SPACING)
-        },
-    ) {
-        if (onCreate != null) {
-            Box(Modifier.padding(vertical = shadowRoom)) {
-                CreateThemeCard(reserveActions = reserveActions, onClick = onCreate)
-            }
-        }
-        allThemes.forEach { preset ->
-            ThemePresetCard(
-                modifier = Modifier.padding(vertical = shadowRoom),
-                reserveActions = reserveActions,
-                preset = preset,
-                isSelected = preset.id == activeThemeId,
-                onClick = { onSelect(preset) },
-                onDelete = if (!preset.isBuiltin) ({ onDelete(preset) }) else null,
             )
         }
     }
