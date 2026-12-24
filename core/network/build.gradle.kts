@@ -78,7 +78,7 @@ dependencies {
     }
     api(libs.avif.coder)
     api(libs.jxl.coder.coil) {
-        exclude(module = "com.github.awxkee:jxl-coder")
+        exclude(group = "io.github.awxkee", module = "jxl-coder")
     }
     api(libs.jxl.coder)
     implementation(project(":core:data"))

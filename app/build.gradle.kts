@@ -132,7 +132,7 @@ android {
     /**
      * 不再启用 AGP 的 generateLocaleConfig = true：
      * AGP 自动生成 locale_config.xml 时会扫描所有依赖模块（core:r / core:database）的
-     * 全部 16 种语言目录，忽略国内 flavor 的 localeFilters("zh-rCN")，导致国内包在
+     * 全部 16 种语言目录，忽略国内 flavor 的资源语种过滤配置，导致国内包在
      * Android 13+ 系统设置里暴露英文等全部语种，而国内后端并无英文数据。
      * 改为仅在海外渠道（src/google 与 src/foss 的 AndroidManifest.xml）显式声明
      * android:localeConfig="@xml/locales_config"；国内渠道不声明 localeConfig。
@@ -160,9 +160,8 @@ android {
             buildConfigField("String", "FLAVOR", "\"$name\"")
             this.dimension = dimension
             // 国内渠道只打中文包 (节省体积, 海外 locale 不需要)
-            androidResources {
-                localeFilters += listOf("zh-rCN")
-            }
+            // 必须用 BaseFlavor.resConfigs 而非 androidResources.localeFilters，后者会写到应用级全局 Set 导致全 flavor 混入
+            resConfigs("zh-rCN")
             // 渠道 BuildConfig 字段默认值 (与 google flavor 字段保持一致, 业务代码统一读取)
             // API 域名从 keystore.properties 读取, 不入库; 未配置时(如开源构建)为空串
             buildConfigField("String", "API_BASE_URL", "\"${keystoreProperties["apiBaseUrlDomestic"] as? String ?: ""}\"")
@@ -201,30 +200,28 @@ android {
         dimension = "app"
         // 海外包: 英文 + 简体中文 + 西班牙语 + 巴西葡萄牙语 + 印尼语 + 印地语 + 俄语 + 土耳其语 + 日语 + 韩语 + 菲律宾语 + 德语 + 阿拉伯语 + 越南语 + 法语, 更多语种翻译就绪后再放开
         // 完整列表参考 https://support.google.com/googleplay/android-developer/answer/9888077
-        androidResources {
-            localeFilters += listOf(
-                "vi",        // 越南语
-                "fr",        // 法语
-                "en-rUS",    // 英文只保留 en-US，避免和默认 en-US 并成两行
-                "zh-rCN",    // 简体中文
-                "zh-rTW",    // 繁体中文 (台湾; zh-HK/zh-Hant 靠 locale 回退命中)
-                "es",        // 西班牙语
-                "pt-rBR",    // 巴西葡萄牙语
-                "in",        // 印尼语
-                "hi",        // 印地语
-                "ru",        // 俄语
-                "tr",        // 土耳其语
-                "ja",        // 日语
-                "ko",        // 韩语
-                "fil",       // 菲律宾语
-                "de",        // 德语
-                "ar",        // 阿拉伯语 (RTL)
-                "it",        // 意大利语
-                "pl",        // 波兰语
-                "uk",        // 乌克兰语
-                "th",        // 泰语
-            )
-        }
+        resConfigs(
+            "vi",        // 越南语
+            "fr",        // 法语
+            "en-rUS",    // 英文只保留 en-US，避免和默认 en-US 并成两行
+            "zh-rCN",    // 简体中文
+            "zh-rTW",    // 繁体中文 (台湾; zh-HK/zh-Hant 靠 locale 回退命中)
+            "es",        // 西班牙语
+            "pt-rBR",    // 巴西葡萄牙语
+            "in",        // 印尼语
+            "hi",        // 印地语
+            "ru",        // 俄语
+            "tr",        // 土耳其语
+            "ja",        // 日语
+            "ko",        // 韩语
+            "fil",       // 菲律宾语
+            "de",        // 德语
+            "ar",        // 阿拉伯语 (RTL)
+            "it",        // 意大利语
+            "pl",        // 波兰语
+            "uk",        // 乌克兰语
+            "th",        // 泰语
+        )
         // 海外后端域名 (Cloud Run), 从 keystore.properties 读取, 不入库
         buildConfigField("String", "API_BASE_URL", "\"${keystoreProperties["apiBaseUrlGoogle"] as? String ?: ""}\"")
         buildConfigField("String", "WEB_BASE_URL", "\"https://www.oneboxable.com/\"")
@@ -250,30 +247,28 @@ android {
         buildConfigField("String", "FLAVOR", "\"foss\"")
         dimension = "app"
         // 海外包: 与 google 渠道一致的多语言集合
-        androidResources {
-            localeFilters += listOf(
-                "vi",        // 越南语
-                "fr",        // 法语
-                "en-rUS",    // 英文只保留 en-US，避免和默认 en-US 并成两行
-                "zh-rCN",    // 简体中文
-                "zh-rTW",    // 繁体中文 (台湾; zh-HK/zh-Hant 靠 locale 回退命中)
-                "es",        // 西班牙语
-                "pt-rBR",    // 巴西葡萄牙语
-                "in",        // 印尼语
-                "hi",        // 印地语
-                "ru",        // 俄语
-                "tr",        // 土耳其语
-                "ja",        // 日语
-                "ko",        // 韩语
-                "fil",       // 菲律宾语
-                "de",        // 德语
-                "ar",        // 阿拉伯语 (RTL)
-                "it",        // 意大利语
-                "pl",        // 波兰语
-                "uk",        // 乌克兰语
-                "th",        // 泰语
-            )
-        }
+        resConfigs(
+            "vi",        // 越南语
+            "fr",        // 法语
+            "en-rUS",    // 英文只保留 en-US，避免和默认 en-US 并成两行
+            "zh-rCN",    // 简体中文
+            "zh-rTW",    // 繁体中文 (台湾; zh-HK/zh-Hant 靠 locale 回退命中)
+            "es",        // 西班牙语
+            "pt-rBR",    // 巴西葡萄牙语
+            "in",        // 印尼语
+            "hi",        // 印地语
+            "ru",        // 俄语
+            "tr",        // 土耳其语
+            "ja",        // 日语
+            "ko",        // 韩语
+            "fil",       // 菲律宾语
+            "de",        // 德语
+            "ar",        // 阿拉伯语 (RTL)
+            "it",        // 意大利语
+            "pl",        // 波兰语
+            "uk",        // 乌克兰语
+            "th",        // 泰语
+        )
         // 硬编码海外生产域名(公开信息), 不依赖 keystore.properties
         buildConfigField("String", "API_BASE_URL", "\"https://api.oneboxable.com\"")
         buildConfigField("String", "WEB_BASE_URL", "\"https://www.oneboxable.com/\"")
@@ -435,8 +430,9 @@ android {
             excludes += "lib/**/libx265.so"
             excludes += "lib/**/libaom.so"
             // 上面已剔除 jxl/heif 主库，这两套随 coder 一起进来的后端库不再有任何调用方：
-            // jxlcoder/brotli 只服务 libjxl，dav1d 只服务已剔除的 libheif/AVIF
+            // jxlcoder(3.x 改名 rjxlcoder)/brotli 只服务 libjxl，dav1d 只服务已剔除的 libheif/AVIF
             excludes += "lib/**/libjxlcoder.so"
+            excludes += "lib/**/librjxlcoder.so"
             excludes += "lib/**/libbrotlicommon.so"
             excludes += "lib/**/libbrotlidec.so"
             excludes += "lib/**/libbrotlienc.so"
@@ -597,7 +593,7 @@ dependencies {
     }
     implementation(libs.avif.coder)
     implementation(libs.jxl.coder.coil) {
-        exclude(module = "com.github.awxkee:jxl-coder")
+        exclude(group = "io.github.awxkee", module = "jxl-coder")
     }
 
     //Compose

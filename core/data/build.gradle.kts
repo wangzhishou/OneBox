@@ -52,7 +52,7 @@ dependencies {
     }
     implementation(libs.avif.coder)
     implementation(libs.jxl.coder.coil) {
-        exclude(module = "com.github.awxkee:jxl-coder")
+        exclude(group = "io.github.awxkee", module = "jxl-coder")
     }
     implementation(libs.jxl.coder)
 
