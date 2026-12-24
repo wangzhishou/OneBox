@@ -433,4 +433,53 @@ struct Atmosphere3DScene {
     std::array<float, 4> surfaceColor{0.08F, 0.10F, 0.16F, 1.0F};
 };
 
+// ── 易经六爻 3D 纯代码 SDF 铜钱场景 ──
+struct IChingCoinDesc {
+    int emblemIndex = 0;  // 0=乾, 1=坤, 2=离
+    Vec3 position{0.0F, 0.0F, 0.0F};
+    Quat orientation{};
+    float scale = 0.84F;
+    float glowBoost = 0.0F;
+    float squash = 0.0F;
+};
+
+struct IChingParticle3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float size = 1.0F;
+    float alpha = 1.0F;
+    float spin = 0.0F;
+    float shapeMode = 1.0F;
+};
+
+struct IChing3DScene {
+    static constexpr std::size_t kCoinCount = 3;
+
+    Vec3 cameraPos{0.0F, 4.6F, 5.2F};
+    Vec3 cameraTarget{0.0F, -0.18F, 0.05F};
+    Vec3 cameraUp{0.0F, 1.0F, 0.0F};
+    float fovDegrees = 38.0F;
+    float time = 0.0F;
+    float floorY = -0.52F;
+    float isDarkTheme = 0.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> primaryColor{0.46F, 0.66F, 0.98F, 1.0F};
+    std::array<float, 4> primaryContainerColor{0.82F, 0.89F, 1.00F, 1.0F};
+    std::array<float, 4> onPrimaryContainerColor{0.08F, 0.14F, 0.28F, 1.0F};
+    std::array<float, 4> secondaryColor{0.58F, 0.56F, 0.78F, 1.0F};
+    std::array<float, 4> secondaryContainerColor{0.86F, 0.86F, 0.94F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.88F, 0.52F, 0.44F, 1.0F};
+    std::array<float, 4> surfaceContainerColor{0.93F, 0.94F, 0.97F, 1.0F};
+    std::array<float, 4> onSurfaceColor{0.10F, 0.11F, 0.15F, 1.0F};
+
+    std::array<IChingCoinDesc, kCoinCount> coins{};
+    std::vector<IChingParticle3D> particles;
+    std::uint64_t particlesRevision = 0;
+};
+
 }  // namespace onebox

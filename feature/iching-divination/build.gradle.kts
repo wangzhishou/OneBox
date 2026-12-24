@@ -37,6 +37,7 @@ dependencies {
     api(projects.core.storage)
     api(projects.core.database)
     api(projects.feature.common)
+    implementation(projects.feature.engineAndroid)
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(kotlin("test"))
