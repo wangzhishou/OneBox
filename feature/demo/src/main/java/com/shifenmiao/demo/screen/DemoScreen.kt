@@ -113,6 +113,7 @@ import java.util.Locale
 import com.shifenmiao.demo.R as DemoR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 
 @Composable
 fun DemoScreen(
@@ -777,6 +778,10 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
         getString(R.string.voice_studio_title),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,
     ) { Screen.VoiceStudio() },
+    DemoNavigationEntry(
+        getString(R.string.piano_title),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote,
+    ) { Screen.Piano },
     DemoNavigationEntry(
         getString(R.string.periodic_title),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScience,

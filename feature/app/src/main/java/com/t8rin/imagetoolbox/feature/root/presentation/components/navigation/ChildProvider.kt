@@ -1578,6 +1578,13 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.Piano -> NavigationChild.Piano(
+            pianoComponent = lifeFactories.get().pianoComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
+            )
+        )
+
         is Screen.TextStudio -> NavigationChild.TextStudio(
             textStudioComponent = lifeFactories.get().textStudioComponentFactory(
                 componentContext = componentContext,

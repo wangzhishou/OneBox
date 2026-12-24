@@ -396,6 +396,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.AudioPlayer -> "AudioPlayer"
     is Screen.VideoTools -> "VideoTools"
     is Screen.VoiceStudio -> "VoiceStudio"
+    is Screen.Piano -> "Piano"
     is Screen.TextStudio -> "TextStudio"
     is Screen.CreateAIAgent -> "CreateAIAgent"
     is Screen.CreateAIChatPrompt -> "CreateAIChatPrompt"
@@ -601,6 +602,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.AudioPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
     is Screen.VideoTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     is Screen.VoiceStudio -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq
+    is Screen.Piano -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
     is Screen.TextStudio -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDataObject
     else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsNotFixed
 }
@@ -783,6 +785,8 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     initialText = URLDecoder.decode(queryParams["text"] ?: queryParams["q"] ?: "", StandardCharsets.UTF_8.toString()),
                     initialUri = (screenParams.url ?: queryParams["uri"])?.takeIf { it.isNotBlank() }?.let(Uri::parse),
                 )
+                // 电子琴：onebox://screen/Piano
+                "Piano", "piano", "keyboard" -> return Screen.Piano
                 // 开发者文本工坊：onebox://screen/TextStudio?tab=format|parse|regex|batch|diff&text=<text>
                 // 直接用原始 screenUrl 解析 query，避免提前整串解码破坏 %26 或将 + 转为空格
                 "TextStudio", "text_studio", "text-studio" -> {
@@ -979,6 +983,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.AudioPlayer(),
                     Screen.VideoTools(),
                     Screen.VoiceStudio(),
+                    Screen.Piano,
                     Screen.TextStudio(),
                 ) + extraScreens).filterNot {
                     it is Screen.ProductRanking && FlavorType.fromName().isOverseas

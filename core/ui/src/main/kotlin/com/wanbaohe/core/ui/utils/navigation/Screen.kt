@@ -1714,6 +1714,15 @@ sealed class Screen(
         subtitle = com.shifenmiao.core.R.string.voice_studio_subtitle,
     )
 
+    /** 电子琴：多复音合成、和弦识别、滑奏多点触控 */
+    @Serializable
+    @SerialName("Piano")
+    data object Piano : Screen(
+        id = 1143,
+        title = com.shifenmiao.core.R.string.piano_title,
+        subtitle = com.shifenmiao.core.R.string.piano_subtitle,
+    )
+
     /** 开发者文本工坊：格式化 / 解析 / 正则 / 批量处理 / 文本 Diff */
     @Serializable
     @SerialName("TextStudio")

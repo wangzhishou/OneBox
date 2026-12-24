@@ -1600,6 +1600,15 @@ sealed interface NavigationChild {
         }
     }
 
+    class Piano(
+        val pianoComponent: com.wanbaohe.piano.component.PianoComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            com.wanbaohe.piano.ui.PianoScreen(component = pianoComponent)
+        }
+    }
+
     class TextStudio(
         val textStudioComponent: com.wanbaohe.textstudio.component.TextStudioComponent
     ) : NavigationChild {
