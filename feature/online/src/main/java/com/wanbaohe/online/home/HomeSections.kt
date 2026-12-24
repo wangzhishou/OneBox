@@ -3,6 +3,7 @@ package com.wanbaohe.online.home
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,12 +24,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +48,7 @@ import com.wanbaohe.ads.InlineAdFormat
 import com.wanbaohe.ads.InlineAdRequest
 import com.wanbaohe.ads.rememberInlineAdsGate
 import com.wanbaohe.ads.selectBottomAdSlotIndices
+import com.shifenmiao.common.components.CompactItemGroup
 import com.shifenmiao.common.components.CompactSetting
 import com.shifenmiao.core.R
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
@@ -64,6 +70,9 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal class HomeAction(
     @StringRes val title: Int,
@@ -118,6 +127,8 @@ internal fun HomeSectionGrid(
     content: @Composable (Int, ItemWithCategoriesAndStats) -> Unit,
 ) {
     val state = rememberLazyGridState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
     val firstKey = sections.firstOrNull()?.key
     var previousKey by remember { mutableStateOf(firstKey) }
@@ -162,6 +173,39 @@ internal fun HomeSectionGrid(
                 chosen.mapTo(mutableSetOf()) { keys[it] }
             }
         }
+        // 用户开始向下滑动、或列表本身较短接近底部时提前预加载 Banner，避免滑到底部才开始网络请求。
+        LaunchedEffect(adGate.enabled, adGate.controller, adGate.unitId, adSlotKeys, width.value) {
+            val controller = adGate.controller ?: return@LaunchedEffect
+            val unitId = adGate.unitId ?: return@LaunchedEffect
+            if (!adGate.enabled || adSlotKeys.isEmpty() || width.value <= 0f) return@LaunchedEffect
+            snapshotFlow {
+                val info = state.layoutInfo
+                val scrolled = state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0
+                val nearBottom = info.totalItemsCount > 0 && info.totalItemsCount <= info.visibleItemsInfo.size + 4
+                scrolled || nearBottom
+            }.first { it }
+            // 优先预加载末尾带自动滚出的 end_of_list 槽位，再补齐其余分组槽位。
+            val preloadKeys = buildList(MAX_HOME_SECTION_PRELOAD) {
+                if (END_OF_LIST_AD_SLOT_KEY in adSlotKeys) add(END_OF_LIST_AD_SLOT_KEY)
+                for (key in adSlotKeys) {
+                    if (size >= MAX_HOME_SECTION_PRELOAD) break
+                    if (key != END_OF_LIST_AD_SLOT_KEY) add(key)
+                }
+            }
+            preloadKeys.forEach { slotKey ->
+                controller.preload(
+                    request = InlineAdRequest(
+                        key = "home_banner_${listType.id}_${unitId}_$slotKey",
+                        format = InlineAdFormat.BANNER,
+                        unitId = unitId,
+                        widthDp = width.value,
+                        heightDp = 150f,
+                        showVipPromo = adGate.showVipPromo,
+                    ),
+                    context = context,
+                )
+            }
+        }
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = state,
@@ -192,6 +236,34 @@ internal fun HomeSectionGrid(
                                     showVipPromo = adGate.showVipPromo,
                                 ),
                                 modifier = Modifier.fillMaxWidth(),
+                                onAdReady = if (slotKey == END_OF_LIST_AD_SLOT_KEY) {
+                                    {
+                                        if (!state.canScrollForward && !state.isScrollInProgress) {
+                                            scope.launch {
+                                                val expanded = withTimeoutOrNull(1_000L) {
+                                                    snapshotFlow {
+                                                        state.isScrollInProgress || state.canScrollForward
+                                                    }.first { it }
+                                                } ?: false
+                                                if (!expanded || state.isScrollInProgress) return@launch
+                                                val userScrolledDuringSettle = withTimeoutOrNull(220L) {
+                                                    snapshotFlow { state.isScrollInProgress }.first { it }
+                                                } == true
+                                                if (userScrolledDuringSettle) return@launch
+                                                val info = state.layoutInfo
+                                                val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                                val stillNearBottom = info.totalItemsCount > 0 &&
+                                                    lastVisible >= info.totalItemsCount - 3
+                                                if (!state.isScrollInProgress && state.canScrollForward && stillNearBottom) {
+                                                    val revealPx = (info.viewportSize.height * 0.45f).coerceAtLeast(1f)
+                                                    state.animateScrollBy(revealPx)
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     } else {
@@ -206,6 +278,7 @@ internal fun HomeSectionGrid(
 }
 
 private const val END_OF_LIST_AD_SLOT_KEY = "end_of_list"
+private const val MAX_HOME_SECTION_PRELOAD = 2
 
 @Composable
 private fun LazyGridItemScope.catalogItemAnimation(): Modifier {
@@ -283,15 +356,34 @@ private fun LazyGridScope.homeSections(
             )
         }
         if (actionsExpanded) {
-            items(count = actions.size, key = { "home_action_${actions[it].title}" }) { index ->
-                val action = actions[index]
-                CompactSetting(
-                    title = stringResource(action.title),
-                    icon = action.icon(),
-                    themeIndex = index,
-                    modifier = Modifier,
-                    onClick = action.onClick,
-                )
+            if (style == ItemListStyle.Capsule) {
+                item(
+                    key = "home_actions_capsule",
+                    contentType = "home_actions_capsule",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    CompactItemGroup(count = actions.size) { index, mod ->
+                        val action = actions[index]
+                        CompactSetting(
+                            title = stringResource(action.title),
+                            icon = action.icon(),
+                            themeIndex = index,
+                            modifier = mod,
+                            onClick = action.onClick,
+                        )
+                    }
+                }
+            } else {
+                items(count = actions.size, key = { "home_action_${actions[it].title}" }) { index ->
+                    val action = actions[index]
+                    CompactSetting(
+                        title = stringResource(action.title),
+                        icon = action.icon(),
+                        themeIndex = index,
+                        modifier = Modifier,
+                        onClick = action.onClick,
+                    )
+                }
             }
         }
     }

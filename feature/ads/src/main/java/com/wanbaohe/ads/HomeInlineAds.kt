@@ -89,6 +89,8 @@ fun HomeFeedAdsConfig.effectiveRolloutPercent(): Int =
  * - maxAds=1 时边界恒为 itemCount，即紧贴主列表末尾的最后一条正常数据之后；
  * - 每多一条广告（maxAds=2、3…），依次往上按 interval 间隔往前放；
  * - 列表过短（边界小于 startIndex）时少放或不放，保证广告不往前挤。
+ *
+ * 注意：Paging 3 流式列表应在 endOfPaginationReached 为 true 后再调用，避免分页追加时位置漂移。
  */
 private fun HomeFeedAdsConfig.adBoundaries(itemCount: Int): IntArray {
     if (itemCount <= 0) return IntArray(0)

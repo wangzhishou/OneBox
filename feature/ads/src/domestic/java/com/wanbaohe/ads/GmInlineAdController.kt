@@ -20,8 +20,10 @@
 package com.wanbaohe.ads
 
 import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -29,6 +31,12 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,8 +45,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -62,12 +72,13 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.delay
 import java.lang.ref.WeakReference
 import java.util.LinkedHashMap
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.roundToInt
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToInt
 
 /**
  * 国内 6 渠道实现：GroMore 聚合 Banner（loadBannerExpressAd）与信息流模板广告（loadNativeExpressAd）。
@@ -101,11 +112,22 @@ class GmInlineAdController @Inject constructor(
         val ready = mutableStateOf(false)
         val closed = mutableStateOf(false)
         val renderHeightDp = mutableStateOf(0f)
+        val failedAtMs = mutableLongStateOf(0L)
         var loading: Boolean = false
-        var failed: Boolean = false
+        var pendingBackoff: Boolean = false
+        var loadedAtMs: Long = 0L
         var configRetried: Boolean = false
         var retryCount: Int = 0
+        var cooldownRetryCount: Int = 0
         var refCount: Int = 0
+
+        fun isExpired(now: Long): Boolean =
+            ready.value && loadedAtMs > 0L && now - loadedAtMs > AD_CACHE_TTL_MS
+
+        fun isInFailureCooldown(now: Long): Boolean {
+            val failedAt = failedAtMs.longValue
+            return failedAt > 0L && now - failedAt < FAILED_RETRY_COOLDOWN_MS
+        }
 
         fun destroy() {
             val adRef = ad
@@ -118,12 +140,34 @@ class GmInlineAdController @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "destroy ad error: ${e.message}")
             }
+            loading = false
+            pendingBackoff = false
             ready.value = false
         }
     }
 
     private val holders = LinkedHashMap<String, Holder>(MAX_CACHE, 0.75f, true)
     private val lastLoadStartMs = HashMap<String, Long>()
+
+    init {
+        (context.applicationContext as? Application)?.registerActivityLifecycleCallbacks(
+            object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+                override fun onActivityStarted(activity: Activity) = Unit
+                override fun onActivityResumed(activity: Activity) = Unit
+                override fun onActivityPaused(activity: Activity) = Unit
+                override fun onActivityStopped(activity: Activity) = Unit
+                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+
+                override fun onActivityDestroyed(activity: Activity) = onMain {
+                    val owned = holders.values
+                        .filter { it.activityRef?.get() === activity }
+                        .toList()
+                    owned.forEach { destroyHolder(it) }
+                }
+            },
+        )
+    }
 
     private inline fun onMain(crossinline block: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) block() else mainHandler.post { block() }
@@ -156,36 +200,68 @@ class GmInlineAdController @Inject constructor(
         }
     }
 
-    private fun releaseHolder(holder: Holder) {
+    private fun attachHolder(holder: Holder) {
         onMain {
-            holder.refCount = (holder.refCount - 1).coerceAtLeast(0)
-            if (holder.refCount > 0) return@onMain
-            mainHandler.post {
-                if (holder.refCount == 0) destroyHolder(holder)
+            val wasDetached = holder.refCount == 0
+            holder.refCount++
+            if (wasDetached && !holder.ready.value && !holder.closed.value) {
+                holder.retryCount = 0
+                holder.cooldownRetryCount = 0
+                if (!holder.isInFailureCooldown(System.currentTimeMillis())) {
+                    holder.failedAtMs.longValue = 0L
+                }
             }
         }
     }
 
-    private fun obtainHolder(request: InlineAdRequest, activity: Activity?): Holder? {
-        if (request.unitId.isBlank() || request.widthDp <= 0f) return null
-        var result: Holder? = null
+    private fun releaseHolder(holder: Holder) {
         onMain {
-            val cached = holders[request.key]
-            if (cached != null && cached.slotId == request.unitId && cached.widthDp == request.widthDp) {
-                if (activity != null) cached.activityRef = WeakReference(activity)
-                result = cached
-                return@onMain
+            holder.refCount = (holder.refCount - 1).coerceAtLeast(0)
+            if (holder.refCount == 0) {
+                if (holders[holder.key] !== holder || holder.closed.value) {
+                    destroyHolder(holder)
+                } else {
+                    trimCache()
+                }
             }
-            if (cached != null) destroyHolder(cached)
-
-            val container = FrameLayout(activity ?: context)
-            val holder = Holder(request.key, request.unitId, request.format, request.widthDp, container)
-            if (activity != null) holder.activityRef = WeakReference(activity)
-            holders[request.key] = holder
-            trimCache()
-            result = holder
         }
-        return result
+    }
+
+    private fun obtainHolderOnMain(request: InlineAdRequest, activity: Activity?): Holder? {
+        if (request.unitId.isBlank() || request.widthDp <= 0f) return null
+        val now = System.currentTimeMillis()
+        val cached = holders[request.key]
+        if (cached != null) {
+            val sameSpec = cached.slotId == request.unitId &&
+                cached.format == request.format &&
+                cached.widthDp == request.widthDp
+            val ownerValid = activity == null ||
+                cached.activityRef?.get().let { it == null || (!it.isDestroyed && it === activity) }
+            if (cached.refCount > 0 && sameSpec && ownerValid && !cached.closed.value) return cached
+            if (sameSpec && ownerValid && !cached.isExpired(now) && !cached.closed.value) {
+                if (activity != null && cached.activityRef == null) {
+                    cached.activityRef = WeakReference(activity)
+                }
+                return cached
+            }
+            if (cached.refCount == 0) destroyHolder(cached)
+        }
+
+        val container = FrameLayout(activity ?: context)
+        val holder = Holder(request.key, request.unitId, request.format, request.widthDp, container)
+        if (activity != null) holder.activityRef = WeakReference(activity)
+        holders[request.key] = holder
+        trimCache()
+        return holder
+    }
+
+    override fun preload(request: InlineAdRequest, context: Context) {
+        if (request.unitId.isBlank() || request.widthDp <= 0f) return
+        val activity = findActivity(context)
+        onMain {
+            val holder = obtainHolderOnMain(request, activity) ?: return@onMain
+            ensureSdkStarted { startLoad(holder, request) }
+        }
     }
 
     private fun ensureSdkStarted(onReady: () -> Unit) {
@@ -237,33 +313,40 @@ class GmInlineAdController @Inject constructor(
 
     private fun startLoad(holder: Holder, request: InlineAdRequest) {
         onMain {
+            val now = System.currentTimeMillis()
             if (holders[holder.key] !== holder || holder.closed.value) return@onMain
-            if (holder.loading || holder.ready.value || holder.failed) return@onMain
+            if (holder.loading || holder.pendingBackoff || holder.ready.value) return@onMain
+            if (holder.cooldownRetryCount >= MAX_COOLDOWN_RETRIES) return@onMain
+            if (holder.isInFailureCooldown(now)) return@onMain
             if (CoreUtils.isShowPrivacyPolicyDialog()) return@onMain
             if (request.widthDp <= 0f) return@onMain
 
             holder.loading = true
-            val now = System.currentTimeMillis()
             val delayMs = (MIN_LOAD_INTERVAL_MS - (now - (lastLoadStartMs[holder.key] ?: 0L))).coerceAtLeast(0L)
             lastLoadStartMs[holder.key] = now + delayMs
-            mainHandler.postDelayed({ loadExpressAdInternal(holder, request) }, delayMs)
+            if (delayMs == 0L) {
+                loadExpressAdInternal(holder, request)
+            } else {
+                mainHandler.postDelayed({ loadExpressAdInternal(holder, request) }, delayMs)
+            }
         }
     }
 
     private fun loadExpressAdInternal(holder: Holder, request: InlineAdRequest) {
         onMain {
             if (holders[holder.key] !== holder || holder.closed.value || !holder.loading) return@onMain
-            if (holder.ready.value || holder.failed) return@onMain
-            if (holder.refCount <= 0) {
-                destroyHolder(holder)
-                return@onMain
-            }
+            if (holder.ready.value) return@onMain
             if (CoreUtils.isShowPrivacyPolicyDialog()) {
                 holder.loading = false
                 return@onMain
             }
 
             val activity = holder.activityRef?.get()
+            if (activity != null && activity.isDestroyed) {
+                holder.loading = false
+                destroyHolder(holder)
+                return@onMain
+            }
             val adContext: Context = activity ?: context
             val density = context.resources.displayMetrics.density
             // Banner 代码位平台锁定 300*150 比例，express 尺寸保持 1:1 原生物理尺寸；
@@ -305,20 +388,25 @@ class GmInlineAdController @Inject constructor(
                     holder.ready.value = false
                     if (code == GROMORE_CONFIG_NOT_READY && !holder.configRetried) {
                         holder.configRetried = true
+                        holder.pendingBackoff = true
                         mainHandler.postDelayed({
+                            holder.pendingBackoff = false
                             if (holders[holder.key] === holder) startLoad(holder, request)
                         }, CONFIG_RETRY_DELAY_MS)
                     } else if (code == GROMORE_ALL_ADN_FAILED && holder.retryCount < MAX_RETRY_COUNT) {
-                        // 新代码位冷启动无填充(20005)较常见，做有限退避重试，不立刻永久置失败。
+                        // 新代码位冷启动无填充(20005)较常见，做有限退避重试，期间通过 pendingBackoff 挡住并发重复请求。
                         holder.retryCount++
+                        holder.pendingBackoff = true
                         val delayMs = holder.retryCount * RETRY_BASE_DELAY_MS
                         mainHandler.postDelayed({
+                            holder.pendingBackoff = false
                             if (holders[holder.key] === holder && !holder.closed.value) {
                                 startLoad(holder, request)
                             }
                         }, delayMs)
                     } else {
-                        holder.failed = true
+                        holder.cooldownRetryCount++
+                        holder.failedAtMs.longValue = System.currentTimeMillis()
                     }
                 }
 
@@ -326,7 +414,8 @@ class GmInlineAdController @Inject constructor(
                     val ad = ads?.firstOrNull()
                     if (ad == null) {
                         holder.loading = false
-                        holder.failed = true
+                        holder.cooldownRetryCount++
+                        holder.failedAtMs.longValue = System.currentTimeMillis()
                         holder.ready.value = false
                         return
                     }
@@ -344,7 +433,8 @@ class GmInlineAdController @Inject constructor(
 
                             override fun onRenderFail(view: View?, msg: String?, code: Int) {
                                 holder.loading = false
-                                holder.failed = true
+                                holder.cooldownRetryCount++
+                                holder.failedAtMs.longValue = System.currentTimeMillis()
                                 holder.ready.value = false
                             }
 
@@ -358,7 +448,8 @@ class GmInlineAdController @Inject constructor(
                                     } ?: view
                                     holder.loading = false
                                     if (expressView == null) {
-                                        holder.failed = true
+                                        holder.cooldownRetryCount++
+                                        holder.failedAtMs.longValue = System.currentTimeMillis()
                                         holder.ready.value = false
                                         return
                                     }
@@ -370,13 +461,17 @@ class GmInlineAdController @Inject constructor(
                                         height in 20f..500f -> height
                                         else -> request.heightDp
                                     }
+                                    holder.cooldownRetryCount = 0
+                                    holder.failedAtMs.longValue = 0L
+                                    holder.loadedAtMs = System.currentTimeMillis()
                                     holder.renderHeightDp.value = actualHeightDp
                                     attachExpressView(holder, expressView, bannerWidthDp)
                                     holder.ready.value = true
                                 } catch (e: Exception) {
                                     Log.w(TAG, "onRenderSuccess attach error: ${e.message}")
                                     holder.loading = false
-                                    holder.failed = true
+                                    holder.cooldownRetryCount++
+                                    holder.failedAtMs.longValue = System.currentTimeMillis()
                                     holder.ready.value = false
                                 }
                             }
@@ -412,7 +507,8 @@ class GmInlineAdController @Inject constructor(
                     } catch (e: Exception) {
                         Log.w(TAG, "ad render error: ${e.message}")
                         holder.loading = false
-                        holder.failed = true
+                        holder.cooldownRetryCount++
+                        holder.failedAtMs.longValue = System.currentTimeMillis()
                         holder.ready.value = false
                     }
                 }
@@ -427,7 +523,8 @@ class GmInlineAdController @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "loadExpressAd error: ${e.message}")
                 holder.loading = false
-                holder.failed = true
+                holder.cooldownRetryCount++
+                holder.failedAtMs.longValue = System.currentTimeMillis()
                 holder.ready.value = false
             }
         }
@@ -454,56 +551,89 @@ class GmInlineAdController @Inject constructor(
     }
 
     @Composable
-    override fun Render(request: InlineAdRequest, modifier: Modifier) {
-        val activity = findActivity(LocalContext.current)
+    override fun Render(
+        request: InlineAdRequest,
+        modifier: Modifier,
+        onAdReady: (() -> Unit)?,
+    ) {
+        val composeContext = LocalContext.current
+        val activity = remember(composeContext) { findActivity(composeContext) }
         val holder = remember(
             request.key,
             request.unitId,
             request.format,
             request.widthDp,
-        ) { obtainHolder(request, activity) }
+            activity,
+        ) { obtainHolderOnMain(request, activity) }
         DisposableEffect(holder) {
-            if (holder != null) {
-                onMain { holder.refCount++ }
-            }
+            if (holder != null) attachHolder(holder)
             onDispose {
                 if (holder != null) releaseHolder(holder)
             }
         }
-        LaunchedEffect(holder, request.unitId, request.widthDp, activity, holder?.ready?.value) {
-            if (holder != null) {
-                if (activity != null) holder.activityRef = WeakReference(activity)
-                ensureSdkStarted { startLoad(holder, request) }
+        val failedAt = holder?.failedAtMs?.longValue ?: 0L
+        LaunchedEffect(holder, request.unitId, request.widthDp, activity, failedAt) {
+            if (holder == null || holder.ready.value || holder.closed.value) return@LaunchedEffect
+            if (activity != null) holder.activityRef = WeakReference(activity)
+            if (failedAt > 0L) {
+                if (holder.cooldownRetryCount >= MAX_COOLDOWN_RETRIES) return@LaunchedEffect
+                val remaining = (FAILED_RETRY_COOLDOWN_MS - (System.currentTimeMillis() - failedAt)).coerceAtLeast(0L)
+                if (remaining > 0L) delay(remaining)
+            }
+            ensureSdkStarted { startLoad(holder, request) }
+        }
+
+        val isReady = holder != null && holder.ready.value && !holder.closed.value
+        val initiallyReady = remember(holder) { holder?.ready?.value == true && holder.closed.value != true }
+        val visibleState = remember(holder) { MutableTransitionState(initialState = initiallyReady) }
+        visibleState.targetState = isReady
+
+        val latestOnAdReady = rememberUpdatedState(onAdReady)
+        LaunchedEffect(holder, isReady) {
+            if (!initiallyReady && isReady) {
+                latestOnAdReady.value?.invoke()
             }
         }
-        if (holder == null || !holder.ready.value || holder.closed.value) return
+
+        if (holder == null || (!visibleState.currentState && !visibleState.targetState)) return
+
         val measuredHeight = holder.renderHeightDp.value
         val sizedModifier = Modifier
             .fillMaxWidth()
             .let { if (measuredHeight > 0f) it.height(measuredHeight.dp) else it }
             .clip(MaterialTheme.shapes.large)
-        Column(modifier = modifier) {
-            key(holder) {
-                AndroidView(
-                    factory = { FrameLayout(it) },
-                    onRelease = { wrapper -> wrapper.removeAllViews() },
-                    modifier = sizedModifier,
-                    update = { wrapper ->
-                        if (holder.container.parent !== wrapper) {
-                            (holder.container.parent as? ViewGroup)?.removeView(holder.container)
-                            wrapper.removeAllViews()
-                            wrapper.addView(
-                                holder.container,
-                                FrameLayout.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                ),
-                            )
-                        }
-                    },
-                )
+        val motionScheme = MaterialTheme.motionScheme
+        AnimatedVisibility(
+            visibleState = visibleState,
+            modifier = modifier,
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+                expandVertically(motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.fastEffectsSpec()) +
+                shrinkVertically(motionScheme.fastSpatialSpec()),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                key(holder) {
+                    AndroidView(
+                        factory = { FrameLayout(it) },
+                        onRelease = { wrapper -> wrapper.removeAllViews() },
+                        modifier = sizedModifier,
+                        update = { wrapper ->
+                            if (holder.container.parent !== wrapper) {
+                                (holder.container.parent as? ViewGroup)?.removeView(holder.container)
+                                wrapper.removeAllViews()
+                                wrapper.addView(
+                                    holder.container,
+                                    FrameLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ),
+                                )
+                            }
+                        },
+                    )
+                }
+                if (request.showVipPromo) InlineAdVipPromoFooter()
             }
-            if (request.showVipPromo) InlineAdVipPromoFooter()
         }
     }
 
@@ -522,10 +652,13 @@ class GmInlineAdController @Inject constructor(
         const val CONFIG_RETRY_DELAY_MS = 3000L
         const val RETRY_BASE_DELAY_MS = 10000L
         const val MAX_RETRY_COUNT = 3
+        const val MAX_COOLDOWN_RETRIES = 3
         const val BANNER_ASPECT_RATIO = 2f
         const val BANNER_TEMPLATE_WIDTH_DP = 300f
         const val MAX_CACHE = 8
         const val MIN_LOAD_INTERVAL_MS = 5_000L
+        const val FAILED_RETRY_COOLDOWN_MS = 30_000L
+        const val AD_CACHE_TTL_MS = 45 * 60_000L
     }
 }
 

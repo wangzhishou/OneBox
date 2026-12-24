@@ -19,6 +19,7 @@
 
 package com.wanbaohe.ads
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.shifenmiao.model.remote.HomeFeedAdsConfig
@@ -59,12 +60,22 @@ interface InlineAdController {
     /** 当前渠道该形态解析出的广告位 ID（远端下发优先，其次内置默认）；null 表示未配置不可请求。 */
     fun unitIdFor(format: InlineAdFormat, config: HomeFeedAdsConfig): String?
 
+    /** 提前预加载指定广告槽位，滑到可见区前先准备好素材；已缓存或加载中时幂等跳过。 */
+    fun preload(request: InlineAdRequest, context: Context) = Unit
+
     /**
      * 渲染一个内嵌广告位。未加载完成、加载失败或用户关闭广告时一律不输出任何占位高度，
      * 避免空白块和列表跳动；View 与素材由控制器内部按 request.key 缓存复用。
+     *
+     * @param onAdReady 广告在本次组合期间首次从“未就绪”变为“已就绪”时触发（命中缓存秒出时不触发），
+     *   用于列表贴底时平滑滚出新展开的广告。
      */
     @Composable
-    fun Render(request: InlineAdRequest, modifier: Modifier = Modifier)
+    fun Render(
+        request: InlineAdRequest,
+        modifier: Modifier = Modifier,
+        onAdReady: (() -> Unit)? = null,
+    )
 
     /** 释放已脱离窗口的广告缓存（广告总开关关闭、VIP 生效等场景调用），不影响仍在屏上的广告。 */
     fun releaseDetached() = Unit

@@ -41,7 +41,11 @@ class NoopInlineAdController @Inject constructor() : InlineAdController {
     override fun unitIdFor(format: InlineAdFormat, config: HomeFeedAdsConfig): String? = null
 
     @Composable
-    override fun Render(request: InlineAdRequest, modifier: Modifier) = Unit
+    override fun Render(
+        request: InlineAdRequest,
+        modifier: Modifier,
+        onAdReady: (() -> Unit)?,
+    ) = Unit
 }
 
 @Module

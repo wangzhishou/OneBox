@@ -29,6 +29,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,6 +65,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -120,7 +122,10 @@ import com.wanbaohe.core.ui.widget.glass.GlassPullToRefreshBox
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
@@ -660,13 +665,16 @@ private fun ItemGrid(
         listType = listType,
         formatSelector = { it?.columnsFormat() ?: InlineAdFormat.CARD },
     )
+    // 仅在分页加载到达真正末尾后再按底部优先插入广告，避免在第一页中间出现或分页追加时跳位。
+    val endOfPagination = pagingItems.loadState.append.endOfPaginationReached
     val feedEntries = remember(
         pagingItems.itemCount,
         adGate.enabled,
         adGate.config,
+        endOfPagination,
     ) {
         val cfg = adGate.config
-        if (adGate.enabled && cfg != null) {
+        if (adGate.enabled && cfg != null && endOfPagination) {
             cfg.buildInlineFeedEntries(pagingItems.itemCount)
         } else {
             List(pagingItems.itemCount) { InlineFeedEntry.Item(it) }
@@ -676,6 +684,40 @@ private fun ItemGrid(
     val columnAdUnitId = adGate.unitId
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridSpec = itemGridSpec(listStyle, maxWidth)
+        val columnAdWidthDp = gridSpec.columnWidth.value
+        val columnAdHeightDp = if (columnAdFormat == InlineAdFormat.BANNER) 64f else 200f
+        // 基于原始 itemCount 提前预加载，不等待 endOfPagination 才开始请求，确保到达真底部插入时命中缓存。
+        LaunchedEffect(adGate.enabled, adGate.controller, adGate.config, columnAdUnitId, pagingItems.itemCount, columnAdWidthDp) {
+            val controller = adGate.controller ?: return@LaunchedEffect
+            val cfg = adGate.config ?: return@LaunchedEffect
+            val unitId = columnAdUnitId ?: return@LaunchedEffect
+            if (!adGate.enabled || columnAdWidthDp <= 0f) return@LaunchedEffect
+            val totalItems = pagingItems.itemCount
+            val plannedAds = cfg.buildInlineFeedEntries(totalItems).mapIndexedNotNull { idx, entry ->
+                (entry as? InlineFeedEntry.Ad)?.let { idx to it.ordinal }
+            }
+            if (plannedAds.isEmpty()) return@LaunchedEffect
+            val preloaded = HashSet<Int>()
+            snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+                .distinctUntilChanged()
+                .collect { lastVisible ->
+                    for ((adIndex, ordinal) in plannedAds) {
+                        if (adIndex <= lastVisible + AD_PRELOAD_AHEAD_ITEMS && preloaded.add(ordinal)) {
+                            controller.preload(
+                                request = InlineAdRequest(
+                                    key = "home_${listType.id}_${columnAdFormat}_${unitId}_$ordinal",
+                                    format = columnAdFormat,
+                                    unitId = unitId,
+                                    widthDp = columnAdWidthDp,
+                                    heightDp = columnAdHeightDp,
+                                    showVipPromo = adGate.showVipPromo,
+                                ),
+                                context = context,
+                            )
+                        }
+                    }
+                }
+        }
         LazyVerticalStaggeredGrid(
             state = gridState,
             cacheWindow = cacheWindow,
@@ -704,8 +746,14 @@ private fun ItemGrid(
             ) { lazyIndex ->
                 when (val entry = feedEntries[lazyIndex]) {
                     is InlineFeedEntry.Item -> {
-                        peekPagingItem(pagingItems, entry.dataIndex)?.let { item ->
-                            card(entry.dataIndex, item, Modifier.animateItem().onSizeChanged { size ->
+                        // 必须调用 pagingItems[index] 触发 Paging 3 预取下一页，不能用 peek/itemSnapshotList 替代。
+                        val item = if (entry.dataIndex in 0 until pagingItems.itemCount) {
+                            pagingItems[entry.dataIndex]
+                        } else {
+                            null
+                        }
+                        item?.let { loadedItem ->
+                            card(entry.dataIndex, loadedItem, Modifier.animateItem().onSizeChanged { size ->
                                 if (size.height > 0) {
                                     siblingCardHeight = with(density) { size.height.toDp() }
                                 }
@@ -715,19 +763,48 @@ private fun ItemGrid(
                     is InlineFeedEntry.Ad -> {
                         val controller = adGate.controller
                         val unitId = columnAdUnitId
+                        val isTrailingBottomAd = lazyIndex == feedEntries.lastIndex
                         if (controller != null && unitId != null) {
                             controller.Render(
                                 request = InlineAdRequest(
                                     key = "home_${listType.id}_${columnAdFormat}_${unitId}_${entry.ordinal}",
                                     format = columnAdFormat,
                                     unitId = unitId,
-                                    widthDp = gridSpec.columnWidth.value,
-                                    heightDp = if (columnAdFormat == InlineAdFormat.BANNER) 64f else 200f,
+                                    widthDp = columnAdWidthDp,
+                                    heightDp = columnAdHeightDp,
                                     showVipPromo = adGate.showVipPromo,
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .animateItem(),
+                                onAdReady = if (isTrailingBottomAd) {
+                                    {
+                                        if (!gridState.canScrollForward && !gridState.isScrollInProgress) {
+                                            scope.launch {
+                                                val expanded = withTimeoutOrNull(1_000L) {
+                                                    snapshotFlow {
+                                                        gridState.isScrollInProgress || gridState.canScrollForward
+                                                    }.first { it }
+                                                } ?: false
+                                                if (!expanded || gridState.isScrollInProgress) return@launch
+                                                val userScrolledDuringSettle = withTimeoutOrNull(220L) {
+                                                    snapshotFlow { gridState.isScrollInProgress }.first { it }
+                                                } == true
+                                                if (userScrolledDuringSettle) return@launch
+                                                val info = gridState.layoutInfo
+                                                val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                                val stillNearBottom = info.totalItemsCount > 0 &&
+                                                    lastVisible >= info.totalItemsCount - 3
+                                                if (!gridState.isScrollInProgress && gridState.canScrollForward && stillNearBottom) {
+                                                    val revealPx = (info.viewportSize.height * 0.45f).coerceAtLeast(1f)
+                                                    gridState.animateScrollBy(revealPx)
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     }
@@ -849,6 +926,8 @@ private class HeadFollowConnection(
         return Velocity.Zero
     }
 }
+
+private const val AD_PRELOAD_AHEAD_ITEMS = 8
 
 private fun uidFor(listType: ListItemType): String = commentUidForListType(listType.id)
 
