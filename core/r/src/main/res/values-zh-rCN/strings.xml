@@ -1507,6 +1507,7 @@
     <string name="gradient_style_warm_glow">焦糖余晖</string>
     <string name="gradient_style_ethereal">丝雾</string>
     <string name="gradient_style_morning_mist">极简晨雾</string>
+    <string name="gradient_style_alpine_mist">高山云海</string>
     <string name="gradient_style_neon_cyber">电子梦境</string>
     <string name="custom_background">自定义背景</string>
     <string name="custom_background_pick">选择背景图片</string>

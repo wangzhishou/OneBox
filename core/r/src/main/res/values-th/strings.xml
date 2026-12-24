@@ -1397,6 +1397,7 @@
     <string name="gradient_style_warm_glow">แสงคาราเมล</string>
     <string name="gradient_style_ethereal">หมอกไหม</string>
     <string name="gradient_style_morning_mist">หมอกเช้ามินิมอล</string>
+    <string name="gradient_style_alpine_mist">ทะเลหมอกภูเขาสูง</string>
     <string name="gradient_style_neon_cyber">ความฝันดิจิทัล</string>
     <string name="custom_background">พื้นหลังกำหนดเอง</string>
     <string name="custom_background_pick">เลือกรูปภาพพื้นหลัง</string>

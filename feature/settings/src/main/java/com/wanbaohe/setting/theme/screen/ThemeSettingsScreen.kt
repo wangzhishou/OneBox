@@ -1040,6 +1040,7 @@ private fun GradientBackgroundCard(
         GradientBackgroundStyle.Ethereal to stringResource(R.string.gradient_style_ethereal),
         GradientBackgroundStyle.NeonCyber to stringResource(R.string.gradient_style_neon_cyber),
         GradientBackgroundStyle.PrismFlow to stringResource(R.string.gradient_style_prism_flow),
+        GradientBackgroundStyle.AlpineMist to stringResource(com.shifenmiao.core.R.string.gradient_style_alpine_mist),
     )
     val selectedLabel = options.firstOrNull { it.first == gradientStyle }?.second ?: ""
 

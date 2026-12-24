@@ -1397,6 +1397,7 @@
     <string name="gradient_style_warm_glow">Karmelowy blask</string>
     <string name="gradient_style_ethereal">Jedwabna mgła</string>
     <string name="gradient_style_morning_mist">Minimalistyczna mgła poranna</string>
+    <string name="gradient_style_alpine_mist">Alpejskie morze chmur</string>
     <string name="gradient_style_neon_cyber">Elektroniczny sen</string>
     <string name="custom_background">Niestandardowe tło</string>
     <string name="custom_background_pick">Wybierz obraz tła</string>

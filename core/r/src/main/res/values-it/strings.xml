@@ -1397,6 +1397,7 @@
     <string name="gradient_style_warm_glow">Bagliore caramello</string>
     <string name="gradient_style_ethereal">Nebbia di seta</string>
     <string name="gradient_style_morning_mist">Foschia mattutina minimal</string>
+    <string name="gradient_style_alpine_mist">Mare di nuvole alpine</string>
     <string name="gradient_style_neon_cyber">Sogno elettronico</string>
     <string name="custom_background">Sfondo personalizzato</string>
     <string name="custom_background_pick">Seleziona immagine di sfondo</string>

@@ -59,7 +59,12 @@ fun MeshGradientBackground(
     val scheme = MaterialTheme.colorScheme
     val shouldRenderMeshGradient = settingsState.isMeshGradientBackgroundEnabled
     val style = settingsState.gradientBackgroundStyle
-    val surfaceColor = if (shouldRenderMeshGradient && style == GradientBackgroundStyle.Ethereal) {
+    val surfaceColor = if (
+        shouldRenderMeshGradient && (
+            style == GradientBackgroundStyle.Ethereal ||
+                style == GradientBackgroundStyle.AlpineMist
+            )
+    ) {
         scheme.surfaceContainerLowest
     } else {
         scheme.surface
@@ -189,6 +194,13 @@ private fun ThemeGradientLayer(
                     secondary = themeSecondary,
                     tertiary = themeTertiary,
                     themeIntensity = themeIntensity,
+                )
+                GradientBackgroundStyle.AlpineMist -> alpineMistSpec(
+                    isDark = isDark,
+                    surface = surfaceColor,
+                    primary = themePrimary,
+                    secondary = themeSecondary,
+                    tertiary = themeTertiary,
                 )
                 else -> wallpaperMeshSpec(
                     style = style,
@@ -489,6 +501,39 @@ private fun etherealSilkSpec(
     )
 }
 
+/** 高山云海（API < 33 回退）：顶部天穹柔光 + 导航栏水平云带过渡 + 下部极淡纯净底色。 */
+private fun alpineMistSpec(
+    isDark: Boolean,
+    surface: Color,
+    primary: Color,
+    secondary: Color,
+    tertiary: Color,
+): MeshGradientSpec {
+    val palette = buildEtherealSilkPalette(
+        isDark = isDark,
+        primary = primary,
+        secondary = secondary,
+        tertiary = tertiary,
+    )
+    val base = if (isDark) lerp(surface, Color(0xFF06070C), 0.56f) else lerp(surface, Color(0xFFFEFFFF), 0.80f)
+    val skyWash = lerp(base, palette.main, if (isDark) 0.34f else 0.18f)
+    val sunMist = lerp(base, palette.flow, if (isDark) 0.28f else 0.22f)
+    val ridgeTint = lerp(base, palette.accent, if (isDark) 0.42f else 0.20f)
+    val lowFade = lerp(base, palette.flow, if (isDark) 0.08f else 0.045f)
+    val colors = listOf(
+        skyWash,   skyWash,   sunMist,   skyWash,
+        ridgeTint, sunMist,   ridgeTint, sunMist,
+        lowFade,   base,      lowFade,   base,
+        base,      lowFade,   base,      base,
+    )
+    return sculptedWallpaperSpec(
+        composition = WallpaperComposition.HorizonArc,
+        colors = colors,
+        bendX = 0.028f,
+        bendY = -0.020f,
+    )
+}
+
 // ══════════════════════════════════════════════════════════════
 //  精调 Apple 壁纸色盘：9 套独立风格（浅/深双模式独立调色）
 // ══════════════════════════════════════════════════════════════
@@ -773,7 +818,8 @@ private fun wallpaperMeshSpec(
     GradientBackgroundStyle.Classic,
     GradientBackgroundStyle.Aurora,
     GradientBackgroundStyle.MorningMist,
-    GradientBackgroundStyle.Ethereal -> error("Handled by dedicated spec builders")
+    GradientBackgroundStyle.Ethereal,
+    GradientBackgroundStyle.AlpineMist -> error("Handled by dedicated spec builders")
 }
 
 // ══════════════════════════════════════════════════════════════

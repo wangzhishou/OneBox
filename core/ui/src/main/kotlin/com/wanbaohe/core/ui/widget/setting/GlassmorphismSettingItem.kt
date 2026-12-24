@@ -261,6 +261,7 @@ fun GradientBackgroundStyleSettingItem(
         GradientBackgroundStyle.Lavender to stringResource(R.string.gradient_style_lavender),
         GradientBackgroundStyle.WarmGlow to stringResource(R.string.gradient_style_warm_glow),
         GradientBackgroundStyle.Ethereal to stringResource(R.string.gradient_style_ethereal),
+        GradientBackgroundStyle.AlpineMist to stringResource(R.string.gradient_style_alpine_mist),
         GradientBackgroundStyle.NeonCyber to stringResource(R.string.gradient_style_neon_cyber),
     )
 

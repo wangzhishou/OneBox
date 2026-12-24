@@ -59,7 +59,8 @@ internal fun supportsSculpted3DShader(style: GradientBackgroundStyle): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && when (style) {
         GradientBackgroundStyle.Aurora,
         GradientBackgroundStyle.PrismFlow,
-        GradientBackgroundStyle.Ethereal -> true
+        GradientBackgroundStyle.Ethereal,
+        GradientBackgroundStyle.AlpineMist -> true
         else -> false
     }
 
@@ -94,22 +95,22 @@ internal fun Sculpted3DBackgroundLayer(
     val primaryColor = scheme.primary
     val secondaryColor = scheme.secondary
     val tertiaryColor = scheme.tertiary
-    val etherealPalette = remember(
+    val silkPalette = remember(
         style,
         isDark,
         primaryColor,
         secondaryColor,
         tertiaryColor,
     ) {
-        if (style == GradientBackgroundStyle.Ethereal) {
-            buildEtherealSilkPalette(
+        when (style) {
+            GradientBackgroundStyle.Ethereal,
+            GradientBackgroundStyle.AlpineMist -> buildEtherealSilkPalette(
                 isDark = isDark,
                 primary = primaryColor,
                 secondary = secondaryColor,
                 tertiary = tertiaryColor,
             )
-        } else {
-            null
+            else -> null
         }
     }
 
@@ -132,24 +133,24 @@ internal fun Sculpted3DBackgroundLayer(
                     surfaceColor.green,
                     surfaceColor.blue,
                 )
-                if (etherealPalette != null) {
+                if (silkPalette != null) {
                     shader.setFloatUniform(
                         "uPrimary",
-                        etherealPalette.main.red,
-                        etherealPalette.main.green,
-                        etherealPalette.main.blue,
+                        silkPalette.main.red,
+                        silkPalette.main.green,
+                        silkPalette.main.blue,
                     )
                     shader.setFloatUniform(
                         "uSecondary",
-                        etherealPalette.flow.red,
-                        etherealPalette.flow.green,
-                        etherealPalette.flow.blue,
+                        silkPalette.flow.red,
+                        silkPalette.flow.green,
+                        silkPalette.flow.blue,
                     )
                     shader.setFloatUniform(
                         "uTertiary",
-                        etherealPalette.accent.red,
-                        etherealPalette.accent.green,
-                        etherealPalette.accent.blue,
+                        silkPalette.accent.red,
+                        silkPalette.accent.green,
+                        silkPalette.accent.blue,
                     )
                 }
 
@@ -320,6 +321,7 @@ private fun shaderSourceFor(style: GradientBackgroundStyle): String = when (styl
     GradientBackgroundStyle.Aurora -> AURORA_3D_SHADER
     GradientBackgroundStyle.PrismFlow -> PRISM_FLOW_3D_SHADER
     GradientBackgroundStyle.Ethereal -> ETHEREAL_SILK_3D_SHADER
+    GradientBackgroundStyle.AlpineMist -> ALPINE_MIST_SHADER
     else -> error("Unsupported 3D shader style: $style")
 }
 
@@ -607,13 +609,13 @@ half4 main(float2 fragCoord) {
 //  丝雾（Ethereal）暗/亮双色 HSL 调色板（规避 M3 暗色 Tone 80 发灰泛白）
 // ══════════════════════════════════════════════════════════════
 
-private data class EtherealSilkPalette(
+internal data class EtherealSilkPalette(
     val main: Color,
     val flow: Color,
     val accent: Color,
 )
 
-private fun buildEtherealSilkPalette(
+internal fun buildEtherealSilkPalette(
     isDark: Boolean,
     primary: Color,
     secondary: Color,

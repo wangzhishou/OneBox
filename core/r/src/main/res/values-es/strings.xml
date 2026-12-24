@@ -1146,6 +1146,7 @@
     <string name="gradient_style_warm_glow">Brillo de Caramelo</string>
     <string name="gradient_style_ethereal">Niebla de Seda</string>
     <string name="gradient_style_morning_mist">Niebla Matinal</string>
+    <string name="gradient_style_alpine_mist">Mar de Nubes Alpinas</string>
     <string name="gradient_style_neon_cyber">Sueño Cibernético</string>
     <string name="custom_background">Fondo personalizado</string>
     <string name="custom_background_pick">Elegir imagen de fondo</string>

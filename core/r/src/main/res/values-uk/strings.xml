@@ -1397,6 +1397,7 @@
     <string name="gradient_style_warm_glow">Карамельний присмерк</string>
     <string name="gradient_style_ethereal">Шовковистий туман</string>
     <string name="gradient_style_morning_mist">Мінімалістичний ранковий туман</string>
+    <string name="gradient_style_alpine_mist">Альпійське море хмар</string>
     <string name="gradient_style_neon_cyber">Електронний сон</string>
     <string name="custom_background">Власний фон</string>
     <string name="custom_background_pick">Вибрати фонове зображення</string>

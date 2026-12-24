@@ -45,6 +45,7 @@ package com.t8rin.imagetoolbox.core.settings.domain.model
  * | NeonCyber   | 电子梦境——电青、品红与电光紫的虹彩玻璃折浪             |
  * | PrismFlow   | 流光溢彩——冰蓝、薰衣草、珊瑚粉、暖金与薄荷青的液态棱镜 |
  * | MorningMist | 极简晨雾——跟随主题色的极简珍珠雾面与右上克制日光晕     |
+ * | AlpineMist  | 高山云海——导航栏处群山云海分界，下部纯净渐变突出卡片   |
  */
 enum class GradientBackgroundStyle(val ordinal2: Int) {
     Classic(0),
@@ -59,7 +60,8 @@ enum class GradientBackgroundStyle(val ordinal2: Int) {
     Ethereal(9),
     NeonCyber(10),
     PrismFlow(11),
-    MorningMist(12);
+    MorningMist(12),
+    AlpineMist(13);
 
     companion object {
         val entries2: List<GradientBackgroundStyle> = values().toList()
