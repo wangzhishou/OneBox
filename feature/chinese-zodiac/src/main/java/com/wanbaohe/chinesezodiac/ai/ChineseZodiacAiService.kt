@@ -8,6 +8,8 @@ import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacProfile
 import com.wanbaohe.core.interfaces.chinesezodiac.SexagenaryYearInfo
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacStageMode
 import com.wanbaohe.core.interfaces.chinesezodiac.ZodiacSynastryReport
+import com.wanbaohe.interfaces.ai.AiReadingHistoryRecord
+import com.wanbaohe.interfaces.ai.AiReadingHistoryRecorder
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -15,11 +17,13 @@ import kotlinx.coroutines.CancellationException
 /**
  * 十二生肖 3D 舞台 AI 文化与合盘解读服务：
  * 统一走 [AIPromptExecutor] 的 MANAGED 计费与门控闭环（端侧/BYOK 自动放行，代理自动门控），
- * 并内嵌 [ChineseZodiacAiDirector] 在流式解读时实时驱动 3D 萌兽动作。
+ * 并内嵌 [ChineseZodiacAiDirector] 在流式解读时实时驱动 3D 萌兽动作，
+ * 解读完成后通过 [AiReadingHistoryRecorder] 自动归档到「AI 历史中心」。
  */
 @Singleton
 class ChineseZodiacAiService @Inject constructor(
     private val executor: AIPromptExecutor,
+    private val historyRecorder: AiReadingHistoryRecorder,
 ) {
     fun runWithAccessGate(source: String, onAllowed: () -> Unit) {
         executor.runWithAccessGate(
@@ -38,6 +42,7 @@ class ChineseZodiacAiService @Inject constructor(
         synastry: ZodiacSynastryReport,
         todayAlmanac: DailyAlmanacSnapshot? = null,
         personalNote: String = "",
+        historyTitle: String = "",
         onCleanText: (String) -> Unit,
         onDirectorCue: (ZodiacAiDirectorCue) -> Unit,
     ): Result<String> = try {
@@ -71,9 +76,22 @@ class ChineseZodiacAiService @Inject constructor(
             Result.failure(IllegalStateException(result.errorMessage ?: "AI reading failed"))
         } else {
             val finalParsed = director.processAccumulated(result.content)
+            val cleanAnswer = finalParsed.cleanText.trim()
             onCleanText(finalParsed.cleanText)
             finalParsed.newCues.forEach(onDirectorCue)
-            Result.success(finalParsed.cleanText.trim())
+            // 不写入含 [SCENE:...] 3D 导演协议的 systemPrompt，避免历史详情页追问时模型输出裸指令。
+            historyRecorder.recordAsync(
+                AiReadingHistoryRecord(
+                    title = historyTitle.ifBlank { "${activeZodiac.key} · ${yearInfo.ganZhi}" },
+                    question = question.ifBlank { historyTitle.ifBlank { "${activeZodiac.key} · ${yearInfo.ganZhi}" } },
+                    answer = cleanAnswer,
+                    systemPrompt = "",
+                    engineName = result.engineName,
+                    modelName = result.modelName,
+                    totalTokens = result.totalTokens,
+                )
+            )
+            Result.success(cleanAnswer)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled

@@ -160,7 +160,10 @@ fun ChineseZodiacScreen(
     BackHandler {
         when {
             moreMenuExpanded -> moreMenuExpanded = false
-            state.aiSheetVisible -> component.setAiSheetVisible(false)
+            state.aiSheetVisible -> {
+                if (state.aiLoading) component.stopAiReading()
+                component.setAiSheetVisible(false)
+            }
             immersiveState.isImmersive -> immersiveState.exitImmersive()
             else -> component.onGoBack()
         }
@@ -295,6 +298,7 @@ fun ChineseZodiacScreen(
                     onOrbit = component::orbit3D,
                     onTapMascot = {
                         if (state.aiSheetVisible) {
+                            if (state.aiLoading) component.stopAiReading()
                             component.setAiSheetVisible(false)
                         } else {
                             component.triggerMascotInteract()
@@ -350,9 +354,11 @@ fun ChineseZodiacScreen(
                 if (state.aiSheetVisible) {
                     ZodiacAiPanel(
                         state = state,
-                        onAsk = { q -> component.askAiGuide(q, directorLabels) },
+                        onAsk = { q -> component.askAiGuide(q, directorLabels, aiFollowUpTitle) },
+                        onStop = component::stopAiReading,
                         onClose = { component.setAiSheetVisible(false) },
                         onOpenDeepChat = { component.openAiFollowUpChat(aiFollowUpTitle, aiFollowUpHint) },
+                        onOpenHistory = component::openAiHistory,
                         onShareTextCard = {
                             val header = if (state.mode == ZodiacStageMode.SYNASTRY) {
                                 "$activeName × $partnerName · $synastryLabel (${state.synastry.overallScore})"
@@ -373,7 +379,7 @@ fun ChineseZodiacScreen(
                         onSelectYear = component::selectYear,
                         onOpenPartnerPicker = { component.setSynastryPickerVisible(true) },
                         onSwapSynastry = component::swapSynastryPair,
-                        onOpenAiPanel = { component.setAiSheetVisible(true) },
+                        onOpenAiPanel = component::openAiPanel,
                     )
                 }
             }

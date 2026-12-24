@@ -285,7 +285,10 @@ private fun ConstellationStage(
     BackHandler {
         when {
             moreMenuExpanded -> moreMenuExpanded = false
-            state.aiSheetVisible -> component.setAiSheetVisible(false)
+            state.aiSheetVisible -> {
+                if (state.aiStreaming) component.stopAiReading()
+                component.setAiSheetVisible(false)
+            }
             immersiveState.isImmersive -> immersiveState.exitImmersive()
             else -> component.onGoBack()
         }
@@ -433,7 +436,10 @@ private fun ConstellationStage(
                     onOrbit = component::orbit3D,
                     onSingleTap = {
                         when {
-                            state.aiSheetVisible -> component.setAiSheetVisible(false)
+                            state.aiSheetVisible -> {
+                                if (state.aiStreaming) component.stopAiReading()
+                                component.setAiSheetVisible(false)
+                            }
                             else -> immersiveState.toggle()
                         }
                     },
@@ -500,10 +506,11 @@ private fun ConstellationStage(
                     ConstellationAiOraclePanel(
                         state = state,
                         harmony = harmony,
-                        onAsk = component::triggerAiReading,
+                        onAsk = { q -> component.triggerAiReading(q, aiFollowUpTitle) },
                         onStop = component::stopAiReading,
                         onClose = { component.setAiSheetVisible(false) },
                         onOpenDeepChat = { component.openAiFollowUpChat(aiFollowUpTitle, aiFollowUpHint) },
+                        onOpenHistory = component::openAiHistory,
                         onShareTextCard = {
                             val header = if (state.mode == ConstellationStageMode.SYNASTRY) {
                                 "$activeSignName × $partnerSignName · $harmonicName (${state.synastry.overallScore}%)"

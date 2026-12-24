@@ -50,10 +50,13 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
+import com.wanbaohe.base.ui.StreamingMarkdownContent
 import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.wanbaohe.chinesezodiac.R
 import com.wanbaohe.chinesezodiac.data.ChineseZodiacCatalog
@@ -579,8 +582,10 @@ internal fun SynastryZodiacPickerSheet(
 internal fun ZodiacAiPanel(
     state: ChineseZodiacUiState,
     onAsk: (String) -> Unit,
+    onStop: () -> Unit = {},
     onClose: () -> Unit,
     onOpenDeepChat: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
     onShareTextCard: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -636,12 +641,26 @@ internal fun ZodiacAiPanel(
                         color = colorScheme.onSurface,
                     )
                 }
-                GlassIconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineClose,
-                        contentDescription = null,
-                        tint = colorScheme.onSurface,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassIconButton(onClick = onOpenHistory) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineHistory,
+                            contentDescription = stringResource(CoreR.string.ai_history_center_title),
+                            tint = colorScheme.onSurface,
+                        )
+                    }
+                    GlassIconButton(
+                        onClick = {
+                            if (state.aiLoading) onStop()
+                            onClose()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineClose,
+                            contentDescription = null,
+                            tint = colorScheme.onSurface,
+                        )
+                    }
                 }
             }
 
@@ -676,10 +695,11 @@ internal fun ZodiacAiPanel(
                             color = colorScheme.error,
                         )
                     } else if (state.aiText.isNotBlank()) {
-                        Text(
-                            text = state.aiText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colorScheme.onSurface,
+                        StreamingMarkdownContent(
+                            content = state.aiText,
+                            isStreaming = state.aiLoading,
+                            contentColor = colorScheme.onSurface,
+                            textStyle = MaterialTheme.typography.bodyMedium,
                         )
                     }
                     if (state.aiLoading) {
@@ -778,16 +798,22 @@ internal fun ZodiacAiPanel(
                 )
                 GlassIconButton(
                     onClick = {
-                        val q = inputState.text.toString().trim()
-                        if (q.isNotEmpty() && !state.aiLoading) {
-                            inputState.clearText()
-                            onAsk(q)
+                        if (state.aiLoading) {
+                            onStop()
+                        } else {
+                            val q = inputState.text.toString().trim()
+                            if (q.isNotEmpty()) {
+                                inputState.clearText()
+                                onAsk(q)
+                            }
                         }
                     },
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.LineSend,
-                        contentDescription = stringResource(R.string.cz_ai_send),
+                        imageVector = if (state.aiLoading) Icons.Outlined.LineStop else Icons.Outlined.LineSend,
+                        contentDescription = stringResource(
+                            if (state.aiLoading) CoreR.string.ai_duel_stop else R.string.cz_ai_send
+                        ),
                         tint = colorScheme.primary,
                     )
                 }

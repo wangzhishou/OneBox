@@ -11,6 +11,8 @@ import com.wanbaohe.core.interfaces.constellation.MansionProfile
 import com.wanbaohe.core.interfaces.constellation.SkySystem
 import com.wanbaohe.core.interfaces.constellation.SynastryReport
 import com.wanbaohe.core.interfaces.constellation.ZodiacProfile
+import com.wanbaohe.interfaces.ai.AiReadingHistoryRecord
+import com.wanbaohe.interfaces.ai.AiReadingHistoryRecorder
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -18,12 +20,14 @@ import kotlinx.coroutines.CancellationException
 /**
  * 星座 3D 舞台页内 AI 星语解读服务：
  * 统一走 [AIPromptExecutor] 的 MANAGED 计费与门控闭环（直连/端侧自动放行，代理自动走登录/核验/积分），
- * 并内嵌 [ConstellationAiDirector] 实时把 AI 叙述转化为 3D 星空运镜、光年纵深、星云情绪与主星聚光指令。
+ * 并内嵌 [ConstellationAiDirector] 实时把 AI 叙述转化为 3D 星空运镜、光年纵深、星云情绪与主星聚光指令，
+ * 解读完成后通过 [AiReadingHistoryRecorder] 自动归档到「AI 历史中心」。
  */
 @Singleton
 class ConstellationAiService @Inject constructor(
     private val executor: AIPromptExecutor,
     private val constellationService: ConstellationService,
+    private val historyRecorder: AiReadingHistoryRecorder,
 ) {
     fun runWithAccessGate(source: String, onAllowed: () -> Unit) {
         executor.runWithAccessGate(source = source, mode = AIPromptExecutor.EngineMode.DEFAULT, onAllowed = onAllowed)
@@ -42,6 +46,7 @@ class ConstellationAiService @Inject constructor(
         liveSky: BirthSkyProfile? = null,
         todayAlmanac: DailyAlmanacSnapshot? = null,
         personalNote: String = "",
+        historyTitle: String = "",
         onCleanText: (String) -> Unit,
         onDirectorCue: (AiDirectorCue) -> Unit,
     ): Result<String> = try {
@@ -79,9 +84,22 @@ class ConstellationAiService @Inject constructor(
             Result.failure(IllegalStateException(result.errorMessage ?: "AI reading failed"))
         } else {
             val finalParsed = director.processAccumulated(result.content)
+            val cleanAnswer = finalParsed.cleanText.trim()
             onCleanText(finalParsed.cleanText)
             finalParsed.newCues.forEach(onDirectorCue)
-            Result.success(finalParsed.cleanText.trim())
+            // 不写入含 [SCENE:...] 3D 导演协议的 systemPrompt，避免历史详情页追问时模型输出裸指令。
+            historyRecorder.recordAsync(
+                AiReadingHistoryRecord(
+                    title = historyTitle.ifBlank { "${activeSign.symbol} ${activeSign.key}" },
+                    question = question.ifBlank { historyTitle.ifBlank { "${activeSign.symbol} ${activeSign.key}" } },
+                    answer = cleanAnswer,
+                    systemPrompt = "",
+                    engineName = result.engineName,
+                    modelName = result.modelName,
+                    totalTokens = result.totalTokens,
+                )
+            )
+            Result.success(cleanAnswer)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled

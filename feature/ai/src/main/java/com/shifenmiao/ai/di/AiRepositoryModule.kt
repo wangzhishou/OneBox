@@ -25,6 +25,8 @@ import com.shifenmiao.ai.repository.DefaultMessageRepository
 import com.shifenmiao.ai.repository.DefaultPromptRepository
 import com.shifenmiao.ai.repository.MessageRepository
 import com.shifenmiao.ai.repository.PromptRepository
+import com.wanbaohe.ai.history.DefaultAiReadingHistoryRecorder
+import com.wanbaohe.interfaces.ai.AiReadingHistoryRecorder
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -52,5 +54,11 @@ abstract class AiRepositoryModule {
     abstract fun bindMessageRepository(
         impl: DefaultMessageRepository,
     ): MessageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAiReadingHistoryRecorder(
+        impl: DefaultAiReadingHistoryRecorder,
+    ): AiReadingHistoryRecorder
 }
 

@@ -325,6 +325,24 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(aiSheetVisible = visible) }
     }
 
+    /** 打开 AI 解读面板前先行门控：代理路由游客在进入面板时即引导登录，与 3D 星座保持一致。 */
+    fun openAiPanel() {
+        aiService.runWithAccessGate("chinese_zodiac_3d_ai") {
+            setAiSheetVisible(true)
+        }
+    }
+
+    fun stopAiReading() {
+        aiJob?.cancel()
+        aiJob = null
+        _uiState.update { it.copy(aiLoading = false) }
+    }
+
+    /** 打开 AI 历史中心（定位到单轮解读分组） */
+    fun openAiHistory() {
+        onNavigate(Screen.AIHistoryCenter(initialFilter = AIConversationEntryType.STREAM_QA))
+    }
+
     fun sharePoster(bitmap: Bitmap, onComplete: () -> Unit = {}) {
         componentScope.launch {
             shareProvider.shareImage(
@@ -428,7 +446,7 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
         onNavigate(Screen.TextCard(initialText = text))
     }
 
-    fun askAiGuide(question: String, directorLabels: Map<String, String>) {
+    fun askAiGuide(question: String, directorLabels: Map<String, String>, historyTitle: String = "") {
         aiService.runWithAccessGate("chinese_zodiac_3d_ai") {
             aiJob?.cancel()
             val snapshotState = _uiState.value
@@ -452,6 +470,7 @@ class ChineseZodiacComponent @AssistedInject internal constructor(
                     synastry = snapshotState.synastry,
                     todayAlmanac = snapshotState.todayAlmanac,
                     personalNote = personalNote,
+                    historyTitle = historyTitle,
                     onCleanText = { clean ->
                         _uiState.update { it.copy(aiText = clean) }
                     },

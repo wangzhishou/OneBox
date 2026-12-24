@@ -32,12 +32,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
+import com.wanbaohe.base.ui.StreamingMarkdownContent
 import com.wanbaohe.constellation.R
 import com.wanbaohe.constellation.model.ConstellationUiState
 import com.wanbaohe.core.interfaces.constellation.ConstellationStageMode
@@ -59,6 +63,7 @@ internal fun ConstellationAiOraclePanel(
     onStop: () -> Unit,
     onClose: () -> Unit,
     onOpenDeepChat: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
     onShareTextCard: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -121,17 +126,26 @@ internal fun ConstellationAiOraclePanel(
                         color = colorScheme.onSurface,
                     )
                 }
-                GlassIconButton(
-                    onClick = {
-                        if (state.aiStreaming) onStop()
-                        onClose()
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineClose,
-                        contentDescription = stringResource(R.string.constellation_close),
-                        tint = colorScheme.onSurface,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassIconButton(onClick = onOpenHistory) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineHistory,
+                            contentDescription = stringResource(CoreR.string.ai_history_center_title),
+                            tint = colorScheme.onSurface,
+                        )
+                    }
+                    GlassIconButton(
+                        onClick = {
+                            if (state.aiStreaming) onStop()
+                            onClose()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineClose,
+                            contentDescription = stringResource(R.string.constellation_close),
+                            tint = colorScheme.onSurface,
+                        )
+                    }
                 }
             }
 
@@ -176,10 +190,11 @@ internal fun ConstellationAiOraclePanel(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colorScheme.onSurfaceVariant,
                             )
-                            else -> Text(
-                                text = state.aiAnswer,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colorScheme.onSurface,
+                            else -> StreamingMarkdownContent(
+                                content = state.aiAnswer,
+                                isStreaming = state.aiStreaming,
+                                contentColor = colorScheme.onSurface,
+                                textStyle = MaterialTheme.typography.bodyMedium,
                             )
                         }
                     }
@@ -252,8 +267,10 @@ internal fun ConstellationAiOraclePanel(
                     },
                 ) {
                     Icon(
-                        imageVector = if (state.aiStreaming) Icons.Outlined.LineClose else Icons.Outlined.LineSend,
-                        contentDescription = stringResource(R.string.constellation_ai_send),
+                        imageVector = if (state.aiStreaming) Icons.Outlined.LineStop else Icons.Outlined.LineSend,
+                        contentDescription = stringResource(
+                            if (state.aiStreaming) CoreR.string.ai_duel_stop else R.string.constellation_ai_send
+                        ),
                         tint = colorScheme.primary,
                     )
                 }

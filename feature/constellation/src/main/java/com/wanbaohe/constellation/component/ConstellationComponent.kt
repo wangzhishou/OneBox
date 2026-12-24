@@ -474,9 +474,14 @@ class ConstellationComponent @AssistedInject internal constructor(
         onNavigate(Screen.TextCard(initialText = text))
     }
 
-    fun triggerAiReading(question: String) {
+    /** 打开 AI 历史中心（定位到单轮解读分组） */
+    fun openAiHistory() {
+        onNavigate(Screen.AIHistoryCenter(initialFilter = AIConversationEntryType.STREAM_QA))
+    }
+
+    fun triggerAiReading(question: String, historyTitle: String = "") {
         aiService.runWithAccessGate(source = "constellation_ai_oracle") {
-            startAiReading(question)
+            startAiReading(question, historyTitle)
         }
     }
 
@@ -486,7 +491,7 @@ class ConstellationComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(aiStreaming = false) }
     }
 
-    private fun startAiReading(question: String) {
+    private fun startAiReading(question: String, historyTitle: String) {
         aiJob?.cancel()
         val snap = _uiState.value
         val personalNote = personalProfileStore.profile.value.note
@@ -513,6 +518,7 @@ class ConstellationComponent @AssistedInject internal constructor(
                 liveSky = snap.liveSky,
                 todayAlmanac = snap.todayAlmanac,
                 personalNote = personalNote,
+                historyTitle = historyTitle,
                 onCleanText = { clean ->
                     _uiState.update { it.copy(aiAnswer = clean) }
                 },
