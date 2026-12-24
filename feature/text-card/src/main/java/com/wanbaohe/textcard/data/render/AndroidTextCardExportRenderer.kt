@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import com.shifenmiao.model.editor.LayerTransform
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
+import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
 import com.wanbaohe.core.ui.widget.editor.drawEditorShape
 import com.wanbaohe.core.ui.widget.editor.renderEditorStrokesBitmap
 import com.wanbaohe.core.ui.widget.modifier.PointData
@@ -62,6 +63,7 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
     @ApplicationContext private val context: Context,
     private val imageGetter: ImageGetter<Bitmap>,
     private val dispatchersHolder: DispatchersHolder,
+    private val settingsManager: SettingsManager,
 ) : TextCardExportRenderer {
 
     override suspend fun render(state: TextCardRenderState): Bitmap = renderScaled(state, 1f)
@@ -92,6 +94,7 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
                         canvasWidth = width,
                         contentWidth = contentWidth,
                         isDarkBackground = isDark,
+                        settings = settingsManager.settingsState.value,
                     )?.let { bmp ->
                         markdownBitmaps[block.id] = bmp
                     }

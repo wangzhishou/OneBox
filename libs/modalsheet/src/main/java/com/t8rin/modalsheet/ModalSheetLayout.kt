@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -80,7 +81,9 @@ import com.t8rin.modalsheet.ModalBottomSheetValue.HalfExpanded
 import com.t8rin.modalsheet.ModalBottomSheetValue.Hidden
 import com.t8rin.modalsheet.ModalSheetState.Companion.Saver
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -222,9 +225,24 @@ class ModalSheetState(
     suspend fun animateTo(
         target: ModalBottomSheetValue,
         velocity: Float = swipeableState.lastVelocity
-    ) = swipeableState.animateTo(target, velocity)
+    ) {
+        if (!awaitTargetAnchor(target)) return
+        swipeableState.animateTo(target, velocity)
+    }
 
-    suspend fun snapTo(target: ModalBottomSheetValue) = swipeableState.snapTo(target)
+    suspend fun snapTo(target: ModalBottomSheetValue) {
+        if (!awaitTargetAnchor(target)) return
+        swipeableState.snapTo(target)
+    }
+
+    private suspend fun awaitTargetAnchor(target: ModalBottomSheetValue): Boolean =
+        withTimeoutOrNull(ANCHOR_READY_TIMEOUT_MS) {
+            snapshotFlow {
+                swipeableState.offset != null &&
+                    (target == Hidden || swipeableState.anchors.containsKey(target))
+            }.first { it }
+            true
+        } ?: false
 
     fun requireOffset() = swipeableState.requireOffset()
 
@@ -575,6 +593,7 @@ private fun ModalBottomSheetAnchorChangeHandler(
     }
 }
 
+private const val ANCHOR_READY_TIMEOUT_MS = 2_000L
 private val PositionalThreshold: Density.(Float) -> Float = { 56.dp.toPx() }
 private val VelocityThreshold = 125.dp
 private val MaxModalBottomSheetWidth = 640.dp

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +46,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.shifenmiao.common.editor.EditorMediaStore
+import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
+import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiState
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ContextUtils
 import com.wanbaohe.markdown.OneBoxMarkdown
 import com.wanbaohe.markdown.OneBoxMarkdownComponents
@@ -121,6 +125,7 @@ internal object ComposeMarkdownBlockRasterizer {
         canvasWidth: Int,
         contentWidth: Int,
         isDarkBackground: Boolean,
+        settings: SettingsState,
     ): Bitmap? = withContext(Dispatchers.Main.immediate) {
         if (block.content.isBlank() || contentWidth <= 0 || canvasWidth <= 0) return@withContext null
         val activity = ContextUtils.currentActivity() as? ComponentActivity
@@ -154,58 +159,60 @@ internal object ComposeMarkdownBlockRasterizer {
         )
         try {
             composeView.setContent {
-                MaterialTheme {
-                    val density = LocalDensity.current
-                    val widthDp = with(density) { contentWidth.toDp() }
-                    val graphicsLayer = rememberGraphicsLayer()
-                    var measuredHeight by remember { mutableIntStateOf(0) }
-                    var captured by remember { mutableIntStateOf(0) }
+                CompositionLocalProvider(LocalSettingsState provides settings.toUiState()) {
+                    MaterialTheme {
+                        val density = LocalDensity.current
+                        val widthDp = with(density) { contentWidth.toDp() }
+                        val graphicsLayer = rememberGraphicsLayer()
+                        var measuredHeight by remember { mutableIntStateOf(0) }
+                        var captured by remember { mutableIntStateOf(0) }
 
-                    Box(
-                        modifier = Modifier
-                            .width(widthDp)
-                            .onSizeChanged { size ->
-                                if (size.height > 0) measuredHeight = size.height
-                            }
-                            .drawWithContent {
-                                graphicsLayer.record {
-                                    this@drawWithContent.drawContent()
+                        Box(
+                            modifier = Modifier
+                                .width(widthDp)
+                                .onSizeChanged { size ->
+                                    if (size.height > 0) measuredHeight = size.height
                                 }
-                                drawLayer(graphicsLayer)
-                            },
-                    ) {
-                        CardMarkdownBody(
-                            block = block,
-                            baseSizePx = canvasWidth * block.baseSizeRatio,
-                            canvasWidthPx = canvasWidth.toFloat(),
-                            isDarkBackground = isDarkBackground,
-                        )
-                    }
-
-                    LaunchedEffect(block.content, contentWidth) {
-                        var lastHeight = -1
-                        var stableFrames = 0
-                        for (frame in 0 until maxSettleFrames) {
-                            withFrameNanos { }
-                            val current = measuredHeight
-                            if (current > 0 && current == lastHeight) {
-                                stableFrames++
-                                if (stableFrames >= REQUIRED_STABLE_FRAMES) break
-                            } else {
-                                lastHeight = current
-                                stableFrames = 0
-                            }
+                                .drawWithContent {
+                                    graphicsLayer.record {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                    drawLayer(graphicsLayer)
+                                },
+                        ) {
+                            CardMarkdownBody(
+                                block = block,
+                                baseSizePx = canvasWidth * block.baseSizeRatio,
+                                canvasWidthPx = canvasWidth.toFloat(),
+                                isDarkBackground = isDarkBackground,
+                            )
                         }
-                        if (captured == 0 && measuredHeight > 0) {
-                            captured = 1
-                            val bitmap = runCatching {
-                                graphicsLayer.toImageBitmap()
-                                    .asAndroidBitmap()
-                                    .copy(Bitmap.Config.ARGB_8888, false)
-                            }.getOrNull()
-                            result.complete(bitmap)
-                        } else if (!result.isCompleted) {
-                            result.complete(null)
+
+                        LaunchedEffect(block.content, contentWidth) {
+                            var lastHeight = -1
+                            var stableFrames = 0
+                            for (frame in 0 until maxSettleFrames) {
+                                withFrameNanos { }
+                                val current = measuredHeight
+                                if (current > 0 && current == lastHeight) {
+                                    stableFrames++
+                                    if (stableFrames >= REQUIRED_STABLE_FRAMES) break
+                                } else {
+                                    lastHeight = current
+                                    stableFrames = 0
+                                }
+                            }
+                            if (captured == 0 && measuredHeight > 0) {
+                                captured = 1
+                                val bitmap = runCatching {
+                                    graphicsLayer.toImageBitmap()
+                                        .asAndroidBitmap()
+                                        .copy(Bitmap.Config.ARGB_8888, false)
+                                }.getOrNull()
+                                result.complete(bitmap)
+                            } else if (!result.isCompleted) {
+                                result.complete(null)
+                            }
                         }
                     }
                 }
