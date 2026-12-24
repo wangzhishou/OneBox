@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Hỏi tiếp</string>
     <string name="iching_regenerate_ai">Luận giải lại</string>
     <string name="iching_cast_failed">Gieo quẻ thất bại, vui lòng thử lại</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">Kinh Dịch · %1$s</string>
     <string name="iching_followup_title">Kinh Dịch · %1$s</string>
+    <string name="iching_expand_all_lines">Tất cả 6 hào</string>
+    <string name="iching_collapse_lines">Thu gọn</string>
+    <string name="iching_history_deleted">Đã xóa bản ghi</string>
+    <string name="iching_history_undo">Hoàn tác</string>
+    <string name="iching_history_empty_hint">Gieo ba đồng xu sáu lần để lập quẻ đầu tiên</string>
+    <string name="iching_cast_gesture_hint">Lắc máy · Kéo để ngắm · Chạm để gieo quẻ</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

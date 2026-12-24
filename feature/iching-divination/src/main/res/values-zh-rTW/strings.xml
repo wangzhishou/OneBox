@@ -99,4 +99,11 @@
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">易經六爻 · %1$s</string>
     <string name="iching_followup_title">易經追問 · %1$s</string>
+    <string name="iching_expand_all_lines">展開全六爻</string>
+    <string name="iching_collapse_lines">收起</string>
+    <string name="iching_history_deleted">已刪除該筆記錄</string>
+    <string name="iching_history_undo">復原</string>
+    <string name="iching_history_empty_hint">回到起卦台，搖六次銅錢成一卦</string>
+    <string name="iching_cast_gesture_hint">輕搖手機 · 拖曳賞錢 · 輕觸起卦</string>
+    <string name="iching_changed_connector">之</string>
 </resources>

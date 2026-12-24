@@ -80,4 +80,11 @@
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">І-Цзін, шість ліній · %1$s</string>
     <string name="iching_followup_title">Запитання до І-Цзін · %1$s</string>
+    <string name="iching_expand_all_lines">Усі 6 ліній</string>
+    <string name="iching_collapse_lines">Згорнути</string>
+    <string name="iching_history_deleted">Запис видалено</string>
+    <string name="iching_history_undo">Скасувати</string>
+    <string name="iching_history_empty_hint">Підкиньте три монети шість разів, щоб скласти гексаграму</string>
+    <string name="iching_cast_gesture_hint">Струсніть · Потягніть для огляду · Торкніться для кидка</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

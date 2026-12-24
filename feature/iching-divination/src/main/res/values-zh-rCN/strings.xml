@@ -98,5 +98,12 @@
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">易经六爻 · %1$s</string>
     <string name="iching_followup_title">易经追问 · %1$s</string>
+    <string name="iching_expand_all_lines">展开全六爻</string>
+    <string name="iching_collapse_lines">收起</string>
+    <string name="iching_history_deleted">已删除该条记录</string>
+    <string name="iching_history_undo">撤销</string>
+    <string name="iching_history_empty_hint">回到起卦台，摇六次铜钱成一卦</string>
+    <string name="iching_cast_gesture_hint">轻摇手机 · 拖拽赏钱 · 轻触起卦</string>
+    <string name="iching_changed_connector">之</string>
 </resources>
 

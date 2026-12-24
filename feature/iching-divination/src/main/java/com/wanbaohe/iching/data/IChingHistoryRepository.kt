@@ -65,6 +65,14 @@ class IChingHistoryRepository @Inject constructor(
         _records.value = updated
     }
 
+    suspend fun restore(record: IChingHistoryRecord) {
+        initialLoad.await()
+        val updated = withContext(dispatchersHolder.ioDispatcher) {
+            storage.restore(record)
+        }
+        _records.value = updated
+    }
+
     suspend fun updateAIContent(id: String, content: String, styleKey: String? = null) {
         initialLoad.await()
         val updated = withContext(dispatchersHolder.ioDispatcher) {

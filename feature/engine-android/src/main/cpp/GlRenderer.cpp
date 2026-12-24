@@ -813,6 +813,7 @@ void GlRenderer::destroy() {
     zodiacRenderer_.destroy();
     compassRenderer_.destroy();
     atmosphereRenderer_.destroy();
+    ichingRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -947,6 +948,12 @@ void GlRenderer::drawCompass3D(const Compass3DScene& scene) {
 void GlRenderer::drawAtmosphere3D(const Atmosphere3DScene& scene) {
     if (scene.transparentBackground) transparentBackground_ = true;
     atmosphereRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+}
+
+void GlRenderer::drawIChing3D(const IChing3DScene& scene) {
+    ensureSceneDepth();
+    if (scene.transparentBackground) transparentBackground_ = true;
+    ichingRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {

@@ -42,6 +42,8 @@ import com.shifenmiao.model.event.AppEventBus
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.engine.android.EngineController
+import com.wanbaohe.engine.android.EngineSnapshot
 import com.wanbaohe.iching.R
 import com.wanbaohe.iching.data.IChingHistoryRecord
 import com.wanbaohe.iching.data.IChingHistoryRepository
@@ -52,11 +54,13 @@ import com.wanbaohe.iching.domain.IChingTextLibrary
 import com.wanbaohe.iching.model.DivinationResult
 import com.wanbaohe.iching.model.HexagramLine
 import com.wanbaohe.iching.model.InterpretationStyle
-import kotlin.math.sqrt
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.sqrt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -76,6 +80,9 @@ private const val STREAM_UI_EMIT_INTERVAL_MS = 80L
 /** 第六爻落定后,先让铜钱声落地再起磬声,两声叠一起会糊 */
 private const val REVEAL_DELAY_MS = 320L
 
+/** 第六爻成卦高潮过场时长（与 C++ 3D 舞台收束上浮 + 坛面全环波纹对齐） */
+private const val REVEAL_CLIMAX_MS = 460L
+
 /** 铜钱落桌时摇卦声淡出的时长,与铜钱声交叉着走,不要硬掐断 */
 private const val SHAKE_FADE_OUT_MS = 220L
 
@@ -84,6 +91,17 @@ private const val AI_INTERPRET_SOURCE = "iching_ai_interpretation"
 
 /** 积分预估余量倍数,与 BaseUtils.canConsumePoints 口径一致 */
 private const val POINTS_ESTIMATE_MARGIN = 3
+
+// 与 feature/iching-divination/native/IChingScene.cpp 中 IChingCommand 对齐
+private const val CMD_SET_THEME = 256
+private const val CMD_START_TOSS = 257
+private const val CMD_SET_IDLE = 258
+private const val CMD_SET_LANDED = 259
+private const val CMD_ORBIT_DELTA = 260
+private const val CMD_TRIGGER_NUDGE = 261
+private const val CMD_SET_FRAMING = 262
+private const val CMD_SET_AUDIO_ENABLED = 263
+private const val CMD_START_REVEAL = 264
 
 enum class IChingPage { CAST, RESULT }
 
@@ -100,6 +118,10 @@ sealed interface CastingStage {
 
     /** 铜钱落地,显示已出爻,completed 为已出爻数 */
     data class Casting(val completed: Int) : CastingStage
+
+    /** 第六爻落定后的 460ms 成卦高潮过场：HUD 淡出，三钱收束上浮，坛面六段光环全亮 */
+    data class Revealing(val completed: Int = 6) : CastingStage
+
     data class Success(val result: DivinationResult) : CastingStage
     data class Error(val message: String) : CastingStage
 }
@@ -149,6 +171,11 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         private const val SOUND_REVEAL = "$SOUND_BASE/reveal.ogg"
         private val ALL_SOUNDS = listOf(SOUND_SHAKE, SOUND_COIN, SOUND_REVEAL)
     }
+
+    /** C++20 3D SDF 铜钱舞台控制器；若运行环境不支持原生库则优雅降级为 Compose 2D 铜钱 */
+    val engineController: EngineController? = runCatching {
+        EngineController("iching_divination")
+    }.getOrNull()
 
     private val _uiState = MutableStateFlow(IChingUiState())
     val uiState = _uiState.asStateFlow()
@@ -211,6 +238,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
     }
 
     init {
+        dispatchAudioEnabled(_soundEnabled.value)
         componentScope.launch { textLibrary.warmUp() }
         componentScope.launch { ALL_SOUNDS.forEach { audioPlayer.warmUp(it) } }
         if (initialRecordId != null) {
@@ -245,6 +273,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
                         )
                     }
                     if (applied) {
+                        engineController?.setPaused(true)
                         styleCache.clear()
                         if (record.aiContent.isNotBlank()) {
                             styleCache[savedStyle] = record.aiContent to ""
@@ -256,6 +285,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
         }
         componentContext.lifecycle.doOnStart {
+            if (_uiState.value.page == IChingPage.CAST) {
+                engineController?.setPaused(false)
+            }
             if (!sensorRegistered) {
                 val targetSensor = linearAccelerometer ?: fallbackAccelerometer
                 targetSensor?.let {
@@ -266,6 +298,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
         }
         componentContext.lifecycle.doOnStop {
+            engineController?.setPaused(true)
             sensorManager.unregisterListener(shakeListener)
             sensorRegistered = false
         }
@@ -277,7 +310,71 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             sensorManager.unregisterListener(shakeListener)
             audioPlayer.stopBackground()
             audioPlayer.stopEffect()
+            engineController?.close()
         }
+    }
+
+    fun setEnginePaused(paused: Boolean) {
+        engineController?.setPaused(paused)
+    }
+
+    fun updateThemePayload(payload: ByteArray) {
+        engineController?.dispatchPayload(CMD_SET_THEME, payload)
+    }
+
+    fun updateFraming(offsetX: Float, offsetY: Float, distScale: Float) {
+        val buf = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
+            .putFloat(offsetX)
+            .putFloat(offsetY)
+            .putFloat(distScale)
+        engineController?.dispatchPayload(CMD_SET_FRAMING, buf.array())
+    }
+
+    fun orbit3D(deltaYaw: Float, deltaPitch: Float, zoomFactor: Float = 1f) {
+        val buf = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
+            .putFloat(deltaYaw)
+            .putFloat(deltaPitch)
+            .putFloat(zoomFactor)
+        engineController?.dispatchPayload(CMD_ORBIT_DELTA, buf.array())
+    }
+
+    fun nudge3D() {
+        engineController?.dispatchPayload(CMD_TRIGGER_NUDGE, ByteArray(0))
+    }
+
+    fun onEngineSnapshot(@Suppress("UNUSED_PARAMETER") snapshot: EngineSnapshot) = Unit
+
+    private fun dispatchStartToss(coins: List<Boolean>, durationMs: Long, completedLines: Int) {
+        val buf = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(if (coins.getOrElse(0) { true }) 1 else 0)
+            .putInt(if (coins.getOrElse(1) { true }) 1 else 0)
+            .putInt(if (coins.getOrElse(2) { true }) 1 else 0)
+            .putInt(durationMs.toInt())
+            .putInt(completedLines)
+        engineController?.dispatchPayload(CMD_START_TOSS, buf.array())
+    }
+
+    private fun dispatchLanded(coins: List<Boolean>, completedLines: Int) {
+        val buf = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(if (coins.getOrElse(0) { true }) 1 else 0)
+            .putInt(if (coins.getOrElse(1) { true }) 1 else 0)
+            .putInt(if (coins.getOrElse(2) { true }) 1 else 0)
+            .putInt(completedLines)
+        engineController?.dispatchPayload(CMD_SET_LANDED, buf.array())
+    }
+
+    private fun dispatchIdle() {
+        engineController?.dispatchPayload(CMD_SET_IDLE, ByteArray(0))
+    }
+
+    private fun dispatchStartReveal() {
+        engineController?.dispatchPayload(CMD_START_REVEAL, ByteArray(0))
+    }
+
+    private fun dispatchAudioEnabled(enabled: Boolean) {
+        val buf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(if (enabled) 1 else 0)
+        engineController?.dispatchPayload(CMD_SET_AUDIO_ENABLED, buf.array())
     }
 
     fun setQuestionFocused(focused: Boolean) {
@@ -315,6 +412,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
     fun editQuestion() {
         castingJob?.cancel()
         audioPlayer.stopBackground()
+        dispatchIdle()
         _uiState.update {
             it.copy(
                 stage = CastingStage.Idle,
@@ -326,7 +424,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
 
     fun startCasting() {
         val state = _uiState.value
-        if (state.stage is CastingStage.Tossing || state.lines.size >= 6 || state.isQuickCasting) return
+        if (state.stage is CastingStage.Tossing || state.stage is CastingStage.Revealing || state.lines.size >= 6 || state.isQuickCasting) return
         initialLoadJob?.cancel()
         castingJob?.cancel()
         castingJob = componentScope.launch {
@@ -350,7 +448,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
 
     fun quickCastAll() {
         val state = _uiState.value
-        if (state.stage is CastingStage.Tossing || state.lines.size >= 6 || state.isQuickCasting) return
+        if (state.stage is CastingStage.Tossing || state.stage is CastingStage.Revealing || state.lines.size >= 6 || state.isQuickCasting) return
         initialLoadJob?.cancel()
         castingJob?.cancel()
         castingJob = componentScope.launch {
@@ -382,10 +480,12 @@ class IChingDivinationComponent @AssistedInject internal constructor(
     private suspend fun castSingleLine(durationMs: Long) {
         val nextLine = generator.tossLine()
         val currentTossId = ++tossCounter
+        val completedBefore = _uiState.value.lines.size
+        dispatchStartToss(nextLine.coins, durationMs, completedBefore)
         _uiState.update {
             it.copy(
                 stage = CastingStage.Tossing(
-                    completed = it.lines.size,
+                    completed = completedBefore,
                     pendingCoins = nextLine.coins,
                     tossId = currentTossId,
                     durationMs = durationMs,
@@ -398,6 +498,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         if (_soundEnabled.value) playSound(SOUND_SHAKE, isBackground = true)
         delay(durationMs)
         val lines = _uiState.value.lines + nextLine
+        dispatchLanded(nextLine.coins, lines.size)
         _uiState.update { it.copy(lines = lines, stage = CastingStage.Casting(lines.size)) }
         audioPlayer.fadeOutBackground(SHAKE_FADE_OUT_MS)
         if (_soundEnabled.value) {
@@ -407,6 +508,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
         }
         if (lines.size == 6) {
+            val revealStartedAt = System.currentTimeMillis()
+            dispatchStartReveal()
+            _uiState.update { it.copy(stage = CastingStage.Revealing(6)) }
             textLibrary.warmUp()
             val result = generator.create(_uiState.value.question, lines)
             val record = IChingHistoryRecord.from(result)
@@ -419,6 +523,11 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
             styleCache.clear()
             recordActivityLog(record = record, result = result, actionType = "CAST")
+            val remainingRevealMs = REVEAL_CLIMAX_MS - (System.currentTimeMillis() - revealStartedAt)
+            if (remainingRevealMs > 0L) {
+                delay(remainingRevealMs)
+            }
+            engineController?.setPaused(true)
             _uiState.update {
                 it.copy(
                     page = IChingPage.RESULT,
@@ -466,6 +575,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         val enabled = !_soundEnabled.value
         soundSettings.setEnabled(enabled)
         _soundEnabled.value = enabled
+        dispatchAudioEnabled(enabled)
         if (!enabled) {
             audioPlayer.stopBackground()
             audioPlayer.stopEffect()
@@ -480,6 +590,28 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         val style = state.selectedStyle
         withAiGate(result, expectedRecordId) {
             doGenerateAIInterpretation(result = result, style = style)
+        }
+    }
+
+    fun stopAIInterpretation() {
+        val state = _uiState.value
+        if (!state.isGeneratingAI) return
+        aiJob?.cancel()
+        aiJob = null
+        val partial = state.aiContent.trim()
+        val recordId = state.currentRecordId
+        val style = state.selectedStyle
+        _uiState.update { it.copy(isGeneratingAI = false) }
+        if (partial.isNotBlank() && recordId != null) {
+            componentScope.launch {
+                try {
+                    historyRepository.updateAIContent(recordId, partial, style.key)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    // 落库失败不阻断界面状态
+                }
+            }
         }
     }
 
@@ -598,8 +730,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
 
     fun buildShareText(result: DivinationResult, aiContent: String = _uiState.value.aiContent): String {
         val primary = textLibrary.hexagram(result.primary.number)
+        val primaryGlyph = hexagramUnicodeSymbol(result.primary.number)
         return buildString {
-            appendLine("${appContext.getString(R.string.iching_hexagram_number, result.primary.number)} · ${primary.name}")
+            appendLine("$primaryGlyph ${appContext.getString(R.string.iching_hexagram_number, result.primary.number)} · ${primary.name}".trim())
             if (result.question.isNotBlank()) {
                 appendLine("${appContext.getString(R.string.iching_question_label)}: ${result.question}")
             }
@@ -616,8 +749,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
             result.changed?.let { changed ->
                 val changedText = textLibrary.hexagram(changed.number)
+                val changedGlyph = hexagramUnicodeSymbol(changed.number)
                 appendLine()
-                appendLine("${appContext.getString(R.string.iching_changed_hexagram)}: ${changedText.name}")
+                appendLine("${appContext.getString(R.string.iching_changed_hexagram)}: $changedGlyph ${changedText.name}".trim())
             }
             if (aiContent.isNotBlank()) {
                 appendLine()
@@ -625,6 +759,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
         }.trim()
     }
+
+    private fun hexagramUnicodeSymbol(number: Int): String =
+        if (number in 1..64) (0x4DC0 + (number - 1)).toChar().toString() else ""
 
     fun shareAsCard() {
         val state = _uiState.value
@@ -666,6 +803,8 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         styleCache.clear()
         audioPlayer.stopBackground()
         returnToPreviousScreen = false
+        dispatchIdle()
+        engineController?.setPaused(false)
         _uiState.update {
             it.copy(
                 page = IChingPage.CAST,
@@ -704,4 +843,3 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         ): IChingDivinationComponent
     }
 }
-

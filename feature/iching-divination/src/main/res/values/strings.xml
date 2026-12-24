@@ -95,8 +95,15 @@
     <string name="iching_ask_followup">Follow up</string>
     <string name="iching_regenerate_ai">Regenerate</string>
     <string name="iching_cast_failed">Casting failed, please try again</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>
     <string name="iching_followup_title">I Ching · %1$s</string>
+    <string name="iching_expand_all_lines">All 6 lines</string>
+    <string name="iching_collapse_lines">Collapse</string>
+    <string name="iching_history_deleted">Record deleted</string>
+    <string name="iching_history_undo">Undo</string>
+    <string name="iching_history_empty_hint">Cast three coins six times to form a hexagram</string>
+    <string name="iching_cast_gesture_hint">Shake phone · Drag to inspect · Tap to cast</string>
+    <string name="iching_changed_connector">→</string>
 </resources>
 

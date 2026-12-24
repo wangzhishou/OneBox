@@ -80,4 +80,11 @@
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">Sześć linii I Ching · %1$s</string>
     <string name="iching_followup_title">Pytanie do I Ching · %1$s</string>
+    <string name="iching_expand_all_lines">Wszystkie 6 linii</string>
+    <string name="iching_collapse_lines">Zwiń</string>
+    <string name="iching_history_deleted">Usunięto wpis</string>
+    <string name="iching_history_undo">Cofnij</string>
+    <string name="iching_history_empty_hint">Rzuć trzema monetami sześć razy, aby utworzyć heksagram</string>
+    <string name="iching_cast_gesture_hint">Potrząśnij · Przeciągnij, aby obejrzeć · Dotknij, aby rzucić</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

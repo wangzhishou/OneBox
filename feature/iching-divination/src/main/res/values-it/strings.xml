@@ -80,4 +80,11 @@
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">I Ching sei linee · %1$s</string>
     <string name="iching_followup_title">Domanda I Ching · %1$s</string>
+    <string name="iching_expand_all_lines">Tutte le 6 linee</string>
+    <string name="iching_collapse_lines">Comprimi</string>
+    <string name="iching_history_deleted">Voce eliminata</string>
+    <string name="iching_history_undo">Annulla</string>
+    <string name="iching_history_empty_hint">Lancia tre monete sei volte per ottenere un esagramma</string>
+    <string name="iching_cast_gesture_hint">Scuoti · Trascina per osservare · Tocca per lanciare</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

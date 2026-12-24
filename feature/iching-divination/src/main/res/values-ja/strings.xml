@@ -99,4 +99,11 @@
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">易経六爻・%1$s</string>
     <string name="iching_followup_title">易経の質問・%1$s</string>
+    <string name="iching_expand_all_lines">六爻をすべて表示</string>
+    <string name="iching_collapse_lines">折りたたむ</string>
+    <string name="iching_history_deleted">履歴を削除しました</string>
+    <string name="iching_history_undo">元に戻す</string>
+    <string name="iching_history_empty_hint">銅銭を6回振って最初の卦を立てましょう</string>
+    <string name="iching_cast_gesture_hint">端末を振る · ドラッグで鑑賞 · タップで占う</string>
+    <string name="iching_changed_connector">之</string>
 </resources>

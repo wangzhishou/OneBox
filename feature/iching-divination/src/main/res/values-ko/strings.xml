@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">추가 질문</string>
     <string name="iching_regenerate_ai">다시 해석</string>
     <string name="iching_cast_failed">점을 치지 못했습니다. 다시 시도해 주세요</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">주역 육효 · %1$s</string>
     <string name="iching_followup_title">주역 질문 · %1$s</string>
+    <string name="iching_expand_all_lines">6효 모두 보기</string>
+    <string name="iching_collapse_lines">접기</string>
+    <string name="iching_history_deleted">기록을 삭제했습니다</string>
+    <string name="iching_history_undo">실행 취소</string>
+    <string name="iching_history_empty_hint">동전을 여섯 번 던져 첫 괘를 얻어보세요</string>
+    <string name="iching_cast_gesture_hint">흔들어 점치기 · 드래그하여 감상 · 탭하여 시작</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

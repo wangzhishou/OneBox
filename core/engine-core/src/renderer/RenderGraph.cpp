@@ -65,6 +65,12 @@ void Atmosphere3DPass::execute(const Registry& registry, RenderBackend& backend)
     backend.drawAtmosphere3D(scenes.front());
 }
 
+void IChing3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<IChing3DScene>();
+    if (scenes.empty()) return;
+    backend.drawIChing3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();
