@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -42,11 +41,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.ads.InlineAdFormat
 import com.wanbaohe.ads.InlineAdRequest
-import com.wanbaohe.ads.inlineAdRolloutBucket
-import com.wanbaohe.ads.isInlineAdsAllowed
-import com.wanbaohe.ads.rememberHomeFeedAdsConfig
-import com.wanbaohe.ads.rememberInlineAdController
-import com.wanbaohe.ads.selectBottomSectionGaps
+import com.wanbaohe.ads.rememberInlineAdsGate
+import com.wanbaohe.ads.selectBottomAdSlotIndices
 import com.shifenmiao.common.components.CompactSetting
 import com.shifenmiao.core.R
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
@@ -136,34 +132,36 @@ internal fun HomeSectionGrid(
     }
 
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
-    val adController = rememberInlineAdController()
-    val adConfig = rememberHomeFeedAdsConfig()
-    val context = LocalContext.current
-    val rolloutBucket = remember { inlineAdRolloutBucket(context) }
-    val bannerAdsEnabled = isInlineAdsAllowed(
-        config = adConfig,
-        controller = adController,
+    val adGate = rememberInlineAdsGate(
         listType = listType,
-        format = InlineAdFormat.BANNER,
-        rolloutBucket = rolloutBucket,
+        formatSelector = { InlineAdFormat.BANNER },
     )
-    val adUnitId = adConfig?.let { adController.unitIdFor(InlineAdFormat.BANNER, it) }
+    val adConfig = adGate.config
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val gap = AppTheme.dimens.contentGap
         val width = (maxWidth - AppTheme.dimens.pageHorizontal * 2).coerceAtLeast(0.dp)
         val columns = if (style == ItemListStyle.Capsule) 1 else compactGridColumns(width, gap)
-        // 胶囊/网格只在「分组之间」放 Banner（含最后一个内容分组与底部快捷操作分组之间的间隙），
-        // 并按 maxAds 从底部往倒数挑选，不拆组内任何批次或网格行。
-        val sectionAdGaps = if (bannerAdsEnabled && adConfig != null) {
-            val offsets = ArrayList<Int>()
-            var cumulative = 0
-            for (s in sections) {
-                if (s.key in collapsed || s.items.isEmpty()) continue
-                cumulative += s.items.size
+        // 候选槽位 = 各展开分组之后 + 主列表最底部（快捷操作分组之后）；maxAds=1 落在最底部，
+        // 多条广告从底部往上按 interval 间隔取位，不拆组内任何批次或网格行。
+        val adSlotKeys = remember(sections, collapsed, adGate.enabled, adConfig) {
+            if (!adGate.enabled || adConfig == null) {
+                emptySet()
+            } else {
+                val keys = ArrayList<String>()
+                val offsets = ArrayList<Int>()
+                var cumulative = 0
+                for (s in sections) {
+                    if (s.key in collapsed || s.items.isEmpty()) continue
+                    cumulative += s.items.size
+                    keys.add("after_${s.key}")
+                    offsets.add(cumulative)
+                }
+                keys.add(END_OF_LIST_AD_SLOT_KEY)
                 offsets.add(cumulative)
+                val chosen = selectBottomAdSlotIndices(offsets.toIntArray(), adConfig)
+                chosen.mapTo(mutableSetOf()) { keys[it] }
             }
-            selectBottomSectionGaps(offsets.toIntArray(), adConfig)
-        } else IntArray(0)
+        }
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = state,
@@ -178,29 +176,36 @@ internal fun HomeSectionGrid(
                 actions = actions,
                 style = style,
                 collapsed = collapsed,
-                sectionAdGaps = sectionAdGaps,
-                adContent = if (bannerAdsEnabled && adUnitId != null) {
-                    { ordinal ->
-                        adController.Render(
-                            request = InlineAdRequest(
-                                key = "home_banner_${listType.id}_${adUnitId}_$ordinal",
-                                format = InlineAdFormat.BANNER,
-                                unitId = adUnitId,
-                                widthDp = width.value,
-                                heightDp = 150f,
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.large),
-                        )
+                adSlotKeys = adSlotKeys,
+                adContent = run {
+                    val controller = adGate.controller
+                    val unitId = adGate.unitId
+                    if (adGate.enabled && controller != null && unitId != null) {
+                        { slotKey: String ->
+                            controller.Render(
+                                request = InlineAdRequest(
+                                    key = "home_banner_${listType.id}_${unitId}_$slotKey",
+                                    format = InlineAdFormat.BANNER,
+                                    unitId = unitId,
+                                    widthDp = width.value,
+                                    heightDp = 150f,
+                                    showVipPromo = adGate.showVipPromo,
+                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    } else {
+                        null
                     }
-                } else null,
+                },
                 onToggle = { key -> collapsed = if (key in collapsed) collapsed - key else collapsed + key },
                 content = content,
             )
         }
     }
 }
+
+private const val END_OF_LIST_AD_SLOT_KEY = "end_of_list"
 
 @Composable
 private fun LazyGridItemScope.catalogItemAnimation(): Modifier {
@@ -217,15 +222,11 @@ private fun LazyGridScope.homeSections(
     actions: List<HomeAction>,
     style: ItemListStyle,
     collapsed: List<String>,
-    sectionAdGaps: IntArray,
-    adContent: (@Composable (Int) -> Unit)?,
+    adSlotKeys: Set<String>,
+    adContent: (@Composable (String) -> Unit)?,
     onToggle: (String) -> Unit,
     content: @Composable (Int, ItemWithCategoriesAndStats) -> Unit,
 ) {
-    val adGapOrdinals = HashMap<Int, Int>(sectionAdGaps.size)
-    for (i in sectionAdGaps.indices) adGapOrdinals[sectionAdGaps[i]] = i
-    var visibleDataOffset = 0
-
     for (group in sections) {
         val key = group.key
         val count = group.items.size
@@ -257,16 +258,15 @@ private fun LazyGridScope.homeSections(
                     }
                 }
             }
-            visibleDataOffset += count
             // 只在组与组之间插入广告；广告后面紧跟下一分组标题（maxLineSpan），Grid 不会留下半行空洞。
-            val ordinal = adGapOrdinals[visibleDataOffset]
-            if (ordinal != null && adContent != null) {
+            val slotKey = "after_$key"
+            if (slotKey in adSlotKeys && adContent != null) {
                 item(
-                    key = "home_section_ad_$ordinal",
+                    key = "home_section_ad_$slotKey",
                     contentType = "home_section_banner_ad",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    adContent(ordinal)
+                    adContent(slotKey)
                 }
             }
         }
@@ -293,6 +293,16 @@ private fun LazyGridScope.homeSections(
                     onClick = action.onClick,
                 )
             }
+        }
+    }
+
+    if (END_OF_LIST_AD_SLOT_KEY in adSlotKeys && adContent != null) {
+        item(
+            key = "home_section_ad_$END_OF_LIST_AD_SLOT_KEY",
+            contentType = "home_section_banner_ad",
+            span = { GridItemSpan(maxLineSpan) },
+        ) {
+            adContent(END_OF_LIST_AD_SLOT_KEY)
         }
     }
 }

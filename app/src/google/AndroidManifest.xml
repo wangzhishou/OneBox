@@ -93,14 +93,20 @@
             tools:node="remove" />
 
         <!--
-            AdMob 激励广告(feature/ad-watch), 正式 App ID(发布商 pub-2510840726350411)。
-            该 meta-data 必须声明: 新版 GMS SDK 的 MobileAdsInitProvider 在缺失时
-            会直接崩溃(IllegalStateException: Missing application ID), 无法延后初始化。
-            副作用是 App 启动时 SDK 自动初始化, 但不进广告页不会发起广告请求。
+            AdMob 正式 App ID(发布商 pub-2510840726350411)。
+            APPLICATION_ID meta-data 仍需保留；同时移除 MobileAdsInitProvider 的进程启动自初始化，
+            避免关闭广告/未命中灰度/VIP 用户在启动阶段承担广告 SDK 初始化开销。
+            GmsInlineAdController 与 GmsRewardedAdController 在真正请求广告前均已主线程懒调 MobileAds.initialize。
         -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-2510840726350411~8152485979" />
+
+        <provider
+            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+            android:authorities="${applicationId}.mobileadsinitprovider"
+            android:exported="false"
+            tools:node="remove" />
 
         <!-- FCM 推送接收服务(data-only 消息自行构建通知) -->
         <service

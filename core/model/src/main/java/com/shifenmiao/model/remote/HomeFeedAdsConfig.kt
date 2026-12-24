@@ -55,11 +55,11 @@ data class HomeFeedAdsConfig(
     val rolloutPercent: Int? = null,
     /** 广告区域之前至少保留的正常条目数（列表过短或广告位置太靠前时不展示），默认 8。 */
     val startIndex: Int? = null,
-    /** 多列瀑布流底部多条广告之间间隔多少条正常条目；默认 12（胶囊/网格按分组间隙取位，不用此字段）。 */
+    /** 多列瀑布流底部多条广告之间间隔多少条正常条目；默认 12（胶囊/网格也用于底部槽位之间的最小间隔）。 */
     val interval: Int? = null,
-    /** 单个列表页最多展示广告条数（从底部往倒数，1 条时只有滑到底部附近才见），默认 2。 */
+    /** 单个列表页最多展示广告条数（1 条时紧贴主列表末尾，多条从末尾往上按 interval 间隔排布），默认 2。 */
     val maxAds: Int? = null,
-    /** 为 true 时 VIP（vipLevel > 0）用户不展示主列表广告；默认 false。 */
+    /** VIP（vipLevel > 0）用户免看主列表广告；默认 true（null 视为开启），显式传 false 才不启用。 */
     val vipFree: Boolean? = null,
     /** Columns（多列瀑布流）是否也改用单列 Banner 样式；默认 false（使用单列卡片广告）。 */
     val columnsUseBanner: Boolean? = null,

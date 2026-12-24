@@ -29,12 +29,16 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -78,12 +82,18 @@ class GmsInlineAdController @Inject constructor(
     private var sdkInitializing = false
     private val sdkInitCallbacks = ArrayList<() -> Unit>()
 
-    private class Holder(val key: String, val unitId: String, val format: InlineAdFormat) {
+    private class Holder(
+        val key: String,
+        val unitId: String,
+        val format: InlineAdFormat,
+        val widthDp: Float,
+    ) {
         var adView: AdView? = null
         var nativeAdView: NativeAdView? = null
         var nativeAd: NativeAd? = null
         val ready = mutableStateOf(false)
         var loading: Boolean = false
+        var failed: Boolean = false
 
         val view: View?
             get() = adView ?: nativeAdView
@@ -153,51 +163,65 @@ class GmsInlineAdController @Inject constructor(
         }
     }
 
-    private fun obtain(request: InlineAdRequest): Holder? {
+    private fun obtainHolder(request: InlineAdRequest): Holder? {
         if (request.unitId.isBlank() || request.widthDp <= 0f) return null
         var result: Holder? = null
         onMain {
             val cached = holders[request.key]
-            if (cached != null && cached.unitId == request.unitId) {
+            if (cached != null && cached.unitId == request.unitId && cached.widthDp == request.widthDp) {
                 result = cached
                 return@onMain
             }
             cached?.destroy()
             holders.remove(request.key)
 
-            val holder = Holder(request.key, request.unitId, request.format)
+            val holder = Holder(request.key, request.unitId, request.format, request.widthDp)
             holders[request.key] = holder
             trimCache()
-
-            val start = { loadAd(holder, request) }
-            if (sdkInitialized.get()) {
-                start()
-            } else {
-                sdkInitCallbacks.add(start)
-                if (!sdkInitializing) {
-                    sdkInitializing = true
-                    MobileAds.initialize(context) {
-                        onMain {
-                            sdkInitialized.set(true)
-                            sdkInitializing = false
-                            val callbacks = ArrayList(sdkInitCallbacks)
-                            sdkInitCallbacks.clear()
-                            callbacks.forEach { it() }
-                        }
-                    }
-                }
-            }
             result = holder
         }
         return result
     }
 
+    private fun ensureSdkStarted(onReady: () -> Unit) {
+        onMain {
+            if (sdkInitialized.get()) {
+                onReady()
+                return@onMain
+            }
+            sdkInitCallbacks.add(onReady)
+            if (sdkInitializing) return@onMain
+            sdkInitializing = true
+            MobileAds.initialize(context) {
+                onMain {
+                    sdkInitialized.set(true)
+                    sdkInitializing = false
+                    val callbacks = ArrayList(sdkInitCallbacks)
+                    sdkInitCallbacks.clear()
+                    callbacks.forEach { it() }
+                }
+            }
+        }
+    }
+
+    private fun ensureLoaded(holder: Holder, request: InlineAdRequest) {
+        onMain {
+            if (holders[holder.key] !== holder) return@onMain
+            if (holder.loading || holder.ready.value || holder.failed) return@onMain
+            ensureSdkStarted {
+                onMain {
+                    if (holders[holder.key] === holder) loadAd(holder, request)
+                }
+            }
+        }
+    }
+
     private fun loadAd(holder: Holder, request: InlineAdRequest) {
-        if (holder.loading || holder.ready.value) return
+        if (holder.loading || holder.ready.value || holder.failed) return
         holder.loading = true
         val adRequest = AdRequest.Builder().build()
         if (request.format == InlineAdFormat.BANNER) {
-            val widthDp = request.widthDp.toInt().coerceAtLeast(320)
+            val widthDp = request.widthDp.toInt().coerceAtLeast(1)
             val adSize = AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, widthDp)
             val adView = AdView(context)
             holder.adView = adView
@@ -212,6 +236,10 @@ class GmsInlineAdController @Inject constructor(
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     holder.loading = false
                     holder.ready.value = false
+                    holder.failed = true
+                    (adView.parent as? ViewGroup)?.removeView(adView)
+                    adView.destroy()
+                    if (holder.adView === adView) holder.adView = null
                 }
             }
             adView.loadAd(adRequest)
@@ -230,10 +258,26 @@ class GmsInlineAdController @Inject constructor(
                     override fun onAdFailedToLoad(error: LoadAdError) {
                         holder.loading = false
                         holder.ready.value = false
+                        holder.failed = true
+                        holder.nativeAd?.destroy()
+                        holder.nativeAd = null
                     }
                 })
                 .build()
             loader.loadAd(adRequest)
+        }
+    }
+
+    override fun releaseDetached() = onMain {
+        if (holders.isEmpty()) return@onMain
+        val iterator = holders.entries.iterator()
+        while (iterator.hasNext()) {
+            val holder = iterator.next().value
+            val view = holder.view
+            if (view == null || !view.isAttachedToWindow) {
+                holder.destroy()
+                iterator.remove()
+            }
         }
     }
 
@@ -245,50 +289,65 @@ class GmsInlineAdController @Inject constructor(
             request.unitId,
             request.format,
             request.widthDp,
-            request.heightDp,
-        ) { obtain(request) }
+        ) { obtainHolder(request) }
+        LaunchedEffect(holder, request.unitId, request.widthDp) {
+            if (holder != null) ensureLoaded(holder, request)
+        }
         if (holder == null || !holder.ready.value) return
 
-        if (holder.format == InlineAdFormat.CARD) {
-            val nativeAd = holder.nativeAd ?: return
-            val adView = holder.nativeAdView
-                ?: bindNativeCard(composeContext, nativeAd).also { holder.nativeAdView = it }
-            val onSurface = MaterialTheme.colorScheme.onSurface.toArgb()
-            val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
-            val primaryContainer = MaterialTheme.colorScheme.primaryContainer.toArgb()
-            val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer.toArgb()
-            val cardModifier = modifier.glassBackground(
-                shape = MaterialTheme.shapes.large,
-                style = GlassStyle.Thin,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            )
-            key(holder) {
-                AndroidView(
-                    factory = {
-                        holder.detach()
-                        adView
-                    },
-                    onRelease = { released -> (released.parent as? ViewGroup)?.removeView(released) },
-                    modifier = cardModifier,
-                    update = {
-                        applyNativeCardColors(
-                            it, onSurface, onSurfaceVariant, primaryContainer, onPrimaryContainer,
+        Column(modifier = modifier) {
+            if (holder.format == InlineAdFormat.CARD) {
+                val nativeAd = holder.nativeAd
+                if (nativeAd != null) {
+                    val adView = holder.nativeAdView
+                        ?: bindNativeCard(composeContext, nativeAd).also { holder.nativeAdView = it }
+                    val onSurface = MaterialTheme.colorScheme.onSurface.toArgb()
+                    val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+                    val primaryContainer = MaterialTheme.colorScheme.primaryContainer.toArgb()
+                    val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer.toArgb()
+                    val cardShape = MaterialTheme.shapes.large
+                    val cardModifier = Modifier
+                        .fillMaxWidth()
+                        .glassBackground(
+                            shape = cardShape,
+                            style = GlassStyle.Thin,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                         )
-                    },
-                )
+                        .clip(cardShape)
+                    key(holder) {
+                        AndroidView(
+                            factory = {
+                                holder.detach()
+                                adView
+                            },
+                            onRelease = { released -> (released.parent as? ViewGroup)?.removeView(released) },
+                            modifier = cardModifier,
+                            update = {
+                                applyNativeCardColors(
+                                    it, onSurface, onSurfaceVariant, primaryContainer, onPrimaryContainer,
+                                )
+                            },
+                        )
+                    }
+                }
+            } else {
+                val adView = holder.adView
+                if (adView != null) {
+                    key(holder) {
+                        AndroidView(
+                            factory = {
+                                holder.detach()
+                                adView
+                            },
+                            onRelease = { released -> (released.parent as? ViewGroup)?.removeView(released) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.large),
+                        )
+                    }
+                }
             }
-        } else {
-            val adView = holder.adView ?: return
-            key(holder) {
-                AndroidView(
-                    factory = {
-                        holder.detach()
-                        adView
-                    },
-                    onRelease = { released -> (released.parent as? ViewGroup)?.removeView(released) },
-                    modifier = modifier,
-                )
-            }
+            if (request.showVipPromo) InlineAdVipPromoFooter()
         }
     }
 

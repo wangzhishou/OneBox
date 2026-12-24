@@ -29,12 +29,17 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -86,6 +91,7 @@ class GmInlineAdController @Inject constructor(
         val key: String,
         val slotId: String,
         val format: InlineAdFormat,
+        val widthDp: Float,
         val container: FrameLayout,
     ) {
         var ad: TTNativeExpressAd? = null
@@ -144,17 +150,13 @@ class GmInlineAdController @Inject constructor(
         }
     }
 
-    private fun obtain(request: InlineAdRequest, activity: Activity?): Holder? {
+    private fun obtainHolder(request: InlineAdRequest, activity: Activity?): Holder? {
         if (request.unitId.isBlank() || request.widthDp <= 0f) return null
         var result: Holder? = null
         onMain {
             val cached = holders[request.key]
-            if (cached != null && cached.slotId == request.unitId) {
+            if (cached != null && cached.slotId == request.unitId && cached.widthDp == request.widthDp) {
                 if (activity != null) cached.activityRef = WeakReference(activity)
-                // 隐私弹窗期间跳过了首次请求时，同意后回到列表再触发一次加载。
-                if (!cached.loading && !cached.ready.value && !cached.failed && !cached.closed.value) {
-                    ensureSdkStarted { startLoad(cached, request) }
-                }
                 result = cached
                 return@onMain
             }
@@ -162,11 +164,10 @@ class GmInlineAdController @Inject constructor(
             holders.remove(request.key)
 
             val container = FrameLayout(activity ?: context)
-            val holder = Holder(request.key, request.unitId, request.format, container)
+            val holder = Holder(request.key, request.unitId, request.format, request.widthDp, container)
             if (activity != null) holder.activityRef = WeakReference(activity)
             holders[request.key] = holder
             trimCache()
-            ensureSdkStarted { startLoad(holder, request) }
             result = holder
         }
         return result
@@ -411,6 +412,18 @@ class GmInlineAdController @Inject constructor(
         holder.container.addView(view, lp)
     }
 
+    override fun releaseDetached() = onMain {
+        if (holders.isEmpty()) return@onMain
+        val iterator = holders.entries.iterator()
+        while (iterator.hasNext()) {
+            val holder = iterator.next().value
+            if (!holder.container.isAttachedToWindow) {
+                holder.destroy()
+                iterator.remove()
+            }
+        }
+    }
+
     @Composable
     override fun Render(request: InlineAdRequest, modifier: Modifier) {
         val activity = findActivity(LocalContext.current)
@@ -419,27 +432,33 @@ class GmInlineAdController @Inject constructor(
             request.unitId,
             request.format,
             request.widthDp,
-            request.heightDp,
-        ) { obtain(request, activity) }
-        if (holder == null || !holder.ready.value || holder.closed.value) return
-        if (activity != null) holder.activityRef = WeakReference(activity)
-        val measuredHeight = holder.renderHeightDp.value
-        val sizedModifier = if (measuredHeight > 0f) {
-            modifier.height(measuredHeight.dp)
-        } else {
-            modifier
+        ) { obtainHolder(request, activity) }
+        LaunchedEffect(holder, request.unitId, request.widthDp, activity) {
+            if (holder != null) {
+                if (activity != null) holder.activityRef = WeakReference(activity)
+                ensureSdkStarted { startLoad(holder, request) }
+            }
         }
-        key(holder) {
-            AndroidView(
-                factory = {
-                    holder.container.parent?.let { (it as? ViewGroup)?.removeView(holder.container) }
-                    holder.container
-                },
-                onRelease = { released ->
-                    (released.parent as? ViewGroup)?.removeView(released)
-                },
-                modifier = sizedModifier,
-            )
+        if (holder == null || !holder.ready.value || holder.closed.value) return
+        val measuredHeight = holder.renderHeightDp.value
+        val sizedModifier = Modifier
+            .fillMaxWidth()
+            .let { if (measuredHeight > 0f) it.height(measuredHeight.dp) else it }
+            .clip(MaterialTheme.shapes.large)
+        Column(modifier = modifier) {
+            key(holder) {
+                AndroidView(
+                    factory = {
+                        holder.container.parent?.let { (it as? ViewGroup)?.removeView(holder.container) }
+                        holder.container
+                    },
+                    onRelease = { released ->
+                        (released.parent as? ViewGroup)?.removeView(released)
+                    },
+                    modifier = sizedModifier,
+                )
+            }
+            if (request.showVipPromo) InlineAdVipPromoFooter()
         }
     }
 

@@ -21,6 +21,7 @@ package com.wanbaohe.ads
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -29,7 +30,7 @@ import com.shifenmiao.base.utils.CoreUtils
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.remote.HomeFeedAdsConfig
 import com.shifenmiao.storage.RemoteConfigStorage
-import com.shifenmiao.storage.TokenStorage
+import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import dagger.hilt.android.EntryPointAccessors
 import java.util.Random
 import java.util.concurrent.atomic.AtomicReference
@@ -53,12 +54,9 @@ object HomeInlineAdDefaults {
     const val ADMOB_NATIVE_ID = "ca-app-pub-2510840726350411/2251321755"
 }
 
-const val INLINE_AD_DEFAULT_START_INDEX = 8
-const val INLINE_AD_DEFAULT_INTERVAL = 12
-const val INLINE_AD_DEFAULT_MAX_ADS = 2
-
-/** 最底部一条广告之后保留的正常条目数，保证广告不在列表最后一张业务卡片之后。 */
-const val INLINE_AD_BOTTOM_MARGIN_ITEMS = 2
+private const val INLINE_AD_DEFAULT_START_INDEX = 8
+private const val INLINE_AD_DEFAULT_INTERVAL = 12
+private const val INLINE_AD_DEFAULT_MAX_ADS = 2
 
 private const val ROLLOUT_PREFS_NAME = "inline_ad_rollout"
 private const val ROLLOUT_BUCKET_KEY = "bucket_v1"
@@ -84,97 +82,103 @@ fun HomeFeedAdsConfig.effectiveRolloutPercent(): Int =
     (rolloutPercent ?: 0).coerceIn(0, 100)
 
 /**
- * 底部优先的广告插入边界（升序，元素为「第几条正常数据之后插入」）：
- * - 最靠底部的一条广告固定放在列表末尾倒数第 [INLINE_AD_BOTTOM_MARGIN_ITEMS] 条正常数据之后，
- *   因此 maxAds=1 时只有滑到接近底部才看得到广告；
- * - 每多一条广告（maxAds=2、3…），依次往上按 interval 间隔往前放，满足快到底部时先遇到广告；
- * - 全部边界落在 [startIndex, itemCount) 区间且严格递增，不在最后一张业务卡片之后压广告。
+ * 底部优先的广告插入边界（升序，元素为「第几条正常数据之后插入」，取值 [minLead, itemCount]）：
+ * - maxAds=1 时边界恒为 itemCount，即紧贴主列表末尾的最后一条正常数据之后；
+ * - 每多一条广告（maxAds=2、3…），依次往上按 interval 间隔往前放；
+ * - 列表过短（边界小于 startIndex）时少放或不放，保证广告不往前挤。
  */
-fun HomeFeedAdsConfig.adBoundaries(itemCount: Int): IntArray {
+private fun HomeFeedAdsConfig.adBoundaries(itemCount: Int): IntArray {
     if (itemCount <= 0) return IntArray(0)
     val maxAds = effectiveMaxAds()
     if (maxAds <= 0) return IntArray(0)
     val minLead = effectiveStartIndex()
     val interval = effectiveInterval()
-    val bottomMargin = INLINE_AD_BOTTOM_MARGIN_ITEMS.coerceAtLeast(1)
     val pickedFromBottom = ArrayList<Int>(maxAds)
     for (k in 0 until maxAds) {
-        val rawBoundary = itemCount - bottomMargin - k * interval
-        if (rawBoundary < minLead) break
-        if (rawBoundary >= itemCount) continue
-        if (pickedFromBottom.isNotEmpty() && pickedFromBottom.last() - rawBoundary < interval) continue
+        val rawBoundary = itemCount - k * interval
+        if (rawBoundary < minLead || rawBoundary > itemCount) break
         pickedFromBottom.add(rawBoundary)
     }
     return pickedFromBottom.sorted().toIntArray()
 }
 
-/** Columns（LazyVerticalStaggeredGrid）使用的底部优先混排槽位列表。 */
+/** Columns（LazyVerticalStaggeredGrid）使用的底部优先混排槽位列表，末尾广告排在所有正常数据之后。 */
 fun HomeFeedAdsConfig.buildInlineFeedEntries(itemCount: Int): List<InlineFeedEntry> {
     if (itemCount <= 0) return emptyList()
     val boundaries = adBoundaries(itemCount)
     if (boundaries.isEmpty()) return List(itemCount) { InlineFeedEntry.Item(it) }
     val result = ArrayList<InlineFeedEntry>(itemCount + boundaries.size)
     var adIndex = 0
-    for (dataIndex in 0 until itemCount) {
+    for (dataIndex in 0..itemCount) {
         while (adIndex < boundaries.size && boundaries[adIndex] <= dataIndex) {
             result.add(InlineFeedEntry.Ad(adIndex))
             adIndex++
         }
-        result.add(InlineFeedEntry.Item(dataIndex))
+        if (dataIndex < itemCount) result.add(InlineFeedEntry.Item(dataIndex))
     }
     return result
 }
 
 /**
- * 胶囊/网格的分组间广告位选择（只在「组与组之间」放广告，不插进组内）：
- * 从底部往倒数取最后 maxAds 个分组间隙（maxAds=1 取最后一个间隙，maxAds=2 取最后两个间隙），
- * 只过滤掉太靠前（小于 startIndex 正常条目数）的间隙，保证广告集中在列表底部区域。
+ * 分组网格/胶囊的候选广告槽位选择（从底部往上按间隔挑，返回候选数组中被选中的下标升序）：
+ * 候选数组按视觉从上到下排列，调用方把「主列表末尾」作为最后一个候选放入；
+ * 因此 maxAds=1 时选中最后一个候选（列表最底部），maxAds>1 时向上按 interval 间隔取位。
  */
-fun selectBottomSectionGaps(candidateGapOffsets: IntArray, config: HomeFeedAdsConfig): IntArray {
-    if (candidateGapOffsets.isEmpty()) return IntArray(0)
+fun selectBottomAdSlotIndices(candidateOffsets: IntArray, config: HomeFeedAdsConfig): IntArray {
+    if (candidateOffsets.isEmpty()) return IntArray(0)
     val maxAds = config.effectiveMaxAds()
     if (maxAds <= 0) return IntArray(0)
     val minLead = config.effectiveStartIndex()
-    val eligible = candidateGapOffsets.filter { it >= minLead }
-    if (eligible.isEmpty()) return IntArray(0)
-    val count = minOf(maxAds, eligible.size)
-    return eligible.subList(eligible.size - count, eligible.size).toIntArray()
+    val interval = config.effectiveInterval()
+    val picked = ArrayList<Int>()
+    var lastPickedOffset: Int? = null
+    for (i in candidateOffsets.indices.reversed()) {
+        if (picked.size >= maxAds) break
+        val offset = candidateOffsets[i]
+        if (offset < minLead) continue
+        val prev = lastPickedOffset
+        if (prev != null && prev - offset < interval) continue
+        picked.add(i)
+        lastPickedOffset = offset
+    }
+    return picked.sorted().toIntArray()
 }
 
 /** Columns 模式下广告的形态：默认卡片，远程可切单列 Banner。 */
 fun HomeFeedAdsConfig.columnsFormat(): InlineAdFormat =
     if (columnsUseBanner == true) InlineAdFormat.BANNER else InlineAdFormat.CARD
 
+private fun HomeFeedAdsConfig.isListTypeAllowed(listType: ListItemType): Boolean {
+    val listTypes = listTypes
+    if (listTypes != null) return listType.id in listTypes
+    return listType != ListItemType.NOTE
+}
+
 /**
  * 组合层统一门控：渠道支持 + 总开关 + tab 白名单（默认排除笔记） + 隐私协议已同意 +
- * 稳定分桶灰度命中 + VIP 免广告。
- * 调用处不使用 remember 缓存结果，配置下发或页面重组时实时读取最新隐私/VIP 状态。
+ * 稳定分桶灰度命中 + VIP 免广告（默认开启，vipFree=false 可显式关闭）。
  */
-fun isInlineAdsAllowed(
+private fun isInlineAdsAllowed(
     config: HomeFeedAdsConfig?,
     controller: InlineAdController,
     listType: ListItemType,
     format: InlineAdFormat,
     rolloutBucket: Int,
+    vipLevel: Int,
 ): Boolean {
     if (config == null || config.enabled != true) return false
     if (!controller.isSupported) return false
     if (controller.unitIdFor(format, config) == null) return false
     if (CoreUtils.isShowPrivacyPolicyDialog()) return false
-    val listTypes = config.listTypes
-    if (listTypes != null) {
-        if (listType.id !in listTypes) return false
-    } else if (listType == ListItemType.NOTE) {
-        return false
-    }
+    if (!config.isListTypeAllowed(listType)) return false
     val rollout = config.effectiveRolloutPercent()
     if (rollout <= 0 || (rollout < 100 && rolloutBucket >= rollout)) return false
-    if (config.vipFree == true && TokenStorage.getUserVipLevel() > 0) return false
+    if (config.vipFree != false && vipLevel > 0) return false
     return true
 }
 
 /** 本机稳定的灰度分桶（0~99），进程内内存缓存 + 首次读 SharedPreferences 同步持久化。 */
-fun inlineAdRolloutBucket(context: Context): Int {
+private fun inlineAdRolloutBucket(context: Context): Int {
     rolloutBucketMemoryCache.get()?.let { return it }
     return synchronized(rolloutBucketMemoryCache) {
         rolloutBucketMemoryCache.get()?.let { return@synchronized it }
@@ -189,20 +193,78 @@ fun inlineAdRolloutBucket(context: Context): Int {
 }
 
 @Composable
-fun rememberInlineAdController(): InlineAdController {
-    val context = LocalContext.current.applicationContext
-    return remember {
-        EntryPointAccessors.fromApplication(context, InlineAdsEntryPoint::class.java)
-            .inlineAdController()
-    }
-}
-
-@Composable
-fun rememberHomeFeedAdsConfig(): HomeFeedAdsConfig? {
+private fun rememberHomeFeedAdsConfig(): HomeFeedAdsConfig? {
     val config by produceState(initialValue = RemoteConfigStorage.getRemoteConfig().homeFeedAds) {
         RemoteConfigStorage.rulesChanged.collect {
             value = RemoteConfigStorage.getRemoteConfig().homeFeedAds
         }
     }
     return config
+}
+
+/** 首页内嵌广告一次组装的完整门控结果；enabled=false 时 controller 与 unitId 均为 null。 */
+class InlineAdsGate internal constructor(
+    val enabled: Boolean,
+    val config: HomeFeedAdsConfig?,
+    val controller: InlineAdController?,
+    val format: InlineAdFormat,
+    val unitId: String?,
+    val showVipPromo: Boolean,
+)
+
+/**
+ * 统一广告门控入口（胶囊/网格与瀑布流共用）：
+ * 广告关闭、灰度为 0、未过隐私协议或已是 VIP 时，提前短路返回 enabled=false，
+ * 不实例化控制器、不读分桶 SharedPreferences、不订阅额外状态；仅全量放量(rollout=100)不读分桶。
+ */
+@Composable
+fun rememberInlineAdsGate(
+    listType: ListItemType,
+    formatSelector: (HomeFeedAdsConfig?) -> InlineAdFormat,
+): InlineAdsGate {
+    val context = LocalContext.current.applicationContext
+    val config = rememberHomeFeedAdsConfig()
+    val format = formatSelector(config)
+    val vipLevel = LocalLoginState.current.vipLevel
+    val rolloutPercent = config?.effectiveRolloutPercent() ?: 0
+    val preAllowed = config?.enabled == true &&
+        rolloutPercent > 0 &&
+        (config.vipFree == false || vipLevel <= 0) &&
+        config.isListTypeAllowed(listType) &&
+        !CoreUtils.isShowPrivacyPolicyDialog()
+
+    val controller = remember(preAllowed) {
+        if (!preAllowed) {
+            null
+        } else {
+            EntryPointAccessors.fromApplication(context, InlineAdsEntryPoint::class.java)
+                .inlineAdController()
+        }
+    }
+    val unitId = if (controller != null && config != null) {
+        val bucket = if (rolloutPercent in 1..99) inlineAdRolloutBucket(context) else 0
+        if (isInlineAdsAllowed(config, controller, listType, format, bucket, vipLevel)) {
+            controller.unitIdFor(format, config)
+        } else {
+            null
+        }
+    } else {
+        null
+    }
+    val enabled = unitId != null
+
+    val lastController = remember { AtomicReference<InlineAdController?>(null) }
+    if (controller != null) lastController.set(controller)
+    LaunchedEffect(enabled, controller) {
+        if (!enabled) lastController.get()?.releaseDetached()
+    }
+
+    return InlineAdsGate(
+        enabled = enabled,
+        config = if (enabled) config else null,
+        controller = if (enabled) controller else null,
+        format = format,
+        unitId = unitId,
+        showVipPromo = enabled && config?.vipFree != false && vipLevel <= 0,
+    )
 }

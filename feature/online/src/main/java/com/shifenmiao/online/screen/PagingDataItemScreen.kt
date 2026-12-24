@@ -104,10 +104,7 @@ import com.wanbaohe.ads.InlineAdRequest
 import com.wanbaohe.ads.InlineFeedEntry
 import com.wanbaohe.ads.buildInlineFeedEntries
 import com.wanbaohe.ads.columnsFormat
-import com.wanbaohe.ads.inlineAdRolloutBucket
-import com.wanbaohe.ads.isInlineAdsAllowed
-import com.wanbaohe.ads.rememberHomeFeedAdsConfig
-import com.wanbaohe.ads.rememberInlineAdController
+import com.wanbaohe.ads.rememberInlineAdsGate
 import com.shifenmiao.online.ui.itemGridContentPadding
 import com.shifenmiao.online.ui.itemGridSpec
 import com.shifenmiao.online.ui.aiCreateActionFor
@@ -659,30 +656,24 @@ private fun ItemGrid(
     }
     PinListToNewestHead(headPin, gridState, pagingItems, itemListComponent, listType, chipCategoryId)
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
-    val adController = rememberInlineAdController()
-    val adConfig = rememberHomeFeedAdsConfig()
-    val adRolloutBucket = inlineAdRolloutBucket(context)
-    val columnAdFormat = adConfig?.columnsFormat() ?: InlineAdFormat.CARD
-    val columnAdsEnabled = isInlineAdsAllowed(
-        config = adConfig,
-        controller = adController,
+    val adGate = rememberInlineAdsGate(
         listType = listType,
-        format = columnAdFormat,
-        rolloutBucket = adRolloutBucket,
+        formatSelector = { it?.columnsFormat() ?: InlineAdFormat.CARD },
     )
     val feedEntries = remember(
         pagingItems.itemCount,
-        columnAdsEnabled,
-        adConfig,
+        adGate.enabled,
+        adGate.config,
     ) {
-        val cfg = adConfig
-        if (columnAdsEnabled && cfg != null) {
+        val cfg = adGate.config
+        if (adGate.enabled && cfg != null) {
             cfg.buildInlineFeedEntries(pagingItems.itemCount)
         } else {
             List(pagingItems.itemCount) { InlineFeedEntry.Item(it) }
         }
     }
-    val columnAdUnitId = adConfig?.let { adController.unitIdFor(columnAdFormat, it) }
+    val columnAdFormat = adGate.format
+    val columnAdUnitId = adGate.unitId
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridSpec = itemGridSpec(listStyle, maxWidth)
         LazyVerticalStaggeredGrid(
@@ -722,18 +713,20 @@ private fun ItemGrid(
                         }
                     }
                     is InlineFeedEntry.Ad -> {
-                        if (columnAdUnitId != null) {
-                            adController.Render(
+                        val controller = adGate.controller
+                        val unitId = columnAdUnitId
+                        if (controller != null && unitId != null) {
+                            controller.Render(
                                 request = InlineAdRequest(
-                                    key = "home_${listType.id}_${columnAdFormat}_${columnAdUnitId}_${entry.ordinal}",
+                                    key = "home_${listType.id}_${columnAdFormat}_${unitId}_${entry.ordinal}",
                                     format = columnAdFormat,
-                                    unitId = columnAdUnitId,
+                                    unitId = unitId,
                                     widthDp = gridSpec.columnWidth.value,
                                     heightDp = if (columnAdFormat == InlineAdFormat.BANNER) 64f else 200f,
+                                    showVipPromo = adGate.showVipPromo,
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.large)
                                     .animateItem(),
                             )
                         }

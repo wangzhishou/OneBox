@@ -39,6 +39,8 @@ data class InlineAdRequest(
     val unitId: String,
     val widthDp: Float,
     val heightDp: Float,
+    /** 是否在广告卡片下方展示「成为会员，免除广告」小字入口（仅广告实际展示时出现）。 */
+    val showVipPromo: Boolean = false,
 )
 
 /**
@@ -63,4 +65,7 @@ interface InlineAdController {
      */
     @Composable
     fun Render(request: InlineAdRequest, modifier: Modifier = Modifier)
+
+    /** 释放已脱离窗口的广告缓存（广告总开关关闭、VIP 生效等场景调用），不影响仍在屏上的广告。 */
+    fun releaseDetached() = Unit
 }
