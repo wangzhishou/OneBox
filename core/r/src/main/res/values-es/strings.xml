@@ -1502,7 +1502,7 @@
     <string name="vip_level_0_name">Novato</string>
     <string name="vip_level_0_desc">Acaba de llegar: comienza tu viaje</string>
     <string name="vip_level_1_name">Aprendiz</string>
-    <string name="vip_level_1_desc">Probando las aguas, explorando OneBox</string>
+    <string name="vip_level_1_desc">Cualquier recarga activa la membresía y elimina los anuncios del feed para siempre</string>
     <string name="vip_level_2_name">Principiante</string>
     <string name="vip_level_2_desc">Encontrando tu camino, descubriendo más</string>
     <string name="vip_level_3_name">Intermedio</string>

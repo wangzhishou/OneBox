@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">Hiện tại</string>
     <string name="vip_level_required_amount">≥%1$d yên</string>
+    <string name="vip_level_any_recharge">Số tiền bất kỳ</string>
+    <string name="vip_level_any_recharge_progress">Nạp bất kỳ số tiền nào để trở thành hội viên và tắt vĩnh viễn quảng cáo trong bảng tin</string>
+    <string name="vip_level_ad_free_banner_title">Đặc quyền hội viên · Bỏ quảng cáo</string>
+    <string name="vip_level_ad_free_banner_desc">Nạp bất kỳ số tiền nào để làm hội viên và gỡ vĩnh viễn quảng cáo bảng tin</string>
 </resources>

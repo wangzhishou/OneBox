@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">현재</string>
     <string name="vip_level_required_amount">≥¥%1$d</string>
+    <string name="vip_level_any_recharge">원하는 금액</string>
+    <string name="vip_level_any_recharge_progress">원하는 금액을 충전하면 회원이 되어 피드 광고를 영구적으로 제거할 수 있습니다</string>
+    <string name="vip_level_ad_free_banner_title">회원 혜택 · 광고 없는 피드</string>
+    <string name="vip_level_ad_free_banner_desc">원하는 금액을 충전해 회원이 되고 피드 광고를 평생 없애세요</string>
 </resources>

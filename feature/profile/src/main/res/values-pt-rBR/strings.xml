@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">Atual</string>
     <string name="vip_level_required_amount">≥¥%1$d</string>
+    <string name="vip_level_any_recharge">Qualquer valor</string>
+    <string name="vip_level_any_recharge_progress">Recarregue qualquer valor para se tornar membro e remover os anúncios do feed para sempre</string>
+    <string name="vip_level_ad_free_banner_title">Benefício de membro · Sem anúncios</string>
+    <string name="vip_level_ad_free_banner_desc">Recarregue qualquer valor para se tornar membro e remover os anúncios do feed definitivamente</string>
 </resources>

@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">الحالي</string>
     <string name="vip_level_required_amount">⁦≥¥%1$d⁩</string>
+    <string name="vip_level_any_recharge">أي مبلغ</string>
+    <string name="vip_level_any_recharge_progress">اشحن أي مبلغ لتصبح عضوًا وتستمتع بإلغاء إعلانات الخلاصة مدى الحياة</string>
+    <string name="vip_level_ad_free_banner_title">ميزة العضو · إزالة إعلانات الخلاصة</string>
+    <string name="vip_level_ad_free_banner_desc">اشحن أي مبلغ لتصبح عضوًا وتُزِل إعلانات الخلاصة نهائيًا</string>
 </resources>

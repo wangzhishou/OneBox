@@ -1501,7 +1501,7 @@
     <string name="vip_level_0_name">Baguhan</string>
     <string name="vip_level_0_desc">Kakadating lang — simulan ang iyong paglalakbay</string>
     <string name="vip_level_1_name">Aprendis</string>
-    <string name="vip_level_1_desc">Sinusubukan ang tubig, ginagalugad ang OneBox</string>
+    <string name="vip_level_1_desc">Anumang reload ay nagbubukas ng membership at ad-free feed magpakailanman</string>
     <string name="vip_level_2_name">Nagsisimula</string>
     <string name="vip_level_2_desc">Hinahanap ang daan, natutuklasan ang higit pa</string>
     <string name="vip_level_3_name">Intermediate</string>

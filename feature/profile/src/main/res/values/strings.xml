@@ -22,4 +22,8 @@
     <!-- VIP levels -->
     <string name="vip_level_current_tag">Current</string>
     <string name="vip_level_required_amount">≥¥%1$d</string>
+    <string name="vip_level_any_recharge">Any amount</string>
+    <string name="vip_level_any_recharge_progress">Recharge any amount to become a member and enjoy lifetime ad-free feed</string>
+    <string name="vip_level_ad_free_banner_title">Member perk · Remove feed ads</string>
+    <string name="vip_level_ad_free_banner_desc">Recharge any amount to become a member and remove feed ads forever</string>
 </resources>

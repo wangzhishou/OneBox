@@ -1502,7 +1502,7 @@
     <string name="vip_level_0_name">一般</string>
     <string name="vip_level_0_desc">ようこそ、旅を始めましょう</string>
     <string name="vip_level_1_name">見習い</string>
-    <string name="vip_level_1_desc">OneBoxを探索中</string>
+    <string name="vip_level_1_desc">少額のチャージでメンバー登録とフィード広告の永久非表示が有効になります</string>
     <string name="vip_level_2_name">初心者</string>
     <string name="vip_level_2_desc">道を見つけ、さらに発見中</string>
     <string name="vip_level_3_name">中級者</string>

@@ -63,27 +63,40 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.profile.ui.AboutGlassCard
 import com.wanbaohe.profile.ui.AboutSectionTitle
+import java.math.BigDecimal
 
 
 data class VipLevelInfo(
     val level: Int,
     val nameRes: Int,
     val descRes: Int,
-    val requiredAmount: Int,
+    val requiredAmount: Double,
 )
 
 val vipLevelList: List<VipLevelInfo> = listOf(
-    VipLevelInfo(0, R.string.vip_level_0_name, R.string.vip_level_0_desc, 0),
-    VipLevelInfo(1, R.string.vip_level_1_name, R.string.vip_level_1_desc, 100),
-    VipLevelInfo(2, R.string.vip_level_2_name, R.string.vip_level_2_desc, 200),
-    VipLevelInfo(3, R.string.vip_level_3_name, R.string.vip_level_3_desc, 300),
-    VipLevelInfo(4, R.string.vip_level_4_name, R.string.vip_level_4_desc, 400),
-    VipLevelInfo(5, R.string.vip_level_5_name, R.string.vip_level_5_desc, 500),
-    VipLevelInfo(6, R.string.vip_level_6_name, R.string.vip_level_6_desc, 600),
-    VipLevelInfo(7, R.string.vip_level_7_name, R.string.vip_level_7_desc, 700),
-    VipLevelInfo(8, R.string.vip_level_8_name, R.string.vip_level_8_desc, 800),
-    VipLevelInfo(9, R.string.vip_level_9_name, R.string.vip_level_9_desc, 900),
+    VipLevelInfo(0, R.string.vip_level_0_name, R.string.vip_level_0_desc, 0.0),
+    VipLevelInfo(1, R.string.vip_level_1_name, R.string.vip_level_1_desc, 0.01),
+    VipLevelInfo(2, R.string.vip_level_2_name, R.string.vip_level_2_desc, 6.0),
+    VipLevelInfo(3, R.string.vip_level_3_name, R.string.vip_level_3_desc, 30.0),
+    VipLevelInfo(4, R.string.vip_level_4_name, R.string.vip_level_4_desc, 100.0),
+    VipLevelInfo(5, R.string.vip_level_5_name, R.string.vip_level_5_desc, 300.0),
+    VipLevelInfo(6, R.string.vip_level_6_name, R.string.vip_level_6_desc, 600.0),
+    VipLevelInfo(7, R.string.vip_level_7_name, R.string.vip_level_7_desc, 1200.0),
+    VipLevelInfo(8, R.string.vip_level_8_name, R.string.vip_level_8_desc, 3000.0),
+    VipLevelInfo(9, R.string.vip_level_9_name, R.string.vip_level_9_desc, 6000.0),
 )
+
+internal fun formatVipRechargeAmount(amount: Double): String =
+    BigDecimal.valueOf(amount).stripTrailingZeros().toPlainString()
+
+internal fun vipProgressFraction(currentLevel: Int, totalRecharged: Double): Float {
+    if (currentLevel <= 0) return if (totalRecharged >= 0.01) 1f else 0f
+    val currentRequired = vipLevelList.getOrNull(currentLevel)?.requiredAmount ?: 0.0
+    val nextRequired = vipLevelList.getOrNull(currentLevel + 1)?.requiredAmount ?: return 1f
+    val range = nextRequired - currentRequired
+    if (range <= 0.0) return 1f
+    return ((totalRecharged - currentRequired) / range).coerceIn(0.0, 1.0).toFloat()
+}
 
 @Composable
 fun VipLevelScreen(
@@ -117,7 +130,7 @@ fun VipLevelScreen(
             }
 
             // Progress to next level
-            if (currentLevel < 9) {
+            if (currentLevel < vipLevelList.last().level) {
                 item(key = "progress", contentType = "progress") {
                     VipProgressCard(
                         currentLevel = currentLevel,
@@ -221,7 +234,7 @@ private fun VipCurrentLevelCard(
             Text(
                 text = stringResource(
                     R.string.vip_level_recharge_from_zero,
-                    String.format("%.0f", totalRecharged)
+                    formatVipRechargeAmount(totalRecharged)
                 ),
                 style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.primary,
@@ -238,14 +251,9 @@ private fun VipProgressCard(
 ) {
     val nextLevel = currentLevel + 1
     val nextLevelInfo = vipLevelList.getOrNull(nextLevel) ?: vipLevelList.last()
-    val currentRequired = vipLevelList.getOrNull(currentLevel)?.requiredAmount ?: 0
     val nextRequired = nextLevelInfo.requiredAmount
 
-    val progress = remember(totalRecharged, currentRequired, nextRequired) {
-        val range = (nextRequired - currentRequired).toDouble()
-        if (range <= 0) 1f
-        else ((totalRecharged - currentRequired) / range).coerceIn(0.0, 1.0).toFloat()
-    }
+    val progress = vipProgressFraction(currentLevel, totalRecharged)
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
@@ -297,10 +305,14 @@ private fun VipProgressCard(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = stringResource(
-                    R.string.vip_level_next_level_progress,
-                    String.format("%.0f", remaining)
-                ),
+                text = if (currentLevel == 0) {
+                    stringResource(com.wanbaohe.profile.R.string.vip_level_any_recharge_progress)
+                } else {
+                    stringResource(
+                        R.string.vip_level_next_level_progress,
+                        formatVipRechargeAmount(remaining)
+                    )
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -404,8 +416,14 @@ private fun VipLevelItem(
             Spacer(modifier = Modifier.width(8.dp))
 
             Text(
-                text = if (levelInfo.requiredAmount == 0) stringResource(R.string.price_free)
-                else stringResource(com.wanbaohe.profile.R.string.vip_level_required_amount, levelInfo.requiredAmount),
+                text = when (levelInfo.level) {
+                    0 -> stringResource(R.string.price_free)
+                    1 -> stringResource(com.wanbaohe.profile.R.string.vip_level_any_recharge)
+                    else -> stringResource(
+                        com.wanbaohe.profile.R.string.vip_level_required_amount,
+                        levelInfo.requiredAmount.toInt(),
+                    )
+                },
                 style = MaterialTheme.typography.labelMediumEmphasized,
                 color = if (isUnlocked) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,

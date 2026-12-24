@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">Aktuell</string>
     <string name="vip_level_required_amount">≥¥%1$d</string>
+    <string name="vip_level_any_recharge">Beliebiger Betrag</string>
+    <string name="vip_level_any_recharge_progress">Lade beliebig viel Guthaben auf, um Mitglied zu werden und Feed-Werbung dauerhaft zu entfernen</string>
+    <string name="vip_level_ad_free_banner_title">Mitgliedervorteil · Keine Feed-Werbung</string>
+    <string name="vip_level_ad_free_banner_desc">Lade beliebig viel Guthaben auf und entferne Feed-Werbung dauerhaft</string>
 </resources>

@@ -59,7 +59,7 @@ data class HomeFeedAdsConfig(
     val interval: Int? = null,
     /** 单个列表页最多展示广告条数（1 条时紧贴主列表末尾，多条从末尾往上按 interval 间隔排布），默认 2。 */
     val maxAds: Int? = null,
-    /** VIP（vipLevel > 0）用户免看主列表广告；默认 true（null 视为开启），显式传 false 才不启用。 */
+    /** 会员/任意充值用户（vipLevel > 0 或累计充值 > 0）免看主列表广告；默认 true，显式传 false 才不启用。 */
     val vipFree: Boolean? = null,
     /** Columns（多列瀑布流）是否也改用单列 Banner 样式；默认 false（使用单列卡片广告）。 */
     val columnsUseBanner: Boolean? = null,

@@ -120,6 +120,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
@@ -529,7 +530,15 @@ fun ColumnScope.BuyCoffeeBody(
                             .fillMaxWidth()
                             .padding(horizontal = AppTheme.dimens.paddingNormal),
                     )
-                    if (loginState.isLogin && loginState.vipLevel < vipLevelList.last().level) {
+                    if (loginState.vipLevel == 0) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        VipAdFreeMemberBanner(
+                            onClick = onNavigateToVipLevel,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = AppTheme.dimens.paddingNormal),
+                        )
+                    } else if (loginState.isLogin && loginState.vipLevel < vipLevelList.last().level) {
                         Spacer(modifier = Modifier.height(12.dp))
                         PaidVipProgressBar(
                             currentLevel = loginState.vipLevel,
@@ -752,6 +761,59 @@ private fun PointsSectionHeader(
     }
 }
 
+/** 国内/Google 付费区顶部的会员免广告引导条: VIP0(含未登录)可见, 说明任意充值即永久免广告 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun VipAdFreeMemberBanner(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .glassRegular(
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            )
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .glassBackground(
+                    style = GlassStyle.Medium,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = CircleShape,
+                    borderWidth = 0.dp,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkspacePremium,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(id = com.wanbaohe.profile.R.string.vip_level_ad_free_banner_title),
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = stringResource(id = com.wanbaohe.profile.R.string.vip_level_ad_free_banner_desc),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /** 付费区顶部的紧凑 VIP 升级进度提示条: 强化付费独有的 VIP 升级价值 */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -762,13 +824,8 @@ private fun PaidVipProgressBar(
     modifier: Modifier = Modifier,
 ) {
     val nextLevel = currentLevel + 1
-    val currentRequired = vipLevelList.getOrNull(currentLevel)?.requiredAmount ?: 0
     val nextRequired = vipLevelList.getOrNull(nextLevel)?.requiredAmount ?: return
-    val progress = remember(totalRecharged, currentRequired, nextRequired) {
-        val range = (nextRequired - currentRequired).toDouble()
-        if (range <= 0) 1f
-        else ((totalRecharged - currentRequired) / range).coerceIn(0.0, 1.0).toFloat()
-    }
+    val progress = vipProgressFraction(currentLevel, totalRecharged)
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
@@ -800,10 +857,14 @@ private fun PaidVipProgressBar(
             )
         }
         Text(
-            text = stringResource(
-                id = R.string.vip_level_next_level_progress,
-                String.format("%.0f", remaining),
-            ),
+            text = if (currentLevel == 0) {
+                stringResource(id = com.wanbaohe.profile.R.string.vip_level_any_recharge_progress)
+            } else {
+                stringResource(
+                    id = R.string.vip_level_next_level_progress,
+                    formatVipRechargeAmount(remaining),
+                )
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 2,

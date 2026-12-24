@@ -2,4 +2,8 @@
 <resources>
     <string name="vip_level_current_tag">Bieżący</string>
     <string name="vip_level_required_amount">≥ CNY %1$d</string>
+    <string name="vip_level_any_recharge">Dowolna kwota</string>
+    <string name="vip_level_any_recharge_progress">Doładuj dowolną kwotę, aby zostać członkiem i na zawsze usunąć reklamy z kanału</string>
+    <string name="vip_level_ad_free_banner_title">Korzyść członka · Bez reklam</string>
+    <string name="vip_level_ad_free_banner_desc">Doładuj dowolną kwotę, aby zostać członkiem i trwale pozbyć się reklam z kanału</string>
 </resources>

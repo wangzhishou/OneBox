@@ -1501,7 +1501,7 @@
     <string name="vip_level_0_name">Новичок</string>
     <string name="vip_level_0_desc">Только прибыл — начните свой путь</string>
     <string name="vip_level_1_name">Ученик</string>
-    <string name="vip_level_1_desc">Пробует силы, исследует OneBox</string>
+    <string name="vip_level_1_desc">Любое пополнение даёт статус участника и навсегда отключает рекламу в ленте</string>
     <string name="vip_level_2_name">Начинающий</string>
     <string name="vip_level_2_desc">Находит свой путь, открывает больше возможностей</string>
     <string name="vip_level_3_name">Средний</string>

@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">Mevcut</string>
     <string name="vip_level_required_amount">≥¥%1$d</string>
+    <string name="vip_level_any_recharge">İstediğin tutar</string>
+    <string name="vip_level_any_recharge_progress">Üye olmak ve akış reklamlarını kalıcı olarak kaldırmak için istediğin tutarda bakiye yükle</string>
+    <string name="vip_level_ad_free_banner_title">Üyelik avantajı · Reklamsız akış</string>
+    <string name="vip_level_ad_free_banner_desc">İstediğin tutarda bakiye yükleyerek üye ol ve akış reklamlarını sonsuza dek kaldır</string>
 </resources>

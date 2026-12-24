@@ -2,4 +2,8 @@
 <resources>
     <string name="vip_level_current_tag">Поточний</string>
     <string name="vip_level_required_amount">≥ CNY %1$d</string>
+    <string name="vip_level_any_recharge">Будь-яка сума</string>
+    <string name="vip_level_any_recharge_progress">Поповніть баланс на будь-яку суму, щоб стати учасником і назавжди прибрати рекламу в стрічці</string>
+    <string name="vip_level_ad_free_banner_title">Перевага учасника · Без реклами</string>
+    <string name="vip_level_ad_free_banner_desc">Поповніть баланс на будь-яку суму та назавжди приберіть рекламу в стрічці</string>
 </resources>

@@ -156,7 +156,7 @@ private fun HomeFeedAdsConfig.isListTypeAllowed(listType: ListItemType): Boolean
 
 /**
  * 组合层统一门控：渠道支持 + 总开关 + tab 白名单（默认排除笔记） + 隐私协议已同意 +
- * 稳定分桶灰度命中 + VIP 免广告（默认开启，vipFree=false 可显式关闭）。
+ * 稳定分桶灰度命中 + 会员/任意充值免广告（默认开启，vipFree=false 可显式关闭）。
  */
 private fun isInlineAdsAllowed(
     config: HomeFeedAdsConfig?,
@@ -165,6 +165,7 @@ private fun isInlineAdsAllowed(
     format: InlineAdFormat,
     rolloutBucket: Int,
     vipLevel: Int,
+    totalRechargeAmount: Double,
 ): Boolean {
     if (config == null || config.enabled != true) return false
     if (!controller.isSupported) return false
@@ -173,9 +174,12 @@ private fun isInlineAdsAllowed(
     if (!config.isListTypeAllowed(listType)) return false
     val rollout = config.effectiveRolloutPercent()
     if (rollout <= 0 || (rollout < 100 && rolloutBucket >= rollout)) return false
-    if (config.vipFree != false && vipLevel > 0) return false
+    if (config.vipFree != false && hasAdFreeMembership(vipLevel, totalRechargeAmount)) return false
     return true
 }
+
+private fun hasAdFreeMembership(vipLevel: Int, totalRechargeAmount: Double): Boolean =
+    vipLevel > 0 || totalRechargeAmount > 0.0
 
 /** 本机稳定的灰度分桶（0~99），进程内内存缓存 + 首次读 SharedPreferences 同步持久化。 */
 private fun inlineAdRolloutBucket(context: Context): Int {
@@ -225,11 +229,12 @@ fun rememberInlineAdsGate(
     val context = LocalContext.current.applicationContext
     val config = rememberHomeFeedAdsConfig()
     val format = formatSelector(config)
-    val vipLevel = LocalLoginState.current.vipLevel
+    val loginState = LocalLoginState.current
+    val hasMembership = hasAdFreeMembership(loginState.vipLevel, loginState.totalRechargeAmount)
     val rolloutPercent = config?.effectiveRolloutPercent() ?: 0
     val preAllowed = config?.enabled == true &&
         rolloutPercent > 0 &&
-        (config.vipFree == false || vipLevel <= 0) &&
+        (config.vipFree == false || !hasMembership) &&
         config.isListTypeAllowed(listType) &&
         !CoreUtils.isShowPrivacyPolicyDialog()
 
@@ -243,7 +248,12 @@ fun rememberInlineAdsGate(
     }
     val unitId = if (controller != null && config != null) {
         val bucket = if (rolloutPercent in 1..99) inlineAdRolloutBucket(context) else 0
-        if (isInlineAdsAllowed(config, controller, listType, format, bucket, vipLevel)) {
+        if (
+            isInlineAdsAllowed(
+                config, controller, listType, format, bucket,
+                loginState.vipLevel, loginState.totalRechargeAmount,
+            )
+        ) {
             controller.unitIdFor(format, config)
         } else {
             null
@@ -265,6 +275,6 @@ fun rememberInlineAdsGate(
         controller = if (enabled) controller else null,
         format = format,
         unitId = unitId,
-        showVipPromo = enabled && config?.vipFree != false && vipLevel <= 0,
+        showVipPromo = enabled && config?.vipFree != false && !hasMembership,
     )
 }

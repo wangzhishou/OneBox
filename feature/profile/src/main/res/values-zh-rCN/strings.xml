@@ -22,4 +22,8 @@
     <!-- 会员等级 -->
     <string name="vip_level_current_tag">当前</string>
     <string name="vip_level_required_amount">≥%1$d元</string>
+    <string name="vip_level_any_recharge">任意充值</string>
+    <string name="vip_level_any_recharge_progress">充值任意金额即可成为会员，永久免除信息流广告</string>
+    <string name="vip_level_ad_free_banner_title">会员专享 · 永久免除广告</string>
+    <string name="vip_level_ad_free_banner_desc">任意充值即可成为会员，免除全部信息流广告</string>
 </resources>

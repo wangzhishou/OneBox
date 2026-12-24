@@ -1783,7 +1783,7 @@
     <string name="vip_level_0_name">Przechodzień</string>
     <string name="vip_level_0_desc">Nowy tutaj, rozpocznij swoją podróż</string>
     <string name="vip_level_1_name">Początkujący uczeń</string>
-    <string name="vip_level_1_desc">Pierwsze kroki z OneBox</string>
+    <string name="vip_level_1_desc">Każde doładowanie odblokowuje członkostwo i trwale usuwa reklamy z kanału</string>
     <string name="vip_level_2_name">Początkujący</string>
     <string name="vip_level_2_desc">Coraz lepiej, odkrywaj więcej możliwości</string>
     <string name="vip_level_3_name">Pierwsze sukcesy</string>

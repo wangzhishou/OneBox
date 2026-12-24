@@ -1663,7 +1663,7 @@
     <string name="vip_level_0_name">Passant</string>
     <string name="vip_level_0_desc">Nouveau venu, commencez votre voyage</string>
     <string name="vip_level_1_name">Apprenti débutant</string>
-    <string name="vip_level_1_desc">Premiers pas, découvrez OneBox</string>
+    <string name="vip_level_1_desc">Toute recharge débloque l’adhésion et supprime définitivement les pubs du fil</string>
     <string name="vip_level_2_name">Premier aperçu</string>
     <string name="vip_level_2_desc">Progressez, explorez plus de possibilités</string>
     <string name="vip_level_3_name">Premiers succès</string>

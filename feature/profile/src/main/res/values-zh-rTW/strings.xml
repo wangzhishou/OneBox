@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">目前</string>
     <string name="vip_level_required_amount">≥%1$d元</string>
+    <string name="vip_level_any_recharge">任意充值</string>
+    <string name="vip_level_any_recharge_progress">充值任意金額即可成為會員，永久免除資訊流廣告</string>
+    <string name="vip_level_ad_free_banner_title">會員專享 · 永久免除廣告</string>
+    <string name="vip_level_ad_free_banner_desc">任意充值即可成為會員，免除全部資訊流廣告</string>
 </resources>

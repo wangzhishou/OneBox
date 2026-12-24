@@ -21,4 +21,8 @@
 <resources>
     <string name="vip_level_current_tag">वर्तमान</string>
     <string name="vip_level_required_amount">≥¥%1$d</string>
+    <string name="vip_level_any_recharge">कोई भी राशि</string>
+    <string name="vip_level_any_recharge_progress">सदस्य बनने और फ़ीड विज्ञापन हमेशा के लिए हटाने के लिए कोई भी राशि रिचार्ज करें</string>
+    <string name="vip_level_ad_free_banner_title">सदस्य सुविधा · विज्ञापन मुक्त फ़ीड</string>
+    <string name="vip_level_ad_free_banner_desc">कोई भी राशि रिचार्ज करें और सदस्य बनकर फ़ीड विज्ञापन हमेशा के लिए हटाएँ</string>
 </resources>
