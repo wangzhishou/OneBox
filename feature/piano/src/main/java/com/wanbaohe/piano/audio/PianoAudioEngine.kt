@@ -266,14 +266,17 @@ class PianoAudioEngine {
 
         val freq = PianoTheory.frequencyHz(midi)
         val activeTimbre = timbre
+        val isRetrigger = target.active && target.midi == midi
         target.active = true
         target.midi = midi
         target.velocity = velocity
         target.timbre = activeTimbre
         target.freq = freq
         target.phaseInc = TWO_PI * freq / SAMPLE_RATE
-        // Keep phase continuous on fast retrigger to reduce click
-        if (target.env < 0.02f) {
+        // Keep phase continuous on fast retrigger to avoid click, while dipping env so rapid taps attack clearly
+        if (isRetrigger) {
+            target.env = minOf(target.env, 0.20f)
+        } else if (target.env < 0.02f) {
             target.phase = 0.0
             target.phase2 = 0.0
         }
@@ -581,7 +584,7 @@ class PianoAudioEngine {
         const val SAMPLE_RATE = 44100
         const val WAVEFORM_SIZE = 128
         private const val BUFFER_FRAMES = 256
-        private const val MAX_VOICES = 24
+        private const val MAX_VOICES = 32
         private const val TWO_PI = 2.0 * PI
 
         private const val CMD_NOTE_ON = 1

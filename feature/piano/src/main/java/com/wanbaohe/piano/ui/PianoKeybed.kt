@@ -18,13 +18,14 @@ package com.wanbaohe.piano.ui
 
 import android.graphics.Paint
 import android.graphics.Typeface
-import android.view.MotionEvent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -36,7 +37,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.piano.model.KeyLabelMode
@@ -47,12 +50,11 @@ import com.wanbaohe.piano.model.PianoTheory
  *
  * Key craft decisions:
  * - Wrapped in [SoundEffectOnInteraction] (enabled = false) so Android never plays tap clicks over notes.
- * - True 10-finger multi-touch + smooth glissando sliding between keys via [pointerInteropFilter].
+ * - True 10-finger multi-touch + smooth glissando sliding between keys via [pointerInput].
  * - Vertical touch velocity: striking lower on a key produces a fuller, brighter attack.
  * - 100% theme-adaptive Material 3 tonal shading (no harsh #FFFFFF / #000000 flat rectangles).
  * - Refined key depth: subtle fallboard shadow, chamfered black-key top face, pressed glow crest.
  */
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun PianoKeybed(
     startOctave: Int,
@@ -126,8 +128,11 @@ fun PianoKeybed(
     }
     val whiteCount = whiteMidis.size.coerceAtLeast(1)
 
-    // Pre-allocated pointer->midi map for zero-churn multi-touch tracking
-    val pointerMidis = remember(startMidi, endMidiInclusive) { HashMap<Int, Int>(12) }
+    val currentOnNoteOn by rememberUpdatedState(onNoteOn)
+    val currentOnNoteOff by rememberUpdatedState(onNoteOff)
+
+    // Pre-allocated pointerId->midi map for zero-churn multi-touch tracking
+    val pointerMidis = remember(startMidi, endMidiInclusive) { HashMap<Long, Int>(12) }
 
     // Reusable native Paint for crisp etched key labels
     val whiteLabelPaint = remember {
@@ -176,67 +181,94 @@ fun PianoKeybed(
         return 0.44f + norm * 0.52f
     }
 
+    val hostView = LocalView.current
+
     SoundEffectOnInteraction(enabled = false) {
         Canvas(
             modifier = modifier
                 .fillMaxSize()
-                .pointerInteropFilter { event ->
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN,
-                        MotionEvent.ACTION_POINTER_DOWN -> {
-                            val pIdx = event.actionIndex
-                            val pId = event.getPointerId(pIdx)
-                            val x = event.getX(pIdx)
-                            val y = event.getY(pIdx)
-                            val midi = hitTestMidi(x, y)
-                            if (midi != null) {
-                                pointerMidis[pId] = midi
-                                onNoteOn(midi, velocityFromY(y))
-                            }
-                            true
-                        }
+                .systemGestureExclusion()
+                .pointerInput(startMidi, endMidiInclusive) {
+                    val activePointerIds = HashSet<Long>(12)
+                    val stalePointerIds = ArrayList<Long>(8)
+                    try {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                activePointerIds.clear()
 
-                        MotionEvent.ACTION_MOVE -> {
-                            for (pIdx in 0 until event.pointerCount) {
-                                val pId = event.getPointerId(pIdx)
-                                val x = event.getX(pIdx)
-                                val y = event.getY(pIdx)
-                                val newMidi = hitTestMidi(x, y)
-                                val oldMidi = pointerMidis[pId]
-                                if (newMidi != oldMidi) {
-                                    if (oldMidi != null && pointerMidis.count { it.key != pId && it.value == oldMidi } == 0) {
-                                        onNoteOff(oldMidi)
-                                    }
-                                    if (newMidi != null) {
-                                        pointerMidis[pId] = newMidi
-                                        onNoteOn(newMidi, velocityFromY(y))
+                                for (change in event.changes) {
+                                    val pId = change.id.value
+                                    val isPressed = change.pressed
+                                    val wasPressed = change.previousPressed
+
+                                    if (isPressed) {
+                                        activePointerIds.add(pId)
+                                        val pos = change.position
+                                        val newMidi = hitTestMidi(pos.x, pos.y)
+                                        val oldMidi = pointerMidis[pId]
+
+                                        if (!wasPressed) {
+                                            // Fresh touch down (including rapid second tap): clear any stale mapping first
+                                            if (oldMidi != null && oldMidi != newMidi &&
+                                                pointerMidis.count { it.key != pId && it.value == oldMidi } == 0
+                                            ) {
+                                                currentOnNoteOff(oldMidi)
+                                            }
+                                            if (newMidi != null) {
+                                                pointerMidis[pId] = newMidi
+                                                currentOnNoteOn(newMidi, velocityFromY(pos.y))
+                                            } else {
+                                                pointerMidis.remove(pId)
+                                            }
+                                        } else if (newMidi != oldMidi) {
+                                            // Glissando slide across keys
+                                            if (oldMidi != null &&
+                                                pointerMidis.count { it.key != pId && it.value == oldMidi } == 0
+                                            ) {
+                                                currentOnNoteOff(oldMidi)
+                                            }
+                                            if (newMidi != null) {
+                                                pointerMidis[pId] = newMidi
+                                                currentOnNoteOn(newMidi, velocityFromY(pos.y))
+                                            } else {
+                                                pointerMidis.remove(pId)
+                                            }
+                                        }
+                                        change.consume()
                                     } else {
-                                        pointerMidis.remove(pId)
+                                        val oldMidi = pointerMidis.remove(pId)
+                                        if (oldMidi != null && !pointerMidis.containsValue(oldMidi)) {
+                                            currentOnNoteOff(oldMidi)
+                                        }
+                                        if (wasPressed) {
+                                            change.consume()
+                                        }
+                                    }
+                                }
+
+                                // Prevent parent ViewGroups (scroll/drawer/back-swipe) from intercepting 3+ finger touches
+                                hostView.parent?.requestDisallowInterceptTouchEvent(activePointerIds.isNotEmpty())
+
+                                // Prune any pointer IDs missing from the event to prevent ghost stuck keys
+                                if (pointerMidis.isNotEmpty()) {
+                                    stalePointerIds.clear()
+                                    for (trackedId in pointerMidis.keys) {
+                                        if (trackedId !in activePointerIds) {
+                                            stalePointerIds.add(trackedId)
+                                        }
+                                    }
+                                    for (staleId in stalePointerIds) {
+                                        val oldMidi = pointerMidis.remove(staleId)
+                                        if (oldMidi != null && !pointerMidis.containsValue(oldMidi)) {
+                                            currentOnNoteOff(oldMidi)
+                                        }
                                     }
                                 }
                             }
-                            true
                         }
-
-                        MotionEvent.ACTION_UP,
-                        MotionEvent.ACTION_POINTER_UP -> {
-                            val pIdx = event.actionIndex
-                            val pId = event.getPointerId(pIdx)
-                            val oldMidi = pointerMidis.remove(pId)
-                            if (oldMidi != null && !pointerMidis.containsValue(oldMidi)) {
-                                onNoteOff(oldMidi)
-                            }
-                            true
-                        }
-
-                        MotionEvent.ACTION_CANCEL -> {
-                            val toRelease = pointerMidis.values.toSet()
-                            pointerMidis.clear()
-                            toRelease.forEach(onNoteOff)
-                            true
-                        }
-
-                        else -> false
+                    } finally {
+                        hostView.parent?.requestDisallowInterceptTouchEvent(false)
                     }
                 }
         ) {
