@@ -371,7 +371,7 @@
     <string name="profile_user_info_points">ポイント</string>
     <string name="profile_user_info_invitation_code">招待コード</string>
     <string name="copy_to_clipboard_tips_prefix">クリップボードにコピーしました</string>
-    <string name="profile_input_invitation_code">招待コードを入力して1000ポイントを獲得</string>
+    <string name="profile_input_invitation_code">招待コードを入力して500ポイントを獲得</string>
     <string name="profile_share_invitation_code">招待コードを共有</string>
     <string name="profile_input_invitation_copy">コピー：</string>
     <string name="profile_item_theme">テーマ</string>
@@ -2292,7 +2292,7 @@
     <string name="foss_donate_id_copied_toast">会員IDをコピーしました。支援メッセージに貼り付けてください</string>
     <string name="invite_earn_entry">友達を招待</string>
     <string name="invite_earn_subtitle">招待コードの共有・入力で無料ポイント獲得</string>
-    <string name="points_reward_invite_tag">ボーナス</string>
+    <string name="points_reward_invite_tag">+%d pt</string>
     <string name="media_picker_partial_access_hint">選択した写真のみアクセス可能</string>
     <string name="media_picker_manage_access">さらに選択</string>
     <string name="pinball_earn_subtitle">全8ステージをクリアしてポイントを獲得</string>

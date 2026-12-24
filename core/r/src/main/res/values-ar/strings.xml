@@ -380,7 +380,7 @@
     <string name="profile_user_info_points">النقاط</string>
     <string name="profile_user_info_invitation_code">رمز الدعوة</string>
     <string name="copy_to_clipboard_tips_prefix">تم النسخ إلى الحافظة</string>
-    <string name="profile_input_invitation_code">أدخل رمز الدعوة لتحصل على 1000 نقطة</string>
+    <string name="profile_input_invitation_code">أدخل رمز الدعوة لتحصل على 500 نقطة</string>
     <string name="profile_share_invitation_code">مشاركة رمز الدعوة</string>
     <string name="profile_input_invitation_copy">نسخ:</string>
     <string name="profile_item_theme">المظهر</string>
@@ -2361,7 +2361,7 @@
     <string name="foss_donate_id_copied_toast">تم نسخ معرّف العضوية — الصقه في ملاحظة التبرع</string>
     <string name="invite_earn_entry">دعوة الأصدقاء</string>
     <string name="invite_earn_subtitle">شارك رمز الدعوة أو أدخله للحصول على نقاط مجانية</string>
-    <string name="points_reward_invite_tag">نقاط مجانية</string>
+    <string name="points_reward_invite_tag">+%d نقطة</string>
     <string name="media_picker_partial_access_hint">وصول محدود إلى الصور المحددة</string>
     <string name="media_picker_manage_access">تحديد المزيد</string>
     <string name="pinball_earn_subtitle">أكمل جميع المراحل الثماني لربح نقاط إضافية</string>

@@ -406,7 +406,7 @@
     <string name="profile_user_info_points">積分</string>
     <string name="profile_user_info_invitation_code">邀請碼</string>
     <string name="copy_to_clipboard_tips_prefix">已複製到剪貼簿</string>
-    <string name="profile_input_invitation_code">填寫邀請碼，賺取1000積分</string>
+    <string name="profile_input_invitation_code">填寫邀請碼，賺取500積分</string>
     <string name="profile_share_invitation_code">分享邀請碼</string>
     <string name="profile_input_invitation_copy">複製：</string>
     <string name="profile_item_theme">主題</string>
@@ -2291,7 +2291,7 @@
     <string name="foss_donate_id_copied_toast">已複製會員號，打賞時請貼到留言中</string>
     <string name="invite_earn_entry">邀請好友賺積分</string>
     <string name="invite_earn_subtitle">分享或填寫邀請碼，雙方免費領積分</string>
-    <string name="points_reward_invite_tag">送積分</string>
+    <string name="points_reward_invite_tag">邀請 +%d</string>
     <string name="media_picker_partial_access_hint">僅可存取已選照片</string>
     <string name="media_picker_manage_access">選擇更多</string>
     <string name="pinball_earn_subtitle">通關全部 8 關，即可領取積分獎勵</string>

@@ -315,6 +315,7 @@ fun ColumnScope.BuyCoffeeBody(
                     titleRes = R.string.invite_earn_entry,
                     subtitleRes = R.string.invite_earn_subtitle,
                     rewardTagRes = R.string.points_reward_invite_tag,
+                    rewardAmount = DEFAULT_INVITE_REWARD_POINTS,
                     onClick = {
                         ActionUtils.showLogin(source = "points_card_invite") {
                             showInviteDialog.value = true
@@ -1073,6 +1074,7 @@ private fun copyMemberIdToClipboard(context: Context, memberId: String) {
 private const val DEFAULT_SURVIVE30S_WIN_POINTS = 100
 private const val DEFAULT_AD_WATCH_REWARD_POINTS = 15
 private const val DEFAULT_BOARD_GAME_WIN_REWARD_POINTS = 100
+private const val DEFAULT_INVITE_REWARD_POINTS = 500
 
 @Composable
 fun PaymentMethodSelector(

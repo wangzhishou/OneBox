@@ -407,7 +407,7 @@
     <string name="profile_user_info_points">Points</string>
     <string name="profile_user_info_invitation_code">Code d\'invitation</string>
     <string name="copy_to_clipboard_tips_prefix">Copié dans le presse-papiers</string>
-    <string name="profile_input_invitation_code">Saisissez le code d\'invitation, gagnez 1000 points</string>
+    <string name="profile_input_invitation_code">Saisissez le code d\'invitation, gagnez 500 points</string>
     <string name="profile_share_invitation_code">Partager le code d\'invitation</string>
     <string name="profile_input_invitation_copy">Copier :</string>
     <string name="profile_item_theme">Thème</string>
@@ -2299,7 +2299,7 @@
     <string name="foss_donate_id_copied_toast">ID membre copié — collez-le dans le message de don</string>
     <string name="invite_earn_entry">Inviter des amis</string>
     <string name="invite_earn_subtitle">Partagez ou saisissez un code pour gagner des points</string>
-    <string name="points_reward_invite_tag">Bonus</string>
+    <string name="points_reward_invite_tag">+%d pts</string>
     <string name="media_picker_partial_access_hint">Accès limité aux photos sélectionnées</string>
     <string name="media_picker_manage_access">Sélectionner plus</string>
     <string name="pinball_earn_subtitle">Terminez les 8 niveaux pour gagner des points bonus</string>

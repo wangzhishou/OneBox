@@ -417,7 +417,7 @@
     <string name="profile_user_info_points">Бали</string>
     <string name="profile_user_info_invitation_code">Код запрошення</string>
     <string name="copy_to_clipboard_tips_prefix">Скопійовано в буфер обміну</string>
-    <string name="profile_input_invitation_code">Введіть код запрошення та отримайте 1000 балів</string>
+    <string name="profile_input_invitation_code">Введіть код запрошення та отримайте 500 балів</string>
     <string name="profile_share_invitation_code">Поділитися кодом запрошення</string>
     <string name="profile_input_invitation_copy">Копіювати:</string>
     <string name="profile_item_theme">Тема</string>
@@ -2241,7 +2241,7 @@
     <string name="foss_donate_id_copied_toast">Номер учасника скопійовано, вставте його в повідомлення під час підтримки</string>
     <string name="invite_earn_entry">Запрошуйте друзів і заробляйте бали</string>
     <string name="invite_earn_subtitle">Поділіться або введіть код запрошення, обидві сторони безкоштовно отримають бали</string>
-    <string name="points_reward_invite_tag">Надіслати бали</string>
+    <string name="points_reward_invite_tag">+%d б.</string>
     <string name="media_picker_partial_access_hint">Доступ лише до вибраних фото</string>
     <string name="media_picker_manage_access">Вибрати більше</string>
     <string name="pinball_earn_subtitle">Пройдіть усі 8 рівнів, щоб отримати бонусні бали</string>

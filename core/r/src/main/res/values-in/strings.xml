@@ -370,7 +370,7 @@
     <string name="profile_user_info_points">Poin</string>
     <string name="profile_user_info_invitation_code">Kode Undangan</string>
     <string name="copy_to_clipboard_tips_prefix">Disalin ke clipboard</string>
-    <string name="profile_input_invitation_code">Masukkan kode undangan untuk mendapatkan 1000 poin</string>
+    <string name="profile_input_invitation_code">Masukkan kode undangan untuk mendapatkan 500 poin</string>
     <string name="profile_share_invitation_code">Bagikan Kode Undangan</string>
     <string name="profile_input_invitation_copy">Salin:</string>
     <string name="profile_item_theme">Tema</string>
@@ -2288,7 +2288,7 @@
     <string name="foss_donate_id_copied_toast">ID Anggota disalin — tempel di catatan donasi</string>
     <string name="invite_earn_entry">Undang teman</string>
     <string name="invite_earn_subtitle">Bagikan atau masukkan kode undangan untuk poin gratis</string>
-    <string name="points_reward_invite_tag">Bonus poin</string>
+    <string name="points_reward_invite_tag">+%d poin</string>
     <string name="media_picker_partial_access_hint">Akses terbatas ke foto yang dipilih</string>
     <string name="media_picker_manage_access">Pilih lainnya</string>
     <string name="pinball_earn_subtitle">Selesaikan semua 8 level untuk dapat poin bonus</string>

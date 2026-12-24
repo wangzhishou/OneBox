@@ -370,7 +370,7 @@
     <string name="profile_user_info_points">Puan</string>
     <string name="profile_user_info_invitation_code">Davet Kodu</string>
     <string name="copy_to_clipboard_tips_prefix">Panoya kopyalandı</string>
-    <string name="profile_input_invitation_code">1000 puan kazanmak için davet kodunu girin</string>
+    <string name="profile_input_invitation_code">500 puan kazanmak için davet kodunu girin</string>
     <string name="profile_share_invitation_code">Davet Kodunu Paylaş</string>
     <string name="profile_input_invitation_copy">Kopyala:</string>
     <string name="profile_item_theme">Tema</string>
@@ -2299,7 +2299,7 @@
     <string name="foss_donate_id_copied_toast">Üye ID kopyalandı — bağış notuna yapıştırın</string>
     <string name="invite_earn_entry">Arkadaş davet et</string>
     <string name="invite_earn_subtitle">Bonus puan için davet kodunu paylaş veya gir</string>
-    <string name="points_reward_invite_tag">Bonus</string>
+    <string name="points_reward_invite_tag">+%d puan</string>
     <string name="media_picker_partial_access_hint">Seçilen fotoğraflara sınırlı erişim</string>
     <string name="media_picker_manage_access">Daha fazla seç</string>
     <string name="pinball_earn_subtitle">Bonus puan kazanmak için 8 seviyenin tamamını geç</string>

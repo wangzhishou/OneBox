@@ -370,7 +370,7 @@
     <string name="profile_user_info_points">Mga Puntos</string>
     <string name="profile_user_info_invitation_code">Code ng Imbitasyon</string>
     <string name="copy_to_clipboard_tips_prefix">Nakopya sa clipboard</string>
-    <string name="profile_input_invitation_code">Ilagay ang invite code para kumita ng 1000 puntos</string>
+    <string name="profile_input_invitation_code">Ilagay ang invite code para kumita ng 500 puntos</string>
     <string name="profile_share_invitation_code">Ibahagi ang Code ng Imbitasyon</string>
     <string name="profile_input_invitation_copy">Kopyahin:</string>
     <string name="profile_item_theme">Tema</string>
@@ -2299,7 +2299,7 @@
     <string name="foss_donate_id_copied_toast">Nakopya ang Member ID — i-paste sa mensahe ng donasyon</string>
     <string name="invite_earn_entry">Mag-imbita ng kaibigan</string>
     <string name="invite_earn_subtitle">Ibahagi o ilagay ang invite code para sa bonus na puntos</string>
-    <string name="points_reward_invite_tag">Bonus pts</string>
+    <string name="points_reward_invite_tag">+%d pts</string>
     <string name="media_picker_partial_access_hint">Limitadong access sa mga napiling larawan</string>
     <string name="media_picker_manage_access">Pumili ng higit pa</string>
     <string name="pinball_earn_subtitle">Tapusin ang lahat ng 8 antas para makakuha ng puntos</string>

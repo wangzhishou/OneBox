@@ -370,7 +370,7 @@
     <string name="profile_user_info_points">Баллы</string>
     <string name="profile_user_info_invitation_code">Пригласительный код</string>
     <string name="copy_to_clipboard_tips_prefix">Скопировано в буфер обмена</string>
-    <string name="profile_input_invitation_code">Введите пригласительный код, чтобы получить 1000 баллов</string>
+    <string name="profile_input_invitation_code">Введите пригласительный код, чтобы получить 500 баллов</string>
     <string name="profile_share_invitation_code">Поделиться пригласительным кодом</string>
     <string name="profile_input_invitation_copy">Копировать:</string>
     <string name="profile_item_theme">Тема</string>
@@ -2333,7 +2333,7 @@
     <string name="foss_donate_id_copied_toast">ID участника скопирован — вставьте его в комментарий</string>
     <string name="invite_earn_entry">Пригласить друзей</string>
     <string name="invite_earn_subtitle">Поделитесь или введите код для получения баллов</string>
-    <string name="points_reward_invite_tag">Бонус</string>
+    <string name="points_reward_invite_tag">+%d балл</string>
     <string name="media_picker_partial_access_hint">Ограниченный доступ к выбранным фото</string>
     <string name="media_picker_manage_access">Выбрать ещё</string>
     <string name="pinball_earn_subtitle">Пройдите все 8 уровней и получите бонусные баллы</string>

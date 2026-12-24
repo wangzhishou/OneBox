@@ -485,7 +485,7 @@
     <string name="profile_user_info_points">积分</string>
     <string name="profile_user_info_invitation_code">邀请码</string>
     <string name="copy_to_clipboard_tips_prefix">已复制到剪贴板</string>
-    <string name="profile_input_invitation_code">填写邀请码, 赚取1000积分</string>
+    <string name="profile_input_invitation_code">填写邀请码, 赚取500积分</string>
     <string name="profile_share_invitation_code">分享邀请码</string>
     <string name="profile_input_invitation_copy">复制：</string>
     <string name="profile_item_theme">主题</string>
@@ -2454,7 +2454,7 @@
     <string name="foss_donate_id_copied_toast">已复制会员号，打赏时请粘贴到留言中</string>
     <string name="invite_earn_entry">邀请好友赚积分</string>
     <string name="invite_earn_subtitle">分享或填写邀请码，双方免费领积分</string>
-    <string name="points_reward_invite_tag">送积分</string>
+    <string name="points_reward_invite_tag">邀请 +%d</string>
     <string name="media_picker_partial_access_hint">仅可访问已选照片</string>
     <string name="media_picker_manage_access">选择更多</string>
     <string name="pinball_earn_subtitle">通关全部 8 关，即可领取积分奖励</string>

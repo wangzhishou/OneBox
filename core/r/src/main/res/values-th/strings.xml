@@ -417,7 +417,7 @@
     <string name="profile_user_info_points">คะแนน</string>
     <string name="profile_user_info_invitation_code">รหัสเชิญ</string>
     <string name="copy_to_clipboard_tips_prefix">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
-    <string name="profile_input_invitation_code">กรอกรหัสเชิญ รับ 1000 คะแนน</string>
+    <string name="profile_input_invitation_code">กรอกรหัสเชิญ รับ 500 คะแนน</string>
     <string name="profile_share_invitation_code">แชร์รหัสเชิญ</string>
     <string name="profile_input_invitation_copy">คัดลอก:</string>
     <string name="profile_item_theme">ธีม</string>
@@ -2196,7 +2196,7 @@
     <string name="foss_donate_id_copied_toast">คัดลอกหมายเลขสมาชิกแล้ว กรุณาวางในข้อความเมื่อสนับสนุน</string>
     <string name="invite_earn_entry">เชิญเพื่อนรับคะแนน</string>
     <string name="invite_earn_subtitle">แชร์หรือกรอกรหัสเชิญ รับคะแนนฟรีทั้งสองฝ่าย</string>
-    <string name="points_reward_invite_tag">ให้คะแนน</string>
+    <string name="points_reward_invite_tag">+%d คะแนน</string>
     <string name="media_picker_partial_access_hint">เข้าถึงได้เฉพาะรูปภาพที่เลือก</string>
     <string name="media_picker_manage_access">เลือกเพิ่มเติม</string>
     <string name="pinball_earn_subtitle">ผ่านทั้ง 8 ด่าน รับรางวัลคะแนน</string>
