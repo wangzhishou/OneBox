@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Rata maleje z miesiąca na miesiąc, kapitał jest stały, odsetki maleją</string>
     <string name="loan_method_interest_first">Odsetki najpierw, kapitał na końcu</string>
     <string name="loan_method_interest_first_desc">Stałe odsetki co miesiąc, cały kapitał na koniec</string>
+    <string name="loan_method_equal_payment_short">Raty annuitetowe</string>
+    <string name="loan_method_equal_principal_short">Raty kapitałowe</string>
+    <string name="loan_method_equal_installment_short">Raty równe</string>
+    <string name="loan_method_interest_first_short">Odsetki najpierw</string>
     <string name="loan_result_monthly_payment">Średnia miesięczna rata</string>
     <string name="loan_result_total_interest">Łączne odsetki</string>
     <string name="loan_result_total_repayment">Łączna kwota spłaty</string>

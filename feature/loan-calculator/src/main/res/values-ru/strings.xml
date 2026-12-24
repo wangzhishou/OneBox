@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Ежемесячный платеж уменьшается, основной долг одинаков каждый месяц, проценты уменьшаются</string>
     <string name="loan_method_interest_first">Сначала проценты, затем долг</string>
     <string name="loan_method_interest_first_desc">Фиксированные проценты ежемесячно и полный основной долг по истечении срока</string>
+    <string name="loan_method_equal_payment_short">Аннуитет</string>
+    <string name="loan_method_equal_principal_short">Равный долг</string>
+    <string name="loan_method_equal_installment_short">Фикс. платёж</string>
+    <string name="loan_method_interest_first_short">Только проценты</string>
     <string name="loan_result_monthly_payment">Средние ежемесячные платежи</string>
     <string name="loan_result_total_interest">Общие проценты</string>
     <string name="loan_result_total_repayment">Общая сумма выплат</string>

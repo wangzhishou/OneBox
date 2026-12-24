@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">ينخفض القسط الشهري تدريجياً، مع ثبات أصل الدين شهرياً وانخفاض الفائدة</string>
     <string name="loan_method_interest_first">الفائدة أولاً</string>
     <string name="loan_method_interest_first_desc">فائدة شهرية ثابتة وسداد كامل أصل الدين في النهاية</string>
+    <string name="loan_method_equal_payment_short">أقساط متساوية</string>
+    <string name="loan_method_equal_principal_short">أصل متساوي</string>
+    <string name="loan_method_equal_installment_short">قسط ثابت</string>
+    <string name="loan_method_interest_first_short">فائدة أولاً</string>
     <string name="loan_result_monthly_payment">متوسط السداد الشهري</string>
     <string name="loan_result_total_interest">إجمالي الفائدة</string>
     <string name="loan_result_total_repayment">إجمالي السداد</string>

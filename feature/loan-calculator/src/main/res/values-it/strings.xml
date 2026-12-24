@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Rata decrescente ogni mese, capitale uguale, interessi decrescenti</string>
     <string name="loan_method_interest_first">Interessi anticipati</string>
     <string name="loan_method_interest_first_desc">Interessi fissi mensili, capitale intero alla scadenza</string>
+    <string name="loan_method_equal_payment_short">Rata fissa</string>
+    <string name="loan_method_equal_principal_short">Capitale fisso</string>
+    <string name="loan_method_equal_installment_short">Interessi fissi</string>
+    <string name="loan_method_interest_first_short">Interessi prima</string>
     <string name="loan_result_monthly_payment">Rata mensile media</string>
     <string name="loan_result_total_interest">Interessi totali</string>
     <string name="loan_result_total_repayment">Totale da rimborsare</string>

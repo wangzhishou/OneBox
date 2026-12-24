@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Tiền trả hàng tháng giảm dần, gốc mỗi tháng như nhau, lãi giảm dần</string>
     <string name="loan_method_interest_first">Lãi trước gốc sau</string>
     <string name="loan_method_interest_first_desc">Trả lãi cố định hàng tháng, trả toàn bộ gốc khi đáo hạn</string>
+    <string name="loan_method_equal_payment_short">Gốc lãi đều nhau</string>
+    <string name="loan_method_equal_principal_short">Gốc đều nhau</string>
+    <string name="loan_method_equal_installment_short">Gốc lãi bằng nhau</string>
+    <string name="loan_method_interest_first_short">Lãi trước gốc sau</string>
     <string name="loan_result_monthly_payment">Trả hàng tháng trung bình</string>
     <string name="loan_result_total_interest">Tổng lãi</string>
     <string name="loan_result_total_repayment">Tổng số tiền trả</string>

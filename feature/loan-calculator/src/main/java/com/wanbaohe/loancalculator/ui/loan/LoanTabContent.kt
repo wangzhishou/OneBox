@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.dp
@@ -100,10 +101,12 @@ fun LazyListScope.loanTabItems(
             onOptionSelected = { viewModel.loanMethod = it },
             modifier = Modifier.fillMaxWidth(),
             label = { method ->
+                // 4 个等宽槽位每格只有 ~90dp：用短名 + 最多两行 + 自动缩字号，长语言不再被省略号截断
                 Text(
-                    text = stringResource(method.labelRes),
+                    text = stringResource(method.shortLabelRes),
                     style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 10.sp,

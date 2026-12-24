@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Bumababa ang buwanang bayad, pareho ang punong halaga bawat buwan at bumababa ang interes bawat buwan</string>
     <string name="loan_method_interest_first">Interes muna, punong halaga sa huli</string>
     <string name="loan_method_interest_first_desc">Buwanang fixed na interes at buong punong halaga na dapat bayaran</string>
+    <string name="loan_method_equal_payment_short">Parehong bayad</string>
+    <string name="loan_method_equal_principal_short">Parehong prinsipal</string>
+    <string name="loan_method_equal_installment_short">Lahat pareho</string>
+    <string name="loan_method_interest_first_short">Interes muna</string>
     <string name="loan_result_monthly_payment">Buwanang average na pagbabayad</string>
     <string name="loan_result_total_interest">Kabuuang interes</string>
     <string name="loan_result_total_repayment">Kabuuang pagbabayad</string>

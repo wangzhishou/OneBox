@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Mensualité décroissante chaque mois, capital constant chaque mois, intérêts décroissants chaque mois</string>
     <string name="loan_method_interest_first">Intérêts d\'abord, capital ensuite</string>
     <string name="loan_method_interest_first_desc">Intérêts fixes chaque mois, remboursement du capital total à l\'échéance</string>
+    <string name="loan_method_equal_payment_short">Échéance fixe</string>
+    <string name="loan_method_equal_principal_short">Capital fixe</string>
+    <string name="loan_method_equal_installment_short">Intérêts fixes</string>
+    <string name="loan_method_interest_first_short">Intérêts seuls</string>
     <string name="loan_result_monthly_payment">Mensualité moyenne</string>
     <string name="loan_result_total_interest">Intérêts totaux</string>
     <string name="loan_result_total_repayment">Montant total du remboursement</string>

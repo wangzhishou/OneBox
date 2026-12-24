@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">मासिक किस्त में मासिक कमी, प्रति माह समान मूलधन और मासिक ब्याज में कमी</string>
     <string name="loan_method_interest_first">पहले ब्याज, फिर मूलधन</string>
     <string name="loan_method_interest_first_desc">मासिक निश्चित ब्याज और पूर्ण मूलधन देय</string>
+    <string name="loan_method_equal_payment_short">समान किस्त</string>
+    <string name="loan_method_equal_principal_short">समान मूलधन</string>
+    <string name="loan_method_equal_installment_short">सब समान</string>
+    <string name="loan_method_interest_first_short">ब्याज पहले</string>
     <string name="loan_result_monthly_payment">मासिक औसत पुनर्भुगतान</string>
     <string name="loan_result_total_interest">कुल ब्याज</string>
     <string name="loan_result_total_repayment">कुल पुनर्भुगतान</string>

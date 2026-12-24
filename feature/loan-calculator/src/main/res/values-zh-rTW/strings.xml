@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">月付每月遞減，本金每月相同，利息每月遞減</string>
     <string name="loan_method_interest_first">先息後本</string>
     <string name="loan_method_interest_first_desc">每月還固定利息，到期還全部本金</string>
+    <string name="loan_method_equal_payment_short">等額本息</string>
+    <string name="loan_method_equal_principal_short">等額本金</string>
+    <string name="loan_method_equal_installment_short">等本等息</string>
+    <string name="loan_method_interest_first_short">先息後本</string>
     <string name="loan_result_monthly_payment">月均還款</string>
     <string name="loan_result_total_interest">總利息</string>
     <string name="loan_result_total_repayment">還款總額</string>

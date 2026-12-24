@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Monthly payments decrease, while principal stays the same and interest decreases each month</string>
     <string name="loan_method_interest_first">Interest first, principal later</string>
     <string name="loan_method_interest_first_desc">Fixed interest is paid monthly, with the full principal due at maturity</string>
+    <string name="loan_method_equal_payment_short">Equal payments</string>
+    <string name="loan_method_equal_principal_short">Equal principal</string>
+    <string name="loan_method_equal_installment_short">Fixed installment</string>
+    <string name="loan_method_interest_first_short">Interest first</string>
     <string name="loan_result_monthly_payment">Monthly average repayments</string>
     <string name="loan_result_total_interest">Total interest</string>
     <string name="loan_result_total_repayment">Total repayments</string>

@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">毎月の元金が一定で、返済額と利息が徐々に減少</string>
     <string name="loan_method_interest_first">利息のみ・元金一括</string>
     <string name="loan_method_interest_first_desc">毎月は利息のみ支払い、最終回に元金を一括返済</string>
+    <string name="loan_method_equal_payment_short">元利均等</string>
+    <string name="loan_method_equal_principal_short">元金均等</string>
+    <string name="loan_method_equal_installment_short">元金利息均等</string>
+    <string name="loan_method_interest_first_short">利息のみ</string>
     <string name="loan_result_monthly_payment">月返済額</string>
     <string name="loan_result_total_interest">利息合計</string>
     <string name="loan_result_total_repayment">総返済額</string>

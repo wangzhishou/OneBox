@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Monatliche Rate sinkt, Tilgung gleich, Zinsen sinken monatlich</string>
     <string name="loan_method_interest_first">Zinsen zuerst, Tilgung später</string>
     <string name="loan_method_interest_first_desc">Monatlich feste Zinsen und volle Tilgung bei Fälligkeit</string>
+    <string name="loan_method_equal_payment_short">Annuität</string>
+    <string name="loan_method_equal_principal_short">Ratentilgung</string>
+    <string name="loan_method_equal_installment_short">Fixrate</string>
+    <string name="loan_method_interest_first_short">Zinsen zuerst</string>
     <string name="loan_result_monthly_payment">Monatliche durchschnittliche Rückzahlungen</string>
     <string name="loan_result_total_interest">Gesamtzinsen</string>
     <string name="loan_result_total_repayment">Gesamtrückzahlungen</string>

@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Angsuran bulanan menurun, pokok sama per bulan dan bunga menurun setiap bulan</string>
     <string name="loan_method_interest_first">Bunga dulu, pokok kemudian</string>
     <string name="loan_method_interest_first_desc">Bunga tetap bulanan dan pokok jatuh tempo penuh</string>
+    <string name="loan_method_equal_payment_short">Angsuran tetap</string>
+    <string name="loan_method_equal_principal_short">Pokok tetap</string>
+    <string name="loan_method_equal_installment_short">Semua tetap</string>
+    <string name="loan_method_interest_first_short">Bunga dulu</string>
     <string name="loan_result_monthly_payment">Rata-rata pembayaran bulanan</string>
     <string name="loan_result_total_interest">Total bunga</string>
     <string name="loan_result_total_repayment">Total pembayaran</string>

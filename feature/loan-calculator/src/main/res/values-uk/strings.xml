@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Щомісячний платіж зменшується, основний борг однаковий, відсотки зменшуються щомісяця</string>
     <string name="loan_method_interest_first">Відсотки спочатку</string>
     <string name="loan_method_interest_first_desc">Щомісяця фіксовані відсотки, основний борг — у кінці строку</string>
+    <string name="loan_method_equal_payment_short">Ануїтет</string>
+    <string name="loan_method_equal_principal_short">Рівний борг</string>
+    <string name="loan_method_equal_installment_short">Рівні частини</string>
+    <string name="loan_method_interest_first_short">Лише відсотки</string>
     <string name="loan_result_monthly_payment">Щомісячний платіж</string>
     <string name="loan_result_total_interest">Загальні відсотки</string>
     <string name="loan_result_total_repayment">Загальна сума погашення</string>

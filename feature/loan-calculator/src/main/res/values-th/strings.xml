@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">ค่างวดลดลงทุกเดือน เงินต้นเท่ากันทุกเดือน ดอกเบี้ยลดลงทุกเดือน</string>
     <string name="loan_method_interest_first">จ่ายดอกเบี้ยก่อนเงินต้น</string>
     <string name="loan_method_interest_first_desc">จ่ายดอกเบี้ยคงที่ทุกเดือน ชำระเงินต้นทั้งหมดเมื่อครบกำหนด</string>
+    <string name="loan_method_equal_payment_short">ผ่อนเท่ากัน</string>
+    <string name="loan_method_equal_principal_short">เงินต้นเท่ากัน</string>
+    <string name="loan_method_equal_installment_short">คงที่ทุกงวด</string>
+    <string name="loan_method_interest_first_short">ดอกเบี้ยก่อน</string>
     <string name="loan_result_monthly_payment">ค่างวดเฉลี่ยต่อเดือน</string>
     <string name="loan_result_total_interest">ดอกเบี้ยรวม</string>
     <string name="loan_result_total_repayment">ยอดชำระรวม</string>

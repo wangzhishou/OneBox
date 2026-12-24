@@ -28,33 +28,41 @@ import kotlin.math.roundToLong
 
 /**
  * 贷款还款方式枚举
+ *
+ * @param labelRes      完整名称，用于摘要卡、对比卡等有充裕宽度的场景
+ * @param shortLabelRes 分段选择条等窄槽位专用短名（4 个按钮等宽，每格只装得下十余个字符）
  */
 enum class RepaymentMethod(
     @StringRes val labelRes: Int,
     @StringRes val descriptionRes: Int,
+    @StringRes val shortLabelRes: Int,
 ) {
     /** 等额本息：每月还款额相同，本金逐月递增，利息逐月递减 */
     EQUAL_PAYMENT(
         R.string.loan_method_equal_payment,
         R.string.loan_method_equal_payment_desc,
+        R.string.loan_method_equal_payment_short,
     ),
 
     /** 等额本金：每月还固定本金，利息逐月递减，月供逐月递减 */
     EQUAL_PRINCIPAL(
         R.string.loan_method_equal_principal,
         R.string.loan_method_equal_principal_desc,
+        R.string.loan_method_equal_principal_short,
     ),
 
     /** 等本等息：每月还固定本金 + 固定利息（常见于消费分期，真实年化显著高于名义利率） */
     EQUAL_INSTALLMENT(
         R.string.loan_method_equal_installment,
         R.string.loan_method_equal_installment_desc,
+        R.string.loan_method_equal_installment_short,
     ),
 
     /** 先息后本：每月只还利息，到期一次性还清全部本金 */
     INTEREST_FIRST(
         R.string.loan_method_interest_first,
         R.string.loan_method_interest_first_desc,
+        R.string.loan_method_interest_first_short,
     ),
 }
 

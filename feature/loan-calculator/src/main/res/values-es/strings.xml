@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Disminución mensual en la cuota, mismo capital por mes y disminución mensual del interés</string>
     <string name="loan_method_interest_first">Intereses primero, capital después</string>
     <string name="loan_method_interest_first_desc">Interés fijo mensual y capital total al vencimiento</string>
+    <string name="loan_method_equal_payment_short">Cuota fija</string>
+    <string name="loan_method_equal_principal_short">Capital fijo</string>
+    <string name="loan_method_equal_installment_short">Interés fijo</string>
+    <string name="loan_method_interest_first_short">Interés primero</string>
     <string name="loan_result_monthly_payment">Pagos mensuales promedio</string>
     <string name="loan_result_total_interest">Interés total</string>
     <string name="loan_result_total_repayment">Pagos totales</string>

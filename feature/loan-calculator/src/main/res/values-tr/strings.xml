@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Aylık taksit aylık azalır, anapara aynı ve faiz aylık azalır</string>
     <string name="loan_method_interest_first">Önce faiz, sonra anapara</string>
     <string name="loan_method_interest_first_desc">Aylık sabit faiz ve vade sonunda anapara</string>
+    <string name="loan_method_equal_payment_short">Eşit taksit</string>
+    <string name="loan_method_equal_principal_short">Eşit anapara</string>
+    <string name="loan_method_equal_installment_short">Sabit taksit</string>
+    <string name="loan_method_interest_first_short">Önce faiz</string>
     <string name="loan_result_monthly_payment">Aylık ortalama ödemeler</string>
     <string name="loan_result_total_interest">Toplam faiz</string>
     <string name="loan_result_total_repayment">Toplam ödemeler</string>

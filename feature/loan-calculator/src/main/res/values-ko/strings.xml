@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">월 상환액은 매월 감소하고 원금은 같으며 이자는 매월 감소</string>
     <string name="loan_method_interest_first">이자 먼저, 원금 나중</string>
     <string name="loan_method_interest_first_desc">월 고정 이자 및 만기 일시 상환</string>
+    <string name="loan_method_equal_payment_short">원리금 균등</string>
+    <string name="loan_method_equal_principal_short">원금 균등</string>
+    <string name="loan_method_equal_installment_short">원금·이자 균등</string>
+    <string name="loan_method_interest_first_short">이자만 상환</string>
     <string name="loan_result_monthly_payment">월 평균 상환액</string>
     <string name="loan_result_total_interest">총 이자</string>
     <string name="loan_result_total_repayment">총 상환액</string>

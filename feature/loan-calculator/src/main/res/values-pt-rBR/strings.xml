@@ -17,6 +17,10 @@
     <string name="loan_method_equal_principal_desc">Diminuição mensal na parcela, mesmo principal por mês e diminuição mensal dos juros</string>
     <string name="loan_method_interest_first">Juros primeiro, principal depois</string>
     <string name="loan_method_interest_first_desc">Juros fixos mensais e principal total devido</string>
+    <string name="loan_method_equal_payment_short">Parcela fixa</string>
+    <string name="loan_method_equal_principal_short">Principal fixo</string>
+    <string name="loan_method_equal_installment_short">Juros fixos</string>
+    <string name="loan_method_interest_first_short">Juros primeiro</string>
     <string name="loan_result_monthly_payment">Pagamentos médios mensais</string>
     <string name="loan_result_total_interest">Juros totais</string>
     <string name="loan_result_total_repayment">Total de pagamentos</string>
