@@ -153,8 +153,9 @@ private fun SelfieCaptureControlsRow(
             onClick = onCycleTimer,
         )
 
-        // 居中：大圆形双环快门按钮
+        // 居中：大圆形双环快门按钮（未授权时展示相机图标，明确提示点击先授权）
         SelfieShutterButton(
+            hasCameraPermission = state.hasCameraPermission,
             isCountingDown = state.countdownSeconds > 0,
             isCapturing = state.isCapturing,
             enabled = !state.isCapturing && (!state.hasCameraPermission || state.isCameraReady),
@@ -209,7 +210,7 @@ private fun PureLightBottomPill(
             modifier = Modifier
                 .clip(CircleShape)
                 .background(pillBackground)
-                .border(1.dp, contentColor.copy(alpha = 0.24f), CircleShape)
+                .border(1.dp, contentColor.copy(alpha = 0.16f), CircleShape)
                 .clickable(role = Role.Button, onClick = onSwitchToSelfie)
                 .padding(horizontal = 18.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -232,6 +233,7 @@ private fun PureLightBottomPill(
 
 @Composable
 private fun SelfieShutterButton(
+    hasCameraPermission: Boolean,
     isCountingDown: Boolean,
     isCapturing: Boolean,
     enabled: Boolean,
@@ -239,13 +241,15 @@ private fun SelfieShutterButton(
     isLightBackground: Boolean,
     onClick: () -> Unit,
 ) {
-    val ringColor = if (isLightBackground) Color(0xFF2B2D35).copy(alpha = 0.45f) else Color.White.copy(alpha = 0.82f)
+    val ringColor = if (isLightBackground) Color(0xFF1B1C22).copy(alpha = 0.28f) else Color.White.copy(alpha = 0.65f)
     val innerColor by animateColorAsState(
         targetValue = when {
             isCountingDown -> Color(0xFFE53935)
+            !hasCameraPermission && isLightBackground -> Color(0x161B1C22)
+            !hasCameraPermission -> Color(0x28FFFFFF)
             isCapturing -> contentColor.copy(alpha = 0.45f)
-            isLightBackground -> Color(0xFF2B2D35).copy(alpha = 0.28f)
-            else -> Color.White.copy(alpha = 0.52f)
+            isLightBackground -> Color(0xFF1B1C22).copy(alpha = 0.22f)
+            else -> Color.White.copy(alpha = 0.48f)
         },
         animationSpec = tween(180),
         label = "shutterInnerColor",
@@ -265,7 +269,7 @@ private fun SelfieShutterButton(
         modifier = Modifier
             .size(72.dp)
             .clip(CircleShape)
-            .border(width = 3.dp, color = ringColor, shape = CircleShape)
+            .border(width = 2.dp, color = ringColor, shape = CircleShape)
             .clickable(
                 enabled = enabled,
                 role = Role.Button,
@@ -278,7 +282,17 @@ private fun SelfieShutterButton(
                 .size(innerSize)
                 .clip(RoundedCornerShape(innerCorner))
                 .background(innerColor),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            if (!hasCameraPermission && !isCountingDown) {
+                Icon(
+                    imageVector = Icons.Outlined.LineCameraAlt,
+                    contentDescription = stringResource(R.string.selfie_light_enable_camera),
+                    tint = contentColor,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
     }
 }
 

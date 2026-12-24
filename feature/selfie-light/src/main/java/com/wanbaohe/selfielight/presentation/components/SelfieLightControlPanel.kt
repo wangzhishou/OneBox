@@ -195,13 +195,12 @@ internal fun CollapseToggleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val containerColor = if (isLightBackground) Color(0xFF1F2026).copy(alpha = 0.12f) else Color.White
-    val iconColor = if (isLightBackground) Color(0xFF1F2026) else Color(0xFF1F2026)
+    val containerColor = if (isLightBackground) Color(0x161B1C22) else Color(0x28FFFFFF)
+    val iconColor = if (isLightBackground) Color(0xFF1B1C22) else Color.White
 
     Box(
         modifier = modifier
-            .size(34.dp)
-            .shadow(elevation = if (isLightBackground) 0.dp else 3.dp, shape = CircleShape)
+            .size(36.dp)
             .clip(CircleShape)
             .background(containerColor)
             .clickable(
@@ -240,10 +239,10 @@ private fun PresetColorRow(
             val isSelected = settings.matchesPreset(preset)
             val presetLabel = stringResource(preset.nameRes)
             val ringColor = when {
-                isSelected && isLightBackground -> Color(0xFF1F2026)
+                isSelected && isLightBackground -> Color(0xFF1B1C22)
                 isSelected -> Color.White
-                isLightBackground -> Color(0x30000000)
-                else -> Color(0xCCFFFFFF)
+                isLightBackground -> Color(0x22000000)
+                else -> Color(0x66FFFFFF)
             }
             Box(
                 modifier = Modifier
@@ -254,7 +253,7 @@ private fun PresetColorRow(
                     }
                     .clip(CircleShape)
                     .border(
-                        width = if (isSelected) 2.5.dp else 1.5.dp,
+                        width = if (isSelected) 2.dp else 1.dp,
                         color = ringColor,
                         shape = CircleShape,
                     )

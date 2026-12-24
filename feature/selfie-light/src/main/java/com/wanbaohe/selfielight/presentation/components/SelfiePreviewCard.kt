@@ -75,6 +75,7 @@ internal fun SelfiePreviewCard(
     state: SelfieLightUiState,
     contentColor: Color,
     isLightBackground: Boolean,
+    isPermissionPermanentlyDenied: Boolean,
     onBindCamera: (LifecycleOwner, PreviewView) -> Unit,
     onUnbindCamera: () -> Unit,
     onRequestPermission: () -> Unit,
@@ -85,17 +86,33 @@ internal fun SelfiePreviewCard(
         animationSpec = tween(durationMillis = 220),
         label = "selfiePreviewWidth",
     )
-    val shape = RoundedCornerShape(20.dp)
-    val borderColor = if (isLightBackground) Color(0x33000000) else Color.White
+    val shape = RoundedCornerShape(22.dp)
+    val cardBackground = when {
+        state.hasCameraPermission -> Color(0xFF14151A)
+        isLightBackground -> Color(0x141B1C22)
+        else -> Color(0x22FFFFFF)
+    }
+    val borderWidth = if (state.hasCameraPermission) 1.5.dp else 1.dp
+    val borderColor = when {
+        state.hasCameraPermission && isLightBackground -> Color(0x22000000)
+        state.hasCameraPermission -> Color.White.copy(alpha = 0.72f)
+        isLightBackground -> Color(0x1F1B1C22)
+        else -> Color.White.copy(alpha = 0.28f)
+    }
 
     Box(
         modifier = modifier
             .width(cardWidth)
             .aspectRatio(3f / 4f)
-            .shadow(elevation = 10.dp, shape = shape, ambientColor = Color(0x40000000), spotColor = Color(0x40000000))
+            .shadow(
+                elevation = if (state.hasCameraPermission) 6.dp else 0.dp,
+                shape = shape,
+                ambientColor = Color(0x28000000),
+                spotColor = Color(0x28000000),
+            )
             .clip(shape)
-            .background(Color(0xFF14151A))
-            .border(width = 2.5.dp, color = borderColor, shape = shape),
+            .background(cardBackground)
+            .border(width = borderWidth, color = borderColor, shape = shape),
         contentAlignment = Alignment.Center,
     ) {
         if (state.hasCameraPermission) {
@@ -136,6 +153,7 @@ internal fun SelfiePreviewCard(
             PermissionFallbackCard(
                 contentColor = contentColor,
                 isLightBackground = isLightBackground,
+                isPermissionPermanentlyDenied = isPermissionPermanentlyDenied,
                 onRequestPermission = onRequestPermission,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -190,27 +208,39 @@ private fun SelfieCameraPreviewSurface(
 private fun PermissionFallbackCard(
     contentColor: Color,
     isLightBackground: Boolean,
+    isPermissionPermanentlyDenied: Boolean,
     onRequestPermission: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val cardBackground = if (isLightBackground) Color(0x18000000) else Color(0x2E000000)
+    val actionRes = if (isPermissionPermanentlyDenied) {
+        com.shifenmiao.core.R.string.altitude_open_settings
+    } else {
+        R.string.selfie_light_enable_camera
+    }
 
     Column(
         modifier = modifier
-            .background(cardBackground)
             .clickable(onClick = onRequestPermission)
-            .padding(16.dp),
+            .padding(horizontal = 18.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
     ) {
-        Icon(
-            imageVector = Icons.Outlined.LineCameraAlt,
-            contentDescription = stringResource(R.string.selfie_light_enable_camera),
-            tint = contentColor,
-            modifier = Modifier.size(30.dp),
-        )
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(if (isLightBackground) Color(0x141B1C22) else Color(0x28FFFFFF)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineCameraAlt,
+                contentDescription = stringResource(actionRes),
+                tint = contentColor,
+                modifier = Modifier.size(26.dp),
+            )
+        }
         Text(
-            text = stringResource(R.string.selfie_light_enable_camera),
+            text = stringResource(actionRes),
             style = MaterialTheme.typography.labelLarge,
             color = contentColor,
             textAlign = TextAlign.Center,

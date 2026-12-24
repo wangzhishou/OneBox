@@ -23,7 +23,10 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -40,6 +43,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +68,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,9 +84,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.camera.view.PreviewView
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.wanbaohe.selfielight.R
@@ -133,21 +138,40 @@ fun SelfieLightScreen(
         }
     }
 
-    // 相机权限自动检查与首次请求（拒绝后自动降级为纯补光灯，不阻塞体验）
-    var hasAutoRequestedPermission by rememberSaveable { mutableStateOf(false) }
+    // 进入及每次回到页面时静默检查相机权限，不主动弹窗；点击预览卡片或快门时再申请
+    var cameraPermanentlyDenied by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
+        if (granted) {
+            cameraPermanentlyDenied = false
+        } else {
+            val shouldShowRationale = activity != null &&
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+            cameraPermanentlyDenied = !shouldShowRationale
+        }
         component.updateCameraPermission(granted)
     }
-    LaunchedEffect(Unit) {
+    LifecycleResumeEffect(context) {
         val granted = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.CAMERA,
         ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            cameraPermanentlyDenied = false
+        }
         component.updateCameraPermission(granted)
-        if (!granted && !hasAutoRequestedPermission) {
-            hasAutoRequestedPermission = true
+        onPauseOrDispose {}
+    }
+
+    val requestCameraPermissionOrOpenSettings: () -> Unit = {
+        if (cameraPermanentlyDenied) {
+            val intent = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", context.packageName, null),
+            )
+            context.startActivity(intent)
+        } else {
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
@@ -211,9 +235,11 @@ fun SelfieLightScreen(
                 state = state,
                 contentColor = contentColor,
                 isLightBackground = isLightBackground,
+                isPermissionPermanentlyDenied = cameraPermanentlyDenied,
                 onBindCamera = component::bindCamera,
                 onUnbindCamera = component::unbindCamera,
-                onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                onRequestPermission = requestCameraPermissionOrOpenSettings,
+                onToggleControls = component::toggleControlsExpanded,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
@@ -254,7 +280,7 @@ fun SelfieLightScreen(
                 contentColor = contentColor,
                 isLightBackground = isLightBackground,
                 onShutterClick = component::onShutterClick,
-                onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                onRequestPermission = requestCameraPermissionOrOpenSettings,
                 onCycleTimer = component::cycleTimer,
                 onToggleMirror = component::toggleMirror,
                 onTogglePureLightMode = component::togglePureLightMode,
@@ -291,13 +317,20 @@ private fun SelfiePreviewStage(
     state: SelfieLightUiState,
     contentColor: Color,
     isLightBackground: Boolean,
+    isPermissionPermanentlyDenied: Boolean,
     onBindCamera: (LifecycleOwner, PreviewView) -> Unit,
     onUnbindCamera: () -> Unit,
     onRequestPermission: () -> Unit,
+    onToggleControls: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val blankClickSource = remember { MutableInteractionSource() }
     Box(
-        modifier = modifier,
+        modifier = modifier.clickable(
+            interactionSource = blankClickSource,
+            indication = null,
+            onClick = onToggleControls,
+        ),
         contentAlignment = Alignment.Center,
     ) {
         AnimatedVisibility(
@@ -309,6 +342,7 @@ private fun SelfiePreviewStage(
                 state = state,
                 contentColor = contentColor,
                 isLightBackground = isLightBackground,
+                isPermissionPermanentlyDenied = isPermissionPermanentlyDenied,
                 onBindCamera = onBindCamera,
                 onUnbindCamera = onUnbindCamera,
                 onRequestPermission = onRequestPermission,
