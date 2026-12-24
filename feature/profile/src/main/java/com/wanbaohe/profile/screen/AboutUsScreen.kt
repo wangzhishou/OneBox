@@ -43,8 +43,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,6 +65,7 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.UrlConstants
+import com.shifenmiao.interfaces.ads.AdsConsentEntryPoint
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.webview.WebViewParams
 import com.shifenmiao.theme.AppTheme
@@ -69,6 +75,7 @@ import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.launch
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.glass.liquidGlassRegular
 import com.wanbaohe.profile.components.AppTextInfo
@@ -187,6 +194,18 @@ fun AboutUsContainer(
         ).getChannelConfig()
     }
     val showAdditionalInfo = remember { mutableStateOf(false) }
+    val adsConsent = remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            AdsConsentEntryPoint::class.java,
+        ).adsConsentService()
+    }
+    val consentAllowed by adsConsent.canRequestAdsFlow.collectAsState()
+    var adsPrivacyTick by remember { mutableIntStateOf(0) }
+    val showAdsPrivacyEntry = remember(consentAllowed, adsPrivacyTick) {
+        adsConsent.isPrivacyOptionsRequired()
+    }
+    val coroutineScope = rememberCoroutineScope()
 
     val onNavigate = LocalOnNavigate.current
 
@@ -267,6 +286,20 @@ fun AboutUsContainer(
                             )
                         },
                     )
+                    // 仅 UMP 要求常驻隐私选项的地区（如 EEA）显示，非适用地区不占位
+                    if (showAdsPrivacyEntry) {
+                        AboutGlassListItem(
+                            headlineText = stringResource(R.string.ads_privacy_options),
+                            trailingText = "",
+                            trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                            onClick = {
+                                coroutineScope.launch {
+                                    adsConsent.showPrivacyOptions(context)
+                                    adsPrivacyTick++
+                                }
+                            },
+                        )
+                    }
                     // ICP 备案入口仅国内渠道显示,海外渠道无此监管要求
                     if (UrlConstants.SHOW_BEI_AN_ENTRY) {
                             AboutGlassListItem(

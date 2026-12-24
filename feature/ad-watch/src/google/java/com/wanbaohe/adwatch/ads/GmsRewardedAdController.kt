@@ -27,19 +27,24 @@ import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.gms.ads.rewarded.ServerSideVerificationOptions
+import com.shifenmiao.interfaces.ads.AdsConsentService
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,6 +55,7 @@ import javax.inject.Singleton
 @Singleton
 class GmsRewardedAdController @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val adsConsent: AdsConsentService,
 ) : RewardedAdController {
 
     private val _status = MutableStateFlow(RewardedAdStatus.IDLE)
@@ -58,8 +64,9 @@ class GmsRewardedAdController @Inject constructor(
     override val isSupported: Boolean = true
 
     private var rewardedAd: RewardedAd? = null
-    private val sdkInitialized = AtomicBoolean(false)
     private var loading = false
+    private var consentAndShowInFlight = false
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -78,9 +85,16 @@ class GmsRewardedAdController @Inject constructor(
 
     private fun preloadInternal() {
         if (rewardedAd != null || loading) return
+        // UMP 同意未就绪时不预请求广告，避免欧盟用户未同意前触达广告请求。
+        if (!adsConsent.canRequestAds()) return
         loading = true
         _status.value = RewardedAdStatus.LOADING
-        ensureSdkInitialized {
+        val started = adsConsent.initializeMobileAdsIfAllowed {
+            if (rewardedAd != null) {
+                loading = false
+                _status.value = RewardedAdStatus.READY
+                return@initializeMobileAdsIfAllowed
+            }
             RewardedAd.load(
                 context,
                 AdWatchAds.REWARDED_AD_UNIT_ID,
@@ -100,16 +114,9 @@ class GmsRewardedAdController @Inject constructor(
                 },
             )
         }
-    }
-
-    private fun ensureSdkInitialized(onReady: () -> Unit) {
-        if (sdkInitialized.get()) {
-            onReady()
-            return
-        }
-        MobileAds.initialize(context) {
-            sdkInitialized.set(true)
-            onReady()
+        if (!started) {
+            loading = false
+            _status.value = RewardedAdStatus.IDLE
         }
     }
 
@@ -120,12 +127,50 @@ class GmsRewardedAdController @Inject constructor(
         onClosed: () -> Unit,
         onError: () -> Unit,
     ) = onMain {
-        val ad = rewardedAd
-        if (ad == null) {
-            onError()
-            preload(userId)
+        val cachedAd = rewardedAd
+        if (cachedAd != null && adsConsent.canRequestAds()) {
+            presentLoadedAd(activity, cachedAd, userId, onEarned, onClosed, onError)
             return@onMain
         }
+        // 用户主动点「观看」时若尚未完成 UMP 同意或广告未就绪，串起同意→预载→展示，失败再回退错误提示。
+        if (consentAndShowInFlight) return@onMain
+        consentAndShowInFlight = true
+        scope.launch {
+            try {
+                val allowed = adsConsent.requestConsentIfNeeded(activity)
+                if (!allowed) {
+                    onError()
+                    return@launch
+                }
+                rewardedAd?.let { readyAd ->
+                    presentLoadedAd(activity, readyAd, userId, onEarned, onClosed, onError)
+                    return@launch
+                }
+                preloadInternal()
+                val ready = withTimeoutOrNull(SHOW_LOAD_TIMEOUT_MS) {
+                    status.first { it == RewardedAdStatus.READY || it == RewardedAdStatus.FAILED } ==
+                        RewardedAdStatus.READY
+                } ?: false
+                val loaded = rewardedAd
+                if (ready && loaded != null) {
+                    presentLoadedAd(activity, loaded, userId, onEarned, onClosed, onError)
+                } else {
+                    onError()
+                }
+            } finally {
+                consentAndShowInFlight = false
+            }
+        }
+    }
+
+    private fun presentLoadedAd(
+        activity: Activity,
+        ad: RewardedAd,
+        userId: String?,
+        onEarned: () -> Unit,
+        onClosed: () -> Unit,
+        onError: () -> Unit,
+    ) {
         val uid = userId?.trim().orEmpty()
         if (uid.isNotEmpty()) {
             ad.setServerSideVerificationOptions(
@@ -150,6 +195,10 @@ class GmsRewardedAdController @Inject constructor(
         }
         _status.value = RewardedAdStatus.LOADING
         ad.show(activity) { onEarned() }
+    }
+
+    private companion object {
+        const val SHOW_LOAD_TIMEOUT_MS = 25_000L
     }
 }
 

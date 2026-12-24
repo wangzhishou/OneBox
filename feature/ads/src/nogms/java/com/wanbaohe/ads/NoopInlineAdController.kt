@@ -21,6 +21,7 @@ package com.wanbaohe.ads
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.shifenmiao.interfaces.ads.AdsConsentService
 import com.shifenmiao.model.remote.HomeFeedAdsConfig
 import dagger.Binds
 import dagger.Module
@@ -50,4 +51,8 @@ abstract class InlineAdModule {
     @Binds
     @Singleton
     abstract fun bindInlineAdController(impl: NoopInlineAdController): InlineAdController
+
+    @Binds
+    @Singleton
+    abstract fun bindAdsConsentService(impl: DefaultAdsConsentService): AdsConsentService
 }

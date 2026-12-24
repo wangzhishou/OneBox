@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,7 @@ import com.bytedance.sdk.openadsdk.TTCustomController
 import com.bytedance.sdk.openadsdk.TTNativeExpressAd
 import com.bytedance.sdk.openadsdk.mediation.ad.MediationAdSlot
 import com.shifenmiao.base.utils.CoreUtils
+import com.shifenmiao.interfaces.ads.AdsConsentService
 import com.shifenmiao.model.remote.HomeFeedAdsConfig
 import dagger.Binds
 import dagger.Module
@@ -103,6 +105,7 @@ class GmInlineAdController @Inject constructor(
         var failed: Boolean = false
         var configRetried: Boolean = false
         var retryCount: Int = 0
+        var refCount: Int = 0
 
         fun destroy() {
             val adRef = ad
@@ -120,6 +123,7 @@ class GmInlineAdController @Inject constructor(
     }
 
     private val holders = LinkedHashMap<String, Holder>(MAX_CACHE, 0.75f, true)
+    private val lastLoadStartMs = HashMap<String, Long>()
 
     private inline fun onMain(crossinline block: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) block() else mainHandler.post { block() }
@@ -137,15 +141,27 @@ class GmInlineAdController @Inject constructor(
         return remote ?: fallback
     }
 
+    private fun destroyHolder(holder: Holder) {
+        if (holders[holder.key] === holder) holders.remove(holder.key)
+        holder.destroy()
+    }
+
     private fun trimCache() {
         if (holders.size <= MAX_CACHE) return
         val keys = holders.keys.toList()
         for (key in keys) {
             if (holders.size <= MAX_CACHE) break
             val h = holders[key] ?: continue
-            if (!h.container.isAttachedToWindow) {
-                h.destroy()
-                holders.remove(key)
+            if (h.refCount == 0) destroyHolder(h)
+        }
+    }
+
+    private fun releaseHolder(holder: Holder) {
+        onMain {
+            holder.refCount = (holder.refCount - 1).coerceAtLeast(0)
+            if (holder.refCount > 0) return@onMain
+            mainHandler.post {
+                if (holder.refCount == 0) destroyHolder(holder)
             }
         }
     }
@@ -160,8 +176,7 @@ class GmInlineAdController @Inject constructor(
                 result = cached
                 return@onMain
             }
-            cached?.destroy()
-            holders.remove(request.key)
+            if (cached != null) destroyHolder(cached)
 
             val container = FrameLayout(activity ?: context)
             val holder = Holder(request.key, request.unitId, request.format, request.widthDp, container)
@@ -228,6 +243,26 @@ class GmInlineAdController @Inject constructor(
             if (request.widthDp <= 0f) return@onMain
 
             holder.loading = true
+            val now = System.currentTimeMillis()
+            val delayMs = (MIN_LOAD_INTERVAL_MS - (now - (lastLoadStartMs[holder.key] ?: 0L))).coerceAtLeast(0L)
+            lastLoadStartMs[holder.key] = now + delayMs
+            mainHandler.postDelayed({ loadExpressAdInternal(holder, request) }, delayMs)
+        }
+    }
+
+    private fun loadExpressAdInternal(holder: Holder, request: InlineAdRequest) {
+        onMain {
+            if (holders[holder.key] !== holder || holder.closed.value || !holder.loading) return@onMain
+            if (holder.ready.value || holder.failed) return@onMain
+            if (holder.refCount <= 0) {
+                destroyHolder(holder)
+                return@onMain
+            }
+            if (CoreUtils.isShowPrivacyPolicyDialog()) {
+                holder.loading = false
+                return@onMain
+            }
+
             val activity = holder.activityRef?.get()
             val adContext: Context = activity ?: context
             val density = context.resources.displayMetrics.density
@@ -414,14 +449,8 @@ class GmInlineAdController @Inject constructor(
 
     override fun releaseDetached() = onMain {
         if (holders.isEmpty()) return@onMain
-        val iterator = holders.entries.iterator()
-        while (iterator.hasNext()) {
-            val holder = iterator.next().value
-            if (!holder.container.isAttachedToWindow) {
-                holder.destroy()
-                iterator.remove()
-            }
-        }
+        val idle = holders.values.filter { it.refCount == 0 }.toList()
+        idle.forEach { destroyHolder(it) }
     }
 
     @Composable
@@ -433,7 +462,15 @@ class GmInlineAdController @Inject constructor(
             request.format,
             request.widthDp,
         ) { obtainHolder(request, activity) }
-        LaunchedEffect(holder, request.unitId, request.widthDp, activity) {
+        DisposableEffect(holder) {
+            if (holder != null) {
+                onMain { holder.refCount++ }
+            }
+            onDispose {
+                if (holder != null) releaseHolder(holder)
+            }
+        }
+        LaunchedEffect(holder, request.unitId, request.widthDp, activity, holder?.ready?.value) {
             if (holder != null) {
                 if (activity != null) holder.activityRef = WeakReference(activity)
                 ensureSdkStarted { startLoad(holder, request) }
@@ -448,14 +485,22 @@ class GmInlineAdController @Inject constructor(
         Column(modifier = modifier) {
             key(holder) {
                 AndroidView(
-                    factory = {
-                        holder.container.parent?.let { (it as? ViewGroup)?.removeView(holder.container) }
-                        holder.container
-                    },
-                    onRelease = { released ->
-                        (released.parent as? ViewGroup)?.removeView(released)
-                    },
+                    factory = { FrameLayout(it) },
+                    onRelease = { wrapper -> wrapper.removeAllViews() },
                     modifier = sizedModifier,
+                    update = { wrapper ->
+                        if (holder.container.parent !== wrapper) {
+                            (holder.container.parent as? ViewGroup)?.removeView(holder.container)
+                            wrapper.removeAllViews()
+                            wrapper.addView(
+                                holder.container,
+                                FrameLayout.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                ),
+                            )
+                        }
+                    },
                 )
             }
             if (request.showVipPromo) InlineAdVipPromoFooter()
@@ -480,6 +525,7 @@ class GmInlineAdController @Inject constructor(
         const val BANNER_ASPECT_RATIO = 2f
         const val BANNER_TEMPLATE_WIDTH_DP = 300f
         const val MAX_CACHE = 8
+        const val MIN_LOAD_INTERVAL_MS = 5_000L
     }
 }
 
@@ -490,4 +536,8 @@ abstract class InlineAdModule {
     @Binds
     @Singleton
     abstract fun bindInlineAdController(impl: GmInlineAdController): InlineAdController
+
+    @Binds
+    @Singleton
+    abstract fun bindAdsConsentService(impl: DefaultAdsConsentService): AdsConsentService
 }

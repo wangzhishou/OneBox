@@ -81,6 +81,7 @@ androidxMacroBenchmark = "1.6.0-alpha04"
 quickie = "1.19.1"
 playServicesAuth = "22.0.0"
 playServicesAds = "25.6.0"
+userMessagingPlatform = "4.0.0"
 mlkitDocumentScanner = "16.0.0"
 groMoreMediationSdk = "7.9.2.3"
 playReview = "2.0.2"
@@ -343,6 +344,7 @@ coil-video = { module = "io.coil-kt.coil3:coil-video", version.ref = "coil" }
 androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "composeVersion" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
+user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version.ref = "userMessagingPlatform" }
 mlkit-document-scanner = { module = "com.google.android.gms:play-services-mlkit-document-scanner", version.ref = "mlkitDocumentScanner" }
 gromore-mediation-sdk = { module = "com.pangle.cn:mediation-sdk", version.ref = "groMoreMediationSdk" }
 play-review = { module = "com.google.android.play:review", version.ref = "playReview" }

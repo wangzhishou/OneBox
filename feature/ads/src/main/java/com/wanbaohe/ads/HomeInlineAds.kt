@@ -22,14 +22,17 @@ package com.wanbaohe.ads
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.shifenmiao.base.utils.CoreUtils
+import com.shifenmiao.interfaces.ads.AdsConsentEntryPoint
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.remote.HomeFeedAdsConfig
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import dagger.hilt.android.EntryPointAccessors
 import java.util.Random
@@ -227,13 +230,26 @@ fun rememberInlineAdsGate(
     formatSelector: (HomeFeedAdsConfig?) -> InlineAdFormat,
 ): InlineAdsGate {
     val context = LocalContext.current.applicationContext
+    val activity = LocalComponentActivity.current
     val config = rememberHomeFeedAdsConfig()
+    val adsConsent = remember(context) {
+        EntryPointAccessors.fromApplication(context, AdsConsentEntryPoint::class.java).adsConsentService()
+    }
+    val canRequestAds by remember(adsConsent) { adsConsent.canRequestAdsFlow }
+        .collectAsState(initial = adsConsent.canRequestAds())
     val format = formatSelector(config)
     val loginState = LocalLoginState.current
     val hasMembership = hasAdFreeMembership(loginState.vipLevel, loginState.totalRechargeAmount)
+    val needsInlineAdsForUser = config?.vipFree == false || !hasMembership
+    LaunchedEffect(activity, config?.enabled, needsInlineAdsForUser) {
+        if (config?.enabled == true && needsInlineAdsForUser && !CoreUtils.isShowPrivacyPolicyDialog()) {
+            adsConsent.requestConsentIfNeeded(activity)
+        }
+    }
     val rolloutPercent = config?.effectiveRolloutPercent() ?: 0
     val preAllowed = config?.enabled == true &&
         rolloutPercent > 0 &&
+        canRequestAds &&
         (config.vipFree == false || !hasMembership) &&
         config.isListTypeAllowed(listType) &&
         !CoreUtils.isShowPrivacyPolicyDialog()
