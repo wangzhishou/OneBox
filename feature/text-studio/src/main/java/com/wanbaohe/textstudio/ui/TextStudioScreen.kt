@@ -17,13 +17,17 @@
 package com.wanbaohe.textstudio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -31,9 +35,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -92,6 +100,11 @@ fun TextStudioScreen(component: TextStudioComponent) {
         ),
     )
 
+    var bottomBarHeightPx by remember { mutableIntStateOf(0) }
+    val bottomBarInset = remember(bottomBarHeightPx) {
+        WindowInsets(bottom = bottomBarHeightPx)
+    }
+
     BaseScreen(
         title = stringResource(R.string.text_studio_title),
         onGoBack = component.onGoBack,
@@ -104,19 +117,28 @@ fun TextStudioScreen(component: TextStudioComponent) {
                 )
             }
         },
-        bottomBar = {
-            BottomNavigationBar(
-                items = navItems,
-                selectedItemId = state.activeTab.key,
-                onItemClick = { component.selectTab(TextStudioTab.fromKey(it.id)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+        // 底栏固定叠加在底部：键盘弹出时自然被键盘盖住，内容区用 max(底栏高度, 键盘高度) 随动，
+        // 避免底栏显隐动画与 imePadding 互相抢高度产生回弹或空白。
+        foreground = {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { bottomBarHeightPx = it.height },
+            ) {
+                BottomNavigationBar(
+                    items = navItems,
+                    selectedItemId = state.activeTab.key,
+                    onItemClick = { component.selectTab(TextStudioTab.fromKey(it.id)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .imePadding(),
+                .windowInsetsPadding(WindowInsets.ime.union(bottomBarInset)),
         ) {
             if (state.sniffedKind != SniffedTextKind.NONE) {
                 ClipboardSniffBar(

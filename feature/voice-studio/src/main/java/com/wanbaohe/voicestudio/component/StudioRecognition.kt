@@ -18,6 +18,7 @@ package com.wanbaohe.voicestudio.component
 
 import android.net.Uri
 import com.shifenmiao.core.R
+import com.shifenmiao.model.channel.FlavorType
 import com.wanbaohe.common.speech.SpeechAccess
 import com.wanbaohe.common.speech.SttService
 import com.wanbaohe.core.video.AudioTooLongException
@@ -66,22 +67,24 @@ class StudioRecognition(
             val statuses = withContext(Dispatchers.IO) {
                 providers.associate { it.providerType to service.checkProviderStatus(it.providerType) }
             }
+            val isOverseas = FlavorType.fromName().isOverseas
             val mic = providers
                 .filter { it.supportsLiveMic && statuses[it.providerType] != SpeechEngineStatus.UnsupportedChannel }
                 .sortedBy {
                     when (it.providerType) {
-                        SttProviderType.SYSTEM -> 0
+                        SttProviderType.SYSTEM -> if (isOverseas) 0 else 2
                         SttProviderType.LOCAL_MODEL -> 1
-                        SttProviderType.CLOUD -> 2
+                        SttProviderType.CLOUD -> if (isOverseas) 2 else 0
                     }
                 }
             val current = state.value.selectedSttProvider
             val inMic = mic.any { it.providerType == current }
-            // 当前引擎不在本渠道列表（如切回国内渠道/云端关闭），或非手动切换且系统服务不可用时，自动回落到已就绪引擎
+            val defaultFallback = if (isOverseas) SttProviderType.SYSTEM else SttProviderType.CLOUD
+            // 当前引擎不在本渠道列表（如切回国内渠道/云端关闭），或非手动切换且当前引擎不可用时，自动回落到已就绪引擎
             val selected = when {
                 !inMic -> mic.firstOrNull { statuses[it.providerType] == SpeechEngineStatus.Ready }?.providerType
                     ?: mic.firstOrNull()?.providerType
-                    ?: SttProviderType.SYSTEM
+                    ?: defaultFallback
                 !explicitSelection && statuses[current] is SpeechEngineStatus.Unavailable ->
                     mic.firstOrNull { statuses[it.providerType] == SpeechEngineStatus.Ready }?.providerType
                         ?: current

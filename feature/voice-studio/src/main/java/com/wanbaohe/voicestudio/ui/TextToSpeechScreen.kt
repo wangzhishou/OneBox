@@ -66,6 +66,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shifenmiao.core.R
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.tts.TTSProviderType
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
@@ -131,9 +132,17 @@ internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStu
         indexedVoices.firstOrNull { it.option.id == state.selectedVoiceId }?.label ?: systemDefaultLabel
     }
 
-    val ttsProviderEntries = remember(state.ttsProviders, state.selectedTtsProvider) {
+    val isOverseas = remember { FlavorType.fromName().isOverseas }
+    val ttsProviderEntries = remember(state.ttsProviders, state.selectedTtsProvider, isOverseas) {
         state.ttsProviders
-            .sortedByDescending { it.type == TTSProviderType.SYSTEM }
+            .sortedBy {
+                when {
+                    isOverseas && it.type == TTSProviderType.SYSTEM -> 0
+                    !isOverseas && it.type == TTSProviderType.MIMO -> 0
+                    it.type == TTSProviderType.SYSTEM || it.type == TTSProviderType.MIMO -> 1
+                    else -> 2
+                }
+            }
             .map { it.type }
             .ifEmpty { listOf(state.selectedTtsProvider) }
     }

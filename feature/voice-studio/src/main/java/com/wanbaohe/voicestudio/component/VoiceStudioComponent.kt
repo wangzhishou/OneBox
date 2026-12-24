@@ -23,6 +23,7 @@ import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.base.longtask.LongTaskCenter
 import com.shifenmiao.base.longtask.LongTaskKind
 import com.shifenmiao.core.R
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.tts.TTSConfig
 import com.shifenmiao.model.tts.TTSProviderType
@@ -71,6 +72,13 @@ class VoiceStudioComponent @AssistedInject constructor(
     private val choices = ttsService.getProviderDescriptors().filter { it.isSelectable }
     private val prefs by lazy { context.getSharedPreferences("voice-studio", Context.MODE_PRIVATE) }
     private var saved: TTSConfig? = null
+    private val isOverseas = FlavorType.fromName().isOverseas
+    private val defaultSttProvider = if (isOverseas) SttProviderType.SYSTEM else SttProviderType.CLOUD
+    private val defaultTtsProvider = when {
+        isOverseas && choices.any { it.type == TTSProviderType.SYSTEM } -> TTSProviderType.SYSTEM
+        !isOverseas && choices.any { it.type == TTSProviderType.MIMO } -> TTSProviderType.MIMO
+        else -> choices.firstOrNull()?.type ?: TTSProviderType.SYSTEM
+    }
     private val state = MutableStateFlow(
         VoiceStudioUiState(
             activeTab = when {
@@ -80,8 +88,9 @@ class VoiceStudioComponent @AssistedInject constructor(
                 else -> VoiceStudioTab.fromKey(initialTab)
             },
             draft = initialText,
+            selectedSttProvider = defaultSttProvider,
             ttsProviders = choices,
-            selectedTtsProvider = TTSProviderType.SYSTEM,
+            selectedTtsProvider = defaultTtsProvider,
             speed = 1.0,
             supportsLocalModels = OnDeviceAiCapabilities.fromFlavor().isLocalAsrSupported,
         )
@@ -144,13 +153,13 @@ class VoiceStudioComponent @AssistedInject constructor(
         saved = loaded.config
         val sttProv = loaded.sttProviderName
             ?.let { runCatching { SttProviderType.valueOf(it) }.getOrNull() }
-            ?: SttProviderType.SYSTEM
+            ?: defaultSttProvider
         val persistedTts = loaded.ttsProviderName
             ?.let { runCatching { TTSProviderType.valueOf(it) }.getOrNull() }
             ?.takeIf { type -> choices.any { it.type == type } }
         val ttsProv = persistedTts ?: loaded.config.providerType.takeIf { type ->
             loaded.config.hasDirectConfig && choices.any { it.type == type }
-        } ?: TTSProviderType.SYSTEM
+        } ?: defaultTtsProvider
         val ttsDefaults = config(ttsProv)
         restored = true
         state.update { old ->
