@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (138 rows)
+-- table: item (139 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,7140,0,1,'Gestione degli oggetti','Registra dove sono posizionati gli oggetti in casa, con data di scadenza e note','','1059','','','LocLocker','item manager loc locker organize collection library',1,0,1,1,1,1797905873068,1796589203401,1792527722798,'a2jn3jd2e2t6bxqsr292bfd2',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,7147,0,1,'Scheda immagine-testo','Genera eleganti card grafiche con testo a partire da citazioni','','1097','','','TextCard','text card quote share typography',1,0,1,1,1,1797905873069,1796589203401,1792527793977,'ai2vybkgf2ymhpx9e08hdsh1',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,6891,0,1,'Fotocamera con filigrana','Genera in fondo all''immagine le informazioni di filigrana dell''immagine, simili alle foto Xiaomi Leica, personalizzabili.','','1037','','','CameraWatermark','watermark camera photo stamp timestamp',1,0,0,0,1,1797905873070,1796589203401,1725665744251,'ao3htgc4aanxehr8kki5yt4d',NULL);
@@ -143,6 +143,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (137,8669,0,1,'Costellazioni 3D','Cielo stellato 3D a schermo intero con profondità reale in anni luce, anello zodiacale, sinastria di coppia, 28 dimore orientali, giroscopio e oracolo IA.','','1141','','','Constellation','constellation zodiac horoscope star 3d synastry birth sky eastern mansions 星座 星空 星盘 合盘 二十八星宿',0,0,0,0,1,1797905873141,1797901700776,1797872864172,'wz6l6gury6dy8wekwo1ialhv',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (138,8730,0,1,'Zodiaco Cinese 3D','Figure 3D trasparenti dello zodiaco cinese, astrolabio Gan-Zhi, ricerca per data con LiChun, matrici 3D San-He/Liu-He, affinità di coppia e guida IA.','','1142','','','ChineseZodiac','chinese zodiac shengxiao 3d ganzhi wuxing sanhe liuhe 十二生肖 生肖 属相 干支 纳音五行 立春 合盘 配对',0,0,0,0,1,1797905873142,1797903024992,1797873931463,'f9kouo6n5q0jrtqc4f72ud2b',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (139,8629,0,1,'Visualizzatore di funzioni','Curve e superfici matematiche 2D e 3D','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797905873141,1797901700776,1797872828018,'ra3pgpqbjfarsb753ot4rwie',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (140,8758,0,1,'Piano','Sintetizzatore polifonico con accordi, riverbero e glissando','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082006826,1798082006826,1798082006857,'lmresrp1dk1sk4c3zt8jkza8',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'Utilità quotidiane','arfof76zmn0mnedzgfw6lz5q',0,0,1797905871297,0);
@@ -224,7 +225,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,7119,'x1tpa42njxhu40ux5ob6ysww',0,'API Zhipu GLM','URL',NULL,'https://z.ai/manage-apikey/apikey-list',NULL,38,1797905873150,1797905873150);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,7069,'xdb44pm57k6lbif1fxoa0gx1',0,'Generatore di prompt','URL',NULL,'http://www.wanbaohe.com',NULL,23,1797905873158,1797905873158);
 
--- table: item_category (215 rows)
+-- table: item_category (216 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (1,1,1797905873069);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (8,1,1797905873073);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (12,1,1797905873076);
@@ -440,6 +441,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (118,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (119,11,1797905873159);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (120,11,1797905873160);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (129,11,1797905873165);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (140,3,1798082006857);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (122,1,1797905873161);

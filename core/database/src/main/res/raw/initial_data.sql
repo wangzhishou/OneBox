@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (144 rows)
+-- table: item (145 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,4935,0,1,'Image Resizing and Conversion','','','1','','','ResizeAndConvert','image resizing and conversion resize convert scale format compress change size tasveer photo',0,0,0,0,0,1797904988890,1790296058400,1790296058439,'ht5heayvynbsa6efevz1ygq6',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,5007,0,1,'Scale Image','Adjust the dimensions of a single image.','','0','','','SingleEdit','scale image single edit resize enlarge shrink size tasveer',0,0,0,0,0,1797904988917,1790296098203,1790296098236,'ynn1eyrszlhl7s2roo65b9z9',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,4960,0,1,'QR Code Generation','Scan a QR code to read its content, or paste any text to generate a new one.','','27','','','ScanQrCode','qr code generation scan barcode generator qr code scan code',0,0,0,0,0,1797904988902,1790296071411,1790296071448,'n4rixr5hossaay2kpvyhidam',NULL);
@@ -149,6 +149,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (149,8188,0,1,'Voice Studio','Speech to text · Text to speech','','1134','','','GraphicEq','voice studio speech to text text to speech stt tts',1,0,0,1,0,1797904988941,1797729985056,1797729985075,'lwcdj0yarnp6zx7mrq4dxwoo',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (150,8221,0,1,'Video Tools','Compress, trim, rotate, and extract audio locally','','1131','','','Movie','video tools compress trim rotate extract audio',0,0,0,1,0,1797904988941,1797729995044,1797729995074,'cop6xs2bs4qu8zirf8r9y6gq',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (151,8614,0,1,'Function Visualizer','Interactive 2D & 3D math curves and surfaces','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797904988944,1797901700776,1797872814465,'ra3pgpqbjfarsb753ot4rwie',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (152,8740,0,1,'Piano','Polyphonic synthesizer with chords, reverb, and glissando','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082002509,1798082002509,1798082002563,'lmresrp1dk1sk4c3zt8jkza8',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (11,'Creative Generation','c08zag2vssli40cmc8o0gdnn',0,0,1797904987347,0);
@@ -231,7 +232,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,5698,'vd3kydsx3fuxugyre76438x3',0,'Grok API','URL',NULL,'https://console.x.ai/team/default/api-keys',NULL,42,1797904988952,1797904988952);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,5726,'rajlnsy18zr8ysfqucy9z28m',0,'Xiaomi MiMo API','URL',NULL,'https://platform.xiaomimimo.com/token-plan',NULL,42,1797904988953,1797904988953);
 
--- table: item_category (220 rows)
+-- table: item_category (221 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (36,11,1797904988873);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (18,11,1797904988887);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (47,11,1797904988893);
@@ -452,6 +453,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (134,2
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (135,21,1797904988953);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (136,21,1797904988953);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (123,21,1797904988954);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (152,15,1798082002563);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (75,20,1797904988967);

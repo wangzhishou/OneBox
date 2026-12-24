@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (143 rows)
+-- table: item (144 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,1745,0,1,'ファイルブラウザ','ファイルブラウザ。プロジェクト内のナビゲーションとファイル表示に便利で、作業ディレクトリはアプリの常用作業ディレクトリです。','','1033','','','FileBrowser','file browser manager folder explorer storage documents',0,0,0,0,0,1797905403824,1792090707595,1724979364598,'rarq1cg9c4df9lxx6rwl0s8j',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,1747,0,1,'ファイル転送','LAN内のパソコンとスマートフォン間でのファイル転送、チャット。','https://ittools.shifenmiao.com/svg-placeholder-generator','1030','','','FileTransfer','file transfer share send lan wifi ftp airdrop nearby',1,0,0,0,0,1797905403801,1790296074343,1724979556475,'of4uph9bu8pcyi77kck3n42o',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,1750,0,1,'AI相互チャット','2つのAIキャラクターがロールプレイし、自動的に対話・討論します。','','1046','','','AiChatScreen','ai face-off ai face off chat screen debate battle roleplay two models',1,0,0,0,1,1797905403791,1790296066373,1770017398091,'kxm4swhhuhdb5bmw06aa06va',1);
@@ -148,6 +148,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (152,8204,0,1,'音声スタジオ','文字起こし · 読み上げ','','1134','','','GraphicEq','voice studio speech to text text to speech stt tts',1,0,0,1,0,1797905403847,1797729989358,1797729989379,'lwcdj0yarnp6zx7mrq4dxwoo',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (153,8237,0,1,'動画ツール','ローカルで動画圧縮・トリミング・回転・音声抽出','','1131','','','Movie','video tools compress trim rotate extract audio',0,0,0,1,0,1797905403847,1797729999586,1797729999612,'cop6xs2bs4qu8zirf8r9y6gq',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (154,8622,0,1,'関数ビジュアライザー','2D・3Dの数式曲線と曲面をリアルタイム可視化','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797905403852,1797901700776,1797872822447,'ra3pgpqbjfarsb753ot4rwie',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (155,8760,0,1,'電子ピアノ','和音認識・リバーブ・グリッサンド対応ポリフォニック音源','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082007276,1798082007276,1798082007307,'lmresrp1dk1sk4c3zt8jkza8',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'クリエイティブ','c08zag2vssli40cmc8o0gdnn',0,0,1797905402314,0);
@@ -231,7 +232,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,5714,'vd3kydsx3fuxugyre76438x3',0,'Grok API','URL',NULL,'https://console.x.ai/team/default/api-keys',NULL,42,1797905403869,1797905403869);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,5742,'rajlnsy18zr8ysfqucy9z28m',0,'Xiaomi MiMo API','URL',NULL,'https://platform.xiaomimimo.com/token-plan',NULL,42,1797905403870,1797905403870);
 
--- table: item_category (219 rows)
+-- table: item_category (220 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (6,1,1797905403771);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (25,1,1797905403784);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (46,1,1797905403789);
@@ -451,6 +452,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (136,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (137,11,1797905403869);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (138,11,1797905403870);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (125,11,1797905403871);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (155,4,1798082007307);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (75,2,1797905403895);

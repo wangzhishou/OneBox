@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (143 rows)
+-- table: item (144 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,1229,0,1,'फ़ाइल ब्राउज़र','फ़ाइल ब्राउज़र, परियोजना के भीतर नेविगेट करने और फ़ाइलें देखने के लिए सुविधाजनक, कार्य निर्देशिका ऐप की सामान्य कार्य निर्देशिका है।','','1033','','','FileBrowser','file browser manager folder explorer storage documents',0,0,0,0,0,1797905288804,1792090707595,1724979364598,'rarq1cg9c4df9lxx6rwl0s8j',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,1231,0,1,'फ़ाइल स्थानांतरण','LAN में कंप्यूटर और फोन के बीच फ़ाइल स्थानांतरण और चैट।','https://ittools.shifenmiao.com/svg-placeholder-generator','1030','','','FileTransfer','file transfer share send lan wifi ftp airdrop nearby',1,0,0,0,0,1797905288782,1790296074343,1724979556475,'of4uph9bu8pcyi77kck3n42o',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,1234,0,1,'एआई आपसी बातचीत','दो AI पात्र भूमिका निभाते हैं, स्वचालित रूप से आपस में बातचीत/बहस करते हैं।','','1046','','','AiChatScreen','ai face-off ai face off chat screen debate battle roleplay two models',1,0,0,0,1,1797905288772,1790296066373,1770017398091,'kxm4swhhuhdb5bmw06aa06va',1);
@@ -148,6 +148,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (152,8198,0,1,'वॉइस स्टूडियो','आवाज़ से टेक्स्ट · टेक्स्ट से आवाज़','','1134','','','GraphicEq','voice studio speech to text text to speech stt tts',1,0,0,1,0,1797905288825,1797729987752,1797729987777,'lwcdj0yarnp6zx7mrq4dxwoo',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (153,8231,0,1,'वीडियो टूल्स','लोकल में वीडियो कंप्रेस, ट्रिम, रोटेट और ऑडियो निकालें','','1131','','','Movie','video tools compress trim rotate extract audio',0,0,0,1,0,1797905288826,1797729997923,1797729997947,'cop6xs2bs4qu8zirf8r9y6gq',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (154,8619,0,1,'फ़ंक्शन विज़ुअलाइज़र','इंटरैक्टिव 2D और 3D गणित वक्र और सतहें','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797905288829,1797901700776,1797872820007,'ra3pgpqbjfarsb753ot4rwie',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (155,8754,0,1,'पियानो','चॉर्ड, रिवर्ब और ग्लिसांडो के साथ पॉलीफ़ोनिक सिंथेसाइज़र','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082005929,1798082005929,1798082005959,'lmresrp1dk1sk4c3zt8jkza8',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'रचनात्मक सृजन','c08zag2vssli40cmc8o0gdnn',0,0,1797905287446,0);
@@ -230,7 +231,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,5708,'vd3kydsx3fuxugyre76438x3',0,'Grok API','URL',NULL,'https://console.x.ai/team/default/api-keys',NULL,42,1797905288838,1797905288838);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,5736,'rajlnsy18zr8ysfqucy9z28m',0,'Xiaomi MiMo API','URL',NULL,'https://platform.xiaomimimo.com/token-plan',NULL,42,1797905288839,1797905288839);
 
--- table: item_category (219 rows)
+-- table: item_category (220 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (6,1,1797905288748);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (25,1,1797905288763);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (46,1,1797905288771);
@@ -450,6 +451,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (138,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (139,11,1797905288838);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (140,11,1797905288839);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (127,11,1797905288839);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (155,4,1798082005959);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (75,2,1797905288854);

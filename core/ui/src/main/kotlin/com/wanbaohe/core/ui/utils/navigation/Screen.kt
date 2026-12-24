@@ -1718,7 +1718,7 @@ sealed class Screen(
     @Serializable
     @SerialName("Piano")
     data object Piano : Screen(
-        id = 1143,
+        id = 1144,
         title = com.shifenmiao.core.R.string.piano_title,
         subtitle = com.shifenmiao.core.R.string.piano_subtitle,
     )

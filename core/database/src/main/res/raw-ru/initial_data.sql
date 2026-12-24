@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (143 rows)
+-- table: item (144 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,1401,0,1,'Файловый браузер','Файловый браузер для удобной навигации и просмотра файлов в проекте, рабочая директория — обычная рабочая директория приложения.','','1033','','','FileBrowser','file browser manager folder explorer storage documents',0,0,0,0,0,1797905577930,1792090707595,1724979364598,'rarq1cg9c4df9lxx6rwl0s8j',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,1403,0,1,'Передача файлов','Передача файлов и чат между компьютером и телефоном в локальной сети.','https://ittools.shifenmiao.com/svg-placeholder-generator','1030','','','FileTransfer','file transfer share send lan wifi ftp airdrop nearby',1,0,0,0,0,1797905577897,1790296074343,1724979556475,'of4uph9bu8pcyi77kck3n42o',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,1406,0,1,'Взаимное общение с ИИ','Ролевая игра двух ИИ: автоматический диалог/дебаты между ними.','','1046','','','AiChatScreen','ai face-off ai face off chat screen debate battle roleplay two models',1,0,0,0,1,1797905577886,1790296066373,1770017398091,'kxm4swhhuhdb5bmw06aa06va',1);
@@ -148,6 +148,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (152,8200,0,1,'Студия речи','Речь в текст · Текст в речь','','1134','','','GraphicEq','voice studio speech to text text to speech stt tts',1,0,0,1,0,1797905577945,1797729988437,1797729988463,'lwcdj0yarnp6zx7mrq4dxwoo',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (153,8233,0,1,'Видеоинструменты','Сжатие, обрезка, поворот и извлечение аудио локально','','1131','','','Movie','video tools compress trim rotate extract audio',0,0,0,1,0,1797905577945,1797729998666,1797729998686,'cop6xs2bs4qu8zirf8r9y6gq',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (154,8620,0,1,'Визуализатор функций','Интерактивные 2D и 3D кривые и поверхности','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797905577948,1797901700776,1797872820847,'ra3pgpqbjfarsb753ot4rwie',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (155,8768,0,1,'Синтезатор','Полифонический синтезатор с аккордами, реверберацией и глиссандо','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082009131,1798082009131,1798082009153,'lmresrp1dk1sk4c3zt8jkza8',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'Творческое создание','c08zag2vssli40cmc8o0gdnn',0,0,1797905576516,0);
@@ -232,7 +233,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,5710,'vd3kydsx3fuxugyre76438x3',0,'API Grok','URL',NULL,'https://console.x.ai/team/default/api-keys',NULL,42,1797905577957,1797905577957);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,5738,'rajlnsy18zr8ysfqucy9z28m',0,'API Xiaomi MiMo','URL',NULL,'https://platform.xiaomimimo.com/token-plan',NULL,42,1797905577957,1797905577957);
 
--- table: item_category (219 rows)
+-- table: item_category (220 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (6,1,1797905577862);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (25,1,1797905577875);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (46,1,1797905577884);
@@ -452,6 +453,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (138,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (139,11,1797905577957);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (140,11,1797905577957);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (127,11,1797905577958);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (155,4,1798082009153);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (75,2,1797905577973);
