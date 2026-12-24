@@ -101,4 +101,8 @@
         <item quantity="one">Extracted %1$d file to %2$s</item>
         <item quantity="other">Extracted %1$d files to %2$s</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">3D Constellation Oracle System Prompt</string>
+    <string name="sys_prompt_constellation_desc">Used to interpret constellations, birth charts, synastry, and Eastern 28 Mansions in the 3D sky stage</string>
+    <string name="sys_prompt_chinese_zodiac_title">3D Chinese Zodiac System Prompt</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Used to interpret Chinese Zodiac folklore, Gan-Zhi, Na-Yin Five Elements, and synastry in the 3D zodiac stage</string>
 </resources>

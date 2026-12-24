@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">Se extrajeron %1$d archivos en «%2$s»</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">Prompt del sistema de Oráculo de Constelaciones 3D</string>
+    <string name="sys_prompt_constellation_desc">Se usa para interpretar constelaciones, cartas natales, sinastría y mansiones orientales en la escena 3D</string>
+    <string name="sys_prompt_chinese_zodiac_title">Prompt del sistema de Zodíaco Chino 3D</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Se usa para interpretar el zodíaco chino, Gan-Zhi, los cinco elementos Na-Yin y la sinastría en la escena 3D</string>
 </resources>

@@ -97,4 +97,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">تم فك ضغط %1$d ملف إلى «%2$s»</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">موجه نظام عرّاف الأبراج ثلاثي الأبعاد</string>
+    <string name="sys_prompt_constellation_desc">يُستخدم لتفسير الأبراج وخرائط الميلاد والتوافق والمنازل الشرقية في مشهد السماء ثلاثي الأبعاد</string>
+    <string name="sys_prompt_chinese_zodiac_title">موجه نظام الأبراج الصينية ثلاثي الأبعاد</string>
+    <string name="sys_prompt_chinese_zodiac_desc">يُستخدم لتفسير ثقافة الأبراج الصينية والعناصر الخمسة والتوافق في مشهد الأبراج ثلاثي الأبعاد</string>
 </resources>

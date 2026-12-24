@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">%1$d फ़ाइलें \"%2$s\" में निकाली गईं</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">3D नक्षत्र ओरेकल सिस्टम प्रॉम्प्ट</string>
+    <string name="sys_prompt_constellation_desc">3D आकाश मंच में तारामंडल, जन्म कुंडली, मिलान और पूर्वी 28 नक्षत्रों की व्याख्या के लिए प्रयुक्त</string>
+    <string name="sys_prompt_chinese_zodiac_title">3D चीनी राशि सिस्टम प्रॉम्प्ट</string>
+    <string name="sys_prompt_chinese_zodiac_desc">3D राशि मंच में चीनी राशि संस्कृति, गान-झी, ना-यिन पंचतत्व और मिलान की व्याख्या के लिए प्रयुक्त</string>
 </resources>

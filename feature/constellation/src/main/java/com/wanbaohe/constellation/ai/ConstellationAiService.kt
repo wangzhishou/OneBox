@@ -2,6 +2,8 @@ package com.wanbaohe.constellation.ai
 
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
+import com.shifenmiao.database.chat_prompt.dao.PromptDao
+import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.wanbaohe.constellation.model.AiDirectorCue
 import com.wanbaohe.core.interfaces.calendar.DailyAlmanacSnapshot
 import com.wanbaohe.core.interfaces.constellation.BirthSkyProfile
@@ -27,6 +29,7 @@ import kotlinx.coroutines.CancellationException
 class ConstellationAiService @Inject constructor(
     private val executor: AIPromptExecutor,
     private val constellationService: ConstellationService,
+    private val promptDao: PromptDao,
     private val historyRecorder: AiReadingHistoryRecorder,
 ) {
     fun runWithAccessGate(source: String, onAllowed: () -> Unit) {
@@ -107,13 +110,17 @@ class ConstellationAiService @Inject constructor(
         Result.failure(t)
     }
 
-    private fun buildSystemPrompt(mode: ConstellationStageMode, skySystem: SkySystem): String {
+    private suspend fun buildSystemPrompt(mode: ConstellationStageMode, skySystem: SkySystem): String {
+        val basePrompt = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_CONSTELLATION_ORACLE)
+            ?.prompt
+            ?.trim()
+            ?.takeIf(String::isNotBlank)
+            ?: DEFAULT_SYSTEM_PROMPT
         val langRule = AiLanguagePrompt.outputInCurrentLanguage("all user-visible text")
         return buildString {
-            appendLine("You are OneBox Star Oracle, a poetic yet grounded astronomy + astrology guide inside an interactive 3D celestial observatory.")
+            appendLine(basePrompt)
+            appendLine()
             appendLine(langRule)
-            appendLine("Blend real astronomical facts (star light-year depth, spectral color, sky position) with insightful psychological/astrological reflection (and Eastern 28 Mansions symbolism when relevant).")
-            appendLine("Keep answers vivid, structured, concise (180–320 words), avoiding cliché fluff.")
             appendLine()
             appendLine("3D STAGE DIRECTOR PROTOCOL:")
             appendLine("You can live-direct the user's 3D starfield behind this card by inserting 2 to 3 inline cue tags naturally inside your response (they are auto-hidden from the user):")
@@ -176,5 +183,10 @@ class ConstellationAiService @Inject constructor(
             }
             appendLine("User Request: ${question.ifBlank { "Give an inspiring deep reading for my current 3D constellation stage." }}")
         }.trimEnd()
+    }
+
+    private companion object {
+        const val DEFAULT_SYSTEM_PROMPT =
+            "You are OneBox Star Oracle, a poetic yet grounded astronomy and astrology guide inside an interactive 3D celestial observatory. Blend real astronomical facts with insightful reflection and Eastern 28 Mansions symbolism when relevant. Keep answers vivid, structured in Markdown, and concise (180–320 words)."
     }
 }

@@ -218,8 +218,9 @@ abstract class AppDatabase : RoomDatabase() {
          * v14 删除提问(Ask)/规划(Plan)工作模式, 收敛为单一 Agent 模式,
          *     需重刷并一次性清理 system_working_mode_ask/plan 旧预置行。
          * v15 执行协议预置改名(单模式后去掉标题/描述里的"模式"字样), 需重刷覆盖旧文案。
+         * v16 新增 3D 星座星语与 3D 十二生肖系统提示词预置，纳入「提示词与个性化」集中管理。
          */
-        private const val SYSTEM_PRESET_VERSION = 15
+        private const val SYSTEM_PRESET_VERSION = 16
 
         /**
          * 预置技能版本号：递增会强制重新 upsert skill 表的 BUNDLED 行。
@@ -676,6 +677,22 @@ abstract class AppDatabase : RoomDatabase() {
                                 displayTitle = ctx.getString(R.string.sys_prompt_skills_guidance_title),
                                 description = ctx.getString(R.string.sys_prompt_skills_guidance_desc),
                                 promptText = loadRawPrompt(ctx, R.raw.prompt_skills_list_guidance)
+                            )
+                            upsertSystemPreset(
+                                db = db,
+                                now = now,
+                                systemKey = PromptEntity.SYSTEM_PROMPT_KEY_CONSTELLATION_ORACLE,
+                                displayTitle = ctx.getString(R.string.sys_prompt_constellation_title),
+                                description = ctx.getString(R.string.sys_prompt_constellation_desc),
+                                promptText = loadRawPrompt(ctx, R.raw.prompt_constellation_oracle)
+                            )
+                            upsertSystemPreset(
+                                db = db,
+                                now = now,
+                                systemKey = PromptEntity.SYSTEM_PROMPT_KEY_CHINESE_ZODIAC_GUIDE,
+                                displayTitle = ctx.getString(R.string.sys_prompt_chinese_zodiac_title),
+                                description = ctx.getString(R.string.sys_prompt_chinese_zodiac_desc),
+                                promptText = loadRawPrompt(ctx, R.raw.prompt_chinese_zodiac_guide)
                             )
                         }
 

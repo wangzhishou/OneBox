@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">%1$d개 파일을 \'%2$s\'에 압축 해제했습니다</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">3D 별자리 오라클 시스템 프롬프트</string>
+    <string name="sys_prompt_constellation_desc">3D 밤하늘 무대에서 별자리, 출생 차트, 궁합, 이십팔수를 해석하는 데 사용됩니다</string>
+    <string name="sys_prompt_chinese_zodiac_title">3D 십이지신 시스템 프롬프트</string>
+    <string name="sys_prompt_chinese_zodiac_desc">3D 십이지신 무대에서 띠 문화, 간지, 납음 오행, 궁합을 해석하는 데 사용됩니다</string>
 </resources>

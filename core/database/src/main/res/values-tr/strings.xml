@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">%1$d dosya \"%2$s\" konumuna çıkarıldı</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">3B Takımyıldız Kâhini Sistem İstemi</string>
+    <string name="sys_prompt_constellation_desc">3B gökyüzü sahnesinde takımyıldızları, doğum haritalarını, uyumu ve doğu konaklarını yorumlamak için kullanılır</string>
+    <string name="sys_prompt_chinese_zodiac_title">3B Çin Burçları Sistem İstemi</string>
+    <string name="sys_prompt_chinese_zodiac_desc">3B sahnede Çin burçları kültürünü, Gan-Zhi, Na-Yin beş elementini ve uyumu yorumlamak için kullanılır</string>
 </resources>

@@ -99,4 +99,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">已解压 %1$d 个文件到「%2$s」</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">3D 星座星语系统提示词</string>
+    <string name="sys_prompt_constellation_desc">用于在 3D 星空舞台中解读星座、星盘、合盘与东方二十八星宿</string>
+    <string name="sys_prompt_chinese_zodiac_title">3D 十二生肖系统提示词</string>
+    <string name="sys_prompt_chinese_zodiac_desc">用于在 3D 生肖舞台中解读生肖文化、干支纳音五行与合盘关系</string>
 </resources>

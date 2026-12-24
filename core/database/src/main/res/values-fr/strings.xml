@@ -97,4 +97,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">%1$d fichiers décompressés vers « %2$s »</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">Prompt système de l\'Oracle des Constellations 3D</string>
+    <string name="sys_prompt_constellation_desc">Utilisé pour interpréter les constellations, thèmes nataux, synastries et demeures lunaires en 3D</string>
+    <string name="sys_prompt_chinese_zodiac_title">Prompt système du Zodiaque Chinois 3D</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Utilisé pour interpréter le zodiaque chinois, le Gan-Zhi, les cinq éléments Na-Yin et la synastrie en 3D</string>
 </resources>

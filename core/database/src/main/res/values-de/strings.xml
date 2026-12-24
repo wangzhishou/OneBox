@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">%1$d Dateien nach „%2$s“ entpackt</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">System-Prompt für 3D-Sternbild-Orakel</string>
+    <string name="sys_prompt_constellation_desc">Zur Deutung von Sternbildern, Geburtshoroskopen, Synastrie und östlichen Mondhäusern in der 3D-Sternenbühne</string>
+    <string name="sys_prompt_chinese_zodiac_title">System-Prompt für 3D-Tierkreiszeichen</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Zur Deutung von chinesischer Tierkreis-Kultur, Gan-Zhi, Na-Yin-Elementen und Synastrie in der 3D-Bühne</string>
 </resources>

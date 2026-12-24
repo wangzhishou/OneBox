@@ -82,4 +82,8 @@
         <item quantity="many">Rozpakowano %1$d plików do „%2$s”</item>
         <item quantity="other">Rozpakowano %1$d plików do „%2$s”</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">Prompt systemowy Wyroczni Konstelacji 3D</string>
+    <string name="sys_prompt_constellation_desc">Służy do interpretacji konstelacji, horoskopów urodzeniowych, synastrii i 28 rezydencji księżycowych w scenie 3D</string>
+    <string name="sys_prompt_chinese_zodiac_title">Prompt systemowy Chińskiego Zodiaku 3D</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Służy do interpretacji chińskiego zodiaku, Gan-Zhi, pięciu żywiołów Na-Yin i synastrii w scenie 3D</string>
 </resources>

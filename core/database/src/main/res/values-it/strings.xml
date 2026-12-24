@@ -76,4 +76,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">Estratti %1$d file in «%2$s»</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">Prompt di sistema Oracolo delle Costellazioni 3D</string>
+    <string name="sys_prompt_constellation_desc">Usato per interpretare costellazioni, temi natali, sinastria e dimore lunari orientali nella scena 3D</string>
+    <string name="sys_prompt_chinese_zodiac_title">Prompt di sistema Zodiaco Cinese 3D</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Usato per interpretare lo zodiaco cinese, Gan-Zhi, i cinque elementi Na-Yin e la sinastria nella scena 3D</string>
 </resources>

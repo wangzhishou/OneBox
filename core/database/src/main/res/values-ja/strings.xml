@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">%1$d 個のファイルを「%2$s」に解凍しました</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">3D 星座オラクルシステムプロンプト</string>
+    <string name="sys_prompt_constellation_desc">3D 星空ステージで星座・ホロスコープ・相性・二十八宿を解説するために使用します</string>
+    <string name="sys_prompt_chinese_zodiac_title">3D 十二支システムプロンプト</string>
+    <string name="sys_prompt_chinese_zodiac_desc">3D 十二支ステージで干支・納音五行・相性を解説するために使用します</string>
 </resources>

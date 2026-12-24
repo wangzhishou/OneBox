@@ -76,4 +76,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">แตกไฟล์ %1$d ไฟล์ไปยัง \"%2$s\" แล้ว</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">พรอมต์ระบบพยากรณ์กลุ่มดาว 3D</string>
+    <string name="sys_prompt_constellation_desc">ใช้ตีความกลุ่มดาว ดวงกำเนิด ความเข้ากัน และ 28 นักษัตรตะวันออกในฉาก 3D</string>
+    <string name="sys_prompt_chinese_zodiac_title">พรอมต์ระบบปีนักษัตรจีน 3D</string>
+    <string name="sys_prompt_chinese_zodiac_desc">ใช้ตีความวัฒนธรรมปีนักษัตรจีน กานจือ ธาตุทั้งห้านาอิน และความเข้ากันในฉาก 3D</string>
 </resources>

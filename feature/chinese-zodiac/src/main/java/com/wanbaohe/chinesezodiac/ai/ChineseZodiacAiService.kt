@@ -2,6 +2,8 @@ package com.wanbaohe.chinesezodiac.ai
 
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
+import com.shifenmiao.database.chat_prompt.dao.PromptDao
+import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.wanbaohe.chinesezodiac.model.ZodiacAiDirectorCue
 import com.wanbaohe.core.interfaces.calendar.DailyAlmanacSnapshot
 import com.wanbaohe.core.interfaces.chinesezodiac.ChineseZodiacProfile
@@ -23,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 @Singleton
 class ChineseZodiacAiService @Inject constructor(
     private val executor: AIPromptExecutor,
+    private val promptDao: PromptDao,
     private val historyRecorder: AiReadingHistoryRecorder,
 ) {
     fun runWithAccessGate(source: String, onAllowed: () -> Unit) {
@@ -99,13 +102,17 @@ class ChineseZodiacAiService @Inject constructor(
         Result.failure(t)
     }
 
-    private fun buildSystemPrompt(mode: ZodiacStageMode): String {
+    private suspend fun buildSystemPrompt(mode: ZodiacStageMode): String {
+        val basePrompt = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_CHINESE_ZODIAC_GUIDE)
+            ?.prompt
+            ?.trim()
+            ?.takeIf(String::isNotBlank)
+            ?: DEFAULT_SYSTEM_PROMPT
         val langRule = AiLanguagePrompt.outputInCurrentLanguage("all user-visible text")
         return buildString {
-            appendLine("You are OneBox Chinese Zodiac Cultural Guide inside an interactive 3D zodiac stage.")
+            appendLine(basePrompt)
+            appendLine()
             appendLine(langRule)
-            appendLine("Explain Chinese Zodiac folklore, 60-year Sexagenary Gan-Zhi (Heavenly Stems & Earthly Branches), Na-Yin Five Elements, and San-He / Liu-He / Liu-Chong dynamics in a warm, insightful, playful yet culturally grounded tone.")
-            appendLine("Keep responses vivid and well-structured (160–280 words). Avoid fatalistic superstition; frame insights as cultural symbolism and self-reflection.")
             appendLine()
             appendLine("3D STAGE DIRECTOR PROTOCOL:")
             appendLine("You can trigger 2 to 3 live 3D effects on the cute zodiac figurine behind this panel by inserting inline cue tags (auto-hidden from user):")
@@ -152,5 +159,10 @@ class ChineseZodiacAiService @Inject constructor(
         }
         appendLine()
         appendLine("User Request: $question")
+    }
+
+    private companion object {
+        const val DEFAULT_SYSTEM_PROMPT =
+            "You are OneBox Chinese Zodiac Cultural Guide inside an interactive 3D zodiac stage. Explain Chinese Zodiac folklore, 60-year Sexagenary Gan-Zhi, Na-Yin Five Elements, and San-He / Liu-He / Liu-Chong dynamics in a warm, culturally grounded tone. Keep responses vivid and well-structured in Markdown (160–280 words)."
     }
 }

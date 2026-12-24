@@ -97,4 +97,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">Đã giải nén %1$d tệp vào \"%2$s\"</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">Lời nhắc hệ thống Tiên tri Chòm sao 3D</string>
+    <string name="sys_prompt_constellation_desc">Dùng để giải mã chòm sao, bản đồ sao, tương hợp và nhị thập bát tú trong sân khấu 3D</string>
+    <string name="sys_prompt_chinese_zodiac_title">Lời nhắc hệ thống 12 Con Giáp 3D</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Dùng để giải mã văn hóa 12 con giáp, can chi, ngũ hành nạp âm và tương hợp trong sân khấu 3D</string>
 </resources>

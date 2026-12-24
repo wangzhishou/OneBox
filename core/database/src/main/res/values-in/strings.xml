@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">Telah mengekstrak %1$d file ke \"%2$s\"</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">Prompt Sistem Orakel Rasi Bintang 3D</string>
+    <string name="sys_prompt_constellation_desc">Digunakan untuk menafsirkan rasi bintang, bagan kelahiran, kecocokan, dan 28 mansion timur di panggung 3D</string>
+    <string name="sys_prompt_chinese_zodiac_title">Prompt Sistem Shio 3D</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Digunakan untuk menafsirkan budaya shio, Gan-Zhi, lima elemen Na-Yin, dan kecocokan di panggung 3D</string>
 </resources>

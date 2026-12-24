@@ -104,4 +104,8 @@
         <item quantity="many">Распаковано файлов: %1$d в «%2$s»</item>
         <item quantity="other">Распаковано файлов: %1$d в «%2$s»</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">Системный промпт 3D-оракула созвездий</string>
+    <string name="sys_prompt_constellation_desc">Используется для толкования созвездий, натальных карт, синастрии и 28 восточных стоянок Луны в 3D-сцене</string>
+    <string name="sys_prompt_chinese_zodiac_title">Системный промпт 3D-китайского зодиака</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Используется для толкования китайского зодиака, гань-чжи, пяти элементов на-инь и совместимости в 3D-сцене</string>
 </resources>

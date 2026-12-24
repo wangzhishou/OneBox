@@ -98,4 +98,8 @@
     <plurals name="activity_log_archive_extracted_description">
         <item quantity="other">Na-extract ang %1$d file sa \"%2$s\"</item>
     </plurals>
+    <string name="sys_prompt_constellation_title">System Prompt ng 3D Constellation Oracle</string>
+    <string name="sys_prompt_constellation_desc">Ginagamit sa pagpapakahulugan ng mga konstelasyon, birth chart, synastry, at Eastern 28 Mansions sa 3D stage</string>
+    <string name="sys_prompt_chinese_zodiac_title">System Prompt ng 3D Chinese Zodiac</string>
+    <string name="sys_prompt_chinese_zodiac_desc">Ginagamit sa pagpapakahulugan ng Chinese Zodiac, Gan-Zhi, Na-Yin Five Elements, at synastry sa 3D stage</string>
 </resources>
