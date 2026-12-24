@@ -34,6 +34,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -59,18 +60,18 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -86,23 +87,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -110,16 +117,20 @@ import com.t8rin.imagetoolbox.core.resources.icons.TaijiBagua
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.base.ui.StreamingMarkdownContent
+import com.wanbaohe.base.ui.card.TonalCardPalette
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -147,6 +158,12 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.tan
 
+private val ClassicalLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Proportional,
+    trim = LineHeightStyle.Trim.None,
+    mode = LineHeightStyle.Mode.PerLine,
+)
+
 @Composable
 fun IChingDivinationScreen(component: IChingDivinationComponent) {
     val state by component.uiState.collectAsState()
@@ -155,8 +172,13 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
     val colorScheme = MaterialTheme.colorScheme
     val copiedToast = stringResource(R.string.iching_copied)
 
-    // 将 Material 3 主题色实时打包传给 3D SDF 铜钱渲染器（零硬编码色板，明暗/动态取色全联动）
-    val themePayload = remember(colorScheme) { buildIChingThemePayload(colorScheme) }
+    // 复用主列表卡片三色轮换（Primary / Secondary / Tertiary），让三枚 3D 铜钱与全站主题视觉统一
+    val coinPalette0 = TonalCardPaletteDefaults.forIndex(0)
+    val coinPalette1 = TonalCardPaletteDefaults.forIndex(1)
+    val coinPalette2 = TonalCardPaletteDefaults.forIndex(2)
+    val themePayload = remember(colorScheme, coinPalette0, coinPalette1, coinPalette2) {
+        buildIChingThemePayload(colorScheme, coinPalette0, coinPalette1, coinPalette2)
+    }
     LaunchedEffect(themePayload) {
         component.updateThemePayload(themePayload)
     }
@@ -169,7 +191,10 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
     val title = when (state.page) {
         IChingPage.RESULT -> stringResource(R.string.iching_result_title)
         IChingPage.CAST -> when (state.stage) {
-            is CastingStage.Tossing, is CastingStage.Casting -> stringResource(R.string.iching_casting_title)
+            is CastingStage.Tossing,
+            is CastingStage.Casting,
+            is CastingStage.Revealing,
+            -> stringResource(R.string.iching_casting_title)
             else -> stringResource(R.string.iching_cast_title)
         }
     }
@@ -202,7 +227,9 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
             }
             GlassIconButton(
                 onClick = component::navigateToHistory,
-                enabled = state.stage !is CastingStage.Tossing && !state.isQuickCasting,
+                enabled = state.stage !is CastingStage.Tossing &&
+                    state.stage !is CastingStage.Revealing &&
+                    !state.isQuickCasting,
                 showBackground = false,
             ) {
                 Icon(
@@ -228,14 +255,14 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
                             // 三枚铜钱外缘约 ±2.20，预留边距 2.66，确保 20:9 窄竖屏与抛飞均不裁边
                             val distForWidth = 2.66f / max(tanHalfFovX, 0.08f)
                             // 按实际视口估算底部操作坞与顶栏占比，将铜钱中心抬升至净空区域中央
-                            val dockDp = if (isIdleDock) 168f else 108f
-                            val dockFraction = (dockDp / viewportH).coerceIn(0.14f, 0.48f)
-                            val topFraction = (if (isIdleDock) 0.10f else 0.19f).coerceAtMost(0.30f)
-                            val clearHeightFraction = (1f - dockFraction - topFraction).coerceAtLeast(0.32f)
+                            val dockDp = if (isIdleDock) 154f else 102f
+                            val dockFraction = (dockDp / viewportH).coerceIn(0.14f, 0.44f)
+                            val topFraction = (if (isIdleDock) 0.11f else 0.19f).coerceAtMost(0.30f)
+                            val clearHeightFraction = (1f - dockFraction - topFraction).coerceAtLeast(0.34f)
                             val distForHeight = (2.15f / (clearHeightFraction * tanHalfFovY)).coerceAtLeast(6.8f)
                             val desiredDist = max(distForWidth, distForHeight)
                             val distScale = (desiredDist / 6.25f).coerceIn(0.85f, 2.95f)
-                            val desiredCenterNdc = (dockFraction - topFraction).coerceIn(-0.04f, 0.30f)
+                            val desiredCenterNdc = (dockFraction - topFraction).coerceIn(-0.04f, 0.28f)
                             val halfHeightWorld = desiredDist * tanHalfFovY
                             // kCoinRestY = -0.40, cos(pitch=0.76) ≈ 0.725；target.y 越负，铜钱在画面中越靠上
                             val offsetY = (-0.40f - desiredCenterNdc * halfHeightWorld / 0.725f)
@@ -249,73 +276,81 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
                             translucent = true,
                             handleTouchInView = false,
                         )
-                        IChingStageGestureLayer(
-                            onOrbit = component::orbit3D,
-                            onTapStage = component::nudge3D,
-                        )
                     }
                 } else {
-                    // 兜底：若原生引擎不可用则无缝退回到 Compose 铜钱舞台
                     FallbackCoinStage(stage = state.stage)
                 }
             }
         },
-        foreground = {
-            Crossfade(
-                targetState = state.page,
-                animationSpec = tween(260),
-                label = "iching_page",
-            ) { page ->
-                when (page) {
-                    IChingPage.CAST -> CastOverlayHud(
+    ) {
+        // 统一置于 BaseScreen.content 内，确保起卦 HUD 与结果页都在顶栏标题下方，绝不遮挡导航栏
+        Crossfade(
+            targetState = state.page,
+            animationSpec = tween(280),
+            label = "iching_page",
+            modifier = Modifier.fillMaxSize(),
+        ) { page ->
+            when (page) {
+                IChingPage.CAST -> CastOverlayHud(
+                    state = state,
+                    hasEngine = component.engineController != null,
+                    bottomInset = bottomInsetPadding.calculateBottomPadding(),
+                    onOrbit3D = component::orbit3D,
+                    onTapStage = component::nudge3D,
+                    onQuestionChange = component::setQuestion,
+                    onQuestionFocusChange = component::setQuestionFocused,
+                    onCast = component::startCasting,
+                    onQuickCast = component::quickCastAll,
+                    onEditQuestion = component::editQuestion,
+                )
+                IChingPage.RESULT -> state.result?.let { result ->
+                    ResultContent(
                         state = state,
-                        bottomInset = bottomInsetPadding.calculateBottomPadding(),
-                        onQuestionChange = component::setQuestion,
-                        onQuestionFocusChange = component::setQuestionFocused,
-                        onCast = component::startCasting,
-                        onQuickCast = component::quickCastAll,
-                        onEditQuestion = component::editQuestion,
+                        result = result,
+                        localeTag = component.currentLocaleTag,
+                        hexagramText = component::hexagramText,
+                        trigramName = component::trigramName,
+                        onSelectStyle = component::selectStyle,
+                        onGenerateAI = component::generateAIInterpretation,
+                        onStopAI = component::stopAIInterpretation,
+                        onCopy = {
+                            val text = component.buildShareText(result, state.aiContent)
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            cm.setPrimaryClip(ClipData.newPlainText("iching", text))
+                            Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                        },
+                        onShareCard = component::shareAsCard,
+                        onAskFollowUp = component::askFollowUp,
+                        onReset = component::reset,
                     )
-                    IChingPage.RESULT -> state.result?.let { result ->
-                        ResultContent(
-                            state = state,
-                            result = result,
-                            localeTag = component.currentLocaleTag,
-                            hexagramText = component::hexagramText,
-                            trigramName = component::trigramName,
-                            onSelectStyle = component::selectStyle,
-                            onGenerateAI = component::generateAIInterpretation,
-                            onCopy = {
-                                val text = component.buildShareText(result, state.aiContent)
-                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                cm.setPrimaryClip(ClipData.newPlainText("iching", text))
-                                Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
-                            },
-                            onShareCard = component::shareAsCard,
-                            onAskFollowUp = component::askFollowUp,
-                            onReset = component::reset,
-                        )
-                    }
                 }
             }
-        },
-    )
+        }
+    }
 }
 
-/** 打包 MaterialTheme.colorScheme 的 8 个核心色角色 + 明暗标识，供 3D SDF 铜钱实时换肤 */
-private fun buildIChingThemePayload(scheme: ColorScheme): ByteArray {
+/** 打包主题色与主列表卡片三色调色板（11 RGB + 明暗标识），供三枚 3D SDF 铜钱分槽着色 */
+private fun buildIChingThemePayload(
+    scheme: ColorScheme,
+    coin0: TonalCardPalette,
+    coin1: TonalCardPalette,
+    coin2: TonalCardPalette,
+): ByteArray {
     val isDark = if (scheme.surface.luminance() < 0.45f) 1f else 0f
     val colors = arrayOf(
         scheme.primary,
-        scheme.primaryContainer,
-        scheme.onPrimaryContainer,
+        coin0.containerColor,
+        coin0.iconContentColor,
         scheme.secondary,
-        scheme.secondaryContainer,
+        coin1.containerColor,
+        coin1.iconContentColor,
         scheme.tertiary,
+        coin2.containerColor,
+        coin2.iconContentColor,
         scheme.surfaceContainer,
         scheme.onSurface,
     )
-    val buf = ByteBuffer.allocate(25 * 4).order(ByteOrder.LITTLE_ENDIAN)
+    val buf = ByteBuffer.allocate(34 * 4).order(ByteOrder.LITTLE_ENDIAN)
     for (c in colors) {
         buf.putFloat(c.red)
         buf.putFloat(c.green)
@@ -387,15 +422,18 @@ private fun FallbackCoinStage(stage: CastingStage) {
 }
 
 /**
- * 起卦页悬浮 HUD：
- * - 顶部：起卦开始后轻盈浮现实时生长的六爻卦画 + 本爻精简摘要胶囊
- * - 中央：完全留给可拖拽/可轻点弹跳的 3D 铜钱舞台
- * - 底部：紧凑单层毛玻璃操作坞（Idle 态轻巧输入所问 + 按钮；起卦中自动折叠输入框，让舞台成为绝对主角）
+ * 起卦页 HUD（位于 BaseScreen 顶栏下方，零遮挡）：
+ * - 底层：3D 舞台交互手势层（拖拽观赏 / 轻触弹跳）
+ * - 顶部：无框化六爻生长标尺（起卦开始后浮现，Revealing 成卦高潮时自动淡出）
+ * - 底部：单层去嵌套毛玻璃操作胶囊（Idle 态直接内嵌极简无框输入框，告别卡片套卡片）
  */
 @Composable
 private fun CastOverlayHud(
     state: IChingUiState,
+    hasEngine: Boolean,
     bottomInset: Dp,
+    onOrbit3D: (Float, Float, Float) -> Unit,
+    onTapStage: () -> Unit,
     onQuestionChange: (String) -> Unit,
     onQuestionFocusChange: (Boolean) -> Unit,
     onCast: () -> Unit,
@@ -415,18 +453,28 @@ private fun CastOverlayHud(
     }
 
     val isTossing = state.stage is CastingStage.Tossing
+    val isRevealing = state.stage is CastingStage.Revealing
     val isIdle = state.stage is CastingStage.Idle && state.lines.isEmpty()
+    val colorScheme = MaterialTheme.colorScheme
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 顶部实时生长卦画悬浮条（有爻或摇卦中出现，待机态保持整洁空灵）
+        if (hasEngine) {
+            IChingStageGestureLayer(
+                onOrbit = onOrbit3D,
+                onTapStage = onTapStage,
+            )
+        }
+
+        // 顶部实时生长卦画标尺（紧贴顶栏下方，Revealing 高潮期退场让舞台纯享）
         AnimatedVisibility(
-            visible = !isIdle,
+            visible = !isIdle && !isRevealing,
             enter = fadeIn(tween(220)) + expandVertically(),
-            exit = fadeOut(tween(180)) + shrinkVertically(),
+            exit = fadeOut(tween(200)) + shrinkVertically(),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = 60.dp, start = AppTheme.dimens.pageHorizontal, end = AppTheme.dimens.pageHorizontal),
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .padding(top = 6.dp, start = AppTheme.dimens.pageHorizontal, end = AppTheme.dimens.pageHorizontal),
         ) {
             LiveHexagramHudBar(
                 lines = state.lines,
@@ -434,13 +482,14 @@ private fun CastOverlayHud(
             )
         }
 
-        // 底部紧凑毛玻璃操作坞
-        GlassSurface(
-            style = GlassStyle.Thin,
-            shape = ThemeCorners(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
+        // 底部单层悬浮操作坞（Revealing 460ms 高潮期平滑退场）
+        AnimatedVisibility(
+            visible = !isRevealing,
+            enter = fadeIn(tween(220)),
+            exit = fadeOut(tween(220)),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .padding(
                     start = AppTheme.dimens.pageHorizontal,
@@ -449,127 +498,185 @@ private fun CastOverlayHud(
                 ),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (state.stage is CastingStage.Error) {
+                AnimatedVisibility(
+                    visible = isIdle && hasEngine,
+                    enter = fadeIn(tween(260)),
+                    exit = fadeOut(tween(140)),
+                ) {
                     Text(
-                        text = state.stage.message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        text = stringResource(R.string.iching_cast_gesture_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                        textAlign = TextAlign.Center,
                     )
                 }
 
-                AnimatedContent(
-                    targetState = isIdle,
-                    transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(160)) },
-                    label = "iching_dock_header",
-                ) { idleMode ->
-                    if (idleMode) {
-                        GlassOutlinedTextField(
-                            state = questionState,
-                            placeholder = {
+                GlassSurface(
+                    style = GlassStyle.Thin,
+                    shape = ThemeCorners(24.dp),
+                    color = colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (state.stage is CastingStage.Error) {
+                            Text(
+                                text = state.stage.message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colorScheme.onErrorContainer,
+                            )
+                        }
+
+                        AnimatedContent(
+                            targetState = isIdle,
+                            transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(160)) },
+                            label = "iching_dock_header",
+                        ) { idleMode ->
+                            if (idleMode) {
+                                // 单层无框极简输入行，告别 GlassSurface 内嵌 OutlinedTextField 的双层边框
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(ThemeCorners(14.dp))
+                                        .background(colorScheme.surfaceContainerHigh)
+                                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        if (questionState.text.isEmpty()) {
+                                            Text(
+                                                text = stringResource(R.string.iching_question_hint),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                        BasicTextField(
+                                            state = questionState,
+                                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                                color = colorScheme.onSurface,
+                                            ),
+                                            cursorBrush = SolidColor(colorScheme.primary),
+                                            inputTransformation = InputTransformation.maxLengthTrim(100),
+                                            lineLimits = TextFieldLineLimits.MultiLine(
+                                                minHeightInLines = 1,
+                                                maxHeightInLines = 3,
+                                            ),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .onFocusChanged { onQuestionFocusChange(it.isFocused) },
+                                        )
+                                    }
+                                    if (questionState.text.isNotEmpty()) {
+                                        Text(
+                                            text = "${questionState.text.length}/100",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            } else if (state.question.isNotBlank()) {
+                                val accentColor = colorScheme.primary
                                 Text(
-                                    text = stringResource(R.string.iching_question_hint),
+                                    text = state.question,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontFamily = FontFamily.Serif,
+                                    ),
+                                    color = colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .drawBehind {
+                                            val barW = 2.dp.toPx()
+                                            drawRoundRect(
+                                                color = accentColor,
+                                                topLeft = Offset(0f, 2.dp.toPx()),
+                                                size = Size(barW, (size.height - 4.dp.toPx()).coerceAtLeast(barW)),
+                                                cornerRadius = CornerRadius(barW / 2f, barW / 2f),
+                                            )
+                                        }
+                                        .padding(start = 10.dp),
                                 )
-                            },
-                            trailingIcon = {
-                                if (questionState.text.isNotEmpty()) {
-                                    Text(
-                                        text = "${questionState.text.length}/100",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(end = 10.dp),
-                                    )
-                                }
-                            },
-                            inputTransformation = InputTransformation.maxLength(100),
-                            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 3),
-                            style = GlassStyle.Thin,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onFocusChanged { onQuestionFocusChange(it.isFocused) },
-                        )
-                    } else if (state.question.isNotBlank()) {
-                        Text(
-                            text = "「${state.question}」",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
+                            }
+                        }
 
-                FlexBox(
-                    modifier = Modifier.fillMaxWidth(),
-                    config = {
-                        wrap(FlexWrap.Wrap)
-                        justifyContent(FlexJustifyContent.End)
-                        columnGap(10.dp)
-                        rowGap(8.dp)
-                    },
-                ) {
-                    when {
-                        state.stage is CastingStage.Error -> {
-                            PrimaryButton(
-                                text = stringResource(R.string.iching_retry),
-                                onClick = onCast,
-                                icon = Icons.Outlined.LineRestartAlt,
-                            )
-                        }
-                        isIdle -> {
-                            GlassTonalButton(
-                                onClick = onQuickCast,
-                                modifier = Modifier.heightIn(min = 44.dp),
-                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.LineAutoFix,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.iching_quick_cast))
-                            }
-                            PrimaryButton(
-                                text = stringResource(R.string.iching_cast_button),
-                                onClick = onCast,
-                                icon = Icons.Outlined.TaijiBagua,
-                            )
-                        }
-                        else -> {
-                            if (!state.isQuickCasting && !isTossing && state.lines.size in 1..5) {
-                                GlassTextButton(onClick = onEditQuestion) {
-                                    Text(stringResource(R.string.iching_edit_question))
-                                }
-                                GlassTonalButton(
-                                    onClick = onQuickCast,
-                                    modifier = Modifier.heightIn(min = 44.dp),
-                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.LineAutoFix,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
+                        FlexBox(
+                            modifier = Modifier.fillMaxWidth(),
+                            config = {
+                                wrap(FlexWrap.Wrap)
+                                justifyContent(FlexJustifyContent.End)
+                                columnGap(10.dp)
+                                rowGap(8.dp)
+                            },
+                        ) {
+                            when {
+                                state.stage is CastingStage.Error -> {
+                                    PrimaryButton(
+                                        text = stringResource(R.string.iching_retry),
+                                        onClick = onCast,
+                                        icon = Icons.Outlined.LineRestartAlt,
                                     )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(stringResource(R.string.iching_quick_cast))
+                                }
+                                isIdle -> {
+                                    GlassTonalButton(
+                                        onClick = onQuickCast,
+                                        modifier = Modifier.heightIn(min = 44.dp),
+                                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.LineAutoFix,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(stringResource(R.string.iching_quick_cast))
+                                    }
+                                    PrimaryButton(
+                                        text = stringResource(R.string.iching_cast_button),
+                                        onClick = onCast,
+                                        icon = Icons.Outlined.TaijiBagua,
+                                    )
+                                }
+                                else -> {
+                                    if (!state.isQuickCasting && !isTossing && state.lines.size in 1..5) {
+                                        GlassTextButton(onClick = onEditQuestion) {
+                                            Text(stringResource(R.string.iching_edit_question))
+                                        }
+                                        GlassTonalButton(
+                                            onClick = onQuickCast,
+                                            modifier = Modifier.heightIn(min = 44.dp),
+                                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.LineAutoFix,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(stringResource(R.string.iching_quick_cast))
+                                        }
+                                    }
+                                    PrimaryButton(
+                                        text = stringResource(
+                                            if (isTossing) R.string.iching_casting_status else R.string.iching_continue_cast
+                                        ),
+                                        onClick = onCast,
+                                        enabled = !isTossing && !state.isQuickCasting,
+                                        icon = Icons.Outlined.TaijiBagua,
+                                    )
                                 }
                             }
-                            PrimaryButton(
-                                text = stringResource(
-                                    if (isTossing) R.string.iching_casting_status else R.string.iching_continue_cast
-                                ),
-                                onClick = onCast,
-                                enabled = !isTossing && !state.isQuickCasting,
-                                icon = Icons.Outlined.TaijiBagua,
-                            )
                         }
                     }
                 }
@@ -578,7 +685,7 @@ private fun CastOverlayHud(
     }
 }
 
-/** 顶部悬浮的实时生长卦画条：左侧 6 爻槽位自下而上点亮，右侧显示当前进度与最新一爻精简说明 */
+/** 顶部轻量无重框实时生长标尺：左侧 6 爻自下而上点亮，右侧衬线进度数字 + 本爻精简读数 */
 @Composable
 private fun LiveHexagramHudBar(
     lines: List<HexagramLine>,
@@ -595,29 +702,29 @@ private fun LiveHexagramHudBar(
 
     GlassSurface(
         style = GlassStyle.Thin,
-        shape = ThemeCorners(20.dp),
+        shape = ThemeCorners(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             GrowingHexagramPreview(
                 lines = lines,
                 newestAlpha = newestAlpha.value,
-                modifier = Modifier.size(width = 58.dp, height = 56.dp),
+                modifier = Modifier.size(width = 54.dp, height = 50.dp),
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = stringResource(R.string.iching_casting_progress, lines.size),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Serif),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -668,13 +775,13 @@ private fun GrowingHexagramPreview(
 ) {
     val steadyColor = MaterialTheme.colorScheme.primary
     val changingColor = MaterialTheme.colorScheme.tertiary
-    val placeholderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
+    val placeholderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f)
 
     Canvas(modifier = modifier) {
-        val barH = 4.dp.toPx()
-        val trigramGap = 3.5.dp.toPx()
+        val barH = 3.6.dp.toPx()
+        val trigramGap = 3.2.dp.toPx()
         val gap = ((size.height - barH * 6f - trigramGap) / 5f).coerceAtLeast(2.dp.toPx())
-        val yinGap = 7.dp.toPx()
+        val yinGap = 6.5.dp.toPx()
         val radius = CornerRadius(barH / 2f, barH / 2f)
 
         for (slotFromTop in 0 until 6) {
@@ -735,6 +842,7 @@ private fun ResultContent(
     trigramName: (Int) -> String,
     onSelectStyle: (InterpretationStyle) -> Unit,
     onGenerateAI: () -> Unit,
+    onStopAI: () -> Unit,
     onCopy: () -> Unit,
     onShareCard: () -> Unit,
     onAskFollowUp: () -> Unit,
@@ -744,58 +852,70 @@ private fun ResultContent(
     val changedText = remember(result.changed?.number, localeTag) {
         result.changed?.let { hexagramText(it.number) }
     }
+    var selectedLinePos by remember(result) { mutableStateOf<Int?>(null) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(
-                top = 64.dp,
-                bottom = 24.dp,
-                start = AppTheme.dimens.pageHorizontal,
-                end = AppTheme.dimens.pageHorizontal,
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        // 1. 统一的本卦 / 之卦视觉主舞台
-        HeroHexagramStage(
-            result = result,
-            primaryText = primaryText,
-            changedText = changedText,
-            trigramName = trigramName,
-        )
+        Column(
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(
+                    top = 14.dp,
+                    bottom = 28.dp,
+                    start = AppTheme.dimens.pageHorizontal,
+                    end = AppTheme.dimens.pageHorizontal,
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            // 1. 去卡片化的典籍扉页式卦象主舞台（支持点击本卦任意一爻联动下方爻辞）
+            HeroHexagramStage(
+                result = result,
+                primaryText = primaryText,
+                changedText = changedText,
+                trigramName = trigramName,
+                selectedLinePos = selectedLinePos,
+                onSelectLine = { pos ->
+                    selectedLinePos = if (selectedLinePos == pos) null else pos
+                },
+            )
 
-        // 2. 统一的轻量阅读面：所问 + 白话速览 + 卦辞与爻辞（默认聚焦动爻，可轻点展开全六爻）
-        UnifiedReadingSurface(
-            question = result.question,
-            primaryText = primaryText,
-            changingLineNumbers = result.changingLineNumbers,
-        )
+            // 2. 无分割线韵律阅读面：所问 + 关键词 + 速览与宜忌 + 衬线典籍卦辞与爻辞
+            UnifiedReadingSurface(
+                question = result.question,
+                primaryText = primaryText,
+                changingLineNumbers = result.changingLineNumbers,
+                selectedLinePos = selectedLinePos,
+            )
 
-        // 3. AI 深度解卦区（使用 GlassSegmentedButtonRow 切换风格）
-        AIInterpretationSection(
-            state = state,
-            onSelectStyle = onSelectStyle,
-            onGenerate = onGenerateAI,
-            onAskFollowUp = onAskFollowUp,
-        )
+            // 3. AI 深度解卦区（支持流式中断停止）
+            AIInterpretationSection(
+                state = state,
+                onSelectStyle = onSelectStyle,
+                onGenerate = onGenerateAI,
+                onStop = onStopAI,
+                onAskFollowUp = onAskFollowUp,
+            )
 
-        // 4. 底部操作栏
-        ResultActionBar(
-            onCopy = onCopy,
-            onShareCard = onShareCard,
-            onReset = onReset,
-        )
+            // 4. 底部操作栏
+            ResultActionBar(
+                onCopy = onCopy,
+                onShareCard = onShareCard,
+                onReset = onReset,
+            )
+        }
     }
 }
 
 /**
- * 结果页首屏主舞台：
- * - 有变卦时：本卦 ↔ 之卦并排对比呈现，一眼看出动爻演进，省去两张大卡纵向堆叠
- * - 无变卦时：居中大尺幅展示本卦 + 上下经卦胶囊
+ * 典籍扉页式卦象主舞台（直接落于干净画布，告别厚重外框卡片）：
+ * - 有变卦时：本卦 ·「之」· 之卦并排演进，点击本卦各爻可联动高亮下方对应爻辞
+ * - 无变卦时：大尺幅居中陈设本卦与上下经卦眉题
  */
 @Composable
 private fun HeroHexagramStage(
@@ -803,83 +923,94 @@ private fun HeroHexagramStage(
     primaryText: HexagramText,
     changedText: HexagramText?,
     trigramName: (Int) -> String,
+    selectedLinePos: Int?,
+    onSelectLine: (Int) -> Unit,
 ) {
     val separator = stringResource(R.string.iching_list_separator)
-    GlassSurface(
-        style = GlassStyle.Medium,
-        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth(),
+    val colorScheme = MaterialTheme.colorScheme
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (result.changed != null && changedText != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    HexagramColumn(
-                        label = stringResource(R.string.iching_hexagram_number, result.primary.number),
-                        info = result.primary,
-                        lines = result.lines,
-                        name = primaryText.name,
-                        trigramName = trigramName,
-                        compact = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = "→",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    HexagramColumn(
-                        label = stringResource(R.string.iching_changed_hexagram),
-                        info = result.changed,
-                        lines = result.changedLines,
-                        name = changedText.name,
-                        trigramName = trigramName,
-                        compact = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                GlassSurface(
-                    style = GlassStyle.Thin,
-                    shape = ThemeCorners(99.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.iching_changing_lines,
-                            result.changingLineNumbers.joinToString(separator),
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    )
-                }
-            } else {
+        if (result.changed != null && changedText != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 HexagramColumn(
                     label = stringResource(R.string.iching_hexagram_number, result.primary.number),
                     info = result.primary,
                     lines = result.lines,
                     name = primaryText.name,
                     trigramName = trigramName,
-                    compact = false,
-                    modifier = Modifier.fillMaxWidth(),
+                    compact = true,
+                    selectedLinePos = selectedLinePos,
+                    onSelectLine = onSelectLine,
+                    modifier = Modifier.weight(1f),
                 )
-                Text(
-                    text = stringResource(R.string.iching_no_changing_lines),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(ThemeCorners(99.dp))
+                        .background(colorScheme.tertiaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.iching_changed_connector),
+                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Serif),
+                        color = colorScheme.onTertiaryContainer,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                HexagramColumn(
+                    label = stringResource(R.string.iching_changed_hexagram),
+                    info = result.changed,
+                    lines = result.changedLines,
+                    name = changedText.name,
+                    trigramName = trigramName,
+                    compact = true,
+                    selectedLinePos = null,
+                    onSelectLine = null,
+                    modifier = Modifier.weight(1f),
                 )
             }
+            Box(
+                modifier = Modifier
+                    .clip(ThemeCorners(99.dp))
+                    .background(colorScheme.tertiaryContainer)
+                    .padding(horizontal = 14.dp, vertical = 5.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.iching_changing_lines,
+                        result.changingLineNumbers.joinToString(separator),
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colorScheme.onTertiaryContainer,
+                )
+            }
+        } else {
+            HexagramColumn(
+                label = stringResource(R.string.iching_hexagram_number, result.primary.number),
+                info = result.primary,
+                lines = result.lines,
+                name = primaryText.name,
+                trigramName = trigramName,
+                compact = false,
+                selectedLinePos = selectedLinePos,
+                onSelectLine = onSelectLine,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = stringResource(R.string.iching_no_changing_lines),
+                style = MaterialTheme.typography.labelMedium,
+                color = colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -892,6 +1023,8 @@ private fun HexagramColumn(
     name: String,
     trigramName: (Int) -> String,
     compact: Boolean,
+    selectedLinePos: Int?,
+    onSelectLine: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -904,10 +1037,16 @@ private fun HexagramColumn(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        HexagramLines(lines = lines, compact = compact)
+        HexagramLines(
+            lines = lines,
+            compact = compact,
+            selectedLinePos = selectedLinePos,
+            onSelectLine = onSelectLine,
+        )
         Text(
             text = name,
-            style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
+            style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium)
+                .copy(fontFamily = FontFamily.Serif),
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
@@ -922,17 +1061,19 @@ private fun HexagramColumn(
     }
 }
 
-/** 主题联动纯代码 Canvas 卦画：上下经卦自然分组，静爻走 primary 渐润釉色，动爻走 tertiary + ○/× 标记 */
+/** 主题联动纯代码 Canvas 卦画：上下经卦自然分组，静爻走 primary 渐润釉色，动爻走 tertiary + ○/× 标记，支持点击选爻 */
 @Composable
 private fun HexagramLines(
     lines: List<HexagramLine>,
     compact: Boolean = false,
+    selectedLinePos: Int? = null,
+    onSelectLine: ((Int) -> Unit)? = null,
 ) {
-    val maxBarWidth = if (compact) 104.dp else 156.dp
+    val maxBarWidth = if (compact) 106.dp else 164.dp
     val barHeight = if (compact) 8.dp else 10.dp
     val markerWidth = if (compact) 16.dp else 22.dp
-    val innerGap = if (compact) 7.dp else 9.dp
-    val trigramBreak = if (compact) 6.dp else 8.dp
+    val innerGap = if (compact) 6.dp else 8.dp
+    val trigramBreak = if (compact) 7.dp else 9.dp
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
@@ -944,11 +1085,15 @@ private fun HexagramLines(
         ) {
             val reversed = lines.asReversed()
             reversed.forEachIndexed { idx, line ->
+                val pos = lines.size - idx // 6..1（上爻到初爻）
+                val isSelected = selectedLinePos == pos
                 HexagramLineView(
                     line = line,
                     barWidth = barWidth,
                     barHeight = barHeight,
                     markerWidth = markerWidth,
+                    isSelected = isSelected,
+                    onClick = onSelectLine?.let { cb -> { cb(pos) } },
                 )
                 if (idx < reversed.lastIndex) {
                     Spacer(Modifier.height(if (idx == 2) innerGap + trigramBreak else innerGap))
@@ -964,18 +1109,33 @@ private fun HexagramLineView(
     barWidth: Dp,
     barHeight: Dp,
     markerWidth: Dp,
+    isSelected: Boolean,
+    onClick: (() -> Unit)?,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val mainColor = if (line.isChanging) colorScheme.tertiary else colorScheme.primary
     val sheenColor = lerp(
         mainColor,
         if (colorScheme.surface.luminance() < 0.45f) Color.White else colorScheme.primaryContainer,
-        0.28f,
+        if (isSelected) 0.42f else 0.28f,
     )
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .clip(ThemeCorners(6.dp))
+            .then(
+                if (isSelected) {
+                    Modifier.background(colorScheme.surfaceContainerHigh)
+                } else {
+                    Modifier
+                }
+            )
+            .then(
+                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+            )
+            .padding(vertical = 2.dp),
     ) {
         // 左侧对称占位，让卦画主体视觉严格居中
         Spacer(Modifier.width(markerWidth))
@@ -1023,12 +1183,13 @@ private fun HexagramLineView(
     }
 }
 
-/** 统一阅读面板：将「所问 + 关键词与白话速览 + 卦辞与爻辞」收敛到同一呼吸感平面，告别卡片叠卡片 */
+/** 典籍阅读面板：去分割线、去嵌套玻璃，以间距韵律 + 衬线排版 + 2dp 垂线强调呈现卦义与爻辞 */
 @Composable
 private fun UnifiedReadingSurface(
     question: String,
     primaryText: HexagramText,
     changingLineNumbers: List<Int>,
+    selectedLinePos: Int?,
 ) {
     val hasInsight = primaryText.summary.isNotBlank() ||
         primaryText.advice.isNotBlank() ||
@@ -1037,39 +1198,67 @@ private fun UnifiedReadingSurface(
     if (question.isBlank() && !hasInsight && !hasJudgment) return
 
     var expandAllLines by remember(primaryText.name) { mutableStateOf(changingLineNumbers.isEmpty()) }
+    // 点击上方任意未展示的静爻时，自动展开全六爻便于定位对照
+    LaunchedEffect(selectedLinePos) {
+        if (selectedLinePos != null && selectedLinePos !in changingLineNumbers) {
+            expandAllLines = true
+        }
+    }
+
+    val colorScheme = MaterialTheme.colorScheme
+    val scriptureBodyStyle = MaterialTheme.typography.bodyMedium.copy(
+        fontFamily = FontFamily.Serif,
+        fontSize = 15.sp,
+        lineHeight = 26.sp,
+        lineHeightStyle = ClassicalLineHeightStyle,
+    )
 
     GlassSurface(
         style = GlassStyle.Regular,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+        color = colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             if (question.isNotBlank()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val questionBarColor = colorScheme.primary
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawBehind {
+                            val barW = 2.5.dp.toPx()
+                            drawRoundRect(
+                                color = questionBarColor,
+                                topLeft = Offset.Zero,
+                                size = Size(barW, size.height),
+                                cornerRadius = CornerRadius(barW / 2f, barW / 2f),
+                            )
+                        }
+                        .padding(start = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     Text(
                         text = stringResource(R.string.iching_question_label),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = colorScheme.primary,
                     )
                     Text(
                         text = question,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            lineHeightStyle = ClassicalLineHeightStyle,
+                        ),
+                        color = colorScheme.onSurface,
                     )
-                }
-                if (hasInsight || hasJudgment) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                 }
             }
 
             if (hasInsight) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (primaryText.keywords.isNotEmpty()) {
                         FlexBox(
                             config = {
@@ -1079,16 +1268,16 @@ private fun UnifiedReadingSurface(
                             },
                         ) {
                             primaryText.keywords.forEach { tag ->
-                                GlassSurface(
-                                    style = GlassStyle.Thin,
-                                    shape = ThemeCorners(99.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                Box(
+                                    modifier = Modifier
+                                        .clip(ThemeCorners(99.dp))
+                                        .background(colorScheme.surfaceContainerHigh)
+                                        .padding(horizontal = 12.dp, vertical = 5.dp),
                                 ) {
                                     Text(
                                         text = tag,
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                        color = colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -1097,26 +1286,22 @@ private fun UnifiedReadingSurface(
                     if (primaryText.summary.isNotBlank()) {
                         Text(
                             text = primaryText.summary,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                lineHeight = 25.sp,
+                                lineHeightStyle = ClassicalLineHeightStyle,
+                            ),
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = colorScheme.onSurface,
                         )
                     }
                     if (primaryText.advice.isNotBlank()) {
-                        Text(
-                            text = "${stringResource(R.string.iching_advice_label)} · ${primaryText.advice}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        AdviceBlock(advice = primaryText.advice)
                     }
-                }
-                if (hasJudgment) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                 }
             }
 
             if (hasJudgment) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1125,41 +1310,101 @@ private fun UnifiedReadingSurface(
                         Text(
                             text = stringResource(R.string.iching_judgment_title),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = colorScheme.primary,
                         )
                         if (primaryText.lines.isNotEmpty() && changingLineNumbers.isNotEmpty()) {
-                            Text(
-                                text = if (expandAllLines) "−" else "+ ${primaryText.lines.size}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 modifier = Modifier
+                                    .clip(ThemeCorners(99.dp))
                                     .clickable { expandAllLines = !expandAllLines }
-                                    .padding(horizontal = 8.dp, vertical = 2.dp),
-                            )
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        if (expandAllLines) R.string.iching_collapse_lines else R.string.iching_expand_all_lines
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colorScheme.primary,
+                                )
+                                Icon(
+                                    imageVector = if (expandAllLines) {
+                                        Icons.Outlined.LineExpandLess
+                                    } else {
+                                        Icons.Outlined.LineExpandMore
+                                    },
+                                    contentDescription = null,
+                                    tint = colorScheme.primary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
                         }
                     }
                     Text(
                         text = primaryText.judgment,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = scriptureBodyStyle,
+                        color = colorScheme.onSurface,
                     )
                     if (primaryText.lines.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(
+                            modifier = Modifier.padding(top = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
                             primaryText.lines.forEachIndexed { idx, lineText ->
                                 if (lineText.isBlank()) return@forEachIndexed
                                 val pos = idx + 1
                                 val isChanging = pos in changingLineNumbers
-                                if (!expandAllLines && !isChanging) return@forEachIndexed
-                                Text(
-                                    text = "${linePositionName(pos)} · $lineText",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = if (isChanging) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (isChanging) {
-                                        MaterialTheme.colorScheme.tertiary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
+                                val isSelected = selectedLinePos == pos
+                                if (!expandAllLines && !isChanging && !isSelected) return@forEachIndexed
+
+                                val accentColor = when {
+                                    isChanging -> colorScheme.tertiary
+                                    isSelected -> colorScheme.primary
+                                    else -> Color.Transparent
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(ThemeCorners(10.dp))
+                                        .then(
+                                            if (isSelected) {
+                                                Modifier
+                                                    .background(colorScheme.surfaceContainerHigh)
+                                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                            } else {
+                                                Modifier
+                                            }
+                                        )
+                                        .then(
+                                            if (accentColor != Color.Transparent) {
+                                                Modifier
+                                                    .drawBehind {
+                                                        val barW = 2.dp.toPx()
+                                                        drawRoundRect(
+                                                            color = accentColor,
+                                                            topLeft = Offset.Zero,
+                                                            size = Size(barW, size.height),
+                                                            cornerRadius = CornerRadius(barW / 2f, barW / 2f),
+                                                        )
+                                                    }
+                                                    .padding(start = 10.dp)
+                                            } else {
+                                                Modifier
+                                            }
+                                        ),
+                                ) {
+                                    Text(
+                                        text = "${linePositionName(pos)} · $lineText",
+                                        style = scriptureBodyStyle,
+                                        fontWeight = if (isChanging || isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = when {
+                                            isChanging -> colorScheme.tertiary
+                                            isSelected -> colorScheme.onSurface
+                                            else -> colorScheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -1167,6 +1412,94 @@ private fun UnifiedReadingSurface(
             }
         }
     }
+}
+
+/** 行动参考块：中文「宜…忌…」自动拆分双行对照，其余语种自然单段呈现 */
+@Composable
+private fun AdviceBlock(advice: String) {
+    val colorScheme = MaterialTheme.colorScheme
+    val yiJiPair = remember(advice) { parseYiJiAdvice(advice) }
+    if (yiJiPair != null) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(ThemeCorners(14.dp))
+                .background(colorScheme.surfaceContainerHigh)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AdviceTagRow(
+                tag = yiJiPair.first.first,
+                body = yiJiPair.first.second,
+                tagBg = colorScheme.primaryContainer,
+                tagFg = colorScheme.onPrimaryContainer,
+            )
+            AdviceTagRow(
+                tag = yiJiPair.second.first,
+                body = yiJiPair.second.second,
+                tagBg = colorScheme.tertiaryContainer,
+                tagFg = colorScheme.onTertiaryContainer,
+            )
+        }
+    } else {
+        Text(
+            text = "${stringResource(R.string.iching_advice_label)} · $advice",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                lineHeight = 22.sp,
+                lineHeightStyle = ClassicalLineHeightStyle,
+            ),
+            color = colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AdviceTagRow(
+    tag: String,
+    body: String,
+    tagBg: Color,
+    tagFg: Color,
+) {
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .clip(ThemeCorners(6.dp))
+                .background(tagBg)
+                .padding(horizontal = 6.dp, vertical = 1.dp),
+        ) {
+            Text(
+                text = tag,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = tagFg,
+            )
+        }
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                lineHeight = 22.sp,
+                lineHeightStyle = ClassicalLineHeightStyle,
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** 识别「宜……，忌…… / 宜……；忌……」句式，返回 Pair(Pair("宜", text), Pair("忌", text)) */
+private fun parseYiJiAdvice(advice: String): Pair<Pair<String, String>, Pair<String, String>>? {
+    val trimmed = advice.trim()
+    if (!trimmed.startsWith("宜")) return null
+    val jiIndex = trimmed.indexOf("忌")
+    if (jiIndex <= 1) return null
+    val yiBody = trimmed.substring(1, jiIndex).trim().trimEnd('，', '；', '、', ',', ';', '。')
+    val jiBody = trimmed.substring(jiIndex + 1).trim().trimEnd('。')
+    if (yiBody.isBlank() || jiBody.isBlank()) return null
+    return ("宜" to yiBody) to ("忌" to jiBody)
 }
 
 /** 爻位名(初爻…上爻),卦辞面板与顶部实时卦画共用 */
@@ -1187,11 +1520,12 @@ private fun AIInterpretationSection(
     state: IChingUiState,
     onSelectStyle: (InterpretationStyle) -> Unit,
     onGenerate: () -> Unit,
+    onStop: () -> Unit,
     onAskFollowUp: () -> Unit,
 ) {
     GlassSurface(
         style = GlassStyle.Regular,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -1244,6 +1578,18 @@ private fun AIInterpretationSection(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    GlassTonalButton(
+                        onClick = onStop,
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineStop,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(com.shifenmiao.core.R.string.ai_duel_stop))
+                    }
                 }
                 state.aiError != null -> {
                     Text(
@@ -1278,7 +1624,25 @@ private fun AIInterpretationSection(
                         isStreaming = state.isGeneratingAI,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (!state.isGeneratingAI) {
+                    if (state.isGeneratingAI) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            GlassTonalButton(
+                                onClick = onStop,
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineStop,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(com.shifenmiao.core.R.string.ai_duel_stop))
+                            }
+                        }
+                    } else {
                         FlexBox(
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                             config = {

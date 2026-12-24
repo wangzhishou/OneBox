@@ -80,6 +80,9 @@ private const val STREAM_UI_EMIT_INTERVAL_MS = 80L
 /** 第六爻落定后,先让铜钱声落地再起磬声,两声叠一起会糊 */
 private const val REVEAL_DELAY_MS = 320L
 
+/** 第六爻成卦高潮过场时长（与 C++ 3D 舞台收束上浮 + 坛面全环波纹对齐） */
+private const val REVEAL_CLIMAX_MS = 460L
+
 /** 铜钱落桌时摇卦声淡出的时长,与铜钱声交叉着走,不要硬掐断 */
 private const val SHAKE_FADE_OUT_MS = 220L
 
@@ -98,6 +101,7 @@ private const val CMD_ORBIT_DELTA = 260
 private const val CMD_TRIGGER_NUDGE = 261
 private const val CMD_SET_FRAMING = 262
 private const val CMD_SET_AUDIO_ENABLED = 263
+private const val CMD_START_REVEAL = 264
 
 enum class IChingPage { CAST, RESULT }
 
@@ -114,6 +118,10 @@ sealed interface CastingStage {
 
     /** 铜钱落地,显示已出爻,completed 为已出爻数 */
     data class Casting(val completed: Int) : CastingStage
+
+    /** 第六爻落定后的 460ms 成卦高潮过场：HUD 淡出，三钱收束上浮，坛面六段光环全亮 */
+    data class Revealing(val completed: Int = 6) : CastingStage
+
     data class Success(val result: DivinationResult) : CastingStage
     data class Error(val message: String) : CastingStage
 }
@@ -359,6 +367,10 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         engineController?.dispatchPayload(CMD_SET_IDLE, ByteArray(0))
     }
 
+    private fun dispatchStartReveal() {
+        engineController?.dispatchPayload(CMD_START_REVEAL, ByteArray(0))
+    }
+
     private fun dispatchAudioEnabled(enabled: Boolean) {
         val buf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
             .putInt(if (enabled) 1 else 0)
@@ -412,7 +424,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
 
     fun startCasting() {
         val state = _uiState.value
-        if (state.stage is CastingStage.Tossing || state.lines.size >= 6 || state.isQuickCasting) return
+        if (state.stage is CastingStage.Tossing || state.stage is CastingStage.Revealing || state.lines.size >= 6 || state.isQuickCasting) return
         initialLoadJob?.cancel()
         castingJob?.cancel()
         castingJob = componentScope.launch {
@@ -436,7 +448,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
 
     fun quickCastAll() {
         val state = _uiState.value
-        if (state.stage is CastingStage.Tossing || state.lines.size >= 6 || state.isQuickCasting) return
+        if (state.stage is CastingStage.Tossing || state.stage is CastingStage.Revealing || state.lines.size >= 6 || state.isQuickCasting) return
         initialLoadJob?.cancel()
         castingJob?.cancel()
         castingJob = componentScope.launch {
@@ -496,6 +508,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
         }
         if (lines.size == 6) {
+            val revealStartedAt = System.currentTimeMillis()
+            dispatchStartReveal()
+            _uiState.update { it.copy(stage = CastingStage.Revealing(6)) }
             textLibrary.warmUp()
             val result = generator.create(_uiState.value.question, lines)
             val record = IChingHistoryRecord.from(result)
@@ -508,6 +523,10 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
             styleCache.clear()
             recordActivityLog(record = record, result = result, actionType = "CAST")
+            val remainingRevealMs = REVEAL_CLIMAX_MS - (System.currentTimeMillis() - revealStartedAt)
+            if (remainingRevealMs > 0L) {
+                delay(remainingRevealMs)
+            }
             engineController?.setPaused(true)
             _uiState.update {
                 it.copy(
@@ -571,6 +590,28 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         val style = state.selectedStyle
         withAiGate(result, expectedRecordId) {
             doGenerateAIInterpretation(result = result, style = style)
+        }
+    }
+
+    fun stopAIInterpretation() {
+        val state = _uiState.value
+        if (!state.isGeneratingAI) return
+        aiJob?.cancel()
+        aiJob = null
+        val partial = state.aiContent.trim()
+        val recordId = state.currentRecordId
+        val style = state.selectedStyle
+        _uiState.update { it.copy(isGeneratingAI = false) }
+        if (partial.isNotBlank() && recordId != null) {
+            componentScope.launch {
+                try {
+                    historyRepository.updateAIContent(recordId, partial, style.key)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    // 落库失败不阻断界面状态
+                }
+            }
         }
     }
 
@@ -689,8 +730,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
 
     fun buildShareText(result: DivinationResult, aiContent: String = _uiState.value.aiContent): String {
         val primary = textLibrary.hexagram(result.primary.number)
+        val primaryGlyph = hexagramUnicodeSymbol(result.primary.number)
         return buildString {
-            appendLine("${appContext.getString(R.string.iching_hexagram_number, result.primary.number)} · ${primary.name}")
+            appendLine("$primaryGlyph ${appContext.getString(R.string.iching_hexagram_number, result.primary.number)} · ${primary.name}".trim())
             if (result.question.isNotBlank()) {
                 appendLine("${appContext.getString(R.string.iching_question_label)}: ${result.question}")
             }
@@ -707,8 +749,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
             result.changed?.let { changed ->
                 val changedText = textLibrary.hexagram(changed.number)
+                val changedGlyph = hexagramUnicodeSymbol(changed.number)
                 appendLine()
-                appendLine("${appContext.getString(R.string.iching_changed_hexagram)}: ${changedText.name}")
+                appendLine("${appContext.getString(R.string.iching_changed_hexagram)}: $changedGlyph ${changedText.name}".trim())
             }
             if (aiContent.isNotBlank()) {
                 appendLine()
@@ -716,6 +759,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
         }.trim()
     }
+
+    private fun hexagramUnicodeSymbol(number: Int): String =
+        if (number in 1..64) (0x4DC0 + (number - 1)).toChar().toString() else ""
 
     fun shareAsCard() {
         val state = _uiState.value

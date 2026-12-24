@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Nachfragen</string>
     <string name="iching_regenerate_ai">Neu deuten</string>
     <string name="iching_cast_failed">Wurf fehlgeschlagen, bitte erneut versuchen</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">I Ging · %1$s</string>
     <string name="iching_followup_title">I Ging · %1$s</string>
+    <string name="iching_expand_all_lines">Alle 6 Linien</string>
+    <string name="iching_collapse_lines">Einklappen</string>
+    <string name="iching_history_deleted">Eintrag gelöscht</string>
+    <string name="iching_history_undo">Rückgängig</string>
+    <string name="iching_history_empty_hint">Wirf drei Münzen sechsmal für dein erstes Hexagramm</string>
+    <string name="iching_cast_gesture_hint">Schütteln · Ziehen zum Drehen · Tippen zum Werfen</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

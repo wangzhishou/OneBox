@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">आगे पूछें</string>
     <string name="iching_regenerate_ai">पुनः व्याख्या</string>
     <string name="iching_cast_failed">असफल रहा, कृपया पुनः प्रयास करें</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">आई चिंग · %1$s</string>
     <string name="iching_followup_title">आई चिंग · %1$s</string>
+    <string name="iching_expand_all_lines">सभी 6 रेखाएँ</string>
+    <string name="iching_collapse_lines">समेटें</string>
+    <string name="iching_history_deleted">रिकॉर्ड हटाया गया</string>
+    <string name="iching_history_undo">पूर्ववत करें</string>
+    <string name="iching_history_empty_hint">हेक्साग्राम बनाने के लिए तीन सिक्के छह बार उछालें</string>
+    <string name="iching_cast_gesture_hint">फ़ोन हिलाएँ · देखने के लिए खींचें · टैप करें</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

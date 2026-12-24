@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Уточнить</string>
     <string name="iching_regenerate_ai">Обновить</string>
     <string name="iching_cast_failed">Не удалось выполнить бросок, повторите</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">И Цзин · %1$s</string>
     <string name="iching_followup_title">И Цзин · %1$s</string>
+    <string name="iching_expand_all_lines">Все 6 линий</string>
+    <string name="iching_collapse_lines">Свернуть</string>
+    <string name="iching_history_deleted">Запись удалена</string>
+    <string name="iching_history_undo">Отменить</string>
+    <string name="iching_history_empty_hint">Подбросьте три монеты шесть раз, чтобы сложить гексаграмму</string>
+    <string name="iching_cast_gesture_hint">Встряхните · Потяните для обзора · Нажмите для броска</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

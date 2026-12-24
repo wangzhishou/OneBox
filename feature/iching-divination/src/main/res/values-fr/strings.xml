@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Approfondir</string>
     <string name="iching_regenerate_ai">Régénérer</string>
     <string name="iching_cast_failed">Échec du tirage, veuillez réessayer</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">Yi King · %1$s</string>
     <string name="iching_followup_title">Yi King · %1$s</string>
+    <string name="iching_expand_all_lines">Les 6 traits</string>
+    <string name="iching_collapse_lines">Réduire</string>
+    <string name="iching_history_deleted">Entrée supprimée</string>
+    <string name="iching_history_undo">Annuler</string>
+    <string name="iching_history_empty_hint">Lancez trois pièces six fois pour former un hexagramme</string>
+    <string name="iching_cast_gesture_hint">Secouer · Glisser pour observer · Toucher pour lancer</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

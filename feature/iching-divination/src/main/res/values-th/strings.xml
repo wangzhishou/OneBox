@@ -80,4 +80,11 @@
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">อี้จิงหกเส้นยา · %1$s</string>
     <string name="iching_followup_title">คำถามต่ออี้จิง · %1$s</string>
+    <string name="iching_expand_all_lines">ดูทั้ง 6 เส้น</string>
+    <string name="iching_collapse_lines">ย่อ</string>
+    <string name="iching_history_deleted">ลบรายการแล้ว</string>
+    <string name="iching_history_undo">เลิกทำ</string>
+    <string name="iching_history_empty_hint">โยนเหรียญสามเหรียญหกครั้งเพื่อสร้างข่วย</string>
+    <string name="iching_cast_gesture_hint">เขย่าเครื่อง · ลากเพื่อชม · แตะเพื่อเสี่ยงทาย</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

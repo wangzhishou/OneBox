@@ -35,7 +35,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -54,6 +54,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -79,29 +80,28 @@ fun AncientCoin(
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
-    val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
-    val surfaceContainerHighest = MaterialTheme.colorScheme.surfaceContainerHighest
-    val tertiaryContainer = MaterialTheme.colorScheme.tertiaryContainer
+    // 参考主列表卡片三色轮换，三枚铜钱分别取 Primary / Secondary / Tertiary 槽位
+    val coinPalette = TonalCardPaletteDefaults.forIndex(emblem.ordinal)
+    val coinContainer = coinPalette.containerColor
+    val coinContent = coinPalette.iconContentColor
 
-    // 柔和古铜/温润金调：与主题容器色融合，保持高质感又不突兀
-    val rimLight = remember(primaryContainer, tertiaryContainer) {
-        lerp(primaryContainer, Color(0xFFE7C582), 0.55f)
+    val rimLight = remember(coinContainer) {
+        lerp(coinContainer, Color(0xFFE7C582), 0.24f)
     }
-    val rimDark = remember(onPrimaryContainer) {
-        lerp(onPrimaryContainer, Color(0xFF7B5724), 0.55f)
+    val rimDark = remember(coinContent) {
+        lerp(coinContent, Color(0xFF7B5724), 0.30f)
     }
-    val faceCenter = remember(primaryContainer, surfaceContainerHighest, isFront) {
-        val base = if (isFront) Color(0xFFD5A95E) else Color(0xFFA98752)
-        lerp(primaryContainer, base, 0.58f)
+    val faceCenter = remember(coinContainer, coinContent, isFront) {
+        if (isFront) lerp(coinContainer, Color(0xFFD5A95E), 0.18f)
+        else lerp(coinContainer, coinContent, 0.38f)
     }
-    val faceEdge = remember(onPrimaryContainer, isFront) {
-        val base = if (isFront) Color(0xFF8C6429) else Color(0xFF6B512B)
-        lerp(onPrimaryContainer, base, 0.52f)
+    val faceEdge = remember(coinContent, isFront) {
+        val base = if (isFront) Color(0xFF8C6429) else Color(0xFF5A4528)
+        lerp(coinContent, base, 0.34f)
     }
-    val glyphColor = remember(onPrimaryContainer, isFront) {
+    val glyphColor = remember(coinContent, isFront) {
         val base = if (isFront) Color(0xFF3E280D) else Color(0xFF47331A)
-        lerp(onPrimaryContainer, base, 0.45f)
+        lerp(coinContent, base, 0.28f)
     }
     val holeBackground = MaterialTheme.colorScheme.surfaceContainerLow
 
@@ -362,7 +362,7 @@ fun TossingCoinStage(
                 val anim = progresses[index]
                 val spec = specs[index]
                 val isFrontNow by remember(tossId, index) {
-                    derivedStateOf {
+                    computedStateOf {
                         val deg = coinRotationX(anim.value, spec.totalRotationX)
                         cos(deg * PI / 180.0) >= 0.0
                     }

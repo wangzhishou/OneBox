@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Perguntar mais</string>
     <string name="iching_regenerate_ai">Regerar</string>
     <string name="iching_cast_failed">Falha ao lançar, tente novamente</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>
     <string name="iching_followup_title">I Ching · %1$s</string>
+    <string name="iching_expand_all_lines">Todas as 6 linhas</string>
+    <string name="iching_collapse_lines">Recolher</string>
+    <string name="iching_history_deleted">Registro excluído</string>
+    <string name="iching_history_undo">Desfazer</string>
+    <string name="iching_history_empty_hint">Jogue três moedas seis vezes para formar um hexagrama</string>
+    <string name="iching_cast_gesture_hint">Agite · Arraste para observar · Toque para jogar</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

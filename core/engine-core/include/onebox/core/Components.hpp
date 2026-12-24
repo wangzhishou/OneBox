@@ -467,13 +467,23 @@ struct IChing3DScene {
     float floorY = -0.52F;
     float isDarkTheme = 0.0F;
     bool transparentBackground = true;
+    int completedLines = 0;
+    float revealProgress = 0.0F;
+    std::array<std::array<float, 3>, kCoinCount> ripples{{
+        {0.0F, 0.0F, -1.0F},
+        {0.0F, 0.0F, -1.0F},
+        {0.0F, 0.0F, -1.0F},
+    }};
 
     std::array<float, 4> primaryColor{0.46F, 0.66F, 0.98F, 1.0F};
     std::array<float, 4> primaryContainerColor{0.82F, 0.89F, 1.00F, 1.0F};
     std::array<float, 4> onPrimaryContainerColor{0.08F, 0.14F, 0.28F, 1.0F};
     std::array<float, 4> secondaryColor{0.58F, 0.56F, 0.78F, 1.0F};
     std::array<float, 4> secondaryContainerColor{0.86F, 0.86F, 0.94F, 1.0F};
+    std::array<float, 4> onSecondaryContainerColor{0.16F, 0.15F, 0.28F, 1.0F};
     std::array<float, 4> tertiaryColor{0.88F, 0.52F, 0.44F, 1.0F};
+    std::array<float, 4> tertiaryContainerColor{0.97F, 0.84F, 0.80F, 1.0F};
+    std::array<float, 4> onTertiaryContainerColor{0.28F, 0.11F, 0.08F, 1.0F};
     std::array<float, 4> surfaceContainerColor{0.93F, 0.94F, 0.97F, 1.0F};
     std::array<float, 4> onSurfaceColor{0.10F, 0.11F, 0.15F, 1.0F};
 

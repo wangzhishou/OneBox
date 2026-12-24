@@ -20,6 +20,8 @@ constexpr float kFloorY = -0.52F;
 constexpr float kCoinRestY = kFloorY + 0.12F;
 constexpr float kCoinScale = 0.84F;
 constexpr int kBurstParticlesPerCoin = 24;
+constexpr float kRippleDurationSec = 1.32F;
+constexpr float kRevealDurationSec = 0.46F;
 
 using Rgb = std::array<float, 3>;
 
@@ -33,14 +35,15 @@ Rgb mixRgb(const Rgb& a, const Rgb& b, float t) {
 }
 
 enum class IChingCommand : std::uint32_t {
-    SetTheme = 256,        // float[25]: 8 * rgb + isDark (100 bytes)
+    SetTheme = 256,        // float[34]: 11 * rgb + isDark (136 bytes)
     StartToss = 257,       // int32[5]: coin0Front, coin1Front, coin2Front, durationMs, completedLines
     SetIdle = 258,         // empty
     SetLanded = 259,       // int32[4]: coin0Front, coin1Front, coin2Front, completedLines
     OrbitDelta = 260,      // float[3]: deltaYaw, deltaPitch, zoomFactor
-    TriggerNudge = 261,    // empty (轻点舞台俏皮弹跳互动)
+    TriggerNudge = 261,    // empty (轻点舞台弹跳互动)
     SetFraming = 262,      // float[3]: targetOffsetX, targetOffsetY, distScale
     SetAudioEnabled = 263, // int32[1]: 0 or 1
+    StartReveal = 264,     // empty (六爻齐聚成卦收束仪式)
 };
 
 // 柔和五声音阶金属清音
@@ -52,7 +55,10 @@ struct ThemePalette {
     Rgb onPrimaryContainer{0.08F, 0.14F, 0.28F};
     Rgb secondary{0.58F, 0.56F, 0.78F};
     Rgb secondaryContainer{0.86F, 0.86F, 0.94F};
+    Rgb onSecondaryContainer{0.16F, 0.15F, 0.28F};
     Rgb tertiary{0.88F, 0.52F, 0.44F};
+    Rgb tertiaryContainer{0.97F, 0.84F, 0.80F};
+    Rgb onTertiaryContainer{0.28F, 0.11F, 0.08F};
     Rgb surfaceContainer{0.93F, 0.94F, 0.97F};
     Rgb onSurface{0.10F, 0.11F, 0.15F};
     float isDark = 0.0F;
@@ -77,6 +83,9 @@ struct CoinSim {
     float squash = 0.0F;
     float nudgeJump = 0.0F;
     float restYaw = 0.0F;
+    float rippleX = 0.0F;
+    float rippleZ = 0.0F;
+    float rippleAge = -1.0F;
 };
 
 struct SparkParticle {
@@ -92,6 +101,7 @@ enum class StageMode {
     Idle,
     Tossing,
     Landed,
+    Revealing,
 };
 
 struct SceneState {
@@ -99,6 +109,7 @@ struct SceneState {
     bool paused = false;
     bool audioEnabled = true;
     int completedLines = 0;
+    float revealTimer = 0.0F;
 
     float time = 0.0F;
     float orbitYaw = 0.0F;
@@ -108,7 +119,6 @@ struct SceneState {
     float zoom = 1.0F;
     float targetZoom = 1.0F;
 
-    // 响应式取景偏移（竖屏居中略偏上避开底部坞，横屏偏左避开右侧面板）
     float frameOffsetX = 0.0F;
     float frameOffsetY = -0.18F;
     float frameDistScale = 1.0F;
@@ -138,17 +148,21 @@ void lerpPalette(ThemePalette& cur, const ThemePalette& target, float t) {
     cur.onPrimaryContainer = mixRgb(cur.onPrimaryContainer, target.onPrimaryContainer, t);
     cur.secondary = mixRgb(cur.secondary, target.secondary, t);
     cur.secondaryContainer = mixRgb(cur.secondaryContainer, target.secondaryContainer, t);
+    cur.onSecondaryContainer = mixRgb(cur.onSecondaryContainer, target.onSecondaryContainer, t);
     cur.tertiary = mixRgb(cur.tertiary, target.tertiary, t);
+    cur.tertiaryContainer = mixRgb(cur.tertiaryContainer, target.tertiaryContainer, t);
+    cur.onTertiaryContainer = mixRgb(cur.onTertiaryContainer, target.onTertiaryContainer, t);
     cur.surfaceContainer = mixRgb(cur.surfaceContainer, target.surfaceContainer, t);
     cur.onSurface = mixRgb(cur.onSurface, target.onSurface, t);
     cur.isDark += (target.isDark - cur.isDark) * t;
 }
 
-std::array<Vec3, 3> idleRowPositions() {
+// 微弧形品字悬浮：中钱略靠前、两侧微倾，增强 3D 案盘纵深感
+std::array<Vec3, 3> idleArcPositions() {
     return {{
-        {-1.46F, kCoinRestY, 0.06F},
-        { 0.00F, kCoinRestY, -0.06F},
-        { 1.46F, kCoinRestY, 0.06F},
+        {-1.42F, kCoinRestY,  0.14F},
+        { 0.00F, kCoinRestY, -0.18F},
+        { 1.42F, kCoinRestY,  0.14F},
     }};
 }
 
@@ -160,7 +174,14 @@ std::array<Vec3, 3> landedTrianglePositions() {
     }};
 }
 
-// 分段抛物线 + 两段阻尼弹跳（与物理触地节奏严丝合缝）
+std::array<Vec3, 3> revealClusterPositions() {
+    return {{
+        { 0.00F, kCoinRestY + 0.16F, -0.56F},
+        {-0.82F, kCoinRestY + 0.16F,  0.38F},
+        { 0.82F, kCoinRestY + 0.16F,  0.38F},
+    }};
+}
+
 float evalCoinHeight(float t, float peak) {
     if (t <= 0.68F) {
         const float u = t / 0.68F;
@@ -174,7 +195,6 @@ float evalCoinHeight(float t, float peak) {
     return 4.0F * (peak * 0.055F) * u * (1.0F - u);
 }
 
-// 空中高速翻滚，首次触地后柔和收正到精确正反面
 float evalCoinFlipAngle(float t, float totalHalfTurns) {
     const float inv = 1.0F - std::clamp(t, 0.0F, 1.0F);
     const float ease = 1.0F - inv * inv * inv;
@@ -233,14 +253,14 @@ public:
         scene.floorY = kFloorY;
 
         auto& st = registry.add<SceneState>(sceneEntity);
-        const auto rowPos = idleRowPositions();
+        const auto arcPos = idleArcPositions();
         for (std::size_t i = 0; i < 3; ++i) {
-            st.coins[i].restPos = rowPos[i];
-            st.coins[i].startPos = rowPos[i];
-            st.coins[i].targetPos = rowPos[i];
-            st.coins[i].pos = rowPos[i];
+            st.coins[i].restPos = arcPos[i];
+            st.coins[i].startPos = arcPos[i];
+            st.coins[i].targetPos = arcPos[i];
+            st.coins[i].pos = arcPos[i];
             st.coins[i].targetFront = true;
-            st.coins[i].restYaw = (static_cast<float>(i) - 1.0F) * 0.14F;
+            st.coins[i].restYaw = (static_cast<float>(i) - 1.0F) * 0.20F;
             st.coins[i].orientation = Quat::fromAxisAngle({0.0F, 1.0F, 0.0F}, st.coins[i].restYaw);
         }
 
@@ -267,7 +287,6 @@ public:
             const float damp = std::exp(-dt * 5.8F);
             st.velYaw *= damp;
             st.velPitch *= damp;
-            // 松手后缓慢回正到舒适俯角，保持轻快克制
             if (std::abs(st.velYaw) < 0.02F && std::abs(st.velPitch) < 0.02F) {
                 const float springBack = std::min(1.0F, dt * 2.4F);
                 st.orbitYaw += (0.0F - st.orbitYaw) * springBack;
@@ -275,17 +294,28 @@ public:
             }
             st.zoom += (st.targetZoom - st.zoom) * std::min(1.0F, dt * 8.0F);
 
+            if (st.mode == StageMode::Revealing) {
+                st.revealTimer = std::min(kRevealDurationSec, st.revealTimer + dt);
+            } else {
+                st.revealTimer = 0.0F;
+            }
+
             // 更新三枚 3D 铜钱物理与表现状态
             for (std::size_t i = 0; i < 3; ++i) {
                 auto& c = st.coins[i];
                 c.glowBoost = std::max(0.0F, c.glowBoost - dt * 1.4F);
                 c.squash += (0.0F - c.squash) * std::min(1.0F, dt * 14.0F);
+                if (c.rippleAge >= 0.0F) {
+                    c.rippleAge += dt;
+                    if (c.rippleAge > kRippleDurationSec) {
+                        c.rippleAge = -1.0F;
+                    }
+                }
 
                 if (st.mode == StageMode::Tossing) {
                     c.elapsedSec += dt;
                     const float localSec = c.elapsedSec - c.staggerSec;
                     if (localSec <= 0.0F) {
-                        // 起跳前蓄力微压
                         const float prep = std::clamp(c.elapsedSec / std::max(0.01F, c.staggerSec), 0.0F, 1.0F);
                         c.pos = c.startPos;
                         c.squash = -0.10F * std::sin(prep * kPi);
@@ -306,11 +336,13 @@ public:
                         const Quat qZ = Quat::fromAxisAngle({0.0F, 0.0F, 1.0F}, wobbleZ);
                         c.orientation = (qY * qZ * qX).normalized();
 
-                        // 首次触地瞬间触发微震 + 粒子迸发 + 弹性压扁
                         if (t >= 0.68F && !c.landedNotified) {
                             c.landedNotified = true;
                             c.squash = -0.16F;
                             c.glowBoost = 1.0F;
+                            c.rippleX = c.pos.x;
+                            c.rippleZ = c.pos.z;
+                            c.rippleAge = 0.0F;
                             spawnCoinSparks(st, {c.pos.x, kCoinRestY, c.pos.z}, kBurstParticlesPerCoin, 1.05F);
                             ++st.hapticSeq;
                             st.lastHapticStrength = 0.55F;
@@ -322,12 +354,13 @@ public:
                         }
                     }
                 } else {
-                    // Idle / Landed 态：柔和悬浮呼吸 + 点击轻跳回弹
-                    const float smooth = std::min(1.0F, dt * 7.5F);
+                    const float smooth = std::min(1.0F, dt * (st.mode == StageMode::Revealing ? 6.5F : 7.5F));
                     const float phase = st.time * 1.9F + static_cast<float>(i) * 1.15F;
                     const float idleBob = (st.mode == StageMode::Idle)
-                        ? (0.14F + 0.075F * std::sin(phase))
-                        : (0.025F + 0.015F * std::sin(phase));
+                        ? (0.14F + 0.070F * std::sin(phase))
+                        : (st.mode == StageMode::Revealing
+                            ? 0.0F
+                            : (0.022F + 0.014F * std::sin(phase)));
 
                     float jumpOffset = 0.0F;
                     float jumpFlip = 0.0F;
@@ -340,14 +373,13 @@ public:
 
                     c.pos.x += (c.targetPos.x - c.pos.x) * smooth;
                     c.pos.z += (c.targetPos.z - c.pos.z) * smooth;
-                    const float desiredY = kCoinRestY + idleBob + jumpOffset;
-                    c.pos.y += (desiredY - c.pos.y) * std::min(1.0F, dt * 11.0F);
+                    const float desiredY = c.targetPos.y + idleBob + jumpOffset;
+                    c.pos.y += (desiredY - c.pos.y) * std::min(1.0F, dt * 10.0F);
 
-                    // Idle 态略微向镜头前倾，一眼看清卦纹与方孔；Landed 态平卧显露正反
                     const float tiltToCam = (st.mode == StageMode::Idle) ? 0.42F : 0.06F;
                     const float baseFaceX = c.targetFront ? tiltToCam : (kPi - tiltToCam);
-                    const float swayX = std::sin(phase * 0.85F) * (st.mode == StageMode::Idle ? 0.08F : 0.02F);
-                    const float swayZ = std::cos(phase * 0.72F) * (st.mode == StageMode::Idle ? 0.09F : 0.02F);
+                    const float swayX = std::sin(phase * 0.85F) * (st.mode == StageMode::Idle ? 0.075F : 0.02F);
+                    const float swayZ = std::cos(phase * 0.72F) * (st.mode == StageMode::Idle ? 0.085F : 0.02F);
                     const Quat targetQ = (
                         Quat::fromAxisAngle({0.0F, 1.0F, 0.0F}, c.restYaw + std::sin(phase * 0.5F) * 0.06F) *
                         Quat::fromAxisAngle({0.0F, 0.0F, 1.0F}, swayZ) *
@@ -374,8 +406,11 @@ public:
                 st.sparks.end()
             );
 
-            // 相机位置（轻快微俯视，跟随横竖屏取景偏移）
-            const float baseDist = 6.25F * st.frameDistScale / std::clamp(st.zoom, 0.78F, 1.35F);
+            // 相机位置
+            const float revealZoom = (st.mode == StageMode::Revealing)
+                ? (1.0F + 0.06F * (st.revealTimer / kRevealDurationSec))
+                : 1.0F;
+            const float baseDist = 6.25F * st.frameDistScale / std::clamp(st.zoom * revealZoom, 0.78F, 1.40F);
             const float pitch = std::clamp(0.76F + st.orbitPitch, 0.42F, 1.24F);
             const float yaw = st.orbitYaw;
             const Vec3 target{st.frameOffsetX, st.frameOffsetY, 0.05F};
@@ -401,13 +436,20 @@ public:
             scene.isDarkTheme = st.theme.isDark;
             scene.transparentBackground = true;
             scene.floorY = kFloorY;
+            scene.completedLines = st.completedLines;
+            scene.revealProgress = (st.mode == StageMode::Revealing)
+                ? std::clamp(st.revealTimer / kRevealDurationSec, 0.0F, 1.0F)
+                : 0.0F;
 
             scene.primaryColor = {st.theme.primary[0], st.theme.primary[1], st.theme.primary[2], 1.0F};
             scene.primaryContainerColor = {st.theme.primaryContainer[0], st.theme.primaryContainer[1], st.theme.primaryContainer[2], 1.0F};
             scene.onPrimaryContainerColor = {st.theme.onPrimaryContainer[0], st.theme.onPrimaryContainer[1], st.theme.onPrimaryContainer[2], 1.0F};
             scene.secondaryColor = {st.theme.secondary[0], st.theme.secondary[1], st.theme.secondary[2], 1.0F};
             scene.secondaryContainerColor = {st.theme.secondaryContainer[0], st.theme.secondaryContainer[1], st.theme.secondaryContainer[2], 1.0F};
+            scene.onSecondaryContainerColor = {st.theme.onSecondaryContainer[0], st.theme.onSecondaryContainer[1], st.theme.onSecondaryContainer[2], 1.0F};
             scene.tertiaryColor = {st.theme.tertiary[0], st.theme.tertiary[1], st.theme.tertiary[2], 1.0F};
+            scene.tertiaryContainerColor = {st.theme.tertiaryContainer[0], st.theme.tertiaryContainer[1], st.theme.tertiaryContainer[2], 1.0F};
+            scene.onTertiaryContainerColor = {st.theme.onTertiaryContainer[0], st.theme.onTertiaryContainer[1], st.theme.onTertiaryContainer[2], 1.0F};
             scene.surfaceContainerColor = {st.theme.surfaceContainer[0], st.theme.surfaceContainer[1], st.theme.surfaceContainer[2], 1.0F};
             scene.onSurfaceColor = {st.theme.onSurface[0], st.theme.onSurface[1], st.theme.onSurface[2], 1.0F};
 
@@ -419,6 +461,7 @@ public:
                 out.scale = kCoinScale;
                 out.glowBoost = st.coins[i].glowBoost;
                 out.squash = st.coins[i].squash;
+                scene.ripples[i] = {st.coins[i].rippleX, st.coins[i].rippleZ, st.coins[i].rippleAge};
             }
 
             scene.particles.clear();
@@ -476,17 +519,37 @@ public:
         switch (static_cast<IChingCommand>(type)) {
             case IChingCommand::SetTheme: {
                 if (!data || size < 100) return;
-                float v[25]{};
-                std::memcpy(v, data, sizeof(v));
-                st.targetTheme.primary = {v[0], v[1], v[2]};
-                st.targetTheme.primaryContainer = {v[3], v[4], v[5]};
-                st.targetTheme.onPrimaryContainer = {v[6], v[7], v[8]};
-                st.targetTheme.secondary = {v[9], v[10], v[11]};
-                st.targetTheme.secondaryContainer = {v[12], v[13], v[14]};
-                st.targetTheme.tertiary = {v[15], v[16], v[17]};
-                st.targetTheme.surfaceContainer = {v[18], v[19], v[20]};
-                st.targetTheme.onSurface = {v[21], v[22], v[23]};
-                st.targetTheme.isDark = v[24];
+                if (size >= 136) {
+                    float v[34]{};
+                    std::memcpy(v, data, sizeof(v));
+                    st.targetTheme.primary = {v[0], v[1], v[2]};
+                    st.targetTheme.primaryContainer = {v[3], v[4], v[5]};
+                    st.targetTheme.onPrimaryContainer = {v[6], v[7], v[8]};
+                    st.targetTheme.secondary = {v[9], v[10], v[11]};
+                    st.targetTheme.secondaryContainer = {v[12], v[13], v[14]};
+                    st.targetTheme.onSecondaryContainer = {v[15], v[16], v[17]};
+                    st.targetTheme.tertiary = {v[18], v[19], v[20]};
+                    st.targetTheme.tertiaryContainer = {v[21], v[22], v[23]};
+                    st.targetTheme.onTertiaryContainer = {v[24], v[25], v[26]};
+                    st.targetTheme.surfaceContainer = {v[27], v[28], v[29]};
+                    st.targetTheme.onSurface = {v[30], v[31], v[32]};
+                    st.targetTheme.isDark = v[33];
+                } else {
+                    float v[25]{};
+                    std::memcpy(v, data, sizeof(v));
+                    st.targetTheme.primary = {v[0], v[1], v[2]};
+                    st.targetTheme.primaryContainer = {v[3], v[4], v[5]};
+                    st.targetTheme.onPrimaryContainer = {v[6], v[7], v[8]};
+                    st.targetTheme.secondary = {v[9], v[10], v[11]};
+                    st.targetTheme.secondaryContainer = {v[12], v[13], v[14]};
+                    st.targetTheme.onSecondaryContainer = st.targetTheme.onPrimaryContainer;
+                    st.targetTheme.tertiary = {v[15], v[16], v[17]};
+                    st.targetTheme.tertiaryContainer = st.targetTheme.tertiary;
+                    st.targetTheme.onTertiaryContainer = st.targetTheme.onPrimaryContainer;
+                    st.targetTheme.surfaceContainer = {v[18], v[19], v[20]};
+                    st.targetTheme.onSurface = {v[21], v[22], v[23]};
+                    st.targetTheme.isDark = v[24];
+                }
                 if (!st.themeInitialized || st.time < 0.35F) {
                     st.theme = st.targetTheme;
                     st.themeInitialized = true;
@@ -515,7 +578,6 @@ public:
                     c.targetPos = triPos[i];
                     c.startFlipAngle = wasFront ? 0.0F : kPi;
                     c.targetFront = targetFront;
-                    // 从当前朝向起翻：同面翻偶数半圈，异面翻奇数半圈，避免背面铜钱首帧瞬时翻正
                     const bool flipParity = (wasFront != targetFront);
                     c.totalHalfTurns = static_cast<float>(baseHalfTurns[i] + (flipParity ? 1 : 0));
                     c.peakHeight = peaks[i];
@@ -532,11 +594,13 @@ public:
             case IChingCommand::SetIdle: {
                 st.mode = StageMode::Idle;
                 st.completedLines = 0;
-                const auto rowPos = idleRowPositions();
+                st.revealTimer = 0.0F;
+                const auto arcPos = idleArcPositions();
                 for (std::size_t i = 0; i < 3; ++i) {
-                    st.coins[i].targetPos = rowPos[i];
+                    st.coins[i].targetPos = arcPos[i];
                     st.coins[i].targetFront = true;
-                    st.coins[i].restYaw = (static_cast<float>(i) - 1.0F) * 0.14F;
+                    st.coins[i].restYaw = (static_cast<float>(i) - 1.0F) * 0.20F;
+                    st.coins[i].rippleAge = -1.0F;
                 }
                 pushSnapshot(context, st);
                 break;
@@ -556,6 +620,19 @@ public:
                 pushSnapshot(context, st);
                 break;
             }
+            case IChingCommand::StartReveal: {
+                st.mode = StageMode::Revealing;
+                st.completedLines = 6;
+                st.revealTimer = 0.0F;
+                const auto cluster = revealClusterPositions();
+                for (std::size_t i = 0; i < 3; ++i) {
+                    st.coins[i].targetPos = cluster[i];
+                    st.coins[i].glowBoost = 1.0F;
+                }
+                spawnCoinSparks(st, {0.0F, kCoinRestY + 0.1F, 0.0F}, 28, 1.15F);
+                pushSnapshot(context, st);
+                break;
+            }
             case IChingCommand::OrbitDelta: {
                 if (!data || size < 12) return;
                 float vals[3]{};
@@ -570,10 +647,13 @@ public:
                 break;
             }
             case IChingCommand::TriggerNudge: {
-                if (st.mode == StageMode::Tossing) break;
+                if (st.mode == StageMode::Tossing || st.mode == StageMode::Revealing) break;
                 for (std::size_t i = 0; i < 3; ++i) {
                     st.coins[i].nudgeJump = 1.0F - static_cast<float>(i) * 0.12F;
                     st.coins[i].glowBoost = 0.85F;
+                    st.coins[i].rippleX = st.coins[i].pos.x;
+                    st.coins[i].rippleZ = st.coins[i].pos.z;
+                    st.coins[i].rippleAge = 0.0F;
                     spawnCoinSparks(st, st.coins[i].pos, 12, 0.85F);
                 }
                 ++st.hapticSeq;

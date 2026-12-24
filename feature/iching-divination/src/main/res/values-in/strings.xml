@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Tanya lanjut</string>
     <string name="iching_regenerate_ai">Ulangi</string>
     <string name="iching_cast_failed">Gagal melempar, silakan coba lagi</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>
     <string name="iching_followup_title">I Ching · %1$s</string>
+    <string name="iching_expand_all_lines">Semua 6 garis</string>
+    <string name="iching_collapse_lines">Ciutkan</string>
+    <string name="iching_history_deleted">Catatan dihapus</string>
+    <string name="iching_history_undo">Urungkan</string>
+    <string name="iching_history_empty_hint">Lempar tiga koin enam kali untuk membentuk heksagram</string>
+    <string name="iching_cast_gesture_hint">Goyangkan · Geser untuk melihat · Ketuk untuk melempar</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

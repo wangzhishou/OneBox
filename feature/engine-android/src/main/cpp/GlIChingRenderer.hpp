@@ -11,11 +11,10 @@ namespace onebox::android {
 /**
  * 易经六爻 3D 纯代码 SDF 铜钱渲染器（零图片资源，懒加载）
  *
- * 参照 GlZodiacRenderer 架构：
- *   1. 透明清深度 + 高分屏自适应像素预算（平板稳跑高刷）
- *   2. 地面柔和接触阴影（随腾空高度扩散变淡）
- *   3. 纯代码 GLSL SDF 3D 立体古钱（真实厚度、圆润倒角、真实镂空方孔、正面经卦浮雕、背面水波纹），
- *      釉色与光影 100% 跟随 MaterialTheme.colorScheme 动态变化，配合 glScissor 跳过空白像素
+ *   1. 透明清深度 + 高分屏自适应像素预算（平板稳跑 60fps）
+ *   2. 合一八卦案盘 Pass：极克制同心刻环 + 6 段起卦进度光弧 + 触地声波涟漪 + 柔和接触阴影（单次 DrawCall）
+ *   3. 纯代码 GLSL SDF PBR 立体古钱（sRGB-Linear、GGX 缎面高光、程序化微砂法线、Crevice AO 雕刻纵深、
+ *      正反面材质分阶与真实镂空方孔），配合 glScissor 跳过空白像素
  *   4. 落桌/互动主题星芒粒子
  */
 class GlIChingRenderer {
@@ -34,7 +33,7 @@ private:
     bool initialized_ = false;
     bool ready_ = false;
 
-    GLuint shadowProgram_ = 0;
+    GLuint floorProgram_ = 0;
     GLuint coinProgram_ = 0;
     GLuint particleProgram_ = 0;
     GLuint blitProgram_ = 0;
@@ -51,12 +50,21 @@ private:
     int offscreenWidth_ = 0;
     int offscreenHeight_ = 0;
 
-    // 接触阴影 uniforms
-    GLint shadowViewProjLoc_ = -1;
-    GLint shadowPlacementLoc_ = -1;
-    GLint shadowTintLoc_ = -1;
+    // 合一案盘 + 接触阴影 + 进度弧 + 涟漪 uniforms
+    GLint floorViewProjLoc_ = -1;
+    GLint floorPlaneLoc_ = -1;          // x=floorY, y=halfExtent, z=time, w=isDark
+    GLint floorProgressLoc_ = -1;       // x=completedLines, y=revealProgress
+    GLint floorPrimaryLoc_ = -1;
+    GLint floorTertiaryLoc_ = -1;
+    GLint floorOnSurfaceLoc_ = -1;
+    GLint floorCoinShadow0Loc_ = -1;    // x,z,radius,alpha
+    GLint floorCoinShadow1Loc_ = -1;
+    GLint floorCoinShadow2Loc_ = -1;
+    GLint floorRipple0Loc_ = -1;        // x,z,age
+    GLint floorRipple1Loc_ = -1;
+    GLint floorRipple2Loc_ = -1;
 
-    // 3D SDF 铜钱 uniforms
+    // 3D SDF PBR 铜钱 uniforms
     GLint coinViewProjLoc_ = -1;
     GLint coinCamPosLoc_ = -1;
     GLint coinCamForwardLoc_ = -1;
@@ -74,7 +82,10 @@ private:
     GLint coinOnPrimaryContLoc_ = -1;
     GLint coinSecondaryLoc_ = -1;
     GLint coinSecondaryContLoc_ = -1;
+    GLint coinOnSecondaryContLoc_ = -1;
     GLint coinTertiaryLoc_ = -1;
+    GLint coinTertiaryContLoc_ = -1;
+    GLint coinOnTertiaryContLoc_ = -1;
     GLint coinSurfaceContLoc_ = -1;
     GLint coinOnSurfaceLoc_ = -1;
 

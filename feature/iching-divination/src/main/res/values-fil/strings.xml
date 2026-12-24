@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Magtanong pa</string>
     <string name="iching_regenerate_ai">Ulitin</string>
     <string name="iching_cast_failed">Nabigo ang paghagis, subukan muli</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>
     <string name="iching_followup_title">I Ching · %1$s</string>
+    <string name="iching_expand_all_lines">Lahat ng 6 na linya</string>
+    <string name="iching_collapse_lines">Itiklop</string>
+    <string name="iching_history_deleted">Nabura ang tala</string>
+    <string name="iching_history_undo">I-undo</string>
+    <string name="iching_history_empty_hint">Maghagis ng tatlong barya nang anim na beses upang makabuo ng hexagram</string>
+    <string name="iching_cast_gesture_hint">Ialog · I-drag upang tingnan · I-tap upang maghagis</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

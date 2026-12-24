@@ -98,6 +98,17 @@ internal object IChingHistoryOperations {
         addAll(current.filterNot { it.id == record.id })
     }.take(maxSize.coerceAtLeast(0))
 
+    /** 按创建时间倒序恢复被撤销删除的记录，避免旧记录顶回列表首位 */
+    fun restore(
+        current: List<IChingHistoryRecord>,
+        record: IChingHistoryRecord,
+        maxSize: Int,
+    ): List<IChingHistoryRecord> = buildList {
+        addAll(current.filterNot { it.id == record.id })
+        add(record)
+    }.sortedByDescending(IChingHistoryRecord::createdAt)
+        .take(maxSize.coerceAtLeast(0))
+
     fun updateAIContent(
         current: List<IChingHistoryRecord>,
         id: String,
@@ -135,6 +146,12 @@ class IChingHistoryStorage @Inject constructor(
 
     fun append(record: IChingHistoryRecord): List<IChingHistoryRecord> = synchronized(lock) {
         val updated = IChingHistoryOperations.append(loadInternal(), record, MAX_HISTORY)
+        saveInternal(updated)
+        updated
+    }
+
+    fun restore(record: IChingHistoryRecord): List<IChingHistoryRecord> = synchronized(lock) {
+        val updated = IChingHistoryOperations.restore(loadInternal(), record, MAX_HISTORY)
         saveInternal(updated)
         updated
     }

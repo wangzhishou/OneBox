@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">متابعة السؤال</string>
     <string name="iching_regenerate_ai">إعادة التفسير</string>
     <string name="iching_cast_failed">تعذر الرمي، يرجى المحاولة مجدداً</string>
-    <string name="iching_list_separator">، </string>
+    <string name="iching_list_separator">،\u0020</string>
     <string name="iching_activity_cast_title">إي تشينغ · %1$s</string>
     <string name="iching_followup_title">إي تشينغ · %1$s</string>
+    <string name="iching_expand_all_lines">عرض جميع الخطوط الستة</string>
+    <string name="iching_collapse_lines">طي</string>
+    <string name="iching_history_deleted">تم حذف السجل</string>
+    <string name="iching_history_undo">تراجع</string>
+    <string name="iching_history_empty_hint">ارمِ العملات الثلاث ست مرات لتشكيل أول هكساجرام</string>
+    <string name="iching_cast_gesture_hint">هز الهاتف · اسحب للمعاينة · انقر للرمي</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

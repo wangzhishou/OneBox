@@ -96,7 +96,14 @@
     <string name="iching_ask_followup">Devam sor</string>
     <string name="iching_regenerate_ai">Yeniden yorumla</string>
     <string name="iching_cast_failed">Atış başarısız, lütfen tekrar deneyin</string>
-    <string name="iching_list_separator">, </string>
+    <string name="iching_list_separator">,\u0020</string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>
     <string name="iching_followup_title">I Ching · %1$s</string>
+    <string name="iching_expand_all_lines">Tüm 6 çizgi</string>
+    <string name="iching_collapse_lines">Daralt</string>
+    <string name="iching_history_deleted">Kayıt silindi</string>
+    <string name="iching_history_undo">Geri al</string>
+    <string name="iching_history_empty_hint">Bir heksagram oluşturmak için üç parayı altı kez atın</string>
+    <string name="iching_cast_gesture_hint">Salla · İncelemek için sürükle · Atmak için dokun</string>
+    <string name="iching_changed_connector">→</string>
 </resources>

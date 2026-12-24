@@ -71,6 +71,10 @@ class IChingHistoryComponent @AssistedInject internal constructor(
         componentScope.launch { historyRepository.remove(id) }
     }
 
+    fun restoreRecord(record: IChingHistoryRecord) {
+        componentScope.launch { historyRepository.restore(record) }
+    }
+
     fun clearHistory() {
         componentScope.launch { historyRepository.clear() }
     }
