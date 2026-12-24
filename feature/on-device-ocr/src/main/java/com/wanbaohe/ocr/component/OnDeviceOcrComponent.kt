@@ -211,6 +211,11 @@ class OnDeviceOcrComponent @AssistedInject constructor(
                     errorRes = if (historyEntry == null) R.string.ocr_history_save_failed else null,
                 )
             }
+            if (lines.any { it.text.isNotBlank() }) {
+                com.wanbaohe.core.ui.review.ReviewPromptHost.notifySuccess(
+                    com.wanbaohe.core.ui.review.ReviewPromptTrigger.OCR_SUCCESS
+                )
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {

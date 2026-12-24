@@ -24,10 +24,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * 好评引导弹层的 UI 事件宿主,foss 渠道专用。
+ * 好评引导弹层的 UI 事件宿主,foss 与国内 6 渠道共用。
  *
  * google 渠道的评分层由 Play 自己托管(半屏、不离开 App),不需要 Compose 侧配合;
- * foss 渠道没有 GMS,只能由 App 自己弹一个对话框,于是用这个宿主把"该弹了"这件事
+ * foss 与国内 6 渠道没有 GMS,只能由 App 自己弹一个对话框,于是用这个宿主把"该弹了"这件事
  * 从 [InAppReviewPromptCore] 传到根 Composable。
  *
  * 用法:渠道实现调 [show],根 Composable(feature:app 的 GithubReviewDialogHost)读

@@ -26,7 +26,7 @@ import com.t8rin.imagetoolbox.core.utils.makeLog
  *
  * 功能模块在"用户刚拿到价值"的时刻调用 [notifySuccess];AppActivity 在 onCreate 时绑定
  * [bind] 进来的 handler(内部持有当前 Activity、跑在它的 lifecycleScope),onDestroy 时 [unbind]。
- * 国内渠道绑定到的 InAppReviewPrompt 是空实现,调用即返回,不产生任何开销。
+ * google 渠道走 Play 托管评分层，foss 走 GitHub 点星引导，国内 6 渠道走应用商店评分引导。
  *
  * 约束:
  * - [notifySuccess] 可能来自任意线程/协程,handler 必须自己保证线程安全(当前实现只做

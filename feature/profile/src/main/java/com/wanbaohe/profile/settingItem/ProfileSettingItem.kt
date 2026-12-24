@@ -394,57 +394,21 @@ fun ProfileSettingItem(
                 setting = setting,
                 themeIndex = themeIndex,
                 onclick = {
-                    val openStore = {
-                        val packageName = context.packageName
-                        val flavor = com.wanbaohe.profile.BuildConfig.FLAVOR
-                        val uris = if (flavor == "foss") {
-                            // foss 上架 F-Droid, 不上 Play 商店, 且与 Play 版签名不同:
-                            // 一旦落到 market:// 被 Play 接管, 用户点"更新"必然装不上
-                            // (INSTALL_FAILED_UPDATE_INCOMPATIBLE), 所以这条分支只给 F-Droid 页面
-                            listOf("https://f-droid.org/packages/$packageName")
-                        } else {
-                            buildList {
-                                when (flavor) {
-                                    "huawei" -> add("appmarket://details?id=$packageName")
-                                    "xiaomi" -> add("mimarket://details?id=$packageName")
-                                    "oppo" -> add("oppomarket://details?packagename=$packageName")
-                                    "vivo" -> add("vivomarket://details?id=$packageName")
-                                    "yyb" -> add("tmast://appdetails?pname=$packageName")
-                                }
-                                add("market://details?id=$packageName")
-                                add("https://play.google.com/store/apps/details?id=$packageName")
-                            }
-                        }
-                        var opened = false
-                        for (uri in uris) {
-                            try {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, uri.toUri())
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                                opened = true
-                                break
-                            } catch (_: Exception) {
-                            }
-                        }
-                        if (!opened) {
-                            scope.launch {
-                                AppToastHost.showToast(
-                                    message = context.getString(
-                                        com.t8rin.imagetoolbox.core.resources.R.string.cannot_open_uri,
-                                        uris.firstOrNull().orEmpty(),
-                                    ),
-                                    duration = ToastDuration.Short
-                                )
-                            }
+                    val failedUri = com.wanbaohe.core.ui.review.AppStoreReviewLauncher.openStore(
+                        context = context,
+                        flavor = com.wanbaohe.profile.BuildConfig.FLAVOR,
+                    )
+                    if (failedUri != null) {
+                        scope.launch {
+                            AppToastHost.showToast(
+                                message = context.getString(
+                                    com.t8rin.imagetoolbox.core.resources.R.string.cannot_open_uri,
+                                    failedUri,
+                                ),
+                                duration = ToastDuration.Short
+                            )
                         }
                     }
-                    // 用户主动点击的入口直接跳商店详情页,保证点击必有反馈。
-                    // 之前 google 渠道这里走 Play In-App Review 半屏评分层,但该 API 有配额,
-                    // 配额耗尽后 launchReviewFlow 静默不弹且无任何回调,表现为"点击无反应",
-                    // App 侧无法感知,故不再用于手动入口;InAppReviewPrompt 仅保留给各类成功
-                    // 时刻的自动弹出场景(保存成功/AI 回答成功/小游戏通关,见 ReviewPromptHost)。
-                    openStore()
                 },
                 settingsComponent = settingsComponent
             )

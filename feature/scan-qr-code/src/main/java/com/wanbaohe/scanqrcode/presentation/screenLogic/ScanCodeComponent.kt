@@ -80,6 +80,10 @@ class ScanCodeComponent @AssistedInject internal constructor(
 
         if (type == ScanCodeContentType.INTERNAL_DEEPLINK) {
             scanCodeResultResolver.resolveScreen(raw)?.let(onNavigate)
+        } else {
+            com.wanbaohe.core.ui.review.ReviewPromptHost.notifySuccess(
+                com.wanbaohe.core.ui.review.ReviewPromptTrigger.SCAN_QR_SUCCESS
+            )
         }
     }
 

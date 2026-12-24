@@ -205,10 +205,13 @@ interface SettingsInteractor : SimpleSettingsInteractor {
     /** 上次发起评分弹层的时间戳,无记录返回 0 */
     suspend fun getInAppReviewLastPromptAt(): Long
 
+    /** 上次发起评分弹层失败的时间戳(用于短冷却退避,不清空成功计数),无记录返回 0 */
+    suspend fun getInAppReviewLastFailedAt(): Long
+
     /** 记录一次评分弹层成功发起:次数 +1、记下时间、保存成功计数清零重新累计 */
     suspend fun registerInAppReviewPrompted()
 
-    /** 记录一次评分弹层发起失败:不消耗次数,但同样进入冷却并重攒保存次数,避免每次保存都重试 */
+    /** 记录一次评分弹层发起失败:不消耗次数、不清零成功计数,仅进入短冷却退避 */
     suspend fun registerInAppReviewFailedAttempt()
 
     suspend fun setColorBlindType(value: Int?)

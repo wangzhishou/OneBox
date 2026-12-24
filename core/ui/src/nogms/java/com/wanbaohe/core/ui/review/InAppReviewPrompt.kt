@@ -20,19 +20,50 @@
 package com.wanbaohe.core.ui.review
 
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import com.t8rin.imagetoolbox.core.di.entryPoint
+import com.t8rin.imagetoolbox.core.settings.di.SettingsStateEntryPoint
+import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
+import com.t8rin.imagetoolbox.core.utils.makeLog
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 /**
- * 国内 6 渠道无 Google Play 服务,应用内评分不可用,[maybePrompt] 为空实现。
+ * 国内 6 渠道(onebox/xiaomi/yyb/oppo/vivo/huawei)好评引导实现。
  *
  * 三套实现按源集隔离(见 core/ui/build.gradle.kts):
  * - src/google:  走 Play In-App Review;
  * - src/foss:    弹 App 自己的 GitHub 点星引导(F-Droid 分发,无 GMS);
- * - src/nogms:   国内 6 渠道,调用即返回。
+ * - src/nogms:   国内 6 渠道,弹 App 自己的好评引导,点击确认后跳对应应用商店详情页。
  *
- * 国内渠道不做任何好评引导:商店评分靠应用商店自身的评分入口,App 内再弹一层
- * 只会打断使用,和"给高级用户做产品"的约定相反。
+ * 与 google / foss 共用 [InAppReviewPromptCore] 的门控和同一份计数:
+ * - 5 次成功时刻才考虑,每安装最多 3 次,两次间隔 7 天,失败退避 2 天;
+ * - 弹层本身由 feature:app 的 GithubReviewDialogHost 渲染,这里只把"该弹了"发出去。
  */
 object InAppReviewPrompt {
 
-    fun maybePrompt(activity: ComponentActivity, trigger: ReviewPromptTrigger) = Unit
+    fun maybePrompt(activity: ComponentActivity, trigger: ReviewPromptTrigger) {
+        activity.lifecycleScope.launch {
+            runCatching {
+                var settingsManager: SettingsManager? = null
+                activity.entryPoint<SettingsStateEntryPoint> {
+                    settingsManager = this.settingsManager
+                }
+                val settings = settingsManager ?: return@runCatching
+
+                InAppReviewPromptCore.run(
+                    settings = settings,
+                    lifecycle = activity.lifecycle,
+                    trigger = trigger,
+                    showPrompt = {
+                        ReviewPromptUiHost.show()
+                        true
+                    },
+                )
+            }.onFailure {
+                if (it is CancellationException) throw it
+                it.makeLog("InAppReviewPrompt")
+            }
+        }
+    }
 }

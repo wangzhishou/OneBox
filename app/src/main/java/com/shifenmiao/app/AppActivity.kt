@@ -134,7 +134,7 @@ class AppActivity : ComposeActivity() {
     }
 
     // google 渠道:文件保存成功 / AI 回答成功 / 小游戏通关等成功时刻上报后,
-    // 按累计次数+冷却节奏弹应用内评分层(国内渠道为空实现)。
+    // 按累计次数+冷却节奏弹好评引导（google 走 Play 托管评分层，foss 走 GitHub 点星，国内 6 渠道走应用商店评分）。
     // 持有 lambda 引用是为了 onDestroy 注销时做身份校验:极端时序下(新实例 onCreate 早于
     // 旧实例 onDestroy)无条件置空会误清新实例刚注册的 handler
     private val reviewPromptHandler: (ReviewPromptTrigger) -> Unit = { trigger ->

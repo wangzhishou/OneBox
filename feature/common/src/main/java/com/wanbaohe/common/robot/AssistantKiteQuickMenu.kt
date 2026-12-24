@@ -83,6 +83,7 @@ import com.shifenmiao.common.robot.RobotPose
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
@@ -105,6 +106,7 @@ import kotlin.random.Random
 sealed interface AssistantKiteAction {
     data class Launch(val action: QuickLaunchAction) : AssistantKiteAction
     data object SwitchSkin : AssistantKiteAction
+    data object RateApp : AssistantKiteAction
     data object Hide : AssistantKiteAction
 }
 
@@ -612,10 +614,11 @@ private fun rememberKiteQuickActions(): List<KiteQuickActionItem> {
     val allEntries = QuickLaunchAction.allEntries
     val launchLabels = allEntries.map { stringResource(it.labelRes) }
     val switchSkinLabel = stringResource(CoreR.string.robot_quick_switch_skin)
+    val rateAppLabel = stringResource(CoreR.string.profile_item_rate_app)
     val hideLabel = stringResource(CoreR.string.robot_quick_hide)
 
-    return remember(launchLabels, switchSkinLabel, hideLabel) {
-        buildList(allEntries.size + 2) {
+    return remember(launchLabels, switchSkinLabel, rateAppLabel, hideLabel) {
+        buildList(allEntries.size + 3) {
             // 收起与换肤贴近助手手边，方便单手控制；其后按统一注册表全量 20 项由近及远铺满空白区
             add(
                 KiteQuickActionItem(
@@ -630,6 +633,13 @@ private fun rememberKiteQuickActions(): List<KiteQuickActionItem> {
                     action = AssistantKiteAction.SwitchSkin,
                     icon = Icons.Outlined.LineTheme,
                     label = switchSkinLabel,
+                ),
+            )
+            add(
+                KiteQuickActionItem(
+                    action = AssistantKiteAction.RateApp,
+                    icon = Icons.Outlined.LineStar,
+                    label = rateAppLabel,
                 ),
             )
             allEntries.forEachIndexed { index, action ->

@@ -91,6 +91,7 @@ fun FloatingRobotDragController(
     onQuickMenuOpenChange: (Boolean) -> Unit = {},
 ) {
     val haptic = LocalHapticFeedback.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val safeInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
@@ -204,6 +205,22 @@ fun FloatingRobotDragController(
                                 AssistantAvatarRegistry.cycleNext()
                                 extraBurstMotion = RobotMotion.HappyJump
                                 extraBurstToken += 1
+                            }
+                            AssistantKiteAction.RateApp -> {
+                                val failedUri = com.wanbaohe.core.ui.review.AppStoreReviewLauncher.openStore(
+                                    context = context,
+                                    flavor = com.shifenmiao.model.channel.FlavorType.fromName().flavorName,
+                                )
+                                if (failedUri != null) {
+                                    scope.launch {
+                                        AppToastHost.showToast(
+                                            context.getString(
+                                                com.t8rin.imagetoolbox.core.resources.R.string.cannot_open_uri,
+                                                failedUri,
+                                            )
+                                        )
+                                    }
+                                }
                             }
                             AssistantKiteAction.Hide -> {
                                 appComponent.dismissRobot()

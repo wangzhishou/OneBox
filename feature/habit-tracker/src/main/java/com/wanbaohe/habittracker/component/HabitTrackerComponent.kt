@@ -131,7 +131,12 @@ class HabitTrackerComponent @AssistedInject internal constructor(
                     epochDay = day,
                     actor = HabitService.ACTOR_USER,
                 ).onSuccess { inserted ->
-                    if (inserted) AppToastHost.showConfetti()
+                    if (inserted) {
+                        AppToastHost.showConfetti()
+                        com.wanbaohe.core.ui.review.ReviewPromptHost.notifySuccess(
+                            com.wanbaohe.core.ui.review.ReviewPromptTrigger.HABIT_CHECK_IN
+                        )
+                    }
                 }
             }
             refreshStats()

@@ -656,6 +656,7 @@
     <string name="rate_app">為應用程式評分</string>
     <string name="rate">評分</string>
     <string name="rate_app_sub">此應用程式完全免費，如果你希望它變得更強大，請在 Github 上為專案加星😄。</string>
+    <string name="rate_app_store_sub">此應用程式完全免費，如果覺得好用，歡迎前往應用程式商店為我們評分😄。</string>
     <string name="segmentation_mode_single_line">單行文字</string>
     <string name="segmentation_mode_single_char">單一字元</string>
     <string name="segmentation_mode_circle_word">環形詞語</string>

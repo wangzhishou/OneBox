@@ -53,6 +53,7 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -125,6 +126,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.model.channel.FlavorType
+import com.t8rin.imagetoolbox.core.resources.R as ResR
+import com.wanbaohe.core.ui.review.AppStoreReviewLauncher
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -674,6 +678,19 @@ class FloatingRobotService : Service() {
             AssistantKiteAction.SwitchSkin -> {
                 AssistantAvatarRegistry.cycleNext()
                 triggerBurstMotion(RobotMotion.HappyJump, 800L)
+            }
+            AssistantKiteAction.RateApp -> {
+                val failedUri = AppStoreReviewLauncher.openStore(
+                    context = this,
+                    flavor = FlavorType.fromName().flavorName,
+                )
+                if (failedUri != null) {
+                    Toast.makeText(
+                        this,
+                        getString(ResR.string.cannot_open_uri, failedUri),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
             }
             AssistantKiteAction.Hide -> {
                 stopSelf()

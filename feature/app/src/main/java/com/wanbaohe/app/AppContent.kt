@@ -551,7 +551,7 @@ private fun AppOverlayHost(
         AppUpdateDialogHost()
     }
 
-    // foss 渠道的 GitHub 点星引导（google 走 Play 托管评分层，国内 6 渠道不弹）
+    // foss（GitHub 点星）与国内 6 渠道（应用商店评分）的好评引导弹层（google 走 Play 托管评分层）
     GithubReviewDialogHost()
 
 }

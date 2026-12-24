@@ -442,6 +442,9 @@ class WeiqiRouterComponent @AssistedInject constructor(
             else -> return
         }
         if (match.result != "$human+R") return
+        com.wanbaohe.core.ui.review.ReviewPromptHost.notifySuccess(
+            com.wanbaohe.core.ui.review.ReviewPromptTrigger.GAME_WIN
+        )
         val moves = (1..match.cursor).joinToString(",") { index ->
             val point = match.frames[index].last ?: return@joinToString ""
             if (point == PASS) "pass" else match.frames[index - 1].coordinate(point)

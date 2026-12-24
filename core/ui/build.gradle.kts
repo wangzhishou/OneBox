@@ -34,14 +34,14 @@ android.namespace = "com.wanbaohe.core.ui"
 // 为国内渠道增加 src/domestic sourceSet,与 src/google 形成 flavor 隔离(同 core/r 的做法):
 //   - 国内渠道 + foss:src/main + src/domestic(OpenCV 文档扫描器)
 //   - Google 渠道:src/main + src/google(InAppReviewPrompt 走 Play In-App Review、ML Kit 文档扫描器)
-//   - 国内 6 渠道额外叠 src/nogms(InAppReviewPrompt 空实现);foss 例外,它的好评引导在 src/foss
+//   - 国内 6 渠道额外叠 src/nogms(InAppReviewPrompt 应用商店评分引导);foss 的 GitHub 点星引导在 src/foss
 androidComponents.finalizeDsl { android ->
     android.sourceSets {
         listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei", "foss").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/domestic/java")
         }
-        // 空实现只服务国内 6 渠道:foss 有 GMS 缺席下的替代方案(GitHub 点星引导),
-        // 不能和国内渠道共用同签名 stub,否则两类渠道会被同一个 no-op 吞掉
+        // 国内 6 渠道与 foss 都无 GMS，但引导去向不同(国内跳应用商店，foss 去 GitHub 点星)，
+        // 因此继续通过 src/nogms 与 src/foss 隔离各自的 InAppReviewPrompt 实现
         listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/nogms/java")
             getByName(flavor).kotlin.directories.add("src/cn/java")

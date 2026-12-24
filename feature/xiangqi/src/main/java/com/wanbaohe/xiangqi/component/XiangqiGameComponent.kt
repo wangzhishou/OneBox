@@ -1076,6 +1076,9 @@ class XiangqiGameComponent @AssistedInject constructor(
         val humanWon = (detail.status == GameStatus.RED_WINS && detail.redPlayerType == PlayerType.HUMAN) ||
             (detail.status == GameStatus.BLACK_WINS && detail.blackPlayerType == PlayerType.HUMAN)
         if (!humanWon) return
+        com.wanbaohe.core.ui.review.ReviewPromptHost.notifySuccess(
+            com.wanbaohe.core.ui.review.ReviewPromptTrigger.GAME_WIN
+        )
         val moveSequence = detail.plies.take(detail.currentPly).joinToString(",") { it.moveUcci }
         BoardGameWinRewarder.onHumanWin(
             gameType = BoardGameRewardType.XIANGQI,

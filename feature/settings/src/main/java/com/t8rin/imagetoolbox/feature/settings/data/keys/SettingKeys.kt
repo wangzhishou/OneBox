@@ -70,6 +70,7 @@ internal val IN_APP_REVIEW_AUTO_PROMPTED = booleanPreferencesKey("IN_APP_REVIEW_
 internal val IN_APP_REVIEW_SAVE_COUNT = intPreferencesKey("IN_APP_REVIEW_SAVE_COUNT")
 internal val IN_APP_REVIEW_PROMPT_COUNT = intPreferencesKey("IN_APP_REVIEW_PROMPT_COUNT")
 internal val IN_APP_REVIEW_LAST_PROMPT_AT = longPreferencesKey("IN_APP_REVIEW_LAST_PROMPT_AT")
+internal val IN_APP_REVIEW_LAST_FAILED_AT = longPreferencesKey("IN_APP_REVIEW_LAST_FAILED_AT")
 internal val LOCK_DRAW_ORIENTATION = booleanPreferencesKey("LOCK_DRAW_ORIENTATION")
 internal val THEME_CONTRAST_LEVEL = doublePreferencesKey("THEME_CONTRAST_LEVEL")
 internal val THEME_STYLE = intPreferencesKey("THEME_STYLE")

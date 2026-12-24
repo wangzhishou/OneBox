@@ -49,6 +49,15 @@ enum class ReviewPromptTrigger {
     /** 翻译成功并写入历史(TranslatorComponent.translate) */
     TRANSLATION_SUCCESS,
 
-    /** 小游戏通关:2048 拼出 2048、扫雷清盘、数独完成、30 秒生存通关 */
+    /** 端侧 OCR 识别出非空文本(OnDeviceOcrComponent.recognize) */
+    OCR_SUCCESS,
+
+    /** 扫码识别成功(ScanCodeComponent.onScanned) */
+    SCAN_QR_SUCCESS,
+
+    /** 习惯打卡成功(HabitTrackerComponent.toggleCheckIn) */
+    HABIT_CHECK_IN,
+
+    /** 小游戏/棋牌通关或获胜:2048/扫雷/数独/蛇/弹球/30秒生存/象棋/国际象棋/五子棋/围棋 */
     GAME_WIN,
 }

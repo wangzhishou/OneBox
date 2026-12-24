@@ -688,6 +688,7 @@
     <string name="rate_app">Rate the app</string>
     <string name="rate">Rate</string>
     <string name="rate_app_sub">This app is completely free — if you want it to grow stronger, please star the project on Github 😄.</string>
+    <string name="rate_app_store_sub">This app is completely free — if you find it helpful, please leave a rating on the app store 😄.</string>
     <string name="segmentation_mode_single_line">Single text line</string>
     <string name="segmentation_mode_single_char">Single character</string>
     <string name="segmentation_mode_circle_word">Circle word</string>

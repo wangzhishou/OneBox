@@ -42,7 +42,7 @@ import kotlin.coroutines.resume
  * 触发时机:各类"成功时刻"经 [ReviewPromptHost.notifySuccess] 汇总到这里,由
  * AppActivity 绑定 Activity 后调用。门控(达标次数、每安装上限、冷却期)统一在
  * [InAppReviewPromptCore] 里,这里只负责"向 Play 发起"这一个动作。
- * 国内渠道为空实现,foss 渠道见 src/foss 的 GitHub 点星引导。
+ * 国内 6 渠道见 src/nogms 的应用商店评分引导,foss 渠道见 src/foss 的 GitHub 点星引导。
  */
 object InAppReviewPrompt {
 
@@ -72,7 +72,7 @@ object InAppReviewPrompt {
      * 向 Play 发起评分层。
      *
      * @return true 表示 request 成功、已交给 Play 去弹;false 表示没有 Play 商店/服务异常,
-     *   调用方按失败处理(进入冷却并重攒成功时刻,避免每次成功时刻都重试一次注定失败的 Play IPC)。
+     *   调用方按失败处理(进入 2 天短退避且不清零成功计数,避免每次成功时刻都重试一次注定失败的 Play IPC)。
      */
     private suspend fun launchPlayReviewFlow(
         activity: ComponentActivity,
