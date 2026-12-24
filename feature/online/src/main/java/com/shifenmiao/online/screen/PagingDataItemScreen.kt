@@ -99,6 +99,15 @@ import com.shifenmiao.online.component.ItemListComponent
 import com.shifenmiao.online.ui.CreateChoiceCard
 import com.shifenmiao.online.ui.HomeEmptyState
 import com.shifenmiao.online.ui.VerticalStaggeredCard
+import com.wanbaohe.ads.InlineAdFormat
+import com.wanbaohe.ads.InlineAdRequest
+import com.wanbaohe.ads.InlineFeedEntry
+import com.wanbaohe.ads.buildInlineFeedEntries
+import com.wanbaohe.ads.columnsFormat
+import com.wanbaohe.ads.inlineAdRolloutBucket
+import com.wanbaohe.ads.isInlineAdsAllowed
+import com.wanbaohe.ads.rememberHomeFeedAdsConfig
+import com.wanbaohe.ads.rememberInlineAdController
 import com.shifenmiao.online.ui.itemGridContentPadding
 import com.shifenmiao.online.ui.itemGridSpec
 import com.shifenmiao.online.ui.aiCreateActionFor
@@ -650,6 +659,31 @@ private fun ItemGrid(
     }
     PinListToNewestHead(headPin, gridState, pagingItems, itemListComponent, listType, chipCategoryId)
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val adController = rememberInlineAdController()
+    val adConfig = rememberHomeFeedAdsConfig()
+    val contextForAd = LocalContext.current
+    val adRolloutBucket = remember { inlineAdRolloutBucket(contextForAd) }
+    val columnAdFormat = adConfig?.columnsFormat() ?: InlineAdFormat.CARD
+    val columnAdsEnabled = isInlineAdsAllowed(
+        config = adConfig,
+        controller = adController,
+        listType = listType,
+        format = columnAdFormat,
+        rolloutBucket = adRolloutBucket,
+    )
+    val feedEntries = remember(
+        pagingItems.itemCount,
+        columnAdsEnabled,
+        adConfig,
+    ) {
+        val cfg = adConfig
+        if (columnAdsEnabled && cfg != null) {
+            cfg.buildInlineFeedEntries(pagingItems.itemCount)
+        } else {
+            List(pagingItems.itemCount) { InlineFeedEntry.Item(it) }
+        }
+    }
+    val columnAdUnitId = adConfig?.let { adController.unitIdFor(columnAdFormat, it) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
             state = gridState,
@@ -663,16 +697,48 @@ private fun ItemGrid(
             contentPadding = itemGridContentPadding(),
         ) {
             items(
-                count = pagingItems.itemCount,
-                key = { pagingItemKey(pagingItems, it) },
-                contentType = { listStyle },
-            ) { index ->
-                pagingItems[index]?.let { item ->
-                    card(index, item, Modifier.animateItem().onSizeChanged { size ->
-                        if (size.height > 0) {
-                            siblingCardHeight = with(density) { size.height.toDp() }
+                count = feedEntries.size,
+                key = { lazyIndex ->
+                    when (val entry = feedEntries[lazyIndex]) {
+                        is InlineFeedEntry.Item -> pagingItemKey(pagingItems, entry.dataIndex)
+                        is InlineFeedEntry.Ad -> "home_feed_ad_${columnAdFormat}_${columnAdUnitId}_${entry.ordinal}"
+                    }
+                },
+                contentType = { lazyIndex ->
+                    when (feedEntries[lazyIndex]) {
+                        is InlineFeedEntry.Item -> listStyle
+                        is InlineFeedEntry.Ad -> "home_feed_card_ad_$columnAdFormat"
+                    }
+                },
+            ) { lazyIndex ->
+                when (val entry = feedEntries[lazyIndex]) {
+                    is InlineFeedEntry.Item -> {
+                        pagingItems[entry.dataIndex]?.let { item ->
+                            card(entry.dataIndex, item, Modifier.animateItem().onSizeChanged { size ->
+                                if (size.height > 0) {
+                                    siblingCardHeight = with(density) { size.height.toDp() }
+                                }
+                            })
                         }
-                    })
+                    }
+                    is InlineFeedEntry.Ad -> {
+                        if (adConfig != null && columnAdUnitId != null) {
+                            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                adController.Render(
+                                    request = InlineAdRequest(
+                                        key = "home_${listType.id}_${columnAdFormat}_${columnAdUnitId}_${entry.ordinal}",
+                                        format = columnAdFormat,
+                                        unitId = columnAdUnitId,
+                                        widthDp = maxWidth.value,
+                                        heightDp = if (columnAdFormat == InlineAdFormat.BANNER) 64f else 200f,
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(MaterialTheme.shapes.large),
+                                )
+                            }
+                        }
+                    }
                 }
             }
             // 加载/错误状态都不提示用户：有本地数据兜底且更新不频繁。

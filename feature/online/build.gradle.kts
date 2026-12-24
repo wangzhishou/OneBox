@@ -36,6 +36,7 @@ dependencies {
     api(projects.core.database)
     api(projects.feature.common)
     api(projects.feature.settings)
+    implementation(projects.feature.ads)
     api(projects.libs.richTextEditor)
     api(projects.feature.codeEditor)
     /**

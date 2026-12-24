@@ -1,0 +1,430 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.wanbaohe.ads
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.bytedance.sdk.openadsdk.AdSlot
+import com.bytedance.sdk.openadsdk.TTAdConfig
+import com.bytedance.sdk.openadsdk.TTAdConstant
+import com.bytedance.sdk.openadsdk.TTAdLoadType
+import com.bytedance.sdk.openadsdk.TTAdNative
+import com.bytedance.sdk.openadsdk.TTAdSdk
+import com.bytedance.sdk.openadsdk.TTCustomController
+import com.bytedance.sdk.openadsdk.TTNativeExpressAd
+import com.bytedance.sdk.openadsdk.mediation.ad.MediationAdSlot
+import com.shifenmiao.base.utils.CoreUtils
+import com.shifenmiao.model.remote.HomeFeedAdsConfig
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import java.util.LinkedHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToInt
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * 国内 6 渠道实现：GroMore 聚合 Banner（loadBannerExpressAd）与信息流模板广告（loadNativeExpressAd）。
+ *
+ * 仅 src/domestic 编译。TTAdSdk 初始化与 feature/ad-watch 的 GmRewardedAdController 保持同一份配置
+ * （appId + useMediation(true) + 敏感权限 customController），SDK init 幂等，谁先触发都可以完成初始化。
+ *
+ * 合规红线：未同意隐私协议前绝不调 TTAdSdk.init/start。
+ */
+@Singleton
+class GmInlineAdController @Inject constructor(
+    @ApplicationContext private val context: Context,
+) : InlineAdController {
+
+    override val isSupported: Boolean = true
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val sdkStarted = AtomicBoolean(false)
+    private var sdkStarting = false
+    private val pendingStarts = ArrayList<() -> Unit>()
+
+    private class Holder(
+        val key: String,
+        val slotId: String,
+        val format: InlineAdFormat,
+        val container: FrameLayout,
+    ) {
+        var ad: TTNativeExpressAd? = null
+        val ready = mutableStateOf(false)
+        val closed = mutableStateOf(false)
+        val renderHeightDp = mutableStateOf(0f)
+        var loading: Boolean = false
+        var failed: Boolean = false
+        var configRetried: Boolean = false
+        var retryCount: Int = 0
+
+        fun destroy() {
+            val adRef = ad
+            ad = null
+            try {
+                container.removeAllViews()
+                adRef?.destroy()
+            } catch (e: Exception) {
+                Log.w(TAG, "destroy ad error: ${e.message}")
+            }
+            ready.value = false
+        }
+    }
+
+    private val holders = LinkedHashMap<String, Holder>(MAX_CACHE, 0.75f, true)
+
+    private inline fun onMain(crossinline block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) block() else mainHandler.post { block() }
+    }
+
+    override fun unitIdFor(format: InlineAdFormat, config: HomeFeedAdsConfig): String? {
+        val remote = when (format) {
+            InlineAdFormat.BANNER -> config.gmBannerSlotId
+            InlineAdFormat.CARD -> config.gmFeedSlotId
+        }?.takeIf { it.isNotBlank() }
+        val fallback = when (format) {
+            InlineAdFormat.BANNER -> HomeInlineAdDefaults.GM_BANNER_SLOT_ID
+            InlineAdFormat.CARD -> HomeInlineAdDefaults.GM_FEED_SLOT_ID
+        }.takeIf { it.isNotBlank() }
+        return remote ?: fallback
+    }
+
+    private fun trimCache() {
+        val iterator = holders.entries.iterator()
+        while (holders.size > MAX_CACHE && iterator.hasNext()) {
+            val holder = iterator.next().value
+            if (holder.container.parent == null) {
+                holder.destroy()
+                iterator.remove()
+            }
+        }
+    }
+
+    private fun obtain(request: InlineAdRequest): Holder? {
+        if (request.unitId.isBlank()) return null
+        var result: Holder? = null
+        onMain {
+            val cached = holders[request.key]
+            if (cached != null && cached.slotId == request.unitId) {
+                cached.container.parent?.let { (it as? ViewGroup)?.removeView(cached.container) }
+                // 隐私弹窗期间跳过了首次请求时，同意后回到列表再触发一次加载。
+                if (!cached.loading && !cached.ready.value && !cached.failed && !cached.closed.value) {
+                    ensureSdkStarted { startLoad(cached, request) }
+                }
+                result = cached
+                return@onMain
+            }
+            cached?.destroy()
+            holders.remove(request.key)
+
+            val container = FrameLayout(context)
+            val holder = Holder(request.key, request.unitId, request.format, container)
+            holders[request.key] = holder
+            trimCache()
+            ensureSdkStarted { startLoad(holder, request) }
+            result = holder
+        }
+        return result
+    }
+
+    private fun ensureSdkStarted(onReady: () -> Unit) {
+        // 所有调用方均已切到主线程。
+        if (CoreUtils.isShowPrivacyPolicyDialog()) return
+        if (sdkStarted.get()) {
+            onReady()
+            return
+        }
+        pendingStarts.add(onReady)
+        if (sdkStarting) return
+        sdkStarting = true
+
+        TTAdSdk.init(context, buildAdConfig())
+        TTAdSdk.start(object : TTAdSdk.Callback {
+            override fun success() {
+                sdkStarting = false
+                sdkStarted.set(true)
+                val callbacks = ArrayList(pendingStarts)
+                pendingStarts.clear()
+                callbacks.forEach { it() }
+            }
+
+            override fun fail(code: Int, msg: String?) {
+                Log.w(TAG, "TTAdSdk.start fail: code=$code msg=$msg")
+                sdkStarting = false
+                pendingStarts.clear()
+            }
+        })
+    }
+
+    private fun buildAdConfig(): TTAdConfig =
+        TTAdConfig.Builder()
+            .appId(GROMORE_APP_ID)
+            .appName(context.applicationInfo.loadLabel(context.packageManager).toString())
+            .titleBarTheme(TTAdConstant.TITLE_BAR_THEME_DARK)
+            .allowShowNotify(true)
+            .debug(false)
+            .supportMultiProcess(false)
+            .useMediation(true)
+            .customController(object : TTCustomController() {
+                override fun isCanUseLocation(): Boolean = false
+                override fun alist(): Boolean = false
+                override fun isCanUsePhoneState(): Boolean = false
+                override fun isCanUseWifiState(): Boolean = false
+                override fun isCanUseWriteExternal(): Boolean = false
+            })
+            .build()
+
+    private fun startLoad(holder: Holder, request: InlineAdRequest) {
+        onMain {
+            if (holders[holder.key] !== holder || holder.closed.value) return@onMain
+            if (holder.loading || holder.ready.value || holder.failed) return@onMain
+            if (CoreUtils.isShowPrivacyPolicyDialog()) return@onMain
+
+            holder.loading = true
+            val density = context.resources.displayMetrics.density
+            // Banner 代码位平台锁定 300*150 比例，官方要求按 (宽, 宽/2) 传 express 尺寸；
+            // 信息流代码位开启优选模板，官方要求 express 高度传 0 让模板自适应高度。
+            val bannerWidthDp = request.widthDp.coerceAtMost(BANNER_TEMPLATE_WIDTH_DP)
+            val expressHeightDp = if (request.format == InlineAdFormat.BANNER) {
+                bannerWidthDp / BANNER_ASPECT_RATIO
+            } else {
+                0f
+            }
+            val imageHeightDp = if (request.format == InlineAdFormat.BANNER) {
+                expressHeightDp
+            } else {
+                request.widthDp * 0.75f
+            }
+            val adNative = TTAdSdk.getAdManager().createAdNative(context)
+            val expressWidthDp = if (request.format == InlineAdFormat.BANNER) bannerWidthDp else request.widthDp
+            val slot = AdSlot.Builder()
+                .setCodeId(request.unitId)
+                .setAdCount(1)
+                .setOrientation(TTAdConstant.ORIENTATION_VERTICAL)
+                .setAdLoadType(TTAdLoadType.LOAD)
+                .setImageAcceptedSize(
+                    (expressWidthDp * density).roundToInt(),
+                    (imageHeightDp * density).roundToInt(),
+                )
+                .setExpressViewAcceptedSize(expressWidthDp, expressHeightDp)
+                .setMediationAdSlot(
+                    MediationAdSlot.Builder()
+                        .setExtraObject("show_adn_load_error_detail", true)
+                        .build()
+                )
+                .build()
+
+            val listener = object : TTAdNative.NativeExpressAdListener {
+                override fun onError(code: Int, msg: String?) {
+                    Log.w(TAG, "express ad load onError: code=$code msg=$msg format=${holder.format}")
+                    holder.loading = false
+                    holder.ready.value = false
+                    if (code == GROMORE_CONFIG_NOT_READY && !holder.configRetried) {
+                        holder.configRetried = true
+                        mainHandler.postDelayed({
+                            if (holders[holder.key] === holder) startLoad(holder, request)
+                        }, CONFIG_RETRY_DELAY_MS)
+                    } else if (code == GROMORE_ALL_ADN_FAILED && holder.retryCount < MAX_RETRY_COUNT) {
+                        // 新代码位冷启动无填充(20005)较常见，做有限退避重试，不立刻永久置失败。
+                        holder.retryCount++
+                        val delayMs = holder.retryCount * RETRY_BASE_DELAY_MS
+                        mainHandler.postDelayed({
+                            if (holders[holder.key] === holder && !holder.closed.value) {
+                                startLoad(holder, request)
+                            }
+                        }, delayMs)
+                    } else {
+                        holder.failed = true
+                    }
+                }
+
+                override fun onNativeExpressAdLoad(ads: MutableList<TTNativeExpressAd>?) {
+                    val ad = ads?.firstOrNull()
+                    if (ad == null) {
+                        holder.loading = false
+                        holder.failed = true
+                        holder.ready.value = false
+                        return
+                    }
+                    if (holders[holder.key] !== holder || holder.closed.value) {
+                        ad.destroy()
+                        holder.loading = false
+                        return
+                    }
+                    holder.ad = ad
+                    try {
+                        ad.setExpressInteractionListener(object : TTNativeExpressAd.AdInteractionListener {
+                            override fun onAdClicked(view: View?, intExtra: Int) = Unit
+
+                            override fun onAdShow(view: View?, intExtra: Int) = Unit
+
+                            override fun onRenderFail(view: View?, msg: String?, code: Int) {
+                                holder.loading = false
+                                holder.failed = true
+                                holder.ready.value = false
+                            }
+
+                            override fun onRenderSuccess(view: View?, width: Float, height: Float) {
+                                try {
+                                    // GroMore 聚合包装器回调 onRenderSuccess 时 view 可能为 null，优先取 getExpressAdView()。
+                                    val expressView = try {
+                                        ad.getExpressAdView()
+                                    } catch (_: Exception) {
+                                        null
+                                    } ?: view
+                                    holder.loading = false
+                                    if (expressView == null) {
+                                        holder.failed = true
+                                        holder.ready.value = false
+                                        return
+                                    }
+                                    val lpHeightPx = expressView.layoutParams?.height ?: 0
+                                    val actualHeightDp = when {
+                                        request.format == InlineAdFormat.BANNER ->
+                                            bannerWidthDp / BANNER_ASPECT_RATIO
+                                        lpHeightPx > 0 -> lpHeightPx / density
+                                        height in 20f..500f -> height
+                                        else -> request.heightDp
+                                    }
+                                    holder.renderHeightDp.value = actualHeightDp
+                                    attachExpressView(holder, expressView, request)
+                                    holder.ready.value = true
+                                } catch (e: Exception) {
+                                    Log.w(TAG, "onRenderSuccess attach error: ${e.message}")
+                                    holder.loading = false
+                                    holder.failed = true
+                                    holder.ready.value = false
+                                }
+                            }
+
+                            override fun onAdDismiss() {
+                                holder.closed.value = true
+                                holder.ready.value = false
+                                holder.ad = null
+                                try {
+                                    ad.destroy()
+                                } catch (_: Exception) {
+                                }
+                            }
+                        })
+                        ad.render()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "ad render error: ${e.message}")
+                        holder.loading = false
+                        holder.failed = true
+                        holder.ready.value = false
+                    }
+                }
+            }
+
+            try {
+                if (request.format == InlineAdFormat.BANNER) {
+                    adNative.loadBannerExpressAd(slot, listener)
+                } else {
+                    adNative.loadNativeExpressAd(slot, listener)
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "loadExpressAd error: ${e.message}")
+                holder.loading = false
+                holder.failed = true
+                holder.ready.value = false
+            }
+        }
+    }
+
+    private fun attachExpressView(holder: Holder, view: View, request: InlineAdRequest) {
+        (view.parent as? ViewGroup)?.removeView(view)
+        holder.container.removeAllViews()
+        val density = context.resources.displayMetrics.density
+        val lp = if (request.format == InlineAdFormat.BANNER) {
+            // CSJ 模板按代码位 300x150 物理尺寸绘制，保持 1:1 尺寸并在通栏行内水平居中，避免留白或裁切。
+            val w = request.widthDp.coerceAtMost(BANNER_TEMPLATE_WIDTH_DP)
+            val h = w / BANNER_ASPECT_RATIO
+            FrameLayout.LayoutParams((w * density).roundToInt(), (h * density).roundToInt(), Gravity.CENTER_HORIZONTAL)
+        } else {
+            val h = view.layoutParams?.height?.takeIf { it > 0 } ?: ViewGroup.LayoutParams.WRAP_CONTENT
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h)
+        }
+        holder.container.addView(view, lp)
+    }
+
+    @Composable
+    override fun Render(request: InlineAdRequest, modifier: Modifier) {
+        val holder = remember(
+            request.key,
+            request.unitId,
+            request.format,
+            request.widthDp,
+            request.heightDp,
+        ) { obtain(request) }
+        if (holder == null || !holder.ready.value || holder.closed.value) return
+        val measuredHeight = holder.renderHeightDp.value
+        val sizedModifier = if (measuredHeight > 0f) {
+            modifier.height(measuredHeight.dp)
+        } else {
+            modifier
+        }
+        AndroidView(
+            factory = {
+                holder.container.parent?.let { (it as? ViewGroup)?.removeView(holder.container) }
+                holder.container
+            },
+            modifier = sizedModifier,
+        )
+    }
+
+    private companion object {
+        const val TAG = "GmInlineAd"
+        const val GROMORE_APP_ID = "5882609"
+        const val GROMORE_CONFIG_NOT_READY = 840040
+        const val GROMORE_ALL_ADN_FAILED = 20005
+        const val CONFIG_RETRY_DELAY_MS = 3000L
+        const val RETRY_BASE_DELAY_MS = 10000L
+        const val MAX_RETRY_COUNT = 3
+        const val BANNER_ASPECT_RATIO = 2f
+        const val BANNER_TEMPLATE_WIDTH_DP = 300f
+        const val MAX_CACHE = 8
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class InlineAdModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindInlineAdController(impl: GmInlineAdController): InlineAdController
+}

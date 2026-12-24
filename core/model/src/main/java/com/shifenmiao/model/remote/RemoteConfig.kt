@@ -443,6 +443,13 @@ data class RemoteConfig(
     val weiqiEngineWeightsUrl: String? = null,
     val gomokuEngineWeightsUrl: String? = null,
     val chessEngineWeightsUrl: String? = null,
+
+    /**
+     * 主列表信息流广告配置（开关 + 灰度比例 + 间隔 + 各渠道代码位 ID）。
+     * 默认 null 表示未下发，消费端（feature/ads）保持关闭。
+     * 必须追加在 Parcelable 末尾。
+     */
+    val homeFeedAds: HomeFeedAdsConfig? = null,
 ) : Parcelable {
 
     /**
@@ -533,7 +540,8 @@ data class RemoteConfig(
         boardGameWinRewardPoints = mergeField(net.boardGameWinRewardPoints, boardGameWinRewardPoints),
         gamePointsConfig = mergeField(net.gamePointsConfig, gamePointsConfig),
         localAsrModelUrl = mergeField(net.localAsrModelUrl, localAsrModelUrl) { !it.isNullOrBlank() },
-        localAsrLegacyModelUrl = mergeField(net.localAsrLegacyModelUrl, localAsrLegacyModelUrl) { !it.isNullOrBlank() }
+        localAsrLegacyModelUrl = mergeField(net.localAsrLegacyModelUrl, localAsrLegacyModelUrl) { !it.isNullOrBlank() },
+        homeFeedAds = mergeField(net.homeFeedAds, homeFeedAds)
     )
 
     /**
@@ -614,7 +622,8 @@ data class RemoteConfig(
                 boardGameWinRewardPoints == other.boardGameWinRewardPoints &&
                 gamePointsConfig == other.gamePointsConfig &&
                 localAsrModelUrl == other.localAsrModelUrl &&
-                localAsrLegacyModelUrl == other.localAsrLegacyModelUrl
+                localAsrLegacyModelUrl == other.localAsrLegacyModelUrl &&
+                homeFeedAds == other.homeFeedAds
     }
 
     override fun hashCode(): Int {
@@ -681,7 +690,8 @@ data class RemoteConfig(
             boardGameWinRewardPoints,
             gamePointsConfig,
             localAsrModelUrl,
-            localAsrLegacyModelUrl
+            localAsrLegacyModelUrl,
+            homeFeedAds
         )
     }
 }
