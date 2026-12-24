@@ -34,7 +34,7 @@ import kotlinx.serialization.Serializable
  *     "rolloutPercent": 10,
  *     "startIndex": 8,
  *     "interval": 12,
- *     "maxAds": 3,
+ *     "maxAds": 2,
  *     "vipFree": true,
  *     "gmBannerSlotId": "GroMore Banner 广告位ID",
  *     "gmFeedSlotId": "GroMore 信息流模板广告位ID",
@@ -53,11 +53,11 @@ data class HomeFeedAdsConfig(
     val enabled: Boolean? = null,
     /** 灰度放量比例 0~100，按安装维度稳定分桶；默认 0。 */
     val rolloutPercent: Int? = null,
-    /** 第几条正常条目之后开始出现第一条广告；默认 8。 */
+    /** 广告区域之前至少保留的正常条目数（列表过短或广告位置太靠前时不展示），默认 8。 */
     val startIndex: Int? = null,
-    /** 相邻两条广告之间间隔多少条正常条目；默认 12。 */
+    /** 多列瀑布流底部多条广告之间间隔多少条正常条目；默认 12（胶囊/网格按分组间隙取位，不用此字段）。 */
     val interval: Int? = null,
-    /** 单个列表页广告条数上限；默认 4。 */
+    /** 单个列表页最多展示广告条数（从底部往倒数，1 条时只有滑到底部附近才见），默认 2。 */
     val maxAds: Int? = null,
     /** 为 true 时 VIP（vipLevel > 0）用户不展示主列表广告；默认 false。 */
     val vipFree: Boolean? = null,

@@ -44,8 +44,8 @@ dependencies {
     api(projects.core.model)
     api(projects.core.storage)
 
-    "googleApi"(libs.play.services.ads)
+    "googleImplementation"(libs.play.services.ads)
     listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
-        add("${flavor}Api", libs.gromore.mediation.sdk)
+        add("${flavor}Implementation", libs.gromore.mediation.sdk)
     }
 }

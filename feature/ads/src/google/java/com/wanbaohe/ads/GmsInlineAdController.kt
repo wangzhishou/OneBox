@@ -20,6 +20,7 @@
 package com.wanbaohe.ads
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.os.Handler
 import android.os.Looper
 import android.view.LayoutInflater
@@ -28,10 +29,14 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdLoader
@@ -40,10 +45,12 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
-import com.google.android.gms.ads.nativead.AdChoicesView
+import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.shifenmiao.model.remote.HomeFeedAdsConfig
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -56,7 +63,8 @@ import javax.inject.Singleton
 
 /**
  * google 渠道实现：AdMob 通栏自适应 Banner + 单列 Native 卡片广告。
- * View 与素材按 key 缓存（LRU 上限 MAX_CACHE），Lazy 滑出屏幕再滑回不重复 loadAd。
+ * View 与素材按 key 缓存（LRU 上限 MAX_CACHE），Lazy 滑出屏幕再滑回不重复 loadAd；
+ * 仅淘汰已脱离窗口（!isAttachedToWindow）的缓存项，不销毁仍在屏的广告。
  */
 @Singleton
 class GmsInlineAdController @Inject constructor(
@@ -67,6 +75,8 @@ class GmsInlineAdController @Inject constructor(
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val sdkInitialized = AtomicBoolean(false)
+    private var sdkInitializing = false
+    private val sdkInitCallbacks = ArrayList<() -> Unit>()
 
     private class Holder(val key: String, val unitId: String, val format: InlineAdFormat) {
         var adView: AdView? = null
@@ -84,11 +94,20 @@ class GmsInlineAdController @Inject constructor(
 
         fun destroy() {
             detach()
-            adView?.destroy()
+            try {
+                adView?.destroy()
+            } catch (_: Exception) {
+            }
             adView = null
-            nativeAdView?.destroy()
+            try {
+                nativeAdView?.destroy()
+            } catch (_: Exception) {
+            }
             nativeAdView = null
-            nativeAd?.destroy()
+            try {
+                nativeAd?.destroy()
+            } catch (_: Exception) {
+            }
             nativeAd = null
             ready.value = false
         }
@@ -106,7 +125,7 @@ class GmsInlineAdController @Inject constructor(
             InlineAdFormat.CARD -> config.admobNativeId
         }?.takeIf { it.isNotBlank() }
         // google debug 构建默认只用官方测试单元，避免开发调试触发正式广告被判无效流量；
-        // release 或未配置测试时回退内置正式单元，远端显式下发的 ID 优先级最高。
+        // release 回退内置正式单元，远端显式下发的 ID 优先级最高。
         val debugFallback = if (BuildConfig.DEBUG) {
             when (format) {
                 InlineAdFormat.BANNER -> HomeInlineAdDefaults.ADMOB_TEST_BANNER_ID
@@ -121,47 +140,56 @@ class GmsInlineAdController @Inject constructor(
     }
 
     private fun trimCache() {
-        val iterator = holders.entries.iterator()
-        while (holders.size > MAX_CACHE && iterator.hasNext()) {
-            val eldest = iterator.next().value
-            // 正在屏幕上的 View 仍有父容器；优先只清理未挂载项，万不得已才销毁最老项。
-            if (eldest.view?.parent == null) {
-                eldest.destroy()
-                iterator.remove()
+        if (holders.size <= MAX_CACHE) return
+        val keys = holders.keys.toList()
+        for (key in keys) {
+            if (holders.size <= MAX_CACHE) break
+            val h = holders[key] ?: continue
+            val v = h.view
+            if (v == null || !v.isAttachedToWindow) {
+                h.destroy()
+                holders.remove(key)
             }
-        }
-        while (holders.size > MAX_CACHE * 2) {
-            val iterator2 = holders.entries.iterator()
-            if (!iterator2.hasNext()) break
-            iterator2.next().value.destroy()
-            iterator2.remove()
         }
     }
 
     private fun obtain(request: InlineAdRequest): Holder? {
-        if (request.unitId.isBlank()) return null
-        val cached = holders[request.key]
-        if (cached != null && cached.unitId == request.unitId) return cached
-        cached?.destroy()
-        holders.remove(request.key)
-
-        val holder = Holder(request.key, request.unitId, request.format)
-        holders[request.key] = holder
-        trimCache()
-
+        if (request.unitId.isBlank() || request.widthDp <= 0f) return null
+        var result: Holder? = null
         onMain {
-            if (holders[request.key] !== holder) return@onMain
+            val cached = holders[request.key]
+            if (cached != null && cached.unitId == request.unitId) {
+                result = cached
+                return@onMain
+            }
+            cached?.destroy()
+            holders.remove(request.key)
+
+            val holder = Holder(request.key, request.unitId, request.format)
+            holders[request.key] = holder
+            trimCache()
+
             val start = { loadAd(holder, request) }
             if (sdkInitialized.get()) {
                 start()
             } else {
-                MobileAds.initialize(context) {
-                    sdkInitialized.set(true)
-                    if (holders[request.key] === holder) start()
+                sdkInitCallbacks.add(start)
+                if (!sdkInitializing) {
+                    sdkInitializing = true
+                    MobileAds.initialize(context) {
+                        onMain {
+                            sdkInitialized.set(true)
+                            sdkInitializing = false
+                            val callbacks = ArrayList(sdkInitCallbacks)
+                            sdkInitCallbacks.clear()
+                            callbacks.forEach { it() }
+                        }
+                    }
                 }
             }
+            result = holder
         }
-        return holder
+        return result
     }
 
     private fun loadAd(holder: Holder, request: InlineAdRequest) {
@@ -195,10 +223,7 @@ class GmsInlineAdController @Inject constructor(
                         nativeAd.destroy()
                         return@forNativeAd
                     }
-                    val nativeAdView = bindNativeCard(context, nativeAd)
-                    holder.nativeAd?.destroy()
                     holder.nativeAd = nativeAd
-                    holder.nativeAdView = nativeAdView
                     holder.ready.value = true
                 }
                 .withAdListener(object : AdListener() {
@@ -214,6 +239,7 @@ class GmsInlineAdController @Inject constructor(
 
     @Composable
     override fun Render(request: InlineAdRequest, modifier: Modifier) {
+        val composeContext = LocalContext.current
         val holder = remember(
             request.key,
             request.unitId,
@@ -222,32 +248,64 @@ class GmsInlineAdController @Inject constructor(
             request.heightDp,
         ) { obtain(request) }
         if (holder == null || !holder.ready.value) return
-        val view = holder.view ?: return
-        AndroidView(
-            factory = {
-                holder.detach()
-                view
-            },
-            modifier = modifier,
-        )
+
+        if (holder.format == InlineAdFormat.CARD) {
+            val nativeAd = holder.nativeAd ?: return
+            val adView = holder.nativeAdView
+                ?: bindNativeCard(composeContext, nativeAd).also { holder.nativeAdView = it }
+            val onSurface = MaterialTheme.colorScheme.onSurface.toArgb()
+            val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+            val primaryContainer = MaterialTheme.colorScheme.primaryContainer.toArgb()
+            val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer.toArgb()
+            val cardModifier = modifier.glassBackground(
+                shape = MaterialTheme.shapes.large,
+                style = GlassStyle.Thin,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            )
+            key(holder) {
+                AndroidView(
+                    factory = {
+                        holder.detach()
+                        adView
+                    },
+                    onRelease = { released -> (released.parent as? ViewGroup)?.removeView(released) },
+                    modifier = cardModifier,
+                    update = {
+                        applyNativeCardColors(
+                            it, onSurface, onSurfaceVariant, primaryContainer, onPrimaryContainer,
+                        )
+                    },
+                )
+            }
+        } else {
+            val adView = holder.adView ?: return
+            key(holder) {
+                AndroidView(
+                    factory = {
+                        holder.detach()
+                        adView
+                    },
+                    onRelease = { released -> (released.parent as? ViewGroup)?.removeView(released) },
+                    modifier = modifier,
+                )
+            }
+        }
     }
 
     private fun bindNativeCard(context: Context, nativeAd: NativeAd): NativeAdView {
         val adView = LayoutInflater.from(context)
             .inflate(R.layout.inline_ad_native_card, null, false) as NativeAdView
-        val headline = adView.findViewById<TextView>(R.id.inline_ad_headline)
-        val body = adView.findViewById<TextView>(R.id.inline_ad_body)
-        val icon = adView.findViewById<ImageView>(R.id.inline_ad_icon)
-        val cta = adView.findViewById<Button>(R.id.inline_ad_cta)
-        val media = adView.findViewById<com.google.android.gms.ads.nativead.MediaView>(R.id.inline_ad_media)
-        val adChoices = adView.findViewById<AdChoicesView>(R.id.inline_ad_choices)
+        adView.headlineView = adView.findViewById<TextView>(R.id.inline_ad_headline)
+        adView.bodyView = adView.findViewById<TextView>(R.id.inline_ad_body)
+        adView.iconView = adView.findViewById<ImageView>(R.id.inline_ad_icon)
+        adView.callToActionView = adView.findViewById<Button>(R.id.inline_ad_cta)
+        adView.mediaView = adView.findViewById<MediaView>(R.id.inline_ad_media)
 
-        adView.headlineView = headline
-        adView.bodyView = body
-        adView.iconView = icon
-        adView.callToActionView = cta
-        adView.mediaView = media
-        adView.adChoicesView = adChoices
+        val headline = adView.headlineView as TextView
+        val body = adView.bodyView as TextView
+        val icon = adView.iconView as ImageView
+        val cta = adView.callToActionView as Button
+        val media = adView.mediaView as MediaView
 
         headline.text = nativeAd.headline
 
@@ -271,6 +329,22 @@ class GmsInlineAdController @Inject constructor(
 
         adView.setNativeAd(nativeAd)
         return adView
+    }
+
+    private fun applyNativeCardColors(
+        adView: NativeAdView,
+        onSurface: Int,
+        onSurfaceVariant: Int,
+        primaryContainer: Int,
+        onPrimaryContainer: Int,
+    ) {
+        (adView.headlineView as? TextView)?.setTextColor(onSurface)
+        (adView.bodyView as? TextView)?.setTextColor(onSurfaceVariant)
+        adView.findViewById<TextView>(R.id.inline_ad_label)?.setTextColor(onSurfaceVariant)
+        (adView.callToActionView as? Button)?.let { cta ->
+            cta.backgroundTintList = ColorStateList.valueOf(primaryContainer)
+            cta.setTextColor(onPrimaryContainer)
+        }
     }
 
     companion object {

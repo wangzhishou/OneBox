@@ -31,10 +31,8 @@ import com.shifenmiao.model.remote.HomeFeedAdsConfig
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
 import dagger.hilt.android.EntryPointAccessors
-import kotlinx.coroutines.flow.collect
 import java.util.Random
-import kotlin.math.ceil
-import kotlin.math.min
+import java.util.concurrent.atomic.AtomicReference
 
 /** 内置默认代码位：远端未下发时回退使用；留空表示该渠道/形态暂不请求。 */
 object HomeInlineAdDefaults {
@@ -57,10 +55,14 @@ object HomeInlineAdDefaults {
 
 const val INLINE_AD_DEFAULT_START_INDEX = 8
 const val INLINE_AD_DEFAULT_INTERVAL = 12
-const val INLINE_AD_DEFAULT_MAX_ADS = 4
+const val INLINE_AD_DEFAULT_MAX_ADS = 2
+
+/** 最底部一条广告之后保留的正常条目数，保证广告不在列表最后一张业务卡片之后。 */
+const val INLINE_AD_BOTTOM_MARGIN_ITEMS = 2
 
 private const val ROLLOUT_PREFS_NAME = "inline_ad_rollout"
 private const val ROLLOUT_BUCKET_KEY = "bucket_v1"
+private val rolloutBucketMemoryCache = AtomicReference<Int?>(null)
 
 /** Columns 瀑布流里混排后的槽位模型：业务数据或广告槽位。 */
 sealed interface InlineFeedEntry {
@@ -82,53 +84,39 @@ fun HomeFeedAdsConfig.effectiveRolloutPercent(): Int =
     (rolloutPercent ?: 0).coerceIn(0, 100)
 
 /**
- * 每个列表页允许插入的广告条数。
- * 第 a 条广告（0 起）放在第 (startIndex + a * interval) 条正常数据之后，且边界严格小于 itemCount，
- * 保证列表最后一张业务卡片之后不再压广告。
+ * 底部优先的广告插入边界（升序，元素为「第几条正常数据之后插入」）：
+ * - 最靠底部的一条广告固定放在列表末尾倒数第 [INLINE_AD_BOTTOM_MARGIN_ITEMS] 条正常数据之后，
+ *   因此 maxAds=1 时只有滑到接近底部才看得到广告；
+ * - 每多一条广告（maxAds=2、3…），依次往上按 interval 间隔往前放，满足快到底部时先遇到广告；
+ * - 全部边界落在 [startIndex, itemCount) 区间且严格递增，不在最后一张业务卡片之后压广告。
  */
-fun HomeFeedAdsConfig.adCountFor(itemCount: Int): Int {
-    if (itemCount <= 0) return 0
+fun HomeFeedAdsConfig.adBoundaries(itemCount: Int): IntArray {
+    if (itemCount <= 0) return IntArray(0)
     val maxAds = effectiveMaxAds()
-    if (maxAds <= 0) return 0
-    val start = effectiveStartIndex()
+    if (maxAds <= 0) return IntArray(0)
+    val minLead = effectiveStartIndex()
     val interval = effectiveInterval()
-    if (itemCount <= start) return 0
-    return min(maxAds, ceil((itemCount - start).toDouble() / interval).toInt())
-}
-
-/**
- * 各广告在第几条正常数据之后插入（升序）。
- * [roundTo] 用于对齐批次/整行（例如 Capsule 批大小或 Grid 列数），避免把通栏广告插到半行中间。
- */
-fun HomeFeedAdsConfig.adBoundaries(itemCount: Int, roundTo: Int = 1): IntArray {
-    val count = adCountFor(itemCount)
-    if (count == 0) return IntArray(0)
-    val unit = roundTo.coerceAtLeast(1)
-    val start = effectiveStartIndex()
-    val interval = effectiveInterval()
-    val result = LinkedHashSet<Int>()
-    var ordinal = 0
-    while (result.size < count) {
-        val boundary = start + ordinal * interval
-        ordinal++
-        val rounded = if (unit > 1) ((boundary + unit - 1) / unit) * unit else boundary
-        if (rounded >= itemCount) break
-        result.add(rounded)
-        if (ordinal > count * 8 + 16) break
+    val bottomMargin = INLINE_AD_BOTTOM_MARGIN_ITEMS.coerceAtLeast(1)
+    val pickedFromBottom = ArrayList<Int>(maxAds)
+    for (k in 0 until maxAds) {
+        val rawBoundary = itemCount - bottomMargin - k * interval
+        if (rawBoundary < minLead) break
+        if (rawBoundary >= itemCount) continue
+        if (pickedFromBottom.isNotEmpty() && pickedFromBottom.last() - rawBoundary < interval) continue
+        pickedFromBottom.add(rawBoundary)
     }
-    return result.sorted().toIntArray()
+    return pickedFromBottom.sorted().toIntArray()
 }
 
-/** Columns（LazyVerticalStaggeredGrid）使用的混排槽位列表。 */
+/** Columns（LazyVerticalStaggeredGrid）使用的底部优先混排槽位列表。 */
 fun HomeFeedAdsConfig.buildInlineFeedEntries(itemCount: Int): List<InlineFeedEntry> {
     if (itemCount <= 0) return emptyList()
-    val adCount = adCountFor(itemCount)
-    if (adCount == 0) return List(itemCount) { InlineFeedEntry.Item(it) }
     val boundaries = adBoundaries(itemCount)
-    val result = ArrayList<InlineFeedEntry>(itemCount + adCount)
+    if (boundaries.isEmpty()) return List(itemCount) { InlineFeedEntry.Item(it) }
+    val result = ArrayList<InlineFeedEntry>(itemCount + boundaries.size)
     var adIndex = 0
     for (dataIndex in 0 until itemCount) {
-        while (adIndex < adCount && boundaries[adIndex] <= dataIndex) {
+        while (adIndex < boundaries.size && boundaries[adIndex] <= dataIndex) {
             result.add(InlineFeedEntry.Ad(adIndex))
             adIndex++
         }
@@ -137,12 +125,30 @@ fun HomeFeedAdsConfig.buildInlineFeedEntries(itemCount: Int): List<InlineFeedEnt
     return result
 }
 
+/**
+ * 胶囊/网格的分组间广告位选择（只在「组与组之间」放广告，不插进组内）：
+ * 从底部往倒数取最后 maxAds 个分组间隙（maxAds=1 取最后一个间隙，maxAds=2 取最后两个间隙），
+ * 只过滤掉太靠前（小于 startIndex 正常条目数）的间隙，保证广告集中在列表底部区域。
+ */
+fun selectBottomSectionGaps(candidateGapOffsets: IntArray, config: HomeFeedAdsConfig): IntArray {
+    if (candidateGapOffsets.isEmpty()) return IntArray(0)
+    val maxAds = config.effectiveMaxAds()
+    if (maxAds <= 0) return IntArray(0)
+    val minLead = config.effectiveStartIndex()
+    val eligible = candidateGapOffsets.filter { it >= minLead }
+    if (eligible.isEmpty()) return IntArray(0)
+    val count = minOf(maxAds, eligible.size)
+    return eligible.subList(eligible.size - count, eligible.size).toIntArray()
+}
+
 /** Columns 模式下广告的形态：默认卡片，远程可切单列 Banner。 */
 fun HomeFeedAdsConfig.columnsFormat(): InlineAdFormat =
     if (columnsUseBanner == true) InlineAdFormat.BANNER else InlineAdFormat.CARD
+
 /**
  * 组合层统一门控：渠道支持 + 总开关 + tab 白名单（默认排除笔记） + 隐私协议已同意 +
  * 稳定分桶灰度命中 + VIP 免广告。
+ * 调用处不使用 remember 缓存结果，配置下发或页面重组时实时读取最新隐私/VIP 状态。
  */
 fun isInlineAdsAllowed(
     config: HomeFeedAdsConfig?,
@@ -167,15 +173,19 @@ fun isInlineAdsAllowed(
     return true
 }
 
-/** 本机稳定的灰度分桶（0~99），首次生成后持久化，不随语言切换改变。 */
+/** 本机稳定的灰度分桶（0~99），进程内内存缓存 + 首次读 SharedPreferences 同步持久化。 */
 fun inlineAdRolloutBucket(context: Context): Int {
-    val prefs = context.applicationContext
-        .getSharedPreferences(ROLLOUT_PREFS_NAME, Context.MODE_PRIVATE)
-    val existing = prefs.getInt(ROLLOUT_BUCKET_KEY, -1)
-    if (existing in 0..99) return existing
-    val generated = Random().nextInt(100)
-    prefs.edit().putInt(ROLLOUT_BUCKET_KEY, generated).apply()
-    return generated
+    rolloutBucketMemoryCache.get()?.let { return it }
+    return synchronized(rolloutBucketMemoryCache) {
+        rolloutBucketMemoryCache.get()?.let { return@synchronized it }
+        val prefs = context.applicationContext
+            .getSharedPreferences(ROLLOUT_PREFS_NAME, Context.MODE_PRIVATE)
+        val existing = prefs.getInt(ROLLOUT_BUCKET_KEY, -1)
+        val value = if (existing in 0..99) existing else Random().nextInt(100)
+        if (existing !in 0..99) prefs.edit().putInt(ROLLOUT_BUCKET_KEY, value).apply()
+        rolloutBucketMemoryCache.set(value)
+        value
+    }
 }
 
 @Composable

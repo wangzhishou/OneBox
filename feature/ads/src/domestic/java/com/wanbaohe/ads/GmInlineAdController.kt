@@ -19,7 +19,9 @@
 
 package com.wanbaohe.ads
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -27,16 +29,19 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.bytedance.sdk.openadsdk.AdSlot
 import com.bytedance.sdk.openadsdk.TTAdConfig
 import com.bytedance.sdk.openadsdk.TTAdConstant
+import com.bytedance.sdk.openadsdk.TTAdDislike
 import com.bytedance.sdk.openadsdk.TTAdLoadType
 import com.bytedance.sdk.openadsdk.TTAdNative
 import com.bytedance.sdk.openadsdk.TTAdSdk
@@ -50,6 +55,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.lang.ref.WeakReference
 import java.util.LinkedHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
@@ -83,6 +89,7 @@ class GmInlineAdController @Inject constructor(
         val container: FrameLayout,
     ) {
         var ad: TTNativeExpressAd? = null
+        var activityRef: WeakReference<Activity>? = null
         val ready = mutableStateOf(false)
         val closed = mutableStateOf(false)
         val renderHeightDp = mutableStateOf(0f)
@@ -94,7 +101,9 @@ class GmInlineAdController @Inject constructor(
         fun destroy() {
             val adRef = ad
             ad = null
+            activityRef = null
             try {
+                (container.parent as? ViewGroup)?.removeView(container)
                 container.removeAllViews()
                 adRef?.destroy()
             } catch (e: Exception) {
@@ -123,23 +132,25 @@ class GmInlineAdController @Inject constructor(
     }
 
     private fun trimCache() {
-        val iterator = holders.entries.iterator()
-        while (holders.size > MAX_CACHE && iterator.hasNext()) {
-            val holder = iterator.next().value
-            if (holder.container.parent == null) {
-                holder.destroy()
-                iterator.remove()
+        if (holders.size <= MAX_CACHE) return
+        val keys = holders.keys.toList()
+        for (key in keys) {
+            if (holders.size <= MAX_CACHE) break
+            val h = holders[key] ?: continue
+            if (!h.container.isAttachedToWindow) {
+                h.destroy()
+                holders.remove(key)
             }
         }
     }
 
-    private fun obtain(request: InlineAdRequest): Holder? {
-        if (request.unitId.isBlank()) return null
+    private fun obtain(request: InlineAdRequest, activity: Activity?): Holder? {
+        if (request.unitId.isBlank() || request.widthDp <= 0f) return null
         var result: Holder? = null
         onMain {
             val cached = holders[request.key]
             if (cached != null && cached.slotId == request.unitId) {
-                cached.container.parent?.let { (it as? ViewGroup)?.removeView(cached.container) }
+                if (activity != null) cached.activityRef = WeakReference(activity)
                 // 隐私弹窗期间跳过了首次请求时，同意后回到列表再触发一次加载。
                 if (!cached.loading && !cached.ready.value && !cached.failed && !cached.closed.value) {
                     ensureSdkStarted { startLoad(cached, request) }
@@ -150,8 +161,9 @@ class GmInlineAdController @Inject constructor(
             cached?.destroy()
             holders.remove(request.key)
 
-            val container = FrameLayout(context)
+            val container = FrameLayout(activity ?: context)
             val holder = Holder(request.key, request.unitId, request.format, container)
+            if (activity != null) holder.activityRef = WeakReference(activity)
             holders[request.key] = holder
             trimCache()
             ensureSdkStarted { startLoad(holder, request) }
@@ -212,10 +224,13 @@ class GmInlineAdController @Inject constructor(
             if (holders[holder.key] !== holder || holder.closed.value) return@onMain
             if (holder.loading || holder.ready.value || holder.failed) return@onMain
             if (CoreUtils.isShowPrivacyPolicyDialog()) return@onMain
+            if (request.widthDp <= 0f) return@onMain
 
             holder.loading = true
+            val activity = holder.activityRef?.get()
+            val adContext: Context = activity ?: context
             val density = context.resources.displayMetrics.density
-            // Banner 代码位平台锁定 300*150 比例，官方要求按 (宽, 宽/2) 传 express 尺寸；
+            // Banner 代码位平台锁定 300*150 比例，express 尺寸保持 1:1 原生物理尺寸；
             // 信息流代码位开启优选模板，官方要求 express 高度传 0 让模板自适应高度。
             val bannerWidthDp = request.widthDp.coerceAtMost(BANNER_TEMPLATE_WIDTH_DP)
             val expressHeightDp = if (request.format == InlineAdFormat.BANNER) {
@@ -228,7 +243,7 @@ class GmInlineAdController @Inject constructor(
             } else {
                 request.widthDp * 0.75f
             }
-            val adNative = TTAdSdk.getAdManager().createAdNative(context)
+            val adNative = TTAdSdk.getAdManager().createAdNative(adContext)
             val expressWidthDp = if (request.format == InlineAdFormat.BANNER) bannerWidthDp else request.widthDp
             val slot = AdSlot.Builder()
                 .setCodeId(request.unitId)
@@ -242,7 +257,7 @@ class GmInlineAdController @Inject constructor(
                 .setExpressViewAcceptedSize(expressWidthDp, expressHeightDp)
                 .setMediationAdSlot(
                     MediationAdSlot.Builder()
-                        .setExtraObject("show_adn_load_error_detail", true)
+                        .setExtraObject("show_adn_load_error_detail", BuildConfig.DEBUG)
                         .build()
                 )
                 .build()
@@ -320,7 +335,7 @@ class GmInlineAdController @Inject constructor(
                                         else -> request.heightDp
                                     }
                                     holder.renderHeightDp.value = actualHeightDp
-                                    attachExpressView(holder, expressView, request)
+                                    attachExpressView(holder, expressView, bannerWidthDp)
                                     holder.ready.value = true
                                 } catch (e: Exception) {
                                     Log.w(TAG, "onRenderSuccess attach error: ${e.message}")
@@ -340,6 +355,23 @@ class GmInlineAdController @Inject constructor(
                                 }
                             }
                         })
+                        val dislikeActivity = activity ?: (adContext as? Activity)
+                        if (dislikeActivity != null) {
+                            try {
+                                ad.setDislikeCallback(dislikeActivity, object : TTAdDislike.DislikeInteractionCallback {
+                                    override fun onShow() = Unit
+
+                                    override fun onSelected(position: Int, reason: String?, hasMeedeedFilter: Boolean) {
+                                        holder.closed.value = true
+                                        holder.ready.value = false
+                                    }
+
+                                    override fun onCancel() = Unit
+                                })
+                            } catch (e: Exception) {
+                                Log.w(TAG, "setDislikeCallback error: ${e.message}")
+                            }
+                        }
                         ad.render()
                     } catch (e: Exception) {
                         Log.w(TAG, "ad render error: ${e.message}")
@@ -365,15 +397,13 @@ class GmInlineAdController @Inject constructor(
         }
     }
 
-    private fun attachExpressView(holder: Holder, view: View, request: InlineAdRequest) {
+    private fun attachExpressView(holder: Holder, view: View, bannerWidthDp: Float) {
         (view.parent as? ViewGroup)?.removeView(view)
         holder.container.removeAllViews()
         val density = context.resources.displayMetrics.density
-        val lp = if (request.format == InlineAdFormat.BANNER) {
-            // CSJ 模板按代码位 300x150 物理尺寸绘制，保持 1:1 尺寸并在通栏行内水平居中，避免留白或裁切。
-            val w = request.widthDp.coerceAtMost(BANNER_TEMPLATE_WIDTH_DP)
-            val h = w / BANNER_ASPECT_RATIO
-            FrameLayout.LayoutParams((w * density).roundToInt(), (h * density).roundToInt(), Gravity.CENTER_HORIZONTAL)
+        val lp = if (holder.format == InlineAdFormat.BANNER) {
+            val h = bannerWidthDp / BANNER_ASPECT_RATIO
+            FrameLayout.LayoutParams((bannerWidthDp * density).roundToInt(), (h * density).roundToInt(), Gravity.CENTER_HORIZONTAL)
         } else {
             val h = view.layoutParams?.height?.takeIf { it > 0 } ?: ViewGroup.LayoutParams.WRAP_CONTENT
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h)
@@ -383,27 +413,41 @@ class GmInlineAdController @Inject constructor(
 
     @Composable
     override fun Render(request: InlineAdRequest, modifier: Modifier) {
+        val activity = findActivity(LocalContext.current)
         val holder = remember(
             request.key,
             request.unitId,
             request.format,
             request.widthDp,
             request.heightDp,
-        ) { obtain(request) }
+        ) { obtain(request, activity) }
         if (holder == null || !holder.ready.value || holder.closed.value) return
+        if (activity != null) holder.activityRef = WeakReference(activity)
         val measuredHeight = holder.renderHeightDp.value
         val sizedModifier = if (measuredHeight > 0f) {
             modifier.height(measuredHeight.dp)
         } else {
             modifier
         }
-        AndroidView(
-            factory = {
-                holder.container.parent?.let { (it as? ViewGroup)?.removeView(holder.container) }
-                holder.container
-            },
-            modifier = sizedModifier,
-        )
+        key(holder) {
+            AndroidView(
+                factory = {
+                    holder.container.parent?.let { (it as? ViewGroup)?.removeView(holder.container) }
+                    holder.container
+                },
+                onRelease = { released ->
+                    (released.parent as? ViewGroup)?.removeView(released)
+                },
+                modifier = sizedModifier,
+            )
+        }
+    }
+
+    private tailrec fun findActivity(ctx: Context?): Activity? = when (ctx) {
+        null -> null
+        is Activity -> ctx
+        is ContextWrapper -> findActivity(ctx.baseContext)
+        else -> null
     }
 
     private companion object {

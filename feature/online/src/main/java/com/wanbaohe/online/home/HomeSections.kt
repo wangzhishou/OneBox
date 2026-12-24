@@ -42,11 +42,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.ads.InlineAdFormat
 import com.wanbaohe.ads.InlineAdRequest
-import com.wanbaohe.ads.adBoundaries
 import com.wanbaohe.ads.inlineAdRolloutBucket
 import com.wanbaohe.ads.isInlineAdsAllowed
 import com.wanbaohe.ads.rememberHomeFeedAdsConfig
 import com.wanbaohe.ads.rememberInlineAdController
+import com.wanbaohe.ads.selectBottomSectionGaps
 import com.shifenmiao.common.components.CompactSetting
 import com.shifenmiao.core.R
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
@@ -152,13 +152,18 @@ internal fun HomeSectionGrid(
         val gap = AppTheme.dimens.contentGap
         val width = (maxWidth - AppTheme.dimens.pageHorizontal * 2).coerceAtLeast(0.dp)
         val columns = if (style == ItemListStyle.Capsule) 1 else compactGridColumns(width, gap)
-        // 广告开启时胶囊批缩小为 4，保证通栏广告能紧跟设定的条目间隔出现。
-        val capsuleBatch = if (bannerAdsEnabled) CAPSULE_AD_BATCH_SIZE else 24
-        val adBoundaries = adConfig?.takeIf { bannerAdsEnabled }?.let { cfg ->
-            val totalVisible = sections.sumOf { if (it.key in collapsed) 0 else it.items.size }
-            val roundTo = if (style == ItemListStyle.Capsule) capsuleBatch else columns
-            cfg.adBoundaries(totalVisible, roundTo)
-        } ?: IntArray(0)
+        // 胶囊/网格只在「分组之间」放 Banner（含最后一个内容分组与底部快捷操作分组之间的间隙），
+        // 并按 maxAds 从底部往倒数挑选，不拆组内任何批次或网格行。
+        val sectionAdGaps = if (bannerAdsEnabled && adConfig != null) {
+            val offsets = ArrayList<Int>()
+            var cumulative = 0
+            for (s in sections) {
+                if (s.key in collapsed || s.items.isEmpty()) continue
+                cumulative += s.items.size
+                offsets.add(cumulative)
+            }
+            selectBottomSectionGaps(offsets.toIntArray(), adConfig)
+        } else IntArray(0)
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = state,
@@ -173,24 +178,21 @@ internal fun HomeSectionGrid(
                 actions = actions,
                 style = style,
                 collapsed = collapsed,
-                capsuleBatch = capsuleBatch,
-                adBoundaries = adBoundaries,
+                sectionAdGaps = sectionAdGaps,
                 adContent = if (bannerAdsEnabled && adUnitId != null) {
                     { ordinal ->
-                        BoxWithConstraints(Modifier.fillMaxWidth()) {
-                            adController.Render(
-                                request = InlineAdRequest(
-                                    key = "home_banner_${listType.id}_${adUnitId}_$ordinal",
-                                    format = InlineAdFormat.BANNER,
-                                    unitId = adUnitId,
-                                    widthDp = maxWidth.value,
-                                    heightDp = 64f,
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.large),
-                            )
-                        }
+                        adController.Render(
+                            request = InlineAdRequest(
+                                key = "home_banner_${listType.id}_${adUnitId}_$ordinal",
+                                format = InlineAdFormat.BANNER,
+                                unitId = adUnitId,
+                                widthDp = width.value,
+                                heightDp = 150f,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.large),
+                        )
                     }
                 } else null,
                 onToggle = { key -> collapsed = if (key in collapsed) collapsed - key else collapsed + key },
@@ -210,35 +212,19 @@ private fun LazyGridItemScope.catalogItemAnimation(): Modifier {
     )
 }
 
-private const val CAPSULE_AD_BATCH_SIZE = 4
-
 private fun LazyGridScope.homeSections(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
     style: ItemListStyle,
     collapsed: List<String>,
-    capsuleBatch: Int,
-    adBoundaries: IntArray,
+    sectionAdGaps: IntArray,
     adContent: (@Composable (Int) -> Unit)?,
     onToggle: (String) -> Unit,
     content: @Composable (Int, ItemWithCategoriesAndStats) -> Unit,
 ) {
-    var adCursor = 0
+    val adGapOrdinals = HashMap<Int, Int>(sectionAdGaps.size)
+    for (i in sectionAdGaps.indices) adGapOrdinals[sectionAdGaps[i]] = i
     var visibleDataOffset = 0
-
-    // 边界已对齐到 batch 或列数的整数倍，直接用 <= 命中批次起始偏移。
-    fun flushAdsBefore(coveredDataCount: Int) {
-        val emit = adContent ?: return
-        while (adCursor < adBoundaries.size && adBoundaries[adCursor] <= coveredDataCount) {
-            val ordinal = adCursor
-            item(
-                key = "home_feed_ad_$ordinal",
-                contentType = "home_feed_banner_ad",
-                span = { GridItemSpan(maxLineSpan) },
-            ) { emit(ordinal) }
-            adCursor++
-        }
-    }
 
     for (group in sections) {
         val key = group.key
@@ -252,26 +238,39 @@ private fun LazyGridScope.homeSections(
             HomeSectionHeader(title(), expanded, modifier = catalogItemAnimation(), onToggle = { onToggle(key) })
         }
         if (expanded) {
-            val itemKey: (Int) -> String = { "${group.key}_item_${group.items[it].value.item.id}" }
-            val itemContent: @Composable (Int) -> Unit = { index ->
-                val entry = group.items[index]
-                content(entry.index, entry.value)
-            }
             // 胶囊按批换行和移动，避免给每颗胶囊单独创建动画图层。
-            val batch = if (style == ItemListStyle.Capsule) capsuleBatch else 1
-            val batchCount = (count + batch - 1) / batch
-            for (g in 0 until batchCount) {
-                flushAdsBefore(visibleDataOffset + g * batch)
-                item(key = itemKey(g * batch), contentType = style) {
-                    Box(modifier = catalogItemAnimation()) {
-                        CatalogItemBatch(g * batch, batch, count, itemKey, itemContent)
+            val batch = if (style == ItemListStyle.Capsule) 24 else 1
+            items(
+                count = (count + batch - 1) / batch,
+                key = { "${group.key}_item_${group.items[it * batch].value.item.id}" },
+                contentType = { style },
+            ) { groupIndex ->
+                Box(modifier = catalogItemAnimation()) {
+                    CatalogItemBatch(
+                        groupIndex * batch,
+                        batch,
+                        count,
+                        { "${group.key}_item_${group.items[it].value.item.id}" },
+                    ) { index ->
+                        val entry = group.items[index]
+                        content(entry.index, entry.value)
                     }
                 }
             }
             visibleDataOffset += count
+            // 只在组与组之间插入广告；广告后面紧跟下一分组标题（maxLineSpan），Grid 不会留下半行空洞。
+            val ordinal = adGapOrdinals[visibleDataOffset]
+            if (ordinal != null && adContent != null) {
+                item(
+                    key = "home_section_ad_$ordinal",
+                    contentType = "home_section_banner_ad",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    adContent(ordinal)
+                }
+            }
         }
     }
-    flushAdsBefore(Int.MAX_VALUE)
 
     if (actions.isNotEmpty()) {
         val actionsExpanded = "home_actions" !in collapsed

@@ -661,8 +661,7 @@ private fun ItemGrid(
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     val adController = rememberInlineAdController()
     val adConfig = rememberHomeFeedAdsConfig()
-    val contextForAd = LocalContext.current
-    val adRolloutBucket = remember { inlineAdRolloutBucket(contextForAd) }
+    val adRolloutBucket = inlineAdRolloutBucket(context)
     val columnAdFormat = adConfig?.columnsFormat() ?: InlineAdFormat.CARD
     val columnAdsEnabled = isInlineAdsAllowed(
         config = adConfig,
@@ -685,13 +684,14 @@ private fun ItemGrid(
     }
     val columnAdUnitId = adConfig?.let { adController.unitIdFor(columnAdFormat, it) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val gridSpec = itemGridSpec(listStyle, maxWidth)
         LazyVerticalStaggeredGrid(
             state = gridState,
             cacheWindow = cacheWindow,
             modifier = Modifier
                 .fillMaxHeight()
                 .nestedScroll(headFollow),
-            columns = itemGridSpec(listStyle, maxWidth).cells,
+            columns = gridSpec.cells,
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
             verticalItemSpacing = AppTheme.dimens.contentGap,
             contentPadding = itemGridContentPadding(),
@@ -713,7 +713,7 @@ private fun ItemGrid(
             ) { lazyIndex ->
                 when (val entry = feedEntries[lazyIndex]) {
                     is InlineFeedEntry.Item -> {
-                        pagingItems[entry.dataIndex]?.let { item ->
+                        peekPagingItem(pagingItems, entry.dataIndex)?.let { item ->
                             card(entry.dataIndex, item, Modifier.animateItem().onSizeChanged { size ->
                                 if (size.height > 0) {
                                     siblingCardHeight = with(density) { size.height.toDp() }
@@ -722,21 +722,20 @@ private fun ItemGrid(
                         }
                     }
                     is InlineFeedEntry.Ad -> {
-                        if (adConfig != null && columnAdUnitId != null) {
-                            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                adController.Render(
-                                    request = InlineAdRequest(
-                                        key = "home_${listType.id}_${columnAdFormat}_${columnAdUnitId}_${entry.ordinal}",
-                                        format = columnAdFormat,
-                                        unitId = columnAdUnitId,
-                                        widthDp = maxWidth.value,
-                                        heightDp = if (columnAdFormat == InlineAdFormat.BANNER) 64f else 200f,
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(MaterialTheme.shapes.large),
-                                )
-                            }
+                        if (columnAdUnitId != null) {
+                            adController.Render(
+                                request = InlineAdRequest(
+                                    key = "home_${listType.id}_${columnAdFormat}_${columnAdUnitId}_${entry.ordinal}",
+                                    format = columnAdFormat,
+                                    unitId = columnAdUnitId,
+                                    widthDp = gridSpec.columnWidth.value,
+                                    heightDp = if (columnAdFormat == InlineAdFormat.BANNER) 64f else 200f,
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.large)
+                                    .animateItem(),
+                            )
                         }
                     }
                 }
@@ -860,10 +859,18 @@ private class HeadFollowConnection(
 
 private fun uidFor(listType: ListItemType): String = commentUidForListType(listType.id)
 
+private fun peekPagingItem(
+    pagingItems: LazyPagingItems<ItemWithCategoriesAndStats>,
+    index: Int,
+): ItemWithCategoriesAndStats? {
+    val snapshot = pagingItems.itemSnapshotList
+    return if (index >= 0 && index < snapshot.size) snapshot[index] else null
+}
+
 private fun pagingItemKey(
     pagingItems: LazyPagingItems<ItemWithCategoriesAndStats>,
     index: Int,
-): String = pagingItems.peek(index)?.item?.id?.let { "paging_item_$it" }
+): String = peekPagingItem(pagingItems, index)?.item?.id?.let { "paging_item_$it" }
     ?: "paging_placeholder_$index"
 
 private class DeleteState {
