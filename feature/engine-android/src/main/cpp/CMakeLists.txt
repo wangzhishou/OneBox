@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22.1)
 project(onebox_engine_android LANGUAGES CXX)
 
 get_filename_component(ONEBOX_PROJECT_ROOT "../../../../.." ABSOLUTE)
-add_subdirectory("${ONEBOX_PROJECT_ROOT}/engine-core" "${CMAKE_BINARY_DIR}/engine-core")
+add_subdirectory("${ONEBOX_PROJECT_ROOT}/core/engine-core" "${CMAKE_BINARY_DIR}/engine-core")
 
 # 游戏模块在 feature/game-*/native（历史上在仓库根的 game-*/native，glob 跟着搬过来）
 file(GLOB ONEBOX_GAME_MANIFESTS CONFIGURE_DEPENDS "${ONEBOX_PROJECT_ROOT}/feature/game-*/native/CMakeLists.txt")
