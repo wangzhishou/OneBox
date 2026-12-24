@@ -1,4 +1,4 @@
-• Naidagdag ang Voice Studio, mga magaang video tool at 2FA sa Password Vault.
-• Naidagdag ang Go na may AI, offline board-game engines at bagong endless Snake mode.
-• Suportado na ng Bing Wallpapers ang localized CMS content, mga kategorya, pull-to-refresh at pagpapalit ng orientation.
-• Pinabuti ang daily organization, local model management, interface consistency at kabuuang stability.
+• Bago: Voice Studio, Text Studio, video tools, electronic piano, periodic table at selfie light.
+• Mga 3D upgrade para sa konstelasyon, zodiak at kompas, 3D poster at set-image-as-theme.
+• Bagong disenyo ng bookkeeping na may pautang, loan calculators at 2FA sa Password Vault.
+• AI workspace files, mas maayos na streaming, local model tools, Go AI at endless Snake, mas maliit na app at stability fixes.

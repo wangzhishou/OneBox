@@ -1,4 +1,4 @@
-• Thêm Voice Studio, công cụ video nhẹ và xác thực hai yếu tố cho Kho mật khẩu.
-• Thêm cờ vây với AI, engine board game ngoại tuyến và chế độ Snake vô hạn.
-• Bing Wallpapers nay hỗ trợ nội dung CMS đa ngôn ngữ, danh mục, kéo để làm mới và chuyển hướng màn hình.
-• Cải thiện tổ chức hằng ngày, quản lý mô hình cục bộ, tính nhất quán giao diện và độ ổn định.
+• Mới: Voice Studio, Text Studio, công cụ video, đàn piano điện tử, bảng tuần hoàn và đèn selfie.
+• Nâng cấp 3D cho chòm sao, cung hoàng đạo và la bàn, thêm poster 3D và đặt ảnh làm chủ đề.
+• Sổ thu chi thiết kế lại với ghi chép đi vay/cho vay, máy tính khoản vay và 2FA cho Kho mật khẩu.
+• Tệp không gian làm việc AI, phát mượt hơn, công cụ mô hình cục bộ, cờ vây AI và rắn săn mồi vô tận, giảm dung lượng và ổn định hơn.

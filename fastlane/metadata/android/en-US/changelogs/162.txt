@@ -1,4 +1,4 @@
-• Added Voice Studio, lightweight video tools and 2FA for Password Vault.
-• Added Go with AI, offline board-game engines and a new endless Snake mode.
-• Bing Wallpapers now supports localized CMS content, categories, pull-to-refresh and portrait/landscape switching.
-• Improved daily organization, local model management, interface consistency and overall stability.
+• Added Voice Studio, Text Studio, video tools, Electronic Piano, Periodic Table and Selfie Light.
+• 3D upgrades for Constellation, Zodiac and Compass, plus 3D posters and set-image-as-theme.
+• Redesigned Bookkeeping with borrow/lend tracking, loan calculators and Password Vault 2FA.
+• AI workspace files, smoother streaming, local model tools, Go AI & endless Snake, and stability fixes.

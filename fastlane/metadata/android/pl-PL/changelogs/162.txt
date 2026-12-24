@@ -1,4 +1,4 @@
-• Dodano Voice Studio, lekkie narzędzia wideo i 2FA w sejfie haseł.
-• Dodano Go z AI, silniki gier planszowych offline oraz nieskończony tryb Snake.
-• Tapety Bing obsługują teraz zlokalizowane treści CMS, kategorie, odświeżanie gestem i zmianę orientacji.
-• Ulepszono organizację dnia, zarządzanie modelami lokalnymi, spójność interfejsu i stabilność.
+• Nowość: Voice Studio, Text Studio, narzędzia wideo, pianino elektroniczne, układ okresowy i lampka do selfie.
+• Aktualizacje 3D konstelacji, zodiaku i kompasu, plakaty 3D i ustawienie zdjęcia jako motywu.
+• Nowa księgowość z pożyczkami, kalkulatorami kredytu i 2FA w sejfie haseł z importem CSV.
+• Pliki obszaru roboczego AI, płynniejszy streaming, modele lokalne, Go AI i nieskończony Snake, mniejszy rozmiar i stabilność.

@@ -1,4 +1,4 @@
-• Voice Studio, hafif video araçları ve Parola Kasası için 2FA eklendi.
-• Yapay zekâlı Go, çevrimdışı masa oyunu motorları ve sonsuz Snake modu eklendi.
-• Bing Duvar Kâğıtları artık çok dilli CMS içeriği, kategoriler, yenileme hareketi ve yön değiştirmeyi destekliyor.
-• Günlük düzenleme, yerel model yönetimi, arayüz tutarlılığı ve kararlılık iyileştirildi.
+• Yeni: Voice Studio, Metin Stüdyosu, video araçları, elektronik piyano, periyodik tablo ve selfie ışığı.
+• Takımyıldızı, burç ve pusulada 3D yenileme, 3D poster paylaşımı ve görseli tema yapma.
+• Yenilenen muhasebe (borç/alacak), kredi hesaplayıcıları ve Parola Kasası'nda 2FA ile CSV içe aktarma.
+• Yapay zeka çalışma alanı dosyaları, daha akıcı akış, yerel model araçları, Go yapay zekası ve sonsuz yılan, daha küçük boyut ve kararlılık.

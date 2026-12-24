@@ -1,4 +1,4 @@
-• Adicionados Voice Studio, ferramentas de vídeo e 2FA no cofre de senhas.
-• Adicionados Go com IA, motores de jogos de tabuleiro offline e modo infinito de Snake.
-• Bing Wallpapers agora usa conteúdo CMS localizado, categorias, atualização por gesto e seleção de orientação.
-• Melhorias na organização diária, modelos locais, interface e estabilidade.
+• Novos: Voice Studio, Text Studio, ferramentas de vídeo, piano eletrônico, tabela periódica e luz de selfie.
+• Constelações, zodíaco e bússola em 3D, pôsteres 3D e definir imagem como tema.
+• Contabilidade redesenhada com empréstimos, calculadoras de financiamento e 2FA no cofre de senhas com CSV.
+• Arquivos do espaço de trabalho de IA, streaming mais fluido, modelos locais, Go IA e Snake infinito, app menor e mais estável.
