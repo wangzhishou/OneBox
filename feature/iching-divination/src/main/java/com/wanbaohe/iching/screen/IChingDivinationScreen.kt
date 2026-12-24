@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,6 +62,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.InputTransformation
@@ -200,7 +200,6 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
     }
 
     val isCastPage = state.page == IChingPage.CAST
-    val bottomInsetPadding = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
 
     BaseScreen(
         title = title,
@@ -294,7 +293,6 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
                 IChingPage.CAST -> CastOverlayHud(
                     state = state,
                     hasEngine = component.engineController != null,
-                    bottomInset = bottomInsetPadding.calculateBottomPadding(),
                     onOrbit3D = component::orbit3D,
                     onTapStage = component::nudge3D,
                     onQuestionChange = component::setQuestion,
@@ -431,7 +429,6 @@ private fun FallbackCoinStage(stage: CastingStage) {
 private fun CastOverlayHud(
     state: IChingUiState,
     hasEngine: Boolean,
-    bottomInset: Dp,
     onOrbit3D: (Float, Float, Float) -> Unit,
     onTapStage: () -> Unit,
     onQuestionChange: (String) -> Unit,
@@ -482,19 +479,20 @@ private fun CastOverlayHud(
             )
         }
 
-        // 底部单层悬浮操作坞（Revealing 460ms 高潮期平滑退场）
+        // 底部单层悬浮操作坞（Revealing 460ms 高潮期平滑退场；布局期消费导航栏+IME Inset 避免逐帧重组）
         AnimatedVisibility(
             visible = !isRevealing,
             enter = fadeIn(tween(220)),
             exit = fadeOut(tween(220)),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .padding(
                     start = AppTheme.dimens.pageHorizontal,
                     end = AppTheme.dimens.pageHorizontal,
-                    bottom = bottomInset + 10.dp,
+                    bottom = 10.dp,
                 ),
         ) {
             Column(
@@ -855,7 +853,9 @@ private fun ResultContent(
     var selectedLinePos by remember(result) { mutableStateOf<Int?>(null) }
 
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -863,7 +863,6 @@ private fun ResultContent(
                 .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
                 .padding(
                     top = 14.dp,
                     bottom = 28.dp,
