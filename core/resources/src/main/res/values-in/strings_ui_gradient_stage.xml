@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Sisipkan titik warna</string>
+    <string name="ui_gradient_stage_copy_color">Salin %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Bingkai perangkat: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Ubah warna titik</string>
+    <string name="ui_gradient_stage_export_size">Ukuran output</string>
+    <string name="ui_gradient_stage_frame_off">Bidang penuh</string>
+    <string name="ui_gradient_stage_frame_pad">Tablet 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Ponsel 19.5:9</string>
+    <string name="ui_gradient_stage_height">Tinggi</string>
+    <string name="ui_gradient_stage_immersive_enter">Pratinjau imersif</string>
+    <string name="ui_gradient_stage_preset_amber">Cahaya ambar</string>
+    <string name="ui_gradient_stage_preset_aurora">Aurora</string>
+    <string name="ui_gradient_stage_preset_forest">Hutan lebat</string>
+    <string name="ui_gradient_stage_preset_lavender">Kabut lavender</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Mesh kutub</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Bunga jeruk</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Neon siber</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Mesh mimpi</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Awan pastel</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Mesh bara</string>
+    <string name="ui_gradient_stage_preset_midnight">Tengah malam</string>
+    <string name="ui_gradient_stage_preset_mint">Angin mint</string>
+    <string name="ui_gradient_stage_preset_ocean">Kaca pasang</string>
+    <string name="ui_gradient_stage_preset_peach">Soda persik</string>
+    <string name="ui_gradient_stage_preset_rose">Senja mawar</string>
+    <string name="ui_gradient_stage_preset_sunset">Senja</string>
+    <string name="ui_gradient_stage_reset_transform">Atur ulang sudut dan pusat</string>
+    <string name="ui_gradient_stage_sound_off">Suara panggung bisu</string>
+    <string name="ui_gradient_stage_sound_on">Suara panggung aktif</string>
+    <string name="ui_gradient_stage_stop_a11y">Titik warna %1$d, posisi %2$d persen, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Pengaturan tema</string>
+    <string name="ui_gradient_stage_width">Lebar</string>
+    <string name="ui_gradient_stage_canvas_desc">Bidang gradien: seret untuk sudut atau pusat, ketuk dua kali untuk menyisipkan titik warna</string>
+</resources>

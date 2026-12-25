@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">색상 정지점 삽입</string>
+    <string name="ui_gradient_stage_copy_color">%1$s 복사</string>
+    <string name="ui_gradient_stage_device_frame">기기 프레임: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">정지점 색상 편집</string>
+    <string name="ui_gradient_stage_export_size">출력 크기</string>
+    <string name="ui_gradient_stage_frame_off">전체 필드</string>
+    <string name="ui_gradient_stage_frame_pad">태블릿 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">폰 19.5:9</string>
+    <string name="ui_gradient_stage_height">높이</string>
+    <string name="ui_gradient_stage_immersive_enter">몰입 미리보기</string>
+    <string name="ui_gradient_stage_preset_amber">호박빛</string>
+    <string name="ui_gradient_stage_preset_aurora">오로라</string>
+    <string name="ui_gradient_stage_preset_forest">깊은 숲</string>
+    <string name="ui_gradient_stage_preset_lavender">라벤더 안개</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">극지 메시</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">시트러스 개화</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">사이버 네온</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">드림 메시</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">파스텔 구름</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">불씨 메시</string>
+    <string name="ui_gradient_stage_preset_midnight">한밤중</string>
+    <string name="ui_gradient_stage_preset_mint">민트 바람</string>
+    <string name="ui_gradient_stage_preset_ocean">물결 유리</string>
+    <string name="ui_gradient_stage_preset_peach">피치 소다</string>
+    <string name="ui_gradient_stage_preset_rose">로즈 황혼</string>
+    <string name="ui_gradient_stage_preset_sunset">노을</string>
+    <string name="ui_gradient_stage_reset_transform">각도 및 중심 재설정</string>
+    <string name="ui_gradient_stage_sound_off">스테이지 사운드 꺼짐</string>
+    <string name="ui_gradient_stage_sound_on">스테이지 사운드 켜짐</string>
+    <string name="ui_gradient_stage_stop_a11y">색상 정지점 %1$d, 위치 %2$d퍼센트, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">테마 설정</string>
+    <string name="ui_gradient_stage_width">너비</string>
+    <string name="ui_gradient_stage_canvas_desc">그라데이션 필드: 드래그하여 각도나 중심 조정, 두 번 탭하여 색상 정지점 삽입</string>
+</resources>

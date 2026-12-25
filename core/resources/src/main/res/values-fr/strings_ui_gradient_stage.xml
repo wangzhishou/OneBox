@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Ajouter un arrêt</string>
+    <string name="ui_gradient_stage_copy_color">Copier %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Cadre d\'appareil : %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Modifier la couleur</string>
+    <string name="ui_gradient_stage_export_size">Taille de sortie</string>
+    <string name="ui_gradient_stage_frame_off">Champ complet</string>
+    <string name="ui_gradient_stage_frame_pad">Tablette 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Téléphone 19.5:9</string>
+    <string name="ui_gradient_stage_height">Hauteur</string>
+    <string name="ui_gradient_stage_immersive_enter">Aperçu immersif</string>
+    <string name="ui_gradient_stage_preset_amber">Lueur ambrée</string>
+    <string name="ui_gradient_stage_preset_aurora">Aurore</string>
+    <string name="ui_gradient_stage_preset_forest">Forêt profonde</string>
+    <string name="ui_gradient_stage_preset_lavender">Brume lavande</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Polaire mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Fleur d\'agrume</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Néon cyber</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Rêve mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Nuage pastel</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Braise mesh</string>
+    <string name="ui_gradient_stage_preset_midnight">Minuit</string>
+    <string name="ui_gradient_stage_preset_mint">Brise menthe</string>
+    <string name="ui_gradient_stage_preset_ocean">Verre de marée</string>
+    <string name="ui_gradient_stage_preset_peach">Soda pêche</string>
+    <string name="ui_gradient_stage_preset_rose">Crépuscule rose</string>
+    <string name="ui_gradient_stage_preset_sunset">Coucher solaire</string>
+    <string name="ui_gradient_stage_reset_transform">Réinitialiser angle et centre</string>
+    <string name="ui_gradient_stage_sound_off">Son de la scène coupé</string>
+    <string name="ui_gradient_stage_sound_on">Son de la scène activé</string>
+    <string name="ui_gradient_stage_stop_a11y">Arrêt de couleur %1$d, position %2$d pour cent, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Paramètres du thème</string>
+    <string name="ui_gradient_stage_width">Largeur</string>
+    <string name="ui_gradient_stage_canvas_desc">Champ de dégradé : faites glisser pour l\'angle ou le centre, double-touchez pour insérer un arrêt</string>
+</resources>

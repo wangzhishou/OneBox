@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Добавить точку цвета</string>
+    <string name="ui_gradient_stage_copy_color">Копировать %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Рамка устройства: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Изменить цвет точки</string>
+    <string name="ui_gradient_stage_export_size">Размер вывода</string>
+    <string name="ui_gradient_stage_frame_off">Всё поле</string>
+    <string name="ui_gradient_stage_frame_pad">Планшет 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Телефон 19.5:9</string>
+    <string name="ui_gradient_stage_height">Высота</string>
+    <string name="ui_gradient_stage_immersive_enter">Иммерсивный предпросмотр</string>
+    <string name="ui_gradient_stage_preset_amber">Янтарный свет</string>
+    <string name="ui_gradient_stage_preset_aurora">Аврора</string>
+    <string name="ui_gradient_stage_preset_forest">Глухой лес</string>
+    <string name="ui_gradient_stage_preset_lavender">Лавандовый туман</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Полярная сетка</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Цвет цитруса</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Кибер-неон</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Сетка сна</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Пастельное облако</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Сетка жара</string>
+    <string name="ui_gradient_stage_preset_midnight">Полночь</string>
+    <string name="ui_gradient_stage_preset_mint">Мятный бриз</string>
+    <string name="ui_gradient_stage_preset_ocean">Приливное стекло</string>
+    <string name="ui_gradient_stage_preset_peach">Персиковая газировка</string>
+    <string name="ui_gradient_stage_preset_rose">Розовые сумерки</string>
+    <string name="ui_gradient_stage_preset_sunset">Закат</string>
+    <string name="ui_gradient_stage_reset_transform">Сбросить угол и центр</string>
+    <string name="ui_gradient_stage_sound_off">Звук сцены выключен</string>
+    <string name="ui_gradient_stage_sound_on">Звук сцены включён</string>
+    <string name="ui_gradient_stage_stop_a11y">Цветовая точка %1$d, позиция %2$d процентов, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Настройки темы</string>
+    <string name="ui_gradient_stage_width">Ширина</string>
+    <string name="ui_gradient_stage_canvas_desc">Поле градиента: перетащите для угла или центра, дважды коснитесь для вставки точки цвета</string>
+</resources>

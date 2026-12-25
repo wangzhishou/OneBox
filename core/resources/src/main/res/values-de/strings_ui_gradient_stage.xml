@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Farbstopp einfügen</string>
+    <string name="ui_gradient_stage_copy_color">%1$s kopieren</string>
+    <string name="ui_gradient_stage_device_frame">Geräterahmen: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Stoppfarbe bearbeiten</string>
+    <string name="ui_gradient_stage_export_size">Ausgabegröße</string>
+    <string name="ui_gradient_stage_frame_off">Vollfläche</string>
+    <string name="ui_gradient_stage_frame_pad">Tablet 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Smartphone 19.5:9</string>
+    <string name="ui_gradient_stage_height">Höhe</string>
+    <string name="ui_gradient_stage_immersive_enter">Immersive Vorschau</string>
+    <string name="ui_gradient_stage_preset_amber">Bernsteinschimmer</string>
+    <string name="ui_gradient_stage_preset_aurora">Polarlicht</string>
+    <string name="ui_gradient_stage_preset_forest">Tiefer Wald</string>
+    <string name="ui_gradient_stage_preset_lavender">Lavendelnebel</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Polarraster</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Zitrusblüte</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Cyber-Neon</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Traumraster</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Pastellwolke</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Glutraster</string>
+    <string name="ui_gradient_stage_preset_midnight">Mitternacht</string>
+    <string name="ui_gradient_stage_preset_mint">Minzbrise</string>
+    <string name="ui_gradient_stage_preset_ocean">Glaswelle</string>
+    <string name="ui_gradient_stage_preset_peach">Pfirsichlimo</string>
+    <string name="ui_gradient_stage_preset_rose">Rosendämmerung</string>
+    <string name="ui_gradient_stage_preset_sunset">Abendglut</string>
+    <string name="ui_gradient_stage_reset_transform">Winkel und Zentrum zurücksetzen</string>
+    <string name="ui_gradient_stage_sound_off">Bühnenton aus</string>
+    <string name="ui_gradient_stage_sound_on">Bühnenton an</string>
+    <string name="ui_gradient_stage_stop_a11y">Farbstopp %1$d, Position %2$d Prozent, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Theme-Einstellungen</string>
+    <string name="ui_gradient_stage_width">Breite</string>
+    <string name="ui_gradient_stage_canvas_desc">Farbverlaufsfeld: Ziehen für Winkel oder Lichtmitte, Doppeltippen zum Einfügen eines Farbstopp</string>
+</resources>

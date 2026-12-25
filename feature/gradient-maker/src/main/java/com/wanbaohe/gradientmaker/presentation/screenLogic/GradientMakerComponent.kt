@@ -76,6 +76,7 @@ import com.wanbaohe.gradientmaker.presentation.components.UiGradientState
 import com.wanbaohe.gradientmaker.presentation.components.UiMeshGradientState
 import com.wanbaohe.gradientmaker.presentation.components.generateMesh
 import com.wanbaohe.gradientmaker.presentation.components.generateRandomPalette
+import com.wanbaohe.gradientmaker.presentation.components.linearGradientEndpoints
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -159,7 +160,7 @@ class GradientMakerComponent @AssistedInject internal constructor(
     private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
     val isSaving: Boolean by _isSaving
 
-    private val _imageFormat = mutableStateOf(ImageFormat.Default)
+    private val _imageFormat = mutableStateOf<ImageFormat>(ImageFormat.Png.Lossless)
     val imageFormat: ImageFormat by _imageFormat
 
     private val _exportQuality = mutableIntStateOf(100)
@@ -343,6 +344,88 @@ class GradientMakerComponent @AssistedInject internal constructor(
         if (index in colorStops.indices) {
             _selectedColorStopIndex.value = index
         }
+    }
+
+    fun insertColorStop(position: Float, color: Color): Int {
+        val clamped = position.coerceIn(0.01f, 0.99f)
+        val list = gradientState.colorStops
+        var insertAt = list.indexOfFirst { it.first > clamped }
+        if (insertAt < 0) insertAt = list.size
+        val safePos = if (list.any { kotlin.math.abs(it.first - clamped) < 0.004f }) {
+            (clamped + 0.012f).coerceIn(0.01f, 0.99f)
+        } else clamped
+        list.add(insertAt, safePos to color)
+        _selectedColorStopIndex.value = insertAt
+        registerChanges()
+        return insertAt
+    }
+
+    fun addColorStopInLargestGap(): Int {
+        val sorted = colorStops.sortedBy { it.first }
+        if (sorted.size < 2) return -1
+        var bestStart = 0f
+        var bestEnd = 1f
+        for (i in 0 until sorted.lastIndex) {
+            if (sorted[i + 1].first - sorted[i].first > bestEnd - bestStart) {
+                bestStart = sorted[i].first
+                bestEnd = sorted[i + 1].first
+            }
+        }
+        val pos = if (bestEnd > bestStart) (bestStart + bestEnd) / 2f else 0.5f
+        val sample = sampleColorAtFraction(pos)
+        return insertColorStop(pos, sample)
+    }
+
+    fun sampleColorAtFraction(fraction: Float): Color {
+        val t = fraction.coerceIn(0f, 1f)
+        val s = if (gradientState.size.width > 1f && gradientState.size.height > 1f) {
+            gradientState.size
+        } else Size(540f, 540f)
+        val point = when (gradientType) {
+            GradientType.Linear -> {
+                val (start, end) = linearGradientEndpoints(s, angle)
+                Offset(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t)
+            }
+            GradientType.Radial -> {
+                val c = Offset(s.width * centerFriction.x, s.height * centerFriction.y)
+                val r = s.width.coerceAtLeast(s.height) / 2f * radiusFriction
+                Offset(c.x + r * t, c.y)
+            }
+            GradientType.Sweep -> {
+                val c = Offset(s.width * centerFriction.x, s.height * centerFriction.y)
+                val theta = (t * 2.0 * kotlin.math.PI).toFloat()
+                val r = minOf(s.width, s.height) * 0.22f
+                Offset(c.x + r * kotlin.math.cos(theta), c.y + r * kotlin.math.sin(theta))
+            }
+        }
+        return sampleColorAtPoint(point)
+    }
+
+    fun sampleColorAtPoint(point: Offset): Color {
+        val s = gradientState.size
+        val fallback = colorStops.firstOrNull()?.second ?: Color.Gray
+        if (s.width < 2f || s.height < 2f) return fallback
+        val shader = gradientState.getBrush(s)?.createShader(s) ?: return fallback
+        return runCatching {
+            val px = point.x.coerceIn(0.5f, s.width - 1f)
+            val py = point.y.coerceIn(0.5f, s.height - 1f)
+            val bmp = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+            val androidCanvas = android.graphics.Canvas(bmp)
+            androidCanvas.translate(-px, -py)
+            val paint = android.graphics.Paint().apply {
+                this.shader = shader
+                isAntiAlias = false
+            }
+            androidCanvas.drawRect(px - 1f, py - 1f, px + 1f, py + 1f, paint)
+            Color(bmp.getPixel(0, 0)).also { bmp.recycle() }
+        }.getOrDefault(fallback)
+    }
+
+    fun resetTransform() {
+        gradientState.linearGradientAngle = 45f
+        gradientState.centerFriction = Offset(0.5f, 0.5f)
+        gradientState.radiusFriction = 0.5f
+        registerChanges()
     }
 
     fun saveBitmaps(

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">カラーストップを挿入</string>
+    <string name="ui_gradient_stage_copy_color">%1$s をコピー</string>
+    <string name="ui_gradient_stage_device_frame">デバイス枠：%1$s</string>
+    <string name="ui_gradient_stage_edit_color">ストップ色を編集</string>
+    <string name="ui_gradient_stage_export_size">出力サイズ</string>
+    <string name="ui_gradient_stage_frame_off">全面フィールド</string>
+    <string name="ui_gradient_stage_frame_pad">タブレット 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">スマホ 19.5:9</string>
+    <string name="ui_gradient_stage_height">高さ</string>
+    <string name="ui_gradient_stage_immersive_enter">没入プレビュー</string>
+    <string name="ui_gradient_stage_preset_amber">琥珀の光</string>
+    <string name="ui_gradient_stage_preset_aurora">オーロラ</string>
+    <string name="ui_gradient_stage_preset_forest">深い森</string>
+    <string name="ui_gradient_stage_preset_lavender">ラベンダーの霧</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">極地メッシュ</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">シトラスブルーム</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">サイバーネオン</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">ドリームメッシュ</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">パステル雲</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">残り火メッシュ</string>
+    <string name="ui_gradient_stage_preset_midnight">真夜中</string>
+    <string name="ui_gradient_stage_preset_mint">ミントの風</string>
+    <string name="ui_gradient_stage_preset_ocean">潮のガラス</string>
+    <string name="ui_gradient_stage_preset_peach">ピーチソーダ</string>
+    <string name="ui_gradient_stage_preset_rose">ローズの夕暮れ</string>
+    <string name="ui_gradient_stage_preset_sunset">夕焼け</string>
+    <string name="ui_gradient_stage_reset_transform">角度と中心をリセット</string>
+    <string name="ui_gradient_stage_sound_off">ステージ音オフ</string>
+    <string name="ui_gradient_stage_sound_on">ステージ音オン</string>
+    <string name="ui_gradient_stage_stop_a11y">カラーストップ %1$d、位置 %2$d パーセント、%3$s</string>
+    <string name="ui_gradient_stage_theme_settings">テーマ設定</string>
+    <string name="ui_gradient_stage_width">幅</string>
+    <string name="ui_gradient_stage_canvas_desc">グラデーションフィールド：ドラッグで角度や中心を調整、ダブルタップで色停止点を挿入</string>
+</resources>

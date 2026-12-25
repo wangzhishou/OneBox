@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Insert color stop</string>
+    <string name="ui_gradient_stage_copy_color">Copy %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Device frame: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Edit stop color</string>
+    <string name="ui_gradient_stage_export_size">Output size</string>
+    <string name="ui_gradient_stage_frame_off">Full field</string>
+    <string name="ui_gradient_stage_frame_pad">Pad 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Phone 19.5:9</string>
+    <string name="ui_gradient_stage_height">Height</string>
+    <string name="ui_gradient_stage_immersive_enter">Immersive preview</string>
+    <string name="ui_gradient_stage_preset_amber">Amber light</string>
+    <string name="ui_gradient_stage_preset_aurora">Aurora</string>
+    <string name="ui_gradient_stage_preset_forest">Deep forest</string>
+    <string name="ui_gradient_stage_preset_lavender">Lavender mist</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Polar mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Citrus bloom</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Cyber neon</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Dream mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Pastel cloud</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Ember mesh</string>
+    <string name="ui_gradient_stage_preset_midnight">Midnight</string>
+    <string name="ui_gradient_stage_preset_mint">Mint breeze</string>
+    <string name="ui_gradient_stage_preset_ocean">Tidal glass</string>
+    <string name="ui_gradient_stage_preset_peach">Peach soda</string>
+    <string name="ui_gradient_stage_preset_rose">Rose dusk</string>
+    <string name="ui_gradient_stage_preset_sunset">Sunset glow</string>
+    <string name="ui_gradient_stage_reset_transform">Reset angle and center</string>
+    <string name="ui_gradient_stage_sound_off">Stage sound off</string>
+    <string name="ui_gradient_stage_sound_on">Stage sound on</string>
+    <string name="ui_gradient_stage_stop_a11y">Color stop %1$d, position %2$d percent, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Theme settings</string>
+    <string name="ui_gradient_stage_width">Width</string>
+    <string name="ui_gradient_stage_canvas_desc">Gradient color field: drag to adjust angle or light center, double-tap or two-finger tap to insert a color stop</string>
+</resources>

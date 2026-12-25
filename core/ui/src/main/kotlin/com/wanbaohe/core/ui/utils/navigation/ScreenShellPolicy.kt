@@ -38,6 +38,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.Cipher,
         Screen.NoiseGeneration,
         is Screen.ColorTools,
+        is Screen.GradientMaker,
         is Screen.PdfTools,
         Screen.Game2048,
         Screen.Minesweeper,

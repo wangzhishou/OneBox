@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Renk durağı ekle</string>
+    <string name="ui_gradient_stage_copy_color">%1$s kopyala</string>
+    <string name="ui_gradient_stage_device_frame">Cihaz çerçevesi: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Durak rengini düzenle</string>
+    <string name="ui_gradient_stage_export_size">Çıktı boyutu</string>
+    <string name="ui_gradient_stage_frame_off">Tam alan</string>
+    <string name="ui_gradient_stage_frame_pad">Tablet 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Telefon 19.5:9</string>
+    <string name="ui_gradient_stage_height">Yükseklik</string>
+    <string name="ui_gradient_stage_immersive_enter">Sinematik önizleme</string>
+    <string name="ui_gradient_stage_preset_amber">Kehribar ışığı</string>
+    <string name="ui_gradient_stage_preset_aurora">Kutup ışıkları</string>
+    <string name="ui_gradient_stage_preset_forest">Derin orman</string>
+    <string name="ui_gradient_stage_preset_lavender">Lavanta sisi</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Kutup mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Narenciye çiçeği</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Siber neon</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Rüya mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Pastel bulut</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Kor mesh</string>
+    <string name="ui_gradient_stage_preset_midnight">Gece yarısı</string>
+    <string name="ui_gradient_stage_preset_mint">Nane esintisi</string>
+    <string name="ui_gradient_stage_preset_ocean">Gelgit camı</string>
+    <string name="ui_gradient_stage_preset_peach">Şeftali sodası</string>
+    <string name="ui_gradient_stage_preset_rose">Gül alacakaranlığı</string>
+    <string name="ui_gradient_stage_preset_sunset">Gün batımı</string>
+    <string name="ui_gradient_stage_reset_transform">Açı ve merkezi sıfırla</string>
+    <string name="ui_gradient_stage_sound_off">Sahne sesi kapalı</string>
+    <string name="ui_gradient_stage_sound_on">Sahne sesi açık</string>
+    <string name="ui_gradient_stage_stop_a11y">Renk durağı %1$d, konum yüzde %2$d, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Tema ayarları</string>
+    <string name="ui_gradient_stage_width">Genişlik</string>
+    <string name="ui_gradient_stage_canvas_desc">Degrade alanı: açı veya merkez için sürükleyin, renk durağı eklemek için çift dokunun</string>
+</resources>

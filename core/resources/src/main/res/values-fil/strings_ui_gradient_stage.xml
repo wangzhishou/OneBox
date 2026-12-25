@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Magdagdag ng color stop</string>
+    <string name="ui_gradient_stage_copy_color">Kopyahin ang %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Frame ng device: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">I-edit ang kulay ng stop</string>
+    <string name="ui_gradient_stage_export_size">Laki ng output</string>
+    <string name="ui_gradient_stage_frame_off">Buong larangan</string>
+    <string name="ui_gradient_stage_frame_pad">Tablet 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Phone 19.5:9</string>
+    <string name="ui_gradient_stage_height">Taas</string>
+    <string name="ui_gradient_stage_immersive_enter">Immersive na preview</string>
+    <string name="ui_gradient_stage_preset_amber">Liwanag ng ambar</string>
+    <string name="ui_gradient_stage_preset_aurora">Aurora</string>
+    <string name="ui_gradient_stage_preset_forest">Malalim na gubat</string>
+    <string name="ui_gradient_stage_preset_lavender">Ulop ng lavender</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Polar mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Bulaklak ng citrus</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Cyber neon</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Panaginip na mesh</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Pastel na ulap</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Baga mesh</string>
+    <string name="ui_gradient_stage_preset_midnight">Hatinggabi</string>
+    <string name="ui_gradient_stage_preset_mint">Hangin ng mint</string>
+    <string name="ui_gradient_stage_preset_ocean">Salamin ng agos</string>
+    <string name="ui_gradient_stage_preset_peach">Peach soda</string>
+    <string name="ui_gradient_stage_preset_rose">Rosas na dilim</string>
+    <string name="ui_gradient_stage_preset_sunset">Tanglaw ng takip-silim</string>
+    <string name="ui_gradient_stage_reset_transform">I-reset ang anggulo at sentro</string>
+    <string name="ui_gradient_stage_sound_off">Naka-mute ang tunog ng entablado</string>
+    <string name="ui_gradient_stage_sound_on">Naka-on ang tunog ng entablado</string>
+    <string name="ui_gradient_stage_stop_a11y">Color stop %1$d, posisyon %2$d porsyento, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Mga setting ng tema</string>
+    <string name="ui_gradient_stage_width">Lapad</string>
+    <string name="ui_gradient_stage_canvas_desc">Color field: i-drag para sa anggulo o sentro, mag-double-tap para magdagdag ng color stop</string>
+</resources>

@@ -27,28 +27,22 @@ package com.wanbaohe.gradientmaker.presentation.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import com.t8rin.imagetoolbox.core.domain.model.IntegerSize
+import com.t8rin.dynamic.theme.LocalDynamicThemeState
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.rememberAppColorTuple
 import com.wanbaohe.core.ui.theme.blend
-import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import com.wanbaohe.gradientmaker.presentation.screenLogic.GradientMakerComponent
 
 @Composable
 internal fun GradientMakerAppColorSchemeHandler(component: GradientMakerComponent) {
-    AutoContentBasedColors(
-        model = Triple(component.brush, component.meshPoints, component.selectedUri),
-        selector = { (_, uri) ->
-            component.createGradientBitmap(
-                data = uri,
-                integerSize = IntegerSize(512, 512)
-            )
-        },
-        allowChangeColor = true
-    )
-
+    val appColorTuple = rememberAppColorTuple()
+    val themeState = LocalDynamicThemeState.current
     val colorScheme = MaterialTheme.colorScheme
-    LaunchedEffect(component.colorStops.isEmpty()) {
-        if (component.colorStops.isEmpty()) {
+
+    LaunchedEffect(colorScheme.primary, colorScheme.secondary, colorScheme.tertiary) {
+        themeState.updateColorTuple(appColorTuple)
+        if (component.colorStops.isEmpty() && !component.hasOverlayImage) {
             colorScheme.apply {
                 component.addColorStop(
                     pair = 0f to primary.blend(primaryContainer, 0.5f),
@@ -64,5 +58,9 @@ internal fun GradientMakerAppColorSchemeHandler(component: GradientMakerComponen
                 )
             }
         }
+    }
+
+    DisposableEffect(themeState, appColorTuple) {
+        onDispose { themeState.updateColorTuple(appColorTuple) }
     }
 }

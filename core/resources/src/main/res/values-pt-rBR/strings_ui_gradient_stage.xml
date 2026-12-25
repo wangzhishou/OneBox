@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Inserir parada de cor</string>
+    <string name="ui_gradient_stage_copy_color">Copiar %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Moldura do dispositivo: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Editar cor da parada</string>
+    <string name="ui_gradient_stage_export_size">Tamanho de saída</string>
+    <string name="ui_gradient_stage_frame_off">Campo total</string>
+    <string name="ui_gradient_stage_frame_pad">Tablet 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Celular 19.5:9</string>
+    <string name="ui_gradient_stage_height">Altura</string>
+    <string name="ui_gradient_stage_immersive_enter">Prévia imersiva</string>
+    <string name="ui_gradient_stage_preset_amber">Luz âmbar</string>
+    <string name="ui_gradient_stage_preset_aurora">Aurora</string>
+    <string name="ui_gradient_stage_preset_forest">Floresta densa</string>
+    <string name="ui_gradient_stage_preset_lavender">Névoa de lavanda</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Mesh polar</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Flor cítrica</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Neon cyber</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Mesh sonho</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Nuvem pastel</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Mesh brasa</string>
+    <string name="ui_gradient_stage_preset_midnight">Meia-noite</string>
+    <string name="ui_gradient_stage_preset_mint">Brisa de menta</string>
+    <string name="ui_gradient_stage_preset_ocean">Vidro de maré</string>
+    <string name="ui_gradient_stage_preset_peach">Soda de pêssego</string>
+    <string name="ui_gradient_stage_preset_rose">Crepúsculo rosa</string>
+    <string name="ui_gradient_stage_preset_sunset">Pôr do sol</string>
+    <string name="ui_gradient_stage_reset_transform">Redefinir ângulo e centro</string>
+    <string name="ui_gradient_stage_sound_off">Som do palco silenciado</string>
+    <string name="ui_gradient_stage_sound_on">Som do palco ativado</string>
+    <string name="ui_gradient_stage_stop_a11y">Parada de cor %1$d, posição %2$d por cento, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Configurações do tema</string>
+    <string name="ui_gradient_stage_width">Largura</string>
+    <string name="ui_gradient_stage_canvas_desc">Campo de gradiente: arraste para ângulo ou centro, toque duas vezes para inserir parada de cor</string>
+</resources>
