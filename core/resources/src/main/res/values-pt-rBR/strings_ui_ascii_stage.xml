@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">Tinta do tema</string>
+    <string name="ui_ascii_stage_mode_color">Cor original</string>
+    <string name="ui_ascii_stage_reset_view">Redefinir vista</string>
+    <string name="ui_ascii_stage_sound_on">Som do palco ativado</string>
+    <string name="ui_ascii_stage_sound_off">Som do palco sem som</string>
+    <string name="ui_ascii_stage_theme">Configurações de tema</string>
+    <string name="ui_ascii_stage_immersive">Modo imersivo</string>
+    <string name="ui_ascii_stage_change_image">Escolher outra imagem</string>
+    <string name="ui_ascii_stage_lens_hint">Segure para lente original · Pinça para zoom</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">Conjunto de caracteres</string>
+    <string name="ui_ascii_stage_tab_tone">Tons</string>
+    <string name="ui_ascii_stage_export_png">Exportar PNG</string>
+    <string name="ui_ascii_stage_preset_classic">Clássico 10</string>
+    <string name="ui_ascii_stage_preset_minimal">Minimal 4</string>
+    <string name="ui_ascii_stage_preset_blocks">Blocos</string>
+    <string name="ui_ascii_stage_preset_extended">Estendido</string>
+    <string name="ui_ascii_stage_preset_arrows">Setas</string>
+    <string name="ui_ascii_stage_preset_math">Matemática</string>
+    <string name="ui_ascii_stage_preset_digits">Algarismos</string>
+    <string name="ui_ascii_stage_preset_standard">Padrão</string>
+    <string name="ui_ascii_stage_preset_custom">Personalizado %1$d</string>
+    <string name="ui_ascii_stage_custom_label">Caracteres (claro → denso)</string>
+    <string name="ui_ascii_stage_custom_apply">Aplicar</string>
+    <string name="ui_ascii_stage_custom_save">Salvar conjunto</string>
+    <string name="ui_ascii_stage_custom_too_short">Digite pelo menos 2 caracteres</string>
+    <string name="ui_ascii_stage_contrast">Contraste</string>
+    <string name="ui_ascii_stage_color_mapping">Cor dos caracteres</string>
+    <string name="ui_ascii_stage_export_background">Fundo da exportação</string>
+    <string name="ui_ascii_stage_bg_transparent">Transparente</string>
+    <string name="ui_ascii_stage_bg_paper">Branco papel</string>
+    <string name="ui_ascii_stage_bg_theme">Cor do tema</string>
+    <string name="ui_ascii_stage_copy_done">Texto ASCII copiado</string>
+    <string name="ui_ascii_stage_empty_title">Transforme luz em glifos</string>
+    <string name="ui_ascii_stage_empty_subtitle">Escolha uma foto para criar arte ASCII e ampliar pixels com a lente</string>
+    <string name="ui_ascii_stage_render_failed">Não foi possível preparar a imagem</string>
+</resources>

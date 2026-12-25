@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">Theme ink</string>
+    <string name="ui_ascii_stage_mode_color">Original color</string>
+    <string name="ui_ascii_stage_reset_view">Reset view</string>
+    <string name="ui_ascii_stage_sound_on">Stage sound on</string>
+    <string name="ui_ascii_stage_sound_off">Stage sound muted</string>
+    <string name="ui_ascii_stage_theme">Theme settings</string>
+    <string name="ui_ascii_stage_immersive">Immersive stage</string>
+    <string name="ui_ascii_stage_change_image">Choose another image</string>
+    <string name="ui_ascii_stage_lens_hint">Hold for original lens · Pinch to zoom</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">Charset</string>
+    <string name="ui_ascii_stage_tab_tone">Tone</string>
+    <string name="ui_ascii_stage_export_png">Export PNG</string>
+    <string name="ui_ascii_stage_preset_classic">Classic 10</string>
+    <string name="ui_ascii_stage_preset_minimal">Minimal 4</string>
+    <string name="ui_ascii_stage_preset_blocks">Pixel blocks</string>
+    <string name="ui_ascii_stage_preset_extended">Extended</string>
+    <string name="ui_ascii_stage_preset_arrows">Arrows</string>
+    <string name="ui_ascii_stage_preset_math">Math</string>
+    <string name="ui_ascii_stage_preset_digits">Digits</string>
+    <string name="ui_ascii_stage_preset_standard">Standard</string>
+    <string name="ui_ascii_stage_preset_custom">Custom %1$d</string>
+    <string name="ui_ascii_stage_custom_label">Custom characters (light → dense)</string>
+    <string name="ui_ascii_stage_custom_apply">Apply charset</string>
+    <string name="ui_ascii_stage_custom_save">Save custom charset</string>
+    <string name="ui_ascii_stage_custom_too_short">Enter at least 2 non-space characters</string>
+    <string name="ui_ascii_stage_contrast">Contrast</string>
+    <string name="ui_ascii_stage_color_mapping">Character color</string>
+    <string name="ui_ascii_stage_export_background">Export background</string>
+    <string name="ui_ascii_stage_bg_transparent">Transparent</string>
+    <string name="ui_ascii_stage_bg_paper">Paper white</string>
+    <string name="ui_ascii_stage_bg_theme">Theme color</string>
+    <string name="ui_ascii_stage_copy_done">ASCII text copied</string>
+    <string name="ui_ascii_stage_empty_title">Turn light into glyphs</string>
+    <string name="ui_ascii_stage_empty_subtitle">Pick a photo to compose glyphs, tune density and inspect pixels with the lens</string>
+    <string name="ui_ascii_stage_render_failed">Could not prepare this image</string>
+</resources>

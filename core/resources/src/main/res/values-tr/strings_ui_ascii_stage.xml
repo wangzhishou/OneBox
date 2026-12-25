@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">Tema mürekkebi</string>
+    <string name="ui_ascii_stage_mode_color">Orijinal renk</string>
+    <string name="ui_ascii_stage_reset_view">Görünümü sıfırla</string>
+    <string name="ui_ascii_stage_sound_on">Sahne sesi açık</string>
+    <string name="ui_ascii_stage_sound_off">Sahne sesi kapalı</string>
+    <string name="ui_ascii_stage_theme">Tema ayarları</string>
+    <string name="ui_ascii_stage_immersive">Tam ekran sahne</string>
+    <string name="ui_ascii_stage_change_image">Başka görsel seç</string>
+    <string name="ui_ascii_stage_lens_hint">Orijinal mercek için basılı tut · Yakınlaştırmak için sıkıştır</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">Karakter seti</string>
+    <string name="ui_ascii_stage_tab_tone">Ton</string>
+    <string name="ui_ascii_stage_export_png">PNG dışa aktar</string>
+    <string name="ui_ascii_stage_preset_classic">Klasik 10</string>
+    <string name="ui_ascii_stage_preset_minimal">Minimal 4</string>
+    <string name="ui_ascii_stage_preset_blocks">Bloklar</string>
+    <string name="ui_ascii_stage_preset_extended">Genişletilmiş</string>
+    <string name="ui_ascii_stage_preset_arrows">Oklar</string>
+    <string name="ui_ascii_stage_preset_math">Matematik</string>
+    <string name="ui_ascii_stage_preset_digits">Rakamlar</string>
+    <string name="ui_ascii_stage_preset_standard">Standart</string>
+    <string name="ui_ascii_stage_preset_custom">Özel %1$d</string>
+    <string name="ui_ascii_stage_custom_label">Özel karakterler (açık → yoğun)</string>
+    <string name="ui_ascii_stage_custom_apply">Uygula</string>
+    <string name="ui_ascii_stage_custom_save">Karakter setini kaydet</string>
+    <string name="ui_ascii_stage_custom_too_short">En az 2 boşluksuz karakter girin</string>
+    <string name="ui_ascii_stage_contrast">Kontrast</string>
+    <string name="ui_ascii_stage_color_mapping">Karakter rengi</string>
+    <string name="ui_ascii_stage_export_background">Dışa aktarma arka planı</string>
+    <string name="ui_ascii_stage_bg_transparent">Şeffaf</string>
+    <string name="ui_ascii_stage_bg_paper">Kâğıt beyazı</string>
+    <string name="ui_ascii_stage_bg_theme">Tema rengi</string>
+    <string name="ui_ascii_stage_copy_done">ASCII metni kopyalandı</string>
+    <string name="ui_ascii_stage_empty_title">Işığı gliflere dönüştürün</string>
+    <string name="ui_ascii_stage_empty_subtitle">ASCII sanatı için fotoğraf seçin, yoğunluğu ayarlayın ve mercekle inceleyin</string>
+    <string name="ui_ascii_stage_render_failed">Görsel hazırlanamadı</string>
+</resources>

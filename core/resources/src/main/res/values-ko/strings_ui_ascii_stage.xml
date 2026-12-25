@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">테마 잉크</string>
+    <string name="ui_ascii_stage_mode_color">원본 색상</string>
+    <string name="ui_ascii_stage_reset_view">보기 초기화</string>
+    <string name="ui_ascii_stage_sound_on">스테이지 사운드 켜짐</string>
+    <string name="ui_ascii_stage_sound_off">스테이지 사운드 음소거</string>
+    <string name="ui_ascii_stage_theme">테마 설정</string>
+    <string name="ui_ascii_stage_immersive">몰입 모드</string>
+    <string name="ui_ascii_stage_change_image">다른 이미지 선택</string>
+    <string name="ui_ascii_stage_lens_hint">길게 눌러 원본 렌즈 · 핀치로 확대</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">문자 세트</string>
+    <string name="ui_ascii_stage_tab_tone">톤</string>
+    <string name="ui_ascii_stage_export_png">PNG 익스포트</string>
+    <string name="ui_ascii_stage_preset_classic">클식 10</string>
+    <string name="ui_ascii_stage_preset_minimal">미니멀 4</string>
+    <string name="ui_ascii_stage_preset_blocks">블록</string>
+    <string name="ui_ascii_stage_preset_extended">확장</string>
+    <string name="ui_ascii_stage_preset_arrows">화살표</string>
+    <string name="ui_ascii_stage_preset_math">수학 기호</string>
+    <string name="ui_ascii_stage_preset_digits">숫자</string>
+    <string name="ui_ascii_stage_preset_standard">표준</string>
+    <string name="ui_ascii_stage_preset_custom">사용자 지정 %1$d</string>
+    <string name="ui_ascii_stage_custom_label">사용자 지정 문자(연함 → 진함)</string>
+    <string name="ui_ascii_stage_custom_apply">적용</string>
+    <string name="ui_ascii_stage_custom_save">문자 세트 저장</string>
+    <string name="ui_ascii_stage_custom_too_short">공백 제외 2자 이상 입력하세요</string>
+    <string name="ui_ascii_stage_contrast">대비</string>
+    <string name="ui_ascii_stage_color_mapping">문자 색상</string>
+    <string name="ui_ascii_stage_export_background">낸볼내기 배경</string>
+    <string name="ui_ascii_stage_bg_transparent">투명</string>
+    <string name="ui_ascii_stage_bg_paper">종이 흰색</string>
+    <string name="ui_ascii_stage_bg_theme">테마 색상</string>
+    <string name="ui_ascii_stage_copy_done">ASCII 텍스트 복사됨</string>
+    <string name="ui_ascii_stage_empty_title">빛을 문자로 바꾸세요</string>
+    <string name="ui_ascii_stage_empty_subtitle">사진을 골라 글자 예술을 만들고 렌즈로 픽셀을 살펴 보세요</string>
+    <string name="ui_ascii_stage_render_failed">이미지를 준비할 수 없습니다</string>
+</resources>

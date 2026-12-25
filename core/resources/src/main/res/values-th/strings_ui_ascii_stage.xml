@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">หมึกตามธีม</string>
+    <string name="ui_ascii_stage_mode_color">สีต้นฉบับ</string>
+    <string name="ui_ascii_stage_reset_view">รีเซ็ตมุมมอง</string>
+    <string name="ui_ascii_stage_sound_on">เสียงเวทีเปิดอยู่</string>
+    <string name="ui_ascii_stage_sound_off">ปิดเสียงเวที</string>
+    <string name="ui_ascii_stage_theme">ตั้งค่าธีม</string>
+    <string name="ui_ascii_stage_immersive">โหมดเต็มจอ</string>
+    <string name="ui_ascii_stage_change_image">เลือกรูปภาพอื่น</string>
+    <string name="ui_ascii_stage_lens_hint">กดค้างเพื่อดูต้นฉบับ · หยิกเพื่อซูม</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">ชุดอักขระ</string>
+    <string name="ui_ascii_stage_tab_tone">โทน</string>
+    <string name="ui_ascii_stage_export_png">ส่งออก PNG</string>
+    <string name="ui_ascii_stage_preset_classic">คลาสสิก 10</string>
+    <string name="ui_ascii_stage_preset_minimal">มินิมัล 4</string>
+    <string name="ui_ascii_stage_preset_blocks">บล็อกพิกเซล</string>
+    <string name="ui_ascii_stage_preset_extended">ขยาย</string>
+    <string name="ui_ascii_stage_preset_arrows">ลูกศร</string>
+    <string name="ui_ascii_stage_preset_math">คณิตศาสตร์</string>
+    <string name="ui_ascii_stage_preset_digits">ตัวเลข</string>
+    <string name="ui_ascii_stage_preset_standard">มาตรฐาน</string>
+    <string name="ui_ascii_stage_preset_custom">กำหนดเอง %1$d</string>
+    <string name="ui_ascii_stage_custom_label">อักขระกำหนดเอง (อ่อน → เข้ม)</string>
+    <string name="ui_ascii_stage_custom_apply">นำไปใช้</string>
+    <string name="ui_ascii_stage_custom_save">บันทึกชุดอักขระ</string>
+    <string name="ui_ascii_stage_custom_too_short">กรอกอย่างน้อย 2 อักขระที่ไม่ใช่ช่องว่าง</string>
+    <string name="ui_ascii_stage_contrast">ความคมชัด</string>
+    <string name="ui_ascii_stage_color_mapping">สีตัวอักษร</string>
+    <string name="ui_ascii_stage_export_background">พื้นหลังที่ส่งออก</string>
+    <string name="ui_ascii_stage_bg_transparent">โปร่งใส</string>
+    <string name="ui_ascii_stage_bg_paper">ขาวกระดาษ</string>
+    <string name="ui_ascii_stage_bg_theme">สีตามธีม</string>
+    <string name="ui_ascii_stage_copy_done">คัดลอกข้อความ ASCII แล้ว</string>
+    <string name="ui_ascii_stage_empty_title">เปลี่ยนแสงให้กลายเป็นอักขระ</string>
+    <string name="ui_ascii_stage_empty_subtitle">เลือกรูปเพื่อสร้างศิลปะ ASCII ปรับความหนาแน่นและดูพิกเซลด้วยเลนส์</string>
+    <string name="ui_ascii_stage_render_failed">เตรียมรูปภาพไม่สำเร็จ</string>
+</resources>

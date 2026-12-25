@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">حبر السمة</string>
+    <string name="ui_ascii_stage_mode_color">الألوان الأصلية</string>
+    <string name="ui_ascii_stage_reset_view">إعادة ضبط العرض</string>
+    <string name="ui_ascii_stage_sound_on">صوت الاستوديو مفعّل</string>
+    <string name="ui_ascii_stage_sound_off">صوت الاستوديو صامت</string>
+    <string name="ui_ascii_stage_theme">إعدادات السمة</string>
+    <string name="ui_ascii_stage_immersive">وضع الانغماس</string>
+    <string name="ui_ascii_stage_change_image">اختر صورة أخرى</string>
+    <string name="ui_ascii_stage_lens_hint">المس مطولاً لرؤية الأصل · اضغط للتكبير</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">الأحرف</string>
+    <string name="ui_ascii_stage_tab_tone">الدرجات</string>
+    <string name="ui_ascii_stage_export_png">تصدير PNG</string>
+    <string name="ui_ascii_stage_preset_classic">كلاسيكي 10</string>
+    <string name="ui_ascii_stage_preset_minimal">بسيط 4</string>
+    <string name="ui_ascii_stage_preset_blocks">مكعبات</string>
+    <string name="ui_ascii_stage_preset_extended">موسّع</string>
+    <string name="ui_ascii_stage_preset_arrows">أسهم</string>
+    <string name="ui_ascii_stage_preset_math">رموز رياضية</string>
+    <string name="ui_ascii_stage_preset_digits">أرقام</string>
+    <string name="ui_ascii_stage_preset_standard">قياسي</string>
+    <string name="ui_ascii_stage_preset_custom">مخصص %1$d</string>
+    <string name="ui_ascii_stage_custom_label">أحرف مخصصة (فاتح ← داكن)</string>
+    <string name="ui_ascii_stage_custom_apply">تطبيق الأحرف</string>
+    <string name="ui_ascii_stage_custom_save">حفظ مجموعة الأحرف</string>
+    <string name="ui_ascii_stage_custom_too_short">أدخل حرفين غير فارغين على الأقل</string>
+    <string name="ui_ascii_stage_contrast">التباين</string>
+    <string name="ui_ascii_stage_color_mapping">لون الأحرف</string>
+    <string name="ui_ascii_stage_export_background">خلفية التصدير</string>
+    <string name="ui_ascii_stage_bg_transparent">شفاف</string>
+    <string name="ui_ascii_stage_bg_paper">أبيض ورقي</string>
+    <string name="ui_ascii_stage_bg_theme">لون السمة</string>
+    <string name="ui_ascii_stage_copy_done">تم نسخ النص</string>
+    <string name="ui_ascii_stage_empty_title">حوّل الضوء إلى حروف</string>
+    <string name="ui_ascii_stage_empty_subtitle">اختر صورة لتشكيل الحروف وضبط الكثافة وفحص البكسل بالعدسة</string>
+    <string name="ui_ascii_stage_render_failed">تعذّر تجهيز هذه الصورة</string>
+</resources>

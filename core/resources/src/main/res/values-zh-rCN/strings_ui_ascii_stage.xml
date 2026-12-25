@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">主题墨色</string>
+    <string name="ui_ascii_stage_mode_color">原色映射</string>
+    <string name="ui_ascii_stage_reset_view">重置视角</string>
+    <string name="ui_ascii_stage_sound_on">舞台音效已开启</string>
+    <string name="ui_ascii_stage_sound_off">舞台音效已静音</string>
+    <string name="ui_ascii_stage_theme">主题设置</string>
+    <string name="ui_ascii_stage_immersive">沉浸舞台</string>
+    <string name="ui_ascii_stage_change_image">更换图片</string>
+    <string name="ui_ascii_stage_lens_hint">按住查看原图透镜 · 双指捏合缩放</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">字符集</string>
+    <string name="ui_ascii_stage_tab_tone">色调</string>
+    <string name="ui_ascii_stage_export_png">导出高清 PNG</string>
+    <string name="ui_ascii_stage_preset_classic">经典 10 级</string>
+    <string name="ui_ascii_stage_preset_minimal">极简 4 级</string>
+    <string name="ui_ascii_stage_preset_blocks">像素方块</string>
+    <string name="ui_ascii_stage_preset_extended">高密扩展</string>
+    <string name="ui_ascii_stage_preset_arrows">箭头符号</string>
+    <string name="ui_ascii_stage_preset_math">数学符号</string>
+    <string name="ui_ascii_stage_preset_digits">数字字符</string>
+    <string name="ui_ascii_stage_preset_standard">标准字阶</string>
+    <string name="ui_ascii_stage_preset_custom">自定义 %1$d</string>
+    <string name="ui_ascii_stage_custom_label">自定义字符（浅 → 浓）</string>
+    <string name="ui_ascii_stage_custom_apply">应用字符集</string>
+    <string name="ui_ascii_stage_custom_save">收藏字符集</string>
+    <string name="ui_ascii_stage_custom_too_short">请至少输入 2 个非空格字符</string>
+    <string name="ui_ascii_stage_contrast">对比度</string>
+    <string name="ui_ascii_stage_color_mapping">字符配色</string>
+    <string name="ui_ascii_stage_export_background">导出背景</string>
+    <string name="ui_ascii_stage_bg_transparent">透明背景</string>
+    <string name="ui_ascii_stage_bg_paper">纸白背景</string>
+    <string name="ui_ascii_stage_bg_theme">主题底色</string>
+    <string name="ui_ascii_stage_copy_done">已复制 ASCII 文本</string>
+    <string name="ui_ascii_stage_empty_title">让光影落成字符</string>
+    <string name="ui_ascii_stage_empty_subtitle">挑一张照片，调字阶密度，用放大镜看像素背后的细节</string>
+    <string name="ui_ascii_stage_render_failed">图片解析失败，请换一张试试</string>
+</resources>
