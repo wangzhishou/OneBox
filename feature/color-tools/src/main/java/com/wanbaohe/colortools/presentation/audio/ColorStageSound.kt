@@ -19,24 +19,37 @@
 
 package com.wanbaohe.colortools.presentation.audio
 
+import android.graphics.Color as AndroidColor
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.SystemClock
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
-import android.graphics.Color as AndroidColor
 
 internal class ColorStageSound {
-    private val lock = Any()
-    private val executor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "ColorStageAudio")
-    }
-    private val voices = arrayOfNulls<AudioTrack>(VOICE_COUNT)
+    private val executor = ThreadPoolExecutor(
+        1,
+        1,
+        0L,
+        TimeUnit.MILLISECONDS,
+        LinkedBlockingQueue<Runnable>()
+    )
+
+    // tracks、busyUntilMs 与 bank 游标只在单线程 executor 上读写；主线程从不碰 AudioTrack。
+    private val tracks = arrayOfNulls<AudioTrack>(VOICE_COUNT)
+    private val busyUntilMs = LongArray(VOICE_COUNT)
+    private var chordBankIndex = 0
+    private var singleTieBank = 0
+    private var samples: Array<ShortArray>? = null
 
     @Volatile
     private var enabled = true
@@ -47,74 +60,203 @@ internal class ColorStageSound {
     @Volatile
     private var released = false
 
-    private var nextVoice = 0
-    private var samples: Array<ShortArray>? = null
-
     init {
         executor.execute {
-            val generated = Array(PITCH_COUNT) { index -> synthesizePluck(pitchForScaleIndex(index)) }
-            synchronized(lock) {
-                if (!released) samples = generated
+            if (released) return@execute
+            samples = Array(PITCH_COUNT) { index ->
+                synthesizePluck(pitchForScaleIndex(index)).copyOf(SAMPLE_FRAMES)
             }
+            for (slot in 0 until VOICE_COUNT) {
+                tracks[slot] = buildPersistentTrack(samples!![slot % PITCH_COUNT])
+            }
+            if (released) releaseAllTracksOnAudioThread()
         }
     }
 
     fun setEnabled(value: Boolean) {
         enabled = value
-        if (!value) stopVoicesLocked()
+        if (!value) enqueueStopAllVoices()
     }
 
     fun setActive(value: Boolean) {
         active = value
-        if (!value) stopVoicesLocked()
+        if (!value) enqueueStopAllVoices()
     }
 
     fun playColor(color: Color) {
-        if (!enabled || !active || released) return
+        if (!canPlay()) return
         val hsv = FloatArray(3)
         AndroidColor.colorToHSV(color.toArgb(), hsv)
-        playPentatonicChord(intArrayOf(pitchIndexForHue(hsv[0])))
+        enqueuePlay(intArrayOf(pitchIndexForHue(hsv[0])), isSingle = true)
     }
 
     fun playHarmony(colors: List<Color>, clickedIndex: Int = 0) {
-        if (!enabled || !active || released || colors.isEmpty()) return
-        val anchorHue = FloatArray(3).also { hsv ->
-            AndroidColor.colorToHSV(colors[clickedIndex.coerceIn(colors.indices)].toArgb(), hsv)
-        }[0]
-        val root = pitchIndexForHue(anchorHue)
+        if (!canPlay() || colors.isEmpty()) return
+        val hsv = FloatArray(3)
+        AndroidColor.colorToHSV(colors[clickedIndex.coerceIn(colors.indices)].toArgb(), hsv)
+        val root = pitchIndexForHue(hsv[0])
         val degrees = if (colors.size == 2) CHORD_TWO else CHORD_THREE
         val indices = IntArray(degrees.size) { (root + degrees[it]) % PITCH_COUNT }
-        playPentatonicChord(indices)
+        enqueuePlay(indices, isSingle = indices.size == 1)
     }
 
-    private fun playPentatonicChord(indices: IntArray) {
-        executor.execute {
-            synchronized(lock) {
-                if (released || !enabled || !active) return@execute
-                val generated = samples ?: return@execute
-                val readySlots = ArrayList<Int>(MAX_CHORD_VOICES)
-                for (pitchIndex in indices.take(MAX_CHORD_VOICES)) {
-                    val voiceSlot = nextVoice
-                    nextVoice = (nextVoice + 1) % VOICE_COUNT
-                    if (prepareVoiceLocked(voiceSlot, generated[pitchIndex.coerceIn(0 until PITCH_COUNT)])) {
-                        readySlots.add(voiceSlot)
-                    }
+    fun release() {
+        if (released) return
+        released = true
+        enabled = false
+        active = false
+        try {
+            executor.execute { releaseAllTracksOnAudioThread() }
+            executor.shutdown()
+        } catch (_: RejectedExecutionException) {
+            // 已关闭时首末次 release 任务会负责清理。
+        }
+    }
+
+    private fun canPlay(): Boolean = enabled && active && !released
+
+    private fun enqueueStopAllVoices() {
+        if (released) return
+        try {
+            executor.execute { stopAllVoicesOnAudioThread() }
+        } catch (_: RejectedExecutionException) {
+            // 页面释放期间拒绝新停止任务安全忽略。
+        }
+    }
+
+    private fun enqueuePlay(indices: IntArray, isSingle: Boolean) {
+        if (!canPlay()) return
+        if (executor.queue.size >= MAX_PENDING_TASKS) return
+        val pitchCount = indices.size.coerceAtMost(MAX_CHORD_VOICES)
+        val pitches = IntArray(pitchCount) { indices[it] }
+        val submittedAtMs = SystemClock.uptimeMillis()
+        try {
+            executor.execute {
+                if (!canPlay()) return@execute
+                if (isSingle && SystemClock.uptimeMillis() - submittedAtMs > STALE_SINGLE_TASK_MS) {
+                    return@execute
                 }
-                for (slot in readySlots) {
-                    val track = voices[slot] ?: continue
-                    try {
-                        track.play()
-                    } catch (_: RuntimeException) {
-                        if (voices[slot] === track) releaseVoiceLocked(slot)
-                    }
-                }
+                playOnAudioThread(pitches, isSingle)
+            }
+        } catch (_: RejectedExecutionException) {
+            // 释放与点击并发时不向已关闭池提交。
+        }
+    }
+
+    private fun playOnAudioThread(pitches: IntArray, isSingle: Boolean) {
+        val pcmSamples = samples ?: return
+        if (pitches.isEmpty()) return
+
+        if (isSingle) {
+            val bank = leastBusyBank()
+            val slot = leastBusySlotInBank(bank)
+            if (prepareVoiceOnAudioThread(slot, pcmSamples[pitches[0]])) {
+                playPreparedVoices(intArrayOf(slot), 1)
+            }
+            return
+        }
+
+        // 和弦严格轮流使用 bank A / bank B：连续两组和弦各占独立 3 个 voice，互不截断。
+        val bank = chordBankIndex
+        chordBankIndex = 1 - chordBankIndex
+        val preparedSlots = IntArray(MAX_CHORD_VOICES)
+        var preparedCount = 0
+        for (extraOffset in pitches.size until BANK_SIZE) {
+            stopVoiceOnAudioThread(bank * BANK_SIZE + extraOffset)
+        }
+        for (offset in pitches.indices) {
+            val pitchIndex = pitches[offset].coerceIn(0 until PITCH_COUNT)
+            val slot = bank * BANK_SIZE + offset
+            if (prepareVoiceOnAudioThread(slot, pcmSamples[pitchIndex])) {
+                preparedSlots[preparedCount++] = slot
+            }
+            if (!canPlay()) {
+                stopPreparedVoices(preparedSlots, preparedCount)
+                return
+            }
+        }
+        playPreparedVoices(preparedSlots, preparedCount)
+    }
+
+    private fun playPreparedVoices(preparedSlots: IntArray, preparedCount: Int) {
+        if (preparedCount == 0 || !canPlay()) {
+            stopPreparedVoices(preparedSlots, preparedCount)
+            return
+        }
+        val nowMs = SystemClock.uptimeMillis()
+        for (i in 0 until preparedCount) {
+            if (!canPlay()) {
+                stopPreparedVoices(preparedSlots, preparedCount)
+                return
+            }
+            val slot = preparedSlots[i]
+            val track = tracks[slot] ?: continue
+            try {
+                track.play()
+                busyUntilMs[slot] = nowMs + SOUND_DURATION_MS
+            } catch (_: RuntimeException) {
+                busyUntilMs[slot] = 0L
+                stopVoiceOnAudioThread(slot)
             }
         }
     }
 
-    private fun prepareVoiceLocked(slot: Int, pcm: ShortArray): Boolean {
-        releaseVoiceLocked(slot)
-        val track = runCatching {
+    private fun prepareVoiceOnAudioThread(slot: Int, pcm: ShortArray): Boolean {
+        val track = tracks[slot] ?: return false
+        stopVoiceOnAudioThread(slot)
+        if (!canPlay()) return false
+
+        return try {
+            if (track.state != AudioTrack.STATE_INITIALIZED) return false
+            val written = track.write(pcm, 0, SAMPLE_FRAMES)
+            if (written != SAMPLE_FRAMES || !canPlay()) return false
+            val reloadResult = track.reloadStaticData()
+            if (reloadResult < AudioTrack.SUCCESS || !canPlay()) return false
+            val positionResult = track.setPlaybackHeadPosition(0)
+            positionResult == AudioTrack.SUCCESS
+        } catch (_: RuntimeException) {
+            false
+        }
+    }
+
+    private fun leastBusyBank(): Int {
+        val nowMs = SystemClock.uptimeMillis()
+        fun busyCount(bank: Int): Int {
+            var count = 0
+            for (offset in 0 until BANK_SIZE) {
+                if (busyUntilMs[bank * BANK_SIZE + offset] > nowMs) count++
+            }
+            return count
+        }
+        val bankABusy = busyCount(0)
+        val bankBBusy = busyCount(1)
+        return when {
+            bankABusy < bankBBusy -> 0
+            bankBBusy < bankABusy -> 1
+            else -> {
+                val chosen = singleTieBank
+                singleTieBank = 1 - singleTieBank
+                chosen
+            }
+        }
+    }
+
+    private fun leastBusySlotInBank(bank: Int): Int {
+        val base = bank * BANK_SIZE
+        var bestSlot = base
+        var earliest = busyUntilMs[base]
+        for (offset in 1 until BANK_SIZE) {
+            val slot = base + offset
+            if (busyUntilMs[slot] < earliest) {
+                earliest = busyUntilMs[slot]
+                bestSlot = slot
+            }
+        }
+        return bestSlot
+    }
+
+    private fun buildPersistentTrack(initialPcm: ShortArray): AudioTrack? {
+        val track = try {
             AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
@@ -129,72 +271,62 @@ internal class ColorStageSound {
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .build()
                 )
-                .setBufferSizeInBytes(pcm.size * 2)
+                .setBufferSizeInBytes(SAMPLE_FRAMES * 2)
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
-        }.getOrNull() ?: return false
-
-        val prepared = runCatching {
-            if (track.state != AudioTrack.STATE_INITIALIZED) return@runCatching false
-            val written = track.write(pcm, 0, pcm.size)
-            if (written <= 0) return@runCatching false
-            track.setVolume(DEFAULT_VOLUME)
-            track.setPlaybackPositionUpdateListener(object : AudioTrack.OnPlaybackPositionUpdateListener {
-                override fun onMarkerReached(player: AudioTrack) {
-                    ignoreAudioFailure {
-                        executor.execute {
-                            synchronized(lock) {
-                                if (!released && voices[slot] === player) releaseVoiceLocked(slot)
-                            }
-                        }
-                    }
-                }
-
-                override fun onPeriodicNotification(player: AudioTrack) = Unit
-            })
-            track.setNotificationMarkerPosition(pcm.size)
-            true
-        }.getOrDefault(false)
-
-        if (prepared && !released && enabled && active) {
-            voices[slot] = track
-            return true
+        } catch (_: RuntimeException) {
+            return null
         }
-        ignoreAudioFailure { track.release() }
-        return false
+
+        val ready = try {
+            track.state == AudioTrack.STATE_INITIALIZED &&
+                track.write(initialPcm, 0, SAMPLE_FRAMES) == SAMPLE_FRAMES &&
+                track.reloadStaticData() >= AudioTrack.SUCCESS
+        } catch (_: RuntimeException) {
+            false
+        }
+        if (ready) {
+            try {
+                track.setVolume(DEFAULT_VOLUME)
+            } catch (_: RuntimeException) {
+            }
+            return track
+        }
+        try {
+            track.release()
+        } catch (_: RuntimeException) {
+        }
+        return null
     }
 
-    private fun ignoreAudioFailure(action: () -> Unit) {
+    private fun stopPreparedVoices(slots: IntArray, count: Int) {
+        for (i in 0 until count) stopVoiceOnAudioThread(slots[i])
+    }
+
+    private fun stopAllVoicesOnAudioThread() {
+        for (slot in 0 until VOICE_COUNT) stopVoiceOnAudioThread(slot)
+    }
+
+    private fun stopVoiceOnAudioThread(slot: Int) {
+        busyUntilMs[slot] = 0L
+        val track = tracks[slot] ?: return
         try {
-            action()
+            track.stop()
         } catch (_: RuntimeException) {
         }
     }
 
-    private fun stopVoicesLocked() {
-        synchronized(lock) {
-            if (released) return
-            for (slot in voices.indices) releaseVoiceLocked(slot)
+    private fun releaseAllTracksOnAudioThread() {
+        for (slot in 0 until VOICE_COUNT) {
+            stopVoiceOnAudioThread(slot)
+            val track = tracks[slot] ?: continue
+            tracks[slot] = null
+            try {
+                track.release()
+            } catch (_: RuntimeException) {
+            }
         }
-    }
-
-    private fun releaseVoiceLocked(slot: Int) {
-        val track = voices[slot] ?: return
-        voices[slot] = null
-        ignoreAudioFailure { track.setPlaybackPositionUpdateListener(null) }
-        ignoreAudioFailure { track.stop() }
-        ignoreAudioFailure { track.release() }
-    }
-
-    fun release() {
-        synchronized(lock) {
-            if (released) return
-            released = true
-            enabled = false
-            active = false
-            for (slot in voices.indices) releaseVoiceLocked(slot)
-        }
-        executor.shutdown()
+        busyUntilMs.fill(0L)
     }
 
     private fun pitchIndexForHue(hue: Float): Int {
@@ -206,19 +338,18 @@ internal class ColorStageSound {
         val octave = index / PENTATONIC_OFFSETS.size
         val degree = index % PENTATONIC_OFFSETS.size
         val midi = BASE_MIDI + octave * 12 + PENTATONIC_OFFSETS[degree]
-        return 440.0 * (midi - 69).toDouble().let { 2.0.pow(it / 12.0) }
+        return 440.0 * 2.0.pow((midi - 69).toDouble() / 12.0)
     }
 
     private fun synthesizePluck(frequencyHz: Double): ShortArray {
-        val sampleCount = (SAMPLE_RATE * DURATION_SECONDS).toInt()
+        val sampleCount = SAMPLE_FRAMES
         val attackSamples = (SAMPLE_RATE * 0.004).toInt()
         val pcm = ShortArray(sampleCount)
         val omega = 2.0 * PI * frequencyHz / SAMPLE_RATE
         for (i in 0 until sampleCount) {
             val t = i.toDouble() / SAMPLE_RATE
             val envelope = if (i < attackSamples) {
-                val progress = i.toDouble() / attackSamples
-                sin(progress * PI * 0.5)
+                sin(i.toDouble() / attackSamples * PI * 0.5)
             } else {
                 1.0
             }
@@ -234,12 +365,16 @@ internal class ColorStageSound {
 
     companion object {
         private const val SAMPLE_RATE = 44100
-        private const val VOICE_COUNT = 4
+        private const val SAMPLE_FRAMES = 10584
+        private const val SOUND_DURATION_MS = 240L
+        private const val STALE_SINGLE_TASK_MS = 120L
+        private const val MAX_PENDING_TASKS = 8
+        private const val BANK_SIZE = 3
+        private const val VOICE_COUNT = 6
         private const val MAX_CHORD_VOICES = 3
         private const val PITCH_COUNT = 15
         private const val BASE_MIDI = 48
         private const val DEFAULT_VOLUME = 0.17f
-        private const val DURATION_SECONDS = 0.24
         private val PENTATONIC_OFFSETS = intArrayOf(0, 2, 4, 6, 9)
         private val CHORD_TWO = intArrayOf(0, 2)
         private val CHORD_THREE = intArrayOf(0, 2, 4)

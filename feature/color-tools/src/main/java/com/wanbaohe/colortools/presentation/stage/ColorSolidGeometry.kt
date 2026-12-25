@@ -38,10 +38,17 @@ internal class ColorSolidMesh(
     val positions: FloatArray,
     val normals: FloatArray,
     val baseColors: IntArray,
-    val triangles: IntArray
+    val triangles: IntArray,
+    val faceNormals: FloatArray
 ) {
     val vertexCount: Int = positions.size / 3
     val triangleCount: Int = triangles.size / 3
+
+    init {
+        check(normals.size == positions.size)
+        check(baseColors.size == vertexCount)
+        check(faceNormals.size == triangles.size)
+    }
 }
 
 internal object ColorSolidGeometry {
@@ -95,6 +102,21 @@ internal object ColorSolidGeometry {
 
     fun centerYPx(heightPx: Float, topReservePx: Float, bottomReservePx: Float): Float =
         (topReservePx + heightPx - bottomReservePx) * 0.5f
+
+    fun isCompactStageHeight(heightPx: Float, density: Float): Boolean =
+        heightPx > 0f && heightPx < 185f * density
+
+    fun topReserveForHeight(heightPx: Float, density: Float): Float = when {
+        heightPx >= 185f * density -> 52f * density
+        heightPx < 130f * density -> (heightPx * 0.25f).coerceIn(18f * density, 30f * density)
+        else -> (heightPx * 0.28f).coerceIn(30f * density, 38f * density)
+    }
+
+    fun bottomReserveForHeight(heightPx: Float, density: Float): Float = when {
+        heightPx >= 185f * density -> 56f * density
+        heightPx < 130f * density -> (heightPx * 0.12f).coerceIn(10f * density, 16f * density)
+        else -> (heightPx * 0.12f).coerceIn(14f * density, 20f * density)
+    }
 
     /**
      * 返回 [hitX, hitY, hitZ, hue, saturation, valueOrLightness]；未命中色体返回 null。
@@ -328,21 +350,12 @@ internal object ColorSolidGeometry {
             for (ring in 0 until HSL_CONE_RINGS - 1) {
                 for (segment in 0 until SEGMENTS) {
                     val next = (segment + 1) % SEGMENTS
-                    if (upper) {
-                        builder.quad(
-                            rings[ring][segment],
-                            rings[ring][next],
-                            rings[ring + 1][next],
-                            rings[ring + 1][segment]
-                        )
-                    } else {
-                        builder.quad(
-                            rings[ring][segment],
-                            rings[ring + 1][segment],
-                            rings[ring + 1][next],
-                            rings[ring][next]
-                        )
-                    }
+                    builder.quad(
+                        rings[ring][segment],
+                        rings[ring][next],
+                        rings[ring + 1][next],
+                        rings[ring + 1][segment]
+                    )
                 }
             }
             val apexLightness = if (upper) 1f else 0f
@@ -452,6 +465,7 @@ internal object ColorSolidGeometry {
         private val normals = ArrayList<Float>()
         private val colors = ArrayList<Int>()
         private val triangles = ArrayList<Int>()
+        private val faceNormals = ArrayList<Float>()
         private var vertexCount = 0
 
         fun vertex(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float, color: Int): Int {
@@ -465,10 +479,45 @@ internal object ColorSolidGeometry {
             return vertexCount++
         }
 
-        fun tri(a: Int, b: Int, c: Int) {
+        fun tri(a: Int, bIn: Int, cIn: Int) {
+            val pA = a * 3
+            val pB = bIn * 3
+            val pC = cIn * 3
+            val ax = positions[pA]
+            val ay = positions[pA + 1]
+            val az = positions[pA + 2]
+            val ux = positions[pB] - ax
+            val uy = positions[pB + 1] - ay
+            val uz = positions[pB + 2] - az
+            val vx = positions[pC] - ax
+            val vy = positions[pC + 1] - ay
+            val vz = positions[pC + 2] - az
+
+            var nx = uy * vz - uz * vy
+            var ny = uz * vx - ux * vz
+            var nz = ux * vy - uy * vx
+            val centerX = (ax + positions[pB] + positions[pC]) / 3f
+            val centerY = (ay + positions[pB + 1] + positions[pC + 1]) / 3f
+            val centerZ = (az + positions[pB + 2] + positions[pC + 2]) / 3f
+            var b = bIn
+            var c = cIn
+            val outwardDot = nx * centerX + ny * centerY + nz * centerZ
+            if (outwardDot < 0f) {
+                b = cIn
+                c = bIn
+                nx = -nx
+                ny = -ny
+                nz = -nz
+            }
+            val length = sqrt(nx * nx + ny * ny + nz * nz)
+            require(abs(outwardDot) > 1e-8f && length > 1e-8f)
+            require(centerX * centerX + centerY * centerY + centerZ * centerZ > 1e-10f)
             triangles.add(a)
             triangles.add(b)
             triangles.add(c)
+            faceNormals.add(nx / length)
+            faceNormals.add(ny / length)
+            faceNormals.add(nz / length)
         }
 
         fun quad(a: Int, b: Int, c: Int, d: Int) {
@@ -480,7 +529,8 @@ internal object ColorSolidGeometry {
             positions = positions.toFloatArray(),
             normals = normals.toFloatArray(),
             baseColors = colors.toIntArray(),
-            triangles = triangles.toIntArray()
+            triangles = triangles.toIntArray(),
+            faceNormals = faceNormals.toFloatArray()
         )
     }
 }

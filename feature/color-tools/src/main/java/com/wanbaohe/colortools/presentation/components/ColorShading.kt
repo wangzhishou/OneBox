@@ -58,6 +58,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
@@ -69,12 +70,19 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.colortools.presentation.audio.ColorStageSound
+import com.wanbaohe.core.ui.theme.blend
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 
 /** 色彩学中性灰（约 56% 明度），用于向基色混入生成 Tone（色调）阶梯 */
 private val NeutralToneGray = Color(0xFF8E918F)
+
+private class ShadingEmissionTracker {
+    var lastLocalArgb: Int? = null
+}
+
+private class ShadingAnchorHolder(var color: Color)
 
 @Composable
 internal fun ColorShading(
@@ -84,22 +92,39 @@ internal fun ColorShading(
     sound: ColorStageSound
 ) {
     var shadingVariation by rememberSaveable { mutableIntStateOf(5) }
-    val shadingColumns = remember(selectedColor, shadingVariation) {
+    var bandAnchorColor by remember { mutableStateOf(selectedColor) }
+    val emissionTracker = remember { ShadingEmissionTracker() }
+
+    LaunchedEffect(selectedColor) {
+        val lastLocalArgb = emissionTracker.lastLocalArgb
+        if (lastLocalArgb == null || selectedColor.toArgb() != lastLocalArgb) {
+            bandAnchorColor = selectedColor
+            emissionTracker.lastLocalArgb = null
+        }
+    }
+
+    val onLocalColorChange: (Color) -> Unit = { color ->
+        emissionTracker.lastLocalArgb = color.toArgb()
+        onSelectColor(color)
+    }
+
+    // 只随外部锚点或数量变化重建；本带拖动/点按输出的 selectedColor 不参与色带重算。
+    val shadingColumns = remember(bandAnchorColor, shadingVariation) {
         listOf(
             CoreR.string.tints to ColorSpaceConverter.mixColors(
-                base = selectedColor,
+                base = bandAnchorColor,
                 target = Color.White,
                 variations = shadingVariation,
                 maxPercent = 0.8f
             ),
             CoreR.string.tones to ColorSpaceConverter.mixColors(
-                base = selectedColor,
+                base = bandAnchorColor,
                 target = NeutralToneGray,
                 variations = shadingVariation,
                 maxPercent = 0.9f
             ),
             CoreR.string.shades to ColorSpaceConverter.mixColors(
-                base = selectedColor,
+                base = bandAnchorColor,
                 target = Color.Black,
                 variations = shadingVariation,
                 maxPercent = 0.9f
@@ -150,9 +175,9 @@ internal fun ColorShading(
             ) {
                 ShadingBand(
                     title = stringResource(titleRes),
+                    anchorColor = bandAnchorColor,
                     colors = colors,
-                    selectedColor = selectedColor,
-                    onSelectColor = onSelectColor,
+                    onLocalColorChange = onLocalColorChange,
                     sound = sound,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -166,27 +191,39 @@ internal fun ColorShading(
 @Composable
 private fun ShadingBand(
     title: String,
+    anchorColor: Color,
     colors: List<Color>,
-    selectedColor: Color,
-    onSelectColor: (Color) -> Unit,
+    onLocalColorChange: (Color) -> Unit,
     sound: ColorStageSound,
     modifier: Modifier = Modifier
 ) {
-    var activeFraction by remember(title) { mutableFloatStateOf(0f) }
-    var lastLocalColor by remember(title) { mutableStateOf<Color?>(null) }
-    var currentBandColor by remember { mutableStateOf(colors.first()) }
-    var isDragging by remember { mutableStateOf(false) }
-    var frozenColors by remember { mutableStateOf(colors) }
-    val displayColors = if (isDragging) frozenColors else colors
-    val latestColors by rememberUpdatedState(displayColors)
-    val brush = remember(displayColors) { Brush.horizontalGradient(displayColors) }
+    val initialFraction = remember(title) { closestColorFraction(anchorColor, colors) }
+    var activeFraction by remember(title) { mutableFloatStateOf(initialFraction) }
+    var currentBandColor by remember(title) {
+        mutableStateOf(sampleBandColor(initialFraction, colors))
+    }
+    val anchorHolder = remember { ShadingAnchorHolder(anchorColor) }
+    val latestColors by rememberUpdatedState(colors)
+    val latestOnColorChange by rememberUpdatedState(onLocalColorChange)
+    val brush = remember(colors) { Brush.horizontalGradient(colors) }
 
-    LaunchedEffect(selectedColor, colors, isDragging) {
-        if (!isDragging && lastLocalColor != selectedColor) {
-            val fraction = closestColorFraction(selectedColor, colors)
+    LaunchedEffect(colors, anchorColor) {
+        if (anchorHolder.color.toArgb() != anchorColor.toArgb()) {
+            val fraction = closestColorFraction(anchorColor, colors)
+            anchorHolder.color = anchorColor
             activeFraction = fraction
             currentBandColor = sampleBandColor(fraction, colors)
+        } else {
+            currentBandColor = sampleBandColor(activeFraction, colors)
         }
+    }
+
+    fun applyLocalFraction(rawFraction: Float) {
+        val fraction = rawFraction.coerceIn(0f, 1f)
+        val color = sampleBandColor(fraction, latestColors)
+        activeFraction = fraction
+        currentBandColor = color
+        latestOnColorChange(color)
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -223,33 +260,17 @@ private fun ShadingBand(
                         .pointerInput(Unit) {
                             detectTapGestures { offset ->
                                 val fraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
-                                val color = sampleBandColor(fraction, latestColors)
-                                activeFraction = fraction
-                                currentBandColor = color
-                                lastLocalColor = color
-                                onSelectColor(color)
-                                sound.playColor(color)
+                                applyLocalFraction(fraction)
+                                sound.playColor(currentBandColor)
                             }
                         }
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
-                                onDragStart = {
-                                    frozenColors = latestColors
-                                    isDragging = true
-                                },
-                                onDragEnd = {
-                                    isDragging = false
-                                    sound.playColor(currentBandColor)
-                                },
-                                onDragCancel = { isDragging = false },
+                                onDragEnd = { sound.playColor(currentBandColor) },
                                 onHorizontalDrag = { change, _ ->
                                     change.consume()
                                     val fraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
-                                    val color = sampleBandColor(fraction, latestColors)
-                                    activeFraction = fraction
-                                    currentBandColor = color
-                                    lastLocalColor = color
-                                    onSelectColor(color)
+                                    applyLocalFraction(fraction)
                                 }
                             )
                         }
@@ -288,33 +309,41 @@ private fun ShadingBand(
 
 private fun sampleBandColor(fraction: Float, colors: List<Color>): Color {
     val clamped = fraction.coerceIn(0f, 1f)
+    if (colors.isEmpty()) return Color.Unspecified
     if (colors.size <= 1) return colors.first()
     val scaled = clamped * (colors.size - 1)
     val leftIndex = scaled.toInt().coerceIn(0, colors.size - 2)
-    val localFraction = scaled - leftIndex
-    val left = colors[leftIndex]
-    val right = colors[leftIndex + 1]
-    return Color(
-        red = left.red + (right.red - left.red) * localFraction,
-        green = left.green + (right.green - left.green) * localFraction,
-        blue = left.blue + (right.blue - left.blue) * localFraction,
-        alpha = 1f
-    )
+    val localFraction = (scaled - leftIndex).coerceIn(0f, 1f)
+    return colors[leftIndex].blend(colors[leftIndex + 1], localFraction)
 }
 
 private fun closestColorFraction(target: Color, colors: List<Color>): Float {
     if (colors.size <= 1) return 0f
-    var bestIndex = 0
+    var bestFraction = 0f
     var bestDistance = Float.MAX_VALUE
-    colors.forEachIndexed { index, color ->
-        val dr = target.red - color.red
-        val dg = target.green - color.green
-        val db = target.blue - color.blue
-        val distance = dr * dr + dg * dg + db * db
+    for (index in 0 until colors.size - 1) {
+        val start = colors[index]
+        val end = colors[index + 1]
+        val dr = end.red - start.red
+        val dg = end.green - start.green
+        val db = end.blue - start.blue
+        val lengthSquared = dr * dr + dg * dg + db * db
+        val projection = if (lengthSquared > 1e-10f) {
+            val tr = target.red - start.red
+            val tg = target.green - start.green
+            val tb = target.blue - start.blue
+            ((tr * dr + tg * dg + tb * db) / lengthSquared).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+        val er = target.red - (start.red + dr * projection)
+        val eg = target.green - (start.green + dg * projection)
+        val eb = target.blue - (start.blue + db * projection)
+        val distance = er * er + eg * eg + eb * eb
         if (distance < bestDistance) {
             bestDistance = distance
-            bestIndex = index
+            bestFraction = (index + projection) / (colors.size - 1)
         }
     }
-    return bestIndex.toFloat() / (colors.size - 1)
+    return bestFraction.coerceIn(0f, 1f)
 }

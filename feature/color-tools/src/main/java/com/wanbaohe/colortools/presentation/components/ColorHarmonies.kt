@@ -41,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -100,9 +99,13 @@ internal fun ColorHarmonies(
     var selectedHarmony by rememberSaveable {
         mutableStateOf(HarmonyType.TRIADIC)
     }
-    var activeNodeIndex by rememberSaveable { mutableIntStateOf(0) }
     val harmonies = remember(selectedColor, selectedHarmony) {
         ColorSpaceConverter.applyHarmony(selectedColor, selectedHarmony)
+    }
+    // applyHarmony 的偏移首项恒为 0：点第 i 色后它成为新列表 Base(0)，且绝对色相角不变。
+    // 按颜色匹配高亮索引，既跟随实际点中的颜色，也保持色轮上的原空间位置。
+    val highlightedNodeIndex = remember(harmonies, selectedColor) {
+        findHarmonyColorIndex(harmonies, selectedColor)
     }
     val seedRole = stringResource(CoreR.string.ui_color_stage_seed_role)
     val roleLabels = remember(selectedHarmony, seedRole) {
@@ -118,10 +121,7 @@ internal fun ColorHarmonies(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         DataSelector(
             value = selectedHarmony,
-            onValueChange = {
-                selectedHarmony = it
-                activeNodeIndex = 0
-            },
+            onValueChange = { selectedHarmony = it },
             entries = HarmonyType.entries,
             title = null,
             titleIcon = null,
@@ -169,9 +169,8 @@ internal fun ColorHarmonies(
             HarmonyWheel(
                 harmonies = harmonies,
                 selectedColor = selectedColor,
-                activeNodeIndex = activeNodeIndex,
+                activeNodeIndex = highlightedNodeIndex,
                 onNodeClick = { index ->
-                    activeNodeIndex = 0
                     sound.playHarmony(harmonies, clickedIndex = index)
                     onSelectColor(harmonies[index])
                 },
@@ -189,7 +188,6 @@ internal fun ColorHarmonies(
             colors = harmonies,
             roleLabels = roleLabels,
             onColorClick = { color, index ->
-                activeNodeIndex = 0
                 sound.playHarmony(harmonies, clickedIndex = index)
                 onSelectColor(color)
             },
@@ -200,9 +198,29 @@ internal fun ColorHarmonies(
                 )
             },
             playCustomSound = true,
-            highlightedIndex = activeNodeIndex
+            highlightedIndex = highlightedNodeIndex
         )
     }
+}
+
+private fun findHarmonyColorIndex(harmonies: List<Color>, target: Color): Int {
+    val targetArgb = target.toArgb()
+    val exactIndex = harmonies.indexOfFirst { it.toArgb() == targetArgb }
+    if (exactIndex >= 0) return exactIndex
+    if (harmonies.isEmpty()) return 0
+    var bestIndex = 0
+    var bestDistance = Float.MAX_VALUE
+    harmonies.forEachIndexed { index, color ->
+        val dr = color.red - target.red
+        val dg = color.green - target.green
+        val db = color.blue - target.blue
+        val distance = dr * dr + dg * dg + db * db
+        if (distance < bestDistance) {
+            bestDistance = distance
+            bestIndex = index
+        }
+    }
+    return bestIndex
 }
 
 @Composable

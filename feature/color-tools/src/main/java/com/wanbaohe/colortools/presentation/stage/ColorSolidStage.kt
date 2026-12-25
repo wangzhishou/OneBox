@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +66,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.SoundEffectOnInteraction
@@ -87,7 +89,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.colortools.presentation.audio.ColorStageSound
 import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -111,7 +112,6 @@ private class InertiaJobHolder {
 
 private class SolidFrameBuffers(mesh: ColorSolidMesh) {
     val screenPositions = FloatArray(mesh.vertexCount * 2)
-    val normalZ = FloatArray(mesh.vertexCount)
     val litColors = IntArray(mesh.vertexCount)
     val visibleIndices = ShortArray(mesh.triangles.size)
     val baseRed = IntArray(mesh.vertexCount)
@@ -119,6 +119,8 @@ private class SolidFrameBuffers(mesh: ColorSolidMesh) {
     val baseBlue = IntArray(mesh.vertexCount)
 
     init {
+        check(screenPositions.size == mesh.vertexCount * 2)
+        check(litColors.size == mesh.vertexCount)
         for (i in 0 until mesh.vertexCount) {
             val color = mesh.baseColors[i]
             baseRed[i] = (color ushr 16) and 0xFF
@@ -132,7 +134,7 @@ private class SolidMeshRenderer(
     val mesh: ColorSolidMesh
 ) {
     val buffers = SolidFrameBuffers(mesh)
-    val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+    val paint = AndroidPaint().apply {
         color = android.graphics.Color.WHITE
         style = AndroidPaint.Style.FILL
     }
@@ -164,8 +166,13 @@ internal fun ColorSolidStage(
     val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 7f)) }
 
     val density = LocalDensity.current
-    val topReservePx = with(density) { 52.dp.toPx() }
-    val bottomReservePx = with(density) { 70.dp.toPx() }
+    val densityValue = density.density
+    var canvasHeightPx by remember { mutableFloatStateOf(0f) }
+    val isCompactStage by remember(densityValue) {
+        derivedStateOf {
+            ColorSolidGeometry.isCompactStageHeight(canvasHeightPx, densityValue)
+        }
+    }
     val floorStrokeWidth = with(density) { 1.dp.toPx() }
     val dashStrokeWidth = with(density) { 1.5.dp.toPx() }
 
@@ -213,7 +220,8 @@ internal fun ColorSolidStage(
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(mode, topReservePx, bottomReservePx) {
+                    .onSizeChanged { canvasHeightPx = it.height.toFloat() }
+                    .pointerInput(mode, densityValue) {
                         awaitEachGesture {
                             inertiaHolder.job?.cancel()
                             val down = awaitFirstDown(requireUnconsumed = false)
@@ -269,6 +277,15 @@ internal fun ColorSolidStage(
                                         ?.position
                                         ?: down.position
                                     if (!multiTouch && totalPanDistance <= touchSlop) {
+                                        val canvasHeightPxLocal = size.height.toFloat()
+                                        val topReservePx = ColorSolidGeometry.topReserveForHeight(
+                                            canvasHeightPxLocal,
+                                            densityValue
+                                        )
+                                        val bottomReservePx = ColorSolidGeometry.bottomReserveForHeight(
+                                            canvasHeightPxLocal,
+                                            densityValue
+                                        )
                                         val hit = ColorSolidGeometry.pick(
                                             screenX = endPosition.x,
                                             screenY = endPosition.y,
@@ -346,6 +363,8 @@ internal fun ColorSolidStage(
                 val sy = sin(yawRad).toFloat()
                 val cp = cos(pitchRad).toFloat()
                 val sp = sin(pitchRad).toFloat()
+                val topReservePx = ColorSolidGeometry.topReserveForHeight(height, densityValue)
+                val bottomReservePx = ColorSolidGeometry.bottomReserveForHeight(height, densityValue)
                 val scale = ColorSolidGeometry.scaleFor(
                     width,
                     height,
@@ -395,7 +414,6 @@ internal fun ColorSolidStage(
                 val positions = mesh.positions
                 val normals = mesh.normals
                 val screenPositions = renderer.buffers.screenPositions
-                val normalZ = renderer.buffers.normalZ
                 val litColors = renderer.buffers.litColors
 
                 for (vertex in 0 until mesh.vertexCount) {
@@ -418,7 +436,6 @@ internal fun ColorSolidStage(
                     val nz1 = -sy * nx + cy * nz
                     val nyView = cp * ny - sp * nz1
                     val nzView = sp * ny + cp * nz1
-                    normalZ[vertex] = nzView
 
                     val diffuse = (nx1 * -0.351f + nyView * 0.482f + nzView * 0.803f)
                         .coerceIn(0f, 1f)
@@ -431,22 +448,29 @@ internal fun ColorSolidStage(
 
                 var visibleIndexCount = 0
                 val triangles = mesh.triangles
+                val faceNormals = mesh.faceNormals
                 val visibleIndices = renderer.buffers.visibleIndices
                 for (triangle in 0 until mesh.triangleCount) {
-                    val indexOffset = triangle * 3
-                    val a = triangles[indexOffset]
-                    val b = triangles[indexOffset + 1]
-                    val c = triangles[indexOffset + 2]
-                    if (normalZ[a] + normalZ[b] + normalZ[c] > 0f) {
-                        visibleIndices[visibleIndexCount++] = a.toShort()
-                        visibleIndices[visibleIndexCount++] = b.toShort()
-                        visibleIndices[visibleIndexCount++] = c.toShort()
+                    val faceOffset = triangle * 3
+                    val fnx = faceNormals[faceOffset]
+                    val fny = faceNormals[faceOffset + 1]
+                    val fnz = faceNormals[faceOffset + 2]
+                    val nz1 = -sy * fnx + cy * fnz
+                    val rotatedNormalZ = sp * fny + cp * nz1
+                    if (rotatedNormalZ > 0f) {
+                        val indexOffset = triangle * 3
+                        visibleIndices[visibleIndexCount] = triangles[indexOffset].toShort()
+                        visibleIndices[visibleIndexCount + 1] = triangles[indexOffset + 1].toShort()
+                        visibleIndices[visibleIndexCount + 2] = triangles[indexOffset + 2].toShort()
+                        visibleIndexCount += 3
                     }
                 }
+                check(visibleIndexCount % 3 == 0)
 
+                // AOSP drawVertices 第 2 参是 verts 的 float 元素个数，内部按 >> 1 还原逻辑顶点数。
                 drawContext.canvas.nativeCanvas.drawVertices(
                     AndroidCanvas.VertexMode.TRIANGLES,
-                    mesh.vertexCount,
+                    screenPositions.size,
                     screenPositions,
                     0,
                     null,
@@ -552,101 +576,167 @@ internal fun ColorSolidStage(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            val hsvLabel = stringResource(CoreR.string.hsv)
-            val hslLabel = stringResource(CoreR.string.ui_color_stage_hsl)
-            val hsvDescription = stringResource(CoreR.string.ui_color_stage_hsv_cylinder)
-            val hslDescription = stringResource(CoreR.string.ui_color_stage_hsl_double_cone)
-            GlassSegmentedButtonRow(
-                options = modes,
-                selectedOption = mode,
-                onOptionSelected = { mode = it },
-                modifier = Modifier.weight(1f),
-                label = { item ->
-                    val isHsv = item == ColorSolidMode.HSV_CYLINDER
-                    Text(
-                        text = if (isHsv) hsvLabel else hslLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        modifier = Modifier.semantics {
-                            contentDescription = if (isHsv) hsvDescription else hslDescription
-                        }
-                    )
-                },
-                buttonHeight = 32.dp,
-                rowStyle = GlassStyle.Medium,
-                selectedStyle = GlassStyle.Medium,
-                rowBorderWidth = 0.dp,
-                buttonBorderWidth = 0.dp
-            )
-            GlassIconButton(
-                onClick = { soundEnabled = !soundEnabled },
-                modifier = Modifier.size(36.dp),
-                style = GlassStyle.Medium,
-                glassBorderWidth = 0.dp
-            ) {
-                Icon(
-                    imageVector = if (soundEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
-                    contentDescription = stringResource(
-                        if (soundEnabled) CoreR.string.ui_color_stage_sound_on
-                        else CoreR.string.ui_color_stage_sound_off
-                    ),
-                    modifier = Modifier.size(19.dp)
-                )
-            }
-        }
-
+        val hsvLabel = stringResource(CoreR.string.hsv)
+        val hslLabel = stringResource(CoreR.string.ui_color_stage_hsl)
+        val soundIcon = if (soundEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff
+        val soundDescription = stringResource(
+            if (soundEnabled) CoreR.string.ui_color_stage_sound_on
+            else CoreR.string.ui_color_stage_sound_off
+        )
         val hexText = ColorSpaceConverter.formatHexWithAlpha(selectedColor)
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = stringResource(CoreR.string.ui_color_stage_gesture_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            GlassSurface(
-                onClick = {
-                    Clipboard.copy(
-                        text = hexText,
-                        message = CoreR.string.color_copied
-                    )
-                },
-                shape = CircleShape,
-                style = GlassStyle.Medium,
-                borderWidth = 0.dp
+
+        if (isCompactStage) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
-                        text = hexText,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Icon(
-                        imageVector = Icons.Outlined.LineCopy,
-                        contentDescription = stringResource(CoreR.string.copy),
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    listOf(
+                        ColorSolidMode.HSV_CYLINDER to hsvLabel,
+                        ColorSolidMode.HSL_DOUBLE_CONE to hslLabel
+                    ).forEach { (item, label) ->
+                        GlassSurface(
+                            onClick = { mode = item },
+                            modifier = Modifier.weight(1f),
+                            shape = CircleShape,
+                            style = if (mode == item) GlassStyle.Medium else GlassStyle.Thin,
+                            borderWidth = 0.dp
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+                GlassSurface(
+                    onClick = { soundEnabled = !soundEnabled },
+                    modifier = Modifier.size(28.dp),
+                    shape = CircleShape,
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = soundIcon,
+                            contentDescription = soundDescription,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                }
+            }
+            Text(
+                text = hexText,
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 3.dp)
+            )
+        } else {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val hsvDescription = stringResource(CoreR.string.ui_color_stage_hsv_cylinder)
+                val hslDescription = stringResource(CoreR.string.ui_color_stage_hsl_double_cone)
+                GlassSegmentedButtonRow(
+                    options = modes,
+                    selectedOption = mode,
+                    onOptionSelected = { mode = it },
+                    modifier = Modifier.weight(1f),
+                    label = { item ->
+                        val isHsv = item == ColorSolidMode.HSV_CYLINDER
+                        Text(
+                            text = if (isHsv) hsvLabel else hslLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            modifier = Modifier.semantics {
+                                contentDescription = if (isHsv) hsvDescription else hslDescription
+                            }
+                        )
+                    },
+                    buttonHeight = 32.dp,
+                    rowStyle = GlassStyle.Medium,
+                    selectedStyle = GlassStyle.Medium,
+                    rowBorderWidth = 0.dp,
+                    buttonBorderWidth = 0.dp
+                )
+                GlassSurface(
+                    onClick = { soundEnabled = !soundEnabled },
+                    modifier = Modifier.size(36.dp),
+                    shape = CircleShape,
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = soundIcon,
+                            contentDescription = soundDescription,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    text = stringResource(CoreR.string.ui_color_stage_gesture_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                GlassSurface(
+                    onClick = {
+                        Clipboard.copy(
+                            text = hexText,
+                            message = CoreR.string.color_copied
+                        )
+                    },
+                    shape = CircleShape,
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = hexText,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Icon(
+                            imageVector = Icons.Outlined.LineCopy,
+                            contentDescription = stringResource(CoreR.string.copy),
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
@@ -60,8 +59,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.theme.AppHeightMode
-import com.shifenmiao.theme.AppTheme
 import com.t8rin.dynamic.theme.ColorTuple
 import com.t8rin.dynamic.theme.LocalDynamicThemeState
 import com.t8rin.imagetoolbox.core.domain.model.ColorPalette
@@ -243,19 +240,15 @@ fun ColorToolsContent(
         }
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isWideLayout = maxWidth >= 840.dp || (maxWidth >= 600.dp && maxHeight < 600.dp)
-            if (isWideLayout) {
-                val panelWidth = when {
-                    maxWidth >= 1180.dp -> 440.dp
-                    maxWidth >= 900.dp -> 420.dp
-                    else -> 380.dp
-                }
+            val sidePanelWidth = if (maxWidth >= 960.dp) 340.dp else 300.dp
+            val useSidePanel = maxWidth >= 680.dp && (maxWidth - sidePanelWidth) >= 360.dp
+            if (useSidePanel) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .padding(start = 12.dp, top = 10.dp, bottom = 10.dp)
+                            .padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 10.dp)
                     ) {
                         ColorSolidStage(
                             selectedColor = selectedColor,
@@ -266,9 +259,9 @@ fun ColorToolsContent(
                     }
                     Box(
                         modifier = Modifier
-                            .width(panelWidth)
+                            .width(sidePanelWidth)
                             .fillMaxHeight()
-                            .padding(end = 12.dp, start = 4.dp, top = 10.dp, bottom = 10.dp)
+                            .padding(start = 4.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
                     ) {
                         GlassSurface(
                             modifier = Modifier.fillMaxSize(),
@@ -291,18 +284,12 @@ fun ColorToolsContent(
                     }
                 }
             } else {
-                val profile = AppTheme.uiProfile
-                val stageHeight = when {
-                    maxHeight < 560.dp -> 220.dp
-                    profile.heightMode == AppHeightMode.Compact -> 256.dp
-                    else -> 300.dp
-                }
                 Column(modifier = Modifier.fillMaxSize()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(stageHeight + 14.dp)
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .weight(0.36f)
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         ColorSolidStage(
                             selectedColor = selectedColor,
@@ -313,8 +300,8 @@ fun ColorToolsContent(
                     }
                     Box(
                         modifier = Modifier
-                            .weight(1f)
                             .fillMaxWidth()
+                            .weight(0.64f)
                     ) {
                         ColorToolTabContent(
                             tab = selectedTab,

@@ -24,9 +24,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,25 +81,24 @@ internal fun ColorSwatchGrid(
         val itemWidth = ((maxWidth - spacing * (columns - 1)) / columns.toFloat())
             .coerceAtLeast(72.dp)
 
-        SoundEffectOnInteraction(enabled = !playCustomSound) {
-            FlexBox(
-                modifier = Modifier.fillMaxWidth(),
-                config = {
-                    wrap(FlexWrap.Wrap)
-                    columnGap(spacing)
-                    rowGap(spacing)
-                }
-            ) {
-                colors.forEachIndexed { index, color ->
-                    ColorSwatchCard(
-                        color = color,
-                        roleLabel = roleLabels.getOrElse(index) { "" },
-                        highlighted = highlightedIndex == index,
-                        onClick = { onColorClick(color, index) },
-                        onCopy = { onCopyColor(color) },
-                        modifier = Modifier.width(itemWidth)
-                    )
-                }
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                columnGap(spacing)
+                rowGap(spacing)
+            }
+        ) {
+            colors.forEachIndexed { index, color ->
+                ColorSwatchCard(
+                    color = color,
+                    roleLabel = roleLabels.getOrElse(index) { "" },
+                    highlighted = highlightedIndex == index,
+                    playCustomSound = playCustomSound,
+                    onClick = { onColorClick(color, index) },
+                    onCopy = { onCopyColor(color) },
+                    modifier = Modifier.width(itemWidth)
+                )
             }
         }
     }
@@ -110,6 +109,7 @@ private fun ColorSwatchCard(
     color: Color,
     roleLabel: String,
     highlighted: Boolean,
+    playCustomSound: Boolean,
     onClick: () -> Unit,
     onCopy: () -> Unit,
     modifier: Modifier = Modifier
@@ -123,64 +123,71 @@ private fun ColorSwatchCard(
     }
     val hex = remember(color) { ColorSpaceConverter.formatHexWithAlpha(color) }
 
-    Column(
+    Box(
         modifier = modifier
-            .heightIn(min = 108.dp)
+            .height(112.dp)
             .clip(shape)
             .background(swatchColor)
-            .hapticsClickable(onClick = onClick)
-            .padding(10.dp),
-        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = roleLabel,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Medium,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Box(
+        SoundEffectOnInteraction(enabled = !playCustomSound) {
+            Column(
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .hapticsClickable(onClick = onCopy),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .hapticsClickable(onClick = onClick)
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineCopy,
-                    contentDescription = stringResource(CoreR.string.copy),
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurface
+                Text(
+                    text = roleLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 32.dp)
                 )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = hex,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
+                        color = contentColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (highlighted) {
+                        Box(
+                            modifier = Modifier
+                                .width(22.dp)
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(contentColor)
+                        )
+                    }
+                }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = hex,
-                style = MaterialTheme.typography.bodyMedium,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+
+        // 复制按钮是主色卡静音区的兄弟节点，保留系统点击音且不会触发选色/和弦。
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .hapticsClickable(onClick = onCopy),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineCopy,
+                contentDescription = stringResource(CoreR.string.copy),
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurface
             )
-            if (highlighted) {
-                Box(
-                    modifier = Modifier
-                        .width(22.dp)
-                        .heightIn(min = 3.dp)
-                        .clip(CircleShape)
-                        .background(contentColor)
-                )
-            }
         }
     }
 }
