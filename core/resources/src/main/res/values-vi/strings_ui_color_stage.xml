@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">Trụ HSV</string>
+    <string name="ui_color_stage_hsl_double_cone">Hai nón HSL</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">Âm thanh sân khấu: Bật</string>
+    <string name="ui_color_stage_sound_off">Âm thanh sân khấu: Tắt</string>
+    <string name="ui_color_stage_gesture_hint">Kéo để xoay · Chạm để chọn</string>
+    <string name="ui_color_stage_seed_role">Màu gốc</string>
+    <string name="ui_color_stage_shade_hint">Chạm hoặc kéo để chọn sắc độ</string>
+</resources>

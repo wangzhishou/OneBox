@@ -26,22 +26,26 @@
 package com.wanbaohe.colortools.presentation
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,9 +56,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.theme.AppHeightMode
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.dynamic.theme.ColorTuple
 import com.t8rin.dynamic.theme.LocalDynamicThemeState
 import com.t8rin.imagetoolbox.core.domain.model.ColorPalette
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -67,6 +75,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.rememberAppColorTuple
 import com.wanbaohe.colortools.domain.PaletteBatchAddResult
+import com.wanbaohe.colortools.presentation.audio.ColorStageSound
 import com.wanbaohe.colortools.presentation.components.ColorHarmonies
 import com.wanbaohe.colortools.presentation.components.ColorHistogram
 import com.wanbaohe.colortools.presentation.components.ColorInfo
@@ -74,9 +83,11 @@ import com.wanbaohe.colortools.presentation.components.ColorMixing
 import com.wanbaohe.colortools.presentation.components.ColorShading
 import com.wanbaohe.colortools.presentation.components.PaletteEditor
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
+import com.wanbaohe.colortools.presentation.stage.ColorSolidStage
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
@@ -118,12 +129,6 @@ fun ColorToolsContent(
             it.id == (pendingPaletteId ?: settingsState.selectedPaletteId)
         } ?: palettes.firstOrNull()
     }
-    val quickColors = remember(activePalette) {
-        activePalette?.colors
-            ?.takeIf { it.isNotEmpty() }
-            ?.map { Color(it) }
-            ?: ColorPalette.DEFAULT_COLORS.map { Color(it) }
-    }
 
     // 防抖更新动态主题，避免快速拖动取色/输入色值时每帧全屏重算配色
     LaunchedEffect(selectedColor, allowChangeColor) {
@@ -140,7 +145,11 @@ fun ColorToolsContent(
     }
 
     val paletteFullToast = stringResource(CoreR.string.palette_full, ColorPalette.MAX_COLORS)
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
+    val sound = remember { ColorStageSound() }
+    DisposableEffect(sound) {
+        onDispose { sound.release() }
+    }
 
     fun saveColorsToActivePalette(colors: List<Color>) {
         val targetPalette = activePalette
@@ -210,108 +219,201 @@ fun ColorToolsContent(
         )
     }
     val navStyle = remember { BottomNavigationBarStyle(tabHorizontalPadding = 4.dp) }
+    val onSelectPalette: (String?) -> Unit = { id ->
+        pendingPaletteId = id
+        component.selectPalette(id)
+    }
 
     BaseScreen(
         title = stringResource(CoreR.string.color_tools),
         onGoBack = component.onGoBack,
         showNavigationBarsPadding = false,
-        consumeImeInsets = true
-    ) {
-        // 直方图页分析的是图片而非选中色，切到直方图时收起顶部选色栏释放空间
-        AnimatedVisibility(
-            visible = selectedTab != ColorToolTab.HISTOGRAM,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            ColorRowSelector(
-                value = selectedColor,
-                onValueChange = component::updateSelectedColor,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                icon = null,
-                title = stringResource(CoreR.string.selected_color),
-                defaultColors = quickColors,
-                swatchShape = MaterialTheme.shapes.large
+        consumeImeInsets = true,
+        bottomBar = {
+            BottomNavigationBar(
+                items = navItems,
+                selectedItemId = selectedTab.name,
+                onItemClick = { item ->
+                    selectedTab = ColorToolTab.valueOf(item.id)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                style = navStyle,
+                navigationBarsPadding = true
             )
         }
-        AnimatedContent(
-            targetState = selectedTab,
-            transitionSpec = {
-                fadeIn() togetherWith fadeOut()
-            },
-            modifier = Modifier.weight(1f),
-            label = "color_tool_tab"
-        ) { tab ->
-            if (tab == ColorToolTab.PALETTE) {
-                PaletteEditor(
-                    component = component,
-                    selectedColor = selectedColor,
-                    onColorChange = component::updateSelectedColor,
-                    selectedPaletteId = activePalette?.id,
-                    onSelectPalette = { id ->
-                        pendingPaletteId = id
-                        component.selectPalette(id)
-                    },
-                    onOpenImagePaletteTools = {
-                        component.onNavigate(Screen.PaletteTools())
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    when (tab) {
-                        ColorToolTab.INFO -> {
-                            ColorInfo(
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWideLayout = maxWidth >= 840.dp || (maxWidth >= 600.dp && maxHeight < 600.dp)
+            if (isWideLayout) {
+                val panelWidth = when {
+                    maxWidth >= 1180.dp -> 440.dp
+                    maxWidth >= 900.dp -> 420.dp
+                    else -> 380.dp
+                }
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(start = 12.dp, top = 10.dp, bottom = 10.dp)
+                    ) {
+                        ColorSolidStage(
+                            selectedColor = selectedColor,
+                            onColorPicked = component::updateSelectedColor,
+                            sound = sound,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .width(panelWidth)
+                            .fillMaxHeight()
+                            .padding(end = 12.dp, start = 4.dp, top = 10.dp, bottom = 10.dp)
+                    ) {
+                        GlassSurface(
+                            modifier = Modifier.fillMaxSize(),
+                            style = GlassStyle.Thin,
+                            borderWidth = 0.dp,
+                            shape = MaterialTheme.shapes.extraLarge
+                        ) {
+                            ColorToolTabContent(
+                                tab = selectedTab,
+                                component = component,
                                 selectedColor = selectedColor,
-                                onColorChange = component::updateSelectedColor
-                            )
-                            Text(
-                                text = stringResource(CoreR.string.color_harmonies),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(top = 8.dp)
-                            )
-                            ColorHarmonies(
-                                selectedColor = selectedColor,
-                                onSelectColor = component::updateSelectedColor,
-                                onSaveToPalette = ::saveColorsToActivePalette
+                                appColorTuple = appColorTuple,
+                                activePaletteId = activePalette?.id,
+                                onSelectPalette = onSelectPalette,
+                                onSaveColors = ::saveColorsToActivePalette,
+                                sound = sound,
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
-
-                        ColorToolTab.MIXING -> ColorMixing(
+                    }
+                }
+            } else {
+                val profile = AppTheme.uiProfile
+                val stageHeight = when {
+                    maxHeight < 560.dp -> 220.dp
+                    profile.heightMode == AppHeightMode.Compact -> 256.dp
+                    else -> 300.dp
+                }
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(stageHeight + 14.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        ColorSolidStage(
+                            selectedColor = selectedColor,
+                            onColorPicked = component::updateSelectedColor,
+                            sound = sound,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        ColorToolTabContent(
+                            tab = selectedTab,
+                            component = component,
                             selectedColor = selectedColor,
                             appColorTuple = appColorTuple,
-                            onSelectColor = component::updateSelectedColor,
-                            onSaveToPalette = ::saveColorsToActivePalette
+                            activePaletteId = activePalette?.id,
+                            onSelectPalette = onSelectPalette,
+                            onSaveColors = ::saveColorsToActivePalette,
+                            sound = sound,
+                            modifier = Modifier.fillMaxSize()
                         )
-
-                        ColorToolTab.SHADING -> ColorShading(
-                            selectedColor = selectedColor,
-                            onSelectColor = component::updateSelectedColor,
-                            onSaveToPalette = ::saveColorsToActivePalette
-                        )
-
-                        ColorToolTab.HISTOGRAM -> ColorHistogram()
-
-                        ColorToolTab.PALETTE -> Unit
                     }
                 }
             }
         }
-        BottomNavigationBar(
-            items = navItems,
-            selectedItemId = selectedTab.name,
-            onItemClick = { item ->
-                selectedTab = ColorToolTab.valueOf(item.id)
-            },
-            modifier = Modifier.fillMaxWidth(),
-            style = navStyle
-        )
+    }
+}
+
+@Composable
+private fun ColorToolTabContent(
+    tab: ColorToolTab,
+    component: ColorToolsComponent,
+    selectedColor: Color,
+    appColorTuple: ColorTuple,
+    activePaletteId: String?,
+    onSelectPalette: (String?) -> Unit,
+    onSaveColors: (List<Color>) -> Unit,
+    sound: ColorStageSound,
+    modifier: Modifier = Modifier
+) {
+    AnimatedContent(
+        targetState = tab,
+        transitionSpec = {
+            fadeIn() togetherWith fadeOut()
+        },
+        modifier = modifier,
+        label = "color_tool_tab"
+    ) { currentTab ->
+        if (currentTab == ColorToolTab.PALETTE) {
+            PaletteEditor(
+                component = component,
+                selectedColor = selectedColor,
+                onColorChange = component::updateSelectedColor,
+                selectedPaletteId = activePaletteId,
+                onSelectPalette = onSelectPalette,
+                onOpenImagePaletteTools = {
+                    component.onNavigate(Screen.PaletteTools())
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            val scrollState = remember(currentTab) { ScrollState(0) }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                when (currentTab) {
+                    ColorToolTab.INFO -> {
+                        ColorInfo(
+                            selectedColor = selectedColor,
+                            onColorChange = component::updateSelectedColor
+                        )
+                        Text(
+                            text = stringResource(CoreR.string.color_harmonies),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                        ColorHarmonies(
+                            selectedColor = selectedColor,
+                            onSelectColor = component::updateSelectedColor,
+                            onSaveToPalette = onSaveColors,
+                            sound = sound
+                        )
+                    }
+
+                    ColorToolTab.MIXING -> ColorMixing(
+                        selectedColor = selectedColor,
+                        appColorTuple = appColorTuple,
+                        onSelectColor = component::updateSelectedColor,
+                        onSaveToPalette = onSaveColors
+                    )
+
+                    ColorToolTab.SHADING -> ColorShading(
+                        selectedColor = selectedColor,
+                        onSelectColor = component::updateSelectedColor,
+                        onSaveToPalette = onSaveColors,
+                        sound = sound
+                    )
+
+                    ColorToolTab.HISTOGRAM -> ColorHistogram()
+
+                    ColorToolTab.PALETTE -> Unit
+                }
+            }
+        }
     }
 }

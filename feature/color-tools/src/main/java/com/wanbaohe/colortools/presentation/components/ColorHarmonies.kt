@@ -25,32 +25,45 @@
 
 package com.wanbaohe.colortools.presentation.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
@@ -64,97 +77,305 @@ import com.t8rin.imagetoolbox.core.resources.icons.Tetradic
 import com.t8rin.imagetoolbox.core.resources.icons.Triadic
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.colortools.domain.HarmonyType
+import com.wanbaohe.colortools.presentation.audio.ColorStageSound
+import com.wanbaohe.colortools.presentation.stage.ColorSolidGeometry
 import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 @Composable
 internal fun ColorHarmonies(
     selectedColor: Color,
     onSelectColor: (Color) -> Unit,
     onSaveToPalette: (List<Color>) -> Unit,
+    sound: ColorStageSound
 ) {
     var selectedHarmony by rememberSaveable {
         mutableStateOf(HarmonyType.TRIADIC)
     }
-    val harmonies by remember(selectedColor, selectedHarmony) {
-        derivedStateOf {
-            ColorSpaceConverter.applyHarmony(selectedColor, selectedHarmony)
+    var activeNodeIndex by rememberSaveable { mutableIntStateOf(0) }
+    val harmonies = remember(selectedColor, selectedHarmony) {
+        ColorSpaceConverter.applyHarmony(selectedColor, selectedHarmony)
+    }
+    val seedRole = stringResource(CoreR.string.ui_color_stage_seed_role)
+    val roleLabels = remember(selectedHarmony, seedRole) {
+        buildList(selectedHarmony.hueOffsets.size) {
+            add(seedRole)
+            selectedHarmony.hueOffsets.drop(1).forEach { offset ->
+                val degrees = offset.toInt()
+                add(if (degrees >= 0) "+${degrees}°" else "${degrees}°")
+            }
         }
     }
 
-    Column {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        DataSelector(
+            value = selectedHarmony,
+            onValueChange = {
+                selectedHarmony = it
+                activeNodeIndex = 0
+            },
+            entries = HarmonyType.entries,
+            title = null,
+            titleIcon = null,
+            itemContentText = { it.title() },
+            itemContentIcon = { type, _ -> type.icon() },
+            wrapItems = true,
+            canExpand = false,
+            behaveAsContainer = false,
+            contentPadding = PaddingValues(0.dp),
             modifier = Modifier.fillMaxWidth()
-        ) {
-            HarmonyType.entries.forEach {
-                EnhancedChip(
-                    selected = it == selectedHarmony,
-                    onClick = { selectedHarmony = it },
-                    selectedColor = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = it.icon(),
-                        contentDescription = it.title()
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(4.dp))
+        )
+
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            AnimatedContent(
-                targetState = selectedHarmony,
-                transitionSpec = {
-                    fadeIn() togetherWith fadeOut()
-                },
-                modifier = Modifier.weight(1f),
-                label = "harmony_title"
-            ) {
-                Text(
-                    text = it.title(),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            EnhancedIconButton(
+            Text(
+                text = selectedHarmony.title(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            GlassIconButton(
                 onClick = { onSaveToPalette(harmonies) },
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                modifier = Modifier.size(38.dp),
+                style = GlassStyle.Regular,
+                glassBorderWidth = 0.dp
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
-                    contentDescription = stringResource(CoreR.string.image_palette_save_all)
+                    contentDescription = stringResource(CoreR.string.image_palette_save_all),
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
-        Spacer(Modifier.height(4.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+        GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            style = GlassStyle.Regular,
+            borderWidth = 0.dp,
+            shape = MaterialTheme.shapes.large
         ) {
-            harmonies.forEach { color ->
-                val hex = ColorSpaceConverter.formatHexWithAlpha(color)
-                LargeColorBlock(
-                    color = color,
-                    primaryText = hex,
-                    onClick = {
-                        Clipboard.copy(
-                            text = hex,
-                            message = CoreR.string.color_copied
-                        )
-                    },
-                    onLongClick = { onSelectColor(color) },
-                    modifier = Modifier
-                        .heightIn(min = 120.dp)
-                        .weight(1f)
+            HarmonyWheel(
+                harmonies = harmonies,
+                selectedColor = selectedColor,
+                activeNodeIndex = activeNodeIndex,
+                onNodeClick = { index ->
+                    activeNodeIndex = 0
+                    sound.playHarmony(harmonies, clickedIndex = index)
+                    onSelectColor(harmonies[index])
+                },
+                onNodeCopy = { index ->
+                    Clipboard.copy(
+                        text = ColorSpaceConverter.formatHexWithAlpha(harmonies[index]),
+                        message = CoreR.string.color_copied
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        ColorSwatchGrid(
+            colors = harmonies,
+            roleLabels = roleLabels,
+            onColorClick = { color, index ->
+                activeNodeIndex = 0
+                sound.playHarmony(harmonies, clickedIndex = index)
+                onSelectColor(color)
+            },
+            onCopyColor = { color ->
+                Clipboard.copy(
+                    text = ColorSpaceConverter.formatHexWithAlpha(color),
+                    message = CoreR.string.color_copied
                 )
+            },
+            playCustomSound = true,
+            highlightedIndex = activeNodeIndex
+        )
+    }
+}
+
+@Composable
+private fun HarmonyWheel(
+    harmonies: List<Color>,
+    selectedColor: Color,
+    activeNodeIndex: Int,
+    onNodeClick: (Int) -> Unit,
+    onNodeCopy: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val hues = remember(harmonies) {
+        FloatArray(harmonies.size) { index ->
+            FloatArray(3).also { android.graphics.Color.colorToHSV(harmonies[index].toArgb(), it) }[0]
+        }
+    }
+    val hueRingColors = remember {
+        List(72) { index -> Color(ColorSolidGeometry.hsvToArgb(index * 5f, 0.86f, 0.94f)) }
+    }
+    val chordPath = remember { Path() }
+    val haptic = LocalHapticFeedback.current
+    val wheelDescription = stringResource(CoreR.string.color_harmonies)
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val lineColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val activeColor = MaterialTheme.colorScheme.primary
+    val touchRadiusPx = with(LocalDensity.current) { 36.dp.toPx() }
+
+    SoundEffectOnInteraction(enabled = false) {
+        Box(modifier = modifier) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(224.dp)
+                    .semantics { contentDescription = wheelDescription }
+                    .pointerInput(hues, touchRadiusPx) {
+                        detectTapGestures(
+                            onLongPress = { offset ->
+                                findHarmonyNode(offset, size.width.toFloat(), size.height.toFloat(), hues, touchRadiusPx)?.let { index ->
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onNodeCopy(index)
+                                }
+                            },
+                            onTap = { offset ->
+                                findHarmonyNode(offset, size.width.toFloat(), size.height.toFloat(), hues, touchRadiusPx)?.let { index ->
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onNodeClick(index)
+                                }
+                            }
+                        )
+                    }
+            ) {
+                val center = Offset(size.width * 0.5f, size.height * 0.5f)
+                val radius = min(size.width, size.height) * 0.36f
+                val ringWidth = 12.dp.toPx()
+                val arcTopLeft = Offset(center.x - radius, center.y - radius)
+                val arcSize = Size(radius * 2f, radius * 2f)
+                for (index in hueRingColors.indices) {
+                    drawArc(
+                        color = hueRingColors[index],
+                        startAngle = index * 5f - 92.5f,
+                        sweepAngle = 5.1f,
+                        useCenter = false,
+                        topLeft = arcTopLeft,
+                        size = arcSize,
+                        style = Stroke(width = ringWidth)
+                    )
+                }
+
+                val points = hues.map { hue ->
+                    val angle = (hue - 90f) * PI / 180.0
+                    Offset(
+                        x = (center.x + radius * cos(angle)).toFloat(),
+                        y = (center.y + radius * sin(angle)).toFloat()
+                    )
+                }
+                for (point in points) {
+                    drawLine(
+                        color = lineColor,
+                        start = center,
+                        end = point,
+                        strokeWidth = 1.dp.toPx(),
+                        alpha = 0.16f
+                    )
+                }
+                if (points.size > 1) {
+                    chordPath.reset()
+                    chordPath.moveTo(points.first().x, points.first().y)
+                    for (i in 1 until points.size) chordPath.lineTo(points[i].x, points[i].y)
+                    chordPath.close()
+                    drawPath(
+                        path = chordPath,
+                        color = lineColor,
+                        alpha = 0.46f,
+                        style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+
+                drawCircle(
+                    color = surfaceColor,
+                    radius = 19.dp.toPx(),
+                    center = center
+                )
+                drawCircle(
+                    color = selectedColor.copy(alpha = 1f),
+                    radius = 15.dp.toPx(),
+                    center = center
+                )
+                drawCircle(
+                    color = lineColor,
+                    radius = 15.dp.toPx(),
+                    center = center,
+                    alpha = 0.45f,
+                    style = Stroke(width = 1.dp.toPx())
+                )
+
+                points.forEachIndexed { index, point ->
+                    val isActive = index == activeNodeIndex
+                    val nodeRadius = (if (isActive) 14.dp else 11.5.dp).toPx()
+                    drawCircle(
+                        color = harmonies[index],
+                        radius = nodeRadius + 8.dp.toPx(),
+                        center = point,
+                        alpha = if (isActive) 0.28f else 0.16f
+                    )
+                    drawCircle(
+                        color = surfaceColor,
+                        radius = nodeRadius + 3.dp.toPx(),
+                        center = point
+                    )
+                    drawCircle(
+                        color = harmonies[index].copy(alpha = 1f),
+                        radius = nodeRadius,
+                        center = point
+                    )
+                    if (isActive) {
+                        drawCircle(
+                            color = activeColor,
+                            radius = nodeRadius + 5.dp.toPx(),
+                            center = point,
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+private fun findHarmonyNode(
+    offset: Offset,
+    width: Float,
+    height: Float,
+    hues: FloatArray,
+    touchRadiusPx: Float
+): Int? {
+    val centerX = width * 0.5f
+    val centerY = height * 0.5f
+    val radius = min(width, height) * 0.36f
+    var bestIndex = -1
+    var bestDistance = touchRadiusPx
+    hues.forEachIndexed { index, hue ->
+        val angle = (hue - 90f) * PI / 180.0
+        val x = centerX + (radius * cos(angle)).toFloat()
+        val y = centerY + (radius * sin(angle)).toFloat()
+        val dx = offset.x - x
+        val dy = offset.y - y
+        val distance = sqrt(dx * dx + dy * dy)
+        if (distance < bestDistance) {
+            bestDistance = distance
+            bestIndex = index
+        }
+    }
+    return bestIndex.takeIf { it >= 0 }
 }
 
 @Composable
@@ -168,7 +389,7 @@ private fun HarmonyType.title(): String = when (this) {
     HarmonyType.ANALOGOUS_COMPLEMENTARY -> stringResource(CoreR.string.harmony_analogous_complementary)
 }
 
-private fun HarmonyType.icon(): ImageVector = when (this) {
+private fun HarmonyType.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
     HarmonyType.COMPLEMENTARY -> Icons.Filled.Complementary
     HarmonyType.ANALOGOUS -> Icons.Filled.Analogous
     HarmonyType.ANALOGOUS_COMPLEMENTARY -> Icons.Filled.AnalogousComplementary

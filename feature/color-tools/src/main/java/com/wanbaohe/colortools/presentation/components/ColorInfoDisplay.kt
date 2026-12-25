@@ -25,13 +25,14 @@
 
 package com.wanbaohe.colortools.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -51,11 +52,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -66,7 +70,6 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassTextFieldContainer
 import java.util.Locale
 
 private enum class EditingField { HEX, RGB, HSV, HSL, CMYK, NAME }
@@ -307,17 +310,24 @@ private fun ColorEditableField(
         }
     }
 
-    GlassTextFieldContainer(
-        modifier = modifier,
-        isFocused = isFocused,
-        shape = MaterialTheme.shapes.medium,
-        borderWidth = 0.dp,
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            top = 10.dp,
-            end = 8.dp,
-            bottom = 10.dp
-        )
+    val shape = MaterialTheme.shapes.medium
+    val containerColor = if (isFocused) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val contentColor = if (isFocused) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(containerColor)
+            .padding(start = 14.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
             modifier = Modifier.weight(1f)
@@ -325,15 +335,16 @@ private fun ColorEditableField(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = contentColor
             )
             BasicTextField(
                 state = textFieldState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { onFocusChange(it.isFocused) },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = contentColor,
+                    fontFamily = FontFamily.Monospace,
                     textDirection = TextDirection.Ltr
                 ),
                 lineLimits = TextFieldLineLimits.SingleLine,
@@ -341,15 +352,17 @@ private fun ColorEditableField(
                 outputTransformation = outputTransformation,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 interactionSource = interactionSource,
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer)
+                cursorBrush = SolidColor(contentColor)
             )
         }
         EnhancedIconButton(
-            onClick = { onCopy(copyValue) }
+            onClick = { onCopy(copyValue) },
+            containerColor = Color.Transparent
         ) {
             Icon(
                 imageVector = Icons.Outlined.ContentCopy,
-                contentDescription = stringResource(CoreR.string.copy)
+                contentDescription = stringResource(CoreR.string.copy),
+                modifier = Modifier.padding(4.dp)
             )
         }
     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">HSV cylinder</string>
+    <string name="ui_color_stage_hsl_double_cone">HSL double cone</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">Stage sound on</string>
+    <string name="ui_color_stage_sound_off">Stage sound off</string>
+    <string name="ui_color_stage_gesture_hint">Drag to rotate · Tap to pick</string>
+    <string name="ui_color_stage_seed_role">Base</string>
+    <string name="ui_color_stage_shade_hint">Tap or drag to pick a shade</string>
+</resources>

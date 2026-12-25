@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">Цилиндр HSV</string>
+    <string name="ui_color_stage_hsl_double_cone">Двойной конус HSL</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">Звук сцены включён</string>
+    <string name="ui_color_stage_sound_off">Звук сцены выключен</string>
+    <string name="ui_color_stage_gesture_hint">Потяните для поворота · Коснитесь для выбора</string>
+    <string name="ui_color_stage_seed_role">База</string>
+    <string name="ui_color_stage_shade_hint">Коснитесь или потяните, чтобы выбрать оттенок</string>
+</resources>

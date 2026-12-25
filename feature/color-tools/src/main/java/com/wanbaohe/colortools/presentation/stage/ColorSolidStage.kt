@@ -1,0 +1,654 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.wanbaohe.colortools.presentation.stage
+
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint as AndroidPaint
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.SoundEffectOnInteraction
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.wanbaohe.colortools.domain.ColorSpaceConverter
+import com.wanbaohe.colortools.presentation.audio.ColorStageSound
+import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.sin
+
+private class StageCameraState {
+    var yaw by mutableFloatStateOf(-32f)
+    var pitch by mutableFloatStateOf(27f)
+    var zoom by mutableFloatStateOf(1f)
+}
+
+private class InertiaJobHolder {
+    var job: Job? = null
+}
+
+private class SolidFrameBuffers(mesh: ColorSolidMesh) {
+    val screenPositions = FloatArray(mesh.vertexCount * 2)
+    val normalZ = FloatArray(mesh.vertexCount)
+    val litColors = IntArray(mesh.vertexCount)
+    val visibleIndices = ShortArray(mesh.triangles.size)
+    val baseRed = IntArray(mesh.vertexCount)
+    val baseGreen = IntArray(mesh.vertexCount)
+    val baseBlue = IntArray(mesh.vertexCount)
+
+    init {
+        for (i in 0 until mesh.vertexCount) {
+            val color = mesh.baseColors[i]
+            baseRed[i] = (color ushr 16) and 0xFF
+            baseGreen[i] = (color ushr 8) and 0xFF
+            baseBlue[i] = color and 0xFF
+        }
+    }
+}
+
+private class SolidMeshRenderer(
+    val mesh: ColorSolidMesh
+) {
+    val buffers = SolidFrameBuffers(mesh)
+    val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        style = AndroidPaint.Style.FILL
+    }
+}
+
+@Composable
+internal fun ColorSolidStage(
+    selectedColor: Color,
+    onColorPicked: (Color) -> Unit,
+    sound: ColorStageSound,
+    modifier: Modifier = Modifier
+) {
+    var mode by rememberSaveable { mutableStateOf(ColorSolidMode.HSV_CYLINDER) }
+    var soundEnabled by rememberSaveable { mutableStateOf(true) }
+    val camera = remember { StageCameraState() }
+    val inertiaHolder = remember { InertiaJobHolder() }
+    val scope = rememberCoroutineScope()
+    val mesh = remember(mode) { ColorSolidGeometry.buildMesh(mode) }
+    val renderer = remember(mesh) { SolidMeshRenderer(mesh) }
+    val animatedMarkerColor = animateColorAsState(
+        targetValue = selectedColor,
+        animationSpec = tween(durationMillis = 200),
+        label = "color_solid_marker"
+    )
+    val hsvScratch = remember { FloatArray(3) }
+    val hslScratch = remember { FloatArray(3) }
+    val markerPoint = remember { FloatArray(2) }
+    val floorPoint = remember { FloatArray(2) }
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 7f)) }
+
+    val density = LocalDensity.current
+    val topReservePx = with(density) { 52.dp.toPx() }
+    val bottomReservePx = with(density) { 70.dp.toPx() }
+    val floorStrokeWidth = with(density) { 1.dp.toPx() }
+    val dashStrokeWidth = with(density) { 1.5.dp.toPx() }
+
+    val surfaceContainer = MaterialTheme.colorScheme.surfaceContainer
+    val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+    val outlineColor = MaterialTheme.colorScheme.outlineVariant
+
+    val haptic = LocalHapticFeedback.current
+    val latestOnColorPicked by rememberUpdatedState(onColorPicked)
+    val latestSelectedAlpha by rememberUpdatedState(selectedColor.alpha)
+
+    LaunchedEffect(soundEnabled) {
+        sound.setEnabled(soundEnabled)
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, sound) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> sound.setActive(true)
+                Lifecycle.Event.ON_STOP -> sound.setActive(false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        sound.setActive(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            inertiaHolder.job?.cancel()
+        }
+    }
+
+    val modes = remember {
+        listOf(ColorSolidMode.HSV_CYLINDER, ColorSolidMode.HSL_DOUBLE_CONE)
+    }
+
+    GlassSurface(
+        modifier = modifier,
+        style = GlassStyle.Regular,
+        color = surfaceContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        borderWidth = 0.dp
+    ) {
+        SoundEffectOnInteraction(enabled = false) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(mode, topReservePx, bottomReservePx) {
+                        awaitEachGesture {
+                            inertiaHolder.job?.cancel()
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            var totalPanDistance = 0f
+                            var multiTouch = false
+                            var pendingPan = Offset.Zero
+                            var pendingZoom = 1f
+                            var velocityYaw = 0f
+                            var velocityPitch = 0f
+                            var lastTimeNanos = System.nanoTime()
+                            val touchSlop = viewConfiguration.touchSlop
+
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val pressedCount = event.changes.count { it.pressed }
+                                if (pressedCount > 1) multiTouch = true
+
+                                val pan = event.calculatePan()
+                                val zoomChange = event.calculateZoom()
+                                pendingPan += pan
+                                pendingZoom *= zoomChange
+                                totalPanDistance += pan.getDistance()
+
+                                val nowNanos = System.nanoTime()
+                                val dtSeconds = ((nowNanos - lastTimeNanos) / 1_000_000_000f).coerceAtLeast(0.004f)
+                                lastTimeNanos = nowNanos
+
+                                if (multiTouch || totalPanDistance > touchSlop) {
+                                    val yawDelta = pendingPan.x * 0.36f
+                                    val pitchDelta = pendingPan.y * 0.3f
+                                    camera.yaw = (camera.yaw + yawDelta) % 360f
+                                    camera.pitch = (camera.pitch + pitchDelta).coerceIn(-68f, 74f)
+                                    if (abs(pendingZoom - 1f) > 0.001f) {
+                                        camera.zoom = (camera.zoom * pendingZoom).coerceIn(0.75f, 1.45f)
+                                    }
+                                    if (!multiTouch) {
+                                        val instantYaw = yawDelta / dtSeconds
+                                        val instantPitch = pitchDelta / dtSeconds
+                                        velocityYaw = velocityYaw * 0.55f + instantYaw * 0.45f
+                                        velocityPitch = velocityPitch * 0.55f + instantPitch * 0.45f
+                                    } else {
+                                        velocityYaw = 0f
+                                        velocityPitch = 0f
+                                    }
+                                    pendingPan = Offset.Zero
+                                    pendingZoom = 1f
+                                    event.changes.forEach { change -> if (change.pressed) change.consume() }
+                                }
+
+                                if (pressedCount == 0) {
+                                    val endPosition = event.changes
+                                        .firstOrNull { it.id == down.id }
+                                        ?.position
+                                        ?: down.position
+                                    if (!multiTouch && totalPanDistance <= touchSlop) {
+                                        val hit = ColorSolidGeometry.pick(
+                                            screenX = endPosition.x,
+                                            screenY = endPosition.y,
+                                            widthPx = size.width.toFloat(),
+                                            heightPx = size.height.toFloat(),
+                                            topReservePx = topReservePx,
+                                            bottomReservePx = bottomReservePx,
+                                            yawDeg = camera.yaw,
+                                            pitchDeg = camera.pitch,
+                                            zoom = camera.zoom,
+                                            mode = mode
+                                        )
+                                        if (hit != null) {
+                                            val picked = when (mode) {
+                                                ColorSolidMode.HSV_CYLINDER -> {
+                                                    val argb = android.graphics.Color.HSVToColor(
+                                                        floatArrayOf(hit[3], hit[4], hit[5])
+                                                    )
+                                                    Color(argb).copy(alpha = latestSelectedAlpha)
+                                                }
+
+                                                ColorSolidMode.HSL_DOUBLE_CONE -> {
+                                                    val argb = ColorUtils.HSLToColor(
+                                                        floatArrayOf(hit[3], hit[4], hit[5])
+                                                    )
+                                                    Color(argb).copy(alpha = latestSelectedAlpha)
+                                                }
+                                            }
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            sound.playColor(picked)
+                                            latestOnColorPicked(picked)
+                                        }
+                                    } else if (!multiTouch) {
+                                        val startYawVelocity = velocityYaw.coerceIn(-360f, 360f)
+                                        val startPitchVelocity = velocityPitch.coerceIn(-240f, 240f)
+                                        if (abs(startYawVelocity) > 18f || abs(startPitchVelocity) > 18f) {
+                                            inertiaHolder.job = scope.launch {
+                                                var previousFrame = withFrameNanos { it }
+                                                var yawVelocity = startYawVelocity
+                                                var pitchVelocity = startPitchVelocity
+                                                while (abs(yawVelocity) > 8f || abs(pitchVelocity) > 8f) {
+                                                    val frame = withFrameNanos { it }
+                                                    val dt = ((frame - previousFrame) / 1_000_000_000f)
+                                                        .coerceIn(0.001f, 0.05f)
+                                                    previousFrame = frame
+                                                    camera.yaw = (camera.yaw + yawVelocity * dt) % 360f
+                                                    val nextPitch = (camera.pitch + pitchVelocity * dt).coerceIn(-68f, 74f)
+                                                    if (nextPitch != camera.pitch + pitchVelocity * dt) {
+                                                        pitchVelocity = 0f
+                                                    }
+                                                    camera.pitch = nextPitch
+                                                    val damping = exp(-5.8 * dt).toFloat()
+                                                    yawVelocity *= damping
+                                                    pitchVelocity *= damping
+                                                }
+                                            }
+                                        }
+                                    }
+                                    break
+                                }
+                            }
+                        }
+                    }
+            ) {
+                val width = size.width
+                val height = size.height
+                if (width <= 0f || height <= 0f) return@Canvas
+
+                val yawDeg = camera.yaw
+                val pitchDeg = camera.pitch
+                val zoom = camera.zoom
+                val yawRad = yawDeg * PI / 180.0
+                val pitchRad = pitchDeg * PI / 180.0
+                val cy = cos(yawRad).toFloat()
+                val sy = sin(yawRad).toFloat()
+                val cp = cos(pitchRad).toFloat()
+                val sp = sin(pitchRad).toFloat()
+                val scale = ColorSolidGeometry.scaleFor(
+                    width,
+                    height,
+                    topReservePx,
+                    bottomReservePx,
+                    zoom
+                )
+                val centerX = ColorSolidGeometry.centerXPx(width)
+                val centerY = ColorSolidGeometry.centerYPx(height, topReservePx, bottomReservePx)
+
+                // 柔和主题光晕与底部基准环，避免高饱和霓虹背景抢色体本色。
+                drawCircle(
+                    color = outlineColor,
+                    radius = scale * 1.12f,
+                    center = Offset(centerX, centerY),
+                    alpha = 0.08f
+                )
+                drawCircle(
+                    color = outlineColor,
+                    radius = scale * 0.82f,
+                    center = Offset(centerX, centerY),
+                    alpha = 0.08f
+                )
+
+                val floorCenterModelY = -0.5f
+                ColorSolidGeometry.projectTo(
+                    modelX = 0f,
+                    modelY = floorCenterModelY,
+                    modelZ = 0f,
+                    widthPx = width,
+                    heightPx = height,
+                    topReservePx = topReservePx,
+                    bottomReservePx = bottomReservePx,
+                    yawDeg = yawDeg,
+                    pitchDeg = pitchDeg,
+                    zoom = zoom,
+                    out = floorPoint
+                )
+                drawOval(
+                    color = onSurfaceVariant,
+                    topLeft = Offset(floorPoint[0] - scale, floorPoint[1] - scale * abs(sp)),
+                    size = Size(scale * 2f, scale * 2f * abs(sp)),
+                    alpha = 0.2f,
+                    style = Stroke(width = floorStrokeWidth)
+                )
+
+                val positions = mesh.positions
+                val normals = mesh.normals
+                val screenPositions = renderer.buffers.screenPositions
+                val normalZ = renderer.buffers.normalZ
+                val litColors = renderer.buffers.litColors
+
+                for (vertex in 0 until mesh.vertexCount) {
+                    val p = vertex * 3
+                    val x = positions[p]
+                    val y = positions[p + 1]
+                    val z = positions[p + 2]
+                    val x1 = cy * x + sy * z
+                    val z1 = -sy * x + cy * z
+                    val yView = cp * y - sp * z1
+
+                    val spIndex = vertex * 2
+                    screenPositions[spIndex] = centerX + x1 * scale
+                    screenPositions[spIndex + 1] = centerY - yView * scale
+
+                    val nx = normals[p]
+                    val ny = normals[p + 1]
+                    val nz = normals[p + 2]
+                    val nx1 = cy * nx + sy * nz
+                    val nz1 = -sy * nx + cy * nz
+                    val nyView = cp * ny - sp * nz1
+                    val nzView = sp * ny + cp * nz1
+                    normalZ[vertex] = nzView
+
+                    val diffuse = (nx1 * -0.351f + nyView * 0.482f + nzView * 0.803f)
+                        .coerceIn(0f, 1f)
+                    val shade = 0.68f + 0.32f * diffuse
+                    val r = (renderer.buffers.baseRed[vertex] * shade).toInt().coerceIn(0, 255)
+                    val g = (renderer.buffers.baseGreen[vertex] * shade).toInt().coerceIn(0, 255)
+                    val b = (renderer.buffers.baseBlue[vertex] * shade).toInt().coerceIn(0, 255)
+                    litColors[vertex] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                }
+
+                var visibleIndexCount = 0
+                val triangles = mesh.triangles
+                val visibleIndices = renderer.buffers.visibleIndices
+                for (triangle in 0 until mesh.triangleCount) {
+                    val indexOffset = triangle * 3
+                    val a = triangles[indexOffset]
+                    val b = triangles[indexOffset + 1]
+                    val c = triangles[indexOffset + 2]
+                    if (normalZ[a] + normalZ[b] + normalZ[c] > 0f) {
+                        visibleIndices[visibleIndexCount++] = a.toShort()
+                        visibleIndices[visibleIndexCount++] = b.toShort()
+                        visibleIndices[visibleIndexCount++] = c.toShort()
+                    }
+                }
+
+                drawContext.canvas.nativeCanvas.drawVertices(
+                    AndroidCanvas.VertexMode.TRIANGLES,
+                    mesh.vertexCount,
+                    screenPositions,
+                    0,
+                    null,
+                    0,
+                    litColors,
+                    0,
+                    visibleIndices,
+                    0,
+                    visibleIndexCount,
+                    renderer.paint
+                )
+
+                // 当前色光点：颜色动画值只在 draw 阶段读取，不触发上层重组。
+                val markerArgb = animatedMarkerColor.value.toArgb()
+                var modelX: Float
+                var modelY: Float
+                var modelZ: Float
+                when (mode) {
+                    ColorSolidMode.HSV_CYLINDER -> {
+                        android.graphics.Color.colorToHSV(markerArgb, hsvScratch)
+                        val rad = hsvScratch[0] * PI / 180.0
+                        val radius = hsvScratch[1]
+                        modelX = radius * cos(rad).toFloat()
+                        modelY = hsvScratch[2] - 0.5f
+                        modelZ = radius * sin(rad).toFloat()
+                    }
+
+                    ColorSolidMode.HSL_DOUBLE_CONE -> {
+                        ColorUtils.colorToHSL(markerArgb, hslScratch)
+                        val lightness = hslScratch[2]
+                        val chroma = hslScratch[1] * (1f - abs(2f * lightness - 1f))
+                        val rad = hslScratch[0] * PI / 180.0
+                        modelX = chroma * cos(rad).toFloat()
+                        modelY = lightness - 0.5f
+                        modelZ = chroma * sin(rad).toFloat()
+                    }
+                }
+
+                ColorSolidGeometry.projectTo(
+                    modelX = modelX,
+                    modelY = modelY,
+                    modelZ = modelZ,
+                    widthPx = width,
+                    heightPx = height,
+                    topReservePx = topReservePx,
+                    bottomReservePx = bottomReservePx,
+                    yawDeg = yawDeg,
+                    pitchDeg = pitchDeg,
+                    zoom = zoom,
+                    out = markerPoint
+                )
+                ColorSolidGeometry.projectTo(
+                    modelX = modelX,
+                    modelY = -0.5f,
+                    modelZ = modelZ,
+                    widthPx = width,
+                    heightPx = height,
+                    topReservePx = topReservePx,
+                    bottomReservePx = bottomReservePx,
+                    yawDeg = yawDeg,
+                    pitchDeg = pitchDeg,
+                    zoom = zoom,
+                    out = floorPoint
+                )
+
+                drawLine(
+                    color = onSurfaceVariant,
+                    start = Offset(markerPoint[0], markerPoint[1]),
+                    end = Offset(floorPoint[0], floorPoint[1]),
+                    strokeWidth = dashStrokeWidth,
+                    cap = StrokeCap.Round,
+                    pathEffect = dashEffect,
+                    alpha = 0.65f
+                )
+                drawCircle(
+                    color = Color(markerArgb),
+                    radius = scale * 0.17f,
+                    center = Offset(markerPoint[0], markerPoint[1]),
+                    alpha = 0.1f
+                )
+                drawCircle(
+                    color = Color(markerArgb),
+                    radius = scale * 0.105f,
+                    center = Offset(markerPoint[0], markerPoint[1]),
+                    alpha = 0.18f
+                )
+                drawCircle(
+                    color = Color.Black,
+                    radius = with(density) { 13.dp.toPx() },
+                    center = Offset(markerPoint[0], markerPoint[1]),
+                    alpha = 0.38f
+                )
+                drawCircle(
+                    color = Color.White,
+                    radius = with(density) { 11.5.dp.toPx() },
+                    center = Offset(markerPoint[0], markerPoint[1])
+                )
+                drawCircle(
+                    color = animatedMarkerColor.value.copy(alpha = 1f),
+                    radius = with(density) { 8.5.dp.toPx() },
+                    center = Offset(markerPoint[0], markerPoint[1])
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val hsvLabel = stringResource(CoreR.string.hsv)
+            val hslLabel = stringResource(CoreR.string.ui_color_stage_hsl)
+            val hsvDescription = stringResource(CoreR.string.ui_color_stage_hsv_cylinder)
+            val hslDescription = stringResource(CoreR.string.ui_color_stage_hsl_double_cone)
+            GlassSegmentedButtonRow(
+                options = modes,
+                selectedOption = mode,
+                onOptionSelected = { mode = it },
+                modifier = Modifier.weight(1f),
+                label = { item ->
+                    val isHsv = item == ColorSolidMode.HSV_CYLINDER
+                    Text(
+                        text = if (isHsv) hsvLabel else hslLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (isHsv) hsvDescription else hslDescription
+                        }
+                    )
+                },
+                buttonHeight = 32.dp,
+                rowStyle = GlassStyle.Medium,
+                selectedStyle = GlassStyle.Medium,
+                rowBorderWidth = 0.dp,
+                buttonBorderWidth = 0.dp
+            )
+            GlassIconButton(
+                onClick = { soundEnabled = !soundEnabled },
+                modifier = Modifier.size(36.dp),
+                style = GlassStyle.Medium,
+                glassBorderWidth = 0.dp
+            ) {
+                Icon(
+                    imageVector = if (soundEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
+                    contentDescription = stringResource(
+                        if (soundEnabled) CoreR.string.ui_color_stage_sound_on
+                        else CoreR.string.ui_color_stage_sound_off
+                    ),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+        }
+
+        val hexText = ColorSpaceConverter.formatHexWithAlpha(selectedColor)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = stringResource(CoreR.string.ui_color_stage_gesture_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            GlassSurface(
+                onClick = {
+                    Clipboard.copy(
+                        text = hexText,
+                        message = CoreR.string.color_copied
+                    )
+                },
+                shape = CircleShape,
+                style = GlassStyle.Medium,
+                borderWidth = 0.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = hexText,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.LineCopy,
+                        contentDescription = stringResource(CoreR.string.copy),
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}

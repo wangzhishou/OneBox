@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">HSV silindiri</string>
+    <string name="ui_color_stage_hsl_double_cone">HSL çift koni</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">Sahne sesi açık</string>
+    <string name="ui_color_stage_sound_off">Sahne sesi kapalı</string>
+    <string name="ui_color_stage_gesture_hint">Döndürmek için sürükleyin · Seçmek için dokunun</string>
+    <string name="ui_color_stage_seed_role">Ana renk</string>
+    <string name="ui_color_stage_shade_hint">Ton seçmek için dokunun veya sürükleyin</string>
+</resources>

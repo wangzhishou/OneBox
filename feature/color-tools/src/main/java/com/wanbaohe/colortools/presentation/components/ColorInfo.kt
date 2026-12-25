@@ -30,9 +30,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,7 +44,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smarttoolfactory.colordetector.parser.ColorNameParser
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
@@ -56,8 +56,8 @@ import com.wanbaohe.colortools.domain.WcagContrastResult
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
-import com.wanbaohe.core.ui.widget.glass.glassRegular
-import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 
 @Composable
 internal fun ColorInfo(
@@ -83,19 +83,30 @@ internal fun ColorInfo(
             primaryText = hexText,
             secondaryText = parsedName ?: stringResource(CoreR.string.color_transparent),
             modifier = Modifier
-                .heightIn(min = 80.dp)
+                .heightIn(min = 84.dp)
                 .fillMaxWidth()
         )
-        ColorInfoDisplay(
-            value = selectedColor,
-            onValueChange = onColorChange,
-            onCopy = {
-                Clipboard.copy(
-                    text = it,
-                    message = CoreR.string.color_copied
+
+        GlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            style = GlassStyle.Regular,
+            borderWidth = 0.dp,
+            shape = MaterialTheme.shapes.large
+        ) {
+            Column(modifier = Modifier.padding(10.dp)) {
+                ColorInfoDisplay(
+                    value = selectedColor,
+                    onValueChange = onColorChange,
+                    onCopy = {
+                        Clipboard.copy(
+                            text = it,
+                            message = CoreR.string.color_copied
+                        )
+                    }
                 )
             }
-        )
+        }
+
         DeveloperCodeSnippetRow(selectedColor = selectedColor)
         WcagContrastCard(selectedColor = selectedColor)
     }
@@ -135,14 +146,15 @@ private fun CodeCopyPill(
     Column(
         modifier = modifier
             .clip(shape)
-            .glassThin(shape = shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .hapticsClickable {
                 Clipboard.copy(
                     text = value,
                     message = CoreR.string.color_copied
                 )
             }
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Text(
             text = label,
@@ -152,8 +164,10 @@ private fun CodeCopyPill(
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -168,40 +182,42 @@ private fun WcagContrastCard(
     val onBlack = remember(selectedColor) {
         ColorSpaceConverter.calculateWcagContrast(selectedColor, Color.Black)
     }
-    val shape = MaterialTheme.shapes.medium
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .glassRegular(shape = shape)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = GlassStyle.Regular,
+        borderWidth = 0.dp,
+        shape = MaterialTheme.shapes.large
     ) {
-        Text(
-            text = stringResource(R.string.color_tools_wcag_contrast),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            WcagSampleColumn(
-                label = stringResource(R.string.color_tools_on_white),
-                sampleBg = Color.White,
-                sampleFg = selectedColor,
-                result = onWhite,
-                modifier = Modifier.weight(1f)
+            Text(
+                text = stringResource(R.string.color_tools_wcag_contrast),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
             )
-            WcagSampleColumn(
-                label = stringResource(R.string.color_tools_on_black),
-                sampleBg = Color.Black,
-                sampleFg = selectedColor,
-                result = onBlack,
-                modifier = Modifier.weight(1f)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                WcagSampleColumn(
+                    label = stringResource(R.string.color_tools_on_white),
+                    sampleBg = Color.White,
+                    sampleFg = selectedColor,
+                    result = onWhite,
+                    modifier = Modifier.weight(1f)
+                )
+                WcagSampleColumn(
+                    label = stringResource(R.string.color_tools_on_black),
+                    sampleBg = Color.Black,
+                    sampleFg = selectedColor,
+                    result = onBlack,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -216,7 +232,7 @@ private fun WcagSampleColumn(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -224,7 +240,7 @@ private fun WcagSampleColumn(
         ) {
             Box(
                 modifier = Modifier
-                    .size(22.dp)
+                    .size(24.dp)
                     .clip(CircleShape)
                     .background(sampleBg),
                 contentAlignment = Alignment.Center
@@ -237,12 +253,20 @@ private fun WcagSampleColumn(
                 )
             }
             Text(
-                text = "$label · ${result.formattedRatio}",
+                text = label,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
+        Text(
+            text = result.formattedRatio,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurface
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             WcagBadge(label = "AA", passed = result.passAaNormal)
             WcagBadge(label = "AAA", passed = result.passAaaNormal)

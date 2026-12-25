@@ -43,7 +43,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,7 +52,8 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAreaChart
 import com.wanbaohe.colortools.R
 import com.wanbaohe.core.ui.widget.controls.selection.ImageSelector
-import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.image.HistogramChart
 
 @Composable
@@ -72,28 +72,32 @@ internal fun ColorHistogram() {
             shape = MaterialTheme.shapes.medium
         )
         if (imageUri == null) {
-            val shape = MaterialTheme.shapes.large
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .glassRegular(shape = shape)
-                    .padding(horizontal = 24.dp, vertical = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                style = GlassStyle.Regular,
+                borderWidth = 0.dp,
+                shape = MaterialTheme.shapes.large
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineAreaChart,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = stringResource(CoreR.string.image_for_histogram),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineAreaChart,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = stringResource(CoreR.string.image_for_histogram),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         } else {
             HistogramSection(
@@ -121,22 +125,31 @@ private fun HistogramSection(
     imageUri: Uri?,
     type: HistogramType
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        HistogramChart(
-            model = imageUri,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-                .glassRegular(shape = MaterialTheme.shapes.medium),
-            initialType = type,
-            onSwapType = null,
-            linesThickness = 1.dp,
-            bordersShape = MaterialTheme.shapes.medium
-        )
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = GlassStyle.Regular,
+        borderWidth = 0.dp,
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            HistogramChart(
+                model = imageUri,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp),
+                initialType = type,
+                onSwapType = null,
+                linesThickness = 1.dp,
+                bordersShape = MaterialTheme.shapes.medium
+            )
+        }
     }
 }
