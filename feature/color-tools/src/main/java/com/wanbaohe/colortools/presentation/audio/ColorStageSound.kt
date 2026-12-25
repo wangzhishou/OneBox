@@ -23,6 +23,7 @@ import android.graphics.Color as AndroidColor
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Build
 import android.os.SystemClock
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -210,8 +211,10 @@ internal class ColorStageSound {
             if (track.state != AudioTrack.STATE_INITIALIZED) return false
             val written = track.write(pcm, 0, SAMPLE_FRAMES)
             if (written != SAMPLE_FRAMES || !canPlay()) return false
-            val reloadResult = track.reloadStaticData()
-            if (reloadResult < AudioTrack.SUCCESS || !canPlay()) return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val reloadResult = track.reloadStaticData()
+                if (reloadResult < AudioTrack.SUCCESS || !canPlay()) return false
+            }
             val positionResult = track.setPlaybackHeadPosition(0)
             positionResult == AudioTrack.SUCCESS
         } catch (_: RuntimeException) {
@@ -281,7 +284,7 @@ internal class ColorStageSound {
         val ready = try {
             track.state == AudioTrack.STATE_INITIALIZED &&
                 track.write(initialPcm, 0, SAMPLE_FRAMES) == SAMPLE_FRAMES &&
-                track.reloadStaticData() >= AudioTrack.SUCCESS
+                (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || track.reloadStaticData() >= AudioTrack.SUCCESS)
         } catch (_: RuntimeException) {
             false
         }
