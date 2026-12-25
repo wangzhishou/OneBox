@@ -51,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoundEffectOnInteraction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -93,7 +95,7 @@ internal fun AsciiArtControls(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (tab == null || tab == ASCII_TAB_STYLE) {
             CharsetSection(component = component, sound = sound)
@@ -277,11 +279,39 @@ private fun ToneSection(
     component: AsciiArtComponent,
     sound: AsciiStageSound
 ) {
-    Text(
-        text = stringResource(CoreRes.string.ui_ascii_stage_color_mapping),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary
-    )
+    val invertLabel = stringResource(CoreRes.string.invert_colors)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(CoreRes.string.ui_ascii_stage_color_mapping),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
+        )
+        SoundEffectOnInteraction(enabled = false) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineInvertColors,
+                    contentDescription = stringResource(CoreRes.string.invert_colors),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                GlassSwitch(
+                    checked = component.isInvertImage,
+                    modifier = Modifier.semantics {
+                        contentDescription = invertLabel
+                    },
+                    onCheckedChange = {
+                        component.toggleIsInvertImage()
+                        sound.playTick()
+                    }
+                )
+            }
+        }
+    }
     SoundEffectOnInteraction(enabled = false) {
         GlassSegmentedButtonRow(
             options = AsciiColorMode.entries,
@@ -308,14 +338,12 @@ private fun ToneSection(
         )
     }
 
-    Spacer(Modifier.height(2.dp))
-
     SliderRow(
         title = stringResource(CoreRes.string.font_size),
         valueText = component.fontSize.roundToInt().toString(),
         value = component.fontSize,
         valueRange = 1f..100f,
-        steps = 98,
+        steps = 0,
         onValueChange = {
             component.setFontSize(it)
             sound.playTick()
@@ -327,47 +355,12 @@ private fun ToneSection(
         valueText = component.contrast.roundToInt().let { if (it > 0) "+$it" else it.toString() },
         value = component.contrast,
         valueRange = -50f..50f,
-        steps = 100,
+        steps = 0,
         onValueChange = {
             component.setContrast(it)
             sound.playTick()
         }
     )
-
-    SoundEffectOnInteraction(enabled = false) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = CoreIcons.Outlined.LineInvertColors,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(CoreRes.string.invert_colors),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(CoreRes.string.invert_colors_ascii_sub),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            GlassSwitch(
-                checked = component.isInvertImage,
-                onCheckedChange = {
-                    component.toggleIsInvertImage()
-                    sound.playTick()
-                }
-            )
-        }
-    }
 }
 
 @Composable

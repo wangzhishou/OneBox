@@ -151,34 +151,36 @@ internal object AsciiStageRenderer {
             canvas.drawColor(backgroundArgb)
         }
 
-        val unique = chars.toList().distinct().sorted()
-        val atlasW = unique.size * effCellW
-        val atlas = Bitmap.createBitmap(atlasW.coerceAtLeast(1), effCellH, Bitmap.Config.ARGB_8888)
-        val atlasCanvas = Canvas(atlas)
+        fun isDitherBlock(ch: Char): Boolean = ch.code in 0x2580..0x259F
+
+        val atlasChars = chars.filterNot { it == ' ' || isDitherBlock(it) }.toList().distinct().sorted()
+        val atlas = if (atlasChars.isNotEmpty()) {
+            Bitmap.createBitmap((atlasChars.size * effCellW).coerceAtLeast(1), effCellH, Bitmap.Config.ARGB_8888)
+        } else {
+            null
+        }
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = Typeface.MONOSPACE
             color = Color.WHITE
             textSize = effCellH * 1.12f
         }
-        val advance = textPaint.measureText("M")
-        if (advance > 0.01f) {
-            textPaint.textScaleX = (effCellW.toFloat() / advance).coerceIn(0.5f, 1.6f)
-        }
-        val fm = textPaint.fontMetrics
-        val baseline = (effCellH - (fm.bottom - fm.top)) * 0.5f - fm.top
-        unique.forEachIndexed { index, ch ->
-            atlasCanvas.drawText(ch.toString(), index * effCellW.toFloat(), baseline, textPaint)
-        }
-
-        val lutIndex = HashMap<Char, Int>(unique.size * 2)
-        unique.forEachIndexed { index, ch -> lutIndex[ch] = index }
-
-        val tintFilters = if (colorMode == AsciiColorMode.ThemeInk) {
-            Array(256) { i -> PorterDuffColorFilter(inkRampColor(inkColors, i / 255f), PorterDuff.Mode.SRC_IN) }
-        } else {
-            null
+        if (atlas != null) {
+            val atlasCanvas = Canvas(atlas)
+            val advance = textPaint.measureText("M")
+            if (advance > 0.01f) {
+                textPaint.textScaleX = (effCellW.toFloat() / advance).coerceIn(0.5f, 1.6f)
+            }
+            val fm = textPaint.fontMetrics
+            val baseline = (effCellH - (fm.bottom - fm.top)) * 0.5f - fm.top
+            atlasChars.forEachIndexed { index, ch ->
+                atlasCanvas.drawText(ch.toString(), index * effCellW.toFloat(), baseline, textPaint)
+            }
         }
 
+        val lutIndex = HashMap<Char, Int>(atlasChars.size * 2)
+        atlasChars.forEachIndexed { index, ch -> lutIndex[ch] = index }
+        val filterCache = HashMap<Int, PorterDuffColorFilter>(512)
+        val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         val srcRect = Rect(0, 0, effCellW, effCellH)
         val dstRect = Rect()
         val drawPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -188,26 +190,56 @@ internal object AsciiStageRenderer {
             dstRect.top = y0
             dstRect.bottom = (y0 + effCellH).coerceAtMost(outH)
             for (c in 0 until sample.cols) {
-                val glyphIdx = lutIndex[chars[pos]] ?: 0
-                val chW = effCellW
-                val x0 = c * chW
-                if (x0 < outW) {
+                val ch = chars[pos]
+                val x0 = c * effCellW
+                if (x0 >= outW) {
+                    pos++
+                    continue
+                }
+                dstRect.left = x0
+                dstRect.right = (x0 + effCellW).coerceAtMost(outW)
+                val tintArgb = if (colorMode == AsciiColorMode.ThemeInk) {
+                    val t = (1f - sample.luma[pos]).coerceIn(0f, 1f)
+                    inkRampColor(inkColors, t)
+                } else {
+                    sample.colors[pos]
+                }
+
+                if (isDitherBlock(ch)) {
+                    blockPaint.color = tintArgb
+                    val wCell = dstRect.width()
+                    val hCell = dstRect.height()
+                    val halfW = dstRect.left + wCell / 2
+                    val halfH = dstRect.top + hCell / 2
+                    when (ch) {
+                        '█' -> canvas.drawRect(dstRect, blockPaint)
+                        '▓' -> {
+                            canvas.drawRect(dstRect.left.toFloat(), dstRect.top.toFloat(), halfW.toFloat(), dstRect.bottom.toFloat(), blockPaint)
+                            canvas.drawRect(halfW.toFloat(), dstRect.top.toFloat(), dstRect.right.toFloat(), halfH.toFloat(), blockPaint)
+                            canvas.drawRect(halfW.toFloat(), halfH.toFloat(), dstRect.right.toFloat(), dstRect.bottom.toFloat(), blockPaint)
+                        }
+                        '▒' -> {
+                            canvas.drawRect(dstRect.left.toFloat(), dstRect.top.toFloat(), halfW.toFloat(), halfH.toFloat(), blockPaint)
+                            canvas.drawRect(halfW.toFloat(), halfH.toFloat(), dstRect.right.toFloat(), dstRect.bottom.toFloat(), blockPaint)
+                        }
+                        else -> {
+                            // '░' and other light shade blocks -> one quadrant of 2x2 checker
+                            canvas.drawRect(dstRect.left.toFloat(), dstRect.top.toFloat(), halfW.toFloat(), halfH.toFloat(), blockPaint)
+                        }
+                    }
+                } else if (ch != ' ') {
+                    val glyphIdx = lutIndex[ch] ?: 0
                     srcRect.left = glyphIdx * effCellW
                     srcRect.right = srcRect.left + effCellW
-                    dstRect.left = x0
-                    dstRect.right = (x0 + chW).coerceAtMost(outW)
-                    if (tintFilters != null) {
-                        val t = (1f - sample.luma[pos]).coerceIn(0f, 1f)
-                        drawPaint.colorFilter = tintFilters[(t * 255f).roundToInt()]
-                    } else {
-                        drawPaint.colorFilter = PorterDuffColorFilter(sample.colors[pos], PorterDuff.Mode.SRC_IN)
+                    drawPaint.colorFilter = filterCache.getOrPut(tintArgb) {
+                        PorterDuffColorFilter(tintArgb, PorterDuff.Mode.SRC_IN)
                     }
-                    canvas.drawBitmap(atlas, srcRect, dstRect, drawPaint)
+                    if (atlas != null) canvas.drawBitmap(atlas, srcRect, dstRect, drawPaint)
                 }
                 pos++
             }
         }
-        atlas.recycle()
+        atlas?.recycle()
         return result
     }
 

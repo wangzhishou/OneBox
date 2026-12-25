@@ -27,6 +27,7 @@ package com.wanbaohe.asciiart.presentation.screenLogic
 
 import android.graphics.Bitmap
 import android.net.Uri
+import com.t8rin.ascii.Gradient
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -78,7 +79,7 @@ class AsciiArtComponent @AssistedInject internal constructor(
     val uri: Uri by _uri
 
     private val _asciiParams: MutableState<AsciiParams> =
-        mutableStateOf(AsciiParams.Default.copy(isGrayscale = true))
+        mutableStateOf(AsciiParams.Default.copy(isGrayscale = true, gradient = Gradient.NORMAL.value))
     val asciiParams: AsciiParams by _asciiParams
 
     val gradient: String get() = asciiParams.gradient
@@ -192,6 +193,7 @@ class AsciiArtComponent @AssistedInject internal constructor(
     fun resetParams() {
         _asciiParams.value = AsciiParams.Default.copy(
             isGrayscale = true,
+            gradient = Gradient.NORMAL.value,
             font = _asciiParams.value.font
         )
         _contrast.value = 0f
