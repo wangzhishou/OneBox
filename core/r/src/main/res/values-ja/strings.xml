@@ -2875,5 +2875,11 @@
     <string name="piano_demo_twinkle">きらきら星</string>
     <string name="piano_demo_ode">喜びの歌</string>
     <string name="piano_demo_canon">カノン風アルペジオ</string>
+    <string name="piano_haptics">鍵盤ハプティクス</string>
+    <string name="piano_velocity_touch">タッチ強弱</string>
+    <string name="piano_stage_3d">3D音響ステージ</string>
+    <string name="piano_reverb_short">リバーブ</string>
+    <string name="piano_demos_short">デモ曲</string>
+    <string name="piano_octave_range">オクターブ範囲</string>
     <string name="ads_privacy_options">広告のプライバシー</string>
 </resources>

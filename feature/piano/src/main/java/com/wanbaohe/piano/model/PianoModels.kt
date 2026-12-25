@@ -45,6 +45,15 @@ enum class KeyLabelMode(
     NUMBER("number", R.string.piano_label_number),
     OFF("off", R.string.piano_label_off);
 
+    fun next(): KeyLabelMode = entries[(ordinal + 1) % entries.size]
+
+    fun shortTag(): String = when (this) {
+        NOTE -> "C4"
+        SOLFEGE -> "Do"
+        NUMBER -> "1-7"
+        OFF -> "—"
+    }
+
     companion object {
         fun fromKey(key: String?): KeyLabelMode =
             entries.firstOrNull { it.key == key } ?: NOTE
@@ -55,12 +64,14 @@ enum class PianoLayoutMode(
     val key: String,
     @StringRes val labelRes: Int,
 ) {
-    DUAL("dual", R.string.piano_layout_dual),
-    SINGLE("single", R.string.piano_layout_single);
+    SINGLE("single", R.string.piano_layout_single),
+    DUAL("dual", R.string.piano_layout_dual);
+
+    fun toggle(): PianoLayoutMode = if (this == SINGLE) DUAL else SINGLE
 
     companion object {
         fun fromKey(key: String?): PianoLayoutMode =
-            entries.firstOrNull { it.key == key } ?: DUAL
+            entries.firstOrNull { it.key == key } ?: SINGLE
     }
 }
 

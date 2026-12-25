@@ -2876,5 +2876,11 @@
     <string name="piano_demo_twinkle">Twinkle, Twinkle, Little Star</string>
     <string name="piano_demo_ode">Ode to Joy</string>
     <string name="piano_demo_canon">Canon in C Phrase</string>
+    <string name="piano_haptics">Tuş Dokunsalı</string>
+    <string name="piano_velocity_touch">Dokunma Şiddeti</string>
+    <string name="piano_stage_3d">3B Akustik Sahne</string>
+    <string name="piano_reverb_short">Yankı</string>
+    <string name="piano_demos_short">Demolar</string>
+    <string name="piano_octave_range">Oktav Aralığı</string>
     <string name="ads_privacy_options">Reklam gizliliği</string>
 </resources>

@@ -31,6 +31,7 @@ public:
     virtual void drawCompass3D(const Compass3DScene& scene) { (void)scene; }
     virtual void drawAtmosphere3D(const Atmosphere3DScene& scene) { (void)scene; }
     virtual void drawIChing3D(const IChing3DScene& scene) { (void)scene; }
+    virtual void drawPiano3D(const Piano3DScene& scene) { (void)scene; }
     virtual void drawSdfBatch(const std::vector<SdfInstance>& instances) = 0;
     virtual void drawParticles(const std::vector<SdfInstance>& instances) = 0;
     virtual void postProcess(bool bloomEnabled) = 0;
@@ -78,6 +79,11 @@ public:
 };
 
 class IChing3DPass final : public RenderPass {
+public:
+    void execute(const Registry& registry, RenderBackend& backend) override;
+};
+
+class Piano3DPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
 };

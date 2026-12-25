@@ -2865,5 +2865,11 @@
     <string name="piano_demo_twinkle">Twinkle, Twinkle, Little Star</string>
     <string name="piano_demo_ode">Ode to Joy</string>
     <string name="piano_demo_canon">Canon in C Phrase</string>
+    <string name="piano_haptics">Haptik Tuts</string>
+    <string name="piano_velocity_touch">Sensitivitas Sentuh</string>
+    <string name="piano_stage_3d">Panggung Akustik 3D</string>
+    <string name="piano_reverb_short">Reverb</string>
+    <string name="piano_demos_short">Demo</string>
+    <string name="piano_octave_range">Rentang Oktaf</string>
     <string name="ads_privacy_options">Privasi iklan</string>
 </resources>

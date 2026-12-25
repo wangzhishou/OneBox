@@ -2767,5 +2767,11 @@
     <string name="piano_demo_twinkle">Twinkle, Twinkle, Little Star</string>
     <string name="piano_demo_ode">Ode to Joy</string>
     <string name="piano_demo_canon">Canon in C Phrase</string>
+    <string name="piano_haptics">Feedback tattile</string>
+    <string name="piano_velocity_touch">Dinamica al tocco</string>
+    <string name="piano_stage_3d">Palco acustico 3D</string>
+    <string name="piano_reverb_short">Riverbero</string>
+    <string name="piano_demos_short">Demo</string>
+    <string name="piano_octave_range">Gamma ottave</string>
     <string name="ads_privacy_options">Privacy degli annunci</string>
 </resources>

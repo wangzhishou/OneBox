@@ -2863,5 +2863,11 @@
     <string name="piano_demo_twinkle">Twinkle, Twinkle, Little Star</string>
     <string name="piano_demo_ode">Ode to Joy</string>
     <string name="piano_demo_canon">Canon in C Phrase</string>
+    <string name="piano_haptics">Rung phím đàn</string>
+    <string name="piano_velocity_touch">Lực nhấn phím</string>
+    <string name="piano_stage_3d">Sân khấu âm học 3D</string>
+    <string name="piano_reverb_short">Vang</string>
+    <string name="piano_demos_short">Nhạc mẫu</string>
+    <string name="piano_octave_range">Quãng tám</string>
     <string name="ads_privacy_options">Quyền riêng tư quảng cáo</string>
 </resources>

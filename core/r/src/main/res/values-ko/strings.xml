@@ -2865,5 +2865,11 @@
     <string name="piano_demo_twinkle">작은 별</string>
     <string name="piano_demo_ode">환희의 송가</string>
     <string name="piano_demo_canon">캐논 아르페지오</string>
+    <string name="piano_haptics">건반 햅틱</string>
+    <string name="piano_velocity_touch">터치 강약</string>
+    <string name="piano_stage_3d">3D 음향 무대</string>
+    <string name="piano_reverb_short">리버브</string>
+    <string name="piano_demos_short">데모곡</string>
+    <string name="piano_octave_range">옥타브 범위</string>
     <string name="ads_privacy_options">광고 개인정보 설정</string>
 </resources>

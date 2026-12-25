@@ -2876,5 +2876,11 @@
     <string name="piano_demo_twinkle">小星星</string>
     <string name="piano_demo_ode">歡樂頌</string>
     <string name="piano_demo_canon">卡農分解和弦</string>
+    <string name="piano_haptics">琴鍵觸感回饋</string>
+    <string name="piano_velocity_touch">按壓力道響應</string>
+    <string name="piano_stage_3d">3D 聲學舞台</string>
+    <string name="piano_reverb_short">殘響</string>
+    <string name="piano_demos_short">示範曲</string>
+    <string name="piano_octave_range">音區滑窗</string>
     <string name="ads_privacy_options">廣告隱私偏好</string>
 </resources>

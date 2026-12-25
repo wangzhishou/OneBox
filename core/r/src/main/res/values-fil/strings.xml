@@ -2876,5 +2876,11 @@
     <string name="piano_demo_twinkle">Twinkle, Twinkle, Little Star</string>
     <string name="piano_demo_ode">Ode to Joy</string>
     <string name="piano_demo_canon">Canon in C Phrase</string>
+    <string name="piano_haptics">Haptics ng Tipa</string>
+    <string name="piano_velocity_touch">Tindi ng Pindot</string>
+    <string name="piano_stage_3d">3D Acoustic Stage</string>
+    <string name="piano_reverb_short">Reverb</string>
+    <string name="piano_demos_short">Demos</string>
+    <string name="piano_octave_range">Saklaw ng Oktaba</string>
     <string name="ads_privacy_options">Privacy ng mga ad</string>
 </resources>

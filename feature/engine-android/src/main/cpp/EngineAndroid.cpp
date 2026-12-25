@@ -234,6 +234,7 @@ private:
         graph.addPass(std::make_unique<Compass3DPass>());
         graph.addPass(std::make_unique<Atmosphere3DPass>());
         graph.addPass(std::make_unique<IChing3DPass>());
+        graph.addPass(std::make_unique<Piano3DPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));

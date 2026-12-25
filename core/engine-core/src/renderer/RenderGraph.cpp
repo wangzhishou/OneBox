@@ -71,6 +71,12 @@ void IChing3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawIChing3D(scenes.front());
 }
 
+void Piano3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Piano3DScene>();
+    if (scenes.empty()) return;
+    backend.drawPiano3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

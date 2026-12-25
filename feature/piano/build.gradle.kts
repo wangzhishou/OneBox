@@ -25,9 +25,11 @@ android.namespace = "com.wanbaohe.piano"
 
 dependencies {
     implementation(projects.feature.common)
+    implementation(projects.feature.engineAndroid)
     implementation(projects.core.domain)
     implementation(projects.core.base)
     implementation(projects.core.model)
+    implementation(projects.core.theme)
 
     implementation(libs.dagger.hilt.android)
     implementation(libs.coroutinesAndroid)

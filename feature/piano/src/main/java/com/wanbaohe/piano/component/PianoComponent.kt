@@ -23,13 +23,16 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.piano.audio.PianoAudioEngine
+import com.wanbaohe.piano.audio.PianoHaptics
 import com.wanbaohe.piano.model.DemoSong
 import com.wanbaohe.piano.model.KeyLabelMode
 import com.wanbaohe.piano.model.PianoLayoutMode
 import com.wanbaohe.piano.model.PianoTheory
 import com.wanbaohe.piano.model.PianoTimbre
 import com.wanbaohe.piano.model.RecordedNoteEvent
+import com.wanbaohe.piano.ui.PianoStageProtocol
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -46,11 +49,14 @@ import kotlinx.coroutines.withContext
 @Immutable
 data class PianoUiState(
     val timbre: PianoTimbre = PianoTimbre.GRAND,
-    val layoutMode: PianoLayoutMode = PianoLayoutMode.DUAL,
+    val layoutMode: PianoLayoutMode = PianoLayoutMode.SINGLE,
     val labelMode: KeyLabelMode = KeyLabelMode.NOTE,
-    val baseOctave: Int = 4, // upper manual or single row start octave (C4)
+    val baseOctave: Int = 4, // primary manual start octave (C4)
     val sustainEnabled: Boolean = false,
     val reverbAmount: Float = 0.28f,
+    val hapticsEnabled: Boolean = true,
+    val velocitySensitive: Boolean = true,
+    val stage3DEnabled: Boolean = true,
     val isMetronomeOn: Boolean = false,
     val metronomeBpm: Int = 92,
     val metronomeBeat: Int = 0, // 0..3
@@ -74,6 +80,11 @@ class PianoComponent @AssistedInject constructor(
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     val audioEngine = PianoAudioEngine()
+    val stageController: EngineController? = runCatching {
+        EngineController(PianoStageProtocol.SCENE_ID)
+    }.getOrNull()
+
+    private val haptics = PianoHaptics(context)
     private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
     private val _uiState = MutableStateFlow(PianoUiState())
@@ -90,6 +101,12 @@ class PianoComponent @AssistedInject constructor(
     private var playbackJob: Job? = null
     private var demoJob: Job? = null
 
+    @Volatile
+    private var stageStartMidi: Int = 60
+
+    @Volatile
+    private var stageVisibleSemitones: Int = 13
+
     init {
         restorePreferences()
         componentContext.lifecycle.doOnDestroy { destroy() }
@@ -104,10 +121,15 @@ class PianoComponent @AssistedInject constructor(
                 baseOctave = prefs.getInt(KEY_BASE_OCTAVE, 4).coerceIn(2, 5),
                 reverbAmount = prefs.getFloat(KEY_REVERB, 0.28f).coerceIn(0f, 0.75f),
                 bpm = prefs.getInt(KEY_BPM, 92).coerceIn(40, 200),
+                hapticsEnabled = prefs.getBoolean(KEY_HAPTICS, true),
+                velocitySensitive = prefs.getBoolean(KEY_VELOCITY, true),
+                stage3DEnabled = prefs.getBoolean(KEY_STAGE_3D, true),
             )
         }
         audioEngine.timbre = loaded.timbre
         audioEngine.reverbAmount = loaded.reverbAmount
+        val effectiveStage3D = loaded.stage3DEnabled && stageController != null
+        stageController?.setPaused(!effectiveStage3D)
         _uiState.update {
             it.copy(
                 timbre = loaded.timbre,
@@ -116,6 +138,9 @@ class PianoComponent @AssistedInject constructor(
                 baseOctave = loaded.baseOctave,
                 reverbAmount = loaded.reverbAmount,
                 metronomeBpm = loaded.bpm,
+                hapticsEnabled = loaded.hapticsEnabled,
+                velocitySensitive = loaded.velocitySensitive,
+                stage3DEnabled = effectiveStage3D,
             )
         }
     }
@@ -130,12 +155,21 @@ class PianoComponent @AssistedInject constructor(
                 .putInt(KEY_BASE_OCTAVE, s.baseOctave)
                 .putFloat(KEY_REVERB, s.reverbAmount)
                 .putInt(KEY_BPM, s.metronomeBpm)
+                .putBoolean(KEY_HAPTICS, s.hapticsEnabled)
+                .putBoolean(KEY_VELOCITY, s.velocitySensitive)
+                .putBoolean(KEY_STAGE_3D, s.stage3DEnabled)
                 .apply()
         }
     }
 
+    fun updateStageMapping(startMidi: Int, visibleSemitones: Int) {
+        stageStartMidi = startMidi
+        stageVisibleSemitones = visibleSemitones.coerceIn(12, PianoStageProtocol.VISIBLE_SLOTS)
+    }
+
     fun resume() {
         audioEngine.start()
+        stageController?.setPaused(!_uiState.value.stage3DEnabled)
     }
 
     fun pause() {
@@ -146,6 +180,8 @@ class PianoComponent @AssistedInject constructor(
         syncActiveState()
         audioEngine.allNotesOff()
         audioEngine.stop()
+        haptics.cancel()
+        stageController?.setPaused(true)
         persistPreferences()
     }
 
@@ -153,18 +189,37 @@ class PianoComponent @AssistedInject constructor(
         stopMetronome()
         stopPlaybackAndDemo()
         audioEngine.stop()
+        haptics.cancel()
+        stageController?.close()
     }
 
-    fun noteOn(midi: Int, velocity: Float = 0.78f, fromPlayback: Boolean = false) {
+    fun noteOn(
+        midi: Int,
+        velocity: Float = 0.78f,
+        fromPlayback: Boolean = false,
+        isSlide: Boolean = false,
+    ) {
         if (midi !in PianoTheory.MIN_MIDI..PianoTheory.MAX_MIDI) return
-        audioEngine.noteOn(midi, velocity)
+        val s = _uiState.value
+        val effectiveVelocity = if (!fromPlayback && !s.velocitySensitive) 0.78f else velocity
+        audioEngine.noteOn(midi, effectiveVelocity)
+        if (!fromPlayback && s.hapticsEnabled) {
+            haptics.onKeyStrike(effectiveVelocity, isSlide = isSlide)
+        }
+        if (s.stage3DEnabled && stageController != null) {
+            val slot = mapMidiToStageSlot(midi)
+            stageController.dispatchPayload(
+                PianoStageProtocol.CMD_TRIGGER_STRIKE,
+                PianoStageProtocol.encodeStrike(slot, effectiveVelocity),
+            )
+        }
         if (fromPlayback) {
             playbackActiveMidis.add(midi)
         } else {
             userActiveMidis.add(midi)
-            if (_uiState.value.isRecording) {
+            if (s.isRecording) {
                 val t = (SystemClock.elapsedRealtime() - recordStartMs).coerceAtLeast(0L)
-                recordedEvents.add(RecordedNoteEvent(t, midi, true, velocity))
+                recordedEvents.add(RecordedNoteEvent(t, midi, true, effectiveVelocity))
                 _uiState.update { it.copy(recordedEventCount = recordedEvents.size) }
             }
         }
@@ -186,6 +241,17 @@ class PianoComponent @AssistedInject constructor(
         syncActiveState(lastMidi = null)
     }
 
+    private fun mapMidiToStageSlot(midi: Int): Int {
+        val span = stageVisibleSemitones.coerceIn(12, PianoStageProtocol.VISIBLE_SLOTS)
+        val delta = midi - stageStartMidi
+        return if (delta in 0 until span) {
+            delta
+        } else {
+            // Fold lower-manual or out-of-range notes into corresponding pitch class slot
+            ((delta % 12) + 12) % 12
+        }
+    }
+
     private fun syncActiveState(lastMidi: Int? = null) {
         val combined = LinkedHashSet<Int>(userActiveMidis.size + playbackActiveMidis.size)
         combined.addAll(userActiveMidis)
@@ -203,6 +269,7 @@ class PianoComponent @AssistedInject constructor(
     }
 
     fun setTimbre(timbre: PianoTimbre) {
+        if (_uiState.value.timbre == timbre) return
         audioEngine.timbre = timbre
         _uiState.update { it.copy(timbre = timbre) }
         persistPreferences()
@@ -216,13 +283,26 @@ class PianoComponent @AssistedInject constructor(
         persistPreferences()
     }
 
+    fun toggleLayoutMode() {
+        setLayoutMode(_uiState.value.layoutMode.toggle())
+    }
+
     fun setLabelMode(mode: KeyLabelMode) {
+        if (_uiState.value.labelMode == mode) return
         _uiState.update { it.copy(labelMode = mode) }
         persistPreferences()
     }
 
+    fun cycleLabelMode() {
+        setLabelMode(_uiState.value.labelMode.next())
+    }
+
     fun shiftOctave(delta: Int) {
-        val next = (_uiState.value.baseOctave + delta).coerceIn(2, 5)
+        setBaseOctave(_uiState.value.baseOctave + delta)
+    }
+
+    fun setBaseOctave(octave: Int) {
+        val next = octave.coerceIn(2, 5)
         if (next == _uiState.value.baseOctave) return
         userActiveMidis.clear()
         audioEngine.allNotesOff()
@@ -240,6 +320,23 @@ class PianoComponent @AssistedInject constructor(
         val clamped = amount.coerceIn(0f, 0.75f)
         audioEngine.reverbAmount = clamped
         _uiState.update { it.copy(reverbAmount = clamped) }
+    }
+
+    fun setHapticsEnabled(enabled: Boolean) {
+        _uiState.update { it.copy(hapticsEnabled = enabled) }
+        persistPreferences()
+    }
+
+    fun setVelocitySensitive(enabled: Boolean) {
+        _uiState.update { it.copy(velocitySensitive = enabled) }
+        persistPreferences()
+    }
+
+    fun setStage3DEnabled(enabled: Boolean) {
+        val effective = enabled && stageController != null
+        _uiState.update { it.copy(stage3DEnabled = effective) }
+        stageController?.setPaused(!effective)
+        persistPreferences()
     }
 
     fun setShowSettingsSheet(visible: Boolean) {
@@ -433,6 +530,9 @@ class PianoComponent @AssistedInject constructor(
         val baseOctave: Int,
         val reverbAmount: Float,
         val bpm: Int,
+        val hapticsEnabled: Boolean,
+        val velocitySensitive: Boolean,
+        val stage3DEnabled: Boolean,
     )
 
     companion object {
@@ -443,6 +543,9 @@ class PianoComponent @AssistedInject constructor(
         private const val KEY_BASE_OCTAVE = "base_octave"
         private const val KEY_REVERB = "reverb"
         private const val KEY_BPM = "bpm"
+        private const val KEY_HAPTICS = "haptics"
+        private const val KEY_VELOCITY = "velocity"
+        private const val KEY_STAGE_3D = "stage_3d"
     }
 
     @AssistedFactory

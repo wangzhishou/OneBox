@@ -3033,5 +3033,11 @@
     <string name="piano_demo_twinkle">小星星</string>
     <string name="piano_demo_ode">欢乐颂</string>
     <string name="piano_demo_canon">卡农分解和弦</string>
+    <string name="piano_haptics">琴键触感反馈</string>
+    <string name="piano_velocity_touch">按压力度响应</string>
+    <string name="piano_stage_3d">3D 声学舞台</string>
+    <string name="piano_reverb_short">混响</string>
+    <string name="piano_demos_short">示范曲</string>
+    <string name="piano_octave_range">音区滑窗</string>
     <string name="ads_privacy_options">广告隐私偏好</string>
 </resources>

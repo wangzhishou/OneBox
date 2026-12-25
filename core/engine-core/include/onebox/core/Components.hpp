@@ -492,4 +492,34 @@ struct IChing3DScene {
     std::uint64_t particlesRevision = 0;
 };
 
+// ── 电子琴 3D 程序化声学共鸣舞台场景 ──
+struct Piano3DScene {
+    static constexpr std::size_t kVisibleSlots = 25;
+    static constexpr std::size_t kWaveSamples = 32;
+
+    float time = 0.0F;
+    float isDarkTheme = 0.0F;
+    bool transparentBackground = true;
+
+    int timbre = 0;       // 0=Grand, 1=Electric, 2=MusicBox, 3=Pad
+    int prevTimbre = 0;
+    float morphProgress = 1.0F;
+
+    float sustain = 0.0F;
+    float reverb = 0.28F;
+    float peak = 0.0F;
+    float stageBottom = 0.56F; // normalized Y from bottom where upper stage meets deck
+    float visibleSemitones = 13.0F;
+
+    std::array<float, 4> primaryColor{0.38F, 0.54F, 0.88F, 1.0F};
+    std::array<float, 4> secondaryColor{0.52F, 0.50F, 0.78F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.76F, 0.48F, 0.42F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+    std::array<float, 4> onSurfaceColor{0.10F, 0.11F, 0.14F, 1.0F};
+
+    std::array<float, kVisibleSlots> slotEnergy{};
+    std::array<float, kVisibleSlots> slotStrike{};
+    std::array<float, kWaveSamples> waveform{};
+};
+
 }  // namespace onebox
