@@ -26,6 +26,8 @@ import com.shifenmiao.common.ai.AiLanguagePrompt
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.database.activity.ActivityLogRecorder
+import com.shifenmiao.database.chat_prompt.dao.PromptDao
+import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.database.poem.repo.PoemRepository
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.t8rin.logger.makeLog
@@ -45,6 +47,7 @@ import javax.inject.Singleton
 class PoemInsightService @Inject constructor(
     private val aiExecutor: AIPromptExecutor,
     private val poemRepository: PoemRepository,
+    private val promptDao: PromptDao,
     private val activityLogRecorder: ActivityLogRecorder,
 ) {
 
@@ -53,9 +56,13 @@ class PoemInsightService @Inject constructor(
         onDelta: (String) -> Unit = {},
         onReasoningDelta: (String) -> Unit = {},
     ): GenerationResult {
+        val basePrompt = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_POEM_INSIGHT)
+            ?.prompt
+            ?.takeIf { it.isNotBlank() }
+            ?: FALLBACK_INSIGHT_PROMPT
         val result = aiExecutor.executeStreaming(
             input = buildInput(poem),
-            systemPrompt = insightSystemPrompt(),
+            systemPrompt = "$basePrompt\n\n${AiLanguagePrompt.outputInCurrentLanguage("the appreciation")}",
             onDelta = onDelta,
             onReasoningDelta = onReasoningDelta,
             // 本 Service 自己按 chargePoints() 扣费,避免重复扣
@@ -105,9 +112,13 @@ class PoemInsightService @Inject constructor(
 
     /** 现代汉语翻译(100 字左右),由 UI「点击生成」触发 */
     suspend fun generateTranslation(poem: Poem): GenerationResult {
+        val translationPrompt = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_POEM_TRANSLATION)
+            ?.prompt
+            ?.takeIf { it.isNotBlank() }
+            ?: FALLBACK_TRANSLATION_PROMPT
         val result = aiExecutor.execute(
             input = buildInput(poem),
-            systemPrompt = TRANSLATION_SYSTEM_PROMPT,
+            systemPrompt = translationPrompt,
             // 本 Service 自己按 chargePoints() 扣费,避免重复扣
             billing = AIPromptExecutor.PromptBilling.EXTERNAL,
         )
@@ -174,25 +185,13 @@ class PoemInsightService @Inject constructor(
     }
 
     companion object {
-        /**
-         * 赏析正文是用户可见长文, 跟随应用语言: 中文用户拿到原来的中文赏析,
-         * 外语用户在诗词原文仍是中文的前提下至少能读懂解读。
-         */
-        private fun insightSystemPrompt(): String =
-            "You are a connoisseur of classical Chinese literature. " +
-                "Write a ~200-word appreciation of the poem given by the user, covering its imagery, " +
-                "artistic technique and emotion. Output the appreciation text only, with no title " +
-                "and no extra explanation.\n\n" +
-                AiLanguagePrompt.outputInCurrentLanguage("the appreciation")
+        private const val FALLBACK_INSIGHT_PROMPT =
+            "You are a connoisseur of classical Chinese literature. Write a ~200-word appreciation covering imagery, technique, and emotion. Output appreciation text only."
 
-        /**
-         * 拼音标注/现代汉语翻译的输出形态本身就是中文(拼音、白话译文),
-         * 属于这两个功能定义的组成部分, 因此固定用中文指令、不跟随界面语言。
-         */
         private const val PINYIN_SYSTEM_PROMPT =
             "你是汉语拼音专家。请为用户给出的古诗词逐字标注拼音。严格要求:每句诗占一行;行内每个汉字的拼音用单个空格分隔;标点符号不占位、不输出;拼音必须带声调符号(如 shān、lǐ);只返回拼音文本,不要输出原文、序号或任何其他内容。"
 
-        private const val TRANSLATION_SYSTEM_PROMPT =
+        private const val FALLBACK_TRANSLATION_PROMPT =
             "你是一位古典文学翻译专家。请把用户给出的诗词翻译成现代汉语,100 字左右,语言自然流畅、忠实原意,直接输出译文正文,不要加标题或多余说明。"
     }
 }

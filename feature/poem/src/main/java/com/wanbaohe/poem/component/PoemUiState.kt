@@ -12,18 +12,21 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.poem.component
 
+import androidx.compose.runtime.Immutable
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.poem.model.PoemDisplayMode
+import com.wanbaohe.poem.model.PoemMood
+import com.wanbaohe.poem.model.PoemStudyTab
 import com.wanbaohe.poem.service.PoemOfflineState
 
+@Immutable
 data class PoemUiState(
     val poem: Poem? = null,
+    val mood: PoemMood = PoemMood.ZEN_INK,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isGeneratingInsight: Boolean = false,
@@ -34,16 +37,43 @@ data class PoemUiState(
     val streamingReasoning: String? = null,
     val isGeneratingTranslation: Boolean = false,
     val translationError: String? = null,
-    /** 拼音生成中(静默后台任务,用于底部灰色状态提示) */
+    /** 拼音生成中(静默后台任务) */
     val isGeneratingPinyin: Boolean = false,
     /** 诗朗诵语音合成中 */
     val isSynthesizingSpeech: Boolean = false,
     /** 诗朗诵播放中 */
     val isReciting: Boolean = false,
-    /** 全部历史(时间倒序),含当前展示的诗词;主页滑动翻页与历史弹层共用 */
+    /** 全部历史(时间倒序),含当前展示的诗词;主页滑动翻页与历史/书案共用 */
     val history: List<Poem> = emptyList(),
     /** 离线诗词语料库下载/安装状态 */
     val offlineState: PoemOfflineState = PoemOfflineState.NotDownloaded,
     /** 本地离线语料库收录诗词总数(已安装时展示) */
     val offlinePoemCount: Long = 0L,
+
+    // ── 视觉与交互偏好 ─────────────────────────────────
+    val displayMode: PoemDisplayMode = PoemDisplayMode.EDITORIAL,
+    /** Oboe 古琴泛音 / 落印轻音开关（默认开启） */
+    val audioEnabled: Boolean = true,
+    /** 静态宣纸模式（低功耗/极简，停用 GL 粒子动画） */
+    val staticBackdrop: Boolean = false,
+    /** 默背遮字互动开关 */
+    val memoryVeilEnabled: Boolean = false,
+    /** 当前诗已点破揭示的遮罩词句键（按 "$segmentIndex:$tokenIndex" 记） */
+    val revealedVeilKeys: Set<String> = emptySet(),
+    /** 聚焦高亮句索引（点击某句诗时突出该句，再次点击取消） */
+    val focusedLineIndex: Int? = null,
+    /** 诗词专属阅读字体路径（来自全局可下载/自定义字体，空则用系统 Serif） */
+    val customFontPath: String? = null,
+    val customFontName: String? = null,
+
+    // ── 品鉴面板 & Pad 书案状态 ────────────────────────
+    val selectedStudyTab: PoemStudyTab = PoemStudyTab.INSIGHT,
+    val historyFavoritesOnly: Boolean = false,
+    /** Pad 横屏一键禅意全屏画卷（收起右侧书案与顶栏） */
+    val zenFullscreen: Boolean = false,
+    /** Pad 右侧书案快捷搜诗状态 */
+    val deskSearchQuery: String = "",
+    val deskSearchResults: List<Poem> = emptyList(),
+    val isDeskSearching: Boolean = false,
+    val deskHasSearched: Boolean = false,
 )

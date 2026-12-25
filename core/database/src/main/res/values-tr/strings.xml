@@ -102,4 +102,9 @@
     <string name="sys_prompt_constellation_desc">3B gökyüzü sahnesinde takımyıldızları, doğum haritalarını, uyumu ve doğu konaklarını yorumlamak için kullanılır</string>
     <string name="sys_prompt_chinese_zodiac_title">3B Çin Burçları Sistem İstemi</string>
     <string name="sys_prompt_chinese_zodiac_desc">3B sahnede Çin burçları kültürünü, Gan-Zhi, Na-Yin beş elementini ve uyumu yorumlamak için kullanılır</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

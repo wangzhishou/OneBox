@@ -143,4 +143,47 @@
     <string name="poem_offline_checksum_failed">파일 검증에 실패했습니다. 다시 다운로드하세요.</string>
     <string name="poem_offline_space_failed">저장 공간이 부족하여 오프라인 시집의 압축을 풀 수 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
     <string name="poem_offline_corrupt_failed">오프라인 시집 파일이 유효하지 않습니다. 다시 다운로드하세요.</string>
+
+    <string name="poem_mood_snow">눈과 매화</string>
+    <string name="poem_mood_moon">달빛 밤</string>
+    <string name="poem_mood_spring">봄바람 낙화</string>
+    <string name="poem_mood_rain">강남 안개비</string>
+    <string name="poem_mood_frontier">산천 바람</string>
+    <string name="poem_mood_zen">선묵 한지</string>
+    <string name="poem_mode_editorial">가로 감상</string>
+    <string name="poem_mode_vertical">세로 두루마리</string>
+    <string name="poem_mode_grid">서예 격자</string>
+    <string name="poem_tab_insight">감상</string>
+    <string name="poem_tab_translation">현대역</string>
+    <string name="poem_tab_history">기록</string>
+    <string name="poem_tab_search">검색</string>
+    <string name="poem_veil_reveal_all">모두 보기</string>
+    <string name="poem_veil_tap_hint">탭하여 구절 보기</string>
+    <string name="poem_verse_copied">시구를 복사했습니다</string>
+    <string name="poem_generate_section_fmt">%1$s 생성</string>
+    <string name="poem_imagery_section_title">시적 심상 모음</string>
+    <string name="poem_menu_more">더보기</string>
+    <string name="poem_menu_layout_fmt">서식: %1$s</string>
+    <string name="poem_menu_memory_veil">암송 가림막</string>
+    <string name="poem_menu_memory_veil_on">암송 가림막: 켜짐</string>
+    <string name="poem_menu_font_fmt">글꼴: %1$s</string>
+    <string name="poem_font_serif_default">시스템 명조</string>
+    <string name="poem_share_poster">수묵 포스터 공유</string>
+    <string name="poem_menu_audio_on">고금 소리: 켜짐</string>
+    <string name="poem_menu_audio_off">고금 소리: 꺼짐</string>
+    <string name="poem_menu_stage_live">수묵 배경: 동적</string>
+    <string name="poem_menu_stage_static">수묵 배경: 정적</string>
+    <string name="poem_dock_next">다른 시</string>
+    <string name="poem_dock_study">감상</string>
+    <string name="poem_zen_enter">선</string>
+    <string name="poem_zen_exit">전체 화면 종료</string>
+
+    <string name="poem_mode_short_editorial">가로</string>
+    <string name="poem_mode_short_vertical">두루마리</string>
+    <string name="poem_mode_short_grid">격자</string>
+    <string name="poem_offline_banner_hint">오프라인 34만 수 · 빠른 감상</string>
+    <string name="poem_offline_search_hint">34만 수 오프라인 시집을 다운로드해 즉시 전문 검색</string>
+    <string name="poem_offline_quick_download">다운로드</string>
+    <string name="poem_offline_downloading_pct">오프라인 시집 다운로드 중 %1$d%%</string>
+    <string name="poem_offline_extracting_short">오프라인 시집 압축 해제 중…</string>
 </resources>

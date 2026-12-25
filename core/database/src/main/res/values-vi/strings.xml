@@ -101,4 +101,9 @@
     <string name="sys_prompt_constellation_desc">Dùng để giải mã chòm sao, bản đồ sao, tương hợp và nhị thập bát tú trong sân khấu 3D</string>
     <string name="sys_prompt_chinese_zodiac_title">Lời nhắc hệ thống 12 Con Giáp 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">Dùng để giải mã văn hóa 12 con giáp, can chi, ngũ hành nạp âm và tương hợp trong sân khấu 3D</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

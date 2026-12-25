@@ -102,4 +102,9 @@
     <string name="sys_prompt_constellation_desc">Zur Deutung von Sternbildern, Geburtshoroskopen, Synastrie und östlichen Mondhäusern in der 3D-Sternenbühne</string>
     <string name="sys_prompt_chinese_zodiac_title">System-Prompt für 3D-Tierkreiszeichen</string>
     <string name="sys_prompt_chinese_zodiac_desc">Zur Deutung von chinesischer Tierkreis-Kultur, Gan-Zhi, Na-Yin-Elementen und Synastrie in der 3D-Bühne</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

@@ -101,4 +101,9 @@
     <string name="sys_prompt_constellation_desc">يُستخدم لتفسير الأبراج وخرائط الميلاد والتوافق والمنازل الشرقية في مشهد السماء ثلاثي الأبعاد</string>
     <string name="sys_prompt_chinese_zodiac_title">موجه نظام الأبراج الصينية ثلاثي الأبعاد</string>
     <string name="sys_prompt_chinese_zodiac_desc">يُستخدم لتفسير ثقافة الأبراج الصينية والعناصر الخمسة والتوافق في مشهد الأبراج ثلاثي الأبعاد</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

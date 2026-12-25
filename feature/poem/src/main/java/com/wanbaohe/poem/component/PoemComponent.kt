@@ -12,14 +12,15 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.poem.component
 
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.compose.material3.ColorScheme
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
@@ -28,22 +29,35 @@ import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainClickEventFrom
 import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.storage.MMKVName
 import com.shifenmiao.storage.TokenStorage
 import com.shifenmiao.tts.service.TTSService
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
+import com.t8rin.logger.makeLog
+import com.tencent.mmkv.MMKV
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.t8rin.logger.makeLog
+import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.poem.R
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.poem.model.PoemDisplayMode
+import com.wanbaohe.poem.model.PoemMoodAnalyzer
+import com.wanbaohe.poem.model.PoemStarterCatalog
+import com.wanbaohe.poem.model.PoemStudyTab
 import com.wanbaohe.poem.model.isPinyinAligned
 import com.wanbaohe.poem.service.PoemInsightService
 import com.wanbaohe.poem.service.PoemOfflineState
 import com.wanbaohe.poem.service.PoemService
+import com.wanbaohe.poem.ui.PoemStageProtocol
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,7 +66,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PoemComponent @AssistedInject internal constructor(
@@ -60,26 +73,64 @@ class PoemComponent @AssistedInject internal constructor(
     @Assisted("poemId") poemId: Long?,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
+    @ApplicationContext private val appContext: Context,
     private val poemService: PoemService,
     private val insightService: PoemInsightService,
     private val ttsService: TTSService,
     private val networkAudioPlayer: NetworkAudioPlayer,
+    private val shareProvider: ImageShareProvider<Bitmap>,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    private val _uiState = MutableStateFlow(PoemUiState())
+    private val prefs: MMKV = MMKV.mmkvWithID(MMKVName.POEM_FILTER)
+
+    val engineController: EngineController = EngineController(PoemStageProtocol.GAME_ID)
+
+    private val _uiState = MutableStateFlow(
+        PoemUiState(
+            displayMode = PoemDisplayMode.fromKey(prefs.decodeString(KEY_DISPLAY_MODE)),
+            audioEnabled = prefs.decodeBool(KEY_AUDIO_ENABLED, true),
+            staticBackdrop = prefs.decodeBool(KEY_STATIC_BACKDROP, false),
+            customFontPath = prefs.decodeString(KEY_CUSTOM_FONT_PATH)?.takeIf { it.isNotBlank() },
+            customFontName = prefs.decodeString(KEY_CUSTOM_FONT_NAME)?.takeIf { it.isNotBlank() },
+        )
+    )
     val uiState = _uiState.asStateFlow()
 
-    /** 当前展示的诗词 id;为空表示尚未选择(空状态) */
+    /** 当前展示的诗词 id;为空表示尚未选择 */
     private val currentPoemId = MutableStateFlow(poemId)
 
     /** 用户主动选择/生成过后,不再用「最新一条历史」自动回填 */
     private var userDrivenSelection = poemId != null
 
+    /** 是否已为首次空历史写入过初遇名篇 */
+    private var starterSeeded = false
+
+    /** 记录上次已同步至引擎的诗词 id，区分初次进入（静音）与翻页切换（轻拨古琴泛音） */
+    private var lastSyncedPoemId: Long? = null
+
     /** 已尝试过自动生成拼音的诗词 id,避免重复触发 */
     private val pinyinAttempts = mutableSetOf<Long>()
 
     init {
+        lifecycle.doOnDestroy {
+            stopRecite()
+            engineController.close()
+        }
+
+        // 在 IO 线程一次性加载 2 枚微 WebP（宣纸纤维 + 4 合 1 水墨图集）到 OpenGL ES 3.0
+        componentScope.launch(ioDispatcher) {
+            PoemStageProtocol.uploadMicroTextures(appContext, engineController)
+        }
+
+        // 同步初始音效与动效偏好（默认开启轻古琴音效）
+        PoemStageProtocol.sendPlayback(
+            controller = engineController,
+            reciteActive = false,
+            audioEnabled = _uiState.value.audioEnabled,
+            staticMode = _uiState.value.staticBackdrop,
+        )
+
         poemService.refreshOfflineState()
         componentScope.launch {
             poemService.offlineState.collect { offlineState ->
@@ -91,27 +142,198 @@ class PoemComponent @AssistedInject internal constructor(
                 _uiState.update { it.copy(offlineState = offlineState, offlinePoemCount = count) }
             }
         }
-        // 历史记录:全量供滑动翻页与历史弹层;无 deeplink 且用户未操作时,自动回填最新一首
+
+        // 历史记录:全量供滑动翻页与书案/弹层;首次无历史时自动载入「今日初遇卷」消灭冷清空态
         componentScope.launch {
             poemService.observeHistory().collect { history ->
                 _uiState.update { it.copy(history = history) }
                 if (!userDrivenSelection && currentPoemId.value == null) {
-                    currentPoemId.value = history.firstOrNull()?.id
+                    val first = history.firstOrNull()
+                    if (first != null) {
+                        currentPoemId.value = first.id
+                    } else if (!starterSeeded) {
+                        starterSeeded = true
+                        val starter = PoemStarterCatalog.pickDailyStarter()
+                        componentScope.launch(ioDispatcher) {
+                            poemService.upsertPoem(starter)
+                            currentPoemId.value = starter.id
+                        }
+                    }
                 }
             }
         }
-        // 当前诗词:响应式观察,拼音/解读/翻译异步写库后自动刷新
+
+        // 当前诗词:响应式观察,拼音/解读/翻译/收藏异步写库后自动刷新并同步水墨意境
         componentScope.launch {
             currentPoemId.filterNotNull().flatMapLatest { id ->
                 poemService.observePoem(id)
             }.collect { poem ->
-                _uiState.update { it.copy(poem = poem, isLoading = false) }
+                val nextMood = PoemMoodAnalyzer.analyze(poem)
+                val poemChanged = poem != null && poem.id != lastSyncedPoemId
+                val shouldChime = poemChanged && lastSyncedPoemId != null
+                if (poem != null) {
+                    lastSyncedPoemId = poem.id
+                    PoemStageProtocol.sendMood(engineController, nextMood, playChime = shouldChime)
+                }
+                _uiState.update { state ->
+                    state.copy(
+                        poem = poem,
+                        mood = nextMood,
+                        isLoading = false,
+                        revealedVeilKeys = if (poemChanged) emptySet() else state.revealedVeilKeys,
+                        focusedLineIndex = if (poemChanged) null else state.focusedLineIndex,
+                    )
+                }
                 maybeGeneratePinyin(poem)
             }
         }
     }
 
-    // ── 离线诗词库管理 ──────────────────────────────
+    // ── OpenGL ES 3.0 舞台同步 ──────────────────────────
+
+    fun syncTheme(scheme: ColorScheme) {
+        PoemStageProtocol.sendTheme(engineController, scheme)
+    }
+
+    fun updateStageInteraction(
+        tiltX: Float,
+        tiltY: Float,
+        scrollProgress: Float,
+        pagerOffset: Float,
+        heroCenterX: Float,
+        heroCenterY: Float,
+        heroRadius: Float,
+    ) {
+        PoemStageProtocol.sendInteraction(
+            controller = engineController,
+            tiltX = tiltX,
+            tiltY = tiltY,
+            scrollProgress = scrollProgress,
+            pagerOffset = pagerOffset,
+            heroCenterX = heroCenterX,
+            heroCenterY = heroCenterY,
+            heroRadius = heroRadius,
+        )
+    }
+
+    fun triggerInkRipple(normX: Float, normYFromBottom: Float, strength: Float = 1f) {
+        PoemStageProtocol.triggerRipple(engineController, normX, normYFromBottom, strength)
+    }
+
+    fun setStagePaused(paused: Boolean) {
+        engineController.setPaused(paused)
+    }
+
+    // ── 阅读偏好与互动玩法 ──────────────────────────────
+
+    fun setDisplayMode(mode: PoemDisplayMode) {
+        prefs.encode(KEY_DISPLAY_MODE, mode.storageKey)
+        _uiState.update { it.copy(displayMode = mode, focusedLineIndex = null) }
+    }
+
+    fun cycleDisplayMode() {
+        setDisplayMode(_uiState.value.displayMode.next())
+    }
+
+    fun toggleAudio() {
+        val next = !_uiState.value.audioEnabled
+        prefs.encode(KEY_AUDIO_ENABLED, next)
+        _uiState.update { it.copy(audioEnabled = next) }
+        PoemStageProtocol.sendPlayback(
+            controller = engineController,
+            reciteActive = _uiState.value.isReciting,
+            audioEnabled = next,
+            staticMode = _uiState.value.staticBackdrop,
+        )
+    }
+
+    fun toggleStaticBackdrop() {
+        val next = !_uiState.value.staticBackdrop
+        prefs.encode(KEY_STATIC_BACKDROP, next)
+        _uiState.update { it.copy(staticBackdrop = next) }
+        PoemStageProtocol.sendPlayback(
+            controller = engineController,
+            reciteActive = _uiState.value.isReciting,
+            audioEnabled = _uiState.value.audioEnabled,
+            staticMode = next,
+        )
+    }
+
+    fun toggleMemoryVeil() {
+        _uiState.update {
+            it.copy(
+                memoryVeilEnabled = !it.memoryVeilEnabled,
+                revealedVeilKeys = emptySet(),
+            )
+        }
+    }
+
+    fun revealVeilToken(key: String) {
+        _uiState.update { state ->
+            val next = if (key in state.revealedVeilKeys) {
+                state.revealedVeilKeys - key
+            } else {
+                state.revealedVeilKeys + key
+            }
+            state.copy(revealedVeilKeys = next)
+        }
+    }
+
+    fun revealAllVeils(allKeys: Set<String>) {
+        _uiState.update { it.copy(revealedVeilKeys = allKeys) }
+    }
+
+    fun toggleFocusLine(index: Int) {
+        _uiState.update { state ->
+            state.copy(focusedLineIndex = if (state.focusedLineIndex == index) null else index)
+        }
+    }
+
+    fun setReadingFont(path: String?, name: String?) {
+        if (path.isNullOrBlank()) {
+            prefs.removeValueForKey(KEY_CUSTOM_FONT_PATH)
+            prefs.removeValueForKey(KEY_CUSTOM_FONT_NAME)
+        } else {
+            prefs.encode(KEY_CUSTOM_FONT_PATH, path)
+            prefs.encode(KEY_CUSTOM_FONT_NAME, name.orEmpty())
+        }
+        _uiState.update {
+            it.copy(
+                customFontPath = path?.takeIf { p -> p.isNotBlank() },
+                customFontName = name?.takeIf { n -> n.isNotBlank() },
+            )
+        }
+    }
+
+    fun selectStudyTab(tab: PoemStudyTab) {
+        _uiState.update { it.copy(selectedStudyTab = tab) }
+    }
+
+    fun toggleHistoryFavoritesOnly() {
+        _uiState.update { it.copy(historyFavoritesOnly = !it.historyFavoritesOnly) }
+    }
+
+    fun setZenFullscreen(enabled: Boolean) {
+        _uiState.update { it.copy(zenFullscreen = enabled) }
+    }
+
+    // ── 收藏落印（主页直接支持） ────────────────────────
+
+    fun toggleFavorite(originNormX: Float = 0.5f, originNormYFromBottom: Float = 0.45f) {
+        val poem = _uiState.value.poem ?: return
+        val willBeFavorite = !poem.isFavorite
+        PoemStageProtocol.triggerSealStamp(
+            controller = engineController,
+            normX = originNormX,
+            normYFromBottom = originNormYFromBottom,
+            favorited = willBeFavorite,
+        )
+        componentScope.launch {
+            poemService.toggleFavorite(poem.id)
+        }
+    }
+
+    // ── 离线诗词库管理 ──────────────────────────────────
 
     fun refreshOfflineState() = poemService.refreshOfflineState()
 
@@ -125,11 +347,20 @@ class PoemComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 生成一首:随机取诗 */
+    /** 换一首:优先随机取诗，失败且历史为空时回退内置名篇 */
     fun refresh() {
-        if (uiState.value.isLoading) return
+        if (_uiState.value.isLoading) return
         componentScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null, insightError = null, streamingInsight = null, streamingReasoning = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    error = null,
+                    insightError = null,
+                    translationError = null,
+                    streamingInsight = null,
+                    streamingReasoning = null,
+                )
+            }
             poemService.fetchRandomPoem()
                 .onSuccess { poem ->
                     userDrivenSelection = true
@@ -137,21 +368,94 @@ class PoemComponent @AssistedInject internal constructor(
                     _uiState.update { it.copy(isLoading = false, error = null) }
                 }
                 .onFailure { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.message) }
+                    // 离线且网络异常时，从内置 12 首名篇轮换，避免直接卡死在错误页
+                    val existingId = _uiState.value.poem?.id
+                    val fallback = PoemStarterCatalog.poems.firstOrNull { it.id != existingId }
+                    if (fallback != null && _uiState.value.poem == null) {
+                        poemService.upsertPoem(fallback)
+                        userDrivenSelection = true
+                        currentPoemId.value = fallback.id
+                        _uiState.update { it.copy(isLoading = false, error = null) }
+                    } else {
+                        _uiState.update { it.copy(isLoading = false, error = e.message) }
+                        AppToastHost.showFailureToast(R.string.poem_load_failed)
+                    }
                 }
         }
     }
 
-    /** 历史点选:回填到卡片 */
+    /** 历史/书案点选:回填到主诗卷 */
     fun selectPoem(id: Long) {
         userDrivenSelection = true
-        _uiState.update { it.copy(error = null, insightError = null, translationError = null, streamingInsight = null, streamingReasoning = null) }
+        _uiState.update {
+            it.copy(
+                error = null,
+                insightError = null,
+                translationError = null,
+                streamingInsight = null,
+                streamingReasoning = null,
+            )
+        }
         currentPoemId.value = id
     }
 
+    /** 键盘/快捷上一首下一首（按历史顺序） */
+    fun stepHistory(delta: Int) {
+        val list = _uiState.value.history
+        val currentId = _uiState.value.poem?.id ?: return
+        val idx = list.indexOfFirst { it.id == currentId }
+        if (idx < 0) return
+        val target = list.getOrNull(idx + delta) ?: return
+        selectPoem(target.id)
+    }
+
+    // ── Pad 右侧书案快捷搜诗（免跳页实时联动左卷） ────────
+
+    fun onDeskSearchQueryChange(query: String) {
+        _uiState.update { it.copy(deskSearchQuery = query) }
+    }
+
+    fun searchInDesk(explicitQuery: String? = null) {
+        val keyword = (explicitQuery ?: _uiState.value.deskSearchQuery).trim()
+        if (keyword.isEmpty()) return
+        if (explicitQuery != null) {
+            _uiState.update { it.copy(deskSearchQuery = keyword) }
+        }
+        if (_uiState.value.isDeskSearching) return
+        componentScope.launch {
+            _uiState.update { it.copy(isDeskSearching = true) }
+            val offlineReady = poemService.isOfflineLibraryReady()
+            val result = when {
+                offlineReady -> poemService.searchPoems(query = keyword, limit = 40)
+                keyword.length >= 3 -> poemService.searchPoems(query = keyword, limit = 40)
+                else -> poemService.fetchRandomPoems(char = keyword.firstOrNull()?.toString(), count = 10)
+            }
+            result.onSuccess { list ->
+                _uiState.update {
+                    it.copy(
+                        deskSearchResults = list,
+                        isDeskSearching = false,
+                        deskHasSearched = true,
+                    )
+                }
+            }.onFailure {
+                _uiState.update { it.copy(isDeskSearching = false, deskHasSearched = true) }
+            }
+        }
+    }
+
+    fun openDeskPoem(poem: Poem) {
+        componentScope.launch(ioDispatcher) {
+            poemService.upsertPoem(poem)
+            selectPoem(poem.id)
+        }
+    }
+
+    // ── AI 赏析 / 译文 / 拼音 ───────────────────────────
+
     fun generateInsight() {
-        val poem = uiState.value.poem ?: return
-        if (uiState.value.isGeneratingInsight) return
+        val poem = _uiState.value.poem ?: return
+        if (_uiState.value.isGeneratingInsight) return
         withAiGate(source = "poem_insight", poem = poem) {
             componentScope.launch {
                 _uiState.update {
@@ -165,7 +469,6 @@ class PoemComponent @AssistedInject internal constructor(
                 val result = insightService.generateInsight(
                     poem = poem,
                     onDelta = { partial ->
-                        // 流式进行中切换了诗词则丢弃增量,避免串页
                         _uiState.update { state ->
                             if (state.poem?.id == poem.id) state.copy(streamingInsight = partial) else state
                         }
@@ -203,8 +506,8 @@ class PoemComponent @AssistedInject internal constructor(
     }
 
     fun generateTranslation() {
-        val poem = uiState.value.poem ?: return
-        if (uiState.value.isGeneratingTranslation) return
+        val poem = _uiState.value.poem ?: return
+        if (_uiState.value.isGeneratingTranslation) return
         withAiGate(source = "poem_translation", poem = poem) {
             componentScope.launch {
                 _uiState.update { it.copy(isGeneratingTranslation = true, translationError = null) }
@@ -228,15 +531,16 @@ class PoemComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 清空历史(保留收藏);当前展示的诗词被清掉时回到空状态 */
+    /** 清空历史(保留收藏);若当前展示被清空则自动补回一首名篇 */
     fun clearHistory() {
         componentScope.launch {
             val currentId = currentPoemId.value
             poemService.clearHistory()
             userDrivenSelection = true
             if (currentId != null && poemService.getPoem(currentId) == null) {
-                currentPoemId.value = null
-                _uiState.update { it.copy(poem = null) }
+                val starter = PoemStarterCatalog.pickDailyStarter()
+                poemService.upsertPoem(starter)
+                currentPoemId.value = starter.id
             }
         }
     }
@@ -246,7 +550,7 @@ class PoemComponent @AssistedInject internal constructor(
     }
 
     fun createTextCard() {
-        val poem = uiState.value.poem ?: return
+        val poem = _uiState.value.poem ?: return
         val text = buildList {
             add(poem.title)
             addAll(poem.content)
@@ -258,9 +562,23 @@ class PoemComponent @AssistedInject internal constructor(
         onNavigate(Screen.TextCard(initialText = text))
     }
 
-    /** 手动触发生成拼音(按钮入口):无拼音时生成,已有(含对齐失败的)时强制重新生成 */
+    fun sharePoster(bitmap: Bitmap, onComplete: () -> Unit = {}) {
+        componentScope.launch {
+            shareProvider.shareImage(
+                imageInfo = ImageInfo(
+                    width = bitmap.width,
+                    height = bitmap.height,
+                    imageFormat = ImageFormat.Png.Lossless,
+                ),
+                image = bitmap,
+                onComplete = onComplete,
+            )
+        }
+    }
+
+    /** 手动触发生成拼音 */
     fun generatePinyin() {
-        val poem = uiState.value.poem ?: return
+        val poem = _uiState.value.poem ?: return
         withAiGate(source = "poem_pinyin", poem = poem) {
             maybeGeneratePinyin(poem, force = true)
         }
@@ -268,11 +586,11 @@ class PoemComponent @AssistedInject internal constructor(
 
     /** 诗朗诵:直连免费;代理合成需登录与积分。 */
     fun toggleRecite() {
-        if (uiState.value.isReciting || uiState.value.isSynthesizingSpeech) {
+        if (_uiState.value.isReciting || _uiState.value.isSynthesizingSpeech) {
             stopRecite()
             return
         }
-        val poem = uiState.value.poem ?: return
+        val poem = _uiState.value.poem ?: return
         val isProxyRoute = ttsService.isProxyRoute()
         if (isProxyRoute) {
             withAiGate(source = "poem_recite", poem = poem) {
@@ -289,6 +607,12 @@ class PoemComponent @AssistedInject internal constructor(
         reciteJob = null
         networkAudioPlayer.stopEffect()
         _uiState.update { it.copy(isReciting = false, isSynthesizingSpeech = false) }
+        PoemStageProtocol.sendPlayback(
+            controller = engineController,
+            reciteActive = false,
+            audioEnabled = _uiState.value.audioEnabled,
+            staticMode = _uiState.value.staticBackdrop,
+        )
     }
 
     private var reciteJob: Job? = null
@@ -329,8 +653,20 @@ class PoemComponent @AssistedInject internal constructor(
 
     private suspend fun playReciteFile(file: File) {
         _uiState.update { it.copy(isSynthesizingSpeech = false, isReciting = true) }
+        PoemStageProtocol.sendPlayback(
+            controller = engineController,
+            reciteActive = true,
+            audioEnabled = _uiState.value.audioEnabled,
+            staticMode = _uiState.value.staticBackdrop,
+        )
         networkAudioPlayer.playLocalFile(file) {
             _uiState.update { state -> state.copy(isReciting = false) }
+            PoemStageProtocol.sendPlayback(
+                controller = engineController,
+                reciteActive = false,
+                audioEnabled = _uiState.value.audioEnabled,
+                staticMode = _uiState.value.staticBackdrop,
+            )
         }
     }
 
@@ -340,11 +676,6 @@ class PoemComponent @AssistedInject internal constructor(
         poem.content.forEach { append(it) }
     }
 
-    /**
-     * AI 功能统一门槛(规范见 onebox-doc/AGENTS.md「AI 功能登录与积分」):
-     * 未登录 → 公共登录弹窗,登录成功后继续;已登录 → 按内容预估积分闸门,
-     * 不足弹打赏浮动层(与 OCR 等模块一致)。
-     */
     private fun withAiGate(source: String, poem: Poem, action: () -> Unit) {
         val estimatedPoints = BaseUtils.tokenToPoints(
             StringUtils.calculateTokens(poem.content.joinToString(""))
@@ -364,16 +695,11 @@ class PoemComponent @AssistedInject internal constructor(
         )
     }
 
-    /**
-     * 生成拼音:静默失败,不阻塞卡片展示;生成中置位供底部状态提示;失败允许下次重试。
-     * 自动流程(force=false)未登录时静默跳过(不弹登录),已有可用拼音时跳过;
-     * 拼音存在但对齐失败时视为无拼音,允许重新生成。
-     */
     private fun maybeGeneratePinyin(poem: Poem?, force: Boolean = false) {
         if (poem == null || !TokenStorage.isLogin()) return
         if (!force && poem.isPinyinAligned()) return
-        if (uiState.value.isGeneratingPinyin) return
-        if (!pinyinAttempts.add(poem.id)) return
+        if (_uiState.value.isGeneratingPinyin) return
+        if (!force && !pinyinAttempts.add(poem.id)) return
         componentScope.launch {
             _uiState.update { it.copy(isGeneratingPinyin = true) }
             val result = insightService.generatePinyin(poem)
@@ -385,11 +711,14 @@ class PoemComponent @AssistedInject internal constructor(
     }
 
     companion object {
-        /** 积分预估余量倍数,与 BaseUtils.canConsumePoints 口径一致 */
         private const val POINTS_ESTIMATE_MARGIN = 3
-
-        /** 诗朗诵 TTS 缓存分类标签 */
         private const val RECITE_TTS_TAG = "poem-recite"
+
+        private const val KEY_DISPLAY_MODE = "poem_display_mode"
+        private const val KEY_AUDIO_ENABLED = "poem_audio_enabled"
+        private const val KEY_STATIC_BACKDROP = "poem_static_backdrop"
+        private const val KEY_CUSTOM_FONT_PATH = "poem_custom_font_path"
+        private const val KEY_CUSTOM_FONT_NAME = "poem_custom_font_name"
     }
 
     @AssistedFactory

@@ -102,4 +102,9 @@
     <string name="sys_prompt_constellation_desc">用於在 3D 星空舞台中解讀星座、星盤、合盤與東方二十八星宿</string>
     <string name="sys_prompt_chinese_zodiac_title">3D 十二生肖系統提示詞</string>
     <string name="sys_prompt_chinese_zodiac_desc">用於在 3D 生肖舞台中解讀生肖文化、干支納音五行與合盤關係</string>
+
+    <string name="sys_prompt_poem_insight_title">中國古詩詞賞析提示詞</string>
+    <string name="sys_prompt_poem_insight_desc">用於生成古詩詞的意象、藝術手法與情感賞析</string>
+    <string name="sys_prompt_poem_translation_title">中國古詩詞譯文提示詞</string>
+    <string name="sys_prompt_poem_translation_desc">用於將古詩詞翻譯為自然流暢的現代漢語</string>
 </resources>

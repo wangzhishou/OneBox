@@ -102,4 +102,9 @@
     <string name="sys_prompt_constellation_desc">Digunakan untuk menafsirkan rasi bintang, bagan kelahiran, kecocokan, dan 28 mansion timur di panggung 3D</string>
     <string name="sys_prompt_chinese_zodiac_title">Prompt Sistem Shio 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">Digunakan untuk menafsirkan budaya shio, Gan-Zhi, lima elemen Na-Yin, dan kecocokan di panggung 3D</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

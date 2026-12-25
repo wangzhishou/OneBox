@@ -77,6 +77,12 @@ void Piano3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawPiano3D(scenes.front());
 }
 
+void Poem3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Poem3DScene>();
+    if (scenes.empty()) return;
+    backend.drawPoem3D(scenes.front());
+}
+
 void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) {
     const auto& scenes = registry.pool<BoardGame3DScene>();
     if (scenes.empty()) return;

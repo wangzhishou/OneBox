@@ -20,6 +20,7 @@
 package com.wanbaohe.poem.component
 
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.poem.service.PoemOfflineState
 
 data class PoemSearchUiState(
     val query: String = "",
@@ -32,6 +33,7 @@ data class PoemSearchUiState(
     val hasSearched: Boolean = false,
     val isSearching: Boolean = false,
     val error: String? = null,
+    val offlineState: PoemOfflineState = PoemOfflineState.NotDownloaded,
 ) {
     /** 朝代/体裁/诗人筛选在结果集上本地过滤(搜索接口只支持关键词) */
     val displayedResults: List<Poem>

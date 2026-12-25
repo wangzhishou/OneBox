@@ -46,6 +46,12 @@ class PoemSearchComponent @AssistedInject internal constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
+        poemService.refreshOfflineState()
+        componentScope.launch {
+            poemService.offlineState.collect { offlineState ->
+                _uiState.update { it.copy(offlineState = offlineState) }
+            }
+        }
         componentScope.launch {
             poemService.fetchDynasties().onSuccess { dynasties ->
                 _uiState.update { it.copy(dynasties = dynasties) }
@@ -79,6 +85,10 @@ class PoemSearchComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(selectedAuthor = author) }
         search()
     }
+
+    fun startOfflineDownload() = poemService.startOfflineDownload()
+
+    fun cancelOfflineDownload() = poemService.cancelOfflineDownload()
 
     /**
      * 搜索:本地离线库就绪时走本地 SQL 检索(支持 1–2 字短词、全部筛选项组合与纯筛选浏览);

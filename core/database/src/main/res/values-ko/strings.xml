@@ -102,4 +102,9 @@
     <string name="sys_prompt_constellation_desc">3D 밤하늘 무대에서 별자리, 출생 차트, 궁합, 이십팔수를 해석하는 데 사용됩니다</string>
     <string name="sys_prompt_chinese_zodiac_title">3D 십이지신 시스템 프롬프트</string>
     <string name="sys_prompt_chinese_zodiac_desc">3D 십이지신 무대에서 띠 문화, 간지, 납음 오행, 궁합을 해석하는 데 사용됩니다</string>
+
+    <string name="sys_prompt_poem_insight_title">중국 고전 시 감상 프롬프트</string>
+    <string name="sys_prompt_poem_insight_desc">고전 시의 심상, 기법, 정서를 해설하는 데 사용됩니다</string>
+    <string name="sys_prompt_poem_translation_title">중국 고전 시 현대역 프롬프트</string>
+    <string name="sys_prompt_poem_translation_desc">중국 고전 시를 자연스러운 현대 중국어로 번역하는 데 사용됩니다</string>
 </resources>

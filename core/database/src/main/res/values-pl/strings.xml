@@ -86,4 +86,9 @@
     <string name="sys_prompt_constellation_desc">Służy do interpretacji konstelacji, horoskopów urodzeniowych, synastrii i 28 rezydencji księżycowych w scenie 3D</string>
     <string name="sys_prompt_chinese_zodiac_title">Prompt systemowy Chińskiego Zodiaku 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">Służy do interpretacji chińskiego zodiaku, Gan-Zhi, pięciu żywiołów Na-Yin i synastrii w scenie 3D</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

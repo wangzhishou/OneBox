@@ -595,4 +595,67 @@ struct BoardGame3DScene {
     std::vector<std::uint8_t> atlasRgba;
 };
 
+// ── 古诗词 OpenGL ES 3.0 程序化水墨诗境画幕 ──
+struct PoemInkParticle {
+    float x = 0.0F;
+    float y = 0.0F;
+    float depth = 0.5F;
+    float size = 0.02F;
+    float rotation = 0.0F;
+    float alpha = 0.5F;
+    float spriteIndex = 0.0F; // 0=snow/mote, 1=petal, 2=bamboo leaf, 3=rain streak
+    float tintMix = 0.0F;
+};
+
+struct Poem3DScene {
+    static constexpr std::size_t kMaxRipples = 4;
+    static constexpr std::size_t kMaxParticles = 48;
+
+    float time = 0.0F;
+    float isDarkTheme = 0.0F;
+    bool transparentBackground = true;
+
+    // 0=Snow, 1=MoonNight, 2=SpringBlossom, 3=MistyRain, 4=FrontierPeak, 5=ZenInk
+    int mood = 5;
+    int prevMood = 5;
+    float moodBlend = 1.0F;
+
+    float pagerOffset = 0.0F;
+    float scrollProgress = 0.0F;
+    float tiltX = 0.0F;
+    float tiltY = 0.0F;
+    float heroCenterX = 0.50F;
+    float heroCenterY = 0.52F;
+    float heroRadius = 0.28F;
+    float recitePulse = 0.0F;
+    float staticMode = 0.0F;
+
+    std::array<float, 4> primaryColor{0.34F, 0.48F, 0.72F, 1.0F};
+    std::array<float, 4> secondaryColor{0.48F, 0.54F, 0.68F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.76F, 0.42F, 0.36F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+    std::array<float, 4> onSurfaceColor{0.10F, 0.11F, 0.14F, 1.0F};
+
+    // {normX, normY(from bottom), ageSeconds(<0 inactive), strength(>0 ink, <0 cinnabar seal)}
+    std::array<std::array<float, 4>, kMaxRipples> ripples{{
+        {0.5F, 0.5F, -1.0F, 0.0F},
+        {0.5F, 0.5F, -1.0F, 0.0F},
+        {0.5F, 0.5F, -1.0F, 0.0F},
+        {0.5F, 0.5F, -1.0F, 0.0F},
+    }};
+
+    std::uint32_t particleCount = 0;
+    std::array<PoemInkParticle, kMaxParticles> particles{};
+
+    std::vector<std::uint8_t> xuanPaperPixels;
+    int xuanWidth = 0;
+    int xuanHeight = 0;
+    std::uint64_t xuanRevision = 0;
+
+    std::vector<std::uint8_t> inkAtlasPixels;
+    int inkAtlasWidth = 0;
+    int inkAtlasHeight = 0;
+    std::uint64_t inkAtlasRevision = 0;
+};
+
 }  // namespace onebox

@@ -12,13 +12,11 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.poem.screen
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,107 +43,134 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavoriteFilled
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.poem.R
-import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.poem.model.dynastySealText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
+/** 线程局部复用日期格式器（禁止在 LazyColumn 组合路径高频创建 SimpleDateFormat） */
+private val poemDateFormatZh = ThreadLocal.withInitial {
+    SimpleDateFormat("M月d日", Locale.SIMPLIFIED_CHINESE)
+}
+private val poemDateFormatEn = ThreadLocal.withInitial {
+    SimpleDateFormat("MMM d", Locale.ENGLISH)
+}
+
+private fun formatPoemDate(timestamp: Long): String {
+    val formatter = if (Locale.getDefault().language == Locale.CHINESE.language) {
+        poemDateFormatZh.get()
+    } else {
+        poemDateFormatEn.get()
+    }
+    return formatter?.format(Date(timestamp)).orEmpty()
+}
 
 /**
- * 历史记录底部弹层:标题行(含清空)+ 全量历史列表。
- * 每行展示诗词标题、作者朝代与日期,当前展示项高亮;点选后立即回填主页并关闭弹层。
+ * 可复用足迹历史与珍藏列表（手机品鉴底抽屉、Pad 右侧青玉书案及独立弹层共用）。
+ * 支持「只看收藏」筛选与一键清空非收藏历史。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PoemHistorySheet(
-    visible: Boolean,
+internal fun PoemHistoryListContent(
     history: List<Poem>,
     currentPoemId: Long?,
+    favoritesOnly: Boolean,
+    onToggleFavoritesOnly: () -> Unit,
     onSelect: (Long) -> Unit,
     onClear: () -> Unit,
-    onDismiss: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val showClearConfirm = remember { mutableStateOf(false) }
+    val filtered = remember(history, favoritesOnly) {
+        if (favoritesOnly) history.filter { it.isFavorite } else history
+    }
+    val cacheWindow = remember { LazyLayoutCacheWindow(ahead = 120.dp, behind = 80.dp) }
 
-    EnhancedModalBottomSheet(
-        visible = visible,
-        onDismiss = onDismiss,
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 520.dp)
-                .navigationBarsPadding()
-                .padding(horizontal = AppTheme.dimens.pageHorizontal),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-                Text(
-                    text = stringResource(R.string.poem_history_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    if (history.isNotEmpty()) {
-                        IconButton(onClick = { showClearConfirm.value = true }) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClear,
-                                contentDescription = stringResource(R.string.poem_clear_history),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
+            GlassFilterChip(
+                selected = favoritesOnly,
+                onClick = onToggleFavoritesOnly,
+                label = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (favoritesOnly) {
+                                Icons.Outlined.LineFavoriteFilled
+                            } else {
+                                Icons.Outlined.LineFavorite
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(text = stringResource(R.string.poem_favorites_only))
                     }
+                },
+            )
+            if (history.isNotEmpty()) {
+                IconButton(onClick = { showClearConfirm.value = true }) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineClear,
+                        contentDescription = stringResource(R.string.poem_clear_history),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
+        }
 
-            if (history.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.poem_history_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    textAlign = TextAlign.Center,
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false)
-                        .padding(top = 4.dp, bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    items(history, key = { it.id }) { poem ->
-                        PoemHistoryRow(
-                            poem = poem,
-                            selected = poem.id == currentPoemId,
-                            onClick = { onSelect(poem.id) },
-                        )
-                    }
+        if (filtered.isEmpty()) {
+            Text(
+                text = stringResource(R.string.poem_history_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 32.dp),
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+                cacheWindow = cacheWindow,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(
+                    items = filtered,
+                    key = { it.id },
+                    contentType = { "poem_history_row" },
+                ) { poem ->
+                    PoemHistoryRow(
+                        poem = poem,
+                        selected = poem.id == currentPoemId,
+                        onClick = { onSelect(poem.id) },
+                    )
                 }
             }
         }
@@ -159,29 +185,95 @@ fun PoemHistorySheet(
     )
 }
 
-/** 历史行:诗词标题 + 作者·朝代 + 日期;当前展示项高亮底色,收藏标心 */
+/** 独立历史弹层包装（保留供外部需要独立唤起时使用） */
+@Composable
+fun PoemHistorySheet(
+    visible: Boolean,
+    history: List<Poem>,
+    currentPoemId: Long?,
+    favoritesOnly: Boolean = false,
+    onToggleFavoritesOnly: () -> Unit = {},
+    onSelect: (Long) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: (Boolean) -> Unit,
+) {
+    EnhancedModalBottomSheet(
+        visible = visible,
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 520.dp)
+                .navigationBarsPadding()
+                .padding(horizontal = AppTheme.dimens.pageHorizontal)
+                .padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineHistory,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(R.string.poem_history_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            PoemHistoryListContent(
+                history = history,
+                currentPoemId = currentPoemId,
+                favoritesOnly = favoritesOnly,
+                onToggleFavoritesOnly = onToggleFavoritesOnly,
+                onSelect = onSelect,
+                onClear = onClear,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+            )
+        }
+    }
+}
+
+/** 历史行：朝代小印 + 诗名 + 作者·日期；当前项高亮 */
 @Composable
 private fun PoemHistoryRow(
     poem: Poem,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val dateLabel = remember(poem.createdAt) { formatPoemDate(poem.createdAt) }
+    val sealText = remember(poem.dynasty) { poem.dynastySealText() }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .glassBackground(
-                style = GlassStyle.Regular,
+                style = if (selected) GlassStyle.Medium else GlassStyle.Thin,
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = if (selected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
                     MaterialTheme.colorScheme.surfaceContainer
-                }
+                },
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        PoemCinnabarSeal(
+            text = sealText,
+            filled = poem.isFavorite,
+            size = 20.dp,
+        )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = poem.title,
@@ -196,7 +288,7 @@ private fun PoemHistoryRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = listOf(poem.author, poem.dynasty, formatPoemDate(poem.createdAt))
+                text = listOf(poem.author, poem.dynasty, dateLabel)
                     .filter { it.isNotBlank() }
                     .joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
@@ -206,22 +298,5 @@ private fun PoemHistoryRow(
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        if (poem.isFavorite) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .size(14.dp),
-            )
-        }
     }
-}
-
-/** 「M月d日」(中文)/「MMM d」(其他语言) */
-private fun formatPoemDate(timestamp: Long): String {
-    val locale = Locale.getDefault()
-    val pattern = if (locale.language == Locale.CHINESE.language) "M月d日" else "MMM d"
-    return SimpleDateFormat(pattern, locale).format(Date(timestamp))
 }

@@ -80,4 +80,9 @@
     <string name="sys_prompt_constellation_desc">ใช้ตีความกลุ่มดาว ดวงกำเนิด ความเข้ากัน และ 28 นักษัตรตะวันออกในฉาก 3D</string>
     <string name="sys_prompt_chinese_zodiac_title">พรอมต์ระบบปีนักษัตรจีน 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">ใช้ตีความวัฒนธรรมปีนักษัตรจีน กานจือ ธาตุทั้งห้านาอิน และความเข้ากันในฉาก 3D</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

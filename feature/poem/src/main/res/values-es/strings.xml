@@ -143,4 +143,47 @@
     <string name="poem_offline_checksum_failed">Error de verificación del archivo. Vuelve a descargarlo.</string>
     <string name="poem_offline_space_failed">No hay espacio de almacenamiento suficiente para descomprimir la biblioteca sin conexión. Libera espacio e inténtalo de nuevo.</string>
     <string name="poem_offline_corrupt_failed">El archivo de la biblioteca sin conexión no es válido. Vuelve a descargarlo.</string>
+
+    <string name="poem_mood_snow">Snow &amp; Plum</string>
+    <string name="poem_mood_moon">Moonlit Night</string>
+    <string name="poem_mood_spring">Spring Blossoms</string>
+    <string name="poem_mood_rain">Misty Rain</string>
+    <string name="poem_mood_frontier">Mountain Wind</string>
+    <string name="poem_mood_zen">Zen Ink</string>
+    <string name="poem_mode_editorial">Classic</string>
+    <string name="poem_mode_vertical">Vertical Scroll</string>
+    <string name="poem_mode_grid">Calligraphy Grid</string>
+    <string name="poem_tab_insight">Insight</string>
+    <string name="poem_tab_translation">Translation</string>
+    <string name="poem_tab_history">History</string>
+    <string name="poem_tab_search">Search</string>
+    <string name="poem_veil_reveal_all">Reveal all lines</string>
+    <string name="poem_veil_tap_hint">Tap to reveal verse</string>
+    <string name="poem_verse_copied">Verse copied</string>
+    <string name="poem_generate_section_fmt">Generate %1$s</string>
+    <string name="poem_imagery_section_title">Poetic Imagery</string>
+    <string name="poem_menu_more">More</string>
+    <string name="poem_menu_layout_fmt">Layout: %1$s</string>
+    <string name="poem_menu_memory_veil">Recite Veil</string>
+    <string name="poem_menu_memory_veil_on">Recite Veil: On</string>
+    <string name="poem_menu_font_fmt">Font: %1$s</string>
+    <string name="poem_font_serif_default">System Serif</string>
+    <string name="poem_share_poster">Share Ink Poster</string>
+    <string name="poem_menu_audio_on">Guqin Sound: On</string>
+    <string name="poem_menu_audio_off">Guqin Sound: Off</string>
+    <string name="poem_menu_stage_live">Ink Stage: Live</string>
+    <string name="poem_menu_stage_static">Ink Stage: Static Paper</string>
+    <string name="poem_dock_next">Next</string>
+    <string name="poem_dock_study">Study</string>
+    <string name="poem_zen_enter">Zen</string>
+    <string name="poem_zen_exit">Exit Zen Mode</string>
+
+    <string name="poem_mode_short_editorial">Classic</string>
+    <string name="poem_mode_short_vertical">Scroll</string>
+    <string name="poem_mode_short_grid">Grid</string>
+    <string name="poem_offline_banner_hint">340K offline poems · Instant reading</string>
+    <string name="poem_offline_search_hint">Download 340K offline library for instant full-text &amp; short-word search</string>
+    <string name="poem_offline_quick_download">Download</string>
+    <string name="poem_offline_downloading_pct">Downloading offline library %1$d%%</string>
+    <string name="poem_offline_extracting_short">Extracting offline library…</string>
 </resources>

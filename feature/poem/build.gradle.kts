@@ -34,6 +34,7 @@ dependencies {
     api(projects.core.tts)
     api(projects.feature.common)
     implementation(projects.feature.ai)
+    implementation(projects.feature.engineAndroid)
     implementation(projects.core.network)
     implementation(libs.com.squareup.okhttp3.okhttp)
 }

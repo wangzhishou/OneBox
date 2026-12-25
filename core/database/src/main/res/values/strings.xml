@@ -105,4 +105,9 @@
     <string name="sys_prompt_constellation_desc">Used to interpret constellations, birth charts, synastry, and Eastern 28 Mansions in the 3D sky stage</string>
     <string name="sys_prompt_chinese_zodiac_title">3D Chinese Zodiac System Prompt</string>
     <string name="sys_prompt_chinese_zodiac_desc">Used to interpret Chinese Zodiac folklore, Gan-Zhi, Na-Yin Five Elements, and synastry in the 3D zodiac stage</string>
+
+    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
+    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
+    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
+    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
 </resources>

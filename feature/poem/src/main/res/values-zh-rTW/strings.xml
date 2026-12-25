@@ -142,4 +142,47 @@
     <string name="poem_offline_checksum_failed">檔案驗證失敗，請重新下載</string>
     <string name="poem_offline_space_failed">儲存空間不足，無法解壓縮離線詩詞庫，請釋放空間後再試一次</string>
     <string name="poem_offline_corrupt_failed">離線庫檔案無效，請重新下載</string>
+
+    <string name="poem_mood_snow">霜雪寒梅</string>
+    <string name="poem_mood_moon">明月夜泊</string>
+    <string name="poem_mood_spring">春風落花</string>
+    <string name="poem_mood_rain">江南煙雨</string>
+    <string name="poem_mood_frontier">山川長風</string>
+    <string name="poem_mood_zen">素宣禪墨</string>
+    <string name="poem_mode_editorial">清賞橫排</string>
+    <string name="poem_mode_vertical">宣紙長卷</string>
+    <string name="poem_mode_grid">米字習字</string>
+    <string name="poem_tab_insight">賞析</string>
+    <string name="poem_tab_translation">譯文</string>
+    <string name="poem_tab_history">足跡</string>
+    <string name="poem_tab_search">搜詩</string>
+    <string name="poem_veil_reveal_all">全部拂霧現字</string>
+    <string name="poem_veil_tap_hint">輕觸拂霧現字</string>
+    <string name="poem_verse_copied">已複製該句</string>
+    <string name="poem_generate_section_fmt">生成%1$s</string>
+    <string name="poem_imagery_section_title">意象雅集 · 飛花令</string>
+    <string name="poem_menu_more">更多</string>
+    <string name="poem_menu_layout_fmt">排版：%1$s</string>
+    <string name="poem_menu_memory_veil">默背遮字</string>
+    <string name="poem_menu_memory_veil_on">默背遮字：已開啟</string>
+    <string name="poem_menu_font_fmt">字體：%1$s</string>
+    <string name="poem_font_serif_default">系統明體</string>
+    <string name="poem_share_poster">生成詩箋海報</string>
+    <string name="poem_menu_audio_on">古琴輕音：開</string>
+    <string name="poem_menu_audio_off">古琴輕音：關</string>
+    <string name="poem_menu_stage_live">水墨畫幕：動態</string>
+    <string name="poem_menu_stage_static">水墨畫幕：靜態宣紙</string>
+    <string name="poem_dock_next">換一首</string>
+    <string name="poem_dock_study">品鑑</string>
+    <string name="poem_zen_enter">禪意</string>
+    <string name="poem_zen_exit">退出全螢幕畫卷</string>
+
+    <string name="poem_mode_short_editorial">清賞</string>
+    <string name="poem_mode_short_vertical">長卷</string>
+    <string name="poem_mode_short_grid">習字</string>
+    <string name="poem_offline_banner_hint">離線 34 萬首 · 免網極速暢讀</string>
+    <string name="poem_offline_search_hint">下載離線 34 萬首詩詞庫，支援短詞與毫秒全庫檢索</string>
+    <string name="poem_offline_quick_download">下載</string>
+    <string name="poem_offline_downloading_pct">離線庫下載中 %1$d%%</string>
+    <string name="poem_offline_extracting_short">正在解壓離線庫…</string>
 </resources>

@@ -12,14 +12,25 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.poem.screen
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Typeface
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +38,16 @@ import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexJustifyContent
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,129 +55,103 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wanbaohe.base.ui.StreamingMarkdownContent
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoStories
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavoriteFilled
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.wanbaohe.base.ui.StreamingMarkdownContent
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassSearchTextField
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.text.ReasoningCollapseSection
 import com.wanbaohe.poem.R
+import com.wanbaohe.poem.component.PoemUiState
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.poem.model.PoemDisplayMode
+import com.wanbaohe.poem.model.PoemMoodAnalyzer
+import com.wanbaohe.poem.model.PoemStudyTab
+import com.wanbaohe.poem.model.dynastySealText
+import com.wanbaohe.poem.model.isPinyinAligned
 import com.wanbaohe.poem.model.parsePinyinLines
+import com.wanbaohe.poem.model.parseTitleParts
+import java.io.File
 
-/** 诗词卡片:标题 / 朝代 · 作者 / 逐字拼音田字格 */
-@Composable
-internal fun PoemCard(
-    poem: Poem,
-    modifier: Modifier = Modifier,
-) {
-    GlassCard(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = poem.title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 6.sp,
-                textAlign = TextAlign.Center,
-            )
-            val dynastyAuthor = listOf(poem.dynasty, poem.author)
-                .filter { it.isNotBlank() }
-                .joinToString(" · ")
-            if (dynastyAuthor.isNotBlank()) {
-                Text(
-                    text = dynastyAuthor,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            PoemVerseGrid(poem = poem)
-        }
-    }
-}
+/** 句读级标点：视觉行在这些标点处切分（全半角） */
+private const val STRONG_PUNCTUATION = "\uFF0C\u3002\uFF01\uFF1F\uFF1B,;!?"
 
-/**
- * 逐字拼音网格:每句一行,行内每个字一个 cell(上拼音下汉字),标点附在前一字后。
- * AI 常按「句」(逗号/句号)分行返回拼音,与 API 的行(可能一行两句)不一致,
- * 因此按**全诗总字数**对齐:拼音 token 总数等于全诗汉字数时顺序分配,否则整首回退纯文本(容错)。
- */
-@Composable
-private fun PoemVerseGrid(poem: Poem) {
+/** 诗句拆分单元：单个汉字与紧随其后的标点 */
+internal data class VerseCell(val char: String, val trailing: String)
+
+internal data class VerseSegment(
+    val cells: List<VerseCell>,
+    val pinyinTokens: List<String>,
+)
+
+internal fun splitPoemSegments(poem: Poem): List<VerseSegment> {
     val cellsPerLine = poem.content.map { splitVerseCells(it) }
     val tokens = parsePinyinLines(poem.pinyin).flatten()
     val usePinyin = tokens.isNotEmpty() && tokens.size == cellsPerLine.sumOf { it.size }
-    // 视觉行按「句」切分(句号/叹号/问号/分号收尾),一行 API 文本可能含两句
-    val segments: List<Pair<List<VerseCell>, List<String>>> = run {
-        val result = mutableListOf<Pair<List<VerseCell>, List<String>>>()
-        var tokenOffset = 0
-        cellsPerLine.forEach { cells ->
-            var segmentStart = 0
-            cells.forEachIndexed { i, cell ->
-                val isLineEnd = i == cells.lastIndex
-                if (cell.trailing.any { it in STRONG_PUNCTUATION } || isLineEnd) {
-                    val segment = cells.subList(segmentStart, i + 1)
-                    val segmentTokens = if (usePinyin) {
-                        tokens.subList(tokenOffset, tokenOffset + segment.size)
-                    } else {
-                        emptyList()
-                    }
-                    tokenOffset += segment.size
-                    result += segment to segmentTokens
-                    segmentStart = i + 1
+    val result = mutableListOf<VerseSegment>()
+    var tokenOffset = 0
+    cellsPerLine.forEach { cells ->
+        var segmentStart = 0
+        cells.forEachIndexed { i, cell ->
+            val isLineEnd = i == cells.lastIndex
+            if (cell.trailing.any { it in STRONG_PUNCTUATION } || isLineEnd) {
+                val segment = cells.subList(segmentStart, i + 1)
+                val segmentTokens = if (usePinyin) {
+                    tokens.subList(tokenOffset, tokenOffset + segment.size)
+                } else {
+                    emptyList()
                 }
-            }
-        }
-        result
-    }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        segments.forEach { (segment, segmentTokens) ->
-            FlexBox(
-                config = {
-                    wrap(FlexWrap.Wrap)
-                    justifyContent(FlexJustifyContent.Center)
-                    rowGap(10.dp)
-                },
-            ) {
-                segment.forEachIndexed { cellIndex, cell ->
-                    VerseCellView(
-                        cell = cell,
-                        pinyin = if (usePinyin) segmentTokens[cellIndex] else null,
-                    )
-                }
+                tokenOffset += segment.size
+                result += VerseSegment(segment, segmentTokens)
+                segmentStart = i + 1
             }
         }
     }
+    return result
 }
-
-/** 诗句拆分:汉字成独立 cell,标点并入前一个字的 cell(不占位) */
-private data class VerseCell(val char: String, val trailing: String)
-
-/** 句读级标点:视觉行在这些标点处切分(逗号/句号/叹号/问号/分号,全半角) */
-private const val STRONG_PUNCTUATION = "\uFF0C\u3002\uFF01\uFF1F\uFF1B,;!?"
 
 private fun splitVerseCells(line: String): List<VerseCell> {
     val cells = mutableListOf<VerseCell>()
@@ -175,221 +166,1149 @@ private fun splitVerseCells(line: String): List<VerseCell> {
     return cells
 }
 
-/** 单字格:上方拼音(可空)+ 固定尺寸田字格 + 格外标点 */
+/** 诗词专属阅读字体（优先已选自定义/可下载书法字体，默认 0 KB 系统衬线 FontFamily.Serif） */
 @Composable
-private fun VerseCellView(cell: VerseCell, pinyin: String?) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.padding(horizontal = 5.dp),
-    ) {
-        if (pinyin != null) {
-            Text(
-                text = pinyin,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+internal fun rememberPoemReadingFontFamily(customFontPath: String?): FontFamily {
+    return remember(customFontPath) {
+        if (customFontPath.isNullOrBlank()) {
+            FontFamily.Serif
+        } else {
+            runCatching {
+                val file = File(customFontPath)
+                if (file.exists() && file.canRead()) {
+                    FontFamily(Typeface.createFromFile(file))
+                } else {
+                    FontFamily.Serif
+                }
+            }.getOrDefault(FontFamily.Serif)
         }
-        Row(verticalAlignment = Alignment.Bottom) {
-            TianZiGeText(text = cell.char)
-            if (cell.trailing.isNotEmpty()) {
+    }
+}
+
+/** 朱砂印章语义色：衍生自当前主题 error + tertiary，深浅色自适应且不违和 */
+@Composable
+internal fun poemSealColor(): Color {
+    val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.surface.luminance() < 0.5f
+    val base = lerp(scheme.error, scheme.tertiary, 0.28f)
+    return if (isDark) lerp(base, Color(0xFFE86A5A), 0.35f) else lerp(base, Color(0xFFB73A2E), 0.45f)
+}
+
+/**
+ * 动态程序化朱文/白文小印（纯矢量 Canvas 绘制，0 贴图体积）：
+ * - 未收藏：朱文空心印（印框 + 朱红篆意字）
+ * - 已收藏：白文实心朱砂印（实红印泥 + 素白字）带微弹性落印动画
+ */
+@Composable
+internal fun PoemCinnabarSeal(
+    text: String,
+    filled: Boolean,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    onClick: (() -> Unit)? = null,
+) {
+    val sealRed = poemSealColor()
+    val scale by animateFloatAsState(
+        targetValue = if (filled) 1.06f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "sealScale",
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (filled) sealRed else Color.Transparent,
+        label = "sealBg",
+    )
+    val inkColor = if (filled) Color(0xFFFDF8F4) else sealRed
+    val clickMod = if (onClick != null) {
+        Modifier
+            .clip(RoundedCornerShape(4.dp))
+            .combinedClickable(onClick = onClick)
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .then(clickMod)
+            .size(width = size, height = if (text.length > 1) size * 1.38f else size),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val radius = 3.5.dp.toPx()
+            val strokeW = 1.25.dp.toPx()
+            if (filled) {
+                drawRoundRect(
+                    color = bgColor,
+                    cornerRadius = CornerRadius(radius, radius),
+                )
+            } else {
+                drawRoundRect(
+                    color = sealRed.copy(alpha = 0.85f),
+                    cornerRadius = CornerRadius(radius, radius),
+                    style = Stroke(width = strokeW),
+                )
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            text.take(2).forEach { ch ->
                 Text(
-                    text = cell.trailing,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(start = 1.dp, bottom = 4.dp),
+                    text = ch.toString(),
+                    color = inkColor,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (text.length > 1) 10.sp else 12.sp,
+                    lineHeight = if (text.length > 1) 11.sp else 13.sp,
                 )
             }
         }
     }
 }
 
-/** 田字格单字:固定 40dp 方框 + 横竖中线淡色背景,文字居中 */
+/**
+ * 无框诗卷主舞台：承载标题（自适应长词牌/曲牌）、作者与朱文印、以及三种切换版式
+ * （清赏横排 / 宣纸竖排长卷 / 升级版淡墨米字格），支持点击聚焦单句、长按复制金句、默背遮字。
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TianZiGeText(text: String) {
-    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-    Box(
-        modifier = Modifier.size(40.dp),
-        contentAlignment = Alignment.Center,
+internal fun PoemEditorialCanvas(
+    poem: Poem,
+    displayMode: PoemDisplayMode,
+    fontFamily: FontFamily,
+    memoryVeilEnabled: Boolean,
+    revealedVeilKeys: Set<String>,
+    focusedLineIndex: Int?,
+    isWideStage: Boolean,
+    onRevealVeil: (String) -> Unit,
+    onRevealAllVeils: (Set<String>) -> Unit,
+    onToggleFocusLine: (Int) -> Unit,
+    onToggleFavorite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val segments = remember(poem.id, poem.content, poem.pinyin) { splitPoemSegments(poem) }
+    val titleParts = remember(poem.title) { poem.parseTitleParts() }
+    val sealText = remember(poem.dynasty) { poem.dynastySealText() }
+    val allVeilKeys = remember(poem.id, segments) {
+        buildSet {
+            segments.forEachIndexed { idx, _ ->
+                if (idx % 2 == 1) add("seg:$idx")
+            }
+        }
+    }
+
+    if (displayMode == PoemDisplayMode.VERTICAL_SCROLL) {
+        PoemVerticalScrollCanvas(
+            poem = poem,
+            titleParts = titleParts,
+            sealText = sealText,
+            segments = segments,
+            fontFamily = fontFamily,
+            memoryVeilEnabled = memoryVeilEnabled,
+            revealedVeilKeys = revealedVeilKeys,
+            focusedLineIndex = focusedLineIndex,
+            onRevealVeil = onRevealVeil,
+            onToggleFocusLine = onToggleFocusLine,
+            onToggleFavorite = onToggleFavorite,
+            modifier = modifier,
+        )
+        return
+    }
+
+    Column(
+        modifier = modifier
+            .widthIn(max = if (isWideStage) 560.dp else 460.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val stroke = 1.dp.toPx()
-            // 外框
-            drawRect(color = gridColor, style = Stroke(width = stroke))
-            // 横竖中线
-            drawLine(
-                color = gridColor,
-                start = Offset(size.width / 2f, 0f),
-                end = Offset(size.width / 2f, size.height),
-                strokeWidth = stroke,
+        // 1. 词牌/曲牌微徽章（自动解救超长宋词/元曲标题）
+        if (!titleParts.cipai.isNullOrBlank()) {
+            GlassSurface(
+                style = GlassStyle.Thin,
+                borderWidth = 0.dp,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.padding(bottom = 10.dp),
+            ) {
+                Text(
+                    text = titleParts.cipai,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontFamily = fontFamily,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    letterSpacing = 2.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
+        }
+
+        // 2. 自适应主标题（短题仪式感，长题自动收缩优雅折行）
+        val titleStyle = when {
+            titleParts.isLongTitle -> MaterialTheme.typography.titleLarge.copy(
+                fontFamily = fontFamily,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp,
+                lineHeight = 30.sp,
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Center,
+                    trim = LineHeightStyle.Trim.None,
+                    mode = LineHeightStyle.Mode.PerLine,
+                ),
             )
-            drawLine(
-                color = gridColor,
-                start = Offset(0f, size.height / 2f),
-                end = Offset(size.width, size.height / 2f),
-                strokeWidth = stroke,
+            else -> MaterialTheme.typography.headlineMedium.copy(
+                fontFamily = fontFamily,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 4.sp,
+                lineHeight = 38.sp,
             )
         }
         Text(
-            text = text,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Medium,
+            text = titleParts.mainTitle,
+            style = titleStyle,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 3. 作者 · 朝代 + 朱文/白文小印（点击印章亦可落印收藏）
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PoemInkHairline(width = 18.dp)
+            if (poem.author.isNotBlank()) {
+                Text(
+                    text = poem.author,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = fontFamily,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    letterSpacing = 2.sp,
+                )
+            }
+            PoemCinnabarSeal(
+                text = sealText,
+                filled = poem.isFavorite,
+                size = 22.dp,
+                onClick = onToggleFavorite,
+            )
+            if (poem.type.isNotBlank()) {
+                Text(
+                    text = poem.type,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                )
+            }
+            PoemInkHairline(width = 18.dp)
+        }
+
+        Spacer(modifier = Modifier.height(if (isWideStage) 30.dp else 24.dp))
+
+        // 4. 诗句正文：清赏模式 vs 升级版米字格习字模式
+        when (displayMode) {
+            PoemDisplayMode.EDITORIAL -> PoemEditorialVerses(
+                segments = segments,
+                fontFamily = fontFamily,
+                memoryVeilEnabled = memoryVeilEnabled,
+                revealedVeilKeys = revealedVeilKeys,
+                focusedLineIndex = focusedLineIndex,
+                onRevealVeil = onRevealVeil,
+                onToggleFocusLine = onToggleFocusLine,
+            )
+
+            PoemDisplayMode.CALLIGRAPHY_GRID -> PoemCalligraphyGridVerses(
+                segments = segments,
+                fontFamily = fontFamily,
+                memoryVeilEnabled = memoryVeilEnabled,
+                revealedVeilKeys = revealedVeilKeys,
+                onRevealVeil = onRevealVeil,
+            )
+
+            PoemDisplayMode.VERTICAL_SCROLL -> Unit
+        }
+
+        // 5. 默背模式底部轻提示（仅当存在未揭示句时出现一键揭示）
+        AnimatedVisibility(
+            visible = memoryVeilEnabled && allVeilKeys.isNotEmpty() && !revealedVeilKeys.containsAll(allVeilKeys),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            GlassTextButton(
+                onClick = { onRevealAllVeils(allVeilKeys) },
+                modifier = Modifier.padding(top = 18.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.poem_veil_reveal_all),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PoemInkHairline(width: Dp) {
+    val color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    Canvas(modifier = Modifier.size(width = width, height = 1.dp)) {
+        drawLine(
+            color = color,
+            start = Offset(0f, size.height / 2f),
+            end = Offset(size.width, size.height / 2f),
+            strokeWidth = 1.dp.toPx(),
         )
     }
 }
 
 /**
- * AI 内容区(诗意解读 / 现代翻译共用):
- * 整张 Glass 卡片包裹标题行(icon + 标题,有内容时右侧「重新生成」图标按钮)
- * 与正文(生成中 / 内容 / 空状态:提示 + 点击生成),配色由调用方给定以区分区块。
- * 彩色玻璃底色会拉偏 container/onContainer 的成对对比度(玻璃填充低 alpha 混合页面底色),
- * 故内容色默认经 [tintedGlassContentColor] 按混合后的有效底色自动选深/浅,保证可读。
+ * 模式一：清赏无框版式（默认）
+ * - 光学悬挂标点（句首透明标点平衡句尾标点，汉字群严格居中）
+ * - 轻柔 Ruby 拼音（无框浮于字顶）
+ * - 单击诗句聚焦该句，长按直接复制单句金句
+ * - 默背模式将偶数句转为半透明墨雾胶囊，点击拂雾现字
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun PoemAiSection(
-    title: String,
-    icon: ImageVector,
-    content: String?,
-    isGenerating: Boolean,
-    generatingText: String,
-    error: String?,
-    emptyHint: String,
-    onGenerate: () -> Unit,
-    modifier: Modifier = Modifier,
-    reasoning: String? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    contentColor: Color = tintedGlassContentColor(containerColor),
+private fun PoemEditorialVerses(
+    segments: List<VerseSegment>,
+    fontFamily: FontFamily,
+    memoryVeilEnabled: Boolean,
+    revealedVeilKeys: Set<String>,
+    focusedLineIndex: Int?,
+    onRevealVeil: (String) -> Unit,
+    onToggleFocusLine: (Int) -> Unit,
 ) {
-    GlassCard(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = containerColor,
-            contentColor = contentColor,
-        ),
+    val context = LocalContext.current
+    val copiedMsg = stringResource(R.string.poem_verse_copied)
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = contentColor,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.End,
+        segments.forEachIndexed { segIndex, segment ->
+            val veilKey = "seg:$segIndex"
+            val isVeiled = memoryVeilEnabled && segIndex % 2 == 1 && veilKey !in revealedVeilKeys
+            val isFocused = focusedLineIndex == null || focusedLineIndex == segIndex
+            val lineAlpha by animateFloatAsState(
+                targetValue = if (isFocused) 1f else 0.34f,
+                label = "lineAlpha",
+            )
+            val lineText = remember(segment) {
+                segment.cells.joinToString("") { it.char + it.trailing }
+            }
+
+            if (isVeiled) {
+                GlassSurface(
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .combinedClickable(onClick = { onRevealVeil(veilKey) })
+                        .padding(horizontal = 24.dp, vertical = 10.dp),
                 ) {
-                    if (!content.isNullOrBlank()) {
-                        IconButton(
-                            onClick = onGenerate,
-                            enabled = !isGenerating,
+                    Text(
+                        text = "· ".repeat(segment.cells.size.coerceIn(3, 7)).trim(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = fontFamily,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                        letterSpacing = 4.sp,
+                    )
+                }
+            } else {
+                val hasPinyin = segment.pinyinTokens.size == segment.cells.size
+                val trailingPunct = segment.cells.lastOrNull()?.trailing.orEmpty()
+                Box(
+                    modifier = Modifier
+                        .alpha(lineAlpha)
+                        .clip(RoundedCornerShape(12.dp))
+                        .combinedClickable(
+                            onClick = {
+                                if (memoryVeilEnabled && segIndex % 2 == 1) {
+                                    onRevealVeil(veilKey)
+                                } else {
+                                    onToggleFocusLine(segIndex)
+                                }
+                            },
+                            onLongClick = {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("poem_verse", lineText))
+                                AppToastHost.showToast(
+                                    message = copiedMsg,
+                                    icon = Icons.Outlined.LineCopy,
+                                )
+                            },
+                        )
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    if (hasPinyin) {
+                        FlexBox(
+                            config = {
+                                wrap(FlexWrap.Wrap)
+                                justifyContent(FlexJustifyContent.Center)
+                                rowGap(8.dp)
+                            },
                         ) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRestartAlt,
-                                contentDescription = stringResource(R.string.poem_regenerate),
-                                tint = contentColor.copy(alpha = 0.7f),
-                                modifier = Modifier.size(18.dp),
+                            segment.cells.forEachIndexed { idx, cell ->
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.padding(horizontal = 4.dp),
+                                ) {
+                                    Text(
+                                        text = segment.pinyinTokens[idx],
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                    )
+                                    Row(verticalAlignment = Alignment.Bottom) {
+                                        Text(
+                                            text = cell.char,
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            fontFamily = fontFamily,
+                                            fontWeight = FontWeight.Normal,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        if (cell.trailing.isNotEmpty()) {
+                                            Text(
+                                                text = cell.trailing,
+                                                style = MaterialTheme.typography.titleLarge,
+                                                fontFamily = fontFamily,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        // 悬挂标点：句首隐形占位平衡句尾标点，视觉轴绝对居中
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (trailingPunct.isNotEmpty() && segment.cells.size <= 10) {
+                                Text(
+                                    text = trailingPunct,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontFamily = fontFamily,
+                                    color = Color.Transparent,
+                                )
+                            }
+                            Text(
+                                text = lineText,
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontFamily = fontFamily,
+                                    fontWeight = FontWeight.Normal,
+                                    letterSpacing = 3.sp,
+                                    lineHeight = 36.sp,
+                                    lineHeightStyle = LineHeightStyle(
+                                        alignment = LineHeightStyle.Alignment.Center,
+                                        trim = LineHeightStyle.Trim.None,
+                                        mode = LineHeightStyle.Mode.PerLine,
+                                    ),
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 模式二：宣纸右起竖排长卷（古籍右→左阅读顺序，支持横向平滑拖卷）
+ * 在 Pad 横屏与手机端绝句/律诗场景极具古韵。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PoemVerticalScrollCanvas(
+    poem: Poem,
+    titleParts: com.wanbaohe.poem.model.PoemTitleParts,
+    sealText: String,
+    segments: List<VerseSegment>,
+    fontFamily: FontFamily,
+    memoryVeilEnabled: Boolean,
+    revealedVeilKeys: Set<String>,
+    focusedLineIndex: Int?,
+    onRevealVeil: (String) -> Unit,
+    onToggleFocusLine: (Int) -> Unit,
+    onToggleFavorite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+    val reversedSegments = remember(segments) { segments.withIndex().toList().reversed() }
+    val ruleColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(scrollState),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(22.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            // 左侧落款朱印（尾卷压印）
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(top = 36.dp),
+            ) {
+                PoemCinnabarSeal(
+                    text = sealText,
+                    filled = poem.isFavorite,
+                    size = 24.dp,
+                    onClick = onToggleFavorite,
+                )
+                if (poem.author.isNotBlank()) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        poem.author.forEach { ch ->
+                            Text(
+                                text = ch.toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontFamily = fontFamily,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 20.sp,
                             )
                         }
                     }
                 }
             }
 
-            // 深度思考内容:折叠区展示(不落库),展开状态与 AI 助手全局一致;
-            // 还在思考(正文未开始)时折叠态预览滚动提示
-            if (!reasoning.isNullOrBlank()) {
-                ReasoningCollapseSection(
-                    reasoning = reasoning,
-                    isStreaming = isGenerating && content.isNullOrBlank(),
-                    contentColor = contentColor,
+            // 竖排诗句列（自右向左阅读，列表倒序排布）
+            reversedSegments.forEach { (segIndex, segment) ->
+                val veilKey = "seg:$segIndex"
+                val isVeiled = memoryVeilEnabled && segIndex % 2 == 1 && veilKey !in revealedVeilKeys
+                val isFocused = focusedLineIndex == null || focusedLineIndex == segIndex
+                val colAlpha by animateFloatAsState(
+                    targetValue = if (isFocused) 1f else 0.34f,
+                    label = "vColAlpha",
                 )
+
+                Row(verticalAlignment = Alignment.Top) {
+                    // 极淡竖向乌丝栏参考线
+                    Canvas(
+                        modifier = Modifier
+                            .width(1.dp)
+                            .height((segment.cells.size.coerceAtLeast(5) * 34).dp)
+                            .padding(top = 6.dp),
+                    ) {
+                        drawLine(
+                            color = ruleColor,
+                            start = Offset(0f, 0f),
+                            end = Offset(0f, size.height),
+                            strokeWidth = 0.75.dp.toPx(),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    if (isVeiled) {
+                        GlassSurface(
+                            style = GlassStyle.Medium,
+                            borderWidth = 0.dp,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(14.dp))
+                                .combinedClickable(onClick = { onRevealVeil(veilKey) })
+                                .padding(horizontal = 10.dp, vertical = 20.dp),
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                repeat(segment.cells.size.coerceIn(4, 7)) {
+                                    Text(
+                                        text = "·",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .alpha(colAlpha)
+                                .clip(RoundedCornerShape(10.dp))
+                                .combinedClickable(
+                                    onClick = {
+                                        if (memoryVeilEnabled && segIndex % 2 == 1) {
+                                            onRevealVeil(veilKey)
+                                        } else {
+                                            onToggleFocusLine(segIndex)
+                                        }
+                                    },
+                                )
+                                .padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            segment.cells.forEachIndexed { idx, cell ->
+                                val py = segment.pinyinTokens.getOrNull(idx)
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = cell.char,
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            fontFamily = fontFamily,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            lineHeight = 30.sp,
+                                        )
+                                        if (!py.isNullOrBlank()) {
+                                            Text(
+                                                text = py,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontSize = 8.5.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                                modifier = Modifier.padding(start = 2.dp),
+                                            )
+                                        }
+                                    }
+                                    if (cell.trailing.isNotEmpty()) {
+                                        Text(
+                                            text = cell.trailing,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontFamily = fontFamily,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            lineHeight = 14.sp,
+                                            modifier = Modifier.padding(start = 16.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
-            when {
-                // 流式生成中已有内容时直接展示累计文本,否则显示加载中
-                isGenerating && content.isNullOrBlank() -> {
+            // 最右侧卷首诗题列
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.padding(start = 6.dp),
+            ) {
+                val verticalTitle = (titleParts.cipai?.let { "$it·" }.orEmpty() + titleParts.mainTitle)
+                    .take(14)
+                verticalTitle.forEach { ch ->
+                    Text(
+                        text = ch.toString(),
+                        style = if (verticalTitle.length > 8) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.titleLarge
+                        },
+                        fontFamily = fontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        lineHeight = 26.sp,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 模式三：升级版淡墨/朱砂虚线米字格习字模式（替代原硬实线灰框田字格）
+ * 点击任意单字可展示大号单字与拼音聚焦浮签。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PoemCalligraphyGridVerses(
+    segments: List<VerseSegment>,
+    fontFamily: FontFamily,
+    memoryVeilEnabled: Boolean,
+    revealedVeilKeys: Set<String>,
+    onRevealVeil: (String) -> Unit,
+) {
+    var inspectedChar by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    val sealAccent = poemSealColor()
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // 单字聚焦放大浮签
+        AnimatedVisibility(visible = inspectedChar != null, enter = fadeIn(), exit = fadeOut()) {
+            inspectedChar?.let { (ch, py) ->
+                GlassSurface(
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .combinedClickable(onClick = { inspectedChar = null })
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .padding(end = 12.dp)
-                                .size(24.dp),
-                        )
                         Text(
-                            text = generatingText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = contentColor,
+                            text = ch,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontFamily = fontFamily,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
+                        if (!py.isNullOrBlank()) {
+                            Text(
+                                text = py,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        segments.forEachIndexed { segIndex, segment ->
+            val veilKey = "seg:$segIndex"
+            val isVeiled = memoryVeilEnabled && segIndex % 2 == 1 && veilKey !in revealedVeilKeys
+            if (isVeiled) {
+                GlassSurface(
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .combinedClickable(onClick = { onRevealVeil(veilKey) })
+                        .padding(horizontal = 24.dp, vertical = 10.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.poem_veil_tap_hint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                FlexBox(
+                    config = {
+                        wrap(FlexWrap.Wrap)
+                        justifyContent(FlexJustifyContent.Center)
+                        rowGap(10.dp)
+                    },
+                ) {
+                    segment.cells.forEachIndexed { cellIndex, cell ->
+                        val py = segment.pinyinTokens.getOrNull(cellIndex)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        ) {
+                            if (py != null) {
+                                Text(
+                                    text = py,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                MiZiGeCell(
+                                    text = cell.char,
+                                    fontFamily = fontFamily,
+                                    accentColor = sealAccent,
+                                    onClick = { inspectedChar = cell.char to py },
+                                )
+                                if (cell.trailing.isNotEmpty()) {
+                                    Text(
+                                        text = cell.trailing,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontFamily = fontFamily,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(start = 1.dp, bottom = 4.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 淡墨虚线米字格（圆角微透外框 + 细虚线十字与对角线，温润克制） */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MiZiGeCell(
+    text: String,
+    fontFamily: FontFamily,
+    accentColor: Color,
+    onClick: () -> Unit,
+) {
+    val outerColor = accentColor.copy(alpha = 0.30f)
+    val guideColor = accentColor.copy(alpha = 0.16f)
+    val dash = remember { PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f) }
+
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .combinedClickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val stroke = 0.9.dp.toPx()
+            val corner = 6.dp.toPx()
+            drawRoundRect(
+                color = outerColor,
+                cornerRadius = CornerRadius(corner, corner),
+                style = Stroke(width = stroke),
+            )
+            // 横竖中线（虚线）
+            drawLine(
+                color = guideColor,
+                start = Offset(size.width / 2f, 2.dp.toPx()),
+                end = Offset(size.width / 2f, size.height - 2.dp.toPx()),
+                strokeWidth = stroke,
+                pathEffect = dash,
+            )
+            drawLine(
+                color = guideColor,
+                start = Offset(2.dp.toPx(), size.height / 2f),
+                end = Offset(size.width - 2.dp.toPx(), size.height / 2f),
+                strokeWidth = stroke,
+                pathEffect = dash,
+            )
+            // 极淡对角米字线
+            drawLine(
+                color = guideColor.copy(alpha = 0.09f),
+                start = Offset(4.dp.toPx(), 4.dp.toPx()),
+                end = Offset(size.width - 4.dp.toPx(), size.height - 4.dp.toPx()),
+                strokeWidth = stroke,
+                pathEffect = dash,
+            )
+            drawLine(
+                color = guideColor.copy(alpha = 0.09f),
+                start = Offset(size.width - 4.dp.toPx(), 4.dp.toPx()),
+                end = Offset(4.dp.toPx(), size.height - 4.dp.toPx()),
+                strokeWidth = stroke,
+                pathEffect = dash,
+            )
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleLarge,
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+/**
+ * 统一品鉴面板（手机端在 BottomSheet 中复用，Pad 横屏作为右侧 42% 常驻青玉书案）。
+ * 彻底消灭原主页占屏 55% 的两张空 AI 广告牌，提供克制、一触即达的赏析/译文/历史/搜诗协同体验。
+ */
+@Composable
+internal fun PoemStudyPanel(
+    poem: Poem,
+    uiState: PoemUiState,
+    includeSearchTab: Boolean,
+    onSelectTab: (PoemStudyTab) -> Unit,
+    onGenerateInsight: () -> Unit,
+    onGenerateTranslation: () -> Unit,
+    onGeneratePinyin: () -> Unit,
+    onSelectPoem: (Long) -> Unit,
+    onClearHistory: () -> Unit,
+    onToggleHistoryFavoritesOnly: () -> Unit,
+    onDeskSearchQueryChange: (String) -> Unit,
+    onDeskSearch: (String?) -> Unit,
+    onOpenDeskPoem: (Poem) -> Unit,
+    onDownloadOffline: () -> Unit = {},
+    onCancelOffline: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    val tabs = remember(includeSearchTab) {
+        if (includeSearchTab) {
+            listOf(PoemStudyTab.INSIGHT, PoemStudyTab.TRANSLATION, PoemStudyTab.HISTORY, PoemStudyTab.SEARCH)
+        } else {
+            listOf(PoemStudyTab.INSIGHT, PoemStudyTab.TRANSLATION, PoemStudyTab.HISTORY)
+        }
+    }
+    val activeTab = if (uiState.selectedStudyTab in tabs) uiState.selectedStudyTab else tabs.first()
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // 顶部分段切换器
+        GlassSegmentedButtonRow(
+            options = tabs,
+            selectedOption = activeTab,
+            onOptionSelected = onSelectTab,
+            modifier = Modifier.fillMaxWidth(),
+            label = { tab ->
+                Text(
+                    text = stringResource(tab.labelRes),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+        )
+
+        // 拼音快捷状态胶囊（仅在赏析/译文页签显示，极轻不打扰主诗卷）
+        if (activeTab == PoemStudyTab.INSIGHT || activeTab == PoemStudyTab.TRANSLATION) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val pinyinReady = poem.isPinyinAligned()
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    GlassFilterChip(
+                        selected = pinyinReady,
+                        onClick = onGeneratePinyin,
+                        enabled = !uiState.isGeneratingPinyin,
+                        label = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (uiState.isGeneratingPinyin) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(12.dp),
+                                        strokeWidth = 1.6.dp,
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineRecordVoiceOver,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(
+                                        when {
+                                            uiState.isGeneratingPinyin -> R.string.poem_generating_pinyin
+                                            pinyinReady -> R.string.poem_pinyin_done
+                                            else -> R.string.poem_ai_pinyin
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                        },
+                    )
+                    if (pinyinReady && !uiState.isGeneratingPinyin) {
+                        IconButton(
+                            onClick = onGeneratePinyin,
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineRestartAlt,
+                                contentDescription = stringResource(R.string.poem_regenerate),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                     }
                 }
 
-                !content.isNullOrBlank() -> {
-                    StreamingMarkdownContent(
-                        content = content,
-                        isStreaming = isGenerating,
-                        contentColor = contentColor,
+                // 已有赏析/译文时提供克制重生成按钮
+                val canRegenerate = when (activeTab) {
+                    PoemStudyTab.INSIGHT -> !poem.aiInsight.isNullOrBlank() && !uiState.isGeneratingInsight
+                    PoemStudyTab.TRANSLATION -> !poem.translation.isNullOrBlank() && !uiState.isGeneratingTranslation
+                    PoemStudyTab.HISTORY, PoemStudyTab.SEARCH -> false
+                }
+                if (canRegenerate) {
+                    GlassTextButton(
+                        onClick = {
+                            if (activeTab == PoemStudyTab.INSIGHT) onGenerateInsight() else onGenerateTranslation()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineRestartAlt,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .size(15.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.poem_regenerate),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+        }
+
+        // 页签内容区
+        when (activeTab) {
+            PoemStudyTab.INSIGHT -> {
+                PoemAiBodyView(
+                    content = uiState.streamingInsight ?: poem.aiInsight,
+                    reasoning = uiState.streamingReasoning,
+                    isGenerating = uiState.isGeneratingInsight,
+                    generatingText = stringResource(R.string.poem_generating_insight),
+                    error = uiState.insightError,
+                    actionLabel = stringResource(R.string.poem_insight_title),
+                    actionIcon = Icons.Outlined.LineBook,
+                    onGenerate = onGenerateInsight,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false),
+                )
+            }
+
+            PoemStudyTab.TRANSLATION -> {
+                PoemAiBodyView(
+                    content = poem.translation,
+                    reasoning = null,
+                    isGenerating = uiState.isGeneratingTranslation,
+                    generatingText = stringResource(R.string.poem_generating_translation),
+                    error = uiState.translationError,
+                    actionLabel = stringResource(R.string.poem_translation_title),
+                    actionIcon = Icons.Outlined.LineAutoStories,
+                    onGenerate = onGenerateTranslation,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false),
+                )
+            }
+
+            PoemStudyTab.HISTORY -> {
+                PoemHistoryListContent(
+                    history = uiState.history,
+                    currentPoemId = poem.id,
+                    favoritesOnly = uiState.historyFavoritesOnly,
+                    onToggleFavoritesOnly = onToggleHistoryFavoritesOnly,
+                    onSelect = onSelectPoem,
+                    onClear = onClearHistory,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false),
+                )
+            }
+
+            PoemStudyTab.SEARCH -> {
+                PoemDeskQuickSearchContent(
+                    query = uiState.deskSearchQuery,
+                    results = uiState.deskSearchResults,
+                    isSearching = uiState.isDeskSearching,
+                    hasSearched = uiState.deskHasSearched,
+                    currentPoemId = poem.id,
+                    offlineState = uiState.offlineState,
+                    onQueryChange = onDeskSearchQueryChange,
+                    onSearch = onDeskSearch,
+                    onSelectPoem = onOpenDeskPoem,
+                    onDownloadOffline = onDownloadOffline,
+                    onCancelOffline = onCancelOffline,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PoemAiBodyView(
+    content: String?,
+    reasoning: String?,
+    isGenerating: Boolean,
+    generatingText: String,
+    error: String?,
+    actionLabel: String,
+    actionIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    onGenerate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (!reasoning.isNullOrBlank()) {
+            ReasoningCollapseSection(
+                reasoning = reasoning,
+                isStreaming = isGenerating && content.isNullOrBlank(),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+
+        when {
+            isGenerating && content.isNullOrBlank() -> {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 28.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(end = 10.dp)
+                            .size(18.dp),
+                        strokeWidth = 2.dp,
                     )
+                    Text(
+                        text = generatingText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            !content.isNullOrBlank() -> {
+                StreamingMarkdownContent(
+                    content = content,
+                    isStreaming = isGenerating,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                )
+                if (error != null) {
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+            }
+
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     if (error != null) {
                         Text(
                             text = error,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                    }
-                }
-
-                else -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAutoStories,
-                            contentDescription = null,
-                            tint = contentColor.copy(alpha = 0.6f),
-                            modifier = Modifier.size(32.dp),
-                        )
-                        Text(
-                            text = emptyHint,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = contentColor.copy(alpha = 0.7f),
                             textAlign = TextAlign.Center,
                         )
-                        if (error != null) {
-                            Text(
-                                text = error,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                        GlassOutlinedButton(onClick = onGenerate) {
-                            Text(text = stringResource(R.string.poem_generate_click))
-                        }
+                    }
+                    GlassTonalButton(
+                        onClick = onGenerate,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Icon(
+                            imageVector = actionIcon,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(18.dp),
+                        )
+                        Text(text = stringResource(R.string.poem_generate_section_fmt, actionLabel))
                     }
                 }
             }
@@ -397,109 +1316,133 @@ internal fun PoemAiSection(
     }
 }
 
-/** AI 解读 + 收藏按钮行(历史页详情沿用) */
+/** Pad 右侧书案内置快捷搜诗（含飞花令意象胶囊，点击任意诗即刻联动左侧诗卷） */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun PoemInsightFavoriteRow(
-    poem: Poem,
-    isGeneratingInsight: Boolean,
-    onGenerateInsight: () -> Unit,
-    onToggleFavorite: () -> Unit,
+private fun PoemDeskQuickSearchContent(
+    query: String,
+    results: List<Poem>,
+    isSearching: Boolean,
+    hasSearched: Boolean,
+    currentPoemId: Long,
+    offlineState: com.wanbaohe.poem.service.PoemOfflineState,
+    onQueryChange: (String) -> Unit,
+    onSearch: (String?) -> Unit,
+    onSelectPoem: (Poem) -> Unit,
+    onDownloadOffline: () -> Unit,
+    onCancelOffline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GlassTonalButton(
-            onClick = onGenerateInsight,
-            enabled = !isGeneratingInsight,
-            modifier = Modifier.weight(1f),
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-                contentDescription = null,
-                modifier = Modifier.padding(end = 6.dp),
+        GlassSearchTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = stringResource(R.string.poem_search_hint),
+            onSubmit = { onSearch(null) },
+        )
+
+        if (offlineState !is com.wanbaohe.poem.service.PoemOfflineState.Ready) {
+            PoemOfflineGuideBanner(
+                offlineState = offlineState,
+                hintText = stringResource(R.string.poem_offline_search_hint),
+                onDownload = onDownloadOffline,
+                onCancel = onCancelOffline,
             )
-            Text(text = stringResource(R.string.poem_ai_insight))
         }
-        GlassTonalButton(
-            onClick = onToggleFavorite,
-            modifier = Modifier.weight(1f),
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-                contentDescription = null,
-                tint = if (poem.isFavorite) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+
+        if (!hasSearched && !isSearching) {
+            Text(
+                text = stringResource(R.string.poem_imagery_section_title),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlexBox(
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    columnGap(8.dp)
+                    rowGap(8.dp)
                 },
-                modifier = Modifier.padding(end = 6.dp),
-            )
-            Text(
-                text = stringResource(
-                    if (poem.isFavorite) R.string.poem_favorited else R.string.poem_favorite
-                )
-            )
-        }
-    }
-}
-
-/** AI 解读内容区(历史页详情沿用) */
-@Composable
-internal fun PoemInsightSection(
-    aiInsight: String?,
-    isGenerating: Boolean,
-    insightError: String?,
-    modifier: Modifier = Modifier,
-) {
-    when {
-        isGenerating -> {
-            Row(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
-                Text(
-                    text = stringResource(R.string.poem_generating_insight),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                PoemMoodAnalyzer.imageryCollections.forEach { item ->
+                    GlassFilterChip(
+                        selected = false,
+                        onClick = { onSearch(item.query) },
+                        label = { Text(text = "${item.sealGlyph} · ${item.title}") },
+                    )
+                }
             }
-        }
-
-        insightError != null -> {
-            Text(
-                text = insightError,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                textAlign = TextAlign.Center,
-                modifier = modifier
+        } else if (isSearching) {
+            Box(
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 28.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            }
+        } else if (results.isEmpty()) {
+            Text(
+                text = stringResource(R.string.poem_search_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 28.dp),
             )
-        }
-
-        !aiInsight.isNullOrBlank() -> {
-            GlassCard(modifier = modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.poem_insight_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = aiInsight,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                results.forEach { item ->
+                    val selected = item.id == currentPoemId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassBackground(
+                                style = if (selected) GlassStyle.Medium else GlassStyle.Thin,
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainer
+                                },
+                            )
+                            .combinedClickable(onClick = { onSelectPoem(item) })
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        PoemCinnabarSeal(
+                            text = item.dynastySealText(),
+                            filled = item.isFavorite,
+                            size = 20.dp,
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = item.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = listOf(item.author, item.content.firstOrNull().orEmpty())
+                                    .filter { it.isNotBlank() }
+                                    .joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                 }
             }
         }

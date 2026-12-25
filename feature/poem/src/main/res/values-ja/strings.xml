@@ -143,4 +143,47 @@
     <string name="poem_offline_checksum_failed">ファイルの検証に失敗しました。もう一度ダウンロードしてください。</string>
     <string name="poem_offline_space_failed">空き容量が不足しているため、オフラインライブラリを展開できません。容量を確保してから再試行してください。</string>
     <string name="poem_offline_corrupt_failed">オフラインライブラリのファイルが無効です。もう一度ダウンロードしてください。</string>
+
+    <string name="poem_mood_snow">霜雪と梅</string>
+    <string name="poem_mood_moon">明月の夜</string>
+    <string name="poem_mood_spring">春風落花</string>
+    <string name="poem_mood_rain">江南煙雨</string>
+    <string name="poem_mood_frontier">山川長風</string>
+    <string name="poem_mood_zen">禅墨和紙</string>
+    <string name="poem_mode_editorial">横書き鑑賞</string>
+    <string name="poem_mode_vertical">縦書き巻物</string>
+    <string name="poem_mode_grid">習字マス</string>
+    <string name="poem_tab_insight">鑑賞</string>
+    <string name="poem_tab_translation">現代訳</string>
+    <string name="poem_tab_history">履歴</string>
+    <string name="poem_tab_search">検索</string>
+    <string name="poem_veil_reveal_all">すべて表示</string>
+    <string name="poem_veil_tap_hint">タップして表示</string>
+    <string name="poem_verse_copied">詩句をコピーしました</string>
+    <string name="poem_generate_section_fmt">%1$sを生成</string>
+    <string name="poem_imagery_section_title">詩の意象コレクション</string>
+    <string name="poem_menu_more">その他</string>
+    <string name="poem_menu_layout_fmt">書式：%1$s</string>
+    <string name="poem_menu_memory_veil">暗唱マスク</string>
+    <string name="poem_menu_memory_veil_on">暗唱マスク：オン</string>
+    <string name="poem_menu_font_fmt">書体：%1$s</string>
+    <string name="poem_font_serif_default">システム明朝</string>
+    <string name="poem_share_poster">水墨ポスターを共有</string>
+    <string name="poem_menu_audio_on">古琴サウンド：オン</string>
+    <string name="poem_menu_audio_off">古琴サウンド：オフ</string>
+    <string name="poem_menu_stage_live">水墨背景：動的</string>
+    <string name="poem_menu_stage_static">水墨背景：静的</string>
+    <string name="poem_dock_next">次の一首</string>
+    <string name="poem_dock_study">鑑賞</string>
+    <string name="poem_zen_enter">禅</string>
+    <string name="poem_zen_exit">全画面を終了</string>
+
+    <string name="poem_mode_short_editorial">横書</string>
+    <string name="poem_mode_short_vertical">縦巻</string>
+    <string name="poem_mode_short_grid">習字</string>
+    <string name="poem_offline_banner_hint">34万首オフライン対応・高速閲覧</string>
+    <string name="poem_offline_search_hint">34万首オフライン文庫をダウンロードして高速全文検索</string>
+    <string name="poem_offline_quick_download">取得</string>
+    <string name="poem_offline_downloading_pct">オフライン文庫をダウンロード中 %1$d%%</string>
+    <string name="poem_offline_extracting_short">オフライン文庫を展開中…</string>
 </resources>

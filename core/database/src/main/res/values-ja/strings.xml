@@ -102,4 +102,9 @@
     <string name="sys_prompt_constellation_desc">3D 星空ステージで星座・ホロスコープ・相性・二十八宿を解説するために使用します</string>
     <string name="sys_prompt_chinese_zodiac_title">3D 十二支システムプロンプト</string>
     <string name="sys_prompt_chinese_zodiac_desc">3D 十二支ステージで干支・納音五行・相性を解説するために使用します</string>
+
+    <string name="sys_prompt_poem_insight_title">中国古典詩・鑑賞プロンプト</string>
+    <string name="sys_prompt_poem_insight_desc">古典詩の意象・表現技法・情感の鑑賞文を生成します</string>
+    <string name="sys_prompt_poem_translation_title">中国古典詩・現代訳プロンプト</string>
+    <string name="sys_prompt_poem_translation_desc">古典詩を自然な現代中国語に翻訳します</string>
 </resources>

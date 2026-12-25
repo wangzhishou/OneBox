@@ -88,6 +88,10 @@ data class PromptEntity(
         const val SYSTEM_PROMPT_KEY_CONSTELLATION_ORACLE = "system_constellation_oracle"
         /** 系统预置标识：3D 十二生肖文化解读提示词 */
         const val SYSTEM_PROMPT_KEY_CHINESE_ZODIAC_GUIDE = "system_chinese_zodiac_guide"
+        /** 系统预置标识：中国古诗词诗意赏析提示词 */
+        const val SYSTEM_PROMPT_KEY_POEM_INSIGHT = "system_poem_insight"
+        /** 系统预置标识：中国古诗词现代汉语译文提示词 */
+        const val SYSTEM_PROMPT_KEY_POEM_TRANSLATION = "system_poem_translation"
     }
 
     fun isSystemPreset(): Boolean = source == Source.SYSTEM
