@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">Tam ekran</string>
     <string name="minesweeper_exit_fullscreen">Tam ekrandan çık</string>
     <string name="minesweeper_share">Paylaş</string>
+
+    <string name="minesweeper_difficulty_adaptive">Uyarlanabilir</string>
+    <string name="minesweeper_difficulty_beginner">Başlangıç</string>
+    <string name="minesweeper_difficulty_intermediate">Orta</string>
+    <string name="minesweeper_difficulty_expert">Uzman</string>
+    <string name="minesweeper_best_time">En iyi süre</string>
+    <string name="minesweeper_new_record">Yeni rekor!</string>
+    <string name="minesweeper_view_3d">3D görünüm</string>
+    <string name="minesweeper_view_2d">2.5D görünüm</string>
+    <string name="minesweeper_reset_zoom">Yakınlaştırmayı sıfırla</string>
 </resources>

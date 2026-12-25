@@ -17,4 +17,14 @@
     <string name="minesweeper_fullscreen">เต็มหน้าจอ</string>
     <string name="minesweeper_exit_fullscreen">ออกจากเต็มหน้าจอ</string>
     <string name="minesweeper_share">แชร์</string>
+
+    <string name="minesweeper_difficulty_adaptive">ปรับตามพื้นที่</string>
+    <string name="minesweeper_difficulty_beginner">มือใหม่</string>
+    <string name="minesweeper_difficulty_intermediate">ระดับกลาง</string>
+    <string name="minesweeper_difficulty_expert">ผู้เชี่ยวชาญ</string>
+    <string name="minesweeper_best_time">เวลาที่ดีที่สุด</string>
+    <string name="minesweeper_new_record">สถิติใหม่!</string>
+    <string name="minesweeper_view_3d">มุมมอง 3D</string>
+    <string name="minesweeper_view_2d">มุมมอง 2.5D</string>
+    <string name="minesweeper_reset_zoom">รีเซ็ตการซูม</string>
 </resources>

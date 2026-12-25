@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Endlosjagd</string>
     <string name="snake_arena_hint">Ziehe zum Lenken. Friss kleinere Schlangen und meide größere. Doppeltippen zum Beschleunigen.</string>
+    <string name="snake_radar_label">Arena-Radar</string>
+    <string name="snake_keyboard_hint">Tastatur: WASD oder Pfeiltasten zum Lenken · Leertaste zum Beschleunigen · P oder Esc zum Pausieren</string>
 </resources>

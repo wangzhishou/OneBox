@@ -92,4 +92,9 @@
     <string name="sudoku_settings_bgm_sub">舒缓的背景音乐</string>
 
     <string name="sudoku_cancel">取消</string>
+
+    <string name="sudoku_notes">候选笔记</string>
+    <string name="sudoku_notes_on">笔记模式已开启</string>
+    <string name="sudoku_notes_off">笔记模式已关闭</string>
+    <string name="sudoku_remaining_count">剩余 %1$d</string>
 </resources>

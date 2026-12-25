@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Walang Hanggang Kainan</string>
     <string name="snake_arena_hint">I-drag para lumiko. Kainin ang mas maliliit na ahas at iwasan ang mas malalaki. Mag-double tap para bumilis.</string>
+    <string name="snake_radar_label">Radar ng arena</string>
+    <string name="snake_keyboard_hint">Keyboard: WASD o Arrow keys para lumiko · Space para bumilis · P o Esc para i-pause</string>
 </resources>

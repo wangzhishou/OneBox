@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">더 높은 점수를 위해 계속할 수 있습니다</string>
     <string name="game_2048_continue">계속</string>
     <string name="game_2048_new_best_score">새 기록!</string>
+    <string name="game_2048_undo">실행 취소</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">소리 켜짐</string>
+    <string name="game_2048_sound_off">소리 꺼짐</string>
+    <string name="game_2048_view_3d">3D 보기</string>
+    <string name="game_2048_view_2d">2.5D 보기</string>
+    <string name="game_2048_moves">이동 횟수</string>
+    <string name="game_2048_best_tile">최고 타일</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ 이동 · Z 실행 취소</string>
 </resources>

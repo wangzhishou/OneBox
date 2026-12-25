@@ -40,14 +40,16 @@ data class SudokuSettings(
 )
 
 /**
- * 未完成对局的快照。puzzle/solution/entries 都是 81 字符('0' 为空格)。
+ * 未完成对局的快照。puzzle/solution/entries 都是 81 字符('0' 为空格),
+ * notes 为 81 格 9-bit 候选掩码(旧快照缺省为全 0)。
  */
 data class SudokuSnapshot(
     val puzzle: String,
     val solution: String,
     val entries: String,
     val difficulty: SudokuDifficulty,
-    val elapsedSeconds: Int
+    val elapsedSeconds: Int,
+    val notes: List<Int> = List(SudokuEngine.BOARD_CELLS) { 0 }
 )
 
 /**
@@ -65,6 +67,7 @@ object SudokuStorage {
     private const val KEY_ENTRIES = "snapshot_entries"
     private const val KEY_SNAPSHOT_DIFFICULTY = "snapshot_difficulty"
     private const val KEY_SNAPSHOT_ELAPSED = "snapshot_elapsed_seconds"
+    private const val KEY_SNAPSHOT_NOTES = "snapshot_notes"
 
     private const val KEY_DEFAULT_DIFFICULTY = "settings_default_difficulty"
     private const val KEY_AUTO_CHECK = "settings_auto_check"
@@ -88,6 +91,7 @@ object SudokuStorage {
         mmkv.encode(KEY_ENTRIES, snapshot.entries)
         mmkv.encode(KEY_SNAPSHOT_DIFFICULTY, snapshot.difficulty.name)
         mmkv.encode(KEY_SNAPSHOT_ELAPSED, snapshot.elapsedSeconds)
+        mmkv.encode(KEY_SNAPSHOT_NOTES, snapshot.notes.joinToString(","))
     }
 
     /**
@@ -113,7 +117,8 @@ object SudokuStorage {
             solution = solution,
             entries = entries,
             difficulty = difficulty,
-            elapsedSeconds = mmkv.decodeInt(KEY_SNAPSHOT_ELAPSED, 0)
+            elapsedSeconds = mmkv.decodeInt(KEY_SNAPSHOT_ELAPSED, 0),
+            notes = decodeNotes(mmkv.decodeString(KEY_SNAPSHOT_NOTES))
         )
     }
 
@@ -123,6 +128,20 @@ object SudokuStorage {
         mmkv.remove(KEY_ENTRIES)
         mmkv.remove(KEY_SNAPSHOT_DIFFICULTY)
         mmkv.remove(KEY_SNAPSHOT_ELAPSED)
+        mmkv.remove(KEY_SNAPSHOT_NOTES)
+    }
+
+    private fun decodeNotes(encoded: String?): List<Int> {
+        if (encoded.isNullOrBlank()) return List(SudokuEngine.BOARD_CELLS) { 0 }
+        val parts = encoded.split(',')
+        if (parts.size != SudokuEngine.BOARD_CELLS) return List(SudokuEngine.BOARD_CELLS) { 0 }
+        val parsed = ArrayList<Int>(SudokuEngine.BOARD_CELLS)
+        for (part in parts) {
+            val value = part.trim().toIntOrNull() ?: return List(SudokuEngine.BOARD_CELLS) { 0 }
+            if (value !in 0..0x1FF) return List(SudokuEngine.BOARD_CELLS) { 0 }
+            parsed.add(value)
+        }
+        return parsed
     }
 
     // ─── 设置 ─────────────────────────────────────────────────────────────

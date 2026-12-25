@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Banchetto infinito</string>
     <string name="snake_arena_hint">Trascina per sterzare. Mangia i serpenti più piccoli ed evita quelli grandi. Tocca due volte per accelerare.</string>
+    <string name="snake_radar_label">Radar dell’arena</string>
+    <string name="snake_keyboard_hint">Tastiera: WASD o Frecce per sterzare · Spazio per accelerare · P o Esc per pausa</string>
 </resources>

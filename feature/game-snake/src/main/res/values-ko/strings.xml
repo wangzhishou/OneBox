@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">무한 포식</string>
     <string name="snake_arena_hint">드래그해서 방향을 바꾸세요. 작은 뱀을 먹고 큰 뱀을 피하세요. 두 번 탭하면 가속합니다.</string>
+    <string name="snake_radar_label">아레나 레이더</string>
+    <string name="snake_keyboard_hint">키보드: WASD 또는 방향키로 조종 · Space로 가속 · P 또는 Esc로 일시정지</string>
 </resources>

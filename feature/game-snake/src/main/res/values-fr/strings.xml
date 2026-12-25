@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Festin infini</string>
     <string name="snake_arena_hint">Glissez pour tourner. Avalez les petits serpents et évitez les grands. Touchez deux fois pour accélérer.</string>
+    <string name="snake_radar_label">Radar de l’arène</string>
+    <string name="snake_keyboard_hint">Clavier : WASD ou flèches pour diriger · Espace pour accélérer · P ou Échap pour pauser</string>
 </resources>

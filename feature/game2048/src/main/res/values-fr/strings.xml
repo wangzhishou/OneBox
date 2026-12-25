@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">Vous pouvez continuer à viser un score plus élevé</string>
     <string name="game_2048_continue">Continuer</string>
     <string name="game_2048_new_best_score">Nouveau record !</string>
+    <string name="game_2048_undo">Annuler</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Son activé</string>
+    <string name="game_2048_sound_off">Son coupé</string>
+    <string name="game_2048_view_3d">Vue 3D</string>
+    <string name="game_2048_view_2d">Vue 2.5D</string>
+    <string name="game_2048_moves">Coups</string>
+    <string name="game_2048_best_tile">Meilleure tuile</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z : Annuler</string>
 </resources>

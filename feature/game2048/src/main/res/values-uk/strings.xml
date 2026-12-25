@@ -10,4 +10,14 @@
     <string name="game_2048_reached_2048">Ви можете продовжити та побити рекорд</string>
     <string name="game_2048_continue">Продовжити гру</string>
     <string name="game_2048_new_best_score">Новий рекорд!</string>
+    <string name="game_2048_undo">Скасувати</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Звук увімкнено</string>
+    <string name="game_2048_sound_off">Звук вимкнено</string>
+    <string name="game_2048_view_3d">3D-вигляд</string>
+    <string name="game_2048_view_2d">2.5D-вигляд</string>
+    <string name="game_2048_moves">Ходи</string>
+    <string name="game_2048_best_tile">Найкраща плитка</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Скасувати</string>
 </resources>

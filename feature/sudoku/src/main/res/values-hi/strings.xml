@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">पृष्ठभूमि संगीत</string>
     <string name="sudoku_settings_bgm_sub">सुकून देने वाला बैकग्राउंड संगीत</string>
     <string name="sudoku_cancel">रद्द करें</string>
+
+    <string name="sudoku_notes">नोट्स</string>
+    <string name="sudoku_notes_on">नोट्स मोड चालू</string>
+    <string name="sudoku_notes_off">नोट्स मोड बंद</string>
+    <string name="sudoku_remaining_count">%1$d शेष</string>
 </resources>

@@ -22,14 +22,6 @@ package com.wanbaohe.game2048.data
 import com.tencent.mmkv.MMKV
 import org.json.JSONArray
 
-/**
- * 2048 游戏持久化 —— 基于 MMKV 的轻量存储
- *
- * 持久化内容：
- * - 历史最高分
- * - 当前棋盘状态（用于退出后恢复游戏）
- * - 当前得分
- */
 object Game2048Storage {
 
     private val mmkv: MMKV = MMKV.mmkvWithID("game_2048")
@@ -38,49 +30,83 @@ object Game2048Storage {
     private const val KEY_CURRENT_SCORE = "current_score"
     private const val KEY_BOARD = "board_v1"
 
-    // ─── 最高分 ─────────────────────────────────────────────────────────────
+    private const val KEY_BEST_SCORE_5 = "best_score_5"
+    private const val KEY_CURRENT_SCORE_5 = "current_score_5"
+    private const val KEY_BOARD_5 = "board_5x5_v1"
 
-    /** 读取历史最高分 */
-    fun loadBestScore(): Int = mmkv.decodeInt(KEY_BEST_SCORE, 0)
+    private const val KEY_MOVES_COUNT_4 = "moves_count_4"
+    private const val KEY_MOVES_COUNT_5 = "moves_count_5"
 
-    /** 保存历史最高分 */
-    fun saveBestScore(score: Int) {
-        mmkv.encode(KEY_BEST_SCORE, score)
+    private const val KEY_BOARD_SIZE = "board_size"
+    private const val KEY_SOUND_ENABLED = "sound_enabled"
+    private const val KEY_IS_3D_VIEW = "is_3d_view"
+
+    private fun bestScoreKey(size: Int) = if (size == 5) KEY_BEST_SCORE_5 else KEY_BEST_SCORE
+    private fun currentScoreKey(size: Int) = if (size == 5) KEY_CURRENT_SCORE_5 else KEY_CURRENT_SCORE
+    private fun boardKey(size: Int) = if (size == 5) KEY_BOARD_5 else KEY_BOARD
+    private fun movesCountKey(size: Int) = if (size == 5) KEY_MOVES_COUNT_5 else KEY_MOVES_COUNT_4
+
+    fun loadBestScore(size: Int = 4): Int = mmkv.decodeInt(bestScoreKey(size), 0)
+
+    fun saveBestScore(score: Int, size: Int = 4) {
+        mmkv.encode(bestScoreKey(size), score)
     }
 
-    // ─── 当前棋盘快照 ──────────────────────────────────────────────────────
-
-    /** 保存当前棋盘 + 得分，用于下次打开恢复 */
-    fun saveBoard(grid: List<List<Int>>, score: Int) {
+    fun saveBoard(grid: List<List<Int>>, score: Int, size: Int = grid.size) {
         val arr = JSONArray()
         grid.forEach { row ->
             val rowArr = JSONArray()
             row.forEach { rowArr.put(it) }
             arr.put(rowArr)
         }
-        mmkv.encode(KEY_BOARD, arr.toString())
-        mmkv.encode(KEY_CURRENT_SCORE, score)
+        mmkv.encode(boardKey(size), arr.toString())
+        mmkv.encode(currentScoreKey(size), score)
     }
 
-    /** 加载上次的棋盘，返回 null 表示无存档 */
-    fun loadBoard(): List<List<Int>>? {
-        val json = mmkv.decodeString(KEY_BOARD) ?: return null
+    fun loadBoard(size: Int = 4): List<List<Int>>? {
+        val json = mmkv.decodeString(boardKey(size)) ?: return null
         return runCatching {
             val arr = JSONArray(json)
+            if (arr.length() != size) return@runCatching null
             (0 until arr.length()).map { r ->
                 val rowArr = arr.getJSONArray(r)
+                if (rowArr.length() != size) return@runCatching null
                 (0 until rowArr.length()).map { c -> rowArr.getInt(c) }
             }
         }.getOrNull()
     }
 
-    /** 加载上次的得分 */
-    fun loadCurrentScore(): Int = mmkv.decodeInt(KEY_CURRENT_SCORE, 0)
+    fun loadCurrentScore(size: Int = 4): Int = mmkv.decodeInt(currentScoreKey(size), 0)
 
-    /** 清除存档（开始新游戏时调用） */
-    fun clearBoard() {
-        mmkv.remove(KEY_BOARD)
-        mmkv.remove(KEY_CURRENT_SCORE)
+    fun clearBoard(size: Int = 4) {
+        mmkv.remove(boardKey(size))
+        mmkv.remove(currentScoreKey(size))
+    }
+
+    fun loadMovesCount(size: Int = 4): Int = mmkv.decodeInt(movesCountKey(size), 0)
+
+    fun saveMovesCount(count: Int, size: Int = 4) {
+        mmkv.encode(movesCountKey(size), count)
+    }
+
+    fun loadBoardSize(): Int = when (val saved = mmkv.decodeInt(KEY_BOARD_SIZE, 4)) {
+        4, 5 -> saved
+        else -> 4
+    }
+
+    fun saveBoardSize(size: Int) {
+        mmkv.encode(KEY_BOARD_SIZE, if (size == 5) 5 else 4)
+    }
+
+    fun loadSoundEnabled(): Boolean = mmkv.decodeBool(KEY_SOUND_ENABLED, true)
+
+    fun saveSoundEnabled(enabled: Boolean) {
+        mmkv.encode(KEY_SOUND_ENABLED, enabled)
+    }
+
+    fun loadIs3DView(): Boolean = mmkv.decodeBool(KEY_IS_3D_VIEW, false)
+
+    fun saveIs3DView(is3D: Boolean) {
+        mmkv.encode(KEY_IS_3D_VIEW, is3D)
     }
 }
-

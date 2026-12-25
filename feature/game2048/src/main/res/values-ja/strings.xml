@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">さらに高いスコアを目指して続けられます</string>
     <string name="game_2048_continue">続ける</string>
     <string name="game_2048_new_best_score">新記録！</string>
+    <string name="game_2048_undo">元に戻す</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">サウンドオン</string>
+    <string name="game_2048_sound_off">サウンドオフ</string>
+    <string name="game_2048_view_3d">3D表示</string>
+    <string name="game_2048_view_2d">2.5D表示</string>
+    <string name="game_2048_moves">手数</string>
+    <string name="game_2048_best_tile">最大タイル</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ で移動 · Z で元に戻す</string>
 </resources>

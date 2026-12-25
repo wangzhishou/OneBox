@@ -21,34 +21,50 @@ package com.wanbaohe.game2048.component
 
 import androidx.compose.runtime.Immutable
 
-// ─── 滑动方向 ──────────────────────────────────────────────────────────────────
-
-/** 四个滑动方向 */
 enum class Direction { Up, Down, Left, Right }
 
-// ─── UI 状态快照 ───────────────────────────────────────────────────────────────
+@Immutable
+data class TileAnimItem(
+    val id: Long,
+    val value: Int,
+    val fromRow: Int,
+    val fromCol: Int,
+    val toRow: Int,
+    val toCol: Int,
+    val isMerged: Boolean = false,
+    val isSpawned: Boolean = false,
+)
 
-/**
- * 2048 游戏页面的完整 UI 状态
- *
- * @param grid      4×4 棋盘，0 表示空格
- * @param score     当前得分
- * @param bestScore 历史最高分
- * @param isGameOver 游戏是否结束（无法移动）
- * @param isWon     是否已达成 2048
- * @param hasShownWinDialog 是否已弹过胜利弹窗（避免重复弹窗）
- */
+typealias TileMoveAnim = TileAnimItem
+
 @Immutable
 data class Game2048UiState(
+    val boardSize: Int = GRID_SIZE,
     val grid: List<List<Int>> = List(GRID_SIZE) { List(GRID_SIZE) { 0 } },
+    val tiles: List<TileAnimItem> = emptyList(),
     val score: Int = 0,
     val bestScore: Int = 0,
     val isGameOver: Boolean = false,
     val isWon: Boolean = false,
     val hasShownWinDialog: Boolean = false,
+    val moveSeq: Int = 0,
+    val undoSeq: Int = 0,
+    val lastDirection: Direction? = null,
+    val lastMergeScore: Int = 0,
+    val highestMergedValue: Int = 0,
+    val mergedCoords: List<Pair<Int, Int>> = emptyList(),
+    val movesCount: Int = 0,
+    val canUndo: Boolean = false,
+    val soundEnabled: Boolean = true,
+    val is3DView: Boolean = false,
 ) {
+    val maxTile: Int
+        get() = grid.maxOfOrNull { row -> row.maxOrNull() ?: 0 } ?: 0
+
     companion object {
         const val GRID_SIZE = 4
+        const val LARGE_GRID_SIZE = 5
+        const val MAX_UNDO_STEPS = 5
+        val SUPPORTED_BOARD_SIZES = listOf(GRID_SIZE, LARGE_GRID_SIZE)
     }
 }
-

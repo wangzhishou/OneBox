@@ -63,4 +63,9 @@
     <string name="sudoku_settings_bgm">Фонова музика</string>
     <string name="sudoku_settings_bgm_sub">Розслаблююча фонова музика</string>
     <string name="sudoku_cancel">Скасувати</string>
+
+    <string name="sudoku_notes">Нотатки</string>
+    <string name="sudoku_notes_on">Режим нотаток увімкнено</string>
+    <string name="sudoku_notes_off">Режим нотаток вимкнено</string>
+    <string name="sudoku_remaining_count">Залишилось: %1$d</string>
 </resources>

@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">يمكنك المتابعة للحصول على نتيجة أعلى</string>
     <string name="game_2048_continue">متابعة</string>
     <string name="game_2048_new_best_score">رقم قياسي جديد!</string>
+    <string name="game_2048_undo">تراجع</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">الصوت مفعّل</string>
+    <string name="game_2048_sound_off">الصوت مكتوم</string>
+    <string name="game_2048_view_3d">عرض ثلاثي الأبعاد</string>
+    <string name="game_2048_view_2d">عرض 2.5D</string>
+    <string name="game_2048_moves">الحركات</string>
+    <string name="game_2048_best_tile">أفضل بلاطة</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: تراجع</string>
 </resources>

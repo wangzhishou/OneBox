@@ -35,7 +35,6 @@ class SnakeComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
     dispatchersHolder: DispatchersHolder,
-    internal val audio: com.shifenmiao.base.audio.NetworkAudioPlayer,
     private val gameRewardSession: GameRewardSessionManager,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 

@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Banquete infinito</string>
     <string name="snake_arena_hint">Arraste para virar. Coma cobras menores e evite as maiores. Toque duas vezes para acelerar.</string>
+    <string name="snake_radar_label">Radar da arena</string>
+    <string name="snake_keyboard_hint">Teclado: WASD ou setas para virar · Espaço para acelerar · P ou Esc para pausar</string>
 </resources>

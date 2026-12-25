@@ -41,4 +41,14 @@
     <string name="minesweeper_fullscreen">Fullscreen</string>
     <string name="minesweeper_exit_fullscreen">Exit fullscreen</string>
     <string name="minesweeper_share">Share</string>
+
+    <string name="minesweeper_difficulty_adaptive">Adaptive</string>
+    <string name="minesweeper_difficulty_beginner">Beginner</string>
+    <string name="minesweeper_difficulty_intermediate">Intermediate</string>
+    <string name="minesweeper_difficulty_expert">Expert</string>
+    <string name="minesweeper_best_time">Best time</string>
+    <string name="minesweeper_new_record">New record!</string>
+    <string name="minesweeper_view_3d">3D view</string>
+    <string name="minesweeper_view_2d">2.5D view</string>
+    <string name="minesweeper_reset_zoom">Reset zoom</string>
 </resources>

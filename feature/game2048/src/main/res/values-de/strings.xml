@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">Du kannst weiterspielen für eine höhere Punktzahl</string>
     <string name="game_2048_continue">Weiter</string>
     <string name="game_2048_new_best_score">Neuer Rekord!</string>
+    <string name="game_2048_undo">Rückgängig</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Ton an</string>
+    <string name="game_2048_sound_off">Ton aus</string>
+    <string name="game_2048_view_3d">3D-Ansicht</string>
+    <string name="game_2048_view_2d">2.5D-Ansicht</string>
+    <string name="game_2048_moves">Züge</string>
+    <string name="game_2048_best_tile">Bester Stein</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Rückgängig</string>
 </resources>

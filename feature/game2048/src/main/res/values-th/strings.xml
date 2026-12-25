@@ -10,4 +10,14 @@
     <string name="game_2048_reached_2048">คุณสามารถเล่นต่อเพื่อทำคะแนนให้สูงขึ้นได้</string>
     <string name="game_2048_continue">เล่นต่อ</string>
     <string name="game_2048_new_best_score">สถิติใหม่!</string>
+    <string name="game_2048_undo">เลิกทำ</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">เปิดเสียง</string>
+    <string name="game_2048_sound_off">ปิดเสียง</string>
+    <string name="game_2048_view_3d">มุมมอง 3D</string>
+    <string name="game_2048_view_2d">มุมมอง 2.5D</string>
+    <string name="game_2048_moves">การเคลื่อนที่</string>
+    <string name="game_2048_best_tile">แผ่นที่ดีที่สุด</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: เลิกทำ</string>
 </resources>

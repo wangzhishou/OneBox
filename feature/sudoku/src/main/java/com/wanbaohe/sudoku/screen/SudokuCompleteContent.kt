@@ -22,6 +22,7 @@ package com.wanbaohe.sudoku.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +56,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiEvents
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMedal
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
+import com.wanbaohe.common.game.transparentGameTopBarColors
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -83,11 +85,17 @@ fun SudokuCompleteContent(
     BaseScreen(
         modifier = Modifier.padding(bottom = bottomInset),
         title = stringResource(R.string.sudoku_title),
-        onGoBack = component::onTabBack
+        onGoBack = component::onTabBack,
+        colors = transparentGameTopBarColors()
     ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .widthIn(max = 680.dp)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = OneBoxDesignSystem.screenPadding),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -183,6 +191,7 @@ fun SudokuCompleteContent(
             }
 
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing))
+        }
         }
     }
 }

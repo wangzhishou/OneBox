@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">Você pode continuar para uma pontuação maior</string>
     <string name="game_2048_continue">Continuar</string>
     <string name="game_2048_new_best_score">Novo recorde!</string>
+    <string name="game_2048_undo">Desfazer</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Som ativado</string>
+    <string name="game_2048_sound_off">Som desativado</string>
+    <string name="game_2048_view_3d">Visão 3D</string>
+    <string name="game_2048_view_2d">Visão 2.5D</string>
+    <string name="game_2048_moves">Movimentos</string>
+    <string name="game_2048_best_tile">Melhor bloco</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Desfazer</string>
 </resources>

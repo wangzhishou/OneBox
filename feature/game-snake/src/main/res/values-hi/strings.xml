@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">अनंत दावत</string>
     <string name="snake_arena_hint">मुड़ने के लिए खींचें। छोटे साँपों को खाएँ और बड़े साँपों से बचें। तेज़ी के लिए दो बार टैप करें।</string>
+    <string name="snake_radar_label">रडार नक्शा</string>
+    <string name="snake_keyboard_hint">कीबोर्ड: दिशा बदलने के लिए WASD या तीर · तेज़ी के लिए Space · रोकने के लिए P या Esc</string>
 </resources>

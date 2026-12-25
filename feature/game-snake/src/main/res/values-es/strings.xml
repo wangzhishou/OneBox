@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Festín infinito</string>
     <string name="snake_arena_hint">Arrastra para girar. Come serpientes pequeñas y evita las grandes. Toca dos veces para acelerar.</string>
+    <string name="snake_radar_label">Radar de la arena</string>
+    <string name="snake_keyboard_hint">Teclado: WASD o flechas para dirigir · Espacio para acelerar · P o Esc para pausar</string>
 </resources>

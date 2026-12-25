@@ -18,7 +18,7 @@ constexpr const char* kLogTag = "OneBoxTileStage3D";
 constexpr float kPi = 3.14159265358979323846F;
 constexpr float kDegToRad = kPi / 180.0F;
 constexpr float kFovDeg = 34.0F;
-constexpr float kMargin = 1.045F;
+constexpr float kMargin = 1.14F;
 constexpr float kTrayThickness = 0.085F;
 
 GLuint compileShader(GLenum type, const char* src) {

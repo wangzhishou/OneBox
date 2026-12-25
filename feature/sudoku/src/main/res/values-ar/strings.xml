@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">موسيقى الخلفية</string>
     <string name="sudoku_settings_bgm_sub">موسيقى خلفية هادئة</string>
     <string name="sudoku_cancel">إلغاء</string>
+
+    <string name="sudoku_notes">ملاحظات</string>
+    <string name="sudoku_notes_on">وضع الملاحظات مفعّل</string>
+    <string name="sudoku_notes_off">وضع الملاحظات متوقف</string>
+    <string name="sudoku_remaining_count">%1$d متبقي</string>
 </resources>

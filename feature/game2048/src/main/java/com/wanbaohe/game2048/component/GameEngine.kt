@@ -19,152 +19,243 @@
 
 package com.wanbaohe.game2048.component
 
-/**
- * 2048 核心游戏引擎 —— 纯逻辑，不依赖 Android/Compose
- *
- * 所有棋盘操作均返回新的不可变数据，方便 StateFlow 驱动 Compose 重组。
- */
+import kotlin.random.Random
+
 object GameEngine {
 
-    private const val SIZE = Game2048UiState.GRID_SIZE
+    private class LineTile(
+        val row: Int,
+        val col: Int,
+        val value: Int,
+        val id: Long,
+    )
 
-    /** 创建初始棋盘：空棋盘上随机放置 2 个数字 */
-    fun newBoard(): List<List<Int>> {
-        val grid = MutableList(SIZE) { MutableList(SIZE) { 0 } }
+    class TrackedMoveResult(
+        val grid: List<List<Int>>,
+        val idGrid: List<List<Long>>,
+        val tiles: List<TileAnimItem>,
+        val addedScore: Int,
+        val highestMergedValue: Int,
+        val mergedCoords: List<Pair<Int, Int>>,
+        val moved: Boolean,
+    )
+
+    fun newBoard(size: Int = Game2048UiState.GRID_SIZE): List<List<Int>> {
+        val safeSize = size.coerceAtLeast(2)
+        val grid = MutableList(safeSize) { MutableList(safeSize) { 0 } }
         addRandomTile(grid)
         addRandomTile(grid)
         return grid.map { it.toList() }
     }
 
-    /**
-     * 向指定方向移动棋盘
-     *
-     * @return Triple(新棋盘, 本次移动得分, 是否发生了有效移动)
-     */
-    fun move(grid: List<List<Int>>, direction: Direction): Triple<List<List<Int>>, Int, Boolean> {
-        val mutable = grid.map { it.toMutableList() }.toMutableList()
-        var score = 0
-        var moved = false
-
-        when (direction) {
-            Direction.Left -> {
-                for (r in 0 until SIZE) {
-                    val (newRow, rowScore, rowMoved) = mergeRow(mutable[r])
-                    mutable[r] = newRow.toMutableList()
-                    score += rowScore
-                    if (rowMoved) moved = true
-                }
-            }
-
-            Direction.Right -> {
-                for (r in 0 until SIZE) {
-                    val reversed = mutable[r].reversed()
-                    val (newRow, rowScore, rowMoved) = mergeRow(reversed)
-                    mutable[r] = newRow.reversed().toMutableList()
-                    score += rowScore
-                    if (rowMoved) moved = true
-                }
-            }
-
-            Direction.Up -> {
-                for (c in 0 until SIZE) {
-                    val col = (0 until SIZE).map { mutable[it][c] }
-                    val (newCol, colScore, colMoved) = mergeRow(col)
-                    for (r in 0 until SIZE) mutable[r][c] = newCol[r]
-                    score += colScore
-                    if (colMoved) moved = true
-                }
-            }
-
-            Direction.Down -> {
-                for (c in 0 until SIZE) {
-                    val col = (0 until SIZE).map { mutable[it][c] }.reversed()
-                    val (newCol, colScore, colMoved) = mergeRow(col)
-                    val restored = newCol.reversed()
-                    for (r in 0 until SIZE) mutable[r][c] = restored[r]
-                    score += colScore
-                    if (colMoved) moved = true
+    fun initialTiles(
+        grid: List<List<Int>>,
+        idGrid: List<List<Long>>,
+        spawned: Boolean = true,
+    ): List<TileAnimItem> {
+        val items = mutableListOf<TileAnimItem>()
+        for (r in grid.indices) {
+            for (c in grid[r].indices) {
+                val v = grid[r][c]
+                if (v != 0) {
+                    items.add(
+                        TileAnimItem(
+                            id = idGrid[r][c],
+                            value = v,
+                            fromRow = r,
+                            fromCol = c,
+                            toRow = r,
+                            toCol = c,
+                            isMerged = false,
+                            isSpawned = spawned,
+                        )
+                    )
                 }
             }
         }
-
-        // 有效移动后在随机空位添加新数字
-        if (moved) {
-            addRandomTile(mutable)
-        }
-
-        return Triple(mutable.map { it.toList() }, score, moved)
+        return items
     }
 
-    /** 检测棋盘是否还有可合并/可移动的空间 */
+    fun moveTracked(
+        grid: List<List<Int>>,
+        idGrid: List<List<Long>>,
+        direction: Direction,
+        nextId: () -> Long,
+    ): TrackedMoveResult {
+        val n = grid.size
+        val newGrid = MutableList(n) { MutableList(n) { 0 } }
+        val newIdGrid = MutableList(n) { MutableList(n) { 0L } }
+        val animTiles = mutableListOf<TileAnimItem>()
+        val mergedCoords = mutableListOf<Pair<Int, Int>>()
+        var score = 0
+        var highestMerged = 0
+        var anyMerged = false
+
+        for (line in 0 until n) {
+            val positions: List<Pair<Int, Int>> = when (direction) {
+                Direction.Left -> (0 until n).map { col -> line to col }
+                Direction.Right -> (n - 1 downTo 0).map { col -> line to col }
+                Direction.Up -> (0 until n).map { row -> row to line }
+                Direction.Down -> (n - 1 downTo 0).map { row -> row to line }
+            }
+
+            val lineTiles = positions.mapNotNull { (r, c) ->
+                val v = grid[r][c]
+                if (v != 0) LineTile(r, c, v, idGrid[r][c]) else null
+            }
+
+            var destSlot = 0
+            var i = 0
+            while (i < lineTiles.size) {
+                val current = lineTiles[i]
+                val (destR, destC) = positions[destSlot]
+                destSlot++
+
+                val partner = if (i + 1 < lineTiles.size) lineTiles[i + 1] else null
+                if (partner != null && partner.value == current.value) {
+                    val mergedValue = current.value * 2
+                    anyMerged = true
+                    score += mergedValue
+                    highestMerged = maxOf(highestMerged, mergedValue)
+                    mergedCoords.add(destR to destC)
+                    newGrid[destR][destC] = mergedValue
+                    newIdGrid[destR][destC] = current.id
+
+                    animTiles.add(
+                        TileAnimItem(
+                            id = current.id,
+                            value = mergedValue,
+                            fromRow = current.row,
+                            fromCol = current.col,
+                            toRow = destR,
+                            toCol = destC,
+                            isMerged = true,
+                            isSpawned = false,
+                        )
+                    )
+                    animTiles.add(
+                        TileAnimItem(
+                            id = partner.id,
+                            value = mergedValue,
+                            fromRow = partner.row,
+                            fromCol = partner.col,
+                            toRow = destR,
+                            toCol = destC,
+                            isMerged = false,
+                            isSpawned = false,
+                        )
+                    )
+                    i += 2
+                } else {
+                    newGrid[destR][destC] = current.value
+                    newIdGrid[destR][destC] = current.id
+                    animTiles.add(
+                        TileAnimItem(
+                            id = current.id,
+                            value = current.value,
+                            fromRow = current.row,
+                            fromCol = current.col,
+                            toRow = destR,
+                            toCol = destC,
+                            isMerged = false,
+                            isSpawned = false,
+                        )
+                    )
+                    i++
+                }
+            }
+        }
+
+        val moved = anyMerged || (0 until n).any { r ->
+            (0 until n).any { c -> newGrid[r][c] != grid[r][c] }
+        }
+
+        if (!moved) {
+            return TrackedMoveResult(
+                grid = grid.map { it.toList() },
+                idGrid = idGrid.map { it.toList() },
+                tiles = emptyList(),
+                addedScore = 0,
+                highestMergedValue = 0,
+                mergedCoords = emptyList(),
+                moved = false,
+            )
+        }
+
+        addRandomTile(newGrid, nextId) { spawnedValue, r, c, id ->
+            animTiles.add(
+                TileAnimItem(
+                    id = id,
+                    value = spawnedValue,
+                    fromRow = r,
+                    fromCol = c,
+                    toRow = r,
+                    toCol = c,
+                    isMerged = false,
+                    isSpawned = true,
+                )
+            )
+        }
+
+        return TrackedMoveResult(
+            grid = newGrid.map { it.toList() },
+            idGrid = newIdGrid.map { it.toList() },
+            tiles = animTiles.sortedWith(compareBy({ it.toRow }, { it.toCol }, { !it.isMerged })),
+            addedScore = score,
+            highestMergedValue = highestMerged,
+            mergedCoords = mergedCoords,
+            moved = true,
+        )
+    }
+
+    fun move(
+        grid: List<List<Int>>,
+        direction: Direction,
+    ): Triple<List<List<Int>>, Int, Boolean> {
+        var localId = 1L
+        val ids = grid.map { row -> row.map { if (it != 0) localId++ else 0L } }
+        val result = moveTracked(grid, ids, direction) { localId++ }
+        return Triple(result.grid, result.addedScore, result.moved)
+    }
+
     fun isGameOver(grid: List<List<Int>>): Boolean {
-        // 有空格就不算结束
-        for (r in 0 until SIZE) {
-            for (c in 0 until SIZE) {
+        val size = grid.size
+        if (size == 0) return false
+        for (r in 0 until size) {
+            if (grid[r].size < size) return false
+            for (c in 0 until size) {
                 if (grid[r][c] == 0) return false
             }
         }
-        // 检查相邻是否可合并
-        for (r in 0 until SIZE) {
-            for (c in 0 until SIZE) {
+        for (r in 0 until size) {
+            for (c in 0 until size) {
                 val v = grid[r][c]
-                if (r + 1 < SIZE && grid[r + 1][c] == v) return false
-                if (c + 1 < SIZE && grid[r][c + 1] == v) return false
+                if (r + 1 < size && grid[r + 1][c] == v) return false
+                if (c + 1 < size && grid[r][c + 1] == v) return false
             }
         }
         return true
     }
 
-    /** 检测棋盘上是否出现 2048 */
     fun hasWon(grid: List<List<Int>>): Boolean {
         return grid.any { row -> row.any { it >= 2048 } }
     }
 
-    // ─── 私有辅助方法 ──────────────────────────────────────────────────────────
-
-    /**
-     * 对一行执行左向合并
-     *
-     * 算法：
-     * 1. 过滤掉 0（空格）
-     * 2. 相邻相同的合并（每个格子每次移动只能参与一次合并）
-     * 3. 右侧补 0 到 SIZE 长度
-     *
-     * @return Triple(合并后的行, 本行得分, 是否发生了变化)
-     */
-    private fun mergeRow(row: List<Int>): Triple<List<Int>, Int, Boolean> {
-        val filtered = row.filter { it != 0 }.toMutableList()
-        var score = 0
-        val merged = mutableListOf<Int>()
-        var i = 0
-        while (i < filtered.size) {
-            if (i + 1 < filtered.size && filtered[i] == filtered[i + 1]) {
-                val sum = filtered[i] * 2
-                merged.add(sum)
-                score += sum
-                i += 2 // 跳过已合并的一对
-            } else {
-                merged.add(filtered[i])
-                i++
-            }
-        }
-        // 补齐空位
-        while (merged.size < SIZE) merged.add(0)
-        val changed = merged != row
-        return Triple(merged, score, changed)
-    }
-
-    /** 在棋盘空位上随机放置一个 2 (90%) 或 4 (10%) */
-    private fun addRandomTile(grid: MutableList<MutableList<Int>>) {
+    private fun addRandomTile(
+        grid: MutableList<MutableList<Int>>,
+        nextId: () -> Long = { 0L },
+        onPlaced: (value: Int, row: Int, col: Int, id: Long) -> Unit = { _, _, _, _ -> },
+    ) {
         val empty = mutableListOf<Pair<Int, Int>>()
-        for (r in 0 until SIZE) {
-            for (c in 0 until SIZE) {
+        for (r in grid.indices) {
+            for (c in grid[r].indices) {
                 if (grid[r][c] == 0) empty.add(r to c)
             }
         }
         if (empty.isEmpty()) return
-        val (r, c) = empty.random()
-        grid[r][c] = if (Math.random() < 0.9) 2 else 4
+        val (r, c) = empty[Random.Default.nextInt(empty.size)]
+        val value = if (Random.Default.nextFloat() < 0.9f) 2 else 4
+        grid[r][c] = value
+        onPlaced(value, r, c, nextId())
     }
 }
-

@@ -22,43 +22,33 @@ package com.wanbaohe.game2048.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
+import com.wanbaohe.common.game.GameGlassOverlayCard
 import com.wanbaohe.core.ui.widget.glass.GlassButton
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.game2048.R
+import java.text.NumberFormat
 
-/**
- * 游戏结束 / 胜利覆盖层
- *
- * 棋盘压暗 + 居中一张实底(surfaceContainerLowest)结算卡 + 新游戏按钮。
- * 卡片是弹层容器,按仓库约定不走玻璃管线——半透明底会把下面的方格透上来。
- *
- * @param isGameOver   游戏是否结束
- * @param isWon        是否达成 2048
- * @param hasShownWin  胜利弹窗是否已展示过（继续游戏后不再弹）
- * @param onNewGame    开始新游戏回调
- * @param onContinue   胜利后继续游戏回调
- */
 @Composable
 fun GameOverOverlay(
     isGameOver: Boolean,
@@ -67,9 +57,12 @@ fun GameOverOverlay(
     onNewGame: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
+    score: Int = 0,
+    canUndo: Boolean = false,
+    onUndo: () -> Unit = {},
 ) {
-    // 显示条件：游戏结束 或 首次胜利（未弹过窗）
     val showOverlay = isGameOver || (isWon && !hasShownWin)
+    val colorScheme = MaterialTheme.colorScheme
 
     AnimatedVisibility(
         visible = showOverlay,
@@ -77,67 +70,63 @@ fun GameOverOverlay(
         exit = fadeOut(),
         modifier = modifier,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(ThemeCorners(20.dp))
-                // 只压暗棋盘: 结算内容落在下面那张实底卡上, 半透明底会把方格透上来
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)),
-            contentAlignment = Alignment.Center,
+        GameGlassOverlayCard(
+            containerColor = colorScheme.surfaceContainerHigh,
+            onDismissBackdrop = if (isWon && !isGameOver) onContinue else null,
         ) {
-            // 结算卡片是弹层容器, 不走玻璃管线, 给 M3 实底(与扫雷结算弹窗一致)
-            Surface(
-                modifier = Modifier.padding(20.dp),
-                shape = ThemeCorners(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                shadowElevation = 6.dp,
-            ) {
+            Text(
+                text = if (isGameOver) {
+                    stringResource(R.string.game_2048_game_over)
+                } else {
+                    stringResource(R.string.game_2048_you_win)
+                },
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (isGameOver) colorScheme.error else colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+
+            Text(
+                text = if (isGameOver) {
+                    stringResource(R.string.game_2048_no_moves)
+                } else {
+                    stringResource(R.string.game_2048_reached_2048)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+
+            Text(
+                text = NumberFormat.getIntegerInstance().format(score),
+                style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.ExtraBold,
+                color = colorScheme.onSurface,
+            )
+
+            Spacer(Modifier.height(4.dp))
+
+            SoundEffectOnInteraction(enabled = false) {
                 Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 22.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    // ── 标题 ──
-                    Text(
-                        text = if (isGameOver) {
-                            stringResource(R.string.game_2048_game_over)
-                        } else {
-                            stringResource(R.string.game_2048_you_win)
-                        },
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isGameOver) {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        },
-                        textAlign = TextAlign.Center,
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = if (isGameOver) {
-                            stringResource(R.string.game_2048_no_moves)
-                        } else {
-                            stringResource(R.string.game_2048_reached_2048)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-
-                    Spacer(Modifier.height(24.dp))
-
-                    // ── 新游戏按钮 ──
                     GlassButton(
                         onClick = onNewGame,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = colorScheme.primaryContainer,
+                        contentColor = colorScheme.onPrimaryContainer,
+                        borderWidth = 0.dp,
                         modifier = Modifier
-                            .fillMaxWidth(0.7f)
+                            .fillMaxWidth()
                             .heightIn(min = 48.dp),
                     ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineRestartAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.game_2048_new_game),
                             style = MaterialTheme.typography.titleMedium,
@@ -145,16 +134,38 @@ fun GameOverOverlay(
                         )
                     }
 
-                    // ── 胜利时额外显示"继续游戏"按钮 ──
-                    if (isWon && !hasShownWin) {
-                        Spacer(Modifier.height(12.dp))
+                    if (isGameOver && canUndo) {
                         GlassButton(
-                            onClick = onContinue,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            onClick = onUndo,
+                            color = colorScheme.secondaryContainer,
+                            contentColor = colorScheme.onSecondaryContainer,
                             borderWidth = 0.dp,
                             modifier = Modifier
-                                .fillMaxWidth(0.7f)
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineUndo,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.game_2048_undo),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+
+                    if (isWon && !hasShownWin) {
+                        GlassButton(
+                            onClick = onContinue,
+                            color = colorScheme.secondaryContainer,
+                            contentColor = colorScheme.onSecondaryContainer,
+                            borderWidth = 0.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
                                 .heightIn(min = 48.dp),
                         ) {
                             Text(
@@ -169,4 +180,3 @@ fun GameOverOverlay(
         }
     }
 }
-

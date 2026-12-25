@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">無限捕食</string>
     <string name="snake_arena_hint">画面をドラッグして移動。小さいヘビを食べ、大きいヘビを避けよう。ダブルタップで加速。</string>
+    <string name="snake_radar_label">アリーナレーダー</string>
+    <string name="snake_keyboard_hint">キーボード：WASDまたは矢印キーで方向転換・Spaceで加速・PまたはEscで一時停止</string>
 </resources>

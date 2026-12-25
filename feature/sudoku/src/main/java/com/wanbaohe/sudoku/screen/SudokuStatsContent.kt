@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -69,6 +70,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGrid4x4
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMedal
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
+import com.wanbaohe.common.game.transparentGameTopBarColors
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -100,7 +102,8 @@ fun SudokuStatsContent(
     BaseScreen(
         modifier = Modifier.padding(bottom = bottomInset),
         title = stringResource(R.string.sudoku_stats_title),
-        onGoBack = component::onTabBack
+        onGoBack = component::onTabBack,
+        colors = transparentGameTopBarColors()
     ) {
         if (records.isEmpty()) {
             val palette = sudokuPalette(SudokuTint.PRIMARY)
@@ -142,9 +145,14 @@ fun SudokuStatsContent(
             return@BaseScreen
         }
 
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .widthIn(max = 920.dp)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = OneBoxDesignSystem.screenPadding),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
@@ -169,6 +177,7 @@ fun SudokuStatsContent(
             TrendCard(records = records)
 
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing))
+        }
         }
     }
 }

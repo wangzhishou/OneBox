@@ -33,5 +33,9 @@ dependencies {
     api(projects.core.base)
     api(projects.core.model)
     api(projects.core.theme)
+    api(projects.core.storage)
     api(projects.feature.common)
+    api(projects.feature.engineAndroid)
+
+    "arm64Api"(libs.com.tencent.mmkv)
 }

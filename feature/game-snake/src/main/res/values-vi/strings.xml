@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Săn mồi vô tận</string>
     <string name="snake_arena_hint">Kéo để đổi hướng. Ăn rắn nhỏ hơn và tránh rắn lớn hơn. Chạm hai lần để tăng tốc.</string>
+    <string name="snake_radar_label">Radar đấu trường</string>
+    <string name="snake_keyboard_hint">Bàn phím: WASD hoặc phím mũi tên để điều hướng · Space để tăng tốc · P hoặc Esc để tạm dừng</string>
 </resources>

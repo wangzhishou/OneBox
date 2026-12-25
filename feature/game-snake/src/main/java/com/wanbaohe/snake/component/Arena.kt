@@ -229,6 +229,16 @@ internal class Arena(val goal: Int, val points: Int) {
     var rescueFlash = 0f
     var hapticKillSeq = 0
     var hapticRescueSeq = 0
+    var comboCount = 1
+    var comboTimer = 0f
+    var lastEatEventSeq = 0
+        private set
+    var lastPrizeEventSeq = 0
+        private set
+    var lastKillEventSeq = 0
+        private set
+    var keySteerX = 0f
+    var keySteerY = 0f
     var killer: Swimmer? = null
         private set
     var deathX = 0f
@@ -378,11 +388,15 @@ internal class Arena(val goal: Int, val points: Int) {
         if (s === hero) {
             score += 10 * gain
             foods++
+            comboCount = if (comboTimer > 0f) (comboCount + 1).coerceAtMost(12) else 1
+            comboTimer = COMBO_WINDOW_SECONDS
             if (isKill) {
                 kills++
+                lastKillEventSeq++
                 hapticKillSeq++
                 emitPopup(hero.x, hero.y - hero.radius - 10f, "+$gain", prize.ordinal)
             } else if (prize != Prize.Food) {
+                lastPrizeEventSeq++
                 val label = when (prize) {
                     Prize.Shield -> "+8s"
                     Prize.Magnet -> "+10s"
@@ -390,6 +404,8 @@ internal class Arena(val goal: Int, val points: Int) {
                     Prize.Food -> ""
                 }
                 if (label.isNotEmpty()) emitPopup(hero.x, hero.y - hero.radius - 10f, label, prize.ordinal)
+            } else {
+                lastEatEventSeq++
             }
         }
     }
@@ -441,7 +457,13 @@ internal class Arena(val goal: Int, val points: Int) {
         elapsed += dt
         boost = max(0f, boost - dt)
         rescueFlash = max(0f, rescueFlash - dt * 1.8f)
+        comboTimer = max(0f, comboTimer - dt)
+        if (comboTimer <= 0f) comboCount = 1
         viewSpan += (targetViewSpan() - viewSpan) * (1f - exp(-2.5f * dt))
+
+        if (keySteerX != 0f || keySteerY != 0f) {
+            hero.target = atan2(keySteerY, keySteerX)
+        }
 
         // 按住加速持续消耗长度并在尾部留光点
         if (boosting && boost <= 0f && hero.length > 5) {
@@ -553,6 +575,8 @@ internal class Arena(val goal: Int, val points: Int) {
 }
 
 // 头部索引为 -1。先用 AABB 粗筛，再按轨迹间距 6 跳步剪枝。
+private const val COMBO_WINDOW_SECONDS = 2.2f
+
 private class SnakeContact {
     var biting = false
     var pushX = 0f

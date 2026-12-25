@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">Música de fondo</string>
     <string name="sudoku_settings_bgm_sub">Música de fondo relajante</string>
     <string name="sudoku_cancel">Cancelar</string>
+
+    <string name="sudoku_notes">Notas</string>
+    <string name="sudoku_notes_on">Modo de notas activado</string>
+    <string name="sudoku_notes_off">Modo de notas desactivado</string>
+    <string name="sudoku_remaining_count">%1$d restantes</string>
 </resources>

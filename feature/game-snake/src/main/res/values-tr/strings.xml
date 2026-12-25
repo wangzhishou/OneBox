@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Sonsuz av</string>
     <string name="snake_arena_hint">Yön vermek için sürükle. Küçük yılanları ye, büyüklerden kaç. Hızlanmak için iki kez dokun.</string>
+    <string name="snake_radar_label">Arena radarı</string>
+    <string name="snake_keyboard_hint">Klavye: WASD veya Ok tuşları ile yön · Boşluk ile hızlan · P veya Esc ile duraklat</string>
 </resources>

@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">กลืนไม่สิ้นสุด</string>
     <string name="snake_arena_hint">ลากเพื่อเลี้ยว กินงูตัวเล็กและหลบงูตัวใหญ่ แตะสองครั้งเพื่อเร่งความเร็ว</string>
+    <string name="snake_radar_label">เรดาร์สนาม</string>
+    <string name="snake_keyboard_hint">คีย์บอร์ด: WASD หรือลูกศรเพื่อเลี้ยว · Space เพื่อเร่ง · P หรือ Esc เพื่อหยุดชั่วคราว</string>
 </resources>

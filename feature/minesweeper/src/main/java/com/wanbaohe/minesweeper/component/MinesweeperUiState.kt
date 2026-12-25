@@ -21,14 +21,52 @@ package com.wanbaohe.minesweeper.component
 
 import com.wanbaohe.minesweeper.logic.Cell
 import com.wanbaohe.minesweeper.logic.GameState
+import com.wanbaohe.minesweeper.logic.MinesweeperDifficulty
+
+sealed interface MinesweeperEvent {
+    val seq: Int
+
+    data class Reveal(
+        override val seq: Int,
+        val row: Int,
+        val col: Int,
+        val count: Int
+    ) : MinesweeperEvent
+
+    data class Flag(
+        override val seq: Int,
+        val row: Int,
+        val col: Int,
+        val placed: Boolean
+    ) : MinesweeperEvent
+
+    data class Explode(
+        override val seq: Int,
+        val row: Int,
+        val col: Int
+    ) : MinesweeperEvent
+
+    data class Win(
+        override val seq: Int
+    ) : MinesweeperEvent
+
+    data class Reset(
+        override val seq: Int
+    ) : MinesweeperEvent
+}
 
 data class MinesweeperUiState(
     val board: List<List<Cell>> = emptyList(),
     val gameState: GameState = GameState.INITIAL,
     val timer: Int = 0,
     val minesLeft: Int = 0,
+    val totalMines: Int = 0,
     /** true = 插旗模式(单击即插旗), false = 挖雷模式(单击即翻开) */
     val flagMode: Boolean = false,
-    /** 音效与背景音乐总开关 */
-    val soundEnabled: Boolean = true
+    val soundEnabled: Boolean = true,
+    val difficulty: MinesweeperDifficulty = MinesweeperDifficulty.ADAPTIVE,
+    val is3DView: Boolean = false,
+    val bestSeconds: Map<MinesweeperDifficulty, Int> = emptyMap(),
+    val newRecord: Boolean = false,
+    val lastEvent: MinesweeperEvent? = null
 )

@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">Hintergrundmusik</string>
     <string name="sudoku_settings_bgm_sub">Beruhigende Hintergrundmusik</string>
     <string name="sudoku_cancel">Abbrechen</string>
+
+    <string name="sudoku_notes">Notizen</string>
+    <string name="sudoku_notes_on">Notizmodus an</string>
+    <string name="sudoku_notes_off">Notizmodus aus</string>
+    <string name="sudoku_remaining_count">%1$d verbleibend</string>
 </resources>

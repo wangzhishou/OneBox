@@ -48,4 +48,6 @@
     <string name="snake_classic_game">Classic Snake</string>
     <string name="snake_arena">Endless Feast</string>
     <string name="snake_arena_hint">Drag anywhere to steer. Eat smaller snakes and avoid larger ones. Double-tap to boost.</string>
+    <string name="snake_radar_label">Arena radar</string>
+    <string name="snake_keyboard_hint">Keyboard: WASD or Arrows to steer · Space to boost · P or Esc to pause</string>
 </resources>

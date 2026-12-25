@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Бесконечная охота</string>
     <string name="snake_arena_hint">Ведите пальцем для поворота. Ешьте маленьких змей и избегайте крупных. Двойное касание ускоряет.</string>
+    <string name="snake_radar_label">Радар арены</string>
+    <string name="snake_keyboard_hint">Клавиатура: WASD или стрелки для движения · Пробел для ускорения · P или Esc для паузы</string>
 </resources>

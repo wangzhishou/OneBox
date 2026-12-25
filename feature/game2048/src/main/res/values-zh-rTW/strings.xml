@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">你可以繼續挑戰更高分數</string>
     <string name="game_2048_continue">繼續遊戲</string>
     <string name="game_2048_new_best_score">新紀錄！</string>
+    <string name="game_2048_undo">復原</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">音效已開啟</string>
+    <string name="game_2048_sound_off">音效已關閉</string>
+    <string name="game_2048_view_3d">3D 視角</string>
+    <string name="game_2048_view_2d">2.5D 視角</string>
+    <string name="game_2048_moves">移動步數</string>
+    <string name="game_2048_best_tile">最大方塊</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ 移動 · Z 復原</string>
 </resources>

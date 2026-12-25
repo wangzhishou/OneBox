@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">Buong screen</string>
     <string name="minesweeper_exit_fullscreen">Lumabas sa buong screen</string>
     <string name="minesweeper_share">Ibahagi</string>
+
+    <string name="minesweeper_difficulty_adaptive">Naaangkop</string>
+    <string name="minesweeper_difficulty_beginner">Baguhan</string>
+    <string name="minesweeper_difficulty_intermediate">Pangitna</string>
+    <string name="minesweeper_difficulty_expert">Eksperto</string>
+    <string name="minesweeper_best_time">Pinakamahusay na oras</string>
+    <string name="minesweeper_new_record">Bagong rekord!</string>
+    <string name="minesweeper_view_3d">3D na tanawin</string>
+    <string name="minesweeper_view_2d">2.5D na tanawin</string>
+    <string name="minesweeper_reset_zoom">I-reset ang zoom</string>
 </resources>

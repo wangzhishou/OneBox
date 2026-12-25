@@ -6,15 +6,15 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.sudoku.component
@@ -23,11 +23,10 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
-import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
-import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
+import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.sudoku.data.SudokuSettings
 import com.wanbaohe.sudoku.data.SudokuSnapshot
 import com.wanbaohe.sudoku.data.SudokuStorage
@@ -50,13 +49,13 @@ import kotlinx.coroutines.withContext
  * 数独模块的单 Component: tab 横切 + 对局编排 + 设置 + 战绩聚合全在这里。
  *
  * 引擎(SudokuEngine)与统计聚合(SudokuStats)是纯函数, MMKV 读写集中在
- * [SudokuStorage], 这里只做编排: 状态流、计时协程、撤销栈、音效触发、生命周期落盘。
+ * [SudokuStorage], 这里只做编排: 状态流、计时协程、撤销栈、反馈事件、生命周期落盘。
+ * 音效与氛围 BGM 由 UI 层消费 [SudokuUiState.lastEvent] 和设置开关驱动。
  */
 class SudokuComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
-    dispatchersHolder: DispatchersHolder,
-    private val audioPlayer: NetworkAudioPlayer,
+    dispatchersHolder: DispatchersHolder
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     private val _uiState = MutableStateFlow(SudokuUiState())
@@ -64,30 +63,28 @@ class SudokuComponent @AssistedInject internal constructor(
 
     private var timerJob: Job? = null
     private var wasTickingBeforeStop = false
+    private var eventSeq = 0
 
-    /** 撤销栈(内存): 记录每次落子/橡皮/提示前的格子旧值。 */
+    /** 撤销栈(内存): 记录一次操作涉及的所有格子(目标格 + 被剪枝的同宫/行/列格)旧值与旧笔记。 */
     private val undoStack = ArrayDeque<UndoMove>()
 
-    private data class UndoMove(val index: Int, val previousValue: Int)
+    private data class CellSnapshot(val index: Int, val value: Int, val notes: Int)
+    private data class UndoMove(val focusIndex: Int, val previous: List<CellSnapshot>)
 
-    companion object {
-        /**
-         * 音效托管在 R2(bucket onebox-images 的 audio/sudoku/ 路径), 国内海外同地址。
-         * 文件没传上去时播放器静默失败, 不影响游戏。
-         */
-        private const val SOUND_BASE = "https://images.oneboxable.com/audio/sudoku"
-        private const val SOUND_PLACE = "$SOUND_BASE/place.ogg"
-        private const val SOUND_ERASE = "$SOUND_BASE/erase.ogg"
-        private const val SOUND_ERROR = "$SOUND_BASE/error.ogg"
-        private const val SOUND_HINT = "$SOUND_BASE/hint.ogg"
-        private const val SOUND_UNDO = "$SOUND_BASE/undo.ogg"
-        private const val SOUND_WIN = "$SOUND_BASE/win.ogg"
-        private const val SOUND_BGM = "$SOUND_BASE/bgm.ogg"
+    private companion object {
+        const val MAX_UNDO_DEPTH = 500
+        const val NOTE_MASK_ALL = 0x1FF
 
-        private val ALL_SOUNDS = listOf(
-            SOUND_PLACE, SOUND_ERASE, SOUND_ERROR,
-            SOUND_HINT, SOUND_UNDO, SOUND_WIN, SOUND_BGM,
-        )
+        val CELL_PEERS: List<List<Int>> = List(SudokuEngine.BOARD_CELLS) { index ->
+            val row = index / 9
+            val col = index % 9
+            (0 until SudokuEngine.BOARD_CELLS).filter { other ->
+                other != index && (
+                    other / 9 == row || other % 9 == col ||
+                        (other / 27 == row / 3 && (other % 9) / 3 == col / 3)
+                    )
+            }
+        }
     }
 
     init {
@@ -101,13 +98,7 @@ class SudokuComponent @AssistedInject internal constructor(
                 savedFilledCount = snapshot?.let(::savedUserFilledCount) ?: 0
             )
         }
-        // 后台预热音效(下载到本地缓存), 首次触发基本无网络延迟
-        componentScope.launch {
-            ALL_SOUNDS.forEach { url -> audioPlayer.warmUp(url) }
-        }
-        if (settings.bgmEnabled) playBackground()
 
-        // 退后台: 停表 + 快照落盘(含已用时); 回前台按退后台前的走表状态恢复
         componentContext.lifecycle.doOnStop {
             wasTickingBeforeStop = timerJob != null
             stopTimer()
@@ -120,8 +111,6 @@ class SudokuComponent @AssistedInject internal constructor(
         componentContext.lifecycle.doOnDestroy {
             stopTimer()
             persistSnapshot()
-            audioPlayer.stopBackground()
-            audioPlayer.stopEffect()
         }
     }
 
@@ -158,6 +147,10 @@ class SudokuComponent @AssistedInject internal constructor(
                     difficulty = difficulty,
                     selectedIndex = null,
                     undoDepth = 0,
+                    notes = List(SudokuEngine.BOARD_CELLS) { 0 },
+                    notesMode = false,
+                    lockedDigit = null,
+                    lastEvent = null,
                     elapsedSeconds = 0,
                     timerRunning = it.settings.timerMode != SudokuTimerMode.MANUAL,
                     hasSavedGame = false,
@@ -187,6 +180,10 @@ class SudokuComponent @AssistedInject internal constructor(
                 puzzle = puzzle.toList(),
                 solution = solution.toList(),
                 entries = entries.toList(),
+                notes = normalizeNotes(snapshot.notes),
+                notesMode = false,
+                lockedDigit = null,
+                lastEvent = null,
                 difficulty = snapshot.difficulty,
                 selectedIndex = null,
                 undoDepth = 0,
@@ -248,24 +245,126 @@ class SudokuComponent @AssistedInject internal constructor(
 
     fun onCellSelected(index: Int) {
         if (_uiState.value.phase != SudokuGamePhase.PLAYING) return
+        if (index !in 0 until SudokuEngine.BOARD_CELLS) return
         _uiState.update { it.copy(selectedIndex = index) }
+        val locked = _uiState.value.lockedDigit
+        if (locked != null) inputAt(index, locked)
+    }
+
+    fun toggleNotesMode() {
+        if (_uiState.value.phase != SudokuGamePhase.PLAYING) return
+        _uiState.update { it.copy(notesMode = !it.notesMode) }
+    }
+
+    fun toggleDigitLock(digit: Int) {
+        if (_uiState.value.phase != SudokuGamePhase.PLAYING || digit !in 1..9) return
+        _uiState.update {
+            it.copy(lockedDigit = if (it.lockedDigit == digit) null else digit)
+        }
     }
 
     fun onDigitInput(digit: Int) {
         val state = _uiState.value
-        if (state.phase != SudokuGamePhase.PLAYING) return
-        val index = state.selectedIndex ?: return
-        if (state.puzzle.getOrNull(index) != 0) return
-        if (state.entries.getOrNull(index) == digit) return
+        if (state.phase != SudokuGamePhase.PLAYING || digit !in 1..9) return
+        val selected = state.selectedIndex
+        if (selected == null) {
+            _uiState.update {
+                it.copy(lockedDigit = if (it.lockedDigit == digit) null else digit)
+            }
+            return
+        }
+        inputAt(selected, digit)
+    }
 
-        pushUndo(index, state.entries[index])
-        setEntry(index, digit)
-        // 自动检查开着且填错 = 错误音; 其余落子一个音(关掉检查时对错不在盘上标红)
-        playEffect(
-            if (state.settings.autoCheck && digit != state.solution[index]) SOUND_ERROR else SOUND_PLACE
-        )
+    fun onMoveSelection(dRow: Int, dCol: Int) {
+        if (_uiState.value.phase != SudokuGamePhase.PLAYING) return
+        _uiState.update { state ->
+            val current = state.selectedIndex ?: (SudokuEngine.BOARD_CELLS / 2)
+            val row = (current / 9 + dRow).coerceIn(0, 8)
+            val col = (current % 9 + dCol).coerceIn(0, 8)
+            state.copy(selectedIndex = row * 9 + col)
+        }
+    }
+
+    private fun inputAt(index: Int, digit: Int) {
+        val state = _uiState.value
+        if (state.phase != SudokuGamePhase.PLAYING || digit !in 1..9) return
+        if (index !in 0 until SudokuEngine.BOARD_CELLS) return
+        if (state.puzzle.getOrNull(index) != 0) return
+        if (state.entries.size != SudokuEngine.BOARD_CELLS ||
+            state.solution.size != SudokuEngine.BOARD_CELLS
+        ) return
+
+        val prevNotes = normalizeNotes(state.notes)
+        if (state.notesMode) {
+            if (state.entries[index] != 0) return
+            val bit = 1 shl (digit - 1)
+            val nextNotes = prevNotes.toMutableList()
+            nextNotes[index] = nextNotes[index] xor bit
+            pushUndoSnapshot(snapshotFor(index, includePeers = false))
+            _uiState.update {
+                it.copy(
+                    notes = nextNotes,
+                    undoDepth = undoStack.size,
+                    lastEvent = SudokuFeedbackEvent.Note(nextSeq(), index, digit)
+                )
+            }
+            persistSnapshot()
+            return
+        }
+
+        if (state.entries[index] == digit) return
+        val previous = snapshotFor(index, includePeers = true)
+        val newEntries = state.entries.toMutableList().apply { this[index] = digit }
+        val clearMask = (1 shl (digit - 1)).inv()
+        val newNotes = prevNotes.toMutableList().apply {
+            this[index] = 0
+            CELL_PEERS[index].forEach { peer ->
+                if (newEntries[peer] == 0) this[peer] = this[peer] and clearMask
+            }
+        }
+        pushUndoSnapshot(previous)
+
+        if (SudokuEngine.isBoardComplete(newEntries.toIntArray(), state.solution.toIntArray())) {
+            _uiState.update {
+                it.copy(
+                    entries = newEntries,
+                    notes = newNotes,
+                    selectedIndex = index,
+                    undoDepth = undoStack.size
+                )
+            }
+            completeGame(index, digit)
+            return
+        }
+
+        val isError = state.settings.autoCheck && digit != state.solution[index]
+        val completedUnits = if (isError) emptyList() else completedUnitsAround(newEntries, index)
+        val event: SudokuFeedbackEvent = when {
+            isError -> SudokuFeedbackEvent.Error(nextSeq(), index, digit)
+            completedUnits.isNotEmpty() -> {
+                val cells = completedUnits.flatten().distinct()
+                SudokuFeedbackEvent.UnitComplete(
+                    seq = nextSeq(),
+                    cellIndex = unitCenterCell(cells),
+                    digit = digit,
+                    cells = cells,
+                    level = completedUnits.size.coerceIn(1, 3)
+                )
+            }
+            else -> SudokuFeedbackEvent.Place(nextSeq(), index, digit)
+        }
+
+        _uiState.update {
+            it.copy(
+                entries = newEntries,
+                notes = newNotes,
+                selectedIndex = index,
+                undoDepth = undoStack.size,
+                lastEvent = event
+            )
+        }
         persistSnapshot()
-        checkCompleted()
     }
 
     fun onErase() {
@@ -273,18 +372,32 @@ class SudokuComponent @AssistedInject internal constructor(
         if (state.phase != SudokuGamePhase.PLAYING) return
         val index = state.selectedIndex ?: return
         if (state.puzzle.getOrNull(index) != 0) return
-        if (state.entries.getOrNull(index) == 0) return
+        val currentValue = state.entries.getOrNull(index) ?: return
+        val prevNotes = normalizeNotes(state.notes)
+        if (currentValue == 0 && prevNotes[index] == 0) return
 
-        pushUndo(index, state.entries[index])
-        setEntry(index, 0)
-        playEffect(SOUND_ERASE)
+        pushUndoSnapshot(snapshotFor(index, includePeers = false))
+        val newEntries = state.entries.toMutableList().apply { this[index] = 0 }
+        val newNotes = prevNotes.toMutableList().apply { this[index] = 0 }
+        _uiState.update {
+            it.copy(
+                entries = newEntries,
+                notes = newNotes,
+                undoDepth = undoStack.size,
+                lastEvent = SudokuFeedbackEvent.Erase(nextSeq(), index, currentValue)
+            )
+        }
         persistSnapshot()
     }
 
-    /** 提示: 选中格可填填选中格, 否则随机填一个空格。设置里关掉提示则不调进来(UI 同步置灰)。 */
+    /** 提示: 选中格可填填选中格, 否则随机填一个空格, 同时清理候选与冲突笔记。 */
     fun onHint() {
         val state = _uiState.value
         if (!state.settings.hintEnabled || state.phase != SudokuGamePhase.PLAYING) return
+        if (state.entries.size != SudokuEngine.BOARD_CELLS ||
+            state.solution.size != SudokuEngine.BOARD_CELLS ||
+            state.puzzle.size != SudokuEngine.BOARD_CELLS
+        ) return
         val target = SudokuEngine.findHintCell(
             puzzle = state.puzzle.toIntArray(),
             entries = state.entries.toIntArray(),
@@ -293,26 +406,68 @@ class SudokuComponent @AssistedInject internal constructor(
         )
         if (target < 0) return
 
-        pushUndo(target, state.entries[target])
-        setEntry(target, state.solution[target])
-        _uiState.update { it.copy(selectedIndex = target) }
-        playEffect(SOUND_HINT)
+        val value = state.solution[target]
+        val previous = snapshotFor(target, includePeers = true)
+        val newEntries = state.entries.toMutableList().apply { this[target] = value }
+        val clearMask = (1 shl (value - 1)).inv()
+        val newNotes = normalizeNotes(state.notes).toMutableList().apply {
+            this[target] = 0
+            CELL_PEERS[target].forEach { peer ->
+                if (newEntries[peer] == 0) this[peer] = this[peer] and clearMask
+            }
+        }
+        pushUndoSnapshot(previous)
+
+        if (SudokuEngine.isBoardComplete(newEntries.toIntArray(), state.solution.toIntArray())) {
+            _uiState.update {
+                it.copy(
+                    entries = newEntries,
+                    notes = newNotes,
+                    selectedIndex = target,
+                    undoDepth = undoStack.size
+                )
+            }
+            completeGame(target, value)
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                entries = newEntries,
+                notes = newNotes,
+                selectedIndex = target,
+                undoDepth = undoStack.size,
+                lastEvent = SudokuFeedbackEvent.Hint(nextSeq(), target, value)
+            )
+        }
         persistSnapshot()
-        checkCompleted()
     }
 
     fun onUndo() {
         if (_uiState.value.phase != SudokuGamePhase.PLAYING) return
         val move = undoStack.removeLastOrNull() ?: return
-        setEntry(move.index, move.previousValue)
-        _uiState.update {
-            it.copy(selectedIndex = move.index, undoDepth = undoStack.size)
+        val newEntries = _uiState.value.entries.toMutableList()
+        val newNotes = normalizeNotes(_uiState.value.notes).toMutableList()
+        move.previous.forEach { snap ->
+            if (snap.index in newEntries.indices) {
+                newEntries[snap.index] = snap.value
+                newNotes[snap.index] = snap.notes
+            }
         }
-        playEffect(SOUND_UNDO)
+        val focusValue = move.previous.firstOrNull { it.index == move.focusIndex }?.value ?: 0
+        _uiState.update {
+            it.copy(
+                entries = newEntries,
+                notes = newNotes,
+                selectedIndex = move.focusIndex,
+                undoDepth = undoStack.size,
+                lastEvent = SudokuFeedbackEvent.Undo(nextSeq(), move.focusIndex, focusValue)
+            )
+        }
         persistSnapshot()
     }
 
-    /** 重新开始: 清空用户填写、保留题目, 计时与撤销栈一并归零。 */
+    /** 重新开始: 清空用户填写与候选笔记、保留题目, 计时与撤销栈一并归零。 */
     fun onRestart() {
         val state = _uiState.value
         if (state.phase != SudokuGamePhase.PLAYING) return
@@ -320,6 +475,10 @@ class SudokuComponent @AssistedInject internal constructor(
         _uiState.update {
             it.copy(
                 entries = it.puzzle,
+                notes = List(SudokuEngine.BOARD_CELLS) { 0 },
+                notesMode = false,
+                lockedDigit = null,
+                lastEvent = null,
                 selectedIndex = null,
                 undoDepth = 0,
                 elapsedSeconds = 0,
@@ -349,13 +508,8 @@ class SudokuComponent @AssistedInject internal constructor(
     fun updateSoundEnabled(enabled: Boolean) =
         saveSettings(_uiState.value.settings.copy(soundEnabled = enabled))
 
-    /** BGM 开关立即播/停。 */
-    fun updateBgmEnabled(enabled: Boolean) {
+    fun updateBgmEnabled(enabled: Boolean) =
         saveSettings(_uiState.value.settings.copy(bgmEnabled = enabled))
-        if (enabled) playBackground() else {
-            componentScope.launch { runCatching { audioPlayer.stopBackground() } }
-        }
-    }
 
     /** 手动计时模式: 点用时卡开始/暂停。 */
     fun onTimeCardClick() {
@@ -368,42 +522,81 @@ class SudokuComponent @AssistedInject internal constructor(
 
     // ─── 内部 ──────────────────────────────────────────────────────────────
 
-    private fun saveSettings(settings: SudokuSettings) {
-        _uiState.update { it.copy(settings = settings) }
-        SudokuStorage.saveSettings(settings)
+    private fun nextSeq(): Int = ++eventSeq
+
+    private fun normalizeNotes(notes: List<Int>): List<Int> =
+        List(SudokuEngine.BOARD_CELLS) { i -> notes.getOrElse(i) { 0 } and NOTE_MASK_ALL }
+
+    private fun snapshotFor(index: Int, includePeers: Boolean): List<CellSnapshot> {
+        val state = _uiState.value
+        val notes = normalizeNotes(state.notes)
+        val indices = if (includePeers) {
+            (listOf(index) + CELL_PEERS[index]).distinct()
+        } else {
+            listOf(index)
+        }
+        return indices.map { i -> CellSnapshot(i, state.entries[i], notes[i]) }
     }
 
-    private fun pushUndo(index: Int, previousValue: Int) {
-        undoStack.addLast(UndoMove(index, previousValue))
-        _uiState.update { it.copy(undoDepth = undoStack.size) }
+    private fun pushUndoSnapshot(previous: List<CellSnapshot>) {
+        undoStack.addLast(UndoMove(previous.first().index, previous))
+        if (undoStack.size > MAX_UNDO_DEPTH) undoStack.removeFirst()
     }
 
-    private fun setEntry(index: Int, value: Int) {
-        _uiState.update {
-            it.copy(entries = it.entries.toMutableList().apply { this[index] = value })
+    /** 找出刚放置后新满足 1..9 无重复(且自动检查开启时全对)的行/列/宫。 */
+    private fun completedUnitsAround(entries: List<Int>, aroundIndex: Int): List<List<Int>> {
+        val row = aroundIndex / 9
+        val col = aroundIndex % 9
+        val units = listOf(
+            (0 until 9).map { r -> row * 9 + r },
+            (0 until 9).map { c -> c * 9 + col },
+            (0 until 9).map { i -> (row / 3 * 3 + i / 3) * 9 + (col / 3 * 3 + i % 3) }
+        )
+        return units.filter { unit ->
+            var mask = 0
+            var valid = true
+            for (cell in unit) {
+                val value = entries[cell]
+                if (value !in 1..9) {
+                    valid = false
+                    break
+                }
+                mask = mask or (1 shl (value - 1))
+            }
+            valid && mask == NOTE_MASK_ALL &&
+                (!_uiState.value.settings.autoCheck || unit.all { entries[it] == _uiState.value.solution[it] })
         }
     }
 
-    private fun checkCompleted() {
-        val state = _uiState.value
-        if (!SudokuEngine.isBoardComplete(state.entries.toIntArray(), state.solution.toIntArray())) return
+    private fun unitCenterCell(cells: List<Int>): Int {
+        val avgRow = cells.map { it / 9 }.average().toInt()
+        val avgCol = cells.map { it % 9 }.average().toInt()
+        return avgRow * 9 + avgCol
+    }
 
+    private fun completeGame(lastCellIndex: Int, lastDigit: Int) {
+        val state = _uiState.value
         stopTimer()
         appendRecord(state.difficulty, state.elapsedSeconds, completed = true)
         SudokuStorage.updateBestSeconds(state.difficulty, state.elapsedSeconds)
         SudokuStorage.clearSnapshot()
+        val winEvent = SudokuFeedbackEvent.Win(nextSeq(), lastCellIndex, lastDigit)
         _uiState.update {
             it.copy(
                 phase = SudokuGamePhase.COMPLETED,
                 timerRunning = false,
                 hasSavedGame = false,
                 savedFilledCount = 0,
-                completedBestSeconds = SudokuStorage.loadBestSeconds(state.difficulty)
+                completedBestSeconds = SudokuStorage.loadBestSeconds(state.difficulty),
+                lastEvent = winEvent
             )
         }
-        playEffect(SOUND_WIN)
-        // 完成一局 = 通关时刻,上报给应用内评分弹层(google 渠道按累计次数/冷却决定是否弹)
         ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
+    }
+
+    private fun saveSettings(settings: SudokuSettings) {
+        _uiState.update { it.copy(settings = settings) }
+        SudokuStorage.saveSettings(settings)
     }
 
     private fun appendRecord(difficulty: SudokuDifficulty, timeSec: Int, completed: Boolean) {
@@ -431,7 +624,8 @@ class SudokuComponent @AssistedInject internal constructor(
                 solution = SudokuEngine.encodeBoard(state.solution.toIntArray()),
                 entries = SudokuEngine.encodeBoard(state.entries.toIntArray()),
                 difficulty = state.difficulty,
-                elapsedSeconds = state.elapsedSeconds
+                elapsedSeconds = state.elapsedSeconds,
+                notes = normalizeNotes(state.notes)
             )
         )
         _uiState.update {
@@ -480,19 +674,6 @@ class SudokuComponent @AssistedInject internal constructor(
     private fun stopTimer() {
         timerJob?.cancel()
         timerJob = null
-    }
-
-    private fun playEffect(url: String) {
-        if (!_uiState.value.settings.soundEnabled) return
-        componentScope.launch {
-            runCatching { audioPlayer.playEffect(url) }
-        }
-    }
-
-    private fun playBackground() {
-        componentScope.launch {
-            runCatching { audioPlayer.playBackground(SOUND_BGM) }
-        }
     }
 
     @AssistedFactory

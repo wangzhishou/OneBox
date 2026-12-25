@@ -29,5 +29,15 @@
     <string name="game_2048_reached_2048">You can keep going for a higher score</string>
     <string name="game_2048_continue">Continue</string>
     <string name="game_2048_new_best_score">New record!</string>
+    <string name="game_2048_undo">Undo</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Sound on</string>
+    <string name="game_2048_sound_off">Sound off</string>
+    <string name="game_2048_view_3d">3D view</string>
+    <string name="game_2048_view_2d">2.5D view</string>
+    <string name="game_2048_moves">Moves</string>
+    <string name="game_2048_best_tile">Best tile</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Undo</string>
 </resources>
 

@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">फ़ुलस्क्रीन</string>
     <string name="minesweeper_exit_fullscreen">फ़ुलस्क्रीन बंद करें</string>
     <string name="minesweeper_share">साझा करें</string>
+
+    <string name="minesweeper_difficulty_adaptive">अनुकूली</string>
+    <string name="minesweeper_difficulty_beginner">शुरुआती</string>
+    <string name="minesweeper_difficulty_intermediate">मध्यम</string>
+    <string name="minesweeper_difficulty_expert">विशेषज्ञ</string>
+    <string name="minesweeper_best_time">सर्वश्रेष्ठ समय</string>
+    <string name="minesweeper_new_record">नया रिकॉर्ड!</string>
+    <string name="minesweeper_view_3d">3D दृश्य</string>
+    <string name="minesweeper_view_2d">2.5D दृश्य</string>
+    <string name="minesweeper_reset_zoom">ज़ूम रीसेट करें</string>
 </resources>

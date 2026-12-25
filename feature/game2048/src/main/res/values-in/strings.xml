@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">Anda bisa melanjutkan untuk skor yang lebih tinggi</string>
     <string name="game_2048_continue">Lanjutkan</string>
     <string name="game_2048_new_best_score">Rekor baru!</string>
+    <string name="game_2048_undo">Urungkan</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Suara aktif</string>
+    <string name="game_2048_sound_off">Suara mati</string>
+    <string name="game_2048_view_3d">Tampilan 3D</string>
+    <string name="game_2048_view_2d">Tampilan 2.5D</string>
+    <string name="game_2048_moves">Langkah</string>
+    <string name="game_2048_best_tile">Ubin terbaik</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Urungkan</string>
 </resources>

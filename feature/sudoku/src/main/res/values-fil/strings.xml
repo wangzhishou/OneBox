@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">Background music</string>
     <string name="sudoku_settings_bgm_sub">Nakapapakalma na background music</string>
     <string name="sudoku_cancel">Kanselahin</string>
+
+    <string name="sudoku_notes">Mga tala</string>
+    <string name="sudoku_notes_on">Naka-on ang notes mode</string>
+    <string name="sudoku_notes_off">Naka-off ang notes mode</string>
+    <string name="sudoku_remaining_count">%1$d ang natitira</string>
 </resources>

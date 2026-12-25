@@ -63,4 +63,9 @@
     <string name="sudoku_settings_bgm">Muzyka w tle</string>
     <string name="sudoku_settings_bgm_sub">Relaksująca muzyka w tle</string>
     <string name="sudoku_cancel">Anuluj</string>
+
+    <string name="sudoku_notes">Notatki</string>
+    <string name="sudoku_notes_on">Tryb notatek włączony</string>
+    <string name="sudoku_notes_off">Tryb notatek wyłączony</string>
+    <string name="sudoku_remaining_count">Pozostało: %1$d</string>
 </resources>

@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">Nhạc nền</string>
     <string name="sudoku_settings_bgm_sub">Nhạc nền thư giãn</string>
     <string name="sudoku_cancel">Hủy</string>
+
+    <string name="sudoku_notes">Ghi chú</string>
+    <string name="sudoku_notes_on">Đã bật chế độ ghi chú</string>
+    <string name="sudoku_notes_off">Đã tắt chế độ ghi chú</string>
+    <string name="sudoku_remaining_count">Còn %1$d</string>
 </resources>

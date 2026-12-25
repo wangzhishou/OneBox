@@ -17,4 +17,14 @@
     <string name="minesweeper_fullscreen">Schermo intero</string>
     <string name="minesweeper_exit_fullscreen">Esci da schermo intero</string>
     <string name="minesweeper_share">Condividi</string>
+
+    <string name="minesweeper_difficulty_adaptive">Adattivo</string>
+    <string name="minesweeper_difficulty_beginner">Principiante</string>
+    <string name="minesweeper_difficulty_intermediate">Intermedio</string>
+    <string name="minesweeper_difficulty_expert">Esperto</string>
+    <string name="minesweeper_best_time">Miglior tempo</string>
+    <string name="minesweeper_new_record">Nuovo record!</string>
+    <string name="minesweeper_view_3d">Vista 3D</string>
+    <string name="minesweeper_view_2d">Vista 2.5D</string>
+    <string name="minesweeper_reset_zoom">Reimposta zoom</string>
 </resources>

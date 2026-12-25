@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">전체 화면</string>
     <string name="minesweeper_exit_fullscreen">전체 화면 종료</string>
     <string name="minesweeper_share">공유</string>
+
+    <string name="minesweeper_difficulty_adaptive">적응형</string>
+    <string name="minesweeper_difficulty_beginner">초급</string>
+    <string name="minesweeper_difficulty_intermediate">중급</string>
+    <string name="minesweeper_difficulty_expert">고급</string>
+    <string name="minesweeper_best_time">최고 기록</string>
+    <string name="minesweeper_new_record">신기록!</string>
+    <string name="minesweeper_view_3d">3D 보기</string>
+    <string name="minesweeper_view_2d">2.5D 보기</string>
+    <string name="minesweeper_reset_zoom">확대 초기화</string>
 </resources>

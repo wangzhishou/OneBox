@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">पृष्ठभूमि संगीत</string>
     <string name="sudoku_settings_bgm_sub">Soothing background music</string>
     <string name="sudoku_cancel">Cancel</string>
+
+    <string name="sudoku_notes">Catatan</string>
+    <string name="sudoku_notes_on">Mode catatan aktif</string>
+    <string name="sudoku_notes_off">Mode catatan nonaktif</string>
+    <string name="sudoku_remaining_count">%1$d tersisa</string>
 </resources>

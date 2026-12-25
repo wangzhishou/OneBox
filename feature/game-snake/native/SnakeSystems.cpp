@@ -99,9 +99,12 @@ void triggerHaptics(SnakeState& gameState, float strength) {
     gameState.hapticStrength = std::clamp(strength, 0.0F, 1.0F);
 }
 
-void emitTone(EngineContext& context, const SnakeState& gameState, float freq, float amp, float duration) {
-    if (gameState.soundMuted) return;
-    context.audioEvents().push({freq, amp, duration});
+void emitPentatonicVictory(EngineContext& context, const SnakeState& gameState, float pan) {
+    emitTone(context, gameState, 523.25F, 0.18F, 0.18F, 0.0F, -pan * 0.4F, AudioTimbre::Bell);
+    emitTone(context, gameState, 659.25F, 0.18F, 0.24F, 0.0F, pan * 0.3F, AudioTimbre::Bell);
+    emitTone(context, gameState, 1046.50F, 0.20F, 0.34F, 0.0F, pan, AudioTimbre::Bell);
+    emitTone(context, gameState, 261.63F, 0.08F, 0.62F, 0.0F, -0.22F, AudioTimbre::Pad);
+    emitTone(context, gameState, 392.00F, 0.07F, 0.58F, 0.0F, 0.22F, AudioTimbre::Pad);
 }
 
 void spawnParticles(
@@ -271,8 +274,8 @@ void triggerGameOver(EngineContext& context, SnakeState& gameState) {
     gameState.graceTimer = 0.0F;
     gameState.cameraTrauma = 0.62F;
     triggerHaptics(gameState, 1.0F);
-    emitTone(context, gameState, 246.94F, 0.22F, 0.14F);
-    emitTone(context, gameState, 185.00F, 0.24F, 0.22F);
+    const float pan = headStereoPan(gameState);
+    emitTone(context, gameState, 190.0F, 0.34F, 0.26F, 68.0F, pan, AudioTimbre::Impact);
     spawnParticles(
         context,
         gridToWorld(gameState.segments[0]),
@@ -350,8 +353,9 @@ void advanceOneGridStep(EngineContext& context, SnakeState& gameState) {
         gameState.eatPulseTimer = kEatPulseDurationSeconds;
         gameState.cameraTrauma = std::max(gameState.cameraTrauma, 0.08F + gameState.combo * 0.02F);
 
-        const float note = kPentatonicNotes[static_cast<std::size_t>((gameState.combo - 1U) % kPentatonicNotes.size())];
-        emitTone(context, gameState, note, 0.16F, 0.095F);
+        const float pan = headStereoPan(gameState);
+        const float note = kPentatonicNotes[static_cast<std::size_t>((gameState.foodsEaten - 1U) % kPentatonicNotes.size())];
+        emitTone(context, gameState, note, 0.20F, 0.14F, 0.0F, pan, AudioTimbre::Bell);
         triggerHaptics(gameState, 0.36F + gameState.combo * 0.07F);
         spawnParticles(
             context,
@@ -364,9 +368,7 @@ void advanceOneGridStep(EngineContext& context, SnakeState& gameState) {
 
         if (gameState.length >= kMaxCells || !spawnFood(gameState)) {
             gameState.phase = SnakePhase::Victory;
-            emitTone(context, gameState, 523.25F, 0.18F, 0.14F);
-            emitTone(context, gameState, 659.25F, 0.18F, 0.16F);
-            emitTone(context, gameState, 783.99F, 0.20F, 0.24F);
+            emitPentatonicVictory(context, gameState, pan);
             triggerHaptics(gameState, 0.90F);
             return;
         }
@@ -385,8 +387,9 @@ void advanceOneGridStep(EngineContext& context, SnakeState& gameState) {
         gameState.eatPulseTimer = kEatPulseDurationSeconds * 1.25F;
         gameState.cameraTrauma = std::max(gameState.cameraTrauma, 0.20F);
 
-        emitTone(context, gameState, 783.99F, 0.18F, 0.12F);
-        emitTone(context, gameState, 1174.66F, 0.16F, 0.16F);
+        const float pan = headStereoPan(gameState);
+        emitTone(context, gameState, 392.0F, 0.26F, 0.18F, 0.0F, pan, AudioTimbre::Bass);
+        emitTone(context, gameState, 1174.66F, 0.22F, 0.22F, 0.0F, pan, AudioTimbre::Bell);
         triggerHaptics(gameState, 0.72F);
         spawnParticles(
             context,
@@ -398,11 +401,38 @@ void advanceOneGridStep(EngineContext& context, SnakeState& gameState) {
         );
         if (gameState.length >= kMaxCells) {
             gameState.phase = SnakePhase::Victory;
+            emitPentatonicVictory(context, gameState, pan);
         }
     }
 }
 
 }  // namespace
+
+float headStereoPan(const SnakeState& gameState) {
+    return std::clamp(
+        (gridToWorld(gameState.segments[0]).x - kBoardCenterX) / (kBoardWidth * 0.5F),
+        -0.85F,
+        0.85F
+    );
+}
+
+void emitTone(
+    EngineContext& context,
+    const SnakeState& gameState,
+    float freq,
+    float amp,
+    float duration,
+    float endFreq,
+    float pan,
+    AudioTimbre timbre
+) {
+    if (gameState.soundMuted) return;
+    context.audioEvents().push(AudioEvent{freq, amp, duration, endFreq, pan, timbre});
+}
+
+void fadeSnakeAudio(EngineContext& context) {
+    context.audioEvents().push({0.0F, 0.0F, 0.0F});
+}
 
 SnakeState* state(EngineContext& context) {
     auto& states = context.registry().pool<SnakeState>();
@@ -504,7 +534,7 @@ void handlePointerMove(EngineContext& context, float normalizedX, float normaliz
     gameState->pointerAnchor = {normalizedX, normalizedY};
     if (enqueueDirection(*gameState, swipeDir)) {
         triggerHaptics(*gameState, 0.14F);
-        emitTone(context, *gameState, 660.0F, 0.045F, 0.025F);
+        emitTone(context, *gameState, 780.0F, 0.08F, 0.028F, 620.0F, headStereoPan(*gameState), AudioTimbre::Tick);
     }
 }
 
@@ -593,8 +623,10 @@ void reviveSnake(EngineContext& context) {
         gameState->prevSegments[static_cast<std::size_t>(i)] = gameState->segments[static_cast<std::size_t>(i)];
     }
 
-    emitTone(context, *gameState, 587.33F, 0.16F, 0.10F);
-    emitTone(context, *gameState, 880.00F, 0.18F, 0.16F);
+    const float pan = headStereoPan(*gameState);
+    emitTone(context, *gameState, 587.33F, 0.16F, 0.12F, 0.0F, pan, AudioTimbre::Bell);
+    emitTone(context, *gameState, 880.00F, 0.18F, 0.20F, 0.0F, pan, AudioTimbre::Bell);
+    emitTone(context, *gameState, 293.66F, 0.08F, 0.45F, 0.0F, -pan * 0.5F, AudioTimbre::Pad);
     triggerHaptics(*gameState, 0.65F);
     spawnParticles(
         context,
@@ -627,16 +659,18 @@ void applyPalette(EngineContext& context) {
                 render->color = palette.secondaryAccent;
                 render->color[3] = 0.80F;
                 render->accentColor = palette.onSecondaryContainer;
+                render->emissive = 0.10F;
                 render->sphericalShading = 0.45F;
             } else {
                 // 每 2 步 (top/bottom 或 left/right 成对) 同步显示，确保四边 100% 对称
                 const bool showDot = ((i / 2U) % 2U) == 0U;
                 render->shape = SdfShape::Circle;
-                render->size = showDot ? Vec2{6.4F, 6.4F} : Vec2{0.0F, 0.0F};
+                render->size = showDot ? Vec2{6.8F, 6.8F} : Vec2{0.0F, 0.0F};
                 render->color = palette.secondaryAccent;
                 render->color[3] = showDot ? 0.46F : 0.0F;
-                render->accentColor = {0.0F, 0.0F, 0.0F, 0.0F};
-                render->sphericalShading = 0.0F;
+                render->accentColor = palette.tertiaryContainer;
+                render->emissive = 0.10F;
+                render->sphericalShading = 0.35F;
             }
         } else {
             // 经典模式：紧致实体围栏砖块（卡片纵深微光）
@@ -651,7 +685,8 @@ void applyPalette(EngineContext& context) {
             render->color = palette.border;
             render->color[3] = lightTheme ? 0.78F : 0.86F;
             render->accentColor = palette.borderInk;
-            render->sphericalShading = 0.0F;
+            render->emissive = 0.0F;
+            render->sphericalShading = 0.18F;
         }
     }
 
@@ -676,8 +711,8 @@ void applyPalette(EngineContext& context) {
 
     for (auto& camera : registry.pool<Camera2D>().values()) {
         camera.clearColor = {0.0F, 0.0F, 0.0F, 0.0F};
-        camera.toneMappingExposure = 0.0F;
-        camera.bloomStrength = 0.0F;
+        camera.toneMappingExposure = 1.05F;
+        camera.bloomStrength = lightTheme ? 0.10F : 0.22F;
         camera.additiveBlending = false;
         camera.alignWorldToTop = false;
         camera.fillViewport = false;
@@ -692,6 +727,21 @@ void syncRenderEntities(EngineContext& context) {
     const auto& palette = gameState->palette;
     const auto& pool = gameState->pool;
     const float tNow = context.elapsedSeconds;
+
+    // 0. 穿墙模式传送门光点流光（环绕棋盘边界行进的柔和能量波）
+    if (gameState->mode == SnakeMode::Wrap) {
+        for (std::size_t i = 0; i < pool.borderTiles.size(); ++i) {
+            const Entity ent = pool.borderTiles[i];
+            auto* tr = registry.get<Transform>(ent);
+            auto* rd = registry.get<GlowRender>(ent);
+            if (!tr || !rd || rd->size.x <= 0.0F) continue;
+            const float angle = std::atan2(tr->position.y - kBoardCenterY, tr->position.x - kBoardCenterX);
+            const float wave = 0.5F + 0.5F * std::sin(tNow * 3.4F - angle * 6.0F);
+            const bool corner = pool.borderKinds[i] == 2U;
+            rd->color[3] = (corner ? 0.76F : 0.36F) + (corner ? 0.20F : 0.32F) * wave;
+            rd->emissive = 0.06F + 0.16F * wave;
+        }
+    }
 
     // 1. 普通食物（呼吸光环 + 立体高光球）
     {
@@ -849,7 +899,7 @@ void syncRenderEntities(EngineContext& context) {
                 rd->color = tipColor;
                 rd->accentColor = palette.onPrimaryContainer;
                 rd->emissive = 0.0F;
-                rd->sphericalShading = 0.16F;
+                rd->sphericalShading = 0.38F;
             }
             const Vec2 cornerPos = worldPos[static_cast<std::size_t>(len - 1)];
             placeConnector(
@@ -884,8 +934,8 @@ void syncRenderEntities(EngineContext& context) {
             rd->size = {diameter, diameter};
             rd->color = nodeColor;
             rd->accentColor = palette.onPrimaryContainer;
-            rd->emissive = 0.0F;
-            rd->sphericalShading = 0.16F;
+            rd->emissive = gameState->combo >= 3U ? (segIdx <= 3 ? 0.06F : (segIdx <= 6 ? 0.03F : 0.0F)) : 0.0F;
+            rd->sphericalShading = 0.38F;
         }
 
         // 本节与前一节（segIdx - 1，更靠近头部）的连接条
@@ -940,10 +990,25 @@ void syncRenderEntities(EngineContext& context) {
         const float shieldPulse = 48.0F + std::sin(tNow * 10.0F) * 4.0F;
         if (auto* tr = registry.get<Transform>(pool.headShieldHalo)) tr->position = headPos;
         if (auto* rd = registry.get<GlowRender>(pool.headShieldHalo)) {
+            rd->shape = SdfShape::Circle;
             rd->size = {shieldPulse, shieldPulse};
             rd->color = palette.primaryContainer;
             rd->color[3] = 0.42F + std::sin(tNow * 10.0F) * 0.14F;
             rd->accentColor = palette.primaryAccent;
+            rd->emissive = 0.0F;
+            rd->sphericalShading = 0.0F;
+        }
+    } else if (gameState->combo >= 3U) {
+        const float auraSize = 46.0F + std::sin(tNow * 7.0F) * 3.5F;
+        if (auto* tr = registry.get<Transform>(pool.headShieldHalo)) tr->position = headPos;
+        if (auto* rd = registry.get<GlowRender>(pool.headShieldHalo)) {
+            rd->shape = SdfShape::Circle;
+            rd->size = {auraSize, auraSize};
+            rd->color = palette.tertiaryContainer;
+            rd->color[3] = 0.30F + std::sin(tNow * 7.0F) * 0.08F;
+            rd->accentColor = {0.0F, 0.0F, 0.0F, 0.0F};
+            rd->emissive = 0.10F;
+            rd->sphericalShading = 0.0F;
         }
     } else {
         hideEntity(registry, pool.headShieldHalo);
@@ -959,7 +1024,7 @@ void syncRenderEntities(EngineContext& context) {
         rd->color = palette.primaryAccent;
         rd->color[3] = snakeAlpha;
         rd->accentColor = palette.onPrimaryContainer;
-        rd->emissive = 0.06F + pulseFrac * 0.08F;
+        rd->emissive = 0.06F + pulseFrac * 0.08F + (gameState->combo >= 3U ? 0.06F : 0.0F);
         rd->sphericalShading = 0.85F;
     }
 

@@ -10,4 +10,14 @@
     <string name="game_2048_reached_2048">Puoi continuare a puntare a un punteggio più alto</string>
     <string name="game_2048_continue">Continua a giocare</string>
     <string name="game_2048_new_best_score">Nuovo record!</string>
+    <string name="game_2048_undo">Annulla</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Audio attivo</string>
+    <string name="game_2048_sound_off">Audio disattivato</string>
+    <string name="game_2048_view_3d">Vista 3D</string>
+    <string name="game_2048_view_2d">Vista 2.5D</string>
+    <string name="game_2048_moves">Mosse</string>
+    <string name="game_2048_best_tile">Tessera migliore</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Annulla</string>
 </resources>

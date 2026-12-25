@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">ملء الشاشة</string>
     <string name="minesweeper_exit_fullscreen">الخروج من ملء الشاشة</string>
     <string name="minesweeper_share">مشاركة</string>
+
+    <string name="minesweeper_difficulty_adaptive">تكييفي</string>
+    <string name="minesweeper_difficulty_beginner">مبتدئ</string>
+    <string name="minesweeper_difficulty_intermediate">متوسط</string>
+    <string name="minesweeper_difficulty_expert">خبير</string>
+    <string name="minesweeper_best_time">أفضل وقت</string>
+    <string name="minesweeper_new_record">رقم قياسي جديد!</string>
+    <string name="minesweeper_view_3d">عرض ثلاثي الأبعاد</string>
+    <string name="minesweeper_view_2d">عرض 2.5D</string>
+    <string name="minesweeper_reset_zoom">إعادة ضبط التكبير</string>
 </resources>

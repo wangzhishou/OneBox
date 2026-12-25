@@ -17,4 +17,14 @@
     <string name="minesweeper_fullscreen">На весь екран</string>
     <string name="minesweeper_exit_fullscreen">Вийти з повноекранного режиму</string>
     <string name="minesweeper_share">Поділитися</string>
+
+    <string name="minesweeper_difficulty_adaptive">Адаптивний</string>
+    <string name="minesweeper_difficulty_beginner">Новачок</string>
+    <string name="minesweeper_difficulty_intermediate">Середній</string>
+    <string name="minesweeper_difficulty_expert">Експерт</string>
+    <string name="minesweeper_best_time">Найкращий час</string>
+    <string name="minesweeper_new_record">Новий рекорд!</string>
+    <string name="minesweeper_view_3d">3D-вигляд</string>
+    <string name="minesweeper_view_2d">2.5D-вигляд</string>
+    <string name="minesweeper_reset_zoom">Скинути масштаб</string>
 </resources>

@@ -143,7 +143,7 @@ data class GlTileImpulseEvent(
  */
 object TileStageCameraProjection {
     private const val FOV_DEG = 34f
-    private const val MARGIN = 1.045f
+    private const val MARGIN = 1.14f
 
     private class Basis(
         val eyeX: Float,

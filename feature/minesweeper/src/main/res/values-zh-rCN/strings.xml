@@ -41,4 +41,14 @@
     <string name="minesweeper_fullscreen">全屏</string>
     <string name="minesweeper_exit_fullscreen">退出全屏</string>
     <string name="minesweeper_share">分享</string>
+
+    <string name="minesweeper_difficulty_adaptive">自适应</string>
+    <string name="minesweeper_difficulty_beginner">初级</string>
+    <string name="minesweeper_difficulty_intermediate">中级</string>
+    <string name="minesweeper_difficulty_expert">高级</string>
+    <string name="minesweeper_best_time">最佳用时</string>
+    <string name="minesweeper_new_record">新纪录！</string>
+    <string name="minesweeper_view_3d">3D 视角</string>
+    <string name="minesweeper_view_2d">2.5D 视角</string>
+    <string name="minesweeper_reset_zoom">重置缩放</string>
 </resources>

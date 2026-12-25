@@ -22,9 +22,9 @@ package com.wanbaohe.game2048.component
 import android.content.Context
 import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
-import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
+import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.game2048.data.Game2048Storage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -34,15 +34,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/**
- * 2048 游戏业务逻辑组件
- *
- * 职责：
- * 1. 维护 [Game2048UiState] 并通过 [uiState] 暴露给 Compose
- * 2. 处理滑动方向 → 调用 [GameEngine] → 更新状态
- * 3. 持久化最高分与棋盘快照到 MMKV
- * 4. 提供新游戏、继续游戏等交互方法
- */
+private class UndoSnapshot(
+    val grid: List<List<Int>>,
+    val idGrid: List<List<Long>>,
+    val score: Int,
+    val movesCount: Int,
+    val isWon: Boolean,
+    val hasShownWinDialog: Boolean,
+)
+
 class Game2048Component @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
@@ -50,97 +50,263 @@ class Game2048Component @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
+    private var nextTileId: Long = 1L
+    private var idGrid: List<List<Long>> = emptyList()
+    private var undoStack: List<UndoSnapshot> = emptyList()
+
     private val _uiState = MutableStateFlow(loadOrNewGame())
     val uiState = _uiState.asStateFlow()
 
-    // ─── 公开交互接口 ─────────────────────────────────────────────────────────
+    private fun allocateId(): Long = nextTileId++
 
-    /**
-     * 向指定方向移动
-     * - 无效移动（棋盘不变）不会触发状态更新
-     * - 每次有效移动后自动持久化快照
-     */
+    private fun freshIdGrid(grid: List<List<Int>>): List<List<Long>> {
+        return grid.map { row -> row.map { if (it != 0) allocateId() else 0L } }
+    }
+
     fun move(direction: Direction) {
         val current = _uiState.value
         if (current.isGameOver) return
 
-        val (newGrid, addedScore, moved) = GameEngine.move(current.grid, direction)
-        if (!moved) return
+        val result = GameEngine.moveTracked(current.grid, idGrid, direction, ::allocateId)
+        if (!result.moved) return
 
-        val newScore = current.score + addedScore
+        undoStack = (undoStack + UndoSnapshot(
+            grid = current.grid,
+            idGrid = idGrid.map { it.toList() },
+            score = current.score,
+            movesCount = current.movesCount,
+            isWon = current.isWon,
+            hasShownWinDialog = current.hasShownWinDialog,
+        )).takeLast(Game2048UiState.MAX_UNDO_STEPS)
+
+        idGrid = result.idGrid
+        val newScore = current.score + result.addedScore
         val newBest = maxOf(newScore, current.bestScore)
-        val gameOver = GameEngine.isGameOver(newGrid)
-        val won = GameEngine.hasWon(newGrid)
+        val gameOver = GameEngine.isGameOver(result.grid)
+        val won = GameEngine.hasWon(result.grid)
+        val newMoves = current.movesCount + 1
 
-        // 更新最高分
         if (newBest > current.bestScore) {
-            Game2048Storage.saveBestScore(newBest)
+            Game2048Storage.saveBestScore(newBest, current.boardSize)
         }
-        // 持久化当前棋盘
-        Game2048Storage.saveBoard(newGrid, newScore)
+        Game2048Storage.saveBoard(result.grid, newScore, current.boardSize)
+        Game2048Storage.saveMovesCount(newMoves, current.boardSize)
 
         _uiState.update {
             it.copy(
-                grid = newGrid,
+                grid = result.grid,
+                tiles = result.tiles,
                 score = newScore,
                 bestScore = newBest,
                 isGameOver = gameOver,
                 isWon = won,
+                moveSeq = it.moveSeq + 1,
+                lastDirection = direction,
+                lastMergeScore = result.addedScore,
+                highestMergedValue = result.highestMergedValue,
+                mergedCoords = result.mergedCoords,
+                movesCount = newMoves,
+                canUndo = undoStack.isNotEmpty(),
             )
         }
 
-        // 首次拼出 2048 = 唯一一次通关时刻,上报给应用内评分弹层
-        // (真正弹不弹由 InAppReviewPrompt 的次数门槛/冷却/Play 配额决定)
         if (won && !current.isWon) {
             ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
         }
     }
 
-    /** 开始新游戏：重置棋盘和分数 */
-    fun newGame() {
-        Game2048Storage.clearBoard()
-        val board = GameEngine.newBoard()
-        val bestScore = Game2048Storage.loadBestScore()
-        Game2048Storage.saveBoard(board, 0)
+    fun undo() {
+        val current = _uiState.value
+        val snapshot = undoStack.lastOrNull() ?: return
+        undoStack = undoStack.dropLast(1)
 
-        _uiState.value = Game2048UiState(
-            grid = board,
-            score = 0,
-            bestScore = bestScore,
-            isGameOver = false,
-            isWon = false,
-            hasShownWinDialog = false,
-        )
+        val currentPosById = mutableMapOf<Long, Pair<Int, Int>>()
+        for (r in idGrid.indices) {
+            for (c in idGrid[r].indices) {
+                val id = idGrid[r][c]
+                if (id != 0L) currentPosById[id] = r to c
+            }
+        }
+
+        val restoredTiles = mutableListOf<TileAnimItem>()
+        for (r in snapshot.grid.indices) {
+            for (c in snapshot.grid[r].indices) {
+                val value = snapshot.grid[r][c]
+                if (value != 0) {
+                    val id = snapshot.idGrid[r][c]
+                    val from = currentPosById[id]
+                    restoredTiles.add(
+                        TileAnimItem(
+                            id = id,
+                            value = value,
+                            fromRow = from?.first ?: r,
+                            fromCol = from?.second ?: c,
+                            toRow = r,
+                            toCol = c,
+                            isMerged = false,
+                            isSpawned = from == null,
+                        )
+                    )
+                }
+            }
+        }
+
+        idGrid = snapshot.idGrid
+        val gameOver = GameEngine.isGameOver(snapshot.grid)
+        val won = GameEngine.hasWon(snapshot.grid)
+
+        Game2048Storage.saveBoard(snapshot.grid, snapshot.score, current.boardSize)
+        Game2048Storage.saveMovesCount(snapshot.movesCount, current.boardSize)
+
+        _uiState.update {
+            it.copy(
+                grid = snapshot.grid,
+                tiles = restoredTiles,
+                score = snapshot.score,
+                isGameOver = gameOver,
+                isWon = won,
+                hasShownWinDialog = snapshot.hasShownWinDialog,
+                undoSeq = it.undoSeq + 1,
+                lastDirection = null,
+                lastMergeScore = 0,
+                highestMergedValue = 0,
+                mergedCoords = emptyList(),
+                movesCount = snapshot.movesCount,
+                canUndo = undoStack.isNotEmpty(),
+            )
+        }
     }
 
-    /** 标记胜利弹窗已展示，继续游戏 */
+    fun newGame() {
+        val size = _uiState.value.boardSize
+        undoStack = emptyList()
+        val board = GameEngine.newBoard(size)
+        idGrid = freshIdGrid(board)
+        Game2048Storage.saveBoard(board, 0, size)
+        Game2048Storage.saveMovesCount(0, size)
+
+        _uiState.update {
+            it.copy(
+                boardSize = size,
+                grid = board,
+                tiles = GameEngine.initialTiles(board, idGrid, spawned = true),
+                score = 0,
+                isGameOver = false,
+                isWon = false,
+                hasShownWinDialog = false,
+                lastDirection = null,
+                lastMergeScore = 0,
+                highestMergedValue = 0,
+                mergedCoords = emptyList(),
+                movesCount = 0,
+                canUndo = false,
+            )
+        }
+    }
+
+    fun setBoardSize(size: Int) {
+        if (size !in Game2048UiState.SUPPORTED_BOARD_SIZES) return
+        val current = _uiState.value
+        if (size == current.boardSize) return
+
+        Game2048Storage.saveBoardSize(size)
+        undoStack = emptyList()
+        val bestScore = Game2048Storage.loadBestScore(size)
+        val savedBoard = Game2048Storage.loadBoard(size)
+
+        val grid: List<List<Int>>
+        val score: Int
+        val moves: Int
+        if (savedBoard != null) {
+            grid = savedBoard
+            score = Game2048Storage.loadCurrentScore(size)
+            moves = Game2048Storage.loadMovesCount(size)
+        } else {
+            grid = GameEngine.newBoard(size)
+            score = 0
+            moves = 0
+            Game2048Storage.saveBoard(grid, 0, size)
+            Game2048Storage.saveMovesCount(0, size)
+        }
+
+        idGrid = freshIdGrid(grid)
+        val won = GameEngine.hasWon(grid)
+
+        _uiState.update {
+            it.copy(
+                boardSize = size,
+                grid = grid,
+                tiles = GameEngine.initialTiles(grid, idGrid, spawned = true),
+                score = score,
+                bestScore = bestScore,
+                isGameOver = GameEngine.isGameOver(grid),
+                isWon = won,
+                hasShownWinDialog = won,
+                lastDirection = null,
+                lastMergeScore = 0,
+                highestMergedValue = 0,
+                mergedCoords = emptyList(),
+                movesCount = moves,
+                canUndo = false,
+            )
+        }
+    }
+
+    fun setSoundEnabled(enabled: Boolean) {
+        Game2048Storage.saveSoundEnabled(enabled)
+        _uiState.update { it.copy(soundEnabled = enabled) }
+    }
+
+    fun toggleSound() = setSoundEnabled(!_uiState.value.soundEnabled)
+
+    fun set3DView(enabled: Boolean) {
+        Game2048Storage.saveIs3DView(enabled)
+        _uiState.update { it.copy(is3DView = enabled) }
+    }
+
+    fun toggle3DView() = set3DView(!_uiState.value.is3DView)
+
     fun dismissWinDialog() {
         _uiState.update { it.copy(hasShownWinDialog = true) }
     }
 
-    // ─── 私有方法 ──────────────────────────────────────────────────────────────
-
-    /** 加载存档或创建新游戏 */
     private fun loadOrNewGame(): Game2048UiState {
-        val bestScore = Game2048Storage.loadBestScore()
-        val savedBoard = Game2048Storage.loadBoard()
+        val boardSize = Game2048Storage.loadBoardSize()
+        val bestScore = Game2048Storage.loadBestScore(boardSize)
+        val savedBoard = Game2048Storage.loadBoard(boardSize)
+        val soundEnabled = Game2048Storage.loadSoundEnabled()
+        val is3DView = Game2048Storage.loadIs3DView()
+
         return if (savedBoard != null) {
-            val savedScore = Game2048Storage.loadCurrentScore()
+            val savedScore = Game2048Storage.loadCurrentScore(boardSize)
+            val moves = Game2048Storage.loadMovesCount(boardSize)
+            idGrid = freshIdGrid(savedBoard)
+            val won = GameEngine.hasWon(savedBoard)
             Game2048UiState(
+                boardSize = boardSize,
                 grid = savedBoard,
+                tiles = GameEngine.initialTiles(savedBoard, idGrid, spawned = true),
                 score = savedScore,
                 bestScore = bestScore,
                 isGameOver = GameEngine.isGameOver(savedBoard),
-                isWon = GameEngine.hasWon(savedBoard),
-                hasShownWinDialog = GameEngine.hasWon(savedBoard), // 恢复时不再弹窗
+                isWon = won,
+                hasShownWinDialog = won,
+                movesCount = moves,
+                soundEnabled = soundEnabled,
+                is3DView = is3DView,
             )
         } else {
-            val board = GameEngine.newBoard()
-            Game2048Storage.saveBoard(board, 0)
+            val board = GameEngine.newBoard(boardSize)
+            idGrid = freshIdGrid(board)
+            Game2048Storage.saveBoard(board, 0, boardSize)
+            Game2048Storage.saveMovesCount(0, boardSize)
             Game2048UiState(
+                boardSize = boardSize,
                 grid = board,
-                score = 0,
+                tiles = GameEngine.initialTiles(board, idGrid, spawned = true),
                 bestScore = bestScore,
+                soundEnabled = soundEnabled,
+                is3DView = is3DView,
             )
         }
     }
@@ -153,4 +319,3 @@ class Game2048Component @AssistedInject internal constructor(
         ): Game2048Component
     }
 }
-

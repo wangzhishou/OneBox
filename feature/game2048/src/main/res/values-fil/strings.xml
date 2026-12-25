@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">Maaari kang magpatuloy para sa mas mataas na iskor</string>
     <string name="game_2048_continue">Magpatuloy</string>
     <string name="game_2048_new_best_score">Bagong rekord!</string>
+    <string name="game_2048_undo">I-undo</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Naka-on ang tunog</string>
+    <string name="game_2048_sound_off">Naka-off ang tunog</string>
+    <string name="game_2048_view_3d">3D na tanaw</string>
+    <string name="game_2048_view_2d">2.5D na tanaw</string>
+    <string name="game_2048_moves">Mga galaw</string>
+    <string name="game_2048_best_tile">Pinakamahusay na tile</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: I-undo</string>
 </resources>

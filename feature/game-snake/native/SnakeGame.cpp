@@ -133,9 +133,7 @@ void SnakeGame::onCommand(EngineContext& context, const Command& command) {
             if (enqueueDirection(*gameState, dir)) {
                 ++gameState->hapticSequence;
                 gameState->hapticStrength = 0.14F;
-                if (!gameState->soundMuted) {
-                    context.audioEvents().push({660.0F, 0.045F, 0.025F});
-                }
+                emitTone(context, *gameState, 780.0F, 0.08F, 0.028F, 620.0F, headStereoPan(*gameState), AudioTimbre::Tick);
             }
         }
         return;
@@ -149,6 +147,9 @@ void SnakeGame::onCommand(EngineContext& context, const Command& command) {
     if (command.type == kGameCommandConfig) {
         if (command.payloadSize >= 8U) {
             gameState->soundMuted = readUnsignedInt(command, 0) != 0U;
+            if (gameState->soundMuted) {
+                fadeSnakeAudio(context);
+            }
             const float aspect = readFloat(command, 4);
             if (aspect > 0.2F && aspect < 4.0F) {
                 gameState->viewAspect = aspect;
@@ -161,14 +162,14 @@ void SnakeGame::onCommand(EngineContext& context, const Command& command) {
         if (gameState->phase == SnakePhase::Ready) {
             gameState->awaitingInitialStart = false;
             gameState->phase = SnakePhase::Playing;
-            if (!gameState->soundMuted) {
-                context.audioEvents().push({523.25F, 0.12F, 0.09F});
-            }
+            emitTone(context, *gameState, 523.25F, 0.14F, 0.14F, 0.0F, headStereoPan(*gameState), AudioTimbre::Bell);
+            emitTone(context, *gameState, 261.63F, 0.07F, 0.32F, 0.0F, 0.0F, AudioTimbre::Pad);
         } else if (gameState->phase == SnakePhase::GameOver || gameState->phase == SnakePhase::Victory) {
             const SnakeMode currentMode = gameState->mode;
             buildWorld(context, currentMode, /*awaitingInitialStart=*/false);
             if (auto* fresh = state(context)) {
                 fresh->phase = SnakePhase::Playing;
+                emitTone(context, *fresh, 523.25F, 0.14F, 0.14F, 0.0F, headStereoPan(*fresh), AudioTimbre::Bell);
             }
         }
         return;
@@ -210,6 +211,7 @@ void SnakeGame::onCommand(EngineContext& context, const Command& command) {
 }
 
 void SnakeGame::onDetach(EngineContext& context) {
+    fadeSnakeAudio(context);
     context.registry().clear();
     context.events().clear();
 }

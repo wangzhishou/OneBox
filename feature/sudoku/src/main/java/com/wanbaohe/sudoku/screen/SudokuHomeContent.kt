@@ -22,6 +22,7 @@ package com.wanbaohe.sudoku.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.wanbaohe.common.game.transparentGameTopBarColors
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -78,40 +81,77 @@ fun SudokuHomeContent(
     BaseScreen(
         modifier = Modifier.padding(bottom = bottomInset),
         title = stringResource(R.string.sudoku_title),
-        onGoBack = component::onTabBack
+        onGoBack = component::onTabBack,
+        colors = transparentGameTopBarColors()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = OneBoxDesignSystem.screenPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
-        ) {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing))
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val twoColumns = maxWidth >= 600.dp
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = OneBoxDesignSystem.screenPadding),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 680.dp)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
+                ) {
+                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing))
 
-            if (state.hasSavedGame) {
-                HomeActionCard(
-                    palette = sudokuPalette(SudokuTint.PRIMARY),
-                    title = stringResource(R.string.sudoku_continue_title),
-                    subtitle = stringResource(R.string.sudoku_continue_subtitle, state.savedFilledCount),
-                    filledCells = CONTINUE_GRID_PATTERN,
-                    level = 0,
-                    onClick = component::continueSavedGame
-                )
+                    if (state.hasSavedGame) {
+                        HomeActionCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            palette = sudokuPalette(SudokuTint.PRIMARY),
+                            title = stringResource(R.string.sudoku_continue_title),
+                            subtitle = stringResource(R.string.sudoku_continue_subtitle, state.savedFilledCount),
+                            filledCells = CONTINUE_GRID_PATTERN,
+                            level = 0,
+                            onClick = component::continueSavedGame
+                        )
+                    }
+
+                    if (twoColumns) {
+                        val difficulties = SudokuDifficulty.entries
+                        difficulties.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
+                            ) {
+                                pair.forEach { difficulty ->
+                                    HomeActionCard(
+                                        modifier = Modifier.weight(1f),
+                                        palette = sudokuPalette(difficultyTint(difficulty)),
+                                        title = difficultyLabel(difficulty),
+                                        subtitle = stringResource(R.string.sudoku_difficulty_desc, difficulty.givens),
+                                        filledCells = DIFFICULTY_GRID_PATTERNS[difficulties.indexOf(difficulty)],
+                                        level = difficulty.ordinal + 1,
+                                        onClick = { component.startNewGame(difficulty) }
+                                    )
+                                }
+                                if (pair.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    } else {
+                        SudokuDifficulty.entries.forEachIndexed { index, difficulty ->
+                            HomeActionCard(
+                                palette = sudokuPalette(difficultyTint(difficulty)),
+                                title = difficultyLabel(difficulty),
+                                subtitle = stringResource(R.string.sudoku_difficulty_desc, difficulty.givens),
+                                filledCells = DIFFICULTY_GRID_PATTERNS[index],
+                                level = difficulty.ordinal + 1,
+                                onClick = { component.startNewGame(difficulty) }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing))
+                }
             }
-
-            SudokuDifficulty.entries.forEachIndexed { index, difficulty ->
-                HomeActionCard(
-                    palette = sudokuPalette(difficultyTint(difficulty)),
-                    title = difficultyLabel(difficulty),
-                    subtitle = stringResource(R.string.sudoku_difficulty_desc, difficulty.givens),
-                    filledCells = DIFFICULTY_GRID_PATTERNS[index],
-                    level = difficulty.ordinal + 1,
-                    onClick = { component.startNewGame(difficulty) }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing))
         }
     }
 }
@@ -130,10 +170,12 @@ private fun HomeActionCard(
     subtitle: String,
     filledCells: List<Boolean>,
     level: Int,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     GlassCard(
         onClick = onClick,
+        modifier = modifier,
         shape = OneBoxDesignSystem.sectionCardShape,
         style = GlassStyle.Thick,
         colors = tintedGlassCardColors(palette.tint)

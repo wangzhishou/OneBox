@@ -48,4 +48,6 @@
     <string name="snake_classic_game">經典貪吃蛇</string>
     <string name="snake_arena">無限吞噬</string>
     <string name="snake_arena_hint">在任意位置拖曳轉向，點兩下加速。用蛇頭吞掉小蛇，避開大蛇。</string>
+    <string name="snake_radar_label">競技場雷達</string>
+    <string name="snake_keyboard_hint">鍵盤：WASD 或方向鍵轉向 · 空白鍵加速 · P 或 Esc 暫停</string>
 </resources>

@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">Layar Penuh</string>
     <string name="minesweeper_exit_fullscreen">Keluar dari Layar Penuh</string>
     <string name="minesweeper_share">Bagikan</string>
+
+    <string name="minesweeper_difficulty_adaptive">Adaptif</string>
+    <string name="minesweeper_difficulty_beginner">Pemula</string>
+    <string name="minesweeper_difficulty_intermediate">Menengah</string>
+    <string name="minesweeper_difficulty_expert">Ahli</string>
+    <string name="minesweeper_best_time">Waktu terbaik</string>
+    <string name="minesweeper_new_record">Rekor baru!</string>
+    <string name="minesweeper_view_3d">Tampilan 3D</string>
+    <string name="minesweeper_view_2d">Tampilan 2.5D</string>
+    <string name="minesweeper_reset_zoom">Atur ulang zoom</string>
 </resources>

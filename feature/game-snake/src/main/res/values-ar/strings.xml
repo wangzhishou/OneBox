@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">التهام بلا حدود</string>
     <string name="snake_arena_hint">اسحب للتوجيه. التهم الثعابين الأصغر وتجنب الأكبر. انقر مرتين للتسريع.</string>
+    <string name="snake_radar_label">رادار الساحة</string>
+    <string name="snake_keyboard_hint">لوحة المفاتيح: WASD أو الأسهم للتوجيه · المسافة للتسريع · P أو Esc للإيقاف</string>
 </resources>

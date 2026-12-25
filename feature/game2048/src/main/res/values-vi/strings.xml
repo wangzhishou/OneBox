@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">Bạn có thể tiếp tục thử thách điểm cao hơn</string>
     <string name="game_2048_continue">Tiếp tục trò chơi</string>
     <string name="game_2048_new_best_score">Kỷ lục mới!</string>
+    <string name="game_2048_undo">Hoàn tác</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Bật âm thanh</string>
+    <string name="game_2048_sound_off">Tắt âm thanh</string>
+    <string name="game_2048_view_3d">Chế độ 3D</string>
+    <string name="game_2048_view_2d">Chế độ 2.5D</string>
+    <string name="game_2048_moves">Lượt đi</string>
+    <string name="game_2048_best_tile">Khối tốt nhất</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Hoàn tác</string>
 </resources>

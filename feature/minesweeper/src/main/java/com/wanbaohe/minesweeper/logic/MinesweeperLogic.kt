@@ -19,40 +19,115 @@
 
 package com.wanbaohe.minesweeper.logic
 
+import kotlin.math.roundToInt
+
 data class Cell(
     val row: Int,
     val col: Int,
     val isMine: Boolean = false,
     val isRevealed: Boolean = false,
     val isFlagged: Boolean = false,
-    val neighborMines: Int = 0
+    val neighborMines: Int = 0,
+    val revealWaveOrder: Int = -1,
+    val isDetonatedMine: Boolean = false,
+    val isWrongFlag: Boolean = false
 )
 
 enum class GameState {
     INITIAL, PLAYING, WON, LOST
 }
 
-/**
- * 棋盘规格: 列数固定 9, **行数由屏幕比例算出来**(见 MinesweeperScreen 的 fitBoardRows)。
- *
- * 列数卡在 9 是因为格子保持正方形时, 边长基本等于 (屏宽 - 边距) / 列数 ——
- * 360dp 宽的机器上 10 列只剩 30dp 出头, 指头点下去容易压到邻格; 9 列能到 33dp 以上。
- *
- * 行数为什么不写死: 正方形格子意味着棋盘的宽高比就是 列:行。写死一个行数时,
- * 只要行数偏多, 高度就先撑满, 格子被迫缩小, 棋盘跟着变窄 —— 两边空出一大条,
- * 跟下面的操作栏也对齐不上。所以行数反过来由"能塞几行"决定, 宽度永远吃得满。
- *
- * [MINE_DENSITY] 15.3%, 跟经典 Windows "中级"(15.6%) 基本持平;
- * 行数变了雷数跟着走, 难度手感不随机型漂移。想调难度改这一个数就行。
- */
+enum class MinesweeperDifficulty {
+    ADAPTIVE,
+    BEGINNER,
+    INTERMEDIATE,
+    EXPERT;
+
+    val compactDimensionLabel: String?
+        get() = when (this) {
+            ADAPTIVE -> null
+            BEGINNER -> "9×9"
+            INTERMEDIATE -> "12×16"
+            EXPERT -> "16×24"
+        }
+}
+
+data class BoardDimensions(
+    val cols: Int,
+    val rows: Int,
+    val totalMines: Int
+)
+
 const val BOARD_COLS = 9
-
-/** 雷的密度。雷数 = 行数 × 列数 × 这个值。 */
 const val MINE_DENSITY = 0.153f
-
-/** 行数下限: 再少棋盘就不成竖盘了 */
 const val BOARD_ROWS_MIN = 8
-/** 行数上限: 再多格子会小到点不准 */
 const val BOARD_ROWS_MAX = 18
-/** 首帧拿到真实约束前的兜底行数 */
 const val BOARD_ROWS_DEFAULT = 14
+const val MAX_STAGE_TILES = 480
+
+fun resolvePresetDimensions(
+    difficulty: MinesweeperDifficulty,
+    isWideLandscape: Boolean
+): BoardDimensions {
+    val (cols, rows, mines) = when (difficulty) {
+        MinesweeperDifficulty.ADAPTIVE -> Triple(BOARD_COLS, BOARD_ROWS_DEFAULT, 0)
+        MinesweeperDifficulty.BEGINNER -> Triple(9, 9, 10)
+        MinesweeperDifficulty.INTERMEDIATE ->
+            if (isWideLandscape) Triple(16, 12, 30) else Triple(12, 16, 30)
+        MinesweeperDifficulty.EXPERT ->
+            if (isWideLandscape) Triple(24, 16, 60) else Triple(16, 24, 60)
+    }
+    return BoardDimensions(
+        cols = cols,
+        rows = rows,
+        totalMines = if (mines > 0) mines else (cols * rows * MINE_DENSITY).toInt().coerceAtLeast(1)
+    )
+}
+
+fun adaptiveBoardDimensions(
+    slotWidthDp: Float,
+    slotHeightDp: Float,
+    isWideLandscape: Boolean
+): BoardDimensions {
+    val safeW = slotWidthDp.coerceAtLeast(160f)
+    val safeH = slotHeightDp.coerceAtLeast(160f)
+    val (cols, rows) = if (isWideLandscape) {
+        val rowsFit = (safeH / 40f).roundToInt().coerceIn(9, 11)
+        val maxColsByBudget = (MAX_STAGE_TILES / rowsFit).coerceAtLeast(12)
+        val colsFit = (rowsFit * (safeW / safeH)).roundToInt()
+            .coerceIn((rowsFit + 4).coerceAtMost(maxColsByBudget), maxColsByBudget)
+        colsFit to rowsFit
+    } else {
+        val colsFit = BOARD_COLS
+        val rowsFit = (colsFit * (safeH / safeW)).roundToInt()
+            .coerceIn(BOARD_ROWS_MIN, minOf(BOARD_ROWS_MAX, MAX_STAGE_TILES / colsFit))
+        colsFit to rowsFit
+    }
+    val totalMines = (cols * rows * MINE_DENSITY).toInt().coerceAtLeast(1)
+    return BoardDimensions(cols = cols, rows = rows, totalMines = totalMines)
+}
+
+fun chordPreviewNeighbors(
+    board: List<List<Cell>>,
+    row: Int,
+    col: Int
+): List<Pair<Int, Int>> {
+    if (board.isEmpty() || row !in board.indices || col !in board[row].indices) return emptyList()
+    val cell = board[row][col]
+    if (!cell.isRevealed || cell.neighborMines <= 0) return emptyList()
+    val rows = board.size
+    val cols = board[0].size
+    val result = ArrayList<Pair<Int, Int>>(8)
+    for (dr in -1..1) {
+        for (dc in -1..1) {
+            val nr = row + dr
+            val nc = col + dc
+            if (nr !in 0 until rows || nc !in 0 until cols) continue
+            val neighbor = board[nr][nc]
+            if (!neighbor.isRevealed && !neighbor.isFlagged) {
+                result.add(nr to nc)
+            }
+        }
+    }
+    return result
+}

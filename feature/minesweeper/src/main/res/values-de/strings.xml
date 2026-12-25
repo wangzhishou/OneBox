@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">Vollbild</string>
     <string name="minesweeper_exit_fullscreen">Vollbild beenden</string>
     <string name="minesweeper_share">Teilen</string>
+
+    <string name="minesweeper_difficulty_adaptive">Adaptiv</string>
+    <string name="minesweeper_difficulty_beginner">Anfänger</string>
+    <string name="minesweeper_difficulty_intermediate">Mittel</string>
+    <string name="minesweeper_difficulty_expert">Experte</string>
+    <string name="minesweeper_best_time">Bestzeit</string>
+    <string name="minesweeper_new_record">Neuer Rekord!</string>
+    <string name="minesweeper_view_3d">3D-Ansicht</string>
+    <string name="minesweeper_view_2d">2.5D-Ansicht</string>
+    <string name="minesweeper_reset_zoom">Zoom zurücksetzen</string>
 </resources>

@@ -92,4 +92,9 @@
     <string name="sudoku_settings_bgm_sub">Soothing background music</string>
 
     <string name="sudoku_cancel">Cancel</string>
+
+    <string name="sudoku_notes">Notes</string>
+    <string name="sudoku_notes_on">Notes mode on</string>
+    <string name="sudoku_notes_off">Notes mode off</string>
+    <string name="sudoku_remaining_count">%1$d remaining</string>
 </resources>

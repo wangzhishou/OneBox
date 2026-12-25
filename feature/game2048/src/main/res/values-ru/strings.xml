@@ -29,4 +29,14 @@
     <string name="game_2048_reached_2048">Вы можете продолжить для большего счета</string>
     <string name="game_2048_continue">Продолжить</string>
     <string name="game_2048_new_best_score">Новый рекорд!</string>
+    <string name="game_2048_undo">Отменить</string>
+    <string name="game_2048_board_4x4">4×4</string>
+    <string name="game_2048_board_5x5">5×5</string>
+    <string name="game_2048_sound_on">Звук включён</string>
+    <string name="game_2048_sound_off">Звук выключен</string>
+    <string name="game_2048_view_3d">3D-вид</string>
+    <string name="game_2048_view_2d">2.5D-вид</string>
+    <string name="game_2048_moves">Ходы</string>
+    <string name="game_2048_best_tile">Лучшая плитка</string>
+    <string name="game_2048_keyboard_hint">WASD / ↑↓←→ · Z: Отменить</string>
 </resources>

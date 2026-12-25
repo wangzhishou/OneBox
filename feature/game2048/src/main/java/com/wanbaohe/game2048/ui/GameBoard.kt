@@ -19,120 +19,355 @@
 
 package com.wanbaohe.game2048.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.engine.android.tilestage.GlTileImpulseEvent
+import com.wanbaohe.engine.android.tilestage.GlTileParticleBurst
+import com.wanbaohe.engine.android.tilestage.GlTileRippleEvent
+import com.wanbaohe.engine.android.tilestage.GlTileSpec
+import com.wanbaohe.engine.android.tilestage.GlTileStage
+import com.wanbaohe.engine.android.tilestage.GlTileStageConfig
+import com.wanbaohe.engine.android.tilestage.GlTileStagePalette
+import com.wanbaohe.engine.android.tilestage.TileEaseMode
+import com.wanbaohe.engine.android.tilestage.bakeTextGlyphAtlas
 import com.wanbaohe.game2048.component.Direction
+import com.wanbaohe.game2048.component.Game2048UiState
 import kotlin.math.abs
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import kotlin.math.max
+import kotlin.math.min
 
+private val GLYPH_STRINGS = listOf(
+    "2", "4", "8", "16", "32", "64", "128", "256",
+    "512", "1024", "2048", "4096", "8192", "16384", "32768", "65536",
+)
 
-/** 最小拖动距离，低于此阈值不触发移动 */
-private const val MIN_SWIPE_DISTANCE = 40f
+private data class TileMaterial(
+    val fill: Color,
+    val accent: Color,
+    val ink: Color,
+)
 
-/**
- * 4×4 游戏棋盘
- *
- * 功能：
- * 1. 以正方形容器渲染 4×4 方块网格
- * 2. 检测上下左右滑动手势，回调 [onSwipe]
- * 3. 外层使用 [GlassSurface] 容器，支持毛玻璃模式
- *
- * @param grid    4×4 棋盘数据，0 表示空格
- * @param onSwipe 滑动方向回调
- */
+private fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (max(la, lb) + 0.05f) / (min(la, lb) + 0.05f)
+}
+
+private fun ensureLegibleInk(bg: Color, preferred: Color): Color {
+    if (contrastRatio(bg, preferred) >= 4.8f) return preferred
+    val darkInk = Color(0xFF141218)
+    val whiteInk = Color(0xFFFFFFFF)
+    val target = if (contrastRatio(bg, darkInk) >= contrastRatio(bg, whiteInk)) darkInk else whiteInk
+    for (step in 1..10) {
+        val candidate = lerp(preferred, target, step / 10f)
+        if (contrastRatio(bg, candidate) >= 4.8f) return candidate
+    }
+    return target
+}
+
+private fun buildTileMaterials(cs: ColorScheme): List<TileMaterial> {
+    val raw = listOf(
+        Triple(lerp(cs.surfaceContainerLow, cs.secondaryContainer, 0.25f), cs.secondaryContainer, cs.onSurfaceVariant),
+        Triple(lerp(cs.surfaceContainerLow, cs.secondaryContainer, 0.55f), cs.secondaryContainer, cs.onSecondaryContainer),
+        Triple(cs.secondaryContainer, cs.tertiaryContainer, cs.onSecondaryContainer),
+        Triple(lerp(cs.secondaryContainer, cs.tertiaryContainer, 0.5f), cs.tertiary, cs.onTertiaryContainer),
+        Triple(cs.tertiaryContainer, cs.tertiary, cs.onTertiaryContainer),
+        Triple(lerp(cs.tertiaryContainer, cs.primaryContainer, 0.5f), cs.primary, cs.onPrimaryContainer),
+        Triple(cs.primaryContainer, cs.primary, cs.onPrimaryContainer),
+        Triple(lerp(cs.primaryContainer, cs.primary, 0.22f), cs.primary, cs.onPrimaryContainer),
+        Triple(lerp(cs.primaryContainer, cs.primary, 0.42f), cs.primary, cs.onPrimaryContainer),
+        Triple(lerp(cs.primaryContainer, cs.primary, 0.62f), cs.tertiary, cs.onPrimary),
+        Triple(cs.primary, cs.tertiary, cs.onPrimary),
+        Triple(lerp(cs.primary, cs.tertiary, 0.45f), cs.tertiary, cs.onTertiary),
+        Triple(cs.tertiary, cs.primary, cs.onTertiary),
+        Triple(lerp(cs.tertiary, cs.error, 0.45f), cs.error, cs.onError),
+        Triple(lerp(cs.tertiary, cs.error, 0.78f), cs.tertiary, cs.onError),
+        Triple(cs.error, cs.tertiary, cs.onError),
+    )
+    return raw.map { (fill, accent, ink) ->
+        TileMaterial(
+            fill = fill,
+            accent = accent,
+            ink = ensureLegibleInk(fill, ink),
+        )
+    }
+}
+
+private fun tileIndex(value: Int): Int {
+    val safe = value.coerceAtLeast(2)
+    return (30 - Integer.numberOfLeadingZeros(safe)).coerceIn(0, 15)
+}
+
 @Composable
 fun GameBoard(
-    grid: List<List<Int>>,
+    state: Game2048UiState,
     onSwipe: (Direction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 记录拖动偏移量
-    var dragX by remember { mutableFloatStateOf(0f) }
-    var dragY by remember { mutableFloatStateOf(0f) }
+    val colorScheme = MaterialTheme.colorScheme
+    val isDarkTheme = colorScheme.surface.luminance() < 0.5f
+    val isGlassTheme = LocalSettingsState.current.isGlassAlphaEnabled
 
-    GlassSurface(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .pointerInput(Unit) {
-                detectDragGestures(
-                    onDragStart = {
-                        dragX = 0f
-                        dragY = 0f
-                    },
-                    onDrag = { change, dragAmount ->
-                        change.consume()
-                        dragX += dragAmount.x
-                        dragY += dragAmount.y
-                    },
-                    onDragEnd = {
-                        // 根据累积偏移判断方向
-                        val absX = abs(dragX)
-                        val absY = abs(dragY)
-                        if (absX > MIN_SWIPE_DISTANCE || absY > MIN_SWIPE_DISTANCE) {
-                            val direction = if (absX > absY) {
-                                if (dragX > 0) Direction.Right else Direction.Left
-                            } else {
-                                if (dragY > 0) Direction.Down else Direction.Up
-                            }
-                            onSwipe(direction)
-                        }
-                        dragX = 0f
-                        dragY = 0f
-                    },
-                    onDragCancel = {
-                        dragX = 0f
-                        dragY = 0f
-                    }
+    val atlas = remember {
+        bakeTextGlyphAtlas(
+            glyphs = GLYPH_STRINGS,
+            cols = 4,
+            rows = 4,
+            atlasSizePx = 512,
+        )
+    }
+
+    val materials = remember(colorScheme) { buildTileMaterials(colorScheme) }
+    val currentMaterials by rememberUpdatedState(materials)
+
+    val stagePalette = remember(colorScheme, isDarkTheme, isGlassTheme) {
+        val slotBase = lerp(colorScheme.surfaceContainer, colorScheme.onSurfaceVariant, if (isDarkTheme) 0.22f else 0.14f)
+        GlTileStagePalette(
+            trayColor = colorScheme.surfaceContainer,
+            trayBorderColor = colorScheme.outlineVariant,
+            slotColor = Color(slotBase.red, slotBase.green, slotBase.blue, if (isGlassTheme) 0.62f else 0.85f),
+            gridLineColor = colorScheme.outlineVariant,
+            accentColor = colorScheme.primary,
+            isDarkTheme = isDarkTheme,
+            isGlassTheme = isGlassTheme,
+        )
+    }
+
+    val tiltRad by animateFloatAsState(
+        targetValue = if (state.is3DView) 0.36f else 0.055f,
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "boardCameraTilt",
+    )
+
+    val stageConfig = GlTileStageConfig(
+        cols = state.boardSize,
+        rows = state.boardSize,
+        boardAspect = 1f,
+        tiltRad = tiltRad,
+        yawRad = 0f,
+        trayPadding = 0.06f,
+        trayCornerRadius = 0.085f,
+        trayStyle = 0,
+    )
+
+    val glTiles: List<GlTileSpec> = remember(state.tiles, state.boardSize, materials) {
+        val n = state.boardSize.coerceAtLeast(1)
+        val size = 0.83f / n
+        val mergedTargets = state.tiles.filter { it.isMerged }.map { it.toRow to it.toCol }.toSet()
+
+        state.tiles.map { item ->
+            val fromU = (item.fromCol + 0.5f) / n
+            val fromV = (item.fromRow + 0.5f) / n
+            val toU = (item.toCol + 0.5f) / n
+            val toV = (item.toRow + 0.5f) / n
+            val idx = tileIndex(item.value)
+            val mat = materials[idx]
+            val tier = (idx + 1).coerceAtLeast(1)
+
+            when {
+                item.isMerged -> GlTileSpec(
+                    fromU = fromU,
+                    fromV = fromV,
+                    toU = toU,
+                    toV = toV,
+                    sizeU = size,
+                    sizeV = size,
+                    fromElevation = 0.055f,
+                    toElevation = 0.038f,
+                    fromScale = 0.88f,
+                    toScale = 1.0f,
+                    cornerRadius = 0.20f,
+                    glow = (tier / 11f).coerceIn(0.15f, 0.95f),
+                    specular = 0.55f,
+                    glyphIndex = idx,
+                    durationSeconds = 0.20f,
+                    easeMode = TileEaseMode.SpringPop,
+                    fillColor = mat.fill,
+                    accentColor = mat.accent,
+                    glyphTint = mat.ink,
                 )
-            },
-        style = GlassStyle.Medium,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        borderWidth = 0.dp,
-    ) {
-        // 4×4 网格
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            for (row in grid.indices) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    for (col in grid[row].indices) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            TileView(
-                                value = grid[row][col],
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
+
+                item.isSpawned -> GlTileSpec(
+                    fromU = toU,
+                    fromV = toV,
+                    toU = toU,
+                    toV = toV,
+                    sizeU = size,
+                    sizeV = size,
+                    fromElevation = 0.04f,
+                    toElevation = 0.035f,
+                    fromScale = 0.15f,
+                    toScale = 1.0f,
+                    cornerRadius = 0.20f,
+                    glow = 0f,
+                    specular = 0.45f,
+                    glyphIndex = idx,
+                    delaySeconds = 0.08f,
+                    durationSeconds = 0.16f,
+                    easeMode = TileEaseMode.SpringPop,
+                    fillColor = mat.fill,
+                    accentColor = mat.accent,
+                    glyphTint = mat.ink,
+                )
+
+                else -> {
+                    val isAbsorbedIntoMerge = (item.toRow to item.toCol) in mergedTargets
+                    GlTileSpec(
+                        fromU = fromU,
+                        fromV = fromV,
+                        toU = toU,
+                        toV = toV,
+                        sizeU = size,
+                        sizeV = size,
+                        fromElevation = 0.035f,
+                        toElevation = if (isAbsorbedIntoMerge) 0.028f else 0.035f,
+                        fromScale = 1.0f,
+                        toScale = if (isAbsorbedIntoMerge) 0.72f else 1.0f,
+                        cornerRadius = 0.20f,
+                        glow = if (idx >= 6) 0.08f else 0f,
+                        specular = 0.45f,
+                        glyphIndex = idx,
+                        durationSeconds = 0.135f,
+                        easeMode = TileEaseMode.EaseOut,
+                        fillColor = mat.fill,
+                        accentColor = mat.accent,
+                        glyphTint = mat.ink,
+                    )
                 }
             }
         }
     }
-}
 
+    var rippleEvent by remember { mutableStateOf<GlTileRippleEvent?>(null) }
+    var particleBurst by remember { mutableStateOf<GlTileParticleBurst?>(null) }
+    var impulseEvent by remember { mutableStateOf<GlTileImpulseEvent?>(null) }
+
+    LaunchedEffect(state.moveSeq) {
+        val direction = state.lastDirection
+        if (state.moveSeq == 0 || direction == null) return@LaunchedEffect
+
+        val (tiltX, tiltZ) = when (direction) {
+            Direction.Up -> 0.055f to 0f
+            Direction.Down -> -0.055f to 0f
+            Direction.Left -> 0f to 0.055f
+            Direction.Right -> 0f to -0.055f
+        }
+        impulseEvent = GlTileImpulseEvent(
+            seq = state.moveSeq,
+            tiltX = tiltX,
+            tiltZ = tiltZ,
+        )
+
+        if (state.highestMergedValue > 0 && state.mergedCoords.isNotEmpty()) {
+            val n = state.boardSize.coerceAtLeast(1)
+            val coord = state.mergedCoords.firstOrNull { (r, c) ->
+                state.grid.getOrNull(r)?.getOrNull(c) == state.highestMergedValue
+            } ?: state.mergedCoords.last()
+            val u = (coord.second + 0.5f) / n
+            val v = (coord.first + 0.5f) / n
+            val idx = tileIndex(state.highestMergedValue)
+            val accent = currentMaterials[idx].accent
+
+            rippleEvent = GlTileRippleEvent(
+                seq = state.moveSeq,
+                u = u,
+                v = v,
+                maxRadius = if (state.highestMergedValue >= 2048) 1.35f else 0.62f,
+                color = accent,
+            )
+
+            if (state.highestMergedValue >= 64) {
+                val isCelebration = state.highestMergedValue >= 2048
+                particleBurst = GlTileParticleBurst(
+                    seq = state.moveSeq,
+                    u = u,
+                    v = v,
+                    elevation = 0.06f,
+                    speed = if (isCelebration) 2.1f else 1.2f,
+                    size = if (isCelebration) 14f else 10f,
+                    count = if (isCelebration) 44 else (14 + idx * 2).coerceIn(16, 36),
+                    color = accent,
+                )
+            }
+        }
+    }
+
+    val density = LocalDensity.current
+    val swipeThresholdPx = remember(density) { with(density) { 32.dp.toPx() } }
+    val currentOnSwipe by rememberUpdatedState(onSwipe)
+
+    SoundEffectOnInteraction(enabled = false) {
+        GlTileStage(
+            config = stageConfig,
+            palette = stagePalette,
+            tiles = glTiles,
+            atlas = atlas,
+            rippleEvent = rippleEvent,
+            particleBurst = particleBurst,
+            impulseEvent = impulseEvent,
+            modifier = modifier
+                .aspectRatio(1f)
+                .systemGestureExclusion()
+                .pointerInput(swipeThresholdPx) {
+                    var accumX = 0f
+                    var accumY = 0f
+                    var fired = false
+                    detectDragGestures(
+                        onDragStart = {
+                            accumX = 0f
+                            accumY = 0f
+                            fired = false
+                        },
+                        onDrag = { change, dragAmount ->
+                            if (!fired) {
+                                accumX += dragAmount.x
+                                accumY += dragAmount.y
+                                if (max(abs(accumX), abs(accumY)) >= swipeThresholdPx) {
+                                    val direction = if (abs(accumX) > abs(accumY)) {
+                                        if (accumX > 0f) Direction.Right else Direction.Left
+                                    } else {
+                                        if (accumY > 0f) Direction.Down else Direction.Up
+                                    }
+                                    fired = true
+                                    currentOnSwipe(direction)
+                                }
+                            }
+                            change.consume()
+                        },
+                        onDragEnd = {
+                            accumX = 0f
+                            accumY = 0f
+                            fired = false
+                        },
+                        onDragCancel = {
+                            accumX = 0f
+                            accumY = 0f
+                            fired = false
+                        },
+                    )
+                },
+        )
+    }
+}

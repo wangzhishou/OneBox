@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">Arka plan müziği</string>
     <string name="sudoku_settings_bgm_sub">Rahatlatıcı arka plan müziği</string>
     <string name="sudoku_cancel">İptal</string>
+
+    <string name="sudoku_notes">Notlar</string>
+    <string name="sudoku_notes_on">Not modu açık</string>
+    <string name="sudoku_notes_off">Not modu kapalı</string>
+    <string name="sudoku_remaining_count">%1$d kaldı</string>
 </resources>

@@ -48,4 +48,6 @@
     <string name="snake_classic_game">@string/snake_mode_classic</string>
     <string name="snake_arena">Wieczna uczta</string>
     <string name="snake_arena_hint">Przeciągnij, aby skręcić. Zjadaj mniejsze węże i unikaj większych. Stuknij dwa razy, aby przyspieszyć.</string>
+    <string name="snake_radar_label">Radar areny</string>
+    <string name="snake_keyboard_hint">Klawiatura: WASD lub strzałki do sterowania · Spacja do przyspieszenia · P lub Esc do pauzy</string>
 </resources>

@@ -22,19 +22,22 @@ package com.wanbaohe.minesweeper.component
 import android.graphics.Bitmap
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
-import com.shifenmiao.base.audio.NetworkAudioPlayer
+import com.tencent.mmkv.MMKV
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
-import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
+import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.minesweeper.logic.BOARD_COLS
 import com.wanbaohe.minesweeper.logic.BOARD_ROWS_DEFAULT
+import com.wanbaohe.minesweeper.logic.BoardDimensions
 import com.wanbaohe.minesweeper.logic.Cell
 import com.wanbaohe.minesweeper.logic.GameState
-import com.wanbaohe.minesweeper.logic.MINE_DENSITY
+import com.wanbaohe.minesweeper.logic.MinesweeperDifficulty
+import com.wanbaohe.minesweeper.logic.adaptiveBoardDimensions
+import com.wanbaohe.minesweeper.logic.resolvePresetDimensions
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -44,114 +47,135 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.random.Random
 
 class MinesweeperComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
     dispatchersHolder: DispatchersHolder,
-    private val audioPlayer: NetworkAudioPlayer,
     private val shareProvider: ImageShareProvider<Bitmap>,
 ) : BaseComponent(dispatchersHolder, componentContext) {
+
+    private val mmkv: MMKV by lazy { MMKV.mmkvWithID(MMKV_ID) }
 
     private val _uiState = MutableStateFlow(MinesweeperUiState())
     val uiState = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
-
-    /** 当前局的行数。由界面按屏幕比例算好后送来, 见 [applyBoardRows]。 */
-    private var rowCount = BOARD_ROWS_DEFAULT
-
-    companion object {
-        /**
-         * 音效托管在 R2(bucket onebox-images 的 audio/minesweeper/ 路径),
-         * 国内海外同地址。合成脚本与源文件见 onebox-doc/audio/minesweeper/。
-         */
-        private const val SOUND_BASE = "https://images.oneboxable.com/audio/minesweeper"
-        private const val SOUND_BGM = "$SOUND_BASE/bgm.ogg"
-        private const val SOUND_REVEAL = "$SOUND_BASE/reveal.ogg"
-        private const val SOUND_CASCADE = "$SOUND_BASE/cascade.ogg"
-        private const val SOUND_FLAG = "$SOUND_BASE/flag.ogg"
-        private const val SOUND_UNFLAG = "$SOUND_BASE/unflag.ogg"
-        private const val SOUND_EXPLODE = "$SOUND_BASE/explode.ogg"
-        private const val SOUND_WIN = "$SOUND_BASE/win.ogg"
-
-        private val ALL_SOUNDS = listOf(
-            SOUND_BGM, SOUND_REVEAL, SOUND_CASCADE, SOUND_FLAG,
-            SOUND_UNFLAG, SOUND_EXPLODE, SOUND_WIN,
-        )
-
-        /** 一次点开超过这么多格就换成"连开一片"的音效 */
-        private const val CASCADE_THRESHOLD = 3
-    }
+    private var eventSeq = 0
+    private var layoutCols = BOARD_COLS
+    private var layoutRows = BOARD_ROWS_DEFAULT
+    private var layoutMines = (BOARD_COLS * BOARD_ROWS_DEFAULT * 0.153f).toInt()
+    private var currentGameMines = layoutMines
+    private var lastAdaptiveDimensions = BoardDimensions(BOARD_COLS, BOARD_ROWS_DEFAULT, currentGameMines)
+    private var isWideLandscape = false
 
     init {
-        resetGame()
-        // 后台预热音效(下载到本地缓存), 首次触发时基本已就绪, 不会有网络延迟
-        componentScope.launch {
-            ALL_SOUNDS.forEach { url -> audioPlayer.warmUp(url) }
-        }
+        val soundEnabled = runCatching { mmkv.decodeBool(KEY_SOUND_ENABLED, true) }.getOrDefault(true)
+        val is3DView = runCatching { mmkv.decodeBool(KEY_IS_3D_VIEW, false) }.getOrDefault(false)
+        val difficulty = runCatching {
+            mmkv.decodeString(KEY_DIFFICULTY, null)
+                ?.let { MinesweeperDifficulty.valueOf(it) }
+        }.getOrNull() ?: MinesweeperDifficulty.ADAPTIVE
+        val bestTimes = MinesweeperDifficulty.entries.associateWith { d ->
+            runCatching { mmkv.decodeInt(bestKey(d), 0) }.getOrDefault(0)
+        }.filterValues { it > 0 }
+
         componentContext.lifecycle.doOnDestroy {
             timerJob?.cancel()
-            audioPlayer.stopBackground()
-            audioPlayer.stopEffect()
+        }
+
+        resetGame(difficulty = difficulty, emitEvent = false)
+        _uiState.update {
+            it.copy(
+                soundEnabled = soundEnabled,
+                is3DView = is3DView,
+                bestSeconds = bestTimes
+            )
         }
     }
 
-    /**
-     * 界面把"当前屏幕能塞几行"算好后传进来。
-     * 只在还没开局([GameState.INITIAL])时立刻重开 —— 玩到一半转屏不应该把进度清掉,
-     * 那一局维持原样, 下一局才会用上新行数。
-     */
-    fun applyBoardRows(rows: Int) {
-        if (rows <= 0 || rows == rowCount) return
-        rowCount = rows
-        if (_uiState.value.gameState == GameState.INITIAL) {
+    fun applyAdaptiveLayout(
+        slotWidthDp: Float,
+        slotHeightDp: Float,
+        wideLandscape: Boolean
+    ) {
+        isWideLandscape = wideLandscape
+        lastAdaptiveDimensions = adaptiveBoardDimensions(slotWidthDp, slotHeightDp, wideLandscape)
+        val target = dimensionsFor(_uiState.value.difficulty)
+        applyLayout(target)
+    }
+
+    private fun dimensionsFor(difficulty: MinesweeperDifficulty): BoardDimensions =
+        if (difficulty == MinesweeperDifficulty.ADAPTIVE) {
+            lastAdaptiveDimensions
+        } else {
+            resolvePresetDimensions(difficulty, isWideLandscape)
+        }
+
+    private fun applyLayout(target: BoardDimensions) {
+        val sizeChanged = layoutCols != target.cols || layoutRows != target.rows || layoutMines != target.totalMines
+        layoutCols = target.cols
+        layoutRows = target.rows
+        layoutMines = target.totalMines
+        if (sizeChanged && _uiState.value.gameState == GameState.INITIAL) {
             resetGame()
         }
     }
 
+    fun setDifficulty(difficulty: MinesweeperDifficulty) {
+        if (_uiState.value.difficulty == difficulty) return
+        runCatching { mmkv.encode(KEY_DIFFICULTY, difficulty.name) }
+        resetGame(difficulty = difficulty, emitEvent = true)
+    }
+
     fun resetGame() {
+        resetGame(difficulty = _uiState.value.difficulty, emitEvent = true)
+    }
+
+    private fun resetGame(difficulty: MinesweeperDifficulty, emitEvent: Boolean) {
         timerJob?.cancel()
         timerJob = null
-        val board = List(rowCount) { r ->
-            List(BOARD_COLS) { c ->
-                Cell(row = r, col = c)
-            }
+        val dims = dimensionsFor(difficulty)
+        layoutCols = dims.cols
+        layoutRows = dims.rows
+        layoutMines = dims.totalMines
+        currentGameMines = dims.totalMines
+        val board = List(dims.rows) { r ->
+            List(dims.cols) { c -> Cell(row = r, col = c) }
         }
-        _uiState.update {
-            it.copy(
+        val resetEvent = if (emitEvent) MinesweeperEvent.Reset(nextSeq()) else null
+        _uiState.update { current ->
+            current.copy(
                 board = board,
                 gameState = GameState.INITIAL,
                 timer = 0,
-                minesLeft = totalMines(rowCount)
+                minesLeft = dims.totalMines,
+                totalMines = dims.totalMines,
+                difficulty = difficulty,
+                newRecord = false,
+                lastEvent = resetEvent
             )
-        }
-        // 开新局时 BGM 重来一轮(同 URL 循环播放期间不会重启, 先停再起)
-        if (_uiState.value.soundEnabled) {
-            audioPlayer.stopBackground()
-            playSound(SOUND_BGM, isBackground = true)
         }
     }
 
-    /** 切换"挖雷 / 插旗"模式。插旗模式下单击即插旗, 不必再考验长按手感。 */
     fun toggleFlagMode() {
         _uiState.update { it.copy(flagMode = !it.flagMode) }
     }
 
-    /** 总音量开关: 关掉时同时停掉 BGM。 */
     fun toggleSound() {
         val enabled = !_uiState.value.soundEnabled
+        runCatching { mmkv.encode(KEY_SOUND_ENABLED, enabled) }
         _uiState.update { it.copy(soundEnabled = enabled) }
-        if (enabled) {
-            playSound(SOUND_BGM, isBackground = true)
-        } else {
-            audioPlayer.stopBackground()
-            audioPlayer.stopEffect()
-        }
     }
 
-    /** 把棋盘截图发出去(系统分享面板)。棋盘以外的内容不进图。 */
+    fun toggle3DView() {
+        val enabled = !_uiState.value.is3DView
+        runCatching { mmkv.encode(KEY_IS_3D_VIEW, enabled) }
+        _uiState.update { it.copy(is3DView = enabled) }
+    }
+
     fun shareBitmap(bitmap: Bitmap, onComplete: () -> Unit = {}) {
         componentScope.launch {
             runCatching {
@@ -168,223 +192,272 @@ class MinesweeperComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 该行数对应的雷数。密度固定, 所以行数随机型变化时难度不跟着漂。 */
-    private fun totalMines(rows: Int): Int =
-        (rows * BOARD_COLS * MINE_DENSITY).toInt().coerceAtLeast(1)
-
-    private fun placeMinesAndCalculateNeighbors(firstClickR: Int, firstClickC: Int) {
-        val rows = _uiState.value.board.size
-        val cols = BOARD_COLS
-        val mines = totalMines(rows)
-
-        val board = _uiState.value.board.map { it.toMutableList() }.toMutableList()
-        var minesPlaced = 0
-
-        // 首点及其周围一圈留空, 保证第一步永远点得开
-        while (minesPlaced < mines) {
-            val r = Random.nextInt(rows)
-            val c = Random.nextInt(cols)
-            if (Math.abs(r - firstClickR) <= 1 && Math.abs(c - firstClickC) <= 1) continue
-            if (!board[r][c].isMine) {
-                board[r][c] = board[r][c].copy(isMine = true)
-                minesPlaced++
-            }
-        }
-
-        for (r in 0 until rows) {
-            for (c in 0 until cols) {
-                if (board[r][c].isMine) continue
-                var count = 0
-                for (dr in -1..1) {
-                    for (dc in -1..1) {
-                        val nr = r + dr
-                        val nc = c + dc
-                        if (nr in 0 until rows && nc in 0 until cols && board[nr][nc].isMine) {
-                            count++
-                        }
-                    }
-                }
-                board[r][c] = board[r][c].copy(neighborMines = count)
-            }
-        }
-
-        _uiState.update { it.copy(board = board) }
-    }
-
-    /**
-     * 单击一格。
-     *
-     * 交互约定(见 MinesweeperScreen 的说明):
-     * - 未翻开的格子: 挖雷模式 = 翻开, 插旗模式 = 插旗/取消旗
-     * - 已翻开的数字: 周围旗数够了就"和弦"展开一圈
-     */
     fun onCellClicked(r: Int, c: Int) {
         val state = _uiState.value
         if (state.gameState == GameState.WON || state.gameState == GameState.LOST) return
+        val rows = state.board.size
+        if (r !in 0 until rows) return
+        val cols = state.board[0].size
+        if (c !in 0 until cols) return
 
-        val board = state.board.map { it.toMutableList() }.toMutableList()
-        val cell = board[r][c]
+        val board = copyBoardForAction(state.board)
 
-        if (cell.isRevealed) {
-            if (cell.neighborMines > 0 && countNeighborFlags(board, r, c) == cell.neighborMines) {
-                chordReveal(board, r, c)
+        if (board[r][c].isRevealed) {
+            if (board[r][c].neighborMines > 0 && countNeighborFlags(board, r, c) == board[r][c].neighborMines) {
+                val seeds = neighborPositions(r, c, rows, cols).filter { (nr, nc) ->
+                    val n = board[nr][nc]
+                    !n.isRevealed && !n.isFlagged
+                }
+                if (seeds.isEmpty()) return
+                val fatal = seeds.firstOrNull { (nr, nc) -> board[nr][nc].isMine }
+                if (fatal != null) {
+                    performDetonation(board, fatal.first, fatal.second)
+                    return
+                }
+                val count = floodReveal(board, seeds, initialOrder = 1)
+                if (count > 0) {
+                    commitReveal(board, r, c, count, gameBecamePlaying = false)
+                }
             }
             return
         }
 
-        // 插旗模式下单击就是插旗, 不再考验长按的手感
         if (state.flagMode) {
-            toggleFlag(board, r, c)
+            performFlagToggle(board, r, c)
             return
         }
-        // 挖雷模式点旗子不响应, 免得手一抖把标记挖了
-        if (cell.isFlagged) return
+        if (board[r][c].isFlagged) return
 
-        revealFrom(board, r, c)
+        val startedNow = state.gameState == GameState.INITIAL
+        val playableBoard = if (startedNow) {
+            placeMinesAndCalculateNeighbors(board, r, c, state.totalMines)
+        } else {
+            board
+        }
+        if (playableBoard[r][c].isMine) {
+            performDetonation(playableBoard, r, c)
+            return
+        }
+        val count = floodReveal(playableBoard, listOf(r to c), initialOrder = 0)
+        commitReveal(playableBoard, r, c, count, gameBecamePlaying = startedNow)
     }
 
-    /** 长按一格: 无论当前什么模式, 一律插旗/取消旗。 */
     fun onCellLongClicked(r: Int, c: Int) {
         val state = _uiState.value
         if (state.gameState == GameState.WON || state.gameState == GameState.LOST) return
-
+        val rows = state.board.size
+        if (r !in 0 until rows) return
+        val cols = state.board.firstOrNull()?.size ?: return
+        if (c !in 0 until cols || state.board[r][c].isRevealed) return
         val board = state.board.map { it.toMutableList() }.toMutableList()
-        if (board[r][c].isRevealed) return
-        toggleFlag(board, r, c)
+        performFlagToggle(board, r, c)
     }
 
-    /** 从 (r,c) 开始翻开。首点才布雷, 之后计算胜负并出声。 */
-    private fun revealFrom(board: MutableList<MutableList<Cell>>, r: Int, c: Int) {
-        if (_uiState.value.gameState == GameState.INITIAL) {
-            placeMinesAndCalculateNeighbors(r, c)
-            _uiState.update { it.copy(gameState = GameState.PLAYING) }
-            startTimer()
-            // 布雷后 board 内容变了, 重新取一份再继续
-            val fresh = _uiState.value.board.map { it.toMutableList() }.toMutableList()
-            board.clear()
-            board.addAll(fresh)
+    private fun commitReveal(
+        board: MutableList<MutableList<Cell>>,
+        originR: Int,
+        originC: Int,
+        count: Int,
+        gameBecamePlaying: Boolean
+    ) {
+        val won = checkWin(board)
+        if (gameBecamePlaying) startTimer()
+
+        if (won) {
+            for (r in board.indices) {
+                for (c in board[r].indices) {
+                    val cell = board[r][c]
+                    if (cell.isMine && !cell.isFlagged) {
+                        board[r][c] = cell.copy(isFlagged = true)
+                    }
+                }
+            }
         }
 
-        if (board[r][c].isMine) {
-            revealAllMines(board)
-            _uiState.update { it.copy(board = board, gameState = GameState.LOST) }
+        val immutableBoard = board.map { it.toList() }
+        if (won) {
             timerJob?.cancel()
-            audioPlayer.stopBackground()
-            playSound(SOUND_EXPLODE)
-            return
+            timerJob = null
+            val difficulty = _uiState.value.difficulty
+            val elapsed = _uiState.value.timer.coerceAtLeast(1)
+            val previousBest = _uiState.value.bestSeconds[difficulty]
+            val isNewBest = previousBest == null || elapsed < previousBest
+            val updatedBest = if (isNewBest) {
+                runCatching { mmkv.encode(bestKey(difficulty), elapsed) }
+                _uiState.value.bestSeconds + (difficulty to elapsed)
+            } else {
+                _uiState.value.bestSeconds
+            }
+            _uiState.update { current ->
+                current.copy(
+                    board = immutableBoard,
+                    gameState = GameState.WON,
+                    minesLeft = 0,
+                    bestSeconds = updatedBest,
+                    newRecord = isNewBest,
+                    lastEvent = MinesweeperEvent.Win(nextSeq())
+                )
+            }
+            ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
+        } else {
+            val revealEvent = MinesweeperEvent.Reveal(nextSeq(), originR, originC, count)
+            _uiState.update { current ->
+                current.copy(
+                    board = immutableBoard,
+                    gameState = GameState.PLAYING,
+                    lastEvent = revealEvent
+                )
+            }
         }
-
-        val revealed = revealEmptyCells(board, r, c)
-        if (revealed > CASCADE_THRESHOLD) playSound(SOUND_CASCADE) else playSound(SOUND_REVEAL)
-
-        if (checkWin(board)) {
-            finishAsWon(board)
-            return
-        }
-        _uiState.update { it.copy(board = board, gameState = GameState.PLAYING) }
     }
 
-    /**
-     * 和弦展开: 数字周围的旗数已够, 把剩余未标记的邻格一次全翻开。
-     * 旗插错了就会踩雷, 这是标准扫雷规则, 不是 bug。
-     */
-    private fun chordReveal(board: MutableList<MutableList<Cell>>, r: Int, c: Int) {
-        var revealed = 0
-        var hitMine = false
+    private fun performDetonation(
+        board: MutableList<MutableList<Cell>>,
+        detRow: Int,
+        detCol: Int
+    ) {
+        timerJob?.cancel()
+        timerJob = null
+        for (r in board.indices) {
+            for (c in board[r].indices) {
+                val cell = board[r][c]
+                when {
+                    cell.isMine -> board[r][c] = cell.copy(
+                        isRevealed = true,
+                        isDetonatedMine = r == detRow && c == detCol,
+                        revealWaveOrder = maxOf(abs(r - detRow), abs(c - detCol))
+                    )
+                    cell.isFlagged -> board[r][c] = cell.copy(
+                        isWrongFlag = true,
+                        revealWaveOrder = -1
+                    )
+                    else -> board[r][c] = cell.copy(revealWaveOrder = -1)
+                }
+            }
+        }
+        val immutableBoard = board.map { it.toList() }
+        _uiState.update { current ->
+            current.copy(
+                board = immutableBoard,
+                gameState = GameState.LOST,
+                lastEvent = MinesweeperEvent.Explode(nextSeq(), detRow, detCol)
+            )
+        }
+    }
+
+    private fun performFlagToggle(
+        board: MutableList<MutableList<Cell>>,
+        r: Int,
+        c: Int
+    ) {
+        val cell = board[r][c]
+        if (cell.isRevealed) return
+        val placed = !cell.isFlagged
+        board[r][c] = cell.copy(isFlagged = placed, revealWaveOrder = -1)
+        val flags = board.sumOf { row -> row.count { it.isFlagged } }
+        val minesLeft = (currentGameMines - flags).coerceAtLeast(0)
+        val flagEvent = MinesweeperEvent.Flag(nextSeq(), r, c, placed)
+        _uiState.update { current ->
+            current.copy(
+                board = board.map { it.toList() },
+                minesLeft = minesLeft,
+                lastEvent = flagEvent
+            )
+        }
+    }
+
+    private fun copyBoardForAction(source: List<List<Cell>>): MutableList<MutableList<Cell>> =
+        source.map { row -> row.map { it.copy(revealWaveOrder = -1) }.toMutableList() }.toMutableList()
+
+    private fun placeMinesAndCalculateNeighbors(
+        source: MutableList<MutableList<Cell>>,
+        firstR: Int,
+        firstC: Int,
+        mineCount: Int
+    ): MutableList<MutableList<Cell>> {
+        val rows = source.size
+        val cols = source[0].size
+        val indices = (0 until rows * cols).toMutableList().apply { shuffle(Random) }
+
+        val preferred = indices.filter { idx ->
+            val r = idx / cols
+            val c = idx % cols
+            abs(r - firstR) > 1 || abs(c - firstC) > 1
+        }
+        val relaxed = indices.filter { idx ->
+            val r = idx / cols
+            val c = idx % cols
+            !(r == firstR && c == firstC)
+        }
+        val chosen = (preferred + relaxed).distinct().take(mineCount)
+
+        val board = source.map { row -> row.toMutableList() }.toMutableList()
+        for (idx in chosen) {
+            val r = idx / cols
+            val c = idx % cols
+            board[r][c] = board[r][c].copy(isMine = true)
+        }
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                if (board[r][c].isMine) continue
+                val count = neighborPositions(r, c, rows, cols).count { (nr, nc) -> board[nr][nc].isMine }
+                board[r][c] = board[r][c].copy(neighborMines = count)
+            }
+        }
+        return board
+    }
+
+    private fun floodReveal(
+        board: MutableList<MutableList<Cell>>,
+        seeds: List<Pair<Int, Int>>,
+        initialOrder: Int
+    ): Int {
+        val rows = board.size
+        val cols = board[0].size
+        val orders = HashMap<Int, Int>()
+        val queue = ArrayDeque<Pair<Int, Int>>()
+
+        for ((r, c) in seeds) {
+            val cell = board[r][c]
+            if (cell.isRevealed || cell.isFlagged || cell.isMine) continue
+            board[r][c] = cell.copy(isRevealed = true, revealWaveOrder = initialOrder)
+            orders[r * cols + c] = initialOrder
+            if (cell.neighborMines == 0) queue.add(r to c)
+        }
+
+        var count = orders.size
+        while (queue.isNotEmpty()) {
+            val (cr, cc) = queue.removeFirst()
+            val nextOrder = (orders[cr * cols + cc] ?: initialOrder) + 1
+            for ((nr, nc) in neighborPositions(cr, cc, rows, cols)) {
+                val neighbor = board[nr][nc]
+                if (neighbor.isRevealed || neighbor.isFlagged || neighbor.isMine) continue
+                board[nr][nc] = neighbor.copy(isRevealed = true, revealWaveOrder = nextOrder)
+                orders[nr * cols + nc] = nextOrder
+                count++
+                if (neighbor.neighborMines == 0) queue.add(nr to nc)
+            }
+        }
+        return count
+    }
+
+    private fun neighborPositions(r: Int, c: Int, rows: Int, cols: Int): List<Pair<Int, Int>> {
+        val list = ArrayList<Pair<Int, Int>>(8)
         for (dr in -1..1) {
             for (dc in -1..1) {
                 if (dr == 0 && dc == 0) continue
                 val nr = r + dr
                 val nc = c + dc
-                if (nr !in board.indices || nc !in board[0].indices) continue
-                val neighbor = board[nr][nc]
-                if (neighbor.isRevealed || neighbor.isFlagged) continue
-                if (neighbor.isMine) {
-                    hitMine = true
-                    continue
-                }
-                revealed += revealEmptyCells(board, nr, nc)
+                if (nr in 0 until rows && nc in 0 until cols) list.add(nr to nc)
             }
         }
-
-        if (hitMine) {
-            revealAllMines(board)
-            _uiState.update { it.copy(board = board, gameState = GameState.LOST) }
-            timerJob?.cancel()
-            audioPlayer.stopBackground()
-            playSound(SOUND_EXPLODE)
-            return
-        }
-
-        if (revealed > 0) {
-            if (revealed > CASCADE_THRESHOLD) playSound(SOUND_CASCADE) else playSound(SOUND_REVEAL)
-        }
-        if (checkWin(board)) {
-            finishAsWon(board)
-            return
-        }
-        _uiState.update { it.copy(board = board) }
-    }
-
-    /** 清盘:停表停背景音、翻到胜利态、出声,并上报一次「通关」成功时刻(应用内评分弹层用) */
-    private fun finishAsWon(board: MutableList<MutableList<Cell>>) {
-        timerJob?.cancel()
-        audioPlayer.stopBackground()
-        _uiState.update { it.copy(board = board, gameState = GameState.WON) }
-        playSound(SOUND_WIN)
-        ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
-    }
-
-    private fun toggleFlag(board: MutableList<MutableList<Cell>>, r: Int, c: Int) {
-        val cell = board[r][c]
-        val nextFlagged = !cell.isFlagged
-        board[r][c] = cell.copy(isFlagged = nextFlagged)
-        val minesLeft = _uiState.value.minesLeft + if (nextFlagged) -1 else 1
-        _uiState.update { it.copy(board = board, minesLeft = minesLeft) }
-        playSound(if (nextFlagged) SOUND_FLAG else SOUND_UNFLAG)
+        return list
     }
 
     private fun countNeighborFlags(board: List<List<Cell>>, r: Int, c: Int): Int {
-        var count = 0
-        for (dr in -1..1) {
-            for (dc in -1..1) {
-                if (dr == 0 && dc == 0) continue
-                val nr = r + dr
-                val nc = c + dc
-                if (nr in board.indices && nc in board[0].indices && board[nr][nc].isFlagged) {
-                    count++
-                }
-            }
-        }
-        return count
-    }
-
-    /** 翻开 (r,c), 空白则递归扩散。返回本次新翻开的格子数。 */
-    private fun revealEmptyCells(board: MutableList<MutableList<Cell>>, r: Int, c: Int): Int {
-        if (r !in 0 until board.size || c !in 0 until board[0].size) return 0
-        if (board[r][c].isRevealed || board[r][c].isFlagged || board[r][c].isMine) return 0
-
-        board[r][c] = board[r][c].copy(isRevealed = true)
-        var count = 1
-
-        if (board[r][c].neighborMines == 0) {
-            for (dr in -1..1) {
-                for (dc in -1..1) {
-                    if (dr != 0 || dc != 0) count += revealEmptyCells(board, r + dr, c + dc)
-                }
-            }
-        }
-        return count
-    }
-
-    private fun revealAllMines(board: MutableList<MutableList<Cell>>) {
-        for (r in board.indices) {
-            for (c in board[r].indices) {
-                if (board[r][c].isMine) {
-                    board[r][c] = board[r][c].copy(isRevealed = true)
-                }
-            }
-        }
+        val rows = board.size
+        val cols = board[0].size
+        return neighborPositions(r, c, rows, cols).count { (nr, nc) -> board[nr][nc].isFlagged }
     }
 
     private fun checkWin(board: List<List<Cell>>): Boolean {
@@ -407,19 +480,10 @@ class MinesweeperComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 播放音效。短音效用 [NetworkAudioPlayer.playEffect](同 URL 已缓存, 秒开);
-     * BGM 用 [NetworkAudioPlayer.playBackground](循环, 同 URL 播放中不重启)。
-     * 播放失败静默吞掉, 网络问题不该影响游戏本身。
-     */
-    private fun playSound(url: String, isBackground: Boolean = false) {
-        if (!_uiState.value.soundEnabled) return
-        componentScope.launch {
-            runCatching {
-                if (isBackground) audioPlayer.playBackground(url) else audioPlayer.playEffect(url)
-            }
-        }
-    }
+    private fun nextSeq(): Int = ++eventSeq
+
+    private fun bestKey(difficulty: MinesweeperDifficulty): String =
+        "${KEY_BEST_PREFIX}_${difficulty.name}"
 
     @AssistedFactory
     interface Factory {
@@ -427,5 +491,13 @@ class MinesweeperComponent @AssistedInject internal constructor(
             componentContext: ComponentContext,
             onGoBack: () -> Unit
         ): MinesweeperComponent
+    }
+
+    private companion object {
+        const val MMKV_ID = "minesweeper"
+        const val KEY_DIFFICULTY = "difficulty"
+        const val KEY_SOUND_ENABLED = "sound_enabled"
+        const val KEY_IS_3D_VIEW = "is_3d_view"
+        const val KEY_BEST_PREFIX = "best_seconds"
     }
 }

@@ -82,4 +82,9 @@
     <string name="sudoku_timer_start">開始計時</string>
     <string name="sudoku_title">數獨</string>
     <string name="sudoku_undo">復原</string>
+
+    <string name="sudoku_notes">候選筆記</string>
+    <string name="sudoku_notes_on">筆記模式已開啟</string>
+    <string name="sudoku_notes_off">筆記模式已關閉</string>
+    <string name="sudoku_remaining_count">剩餘 %1$d</string>
 </resources>

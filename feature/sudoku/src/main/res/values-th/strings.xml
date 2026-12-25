@@ -63,4 +63,9 @@
     <string name="sudoku_settings_bgm">เพลงประกอบ</string>
     <string name="sudoku_settings_bgm_sub">เพลงพื้นหลังผ่อนคลาย</string>
     <string name="sudoku_cancel">ยกเลิก</string>
+
+    <string name="sudoku_notes">บันทึก</string>
+    <string name="sudoku_notes_on">เปิดโหมดบันทึก</string>
+    <string name="sudoku_notes_off">ปิดโหมดบันทึก</string>
+    <string name="sudoku_remaining_count">เหลือ %1$d</string>
 </resources>

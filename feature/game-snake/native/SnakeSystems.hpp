@@ -18,6 +18,19 @@ void handlePointerUp(EngineContext& context);
 void rebuildOccupancy(SnakeState& gameState);
 bool spawnFood(SnakeState& gameState);
 void spawnBonusFood(SnakeState& gameState);
+float headStereoPan(const SnakeState& gameState);
+void emitTone(
+    EngineContext& context,
+    const SnakeState& gameState,
+    float freq,
+    float amp,
+    float duration,
+    float endFreq = 0.0F,
+    float pan = 0.0F,
+    AudioTimbre timbre = AudioTimbre::Bell
+);
+void fadeSnakeAudio(EngineContext& context);
+
 void reviveSnake(EngineContext& context);
 void applyPalette(EngineContext& context);
 void syncRenderEntities(EngineContext& context);

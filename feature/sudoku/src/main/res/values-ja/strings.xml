@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">BGM</string>
     <string name="sudoku_settings_bgm_sub">癒しのBGM</string>
     <string name="sudoku_cancel">キャンセル</string>
+
+    <string name="sudoku_notes">メモ</string>
+    <string name="sudoku_notes_on">メモモードオン</string>
+    <string name="sudoku_notes_off">メモモードオフ</string>
+    <string name="sudoku_remaining_count">残り %1$d</string>
 </resources>

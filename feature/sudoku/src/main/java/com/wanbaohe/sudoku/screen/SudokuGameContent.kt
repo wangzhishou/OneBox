@@ -6,42 +6,45 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.sudoku.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,42 +53,85 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Lightbulb
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBackspace
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGrid4x4
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSingleEdit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.common.game.GameAdaptiveStage
+import com.wanbaohe.common.game.transparentGameTopBarColors
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.engine.android.tilestage.GlTileParticleBurst
+import com.wanbaohe.engine.android.tilestage.GlTileRippleEvent
+import com.wanbaohe.engine.android.tilestage.GlTileSpec
+import com.wanbaohe.engine.android.tilestage.GlTileStage
+import com.wanbaohe.engine.android.tilestage.GlTileStageConfig
+import com.wanbaohe.engine.android.tilestage.GlTileStagePalette
+import com.wanbaohe.engine.android.tilestage.TileStageCameraProjection
 import com.wanbaohe.sudoku.R
 import com.wanbaohe.sudoku.component.SudokuComponent
+import com.wanbaohe.sudoku.component.SudokuFeedbackEvent
 import com.wanbaohe.sudoku.component.SudokuUiState
 import com.wanbaohe.sudoku.data.SudokuTimerMode
 import com.wanbaohe.sudoku.logic.SudokuEngine
+import kotlin.math.roundToInt
+
+private const val BOARD_TILT_RAD = 0.03f
+
+private val STAGE_CONFIG = GlTileStageConfig(
+    cols = 9,
+    rows = 9,
+    boardAspect = 1f,
+    tiltRad = BOARD_TILT_RAD,
+    yawRad = 0f,
+    trayPadding = 0.035f,
+    trayCornerRadius = 0.06f,
+    trayStyle = 1
+)
+
+private val GOLDEN_CAUSTIC = Color(0xFFFFD54F)
 
 /**
- * 核心层: 对局页。顶栏右侧 = 提示/撤销/溢出菜单;
- * 9×9 棋盘 + 信息行三卡(难度/已填/用时) + 两行数字键盘。
- *
- * 棋盘格子的层级全部交给 GlassStyle 阶梯, 容器色只带色调; 信息卡与键盘走精选卡
- * 那套彩色玻璃 + 自动可读文字色, 不再用 surface 平涂。
+ * 对局页: 透明顶栏 + GameAdaptiveStage(手机竖屏三段式 / Pad 横屏左盘右工作室台)。
  */
 @Composable
 fun SudokuGameContent(
@@ -93,18 +139,24 @@ fun SudokuGameContent(
     bottomInset: Dp = 0.dp
 ) {
     val state by component.uiState.collectAsState()
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+    }
 
     BaseScreen(
         modifier = Modifier.padding(bottom = bottomInset),
         title = stringResource(R.string.sudoku_title),
         onGoBack = component::onTabBack,
+        colors = transparentGameTopBarColors(),
         actions = {
             GlassIconButton(
                 onClick = component::onHint,
                 enabled = state.settings.hintEnabled
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Lightbulb,
+                    imageVector = Icons.Outlined.LineAutoFix,
                     contentDescription = stringResource(R.string.sudoku_hint)
                 )
             }
@@ -120,32 +172,135 @@ fun SudokuGameContent(
             GameOverflowMenu(component = component)
         }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = OneBoxDesignSystem.screenPadding)
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWideLandscape = maxWidth >= 560.dp && maxWidth > maxHeight
 
-            SudokuBoard(
-                state = state,
-                onCellClick = component::onCellSelected,
+            GameAdaptiveStage(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
+                    .focusRequester(focusRequester)
+                    .onPreviewKeyEvent { event -> handleSudokuKey(event, component) }
+                    .focusable(),
+                header = {
+                    if (isWideLandscape) {
+                        StudioDeckWidth {
+                            InfoRow(state = state, onTimeCardClick = component::onTimeCardClick)
+                        }
+                    } else {
+                        InfoRow(state = state, onTimeCardClick = component::onTimeCardClick)
+                    }
+                },
+                companionContent = {
+                    if (isWideLandscape) {
+                        StudioDeckWidth(modifier = Modifier.fillMaxSize()) {
+                            Column(
+                                modifier = Modifier.align(Alignment.Center),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                StudioToolBar(state = state, component = component)
+                                Text(
+                                    text = "1–9  ·  N  ·  ⌫  ·  ↑ ↓ ← →  ·  Z  ·  H",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+                },
+                controls = {
+                    if (isWideLandscape) {
+                        StudioDeckWidth {
+                            PadStudioDeck(state = state, component = component)
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StudioToolBar(state = state, component = component)
+                            PhoneNumberPad(state = state, component = component)
+                        }
+                    }
+                },
+                board = {
+                    SudokuBoard(
+                        state = state,
+                        onCellClick = component::onCellSelected,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             )
-
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing))
-
-            InfoRow(state = state, onTimeCardClick = component::onTimeCardClick)
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            NumberPad(state = state, component = component)
-
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing))
         }
     }
+}
+
+@Composable
+private fun StudioDeckWidth(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(modifier = Modifier.widthIn(max = 340.dp).fillMaxWidth()) {
+            content()
+        }
+    }
+}
+
+private fun handleSudokuKey(
+    event: androidx.compose.ui.input.key.KeyEvent,
+    component: SudokuComponent
+): Boolean {
+    if (event.type != KeyEventType.KeyDown) return false
+    return when (event.key) {
+        Key.DirectionUp -> {
+            component.onMoveSelection(-1, 0)
+            true
+        }
+        Key.DirectionDown -> {
+            component.onMoveSelection(1, 0)
+            true
+        }
+        Key.DirectionLeft -> {
+            component.onMoveSelection(0, -1)
+            true
+        }
+        Key.DirectionRight -> {
+            component.onMoveSelection(0, 1)
+            true
+        }
+        Key.Backspace, Key.Delete -> {
+            component.onErase()
+            true
+        }
+        Key.N -> {
+            component.toggleNotesMode()
+            true
+        }
+        Key.Z -> {
+            component.onUndo()
+            true
+        }
+        Key.H -> {
+            component.onHint()
+            true
+        }
+        Key.One, Key.NumPad1 -> digitKey(1, component)
+        Key.Two, Key.NumPad2 -> digitKey(2, component)
+        Key.Three, Key.NumPad3 -> digitKey(3, component)
+        Key.Four, Key.NumPad4 -> digitKey(4, component)
+        Key.Five, Key.NumPad5 -> digitKey(5, component)
+        Key.Six, Key.NumPad6 -> digitKey(6, component)
+        Key.Seven, Key.NumPad7 -> digitKey(7, component)
+        Key.Eight, Key.NumPad8 -> digitKey(8, component)
+        Key.Nine, Key.NumPad9 -> digitKey(9, component)
+        else -> false
+    }
+}
+
+private fun digitKey(digit: Int, component: SudokuComponent): Boolean {
+    component.onDigitInput(digit)
+    return true
 }
 
 @Composable
@@ -154,7 +309,7 @@ private fun GameOverflowMenu(component: SudokuComponent) {
     Box {
         GlassIconButton(onClick = { showMenu = true }) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
+                imageVector = Icons.Outlined.LineMore,
                 contentDescription = stringResource(R.string.sudoku_more)
             )
         }
@@ -165,6 +320,13 @@ private fun GameOverflowMenu(component: SudokuComponent) {
         ) {
             DropdownMenuItem(
                 text = { Text(text = stringResource(R.string.sudoku_menu_restart)) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.LineRestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
                 onClick = {
                     showMenu = false
                     component.onRestart()
@@ -181,12 +343,7 @@ private fun GameOverflowMenu(component: SudokuComponent) {
     }
 }
 
-// ─── 棋盘 ──────────────────────────────────────────────────────────────────
-
-/** 格子间距; 宫与宫之间在这个基础上再加一条, 形成 3×3 粗间隔。 */
-private val CELL_GAP = 4.dp
-private val BOX_EXTRA_GAP = 4.dp
-private val BOARD_PADDING = 10.dp
+// ─── 2.5D 光学棋盘 ─────────────────────────────────────────────────────────
 
 @Composable
 private fun SudokuBoard(
@@ -194,59 +351,258 @@ private fun SudokuBoard(
     onCellClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    BoxWithConstraints(
-        modifier = modifier
-            .glassBackground(
-                style = GlassStyle.Thick,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
-            )
-            .padding(BOARD_PADDING)
-    ) {
-        // maxWidth 已是扣掉 BOARD_PADDING 之后的内容宽度, 不用再减一遍
-        val totalGap = CELL_GAP * 8 + BOX_EXTRA_GAP * 2
-        val fontSize = ((maxWidth - totalGap) / 9).value * 0.45f
+    val colorScheme = MaterialTheme.colorScheme
+    val isGlassEnabled = LocalSettingsState.current.isGlassAlphaEnabled
+    val isDarkTheme = colorScheme.surface.luminance() < 0.5f
 
-        Column(verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
-            for (row in 0 until 9) {
-                if (row == 3 || row == 6) {
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(BOX_EXTRA_GAP)
-                    )
-                }
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(CELL_GAP)
-                ) {
-                    for (col in 0 until 9) {
-                        if (col == 3 || col == 6) {
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .width(BOX_EXTRA_GAP)
-                            )
-                        }
-                        SudokuCell(
-                            state = state,
-                            index = row * 9 + col,
-                            fontSize = fontSize,
-                            onClick = onCellClick,
-                            modifier = Modifier.weight(1f)
+    val stagePalette = remember(colorScheme, isGlassEnabled, isDarkTheme) {
+        GlTileStagePalette(
+            trayColor = colorScheme.surfaceContainer.copy(alpha = 0.72f),
+            trayBorderColor = colorScheme.outlineVariant.copy(alpha = 0.85f),
+            slotColor = colorScheme.surfaceContainerHighest.copy(alpha = 0.42f),
+            gridLineColor = colorScheme.outline.copy(alpha = 0.62f),
+            accentColor = colorScheme.primary,
+            isDarkTheme = isDarkTheme,
+            isGlassTheme = isGlassEnabled
+        )
+    }
+
+    val tiles = remember(
+        state.entries,
+        state.puzzle,
+        state.solution,
+        state.selectedIndex,
+        state.settings.autoCheck,
+        colorScheme
+    ) {
+        buildBoardTiles(state, colorScheme)
+    }
+
+    var ripple by remember { mutableStateOf<GlTileRippleEvent?>(null) }
+    var burst by remember { mutableStateOf<GlTileParticleBurst?>(null) }
+
+    LaunchedEffect(state.lastEvent?.seq) {
+        when (val event = state.lastEvent) {
+            is SudokuFeedbackEvent.Error -> {
+                ripple = GlTileRippleEvent(
+                    seq = event.seq,
+                    u = (event.cellIndex % 9 + 0.5f) / 9f,
+                    v = (event.cellIndex / 9 + 0.5f) / 9f,
+                    maxRadius = 0.34f,
+                    color = colorScheme.error.copy(alpha = 0.92f)
+                )
+            }
+            is SudokuFeedbackEvent.UnitComplete -> {
+                val cells = event.cells.ifEmpty { listOf(event.cellIndex) }
+                val u = (cells.map { it % 9 }.average().toFloat() + 0.5f) / 9f
+                val v = (cells.map { it / 9 }.average().toFloat() + 0.5f) / 9f
+                ripple = GlTileRippleEvent(
+                    seq = event.seq,
+                    u = u,
+                    v = v,
+                    maxRadius = 0.95f,
+                    color = GOLDEN_CAUSTIC.copy(alpha = 0.96f)
+                )
+                burst = GlTileParticleBurst(
+                    seq = event.seq,
+                    u = u,
+                    v = v,
+                    elevation = 0.06f,
+                    speed = 1.35f,
+                    size = 12f,
+                    count = 26,
+                    color = GOLDEN_CAUSTIC
+                )
+            }
+            is SudokuFeedbackEvent.Hint -> {
+                ripple = GlTileRippleEvent(
+                    seq = event.seq,
+                    u = (event.cellIndex % 9 + 0.5f) / 9f,
+                    v = (event.cellIndex / 9 + 0.5f) / 9f,
+                    maxRadius = 0.26f,
+                    color = colorScheme.primary.copy(alpha = 0.75f)
+                )
+            }
+            is SudokuFeedbackEvent.Win -> {
+                ripple = GlTileRippleEvent(
+                    seq = event.seq,
+                    u = 0.5f,
+                    v = 0.5f,
+                    maxRadius = 1.4f,
+                    color = GOLDEN_CAUSTIC
+                )
+            }
+            else -> Unit
+        }
+    }
+
+    SoundEffectOnInteraction(enabled = false) {
+        BoxWithConstraints(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            val boardSide = minOf(maxWidth, maxHeight)
+            val density = LocalDensity.current
+            val squareSidePx = with(density) { boardSide.toPx() }
+
+            val origin = TileStageCameraProjection.boardUvToScreen(
+                u = 0f,
+                v = 0f,
+                viewportAspect = 1f,
+                boardAspect = 1f,
+                tiltRad = BOARD_TILT_RAD,
+                yawRad = 0f
+            )
+            val end = TileStageCameraProjection.boardUvToScreen(
+                u = 1f,
+                v = 1f,
+                viewportAspect = 1f,
+                boardAspect = 1f,
+                tiltRad = BOARD_TILT_RAD,
+                yawRad = 0f
+            )
+            val leftPx = origin.x * squareSidePx
+            val topPx = origin.y * squareSidePx
+            val gridWidthPx = (end.x - origin.x) * squareSidePx
+            val gridHeightPx = (end.y - origin.y) * squareSidePx
+
+            Box(
+                modifier = Modifier
+                    .size(boardSide)
+                    .align(Alignment.Center)
+            ) {
+                GlTileStage(
+                    config = STAGE_CONFIG,
+                    palette = stagePalette,
+                    tiles = tiles,
+                    modifier = Modifier.fillMaxSize(),
+                    rippleEvent = ripple,
+                    particleBurst = burst
+                )
+
+                val cellWidthPx = gridWidthPx / 9f
+                val digitFontSize = with(density) { (cellWidthPx * 0.56f).toSp() }
+                val noteFontSize = with(density) { (cellWidthPx * 0.225f).toSp() }
+
+                Column(
+                    modifier = Modifier
+                        .offset { IntOffset(leftPx.roundToInt(), topPx.roundToInt()) }
+                        .size(
+                            width = with(density) { gridWidthPx.toDp() },
+                            height = with(density) { gridHeightPx.toDp() }
                         )
+                ) {
+                    for (row in 0 until 9) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            for (col in 0 until 9) {
+                                SudokuCellOverlay(
+                                    state = state,
+                                    index = row * 9 + col,
+                                    digitFontSize = digitFontSize,
+                                    noteFontSize = noteFontSize,
+                                    onClick = onCellClick,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                )
+                            }
+                        }
                     }
                 }
             }
+
         }
     }
 }
 
+private fun buildBoardTiles(
+    state: SudokuUiState,
+    colorScheme: androidx.compose.material3.ColorScheme
+): List<GlTileSpec> {
+    val puzzle = state.puzzle
+    val entries = state.entries
+    if (puzzle.size != SudokuEngine.BOARD_CELLS || entries.size != SudokuEngine.BOARD_CELLS) {
+        return emptyList()
+    }
+    val selected = state.selectedIndex
+    val selectedEntry = selected?.let { entries.getOrNull(it) } ?: 0
+    val cellUv = 1f / 9f
+
+    return List(SudokuEngine.BOARD_CELLS) { index ->
+        val row = index / 9
+        val col = index % 9
+        val given = puzzle[index] != 0
+        val entry = entries[index]
+        val isSelected = selected == index
+        val isError = state.settings.autoCheck && !given && entry != 0 &&
+            state.solution.getOrNull(index)?.let { it != entry } == true
+        val sameNumber = !isSelected && entry != 0 && selectedEntry != 0 && entry == selectedEntry
+        val related = selected != null && isRelated(index, selected)
+
+        val fill: Color
+        val elevation: Float
+        val glow: Float
+        when {
+            isSelected -> {
+                fill = colorScheme.primaryContainer.copy(alpha = 0.94f)
+                elevation = 0.038f
+                glow = 0.25f
+            }
+            isError -> {
+                fill = colorScheme.errorContainer.copy(alpha = 0.96f)
+                elevation = 0.032f
+                glow = 0.35f
+            }
+            sameNumber -> {
+                fill = colorScheme.secondaryContainer.copy(alpha = 0.88f)
+                elevation = 0.024f
+                glow = 0.14f
+            }
+            related -> {
+                fill = colorScheme.primaryContainer.copy(alpha = 0.38f)
+                elevation = 0.012f
+                glow = 0.03f
+            }
+            else -> {
+                fill = colorScheme.surfaceContainer.copy(alpha = 0.32f)
+                elevation = 0.004f
+                glow = 0f
+            }
+        }
+
+        val u = (col + 0.5f) * cellUv
+        val v = (row + 0.5f) * cellUv
+        GlTileSpec(
+            fromU = u,
+            fromV = v,
+            toU = u,
+            toV = v,
+            sizeU = cellUv * 0.90f,
+            sizeV = cellUv * 0.90f,
+            fromElevation = elevation,
+            toElevation = elevation,
+            fromScale = 1f,
+            toScale = 1f,
+            cornerRadius = 0.20f,
+            glow = glow,
+            specular = 0.42f,
+            alpha = 1f,
+            fillColor = fill,
+            accentColor = fill
+        )
+    }
+}
+
 @Composable
-private fun SudokuCell(
+private fun SudokuCellOverlay(
     state: SudokuUiState,
     index: Int,
-    fontSize: Float,
+    digitFontSize: TextUnit,
+    noteFontSize: TextUnit,
     onClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -256,48 +612,70 @@ private fun SudokuCell(
 
     val given = puzzle[index] != 0
     val entry = entries[index]
-    val selected = state.selectedIndex == index
-    val selectedEntry = state.selectedIndex?.let { entries.getOrNull(it) } ?: 0
-    val related = state.selectedIndex?.let { isRelated(index, it) } == true
-    val sameNumber = !selected && entry != 0 && selectedEntry != 0 && entry == selectedEntry
     val isError = state.settings.autoCheck && !given && entry != 0 &&
         state.solution.getOrNull(index)?.let { it != entry } == true
-
     val colorScheme = MaterialTheme.colorScheme
-    val (cellTint, cellStyle) = when {
-        selected -> colorScheme.primaryContainer to GlassStyle.Thick
-        isError -> colorScheme.errorContainer to GlassStyle.Thick
-        sameNumber -> colorScheme.secondaryContainer to GlassStyle.Regular
-        related -> colorScheme.primaryContainer to GlassStyle.Thin
-        else -> colorScheme.surfaceContainer to GlassStyle.Thin
-    }
-    // 格子底色深浅由 GlassStyle 决定, 文字色按混合后的有效底色取, 任意主题都读得清
-    val digitColor = if (isError) {
-        colorScheme.onErrorContainer
-    } else {
-        val ink = tintedGlassContentColor(cellTint)
-        if (given) ink.copy(alpha = 0.78f) else ink
-    }
 
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .glassBackground(
-                style = cellStyle,
-                color = cellTint,
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                borderWidth = if (selected) 1.2.dp else 0.6.dp
-            )
-            .clickable { onClick(index) },
+        modifier = modifier.clickable(
+            interactionSource = interactionSource,
+            indication = null
+        ) { onClick(index) },
         contentAlignment = Alignment.Center
     ) {
         if (entry != 0) {
             Text(
                 text = entry.toString(),
-                fontSize = fontSize.sp,
+                style = MaterialTheme.typography.titleLarge,
+                fontSize = digitFontSize,
                 fontWeight = if (given) FontWeight.SemiBold else FontWeight.Bold,
-                color = digitColor
+                color = when {
+                    isError -> colorScheme.error
+                    given -> colorScheme.onSurface.copy(alpha = 0.88f)
+                    else -> colorScheme.primary
+                },
+                textAlign = TextAlign.Center
             )
+        } else {
+            val mask = state.notes.getOrElse(index) { 0 }
+            if (mask != 0) {
+                val focusDigit = state.selectedIndex?.let { entries.getOrNull(it) }
+                    ?.takeIf { it != 0 }
+                    ?: state.lockedDigit
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(1.dp),
+                    verticalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    for (noteRow in 0 until 3) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            for (noteCol in 0 until 3) {
+                                val digit = noteRow * 3 + noteCol + 1
+                                val noted = mask and (1 shl (digit - 1)) != 0
+                                Text(
+                                    text = if (noted) digit.toString() else "",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = noteFontSize,
+                                    lineHeight = noteFontSize * 1.05f,
+                                    fontWeight = if (digit == focusDigit) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (digit == focusDigit) {
+                                        colorScheme.primary
+                                    } else {
+                                        colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                                    },
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -339,7 +717,6 @@ private fun InfoRow(
             label = stringResource(R.string.sudoku_stat_filled),
             value = stringResource(R.string.sudoku_stat_filled_value, filledCount)
         )
-        // 计时模式 = 关闭时藏掉用时卡; 手动模式点卡片开始/暂停
         if (state.settings.timerMode != SudokuTimerMode.OFF) {
             val manual = state.settings.timerMode == SudokuTimerMode.MANUAL
             val timePalette = sudokuPalette(SudokuTint.TERTIARY)
@@ -390,7 +767,7 @@ private fun InfoCard(
         modifier = modifier
             .glassBackground(style = GlassStyle.Thick, color = palette.tint, shape = shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -432,54 +809,181 @@ private fun InfoCard(
     }
 }
 
-// ─── 数字键盘 ──────────────────────────────────────────────────────────────
+// ─── 工具栏与数字键盘 ──────────────────────────────────────────────────────
 
 @Composable
-private fun NumberPad(
+private fun StudioToolBar(
     state: SudokuUiState,
     component: SudokuComponent
 ) {
-    // 某数字在盘上已满 9 个 → 置灰禁用
+    val eraseEnabled = state.selectedIndex?.let { index ->
+        state.puzzle.getOrNull(index) == 0 &&
+            (state.entries.getOrNull(index) != 0 || state.notes.getOrElse(index) { 0 } != 0)
+    } == true
+
+    SoundEffectOnInteraction(enabled = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        ToolButton(
+            modifier = Modifier.weight(1f),
+            icon = Icons.Outlined.LineSingleEdit,
+            label = stringResource(R.string.sudoku_notes),
+            enabled = true,
+            active = state.notesMode,
+            activeContentDescription = stringResource(R.string.sudoku_notes_on),
+            inactiveContentDescription = stringResource(R.string.sudoku_notes_off),
+            onClick = component::toggleNotesMode
+        )
+        ToolButton(
+            modifier = Modifier.weight(1f),
+            icon = Icons.Outlined.LineBackspace,
+            label = stringResource(R.string.sudoku_erase),
+            enabled = eraseEnabled,
+            active = false,
+            onClick = component::onErase
+        )
+        ToolButton(
+            modifier = Modifier.weight(1f),
+            icon = Icons.Outlined.LineUndo,
+            label = stringResource(R.string.sudoku_undo),
+            enabled = state.undoDepth > 0,
+            active = false,
+            onClick = component::onUndo
+        )
+        ToolButton(
+            modifier = Modifier.weight(1f),
+            icon = Icons.Outlined.LineAutoFix,
+            label = stringResource(R.string.sudoku_hint),
+            enabled = state.settings.hintEnabled,
+            active = false,
+            onClick = component::onHint
+        )
+    }
+    }
+}
+
+@Composable
+private fun ToolButton(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    active: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    activeContentDescription: String? = null,
+    inactiveContentDescription: String? = null
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val tint = if (active) colorScheme.primaryContainer else colorScheme.surfaceContainer
+    val ink = if (active) {
+        tintedGlassContentColor(tint)
+    } else {
+        colorScheme.onSurfaceVariant
+    }
+    val description = if (active) activeContentDescription else inactiveContentDescription
+
+    Box(
+        modifier = modifier
+            .height(50.dp)
+            .alpha(if (enabled) 1f else 0.4f)
+            .glassBackground(
+                style = if (active) GlassStyle.Thick else GlassStyle.Regular,
+                color = tint,
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
+            )
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = ink,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhoneNumberPad(
+    state: SudokuUiState,
+    component: SudokuComponent
+) {
     val digitCounts = remember(state.entries) {
         IntArray(10) { digit -> state.entries.count { it == digit } }
     }
-    val eraseEnabled = state.selectedIndex?.let { index ->
-        state.puzzle.getOrNull(index) == 0 && state.entries.getOrNull(index)?.let { it != 0 } == true
-    } == true
-
-    Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
-            for (digit in 1..5) {
+    SoundEffectOnInteraction(enabled = false) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            for (digit in 1..9) {
                 NumberKey(
                     modifier = Modifier.weight(1f),
                     digit = digit,
-                    enabled = digitCounts[digit] < 9,
-                    onClick = { component.onDigitInput(digit) }
+                    remaining = (9 - digitCounts[digit]).coerceAtLeast(0),
+                    compact = true,
+                    locked = state.lockedDigit == digit,
+                    onClick = { component.onDigitInput(digit) },
+                    onLongClick = { component.toggleDigitLock(digit) }
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
-            for (digit in 6..9) {
-                NumberKey(
-                    modifier = Modifier.weight(1f),
-                    digit = digit,
-                    enabled = digitCounts[digit] < 9,
-                    onClick = { component.onDigitInput(digit) }
-                )
-            }
-            val erasePalette = sudokuPalette(SudokuTint.TERTIARY)
-            KeyButton(
-                modifier = Modifier.weight(1f),
-                enabled = eraseEnabled,
-                palette = erasePalette,
-                onClick = component::onErase
+    }
+}
+
+@Composable
+private fun PadStudioDeck(
+    state: SudokuUiState,
+    component: SudokuComponent
+) {
+    val digitCounts = remember(state.entries) {
+        IntArray(10) { digit -> state.entries.count { it == digit } }
+    }
+    SoundEffectOnInteraction(enabled = false) {
+        GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            style = GlassStyle.Regular,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = ThemeCorners(24.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineBackspace,
-                    contentDescription = stringResource(R.string.sudoku_erase),
-                    tint = erasePalette.ink,
-                    modifier = Modifier.size(22.dp)
-                )
+                for (row in 0 until 3) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        for (col in 0 until 3) {
+                            val digit = row * 3 + col + 1
+                            NumberKey(
+                                modifier = Modifier.weight(1f),
+                                digit = digit,
+                                remaining = (9 - digitCounts[digit]).coerceAtLeast(0),
+                                compact = false,
+                                locked = state.lockedDigit == digit,
+                                onClick = { component.onDigitInput(digit) },
+                                onLongClick = { component.toggleDigitLock(digit) }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -488,50 +992,93 @@ private fun NumberPad(
 @Composable
 private fun NumberKey(
     digit: Int,
-    enabled: Boolean,
+    remaining: Int,
+    compact: Boolean,
+    locked: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // 上排 / 下排各一个主题色, 擦除键单独用第三色, 键盘有层次但不抢棋盘
-    val palette = sudokuPalette(
-        if (digit <= 5) SudokuTint.PRIMARY else SudokuTint.SECONDARY
-    )
-    KeyButton(
-        modifier = modifier,
-        enabled = enabled,
-        palette = palette,
-        onClick = onClick
-    ) {
-        Text(
-            text = digit.toString(),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = palette.ink
-        )
+    val colorScheme = MaterialTheme.colorScheme
+    val remainingLabel = stringResource(R.string.sudoku_remaining_count, remaining)
+    val tint = when {
+        locked -> colorScheme.primaryContainer
+        digit % 3 == 1 -> colorScheme.surfaceContainer
+        digit % 3 == 2 -> colorScheme.surfaceContainerHigh
+        else -> colorScheme.surfaceContainerHighest
     }
-}
+    val keyHeight = if (compact) 56.dp else 58.dp
 
-@Composable
-private fun KeyButton(
-    enabled: Boolean,
-    palette: SudokuPalette,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Box(
+    GlassSurface(
         modifier = modifier
-            .height(54.dp)
-            .alpha(if (enabled) 1f else 0.35f)
-            .glassBackground(
-                style = GlassStyle.Thin,
-                color = palette.tint,
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
-            )
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier),
-        contentAlignment = Alignment.Center
+            .height(keyHeight)
+            .alpha(if (remaining == 0) 0.4f else 1f),
+        shape = ThemeCorners(if (compact) OneBoxDesignSystem.mediumRadius else 16.dp),
+        color = tint,
+        style = if (locked) GlassStyle.Thick else GlassStyle.Thin
     ) {
-        content()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .semantics(mergeDescendants = true) { contentDescription = remainingLabel }
+        ) {
+            if (compact) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = digit.toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (locked) colorScheme.primary else colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = remaining.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        lineHeight = 11.sp,
+                        color = colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
+                        maxLines = 1
+                    )
+                }
+            } else {
+                Text(
+                    text = digit.toString(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (locked) colorScheme.primary else colorScheme.onSurface,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(5.dp)
+                        .glassBackground(
+                            style = GlassStyle.Thick,
+                            color = if (remaining == 0) {
+                                colorScheme.surfaceContainerHighest
+                            } else {
+                                colorScheme.primaryContainer
+                            },
+                            shape = ThemeCorners(OneBoxDesignSystem.pillRadius)
+                        )
+                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                ) {
+                    Text(
+                        text = remaining.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
     }
 }
 

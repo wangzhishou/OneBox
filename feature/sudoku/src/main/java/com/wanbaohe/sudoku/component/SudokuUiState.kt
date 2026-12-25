@@ -32,6 +32,63 @@ enum class SudokuTab { GAME, STATS, SETTINGS }
  */
 enum class SudokuGamePhase { HOME, PLAYING, COMPLETED }
 
+/** 一次性盘面反馈: UI 按单调递增的 [seq] 触发程序化音效与 GLES3 涟漪。 */
+sealed interface SudokuFeedbackEvent {
+    val seq: Int
+    val cellIndex: Int
+    val digit: Int
+
+    data class Place(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int
+    ) : SudokuFeedbackEvent
+
+    data class Note(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int
+    ) : SudokuFeedbackEvent
+
+    data class Erase(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int
+    ) : SudokuFeedbackEvent
+
+    data class Error(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int
+    ) : SudokuFeedbackEvent
+
+    data class Hint(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int
+    ) : SudokuFeedbackEvent
+
+    data class Undo(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int
+    ) : SudokuFeedbackEvent
+
+    data class UnitComplete(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int,
+        val cells: List<Int>,
+        val level: Int = 1
+    ) : SudokuFeedbackEvent
+
+    data class Win(
+        override val seq: Int,
+        override val cellIndex: Int,
+        override val digit: Int
+    ) : SudokuFeedbackEvent
+}
+
 data class SudokuUiState(
     val tab: SudokuTab = SudokuTab.GAME,
     val phase: SudokuGamePhase = SudokuGamePhase.HOME,
@@ -48,6 +105,13 @@ data class SudokuUiState(
     val selectedIndex: Int? = null,
     /** 撤销栈深度, 用来置灰撤销按钮(栈本体在 Component 里)。 */
     val undoDepth: Int = 0,
+    /** 81 格候选笔记, 每格 9-bit 掩码(bit d-1 对应候选数字 d)。 */
+    val notes: List<Int> = List(81) { 0 },
+    /** 铅笔候选模式: 数字输入切换候选而不是填正式值。 */
+    val notesMode: Boolean = false,
+    /** 锁定数字快速填充: 点棋盘格直接填入/标记该数字。 */
+    val lockedDigit: Int? = null,
+    val lastEvent: SudokuFeedbackEvent? = null,
 
     /** 本局已用时(秒)。 */
     val elapsedSeconds: Int = 0,

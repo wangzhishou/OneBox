@@ -82,4 +82,9 @@
     <string name="sudoku_settings_bgm">배경 음악</string>
     <string name="sudoku_settings_bgm_sub">편안한 배경 음악</string>
     <string name="sudoku_cancel">취소</string>
+
+    <string name="sudoku_notes">메모</string>
+    <string name="sudoku_notes_on">메모 모드 켜짐</string>
+    <string name="sudoku_notes_off">메모 모드 꺼짐</string>
+    <string name="sudoku_remaining_count">%1$d개 남음</string>
 </resources>

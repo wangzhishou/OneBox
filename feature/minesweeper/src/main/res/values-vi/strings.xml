@@ -36,4 +36,14 @@
     <string name="minesweeper_fullscreen">Toàn màn hình</string>
     <string name="minesweeper_exit_fullscreen">Thoát toàn màn hình</string>
     <string name="minesweeper_share">Chia sẻ</string>
+
+    <string name="minesweeper_difficulty_adaptive">Thích ứng</string>
+    <string name="minesweeper_difficulty_beginner">Mới bắt đầu</string>
+    <string name="minesweeper_difficulty_intermediate">Trung bình</string>
+    <string name="minesweeper_difficulty_expert">Chuyên gia</string>
+    <string name="minesweeper_best_time">Thời gian tốt nhất</string>
+    <string name="minesweeper_new_record">Kỷ lục mới!</string>
+    <string name="minesweeper_view_3d">Góc nhìn 3D</string>
+    <string name="minesweeper_view_2d">Góc nhìn 2.5D</string>
+    <string name="minesweeper_reset_zoom">Đặt lại thu phóng</string>
 </resources>
