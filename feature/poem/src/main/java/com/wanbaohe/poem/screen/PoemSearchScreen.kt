@@ -628,7 +628,7 @@ private fun PoemResultHeader(count: Int) {
     }
 }
 
-/** 单行有序横滑筛选条：保持“李白、杜甫、白居易…”自然顺序，摒弃奇偶乱序与原始✦前缀 */
+/** 固定两行联动横滑筛选条：「全部」打头按奇偶位拆行，超出部分横向滚动，减少单行走距离 */
 @Composable
 private fun PoemFilterStrip(
     label: String,
@@ -636,6 +636,13 @@ private fun PoemFilterStrip(
     selected: String?,
     onSelected: (String?) -> Unit,
 ) {
+    val chips = buildList {
+        add(stringResource(R.string.poem_filter_all) to null)
+        options.forEach { add(it to it) }
+    }
+    val topRow = chips.filterIndexed { index, _ -> index % 2 == 0 }
+    val bottomRow = chips.filterIndexed { index, _ -> index % 2 == 1 }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -646,21 +653,19 @@ private fun PoemFilterStrip(
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            PoemFilterChipItem(
-                text = stringResource(R.string.poem_filter_all),
-                selected = selected == null,
-                onClick = { onSelected(null) },
-            )
-            options.forEach { option ->
-                PoemFilterChipItem(
-                    text = option,
-                    selected = selected == option,
-                    onClick = { onSelected(option) },
-                )
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(topRow, bottomRow).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (text, value) ->
+                            PoemFilterChipItem(
+                                text = text,
+                                selected = selected == value,
+                                onClick = { onSelected(value) },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
