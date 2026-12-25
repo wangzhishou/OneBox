@@ -33,7 +33,11 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.Constellation,
         is Screen.ChineseZodiac,
         Screen.MeasurementTools,
-        Screen.Piano -> LandscapeShellMode.ContentOnly
+        Screen.Piano,
+        is Screen.Cipher,
+        Screen.NoiseGeneration,
+        is Screen.ColorTools,
+        is Screen.PdfTools -> LandscapeShellMode.ContentOnly
 
         else -> LandscapeShellMode.Standard
     }
@@ -42,7 +46,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
  * 手机（compact 设备，`smallestScreenWidthDp < 600`）下锁定竖屏的页面清单。
  *
  * Pad / 大屏不锁方向，继续走原有的横屏三栏（左侧导航 + 中间内容 + 右侧 AI 助手），
- * 避免在平板上出现两侧大黑边浪费空间。
+ * 避免在平板上出现两侧大黑边浪费空间。与 [locksLandscapeOnCompact] 互斥。
  */
 val Screen.locksPortraitOnCompact: Boolean
     get() = when (this) {
@@ -58,6 +62,17 @@ val Screen.locksPortraitOnCompact: Boolean
         Screen.Game2048,
         Screen.Sudoku,
         Screen.Minesweeper -> true
+
+        else -> false
+    }
+
+/**
+ * 手机（compact 设备，`smallestScreenWidthDp < 600`）进入时直接切到横屏的页面清单。
+ * 与 [locksPortraitOnCompact] 互斥，离开页面自动恢复原方向；Pad / 大屏不锁方向。
+ */
+val Screen.locksLandscapeOnCompact: Boolean
+    get() = when (this) {
+        Screen.NoiseGeneration -> true
 
         else -> false
     }

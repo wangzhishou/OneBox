@@ -90,6 +90,7 @@ import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.navigation.LandscapeShellMode
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.navigation.landscapeShellMode
+import com.wanbaohe.core.ui.utils.navigation.locksLandscapeOnCompact
 import com.wanbaohe.core.ui.utils.navigation.locksPortraitOnCompact
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassLoadingIndicator
@@ -136,8 +137,14 @@ fun AdaptiveNavigationLayout(
     var addMenuExpanded by rememberSaveable { mutableStateOf(false) }
 
     val isCompactDevice = LocalConfiguration.current.smallestScreenWidthDp < CompactDeviceMaxSmallestWidthDp
-    if (isCompactDevice && currentScreen.locksPortraitOnCompact) {
-        LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+    if (isCompactDevice) {
+        when {
+            currentScreen.locksPortraitOnCompact ->
+                LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+            currentScreen.locksLandscapeOnCompact ->
+                LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
+            else -> Unit
+        }
     }
 
     DrawerNavigationContainer(
