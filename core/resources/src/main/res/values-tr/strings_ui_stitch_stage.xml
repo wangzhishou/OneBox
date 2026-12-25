@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">Tema</string>
+    <string name="stitch_stage_sound_toggle">Ses efektlerini aç/kapat</string>
+    <string name="stitch_stage_immersive">Tam ekran önizleme</string>
+    <string name="stitch_stage_show_controls">Kontrolleri göster</string>
+    <string name="stitch_stage_badge_format">%1$d fotoğraf · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">Tahmini boyut %1$s</string>
+    <string name="stitch_stage_big_hint">Büyük tuval · önizleme ölçeklendi</string>
+    <string name="stitch_stage_seamless">Aralıksız</string>
+    <string name="stitch_stage_breathing">Boşluklu</string>
+    <string name="stitch_stage_film">Film</string>
+    <string name="stitch_stage_line">İnce çizgi</string>
+    <string name="stitch_stage_seam_label">Birleşim %1$d</string>
+    <string name="stitch_stage_bg_transparent">Şeffaf</string>
+    <string name="stitch_stage_bg_paper">Kâğıt beyazı</string>
+    <string name="stitch_stage_bg_theme">Tema rengi</string>
+    <string name="stitch_stage_move_prev">%1$d numaralı görseli öne taşı</string>
+    <string name="stitch_stage_move_next">%1$d numaralı görseli arkaya taşı</string>
+    <string name="stitch_stage_remove">%1$d numaralı görseli kaldır</string>
+    <string name="stitch_stage_item_desc">Görsel %1$d / %2$d</string>
+    <string name="stitch_stage_seam_style_title">Birleşim stili</string>
+    <string name="stitch_stage_dedup_hint">Otomatik mükerrer kırpma açık · düzeni açarak ayarla</string>
+</resources>

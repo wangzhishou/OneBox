@@ -25,13 +25,16 @@
 
 package com.wanbaohe.imagestitch.presentation.screenLogic
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.LruCache
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import com.shifenmiao.common.image.ImageBoundsReader
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -50,6 +53,8 @@ import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
 import com.t8rin.imagetoolbox.core.domain.saving.restoreObject
 import com.t8rin.imagetoolbox.core.domain.saving.saveObject
 import com.t8rin.imagetoolbox.core.domain.utils.smartJob
+import com.wanbaohe.imagestitch.domain.StitchDimensionMath
+import com.wanbaohe.imagestitch.domain.StitchSeamStyle
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
@@ -60,10 +65,12 @@ import com.wanbaohe.imagestitch.domain.StitchAlignment
 import com.wanbaohe.imagestitch.domain.StitchMode
 import com.wanbaohe.imagestitch.domain.toParams
 import com.wanbaohe.imagestitch.domain.toSavable
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
@@ -77,6 +84,7 @@ class ImageStitchingComponent @AssistedInject internal constructor(
     private val imageCombiner: ImageCombiner<Bitmap>,
     private val imageGetter: ImageGetter<Bitmap>,
     private val shareProvider: ImageShareProvider<Bitmap>,
+    @ApplicationContext private val appContext: Context,
     dispatchersHolder: DispatchersHolder
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -113,6 +121,72 @@ class ImageStitchingComponent @AssistedInject internal constructor(
 
     private val _dismissedDedupBanner: MutableState<Boolean> = mutableStateOf(false)
     val dismissedDedupBanner: Boolean by _dismissedDedupBanner
+
+    private val _originalBounds = mutableStateOf<Map<String, IntegerSize>>(emptyMap())
+    val originalBounds: Map<String, IntegerSize> by _originalBounds
+
+    private val _lastSavedFileUri = mutableStateOf<String?>(null)
+    val lastSavedFileUri: String? by _lastSavedFileUri
+
+    private val thumbnailCache = LruCache<String, Bitmap>(24 * 1024 * 1024)
+
+    val effectiveExportSize: IntegerSize
+        get() {
+            val list = uris.orEmpty()
+            val scale = imageScale.coerceIn(0.05f, 1f)
+            if (!combiningParams.isAutoDedupActive() && list.isNotEmpty()) {
+                val bounds = list.map { originalBounds[it.toString()] }
+                if (bounds.none { it == null }) {
+                    val raw = StitchDimensionMath.calculateDimensions(
+                        bounds.filterNotNull(),
+                        combiningParams,
+                    )
+                    return IntegerSize(
+                        (raw.width * scale).toInt().coerceAtLeast(1),
+                        (raw.height * scale).toInt().coerceAtLeast(1),
+                    )
+                }
+            }
+            val rawW = imageSize.width
+            val rawH = imageSize.height
+            if (rawW <= 0 || rawH <= 0) return IntegerSize(0, 0)
+            return IntegerSize(
+                (rawW * scale).toInt().coerceAtLeast(1),
+                (rawH * scale).toInt().coerceAtLeast(1),
+            )
+        }
+
+    suspend fun loadThumbnail(uri: Uri, maxDim: Int = 720): Bitmap? {
+        val key = uri.toString()
+        thumbnailCache.get(key)?.let { return it }
+        val bmp = withContext(defaultDispatcher) {
+            runCatching { imageGetter.getImage(data = key, size = maxDim) }.getOrNull()
+        }
+        if (bmp != null) {
+            thumbnailCache.put(key, bmp)
+        }
+        return bmp
+    }
+
+    private fun refreshOriginalBounds(list: List<Uri>) {
+        componentScope.launch {
+            val known = _originalBounds.value.toMutableMap()
+            var changed = false
+            for (uri in list) {
+                val key = uri.toString()
+                if (key !in known) {
+                    val size = withContext(ioDispatcher) {
+                        ImageBoundsReader.readOriginalSize(appContext, key)
+                    }
+                    if (size != null) {
+                        known[key] = size
+                        changed = true
+                    }
+                }
+            }
+            if (changed) _originalBounds.value = known
+        }
+    }
 
     init {
         debounce {
@@ -163,6 +237,7 @@ class ImageStitchingComponent @AssistedInject internal constructor(
             _uris.value = uris
             _dismissedDedupBanner.value = false
             _combiningParams.update { it.copy(seamAdjustments = emptyList()) }
+            refreshOriginalBounds(uris.orEmpty())
             checkMatchingWidths(uris.orEmpty())
             calculatePreview(true)
         }
@@ -266,7 +341,11 @@ class ImageStitchingComponent @AssistedInject internal constructor(
                         ),
                         keepOriginalMetadata = true,
                         oneTimeSaveLocationUri = oneTimeSaveLocationUri
-                    ).onSuccess(::registerSave)
+                    ).onSuccess(::registerSave).also { res ->
+                        if (res is SaveResult.Success) {
+                            _lastSavedFileUri.value = res.fileUri
+                        }
+                    }
                 )
             }
             _isSaving.value = false
@@ -367,10 +446,56 @@ class ImageStitchingComponent @AssistedInject internal constructor(
     }
 
     fun updateImageSpacing(spacing: Int) {
+        val nextStyle = if (combiningParams.seamStyle == StitchSeamStyle.SEAMLESS && spacing != 0) {
+            StitchSeamStyle.BREATHING
+        } else combiningParams.seamStyle
         updateCombiningParams(
-            combiningParams.copy(spacing = spacing)
+            combiningParams.copy(
+                spacing = spacing,
+                seamStyle = nextStyle,
+                autoDedupOverlap = if (combiningParams.isAutoDedupActive()) false else combiningParams.autoDedupOverlap,
+            )
         )
         calculatePreview()
+    }
+
+    fun setSeamStyle(style: StitchSeamStyle) {
+        val nextSpacing = if (style == StitchSeamStyle.BREATHING && combiningParams.spacing <= 0) {
+            24
+        } else combiningParams.spacing
+        updateCombiningParams(
+            combiningParams.copy(
+                seamStyle = style,
+                spacing = nextSpacing,
+                autoDedupOverlap = false,
+            )
+        )
+        calculatePreview()
+    }
+
+    fun cycleSeamStyle() {
+        setSeamStyle(combiningParams.seamStyle.next())
+    }
+
+    fun updateSeamColors(band: Int, hole: Int, line: Int) {
+        val current = combiningParams
+        if (current.seamBandColor != band || current.seamHoleColor != hole || current.seamLineColor != line) {
+            _combiningParams.update {
+                it.copy(seamBandColor = band, seamHoleColor = hole, seamLineColor = line)
+            }
+            calculatePreview()
+        }
+    }
+
+    fun moveImage(fromIndex: Int, toIndex: Int) {
+        val current = _uris.value ?: return
+        if (fromIndex !in current.indices || toIndex !in current.indices || fromIndex == toIndex) return
+        val updated = current.toMutableList().apply {
+            add(toIndex, removeAt(fromIndex))
+        }
+        _uris.value = updated
+        _combiningParams.update { it.copy(seamAdjustments = emptyList()) }
+        calculatePreview(true)
     }
 
     fun toggleScaleSmallImagesToLarge(checked: Boolean) {
@@ -390,6 +515,7 @@ class ImageStitchingComponent @AssistedInject internal constructor(
     fun addUrisToEnd(newUris: List<Uri>) {
         val updated = _uris.value.orEmpty() + newUris.filter { it !in _uris.value.orEmpty() }
         _uris.value = updated
+        refreshOriginalBounds(updated)
         checkMatchingWidths(updated)
         calculatePreview(true)
     }
@@ -405,6 +531,7 @@ class ImageStitchingComponent @AssistedInject internal constructor(
             _imageSize.value = IntegerSize(0, 0)
         }
         _combiningParams.update { it.copy(seamAdjustments = emptyList()) }
+        refreshOriginalBounds(list)
         checkMatchingWidths(list)
         calculatePreview(true)
     }

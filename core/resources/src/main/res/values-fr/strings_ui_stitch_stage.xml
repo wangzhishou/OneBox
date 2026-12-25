@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">Thème</string>
+    <string name="stitch_stage_sound_toggle">Activer/désactiver les sons</string>
+    <string name="stitch_stage_immersive">Vue immersive</string>
+    <string name="stitch_stage_show_controls">Afficher les contrôles</string>
+    <string name="stitch_stage_badge_format">%1$d photos · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">Taille est. %1$s</string>
+    <string name="stitch_stage_big_hint">Grand format · aperçu réduit</string>
+    <string name="stitch_stage_seamless">Sans joint</string>
+    <string name="stitch_stage_breathing">Aéré</string>
+    <string name="stitch_stage_film">Pellicule</string>
+    <string name="stitch_stage_line">Filet fin</string>
+    <string name="stitch_stage_seam_label">Joint %1$d</string>
+    <string name="stitch_stage_bg_transparent">Transparent</string>
+    <string name="stitch_stage_bg_paper">Blanc papier</string>
+    <string name="stitch_stage_bg_theme">Couleur du thème</string>
+    <string name="stitch_stage_move_prev">Avancer l’image %1$d</string>
+    <string name="stitch_stage_move_next">Reculer l’image %1$d</string>
+    <string name="stitch_stage_remove">Retirer l’image %1$d</string>
+    <string name="stitch_stage_item_desc">Image %1$d sur %2$d</string>
+    <string name="stitch_stage_seam_style_title">Style de joint</string>
+    <string name="stitch_stage_dedup_hint">Dédoublonnage actif · ajuster les joints dans Mise en page</string>
+</resources>

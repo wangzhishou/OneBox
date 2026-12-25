@@ -27,8 +27,10 @@ package com.wanbaohe.imagestitch.data
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.Rect
+import android.graphics.RectF
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.applyCanvas
@@ -60,6 +62,8 @@ import com.wanbaohe.imagestitch.domain.CombiningParams
 import com.wanbaohe.imagestitch.domain.ImageCombiner
 import com.wanbaohe.imagestitch.domain.StitchAlignment
 import com.wanbaohe.imagestitch.domain.StitchMode
+import com.wanbaohe.imagestitch.domain.StitchSeamStyle
+import com.wanbaohe.imagestitch.domain.StitchDimensionMath
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -162,8 +166,11 @@ internal class AndroidImageCombiner @Inject constructor(
     ): Pair<Bitmap, ImageInfo> = withContext(defaultDispatcher) {
         suspend fun getImageData(
             imagesUris: List<String>,
-            isHorizontal: Boolean
+            isHorizontal: Boolean,
+            activeParams: CombiningParams,
         ): Pair<Bitmap, ImageInfo> {
+            val isStripSeamDecorated = activeParams.stitchMode.gridCellsCount() == 0
+            val spacingPx = activeParams.effectiveSpacingPx()
             val useDedup = !isHorizontal &&
                 combiningParams.stitchMode == StitchMode.Vertical &&
                 combiningParams.autoDedupOverlap &&
@@ -263,8 +270,8 @@ internal class AndroidImageCombiner @Inject constructor(
             val (size, images) = calculateCombinedImageDimensionsAndBitmaps(
                 imageUris = imagesUris,
                 isHorizontal = isHorizontal,
-                scaleSmallImagesToLarge = combiningParams.scaleSmallImagesToLarge,
-                imageSpacing = combiningParams.spacing,
+                scaleSmallImagesToLarge = activeParams.scaleSmallImagesToLarge,
+                imageSpacing = spacingPx,
                 maxInputDim = maxInputDim,
             )
 
@@ -302,12 +309,13 @@ internal class AndroidImageCombiner @Inject constructor(
                 }
 
                 var pos = 0
+                val placedSpans = mutableListOf<Pair<Int, Int>>()
                 for (i in bitmaps.indices) {
                     var bmp = bitmaps[i]
 
-                    combiningParams.spacing.takeIf { it < 0 && combiningParams.fadingEdgesMode != null }
+                    spacingPx.takeIf { it < 0 && activeParams.fadingEdgesMode != null }
                         ?.let {
-                            val space = combiningParams.spacing.absoluteValue
+                            val space = spacingPx.absoluteValue
                             val bottomFilter = createFilter<SideFadeParams, Filter.SideFade>(
                                 SideFadeParams.Absolute(
                                     side = if (isHorizontal) {
@@ -324,7 +332,7 @@ internal class AndroidImageCombiner @Inject constructor(
                                     size = space
                                 )
                             )
-                            val filters = if (combiningParams.fadingEdgesMode == 0) {
+                            val filters = if (activeParams.fadingEdgesMode == 0) {
                                 when (i) {
                                     0 -> listOf()
                                     else -> listOf(topFilter)
@@ -346,7 +354,7 @@ internal class AndroidImageCombiner @Inject constructor(
                         drawBitmap(
                             bitmap = bmp,
                             left = pos.toFloat(),
-                            top = when (combiningParams.alignment) {
+                            top = when (activeParams.alignment) {
                                 StitchAlignment.Start -> 0f
                                 StitchAlignment.Center -> (rawH - bmp.height) / 2f
                                 StitchAlignment.End -> (rawH - bmp.height).toFloat()
@@ -355,7 +363,7 @@ internal class AndroidImageCombiner @Inject constructor(
                     } else {
                         drawBitmap(
                             bitmap = bmp,
-                            left = when (combiningParams.alignment) {
+                            left = when (activeParams.alignment) {
                                 StitchAlignment.Start -> 0f
                                 StitchAlignment.Center -> (rawW - bmp.width) / 2f
                                 StitchAlignment.End -> (rawW - bmp.width).toFloat()
@@ -363,11 +371,21 @@ internal class AndroidImageCombiner @Inject constructor(
                             top = pos.toFloat()
                         )
                     }
+                    placedSpans.add(pos to pos + (if (isHorizontal) bmp.width else bmp.height))
                     pos += if (isHorizontal) {
-                        (bmp.width + combiningParams.spacing).coerceAtLeast(1)
-                    } else (bmp.height + combiningParams.spacing).coerceAtLeast(1)
+                        (bmp.width + spacingPx).coerceAtLeast(1)
+                    } else (bmp.height + spacingPx).coerceAtLeast(1)
 
                     onProgress(i + 1)
+                }
+                if (isStripSeamDecorated) {
+                    drawSeamDecorations(
+                        canvas = this,
+                        spans = placedSpans,
+                        isHorizontal = isHorizontal,
+                        crossSize = if (isHorizontal) height else width,
+                        params = activeParams,
+                    )
                 }
             }
 
@@ -378,6 +396,13 @@ internal class AndroidImageCombiner @Inject constructor(
             )
         }
 
+        val stripParams = if (combiningParams.stitchMode.gridCellsCount() > 0) {
+            combiningParams.copy(
+                spacing = combiningParams.effectiveSpacingPx(),
+                seamStyle = StitchSeamStyle.BREATHING,
+            )
+        } else combiningParams
+
         if (combiningParams.stitchMode.gridCellsCount().let { !(it == 0 || it > imageUris.size) }) {
             combineImagesInternal(
                 imageUris = distributeImages(
@@ -386,14 +411,15 @@ internal class AndroidImageCombiner @Inject constructor(
                 ).mapNotNull { images ->
                     val data = getImageData(
                         imagesUris = images,
-                        isHorizontal = combiningParams.stitchMode.isHorizontal()
+                        isHorizontal = combiningParams.stitchMode.isHorizontal(),
+                        activeParams = stripParams,
                     )
                     shareProvider.cacheImage(
                         image = data.first,
                         imageInfo = data.second
                     )
                 },
-                combiningParams = combiningParams.copy(
+                combiningParams = stripParams.copy(
                     stitchMode = when (combiningParams.stitchMode) {
                         is StitchMode.Grid.Horizontal -> StitchMode.Vertical
                         else -> StitchMode.Horizontal
@@ -408,7 +434,8 @@ internal class AndroidImageCombiner @Inject constructor(
         } else {
             getImageData(
                 imagesUris = imageUris,
-                isHorizontal = combiningParams.stitchMode.isHorizontal()
+                isHorizontal = combiningParams.stitchMode.isHorizontal(),
+                activeParams = stripParams,
             )
         }
     }
@@ -436,51 +463,7 @@ internal class AndroidImageCombiner @Inject constructor(
         val allBounds = imageUris.map { uri ->
             ImageBoundsReader.readOriginalSize(context, uri) ?: return null
         }
-        if (allBounds.isEmpty()) return IntegerSize(1, 1)
-
-        fun calcStrip(
-            bounds: List<IntegerSize>,
-            isHorizontal: Boolean,
-        ): IntegerSize {
-            var w = 0
-            var h = 0
-            val maxW = bounds.maxOf { it.width }.coerceAtLeast(1)
-            val maxH = bounds.maxOf { it.height }.coerceAtLeast(1)
-            bounds.forEachIndexed { index, b ->
-                val spacing = if (index != bounds.lastIndex) combiningParams.spacing else 0
-                val aspect = b.width.toFloat() / b.height.coerceAtLeast(1).toFloat()
-                val needsUpscale = combiningParams.scaleSmallImagesToLarge &&
-                    if (isHorizontal) b.height != maxH else b.width != maxW
-                if (needsUpscale) {
-                    if (isHorizontal) {
-                        w += ((maxH * aspect).toInt() + spacing).coerceAtLeast(1)
-                    } else {
-                        h += ((maxW / aspect.coerceAtLeast(0.001f)).toInt() + spacing).coerceAtLeast(1)
-                    }
-                } else {
-                    if (isHorizontal) {
-                        w += (b.width + spacing).coerceAtLeast(1)
-                    } else {
-                        h += (b.height + spacing).coerceAtLeast(1)
-                    }
-                }
-            }
-            return if (isHorizontal) {
-                IntegerSize(w.coerceAtLeast(1), maxH)
-            } else {
-                IntegerSize(maxW, h.coerceAtLeast(1))
-            }
-        }
-
-        val gridCells = combiningParams.stitchMode.gridCellsCount()
-        if (gridCells == 0 || gridCells > allBounds.size) {
-            return calcStrip(allBounds, combiningParams.stitchMode.isHorizontal())
-        }
-        val isHorizontalGrid = combiningParams.stitchMode.isHorizontal()
-        val cellBounds = distributeBounds(allBounds, gridCells).map { group ->
-            calcStrip(group, isHorizontalGrid)
-        }
-        return calcStrip(cellBounds, !isHorizontalGrid)
+        return StitchDimensionMath.calculateDimensions(allBounds, combiningParams)
     }
 
     private fun distributeBounds(
@@ -529,7 +512,7 @@ internal class AndroidImageCombiner @Inject constructor(
                 imageUris = imageUris,
                 isHorizontal = combiningParams.stitchMode.isHorizontal(),
                 scaleSmallImagesToLarge = combiningParams.scaleSmallImagesToLarge,
-                imageSpacing = combiningParams.spacing,
+                imageSpacing = combiningParams.effectiveSpacingPx(),
                 maxInputDim = null,
             ).first
         } else {
@@ -543,7 +526,7 @@ internal class AndroidImageCombiner @Inject constructor(
                     imageUris = images,
                     isHorizontal = !isHorizontalGrid,
                     scaleSmallImagesToLarge = combiningParams.scaleSmallImagesToLarge,
-                    imageSpacing = combiningParams.spacing,
+                    imageSpacing = combiningParams.effectiveSpacingPx(),
                     maxInputDim = null,
                 ).first.let { newSize ->
                     size = if (isHorizontalGrid) {
@@ -699,6 +682,81 @@ internal class AndroidImageCombiner @Inject constructor(
                 transformations = emptyList(),
                 onGetByteCount = onGetByteCount
             ) withSize realExportSize
+        }
+    }
+
+    private fun drawSeamDecorations(
+        canvas: android.graphics.Canvas,
+        spans: List<Pair<Int, Int>>,
+        isHorizontal: Boolean,
+        crossSize: Int,
+        params: CombiningParams,
+    ) {
+        if (spans.size < 2 || crossSize <= 0) return
+        if (params.seamStyle != StitchSeamStyle.FILM && params.seamStyle != StitchSeamStyle.LINE) return
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rect = RectF()
+        for (i in 0 until spans.lastIndex) {
+            val gapStart = spans[i].second.toFloat()
+            val gapEnd = spans[i + 1].first.toFloat()
+            val gap = gapEnd - gapStart
+            if (gap <= 0f) continue
+            when (params.seamStyle) {
+                StitchSeamStyle.FILM -> {
+                    paint.style = Paint.Style.FILL
+                    paint.color = params.seamBandColor
+                    if (isHorizontal) {
+                        rect.set(gapStart, 0f, gapEnd, crossSize.toFloat())
+                    } else {
+                        rect.set(0f, gapStart, crossSize.toFloat(), gapEnd)
+                    }
+                    canvas.drawRect(rect, paint)
+
+                    paint.color = params.seamHoleColor
+                    val bandThickness = gap
+                    val holeThickness = bandThickness * 0.46f
+                    val holeLength = holeThickness * 0.78f
+                    val pitch = holeLength * 2.05f
+                    val count = (crossSize.toFloat() / pitch).toInt().coerceAtLeast(1)
+                    val spanUsed = (count - 1) * pitch + holeLength
+                    val marginStart = ((crossSize - spanUsed) / 2f).coerceAtLeast(4f)
+                    val bandCenter = (gapStart + gapEnd) / 2f
+                    val rx = bandThickness * 0.12f
+                    for (k in 0 until count) {
+                        val alongStart = marginStart + k * pitch
+                        if (alongStart + holeLength > crossSize - 2f) break
+                        if (isHorizontal) {
+                            rect.set(
+                                bandCenter - holeThickness / 2f,
+                                alongStart,
+                                bandCenter + holeThickness / 2f,
+                                alongStart + holeLength,
+                            )
+                        } else {
+                            rect.set(
+                                alongStart,
+                                bandCenter - holeThickness / 2f,
+                                alongStart + holeLength,
+                                bandCenter + holeThickness / 2f,
+                            )
+                        }
+                        canvas.drawRoundRect(rect, rx, rx, paint)
+                    }
+                }
+
+                StitchSeamStyle.LINE -> {
+                    paint.color = params.seamLineColor
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = (gap * 0.25f).coerceIn(1.5f, 6f)
+                    val center = (gapStart + gapEnd) / 2f
+                    if (isHorizontal) {
+                        canvas.drawLine(center, crossSize * 0.02f, center, crossSize * 0.98f, paint)
+                    } else {
+                        canvas.drawLine(crossSize * 0.02f, center, crossSize * 0.98f, center, paint)
+                    }
+                }
+
+            }
         }
     }
 

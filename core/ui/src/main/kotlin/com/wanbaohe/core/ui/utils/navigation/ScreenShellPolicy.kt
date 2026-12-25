@@ -45,6 +45,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         Screen.Snake,
         Screen.Pinball -> LandscapeShellMode.ContentOnly
 
+        is Screen.ImageStitching -> LandscapeShellMode.ContentOnly
         else -> LandscapeShellMode.Standard
     }
 

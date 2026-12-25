@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">テーマ</string>
+    <string name="stitch_stage_sound_toggle">効果音の切り替え</string>
+    <string name="stitch_stage_immersive">没入プレビュー</string>
+    <string name="stitch_stage_show_controls">操作を表示</string>
+    <string name="stitch_stage_badge_format">%1$d 枚 · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">推定サイズ %1$s</string>
+    <string name="stitch_stage_big_hint">大判キャンバス · プレビュー縮小中</string>
+    <string name="stitch_stage_seamless">シームレス</string>
+    <string name="stitch_stage_breathing">余白あり</string>
+    <string name="stitch_stage_film">フィルム</string>
+    <string name="stitch_stage_line">細い仕切り線</string>
+    <string name="stitch_stage_seam_label">つなぎ目 %1$d</string>
+    <string name="stitch_stage_bg_transparent">透明</string>
+    <string name="stitch_stage_bg_paper">紙ホワイト</string>
+    <string name="stitch_stage_bg_theme">テーマ色</string>
+    <string name="stitch_stage_move_prev">画像 %1$d を前へ移動</string>
+    <string name="stitch_stage_move_next">画像 %1$d を後ろへ移動</string>
+    <string name="stitch_stage_remove">画像 %1$d を削除</string>
+    <string name="stitch_stage_item_desc">%2$d 枚中 %1$d 枚目</string>
+    <string name="stitch_stage_seam_style_title">つなぎ目スタイル</string>
+    <string name="stitch_stage_dedup_hint">重なりを自動カット · レイアウトで継ぎ目調整</string>
+</resources>

@@ -34,4 +34,14 @@ data class CombiningParams(
     val alignment: StitchAlignment = StitchAlignment.Start,
     val autoDedupOverlap: Boolean = false,
     val seamAdjustments: List<Int> = emptyList(),
-)
+    val seamStyle: StitchSeamStyle = StitchSeamStyle.BREATHING,
+    val seamBandColor: Int = 0xFFE2E2EA.toInt(),
+    val seamHoleColor: Int = 0xFF5A5A64.toInt(),
+    val seamLineColor: Int = 0xFF3D5AF1.toInt(),
+) {
+    fun isAutoDedupActive(): Boolean =
+        autoDedupOverlap && stitchMode == StitchMode.Vertical
+
+    fun effectiveSpacingPx(): Int =
+        if (isAutoDedupActive()) 0 else seamStyle.gapPx(spacing)
+}

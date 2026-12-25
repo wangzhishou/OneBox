@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">Tema</string>
+    <string name="stitch_stage_sound_toggle">Alihkan efek suara</string>
+    <string name="stitch_stage_immersive">Tampilan imersif</string>
+    <string name="stitch_stage_show_controls">Tampilkan kontrol</string>
+    <string name="stitch_stage_badge_format">%1$d foto · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">Perk. ukuran %1$s</string>
+    <string name="stitch_stage_big_hint">Kanvas besar · pratinjau diperkecil</string>
+    <string name="stitch_stage_seamless">Mulus</string>
+    <string name="stitch_stage_breathing">Renggang</string>
+    <string name="stitch_stage_film">Film</string>
+    <string name="stitch_stage_line">Garis tipis</string>
+    <string name="stitch_stage_seam_label">Sambungan %1$d</string>
+    <string name="stitch_stage_bg_transparent">Transparan</string>
+    <string name="stitch_stage_bg_paper">Putih kertas</string>
+    <string name="stitch_stage_bg_theme">Warna tema</string>
+    <string name="stitch_stage_move_prev">Geser gambar %1$d lebih awal</string>
+    <string name="stitch_stage_move_next">Geser gambar %1$d lebih akhir</string>
+    <string name="stitch_stage_remove">Hapus gambar %1$d</string>
+    <string name="stitch_stage_item_desc">Gambar %1$d dari %2$d</string>
+    <string name="stitch_stage_seam_style_title">Gaya sambungan</string>
+    <string name="stitch_stage_dedup_hint">Dedup otomatis aktif · atur sambungan di Tata letak</string>
+</resources>
