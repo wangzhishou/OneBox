@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">PDF-Export wird vorbereitet…</string>
     <string name="webview_pdf_export_failed">PDF-Export fehlgeschlagen. Bitte versuche es erneut.</string>
     <string name="webview_capture_not_ready">Die Seite wird noch gerendert. Bitte versuche es gleich noch einmal.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Guten Morgen</string>
+    <string name="browser_greeting_afternoon">Guten Tag</string>
+    <string name="browser_greeting_evening">Guten Abend</string>
+    <string name="browser_greeting_night">Ruhige Nacht</string>
+    <string name="browser_view_all">Alle ansehen</string>
+    <string name="browser_snapshot_badge">Schnappschuss</string>
+    <string name="browser_sidebar">Seitenleiste</string>
+    <string name="browser_reader_mode">Lesemodus</string>
+    <string name="browser_reader_unavailable">Kein lesbarer Artikel auf dieser Seite gefunden</string>
+    <string name="browser_reader_typography">Typografie</string>
+    <string name="browser_reader_theme">Lesehintergrund</string>
+    <string name="browser_reader_theme_system">Design</string>
+    <string name="browser_reader_theme_paper">Papier</string>
+    <string name="browser_reader_theme_night">Nacht</string>
+    <string name="browser_find_in_page">Auf Seite suchen</string>
+    <string name="browser_find_in_page_hint">Auf Seite suchen…</string>
+    <string name="browser_find_prev">Vorheriger Treffer</string>
+    <string name="browser_find_next">Nächster Treffer</string>
+    <string name="browser_desktop_site">Desktop</string>
+    <string name="browser_force_dark_web">Intelligenter Dunkelmodus</string>
+    <string name="browser_force_dark_web_short">Dunkel</string>
+    <string name="browser_force_dark_web_subtitle">Helle Webseiten sanft an dunkle Umgebung anpassen</string>
+    <string name="browser_auto_hide_bars">Leisten beim Scrollen ausblenden</string>
+    <string name="browser_auto_hide_bars_subtitle">Mehr Lesefläche beim Herunterscrollen</string>
+    <string name="browser_sound_effects">Feine UI-Klänge</string>
+    <string name="browser_sound_effects_subtitle">Dezentes akustisches Feedback bei Tabs und Gesten</string>
+    <string name="browser_section_reading">Lesen &amp; Schrift</string>
+    <string name="browser_section_experience">Erlebnis</string>
+    <string name="browser_text_size_preview">Vorschau: Klare Typografie für entspanntes Lesen.</string>
+    <string name="browser_tabs_view_grid">Rasteransicht</string>
+    <string name="browser_tabs_view_3d">3D-Tab-Galerie</string>
+    <string name="browser_tab_closed">Tab geschlossen</string>
+    <string name="browser_undo">Rückgängig</string>
+    <string name="browser_close_all_confirm">Alle offenen Tabs schließen und zur Startseite zurückkehren?</string>
+    <string name="browser_filter_hint">Lesezeichen oder Verlauf filtern…</string>
+    <string name="browser_history_today">Heute</string>
+    <string name="browser_history_yesterday">Gestern</string>
+    <string name="browser_history_earlier">Älter</string>
+    <string name="browser_visit_url">Adresse öffnen</string>
+    <string name="browser_search_with_engine">Mit %1$s suchen</string>
 </resources>

@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">PDF एक्सपोर्ट तैयार किया जा रहा है…</string>
     <string name="webview_pdf_export_failed">PDF एक्सपोर्ट विफल रहा। कृपया फिर से प्रयास करें।</string>
     <string name="webview_capture_not_ready">पेज अभी रेंडर हो रहा है। कृपया थोड़ी देर बाद फिर से प्रयास करें।</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">सुप्रभात</string>
+    <string name="browser_greeting_afternoon">नमस्कार</string>
+    <string name="browser_greeting_evening">शुभ संध्या</string>
+    <string name="browser_greeting_night">शांत रात</string>
+    <string name="browser_view_all">सभी देखें</string>
+    <string name="browser_snapshot_badge">स्नैपशॉट</string>
+    <string name="browser_sidebar">साइडबार</string>
+    <string name="browser_reader_mode">रीडर</string>
+    <string name="browser_reader_unavailable">इस पृष्ठ पर पढ़ने योग्य लेख नहीं मिला</string>
+    <string name="browser_reader_typography">टाइपोग्राफी</string>
+    <string name="browser_reader_theme">पढ़ने की पृष्ठभूमि</string>
+    <string name="browser_reader_theme_system">थीम</string>
+    <string name="browser_reader_theme_paper">पेपर</string>
+    <string name="browser_reader_theme_night">नाइट</string>
+    <string name="browser_find_in_page">पेज में खोजें</string>
+    <string name="browser_find_in_page_hint">पेज में खोजें…</string>
+    <string name="browser_find_prev">पिछला परिणाम</string>
+    <string name="browser_find_next">अगला परिणाम</string>
+    <string name="browser_desktop_site">डेस्कटॉप</string>
+    <string name="browser_force_dark_web">स्मार्ट डार्क वेब पेज</string>
+    <string name="browser_force_dark_web_short">डार्क वेब</string>
+    <string name="browser_force_dark_web_subtitle">हल्के वेब पेजों को आरामदायक डार्क दृश्य में बदलें</string>
+    <string name="browser_auto_hide_bars">स्क्रॉल करने पर टूलबार छिपाएँ</string>
+    <string name="browser_auto_hide_bars_subtitle">नीचे स्क्रॉल करते समय पढ़ने का क्षेत्र बढ़ाएँ</string>
+    <string name="browser_sound_effects">इंटरफ़ेस सूक्ष्म ध्वनियाँ</string>
+    <string name="browser_sound_effects_subtitle">टैब और जेस्चर के लिए हल्की ध्वनि प्रतिक्रिया</string>
+    <string name="browser_section_reading">पढ़ना और फ़ॉन्ट</string>
+    <string name="browser_section_experience">अनुभव</string>
+    <string name="browser_text_size_preview">पूर्वावलोकन: स्वच्छ टाइपोग्राफी लंबे पाठ को सरल बनाती है।</string>
+    <string name="browser_tabs_view_grid">ग्रिड दृश्य</string>
+    <string name="browser_tabs_view_3d">3D टैब डेक</string>
+    <string name="browser_tab_closed">टैब बंद किया गया</string>
+    <string name="browser_undo">पूर्ववत करें</string>
+    <string name="browser_close_all_confirm">सभी खुले टैब बंद करके प्रारंभ पृष्ठ पर लौटें?</string>
+    <string name="browser_filter_hint">बुकमार्क या इतिहास फ़िल्टर करें…</string>
+    <string name="browser_history_today">आज</string>
+    <string name="browser_history_yesterday">कल</string>
+    <string name="browser_history_earlier">पहले</string>
+    <string name="browser_visit_url">पते पर जाएँ</string>
+    <string name="browser_search_with_engine">%1$s से खोजें</string>
 </resources>

@@ -38,6 +38,7 @@ public:
     virtual void drawSurvive3D(const Survive3DScene& scene) { (void)scene; }
     virtual void drawPinball3D(const Pinball3DScene& scene) { (void)scene; }
     virtual void drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) { (void)scene; }
+    virtual void drawBrowserStage3D(const BrowserStage3DScene& scene) { (void)scene; }
     virtual void drawSdfBatch(const std::vector<SdfInstance>& instances) = 0;
     virtual void drawParticles(const std::vector<SdfInstance>& instances) = 0;
     virtual void postProcess(bool bloomEnabled) = 0;
@@ -120,6 +121,11 @@ public:
 };
 
 class NoiseTerrain3DPass final : public RenderPass {
+public:
+    void execute(const Registry& registry, RenderBackend& backend) override;
+};
+
+class BrowserStage3DPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
 };

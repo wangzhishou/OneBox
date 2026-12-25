@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">PDF 내보내기를 준비하는 중…</string>
     <string name="webview_pdf_export_failed">PDF 내보내기에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="webview_capture_not_ready">페이지를 아직 렌더링하는 중입니다. 잠시 후 다시 시도해 주세요.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">좋은 아침입니다</string>
+    <string name="browser_greeting_afternoon">좋은 오후입니다</string>
+    <string name="browser_greeting_evening">좋은 저녁입니다</string>
+    <string name="browser_greeting_night">고요한 밤</string>
+    <string name="browser_view_all">전체 보기</string>
+    <string name="browser_snapshot_badge">스냅샷</string>
+    <string name="browser_sidebar">사이드바</string>
+    <string name="browser_reader_mode">읽기 모드</string>
+    <string name="browser_reader_unavailable">이 페이지에서 본문을 추출할 수 없습니다</string>
+    <string name="browser_reader_typography">글꼴 설정</string>
+    <string name="browser_reader_theme">읽기 배경</string>
+    <string name="browser_reader_theme_system">테마</string>
+    <string name="browser_reader_theme_paper">종이</string>
+    <string name="browser_reader_theme_night">야간</string>
+    <string name="browser_find_in_page">페이지에서 찾기</string>
+    <string name="browser_find_in_page_hint">페이지 내 검색…</string>
+    <string name="browser_find_prev">이전 항목</string>
+    <string name="browser_find_next">다음 항목</string>
+    <string name="browser_desktop_site">데스크톱</string>
+    <string name="browser_force_dark_web">스마트 다크 웹페이지</string>
+    <string name="browser_force_dark_web_short">다크 웹</string>
+    <string name="browser_force_dark_web_subtitle">밝은 웹페이지를 편안한 어두운 화면으로 자동 조정</string>
+    <string name="browser_auto_hide_bars">스크롤 시 도구 모음 숨기기</string>
+    <string name="browser_auto_hide_bars_subtitle">아래로 스크롤할 때 읽기 화면을 넓힙니다</string>
+    <string name="browser_sound_effects">인터페이스 미세 효과음</string>
+    <string name="browser_sound_effects_subtitle">탭 전환과 제스처에 은은한 음향 피드백 제공</string>
+    <string name="browser_section_reading">읽기 및 글꼴</string>
+    <string name="browser_section_experience">사용자 경험</string>
+    <string name="browser_text_size_preview">미리보기: 정돈된 타이포그래피로 긴 글도 편안하게.</string>
+    <string name="browser_tabs_view_grid">그리드 보기</string>
+    <string name="browser_tabs_view_3d">3D 공간 덱</string>
+    <string name="browser_tab_closed">탭이 닫혔습니다</string>
+    <string name="browser_undo">실행 취소</string>
+    <string name="browser_close_all_confirm">열린 모든 탭을 닫고 시작 페이지로 돌아갈까요?</string>
+    <string name="browser_filter_hint">북마크 또는 기록 필터링…</string>
+    <string name="browser_history_today">오늘</string>
+    <string name="browser_history_yesterday">어제</string>
+    <string name="browser_history_earlier">이전</string>
+    <string name="browser_visit_url">주소로 이동</string>
+    <string name="browser_search_with_engine">%1$s에서 검색</string>
 </resources>

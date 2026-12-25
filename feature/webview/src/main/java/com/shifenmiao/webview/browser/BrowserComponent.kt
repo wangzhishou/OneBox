@@ -48,6 +48,12 @@ import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.widget.web.PersistentWebContentOwner
 import com.wanbaohe.core.ui.widget.web.PersistentWebContentViewModel
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.engine.android.EngineController
+import com.wanbaohe.webview.browser.audio.BrowserSoundCue
+import com.wanbaohe.webview.browser.audio.BrowserStageSound
+import com.wanbaohe.webview.browser.reader.BrowserReaderExtractor
+import com.wanbaohe.webview.browser.stage.BrowserStageProtocol
+import com.wanbaohe.webview.browser.stage.BrowserThumbnailStore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -79,6 +85,7 @@ class BrowserComponent @AssistedInject internal constructor(
     private val automationService: BrowserAutomationService,
     private val dataDraftHelper: DataDraftHelper,
     private val shareProvider: ImageShareProvider<Bitmap>,
+    val thumbnailStore: BrowserThumbnailStore,
     appDatabase: AppDatabase,
     @ApplicationContext private val applicationContext: Context,
 ) : BaseComponent(dispatchersHolder, componentContext), BrowserController {
@@ -87,6 +94,12 @@ class BrowserComponent @AssistedInject internal constructor(
     private val webContentOwner = instanceKeeper.getOrCreate("PersistentWebContentOwner") { PersistentWebContentOwner() }
     val webContentSession: PersistentWebContentViewModel
         get() = webContentOwner.session
+
+    val stageController: EngineController = EngineController(BrowserStageProtocol.GAME_ID)
+    val soundEngine: BrowserStageSound = BrowserStageSound(applicationContext)
+
+    @Volatile
+    private var isAppDarkTheme: Boolean = false
 
     private val itemDao = appDatabase.itemEntityDao()
     private val itemDataDao = appDatabase.itemDataDao()
@@ -120,14 +133,20 @@ class BrowserComponent @AssistedInject internal constructor(
         observeBookmarkCategories()
         observeBookmarkChanges()
         automationService.attach(this)
+        soundEngine.setEnabled(_state.value.settings.enableSoundEffects)
         // 生命周期 STARTED = 页面重新可见：从编辑页返回时按最新数据重载收藏
-        componentContext.lifecycle.doOnStart { onResumed() }
+        componentContext.lifecycle.doOnStart {
+            soundEngine.setActive(true)
+            onResumed()
+        }
         componentContext.lifecycle.doOnDestroy {
             automationService.detach()
             if (_state.value.settings.clearCacheOnExit) {
                 navigator.clearCache()
             }
             navigator.detach()
+            soundEngine.release()
+            stageController.close()
         }
     }
 
@@ -360,7 +379,7 @@ class BrowserComponent @AssistedInject internal constructor(
     /** @return 见 [WebViewNavigator.attach] */
     fun attachWebView(webView: android.webkit.WebView): Boolean {
         val consumedPending = navigator.attach(webView)
-        navigator.applySettings(_state.value.settings)
+        applyNavigatorSettings()
         return consumedPending
     }
 
@@ -368,23 +387,84 @@ class BrowserComponent @AssistedInject internal constructor(
         navigator.detach()
     }
 
+    fun syncThemeDark(isDark: Boolean) {
+        if (isAppDarkTheme == isDark) return
+        isAppDarkTheme = isDark
+        applyNavigatorSettings()
+    }
+
+    private fun applyNavigatorSettings() {
+        val s = _state.value
+        navigator.applySettings(
+            settings = s.settings,
+            desktopOverride = s.isDesktopSiteOverride,
+            isAppDark = isAppDarkTheme,
+        )
+    }
+
+    fun playSound(cue: BrowserSoundCue, pan: Float = 0f) {
+        soundEngine.play(cue, pan)
+    }
+
     fun selectPage(page: BrowserState.BrowserPage) {
+        if (page == BrowserState.BrowserPage.Tabs && !_state.value.isHomePage) {
+            captureActiveTabThumbnail()
+        }
         _state.update { it.copy(selectedPage = page) }
+    }
+
+    fun captureActiveTabThumbnail() {
+        val tabId = _state.value.activeTabId ?: return
+        if (_state.value.isHomePage) return
+        componentScope.launch {
+            val bmp = navigator.captureViewportThumbnail() ?: return@launch
+            thumbnailStore.save(tabId, bmp, ioDispatcher)
+            _state.update { it.copy(thumbnailRevision = thumbnailStore.revision) }
+        }
     }
 
     override fun loadUrl(url: String) {
         val normalized = normalizeUrl(url, _state.value.settings.currentSearchEngine)
-        // 手动输入/跳转即离开收藏快照语义：快照标记清掉，底栏恢复浏览器形态
+        // 手动输入/跳转即离开收藏快照语义与阅读模式：底栏恢复浏览器形态
+        navigator.clearFindMatches()
         _state.update {
             it.copy(
                 currentUrl = normalized,
                 isLoading = true,
                 progress = 0f,
                 viewingBookmark = null,
+                isReaderModeActive = false,
+                isReaderLoading = false,
+                readerArticle = null,
+                findInPage = FindInPageState(),
             )
         }
+        BrowserStageProtocol.triggerFocusPulse(stageController, 1f)
         navigator.loadUrl(normalized)
         updateActiveTabUrl(normalized)
+    }
+
+    fun goHome() {
+        captureActiveTabThumbnail()
+        navigator.clearFindMatches()
+        val activeId = _state.value.activeTabId
+        _state.update { s ->
+            s.copy(
+                selectedPage = BrowserState.BrowserPage.Home,
+                currentUrl = "",
+                currentTitle = "",
+                currentFaviconUrl = "",
+                isLoading = false,
+                progress = 1f,
+                viewingBookmark = null,
+                isReaderModeActive = false,
+                readerArticle = null,
+                findInPage = FindInPageState(),
+                tabs = s.tabs.map { if (it.id == activeId) it.copy(url = "", title = "", favicon = "") else it },
+            )
+        }
+        navigator.loadUrl("about:blank")
+        persistTabs()
     }
 
     override fun goBack() = navigator.goBack()
@@ -394,6 +474,12 @@ class BrowserComponent @AssistedInject internal constructor(
 
     fun onPageStarted(url: String?) {
         _state.update { it.copy(isLoading = true, progress = 0f) }
+    }
+
+    fun onPageCommitVisible(url: String?) {
+        if (!url.isNullOrBlank() && url != "about:blank") {
+            soundEngine.play(BrowserSoundCue.PAGE_SETTLED)
+        }
     }
 
     fun onPageFinished(url: String?, title: String?) {
@@ -413,6 +499,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 if (!_state.value.settings.enablePrivacyMode && isWebUrl(u)) {
                     recordHistory(u, title ?: "")
                 }
+                captureActiveTabThumbnail()
             }
         }
     }
@@ -428,6 +515,7 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     override fun addTab(url: String, title: String): String {
+        captureActiveTabThumbnail()
         val id = uuid()
         val newTab = BrowserTab(
             id = id,
@@ -439,11 +527,20 @@ class BrowserComponent @AssistedInject internal constructor(
             s.copy(
                 tabs = s.tabs.map { it.copy(isActive = false) } + newTab,
                 activeTabId = id,
-                currentUrl = url
+                currentUrl = url,
+                currentTitle = title,
+                currentFaviconUrl = if (url.isNotBlank()) url.toFaviconUrl() else "",
+                isReaderModeActive = false,
+                readerArticle = null,
+                findInPage = FindInPageState(),
+                selectedPage = BrowserState.BrowserPage.Home,
             )
         }
+        soundEngine.play(BrowserSoundCue.TAB_OPEN)
         if (url.isNotEmpty()) {
             navigator.loadUrl(url)
+        } else {
+            navigator.loadUrl("about:blank")
         }
         persistTabs()
         return id
@@ -453,45 +550,113 @@ class BrowserComponent @AssistedInject internal constructor(
         val currentTabs = _state.value.tabs.toMutableList()
         val index = currentTabs.indexOfFirst { it.id == tabId }
         if (index == -1) return
-        currentTabs.removeAt(index)
+        val removed = currentTabs.removeAt(index)
+        soundEngine.play(BrowserSoundCue.TAB_CLOSE)
 
         val wasActive = _state.value.activeTabId == tabId
         var newActiveId: String? = _state.value.activeTabId
         var newUrl = _state.value.currentUrl
+        var newTitle = _state.value.currentTitle
 
-        if (wasActive && currentTabs.isNotEmpty()) {
+        if (currentTabs.isEmpty()) {
+            val fresh = BrowserTab(id = uuid(), isActive = true)
+            currentTabs.add(fresh)
+            newActiveId = fresh.id
+            newUrl = ""
+            newTitle = ""
+            navigator.loadUrl("about:blank")
+        } else if (wasActive) {
             val newIndex = index.coerceAtMost(currentTabs.lastIndex)
             currentTabs[newIndex] = currentTabs[newIndex].copy(isActive = true)
             newActiveId = currentTabs[newIndex].id
             newUrl = currentTabs[newIndex].url
+            newTitle = currentTabs[newIndex].title
             navigator.loadUrl(newUrl.ifEmpty { "about:blank" })
-        } else if (currentTabs.isEmpty()) {
-            newActiveId = null
-            newUrl = ""
         }
 
         _state.update {
-            it.copy(tabs = currentTabs, activeTabId = newActiveId, currentUrl = newUrl)
+            it.copy(
+                tabs = currentTabs,
+                activeTabId = newActiveId,
+                currentUrl = newUrl,
+                currentTitle = newTitle,
+                currentFaviconUrl = if (newUrl.isNotBlank()) newUrl.toFaviconUrl() else "",
+                lastClosedTab = removed.takeIf { t -> t.url.isNotBlank() },
+                isReaderModeActive = false,
+                readerArticle = null,
+            )
         }
         persistTabs()
+    }
+
+    fun undoCloseTab() {
+        val closed = _state.value.lastClosedTab ?: return
+        val restored = closed.copy(isActive = true)
+        _state.update { s ->
+            s.copy(
+                tabs = s.tabs.map { it.copy(isActive = false) } + restored,
+                activeTabId = restored.id,
+                currentUrl = restored.url,
+                currentTitle = restored.title,
+                currentFaviconUrl = restored.favicon.ifEmpty { restored.url.toFaviconUrl() },
+                lastClosedTab = null,
+            )
+        }
+        soundEngine.play(BrowserSoundCue.TAB_UNDO)
+        if (restored.url.isNotBlank()) {
+            navigator.loadUrl(restored.url)
+        }
+        persistTabs()
+    }
+
+    fun dismissUndoBanner() {
+        val old = _state.value.lastClosedTab ?: return
+        thumbnailStore.remove(old.id)
+        _state.update { it.copy(lastClosedTab = null) }
     }
 
     override fun switchTab(tabId: String) {
         if (_state.value.activeTabId == tabId) return
+        captureActiveTabThumbnail()
 
         _state.update { s ->
-            s.copy(tabs = s.tabs.map { it.copy(isActive = it.id == tabId) }, activeTabId = tabId)
+            s.copy(
+                tabs = s.tabs.map { it.copy(isActive = it.id == tabId) },
+                activeTabId = tabId,
+                isReaderModeActive = false,
+                readerArticle = null,
+                findInPage = FindInPageState(),
+            )
         }
         val tab = _state.value.tabs.find { it.id == tabId }
         tab?.let {
-            _state.update { s -> s.copy(currentUrl = it.url) }
+            _state.update { s ->
+                s.copy(
+                    currentUrl = it.url,
+                    currentTitle = it.title,
+                    currentFaviconUrl = it.favicon.ifEmpty { it.url.toFaviconUrl() },
+                )
+            }
             navigator.loadUrl(it.url.ifEmpty { "about:blank" })
         }
+        soundEngine.play(BrowserSoundCue.TAB_TICK)
         persistTabs()
+    }
+
+    fun switchAdjacentTab(delta: Int): Boolean {
+        val tabs = _state.value.tabs
+        if (tabs.size <= 1) return false
+        val idx = tabs.indexOfFirst { it.id == _state.value.activeTabId }.coerceAtLeast(0)
+        val nextIdx = (idx + delta).coerceIn(0, tabs.lastIndex)
+        if (nextIdx == idx) return false
+        switchTab(tabs[nextIdx].id)
+        return true
     }
 
     fun closeAllTabs() {
         val defaultTab = BrowserTab(id = uuid(), isActive = true)
+        thumbnailStore.retainOnly(setOf(defaultTab.id))
+        soundEngine.play(BrowserSoundCue.TAB_CLOSE)
         _state.update {
             it.copy(
                 tabs = listOf(defaultTab),
@@ -500,11 +665,120 @@ class BrowserComponent @AssistedInject internal constructor(
                 currentTitle = "",
                 currentFaviconUrl = "",
                 canGoBack = false,
-                canGoForward = false
+                canGoForward = false,
+                lastClosedTab = null,
+                isReaderModeActive = false,
+                readerArticle = null,
+                thumbnailRevision = thumbnailStore.revision,
             )
         }
         navigator.loadUrl("about:blank")
         persistTabs()
+    }
+
+    fun toggleReaderMode() {
+        val s = _state.value
+        if (s.isHomePage) return
+        if (s.isReaderModeActive) {
+            soundEngine.play(BrowserSoundCue.READER_TOGGLE)
+            _state.update { it.copy(isReaderModeActive = false, isReaderLoading = false) }
+            return
+        }
+        if (s.readerArticle != null) {
+            soundEngine.play(BrowserSoundCue.READER_TOGGLE)
+            _state.update { it.copy(isReaderModeActive = true) }
+            return
+        }
+        _state.update { it.copy(isReaderLoading = true) }
+        navigator.evaluateJavascript(BrowserReaderExtractor.extractionScript) { raw ->
+            val article = BrowserReaderExtractor.parseResult(raw)
+            if (article != null) {
+                soundEngine.play(BrowserSoundCue.READER_TOGGLE)
+                _state.update {
+                    it.copy(
+                        isReaderLoading = false,
+                        isReaderModeActive = true,
+                        readerArticle = article,
+                    )
+                }
+            } else {
+                _state.update { it.copy(isReaderLoading = false) }
+                AppToastHost.showToast(applicationContext.getString(R.string.browser_reader_unavailable))
+            }
+        }
+    }
+
+    fun updateReaderTheme(theme: ReaderTheme) {
+        updateSettings(_state.value.settings.copy(readerTheme = theme))
+    }
+
+    fun updateReaderFontScale(scale: Float) {
+        updateSettings(_state.value.settings.copy(readerFontScale = scale.coerceIn(0.85f, 1.55f)))
+    }
+
+    fun toggleFindInPage() {
+        val currentlyActive = _state.value.findInPage.isActive
+        if (currentlyActive) {
+            navigator.clearFindMatches()
+            _state.update { it.copy(findInPage = FindInPageState()) }
+        } else {
+            _state.update { it.copy(findInPage = FindInPageState(isActive = true)) }
+        }
+    }
+
+    fun updateFindQuery(query: String) {
+        _state.update { it.copy(findInPage = it.findInPage.copy(query = query)) }
+        navigator.findAllAsync(query) { ordinal, total ->
+            _state.update {
+                it.copy(
+                    findInPage = it.findInPage.copy(
+                        activeMatchOrdinal = ordinal,
+                        totalMatches = total,
+                    )
+                )
+            }
+        }
+    }
+
+    fun findNextMatch(forward: Boolean) {
+        navigator.findNext(forward)
+    }
+
+    fun toggleDesktopSite() {
+        val next = !_state.value.isDesktopSiteOverride
+        _state.update { it.copy(isDesktopSiteOverride = next) }
+        applyNavigatorSettings()
+        if (!_state.value.isHomePage) {
+            navigator.reload()
+        }
+    }
+
+    fun togglePrivacyMode() {
+        val s = _state.value.settings
+        val next = !s.enablePrivacyMode
+        soundEngine.play(BrowserSoundCue.PRIVACY_TOGGLE)
+        updateSettings(s.copy(enablePrivacyMode = next))
+    }
+
+    fun toggleForceDarkWeb() {
+        val s = _state.value.settings
+        updateSettings(s.copy(forceDarkWebContent = !s.forceDarkWebContent))
+    }
+
+    fun toggleTabViewMode() {
+        val s = _state.value.settings
+        val next = if (s.tabViewMode == TabViewMode.DECK_3D) TabViewMode.GRID else TabViewMode.DECK_3D
+        soundEngine.play(BrowserSoundCue.TAP)
+        updateSettings(s.copy(tabViewMode = next))
+    }
+
+    fun togglePadSidebar() {
+        soundEngine.play(BrowserSoundCue.TAP)
+        _state.update { it.copy(isPadSidebarOpen = !it.isPadSidebarOpen) }
+    }
+
+    fun setPadSidebarOpen(open: Boolean) {
+        _state.update { it.copy(isPadSidebarOpen = open) }
     }
 
     fun toggleBookmark() {
@@ -514,8 +788,10 @@ class BrowserComponent @AssistedInject internal constructor(
         componentScope.launch(ioDispatcher) {
             if (bookmarkService.findByUrl(url) != null) {
                 bookmarkService.removeByUrl(url)
+                soundEngine.play(BrowserSoundCue.BOOKMARK_REMOVE)
             } else {
                 bookmarkService.saveBookmark(url, title)
+                soundEngine.play(BrowserSoundCue.BOOKMARK_ADD)
             }
         }
     }
@@ -572,7 +848,8 @@ class BrowserComponent @AssistedInject internal constructor(
     fun updateSettings(newSettings: BrowserSettings) {
         _state.update { it.copy(settings = newSettings) }
         repository.saveSettings(newSettings)
-        navigator.applySettings(newSettings)
+        soundEngine.setEnabled(newSettings.enableSoundEffects)
+        applyNavigatorSettings()
     }
 
     fun exportPdf(context: android.content.Context) {

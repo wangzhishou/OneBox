@@ -19,6 +19,15 @@
 
 package com.shifenmiao.webview.browser
 
+import com.wanbaohe.webview.browser.reader.ReaderArticle
+
+data class FindInPageState(
+    val isActive: Boolean = false,
+    val query: String = "",
+    val activeMatchOrdinal: Int = 0,
+    val totalMatches: Int = 0,
+)
+
 data class BrowserState(
     val selectedPage: BrowserPage = BrowserPage.Home,
     val currentUrl: String = "",
@@ -39,6 +48,14 @@ data class BrowserState(
      * 非空即「收藏查看器」形态：底栏主页槽位换成编辑入口。
      */
     val viewingBookmark: BookmarkContext? = null,
+    val isReaderModeActive: Boolean = false,
+    val isReaderLoading: Boolean = false,
+    val readerArticle: ReaderArticle? = null,
+    val findInPage: FindInPageState = FindInPageState(),
+    val isDesktopSiteOverride: Boolean = false,
+    val lastClosedTab: BrowserTab? = null,
+    val thumbnailRevision: Long = 0L,
+    val isPadSidebarOpen: Boolean = false,
 ) {
     val isCurrentPageBookmarked: Boolean
         get() = currentUrl.isNotEmpty() && bookmarks.any { it.url == currentUrl }

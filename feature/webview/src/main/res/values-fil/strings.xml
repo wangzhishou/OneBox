@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">Inihahanda ang PDF export…</string>
     <string name="webview_pdf_export_failed">Nabigo ang pag-export ng PDF. Pakisubukan muli.</string>
     <string name="webview_capture_not_ready">Nire-render pa ang pahina. Pakisubukan muli maya-maya.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Magandang umaga</string>
+    <string name="browser_greeting_afternoon">Magandang hapon</string>
+    <string name="browser_greeting_evening">Magandang gabi</string>
+    <string name="browser_greeting_night">Tahimik na gabi</string>
+    <string name="browser_view_all">Tingnan lahat</string>
+    <string name="browser_snapshot_badge">Snapshot</string>
+    <string name="browser_sidebar">Sidebar</string>
+    <string name="browser_reader_mode">Reader</string>
+    <string name="browser_reader_unavailable">Walang mabasang artikulo sa pahinang ito</string>
+    <string name="browser_reader_typography">Tipograpiya</string>
+    <string name="browser_reader_theme">Background sa pagbasa</string>
+    <string name="browser_reader_theme_system">Tema</string>
+    <string name="browser_reader_theme_paper">Papel</string>
+    <string name="browser_reader_theme_night">Gabi</string>
+    <string name="browser_find_in_page">Hanapin sa pahina</string>
+    <string name="browser_find_in_page_hint">Hanapin sa pahina…</string>
+    <string name="browser_find_prev">Nakaraang tugma</string>
+    <string name="browser_find_next">Susunod na tugma</string>
+    <string name="browser_desktop_site">Desktop</string>
+    <string name="browser_force_dark_web">Smart dark web pages</string>
+    <string name="browser_force_dark_web_short">Dark Web</string>
+    <string name="browser_force_dark_web_subtitle">Iakma ang maliwanag na pahina para sa komportableng pagbasa</string>
+    <string name="browser_auto_hide_bars">Itago ang toolbar sa pag-scroll</string>
+    <string name="browser_auto_hide_bars_subtitle">Palawakin ang espasyo ng pagbasa habang nag-scroll pababa</string>
+    <string name="browser_sound_effects">Mga micro-sound ng interface</string>
+    <string name="browser_sound_effects_subtitle">Banayad na tunog para sa mga tab at galaw</string>
+    <string name="browser_section_reading">Pagbasa at Laki ng Teksto</string>
+    <string name="browser_section_experience">Karanasan</string>
+    <string name="browser_text_size_preview">Preview: Pinadadali ng malinis na tipograpiya ang mahabang pagbasa.</string>
+    <string name="browser_tabs_view_grid">Grid view</string>
+    <string name="browser_tabs_view_3d">3D spatial deck</string>
+    <string name="browser_tab_closed">Isinara ang tab</string>
+    <string name="browser_undo">I-undo</string>
+    <string name="browser_close_all_confirm">Isara ang lahat ng bukas na tab at bumalik sa start page?</string>
+    <string name="browser_filter_hint">Salain ang mga bookmark o kasaysayan…</string>
+    <string name="browser_history_today">Ngayon</string>
+    <string name="browser_history_yesterday">Kahapon</string>
+    <string name="browser_history_earlier">Mas maaga</string>
+    <string name="browser_visit_url">Buksan ang address</string>
+    <string name="browser_search_with_engine">Maghanap gamit ang %1$s</string>
 </resources>

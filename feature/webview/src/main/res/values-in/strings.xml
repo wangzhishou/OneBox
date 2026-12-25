@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">Menyiapkan ekspor PDF…</string>
     <string name="webview_pdf_export_failed">Gagal mengekspor PDF. Silakan coba lagi.</string>
     <string name="webview_capture_not_ready">Halaman masih dirender. Silakan coba sebentar lagi.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Selamat pagi</string>
+    <string name="browser_greeting_afternoon">Selamat siang</string>
+    <string name="browser_greeting_evening">Selamat malam</string>
+    <string name="browser_greeting_night">Malam tenang</string>
+    <string name="browser_view_all">Lihat semua</string>
+    <string name="browser_snapshot_badge">Cuplikan</string>
+    <string name="browser_sidebar">Bilah sisi</string>
+    <string name="browser_reader_mode">Mode Baca</string>
+    <string name="browser_reader_unavailable">Artikel yang dapat dibaca tidak ditemukan</string>
+    <string name="browser_reader_typography">Tipografi</string>
+    <string name="browser_reader_theme">Latar baca</string>
+    <string name="browser_reader_theme_system">Tema</string>
+    <string name="browser_reader_theme_paper">Kertas</string>
+    <string name="browser_reader_theme_night">Malam</string>
+    <string name="browser_find_in_page">Cari di halaman</string>
+    <string name="browser_find_in_page_hint">Cari di halaman…</string>
+    <string name="browser_find_prev">Hasil sebelumnya</string>
+    <string name="browser_find_next">Hasil berikutnya</string>
+    <string name="browser_desktop_site">Desktop</string>
+    <string name="browser_force_dark_web">Mode gelap web pintar</string>
+    <string name="browser_force_dark_web_short">Web Gelap</string>
+    <string name="browser_force_dark_web_subtitle">Sesuaikan halaman terang agar nyaman dibaca dalam gelap</string>
+    <string name="browser_auto_hide_bars">Sembunyikan bilah saat menggulir</string>
+    <string name="browser_auto_hide_bars_subtitle">Perluas area baca saat menggulir ke bawah</string>
+    <string name="browser_sound_effects">Mikro suara antarmuka</string>
+    <string name="browser_sound_effects_subtitle">Umpan balik suara halus untuk tab dan gestur</string>
+    <string name="browser_section_reading">Membaca &amp; Font</string>
+    <string name="browser_section_experience">Pengalaman</string>
+    <string name="browser_text_size_preview">Pratinjau: Tipografi rapi membuat bacaan panjang terasa ringan.</string>
+    <string name="browser_tabs_view_grid">Tampilan kisi</string>
+    <string name="browser_tabs_view_3d">Dek 3D</string>
+    <string name="browser_tab_closed">Tab ditutup</string>
+    <string name="browser_undo">Urungkan</string>
+    <string name="browser_close_all_confirm">Tutup semua tab terbuka dan kembali ke halaman awal?</string>
+    <string name="browser_filter_hint">Saring markah atau riwayat…</string>
+    <string name="browser_history_today">Hari ini</string>
+    <string name="browser_history_yesterday">Kemarin</string>
+    <string name="browser_history_earlier">Sebelumnya</string>
+    <string name="browser_visit_url">Buka alamat</string>
+    <string name="browser_search_with_engine">Cari dengan %1$s</string>
 </resources>

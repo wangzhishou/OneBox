@@ -28,6 +28,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
     get() = when (this) {
         is Screen.ImagePreview,
         is Screen.ImageViewer,
+        is Screen.WebBrowser,
         Screen.Compass,
         Screen.PeriodicTable,
         is Screen.Constellation,

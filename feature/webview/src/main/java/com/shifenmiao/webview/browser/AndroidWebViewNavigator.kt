@@ -25,7 +25,11 @@ import android.os.Looper
 import android.print.PrintDocumentAdapter
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import com.shifenmiao.webview.utils.Utils
 import com.shifenmiao.webview.utils.WebViewExportUtils
+import com.wanbaohe.webview.browser.stage.BrowserThumbnailStore
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -116,21 +120,93 @@ class AndroidWebViewNavigator : WebViewNavigator {
         }
     }
 
+    override suspend fun captureViewportThumbnail(): Bitmap? {
+        val webView = webViewRef?.get() ?: return null
+        return withContext(Dispatchers.Main.immediate) {
+            val w = webView.width
+            val h = webView.height
+            if (w <= 0 || h <= 0) return@withContext null
+            runCatching {
+                val scale = (BrowserThumbnailStore.THUMB_W.toFloat() / w.toFloat()).coerceAtMost(1f)
+                val bmp = Bitmap.createBitmap(
+                    BrowserThumbnailStore.THUMB_W,
+                    BrowserThumbnailStore.THUMB_H,
+                    Bitmap.Config.RGB_565,
+                )
+                val canvas = android.graphics.Canvas(bmp)
+                canvas.scale(scale, scale)
+                canvas.translate(-webView.scrollX.toFloat(), -webView.scrollY.toFloat())
+                webView.draw(canvas)
+                bmp
+            }.getOrNull()
+        }
+    }
+
     override fun createPrintDocumentAdapter(jobName: String): PrintDocumentAdapter? {
         return webViewRef?.get()?.createPrintDocumentAdapter(jobName)
     }
 
-    override fun applySettings(settings: BrowserSettings) {
+    override fun applySettings(
+        settings: BrowserSettings,
+        desktopOverride: Boolean,
+        isAppDark: Boolean,
+    ) {
         webViewRef?.get()?.let { webView ->
             postOnMain {
                 webView.settings.apply {
                     javaScriptEnabled = settings.enableJavaScript
-                    textZoom = settings.textSize
+                    textZoom = settings.textSize.coerceIn(75, 160)
+                    useWideViewPort = true
+                    loadWithOverviewMode = desktopOverride
                 }
-                val ua = settings.effectiveUserAgent
-                if (ua != null) {
+                val ua = when {
+                    desktopOverride -> BrowserSettings.DESKTOP_FALLBACK_UA
+                    settings.effectiveUserAgent != null -> settings.effectiveUserAgent
+                    else -> Utils.customUserAgent(webView)
+                }
+                if (ua != null && webView.settings.userAgentString != ua) {
                     webView.settings.userAgentString = ua
                 }
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                    try {
+                        WebSettingsCompat.setAlgorithmicDarkeningAllowed(
+                            webView.settings,
+                            isAppDark || settings.forceDarkWebContent,
+                        )
+                    } catch (_: Throwable) {
+                    }
+                }
+            }
+        }
+    }
+
+    override fun findAllAsync(query: String, onResult: (activeOrdinal: Int, total: Int) -> Unit) {
+        webViewRef?.get()?.let { webView ->
+            postOnMain {
+                webView.setFindListener { activeMatchOrdinal, numberOfMatches, _ ->
+                    onResult(activeMatchOrdinal, numberOfMatches)
+                }
+                if (query.isBlank()) {
+                    webView.clearMatches()
+                    onResult(0, 0)
+                } else {
+                    webView.findAllAsync(query)
+                }
+            }
+        }
+    }
+
+    override fun findNext(forward: Boolean) {
+        webViewRef?.get()?.let { webView ->
+            postOnMain { webView.findNext(forward) }
+        }
+    }
+
+    override fun clearFindMatches() {
+        webViewRef?.get()?.let { webView ->
+            postOnMain {
+                webView.clearMatches()
+                webView.setFindListener(null)
             }
         }
     }

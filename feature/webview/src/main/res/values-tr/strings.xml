@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">PDF dışa aktarma hazırlanıyor…</string>
     <string name="webview_pdf_export_failed">PDF dışa aktarılamadı. Lütfen tekrar deneyin.</string>
     <string name="webview_capture_not_ready">Sayfa hâlâ oluşturuluyor. Lütfen biraz sonra tekrar deneyin.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Günaydın</string>
+    <string name="browser_greeting_afternoon">İyi günler</string>
+    <string name="browser_greeting_evening">İyi akşamlar</string>
+    <string name="browser_greeting_night">Sakin gece</string>
+    <string name="browser_view_all">Tümünü gör</string>
+    <string name="browser_snapshot_badge">Anlık görüntü</string>
+    <string name="browser_sidebar">Kenar çubuğu</string>
+    <string name="browser_reader_mode">Okuyucu</string>
+    <string name="browser_reader_unavailable">Bu sayfada okunabilir makale bulunamadı</string>
+    <string name="browser_reader_typography">Tipografi</string>
+    <string name="browser_reader_theme">Okuma zemini</string>
+    <string name="browser_reader_theme_system">Tema</string>
+    <string name="browser_reader_theme_paper">Kağıt</string>
+    <string name="browser_reader_theme_night">Gece</string>
+    <string name="browser_find_in_page">Sayfada bul</string>
+    <string name="browser_find_in_page_hint">Sayfada ara…</string>
+    <string name="browser_find_prev">Önceki eşleşme</string>
+    <string name="browser_find_next">Sonraki eşleşme</string>
+    <string name="browser_desktop_site">Masaüstü</string>
+    <string name="browser_force_dark_web">Akıllı karanlık web sayfaları</string>
+    <string name="browser_force_dark_web_short">Koyu Web</string>
+    <string name="browser_force_dark_web_subtitle">Açık renkli sayfaları gece okumasına uyarlar</string>
+    <string name="browser_auto_hide_bars">Kaydırırken araç çubuğunu gizle</string>
+    <string name="browser_auto_hide_bars_subtitle">Aşağı kaydırırken okuma alanını genişletir</string>
+    <string name="browser_sound_effects">Arayüz mikro sesleri</string>
+    <string name="browser_sound_effects_subtitle">Sekmeler ve hareketler için zarif sesli geri bildirim</string>
+    <string name="browser_section_reading">Okuma ve Yazı Tipi</string>
+    <string name="browser_section_experience">Deneyim</string>
+    <string name="browser_text_size_preview">Önizleme: Temiz tipografi uzun okumaları kolaylaştırır.</string>
+    <string name="browser_tabs_view_grid">Izgara görünümü</string>
+    <string name="browser_tabs_view_3d">3D sekme galerisi</string>
+    <string name="browser_tab_closed">Sekme kapatıldı</string>
+    <string name="browser_undo">Geri al</string>
+    <string name="browser_close_all_confirm">Tüm açık sekmeler kapatılıp başlangıç sayfasına dönülsün mü?</string>
+    <string name="browser_filter_hint">Yer imlerini veya geçmişi filtrele…</string>
+    <string name="browser_history_today">Bugün</string>
+    <string name="browser_history_yesterday">Dün</string>
+    <string name="browser_history_earlier">Daha önce</string>
+    <string name="browser_visit_url">Adrese git</string>
+    <string name="browser_search_with_engine">%1$s ile ara</string>
 </resources>

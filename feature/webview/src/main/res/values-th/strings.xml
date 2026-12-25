@@ -71,4 +71,46 @@
     <string name="webview_pdf_export_preparing">กำลังเตรียมส่งออก PDF…</string>
     <string name="webview_pdf_export_failed">ส่งออก PDF ไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="webview_capture_not_ready">หน้าเว็บยังแสดงผลไม่เสร็จ โปรดลองอีกครั้งในอีกสักครู่</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">สวัสดีตอนเช้า</string>
+    <string name="browser_greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="browser_greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="browser_greeting_night">ราตรีอันเงียบสงบ</string>
+    <string name="browser_view_all">ดูทั้งหมด</string>
+    <string name="browser_snapshot_badge">สแนปช็อต</string>
+    <string name="browser_sidebar">แถบด้านข้าง</string>
+    <string name="browser_reader_mode">โหมดอ่าน</string>
+    <string name="browser_reader_unavailable">ไม่พบบทความที่สามารถดึงมาอ่านในหน้านี้</string>
+    <string name="browser_reader_typography">การจัดตัวอักษร</string>
+    <string name="browser_reader_theme">พื้นหลังการอ่าน</string>
+    <string name="browser_reader_theme_system">ธีม</string>
+    <string name="browser_reader_theme_paper">กระดาษ</string>
+    <string name="browser_reader_theme_night">กลางคืน</string>
+    <string name="browser_find_in_page">ค้นหาในหน้า</string>
+    <string name="browser_find_in_page_hint">ค้นหาในหน้านี้…</string>
+    <string name="browser_find_prev">รายการก่อนหน้า</string>
+    <string name="browser_find_next">รายการถัดไป</string>
+    <string name="browser_desktop_site">เดสก์ท็อป</string>
+    <string name="browser_force_dark_web">โหมดมืดเว็บอัจฉริยะ</string>
+    <string name="browser_force_dark_web_short">เว็บมืด</string>
+    <string name="browser_force_dark_web_subtitle">ปรับหน้าเว็บสว่างให้สบายตาในโหมดมืด</string>
+    <string name="browser_auto_hide_bars">ซ่อนแถบเครื่องมือเมื่อเลื่อน</string>
+    <string name="browser_auto_hide_bars_subtitle">ขยายพื้นที่อ่านเมื่อเลื่อนลง</string>
+    <string name="browser_sound_effects">เสียงไมโครอินเทอร์เฟซ</string>
+    <string name="browser_sound_effects_subtitle">เสียงตอบสนองเบาๆ สำหรับแท็บและท่าทาง</string>
+    <string name="browser_section_reading">การอ่านและตัวอักษร</string>
+    <string name="browser_section_experience">ประสบการณ์</string>
+    <string name="browser_text_size_preview">ตัวอย่าง: การจัดตัวอักษรที่สะอาดตาช่วยให้การอ่านยาวๆ สบายขึ้น</string>
+    <string name="browser_tabs_view_grid">มุมมองตาราง</string>
+    <string name="browser_tabs_view_3d">แกลเลอรี 3D</string>
+    <string name="browser_tab_closed">ปิดแท็บแล้ว</string>
+    <string name="browser_undo">เลิกทำ</string>
+    <string name="browser_close_all_confirm">ปิดแท็บที่เปิดทั้งหมดและกลับไปหน้าเริ่มต้นหรือไม่?</string>
+    <string name="browser_filter_hint">กรองบุ๊กมาร์กหรือประวัติ…</string>
+    <string name="browser_history_today">วันนี้</string>
+    <string name="browser_history_yesterday">เมื่อวาน</string>
+    <string name="browser_history_earlier">ก่อนหน้านี้</string>
+    <string name="browser_visit_url">ไปยังที่อยู่</string>
+    <string name="browser_search_with_engine">ค้นหาด้วย %1$s</string>
 </resources>

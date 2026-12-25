@@ -90,4 +90,46 @@
     <string name="webview_pdf_export_preparing">Préparation de l’export PDF…</string>
     <string name="webview_pdf_export_failed">Échec de l’export PDF. Veuillez réessayer.</string>
     <string name="webview_capture_not_ready">La page est encore en cours de rendu. Veuillez réessayer dans un instant.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Bonjour</string>
+    <string name="browser_greeting_afternoon">Bon après-midi</string>
+    <string name="browser_greeting_evening">Bonsoir</string>
+    <string name="browser_greeting_night">Nuit calme</string>
+    <string name="browser_view_all">Tout voir</string>
+    <string name="browser_snapshot_badge">Instantané</string>
+    <string name="browser_sidebar">Barre latérale</string>
+    <string name="browser_reader_mode">Lecture</string>
+    <string name="browser_reader_unavailable">Aucun article lisible détecté sur cette page</string>
+    <string name="browser_reader_typography">Typographie</string>
+    <string name="browser_reader_theme">Fond de lecture</string>
+    <string name="browser_reader_theme_system">Thème</string>
+    <string name="browser_reader_theme_paper">Papier</string>
+    <string name="browser_reader_theme_night">Nuit</string>
+    <string name="browser_find_in_page">Rechercher sur la page</string>
+    <string name="browser_find_in_page_hint">Rechercher sur la page…</string>
+    <string name="browser_find_prev">Résultat précédent</string>
+    <string name="browser_find_next">Résultat suivant</string>
+    <string name="browser_desktop_site">Bureau</string>
+    <string name="browser_force_dark_web">Mode sombre web intelligent</string>
+    <string name="browser_force_dark_web_short">Web sombre</string>
+    <string name="browser_force_dark_web_subtitle">Adapte les pages claires à une lecture sombre</string>
+    <string name="browser_auto_hide_bars">Masquer les barres au défilement</string>
+    <string name="browser_auto_hide_bars_subtitle">Agrandit la zone de lecture vers le bas</string>
+    <string name="browser_sound_effects">Micro-sons d’interface</string>
+    <string name="browser_sound_effects_subtitle">Retour sonore subtil pour onglets et gestes</string>
+    <string name="browser_section_reading">Lecture et police</string>
+    <string name="browser_section_experience">Expérience</string>
+    <string name="browser_text_size_preview">Aperçu : une typographie soignée rend la lecture fluide.</string>
+    <string name="browser_tabs_view_grid">Vue grille</string>
+    <string name="browser_tabs_view_3d">Galerie 3D</string>
+    <string name="browser_tab_closed">Onglet fermé</string>
+    <string name="browser_undo">Annuler</string>
+    <string name="browser_close_all_confirm">Fermer tous les onglets ouverts et revenir à l’accueil ?</string>
+    <string name="browser_filter_hint">Filtrer favoris ou historique…</string>
+    <string name="browser_history_today">Aujourd’hui</string>
+    <string name="browser_history_yesterday">Hier</string>
+    <string name="browser_history_earlier">Plus tôt</string>
+    <string name="browser_visit_url">Ouvrir l’adresse</string>
+    <string name="browser_search_with_engine">Rechercher avec %1$s</string>
 </resources>

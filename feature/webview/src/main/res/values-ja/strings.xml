@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">PDF出力を準備しています…</string>
     <string name="webview_pdf_export_failed">PDF出力に失敗しました。もう一度お試しください。</string>
     <string name="webview_capture_not_ready">ページの読み込み中です。しばらくしてからもう一度お試しください。</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">おはようございます</string>
+    <string name="browser_greeting_afternoon">こんにちは</string>
+    <string name="browser_greeting_evening">こんばんは</string>
+    <string name="browser_greeting_night">静かな夜</string>
+    <string name="browser_view_all">すべて表示</string>
+    <string name="browser_snapshot_badge">スナップショット</string>
+    <string name="browser_sidebar">サイドバー</string>
+    <string name="browser_reader_mode">リーダー</string>
+    <string name="browser_reader_unavailable">このページから本文を抽出できませんでした</string>
+    <string name="browser_reader_typography">文字設定</string>
+    <string name="browser_reader_theme">背景テーマ</string>
+    <string name="browser_reader_theme_system">テーマ連動</string>
+    <string name="browser_reader_theme_paper">紙</string>
+    <string name="browser_reader_theme_night">ナイト</string>
+    <string name="browser_find_in_page">ページ内検索</string>
+    <string name="browser_find_in_page_hint">ページ内を検索…</string>
+    <string name="browser_find_prev">前の一致</string>
+    <string name="browser_find_next">次の一致</string>
+    <string name="browser_desktop_site">PC版</string>
+    <string name="browser_force_dark_web">スマートダーク表示</string>
+    <string name="browser_force_dark_web_short">ダークWeb</string>
+    <string name="browser_force_dark_web_subtitle">明るいWebページを暗所向けに自動調整</string>
+    <string name="browser_auto_hide_bars">スクロール時にバーを隠す</string>
+    <string name="browser_auto_hide_bars_subtitle">下スクロール時に表示領域を広げます</string>
+    <string name="browser_sound_effects">UIマイクロサウンド</string>
+    <string name="browser_sound_effects_subtitle">タブ切替やジェスチャーに控えめな音響フィードバック</string>
+    <string name="browser_section_reading">閲覧と文字</string>
+    <string name="browser_section_experience">エクスペリエンス</string>
+    <string name="browser_text_size_preview">プレビュー：読みやすい文字組みで長文も快適。</string>
+    <string name="browser_tabs_view_grid">グリッド表示</string>
+    <string name="browser_tabs_view_3d">3Dスペース表示</string>
+    <string name="browser_tab_closed">タブを閉じました</string>
+    <string name="browser_undo">元に戻す</string>
+    <string name="browser_close_all_confirm">開いているすべてのタブを閉じてスタートページに戻りますか？</string>
+    <string name="browser_filter_hint">ブックマークや履歴を絞り込み…</string>
+    <string name="browser_history_today">今日</string>
+    <string name="browser_history_yesterday">昨日</string>
+    <string name="browser_history_earlier">以前</string>
+    <string name="browser_visit_url">URLを開く</string>
+    <string name="browser_search_with_engine">%1$s で検索</string>
 </resources>
