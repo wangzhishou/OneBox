@@ -33,6 +33,7 @@ public:
     virtual void drawIChing3D(const IChing3DScene& scene) { (void)scene; }
     virtual void drawPiano3D(const Piano3DScene& scene) { (void)scene; }
     virtual void drawBoardGame3D(const BoardGame3DScene& scene) { (void)scene; }
+    virtual void drawTileStage3D(const TileStage3DScene& scene) { (void)scene; }
     virtual void drawPoem3D(const Poem3DScene& scene) { (void)scene; }
     virtual void drawSurvive3D(const Survive3DScene& scene) { (void)scene; }
     virtual void drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) { (void)scene; }
@@ -93,6 +94,11 @@ public:
 };
 
 class BoardGame3DPass final : public RenderPass {
+public:
+    void execute(const Registry& registry, RenderBackend& backend) override;
+};
+
+class TileStage3DPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
 };

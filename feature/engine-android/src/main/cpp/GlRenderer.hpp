@@ -11,6 +11,7 @@
 #include "GlIChingRenderer.hpp"
 #include "GlPianoStageRenderer.hpp"
 #include "GlBoardGameRenderer.hpp"
+#include "GlTileStageRenderer.hpp"
 #include "GlPoemRenderer.hpp"
 #include "GlSurvive3DRenderer.hpp"
 #include "GlNoiseTerrainRenderer.hpp"
@@ -36,6 +37,7 @@ public:
     void drawIChing3D(const IChing3DScene& scene) override;
     void drawPiano3D(const Piano3DScene& scene) override;
     void drawBoardGame3D(const BoardGame3DScene& scene) override;
+    void drawTileStage3D(const TileStage3DScene& scene) override;
     void drawPoem3D(const Poem3DScene& scene) override;
     void drawSurvive3D(const Survive3DScene& scene) override;
     void drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) override;
@@ -128,6 +130,7 @@ private:
     GlIChingRenderer ichingRenderer_;
     GlPianoStageRenderer pianoStageRenderer_;
     GlBoardGameRenderer boardGameRenderer_;
+    GlTileStageRenderer tileStageRenderer_;
     GlPoemRenderer poemRenderer_;
     GlSurvive3DRenderer survive3DRenderer_;
     GlNoiseTerrainRenderer noiseTerrainRenderer_;

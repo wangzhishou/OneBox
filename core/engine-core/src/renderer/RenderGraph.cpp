@@ -95,6 +95,12 @@ void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) 
     backend.drawBoardGame3D(scenes.front());
 }
 
+void TileStage3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<TileStage3DScene>();
+    if (scenes.empty()) return;
+    backend.drawTileStage3D(scenes.front());
+}
+
 void Survive3DPass::execute(const Registry& registry, RenderBackend& backend) {
     const auto& scenes = registry.pool<Survive3DScene>();
     if (scenes.empty()) return;

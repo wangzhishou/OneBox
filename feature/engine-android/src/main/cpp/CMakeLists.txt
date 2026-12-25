@@ -35,6 +35,8 @@ add_library(onebox_engine SHARED
         GlIChingRenderer.cpp
         GlPianoStageRenderer.cpp
         GlBoardGameRenderer.cpp
+        GlTileStageRenderer.cpp
+        TileStageGame.cpp
         GlPoemRenderer.cpp
         GlSurvive3DRenderer.cpp
         GlNoiseTerrainRenderer.cpp

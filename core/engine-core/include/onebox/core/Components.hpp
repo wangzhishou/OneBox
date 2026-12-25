@@ -819,4 +819,84 @@ struct NoiseTerrain3DScene {
     std::array<NoiseTerrainMote, kMaxMotes> motes{};
 };
 
+struct TileStageTile3D {
+    float u = 0.5F;             // normalized board X in [0..1]
+    float v = 0.5F;             // normalized board Z in [0..1]
+    float sizeU = 0.22F;        // tile width in normalized UV
+    float sizeV = 0.22F;        // tile height in normalized UV
+    float elevation = 0.03F;    // 3D height above tray (0.004 = recessed/flat, 0.045 = raised keycap/block)
+    float scale = 1.0F;         // pop/pulse scale
+    float cornerRadius = 0.18F; // normalized corner roundness (0.05..0.45)
+    float glow = 0.0F;          // emissive highlight boost (0..1)
+    float specular = 0.45F;     // bevel/top specular strength (0..1)
+    float glyphIndex = -1.0F;   // < 0 = no glyph, >= 0 = cell index into RGBA atlas
+    float flipAngle = 0.0F;     // radians around X/Y diagonal for flip wave (0 = upright)
+    float alpha = 1.0F;
+    std::array<float, 4> fillColor{0.92F, 0.93F, 0.96F, 1.0F};
+    std::array<float, 4> accentColor{0.35F, 0.52F, 0.90F, 1.0F};
+    std::array<float, 4> glyphTint{0.10F, 0.11F, 0.14F, 1.0F};
+};
+
+struct TileStageRipple3D {
+    float u = 0.5F;
+    float v = 0.5F;
+    float ageSeconds = -1.0F;   // < 0 inactive
+    float maxRadius = 0.55F;
+    std::array<float, 4> color{0.42F, 0.65F, 1.0F, 1.0F};
+};
+
+struct TileStageParticle3D {
+    float x = 0.0F;             // world X (-boardAspect..+boardAspect)
+    float y = 0.05F;            // world Y (height)
+    float z = 0.0F;             // world Z (-1..+1)
+    float vx = 0.0F;
+    float vy = 0.0F;
+    float vz = 0.0F;
+    float life = 0.0F;
+    float maxLife = 0.5F;
+    float size = 10.0F;
+    std::array<float, 4> color{1.0F, 0.85F, 0.45F, 1.0F};
+};
+
+struct TileStage3DScene {
+    static constexpr std::size_t kMaxTiles = 512;
+    static constexpr std::size_t kMaxRipples = 8;
+    static constexpr std::size_t kMaxParticles = 256;
+
+    int cols = 4;
+    int rows = 4;
+    float boardAspect = 1.0F;       // width / height (cols / rows)
+    float tiltRad = 0.08F;          // camera pitch: 0.03 (crisp 2.5D) .. 0.44 (tabletop 3D)
+    float yawRad = 0.0F;
+    float impulseTiltX = 0.0F;      // subtle board inertia tilt X (radians)
+    float impulseTiltZ = 0.0F;      // subtle board inertia tilt Z (radians)
+    float shakeX = 0.0F;
+    float shakeZ = 0.0F;
+    float time = 0.0F;
+    float isDarkTheme = 0.0F;
+    float isGlassTheme = 1.0F;
+    float trayPadding = 0.045F;     // outer tray rim padding in UV units
+    float trayCornerRadius = 0.09F;
+    // 0 = clean recessed slots (2048/Minesweeper), 1 = 3x3 palace dividers (Sudoku)
+    int trayStyle = 0;
+    bool transparentBackground = true;
+
+    std::array<float, 4> trayColor{0.93F, 0.94F, 0.97F, 0.86F};
+    std::array<float, 4> trayBorderColor{0.76F, 0.78F, 0.86F, 0.90F};
+    std::array<float, 4> slotColor{0.86F, 0.88F, 0.93F, 0.55F};
+    std::array<float, 4> gridLineColor{0.42F, 0.46F, 0.56F, 0.40F};
+    std::array<float, 4> accentColor{0.35F, 0.52F, 0.92F, 1.0F};
+
+    std::array<TileStageRipple3D, kMaxRipples> ripples{};
+    std::vector<TileStageTile3D> tiles;
+    std::vector<TileStageParticle3D> particles;
+
+    std::uint64_t atlasRevision = 0;
+    int atlasWidth = 0;
+    int atlasHeight = 0;
+    int atlasCols = 4;
+    int atlasRows = 4;
+    std::vector<std::uint8_t> atlasRgba;
+};
+
 }  // namespace onebox

@@ -816,6 +816,7 @@ void GlRenderer::destroy() {
     ichingRenderer_.destroy();
     pianoStageRenderer_.destroy();
     boardGameRenderer_.destroy();
+    tileStageRenderer_.destroy();
     poemRenderer_.destroy();
     survive3DRenderer_.destroy();
     noiseTerrainRenderer_.destroy();
@@ -971,6 +972,12 @@ void GlRenderer::drawBoardGame3D(const BoardGame3DScene& scene) {
     ensureSceneDepth();
     if (scene.transparentBackground) transparentBackground_ = true;
     boardGameRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+}
+
+void GlRenderer::drawTileStage3D(const TileStage3DScene& scene) {
+    ensureSceneDepth();
+    if (scene.transparentBackground) transparentBackground_ = true;
+    tileStageRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawPoem3D(const Poem3DScene& scene) {
