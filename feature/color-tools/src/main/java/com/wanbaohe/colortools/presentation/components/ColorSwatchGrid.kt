@@ -178,7 +178,6 @@ private fun ColorSwatchCard(
                 .padding(8.dp)
                 .size(32.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .hapticsClickable(onClick = onCopy),
             contentAlignment = Alignment.Center
         ) {
@@ -186,7 +185,7 @@ private fun ColorSwatchCard(
                 imageVector = Icons.Outlined.LineCopy,
                 contentDescription = stringResource(CoreR.string.copy),
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = contentColor
             )
         }
     }

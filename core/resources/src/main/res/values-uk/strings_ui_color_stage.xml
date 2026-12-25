@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Потягніть для обертання · Торкніться для вибору</string>
     <string name="ui_color_stage_seed_role">Основа</string>
     <string name="ui_color_stage_shade_hint">Торкніться або потягніть, щоб вибрати відтінок</string>
+    <string name="ui_color_stage_reset_view">Скинути вигляд</string>
 </resources>

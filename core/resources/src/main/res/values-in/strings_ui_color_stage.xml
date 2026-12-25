@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Seret untuk memutar · Ketuk untuk memilih</string>
     <string name="ui_color_stage_seed_role">Dasar</string>
     <string name="ui_color_stage_shade_hint">Ketuk atau seret untuk memilih warna</string>
+    <string name="ui_color_stage_reset_view">Reset tampilan</string>
 </resources>

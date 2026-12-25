@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Przeciągnij, aby obrócić · Dotknij, aby wybrać</string>
     <string name="ui_color_stage_seed_role">Podstawa</string>
     <string name="ui_color_stage_shade_hint">Dotknij lub przeciągnij, aby wybrać odcień</string>
+    <string name="ui_color_stage_reset_view">Resetuj widok</string>
 </resources>

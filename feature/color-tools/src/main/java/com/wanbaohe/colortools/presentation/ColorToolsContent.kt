@@ -34,11 +34,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -47,10 +51,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
@@ -221,100 +227,105 @@ fun ColorToolsContent(
         component.selectPalette(id)
     }
 
+    val imeVisible = WindowInsets.isImeVisible
+
     BaseScreen(
         title = stringResource(CoreR.string.color_tools),
         onGoBack = component.onGoBack,
         showNavigationBarsPadding = false,
         consumeImeInsets = true,
         bottomBar = {
-            BottomNavigationBar(
-                items = navItems,
-                selectedItemId = selectedTab.name,
-                onItemClick = { item ->
-                    selectedTab = ColorToolTab.valueOf(item.id)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                style = navStyle,
-                navigationBarsPadding = true
-            )
+            if (!imeVisible) {
+                BottomNavigationBar(
+                    items = navItems,
+                    selectedItemId = selectedTab.name,
+                    onItemClick = { item ->
+                        selectedTab = ColorToolTab.valueOf(item.id)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    style = navStyle,
+                    navigationBarsPadding = true
+                )
+            }
         }
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (imeVisible) Modifier.navigationBarsPadding() else Modifier)
+        ) {
             val sidePanelWidth = if (maxWidth >= 960.dp) 340.dp else 300.dp
-            val useSidePanel = maxWidth >= 680.dp && (maxWidth - sidePanelWidth) >= 360.dp
-            if (useSidePanel) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 10.dp)
-                    ) {
-                        ColorSolidStage(
-                            selectedColor = selectedColor,
-                            onColorPicked = component::updateSelectedColor,
-                            sound = sound,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .width(sidePanelWidth)
-                            .fillMaxHeight()
-                            .padding(start = 4.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
-                    ) {
-                        GlassSurface(
-                            modifier = Modifier.fillMaxSize(),
-                            style = GlassStyle.Thin,
-                            borderWidth = 0.dp,
-                            shape = MaterialTheme.shapes.extraLarge
-                        ) {
-                            ColorToolTabContent(
-                                tab = selectedTab,
-                                component = component,
-                                selectedColor = selectedColor,
-                                appColorTuple = appColorTuple,
-                                activePaletteId = activePalette?.id,
-                                onSelectPalette = onSelectPalette,
-                                onSaveColors = ::saveColorsToActivePalette,
-                                sound = sound,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                    }
+            val useSidePanel = maxWidth >= 680.dp &&
+                maxWidth > maxHeight &&
+                (maxWidth - sidePanelWidth) >= 360.dp
+            val landscapeFormPriority = maxWidth > maxHeight &&
+                (imeVisible || maxHeight < 240.dp)
+
+            val stageSlotModifier: Modifier
+            val formSlotModifier: Modifier
+            when {
+                landscapeFormPriority -> {
+                    stageSlotModifier = Modifier.size(0.dp)
+                    formSlotModifier = Modifier.fillMaxSize()
                 }
-            } else {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(0.36f)
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
-                        ColorSolidStage(
-                            selectedColor = selectedColor,
-                            onColorPicked = component::updateSelectedColor,
-                            sound = sound,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(0.64f)
-                    ) {
-                        ColorToolTabContent(
-                            tab = selectedTab,
-                            component = component,
-                            selectedColor = selectedColor,
-                            appColorTuple = appColorTuple,
-                            activePaletteId = activePalette?.id,
-                            onSelectPalette = onSelectPalette,
-                            onSaveColors = ::saveColorsToActivePalette,
-                            sound = sound,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
+
+                useSidePanel -> {
+                    stageSlotModifier = Modifier
+                        .align(Alignment.TopStart)
+                        .width(maxWidth - sidePanelWidth)
+                        .fillMaxHeight()
+                        .padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 10.dp)
+                    formSlotModifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .width(sidePanelWidth)
+                        .fillMaxHeight()
+                        .padding(start = 4.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
+                }
+
+                else -> {
+                    stageSlotModifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .height(maxHeight * 0.36f)
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                    formSlotModifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(maxHeight * 0.64f)
+                }
+            }
+
+            key("color_stage_slot") {
+                if (!landscapeFormPriority) {
+                    ColorSolidStage(
+                        selectedColor = selectedColor,
+                        onColorPicked = component::updateSelectedColor,
+                        sound = sound,
+                        modifier = stageSlotModifier
+                    )
+                }
+            }
+
+            // 表单实例与调用位置跨布局模式常驻；只更新外层尺寸/对齐 modifier，键盘焦点不重建。
+            key("color_form_slot") {
+                GlassSurface(
+                    modifier = formSlotModifier,
+                    style = GlassStyle.Thin,
+                    borderWidth = 0.dp,
+                    shape = MaterialTheme.shapes.extraLarge
+                ) {
+                    ColorToolTabContent(
+                        tab = selectedTab,
+                        component = component,
+                        selectedColor = selectedColor,
+                        appColorTuple = appColorTuple,
+                        activePaletteId = activePalette?.id,
+                        onSelectPalette = onSelectPalette,
+                        onSaveColors = ::saveColorsToActivePalette,
+                        sound = sound,
+                        compactLandscapeForm = landscapeFormPriority,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }
@@ -331,6 +342,7 @@ private fun ColorToolTabContent(
     onSelectPalette: (String?) -> Unit,
     onSaveColors: (List<Color>) -> Unit,
     sound: ColorStageSound,
+    compactLandscapeForm: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     AnimatedContent(
@@ -359,14 +371,18 @@ private fun ColorToolTabContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(
+                        horizontal = if (compactLandscapeForm) 8.dp else 12.dp,
+                        vertical = if (compactLandscapeForm) 2.dp else 12.dp
+                    ),
+                verticalArrangement = Arrangement.spacedBy(if (compactLandscapeForm) 8.dp else 12.dp)
             ) {
                 when (currentTab) {
                     ColorToolTab.INFO -> {
                         ColorInfo(
                             selectedColor = selectedColor,
-                            onColorChange = component::updateSelectedColor
+                            onColorChange = component::updateSelectedColor,
+                            inputFieldsFirst = compactLandscapeForm
                         )
                         Text(
                             text = stringResource(CoreR.string.color_harmonies),

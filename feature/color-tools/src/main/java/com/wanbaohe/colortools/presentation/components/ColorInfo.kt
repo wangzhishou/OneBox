@@ -28,6 +28,7 @@ package com.wanbaohe.colortools.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,55 +57,35 @@ import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.colortools.domain.WcagContrastResult
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
-import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 
 @Composable
 internal fun ColorInfo(
     selectedColor: Color,
     onColorChange: (Color) -> Unit,
+    inputFieldsFirst: Boolean = false,
 ) {
-    val hexText = remember(selectedColor) {
-        ColorSpaceConverter.formatHexWithAlpha(selectedColor)
-    }
-    val parsedName = remember(selectedColor) {
-        if (selectedColor.alpha == 0f) null else ColorNameParser.parseColorName(selectedColor)
-    }
-
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LargeColorBlock(
-            color = selectedColor,
-            onClick = {
-                Clipboard.copy(
-                    text = hexText,
-                    message = CoreR.string.color_copied
-                )
-            },
-            primaryText = hexText,
-            secondaryText = parsedName ?: stringResource(CoreR.string.color_transparent),
-            modifier = Modifier
-                .heightIn(min = 84.dp)
-                .fillMaxWidth()
-        )
+        val sectionOrder = if (inputFieldsFirst) {
+            listOf("fields", "hero")
+        } else {
+            listOf("hero", "fields")
+        }
+        // 单一 forEach 位置配合稳定 key：换位时复用输入卡实例，避免焦点被分支切换销毁。
+        sectionOrder.forEach { section ->
+            key(section) {
+                when (section) {
+                    "fields" -> ColorFieldsCard(
+                        selectedColor = selectedColor,
+                        onColorChange = onColorChange,
+                        compact = inputFieldsFirst,
+                        revealFocus = inputFieldsFirst
+                    )
 
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            style = GlassStyle.Regular,
-            borderWidth = 0.dp,
-            shape = MaterialTheme.shapes.large
-        ) {
-            Column(modifier = Modifier.padding(10.dp)) {
-                ColorInfoDisplay(
-                    value = selectedColor,
-                    onValueChange = onColorChange,
-                    onCopy = {
-                        Clipboard.copy(
-                            text = it,
-                            message = CoreR.string.color_copied
-                        )
-                    }
-                )
+                    else -> ColorInfoHero(selectedColor = selectedColor)
+                }
             }
         }
 
@@ -113,26 +95,81 @@ internal fun ColorInfo(
 }
 
 @Composable
+private fun ColorInfoHero(selectedColor: Color) {
+    val hexText = remember(selectedColor) {
+        ColorSpaceConverter.formatHexWithAlpha(selectedColor)
+    }
+    val parsedName = remember(selectedColor) {
+        if (selectedColor.alpha == 0f) null else ColorNameParser.parseColorName(selectedColor)
+    }
+    LargeColorBlock(
+        color = selectedColor,
+        onClick = {
+            Clipboard.copy(
+                text = hexText,
+                message = CoreR.string.color_copied
+            )
+        },
+        primaryText = hexText,
+        secondaryText = parsedName ?: stringResource(CoreR.string.color_transparent),
+        modifier = Modifier
+            .heightIn(min = 84.dp)
+            .fillMaxWidth()
+    )
+}
+
+@Composable
+private fun ColorFieldsCard(
+    selectedColor: Color,
+    onColorChange: (Color) -> Unit,
+    compact: Boolean,
+    revealFocus: Boolean
+) {
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = GlassStyle.Thin,
+        borderWidth = 0.dp,
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(modifier = Modifier.padding(if (compact) 6.dp else 10.dp)) {
+            ColorInfoDisplay(
+                value = selectedColor,
+                onValueChange = onColorChange,
+                onCopy = {
+                    Clipboard.copy(
+                        text = it,
+                        message = CoreR.string.color_copied
+                    )
+                },
+                revealFocus = revealFocus
+            )
+        }
+    }
+}
+
+@Composable
 private fun DeveloperCodeSnippetRow(
     selectedColor: Color
 ) {
-    val cssText = remember(selectedColor) { ColorSpaceConverter.formatCssRgba(selectedColor) }
-    val composeText = remember(selectedColor) { ColorSpaceConverter.formatComposeColor(selectedColor) }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val cssText = remember(selectedColor) { ColorSpaceConverter.formatCssRgba(selectedColor) }
+        val composeText = remember(selectedColor) { ColorSpaceConverter.formatComposeColor(selectedColor) }
+        val stacked = maxWidth < 360.dp
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        CodeCopyPill(
-            label = "CSS",
-            value = cssText,
-            modifier = Modifier.weight(1f)
-        )
-        CodeCopyPill(
-            label = "Compose",
-            value = composeText,
-            modifier = Modifier.weight(1f)
-        )
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                CodeCopyPill(label = "CSS", value = cssText, modifier = Modifier.fillMaxWidth())
+                CodeCopyPill(label = "Compose", value = composeText, modifier = Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CodeCopyPill(label = "CSS", value = cssText, modifier = Modifier.weight(1f))
+                CodeCopyPill(label = "Compose", value = composeText, modifier = Modifier.weight(1f))
+            }
+        }
     }
 }
 
@@ -143,32 +180,36 @@ private fun CodeCopyPill(
     modifier: Modifier = Modifier
 ) {
     val shape = MaterialTheme.shapes.medium
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .hapticsClickable {
-                Clipboard.copy(
-                    text = value,
-                    message = CoreR.string.color_copied
-                )
-            }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+    GlassSurface(
+        onClick = {
+            Clipboard.copy(
+                text = value,
+                message = CoreR.string.color_copied
+            )
+        },
+        modifier = modifier,
+        shape = shape,
+        style = GlassStyle.Thin,
+        borderWidth = 0.dp
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 

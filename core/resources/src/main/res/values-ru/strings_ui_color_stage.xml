@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Потяните для поворота · Коснитесь для выбора</string>
     <string name="ui_color_stage_seed_role">База</string>
     <string name="ui_color_stage_shade_hint">Коснитесь или потяните, чтобы выбрать оттенок</string>
+    <string name="ui_color_stage_reset_view">Сбросить вид</string>
 </resources>

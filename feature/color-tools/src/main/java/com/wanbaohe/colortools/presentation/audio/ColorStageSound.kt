@@ -208,17 +208,29 @@ internal class ColorStageSound {
         if (!canPlay()) return false
 
         return try {
-            if (track.state != AudioTrack.STATE_INITIALIZED) return false
+            if (track.state == AudioTrack.STATE_UNINITIALIZED) return false
             val written = track.write(pcm, 0, SAMPLE_FRAMES)
             if (written != SAMPLE_FRAMES || !canPlay()) return false
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val reloadResult = track.reloadStaticData()
-                if (reloadResult < AudioTrack.SUCCESS || !canPlay()) return false
+                val reloadResult = try {
+                    track.reloadStaticData()
+                } catch (_: RuntimeException) {
+                    -1
+                }
+                if (reloadResult != AudioTrack.SUCCESS) resetHeadPositionQuietly(track)
+            } else {
+                resetHeadPositionQuietly(track)
             }
-            val positionResult = track.setPlaybackHeadPosition(0)
-            positionResult == AudioTrack.SUCCESS
+            track.state == AudioTrack.STATE_INITIALIZED && canPlay()
         } catch (_: RuntimeException) {
             false
+        }
+    }
+
+    private fun resetHeadPositionQuietly(track: AudioTrack) {
+        try {
+            track.setPlaybackHeadPosition(0)
+        } catch (_: RuntimeException) {
         }
     }
 
@@ -282,9 +294,9 @@ internal class ColorStageSound {
         }
 
         val ready = try {
-            track.state == AudioTrack.STATE_INITIALIZED &&
+            track.state != AudioTrack.STATE_UNINITIALIZED &&
                 track.write(initialPcm, 0, SAMPLE_FRAMES) == SAMPLE_FRAMES &&
-                (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || track.reloadStaticData() >= AudioTrack.SUCCESS)
+                track.state == AudioTrack.STATE_INITIALIZED
         } catch (_: RuntimeException) {
             false
         }

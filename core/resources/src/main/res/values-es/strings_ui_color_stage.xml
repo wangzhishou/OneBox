@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Arrastra para girar · Toca para elegir</string>
     <string name="ui_color_stage_seed_role">Base</string>
     <string name="ui_color_stage_shade_hint">Toca o arrastra para elegir un tono</string>
+    <string name="ui_color_stage_reset_view">Restablecer vista</string>
 </resources>

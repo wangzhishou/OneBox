@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">ドラッグで回転 · タップで色を選択</string>
     <string name="ui_color_stage_seed_role">基本色</string>
     <string name="ui_color_stage_shade_hint">タップまたはドラッグで色調を選択</string>
+    <string name="ui_color_stage_reset_view">視点をリセット</string>
 </resources>

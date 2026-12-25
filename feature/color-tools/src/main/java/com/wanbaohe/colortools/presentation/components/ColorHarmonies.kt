@@ -245,6 +245,8 @@ private fun HarmonyWheel(
     val wheelDescription = stringResource(CoreR.string.color_harmonies)
     val surfaceColor = MaterialTheme.colorScheme.surface
     val lineColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val chordColor = MaterialTheme.colorScheme.primary
+    val spokeColor = MaterialTheme.colorScheme.secondary
     val activeColor = MaterialTheme.colorScheme.primary
     val touchRadiusPx = with(LocalDensity.current) { 36.dp.toPx() }
 
@@ -298,7 +300,7 @@ private fun HarmonyWheel(
                 }
                 for (point in points) {
                     drawLine(
-                        color = lineColor,
+                        color = spokeColor,
                         start = center,
                         end = point,
                         strokeWidth = 1.dp.toPx(),
@@ -312,7 +314,7 @@ private fun HarmonyWheel(
                     chordPath.close()
                     drawPath(
                         path = chordPath,
-                        color = lineColor,
+                        color = chordColor,
                         alpha = 0.46f,
                         style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
                     )

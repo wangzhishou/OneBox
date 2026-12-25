@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">拖動旋轉視角 · 點按摘取顏色</string>
     <string name="ui_color_stage_seed_role">基色</string>
     <string name="ui_color_stage_shade_hint">點按或滑動漸層色帶取色</string>
+    <string name="ui_color_stage_reset_view">重置視角</string>
 </resources>

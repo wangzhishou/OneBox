@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">ลากเพื่อหมุน · แตะเพื่อเลือก</string>
     <string name="ui_color_stage_seed_role">สีหลัก</string>
     <string name="ui_color_stage_shade_hint">แตะหรือลากเพื่อเลือกระดับสี</string>
+    <string name="ui_color_stage_reset_view">รีเซ็ตมุมมอง</string>
 </resources>

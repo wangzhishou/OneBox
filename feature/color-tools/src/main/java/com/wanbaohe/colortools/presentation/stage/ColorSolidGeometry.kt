@@ -94,8 +94,8 @@ internal object ColorSolidGeometry {
         bottomReservePx: Float,
         zoom: Float
     ): Float {
-        val availableHeight = (heightPx - topReservePx - bottomReservePx).coerceAtLeast(32f)
-        return min(widthPx * 0.43f, availableHeight * 0.53f) * zoom
+        val availableHeight = (heightPx - topReservePx - bottomReservePx).coerceAtLeast(24f)
+        return min(widthPx * 0.43f, availableHeight * 0.445f) * zoom
     }
 
     fun centerXPx(widthPx: Float): Float = widthPx * 0.5f
@@ -106,16 +106,23 @@ internal object ColorSolidGeometry {
     fun isCompactStageHeight(heightPx: Float, density: Float): Boolean =
         heightPx > 0f && heightPx < 185f * density
 
-    fun topReserveForHeight(heightPx: Float, density: Float): Float = when {
-        heightPx >= 185f * density -> 52f * density
-        heightPx < 130f * density -> (heightPx * 0.25f).coerceIn(18f * density, 30f * density)
-        else -> (heightPx * 0.28f).coerceIn(30f * density, 38f * density)
-    }
+    fun showsBottomHex(heightPx: Float, density: Float): Boolean =
+        heightPx >= 150f * density
 
-    fun bottomReserveForHeight(heightPx: Float, density: Float): Float = when {
-        heightPx >= 185f * density -> 56f * density
-        heightPx < 130f * density -> (heightPx * 0.12f).coerceIn(10f * density, 16f * density)
-        else -> (heightPx * 0.12f).coerceIn(14f * density, 20f * density)
+    fun showsStageHint(heightPx: Float, density: Float): Boolean =
+        heightPx >= 195f * density
+
+    fun resolveTopReservePx(heightPx: Float, measuredTopOverlayPx: Float, density: Float): Float =
+        if (measuredTopOverlayPx > 0f) {
+            measuredTopOverlayPx + 5f * density
+        } else {
+            (if (isCompactStageHeight(heightPx, density)) 48f else 72f) * density
+        }
+
+    fun resolveBottomReservePx(heightPx: Float, measuredBottomOverlayPx: Float, density: Float): Float = when {
+        !showsBottomHex(heightPx, density) -> 4f * density
+        measuredBottomOverlayPx > 0f -> measuredBottomOverlayPx + 4f * density
+        else -> 50f * density
     }
 
     /**

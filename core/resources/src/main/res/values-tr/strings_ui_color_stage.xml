@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Döndürmek için sürükleyin · Seçmek için dokunun</string>
     <string name="ui_color_stage_seed_role">Ana renk</string>
     <string name="ui_color_stage_shade_hint">Ton seçmek için dokunun veya sürükleyin</string>
+    <string name="ui_color_stage_reset_view">Görünümü sıfırla</string>
 </resources>

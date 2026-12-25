@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Ziehen zum Drehen · Tippen zum Wählen</string>
     <string name="ui_color_stage_seed_role">Basis</string>
     <string name="ui_color_stage_shade_hint">Tippen oder ziehen für einen Farbton</string>
+    <string name="ui_color_stage_reset_view">Ansicht zurücksetzen</string>
 </resources>

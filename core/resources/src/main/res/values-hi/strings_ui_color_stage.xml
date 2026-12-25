@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">घुमाने के लिए खींचें · चुनने के लिए टैप करें</string>
     <string name="ui_color_stage_seed_role">मूल</string>
     <string name="ui_color_stage_shade_hint">शेड चुनने के लिए टैप या खींचें</string>
+    <string name="ui_color_stage_reset_view">व्यू रीसेट करें</string>
 </resources>

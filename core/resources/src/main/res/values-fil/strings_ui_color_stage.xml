@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">I-drag para paikutin · I-tap para pumili</string>
     <string name="ui_color_stage_seed_role">Punong kulay</string>
     <string name="ui_color_stage_shade_hint">I-tap o i-drag para pumili ng tono</string>
+    <string name="ui_color_stage_reset_view">I-reset ang view</string>
 </resources>

@@ -8,4 +8,5 @@
     <string name="ui_color_stage_gesture_hint">Kéo để xoay · Chạm để chọn</string>
     <string name="ui_color_stage_seed_role">Màu gốc</string>
     <string name="ui_color_stage_shade_hint">Chạm hoặc kéo để chọn sắc độ</string>
+    <string name="ui_color_stage_reset_view">Đặt lại góc nhìn</string>
 </resources>
