@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">एन्ट्रॉपी</string>
     <string name="ui_cipher_stage_bit_per_byte">बिट/बाइट</string>
     <string name="ui_cipher_stage_original_bytes">मूल नमूना</string>
-    <string name="ui_cipher_stage_result_bytes">सिफर आउटपुट</string>
+    <string name="ui_cipher_stage_result_bytes">परिणाम नमूना</string>
     <string name="ui_cipher_stage_sample_cap">अधिकतम 4 KB</string>
     <string name="ui_cipher_stage_ecb_note">ECB दोहराए गए ब्लॉक दिखाता है</string>
     <string name="ui_cipher_stage_legacy_hint">पुराना सिफर, कमज़ोर सुरक्षा</string>

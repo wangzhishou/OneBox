@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">Entropy</string>
     <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
     <string name="ui_cipher_stage_original_bytes">Orihinal na sample</string>
-    <string name="ui_cipher_stage_result_bytes">Resulta ng cipher</string>
+    <string name="ui_cipher_stage_result_bytes">Sample ng resulta</string>
     <string name="ui_cipher_stage_sample_cap">Max 4 KB</string>
     <string name="ui_cipher_stage_ecb_note">Ipinapakita ng ECB ang mga umuulit na block</string>
     <string name="ui_cipher_stage_legacy_hint">Lumang cipher, mas mahinang proteksyon</string>

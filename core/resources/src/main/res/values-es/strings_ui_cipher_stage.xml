@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">Entropía</string>
     <string name="ui_cipher_stage_bit_per_byte">bits/byte</string>
     <string name="ui_cipher_stage_original_bytes">Muestra original</string>
-    <string name="ui_cipher_stage_result_bytes">Salida de cifrado</string>
+    <string name="ui_cipher_stage_result_bytes">Muestra del resultado</string>
     <string name="ui_cipher_stage_sample_cap">Máx. 4 KB</string>
     <string name="ui_cipher_stage_ecb_note">ECB revela bloques repetidos</string>
     <string name="ui_cipher_stage_legacy_hint">Cifrado antiguo, menor seguridad</string>

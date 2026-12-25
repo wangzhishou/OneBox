@@ -37,11 +37,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -70,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.common.ui.ImmersiveBottomContent
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
@@ -185,7 +185,7 @@ fun CipherContent(
         }
     }
 
-    var lastSoundOperation by rememberSaveable { mutableLongStateOf(component.operationCount) }
+    var lastSoundOperation by remember { mutableLongStateOf(component.operationCount) }
     LaunchedEffect(component.operationCount, sound) {
         if (component.operationCount == lastSoundOperation) return@LaunchedEffect
         lastSoundOperation = component.operationCount
@@ -241,8 +241,10 @@ fun CipherContent(
         },
     ) {
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            val containerMaxHeight = maxHeight
-            val useSidePanel = maxWidth >= 840.dp || (maxWidth > maxHeight && maxWidth >= 560.dp)
+            val sidePanelWidth = if (maxWidth >= 900.dp) 320.dp else 300.dp
+            val useSidePanel = maxWidth >= 680.dp &&
+                maxHeight >= 420.dp &&
+                (maxWidth - sidePanelWidth) >= 360.dp
             LaunchedEffect(useSidePanel) {
                 if (useSidePanel) activeBottomTab = null
             }
@@ -263,10 +265,10 @@ fun CipherContent(
             }
 
             if (useSidePanel) {
-                val sidePanelWidth = if (maxWidth >= 840.dp) 380.dp else 350.dp
                 Row(modifier = Modifier.fillMaxSize()) {
                     CipherStage(
                         component = component,
+                        isImmersive = immersiveModeState.isImmersive,
                         soundEnabled = soundEnabled,
                         onToggleSound = { soundEnabled = !soundEnabled },
                         onPickFile = filePicker::pickFile,
@@ -277,7 +279,7 @@ fun CipherContent(
                     )
                     CipherSidePanel(
                         width = sidePanelWidth,
-                        compactHeight = containerMaxHeight < 560.dp,
+                        isImmersive = immersiveModeState.isImmersive,
                         component = component,
                         resultNameState = resultNameState,
                         onExecute = runCryptography,
@@ -306,6 +308,7 @@ fun CipherContent(
                 Column(modifier = Modifier.fillMaxSize()) {
                     CipherStage(
                         component = component,
+                        isImmersive = immersiveModeState.isImmersive,
                         soundEnabled = soundEnabled,
                         onToggleSound = { soundEnabled = !soundEnabled },
                         onPickFile = filePicker::pickFile,
@@ -315,51 +318,53 @@ fun CipherContent(
                         },
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
-                    GlassEditorBottomChrome(
-                        tabs = tabs,
-                        activeTabId = if (immersiveModeState.isUiVisible) activeBottomTab else null,
-                        onTabClick = { id -> activeBottomTab = if (activeBottomTab == id) null else id },
-                        trailingAction = {
-                            GlassButton(
-                                onClick = runCryptography,
-                                enabled = executeEnabled,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ) {
-                                executeContent()
-                            }
-                        },
-                        modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
-                        maxPanelHeight = 270.dp,
-                        navigationBarsPadding = false,
-                        panelContent = { tabId ->
-                            Column(
-                                modifier = Modifier
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(bottom = 4.dp)
-                            ) {
-                                if (tabId == TAB_KEY) {
-                                    CipherKeyControls(
-                                        component = component,
-                                        onExecute = runCryptography,
-                                    )
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    CipherResultControls(
-                                        component = component,
-                                        nameState = resultNameState,
-                                        onSave = onSaveResult,
-                                        onShare = onShareResult,
-                                    )
-                                } else {
-                                    CipherAlgorithmControls(
-                                        component = component,
-                                        onOpenAll = { showAllAlgorithms = true },
-                                        onAlgorithmSelected = { sound.playRatchet() },
-                                    )
+                    ImmersiveBottomContent(visible = immersiveModeState.isUiVisible) {
+                        GlassEditorBottomChrome(
+                            tabs = tabs,
+                            activeTabId = activeBottomTab,
+                            onTabClick = { id -> activeBottomTab = if (activeBottomTab == id) null else id },
+                            trailingAction = {
+                                GlassButton(
+                                    onClick = runCryptography,
+                                    enabled = executeEnabled,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ) {
+                                    executeContent()
                                 }
-                            }
-                        },
-                    )
+                            },
+                            modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+                            maxPanelHeight = 270.dp,
+                            navigationBarsPadding = false,
+                            panelContent = { tabId ->
+                                Column(
+                                    modifier = Modifier
+                                        .verticalScroll(rememberScrollState())
+                                        .padding(bottom = 4.dp)
+                                ) {
+                                    if (tabId == TAB_KEY) {
+                                        CipherKeyControls(
+                                            component = component,
+                                            onExecute = runCryptography,
+                                        )
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        CipherResultControls(
+                                            component = component,
+                                            nameState = resultNameState,
+                                            onSave = onSaveResult,
+                                            onShare = onShareResult,
+                                        )
+                                    } else {
+                                        CipherAlgorithmControls(
+                                            component = component,
+                                            onOpenAll = { showAllAlgorithms = true },
+                                            onAlgorithmSelected = { sound.playRatchet() },
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -455,7 +460,7 @@ private fun CipherOverflowMenu(
 @Composable
 private fun CipherSidePanel(
     width: Dp,
-    compactHeight: Boolean,
+    isImmersive: Boolean,
     component: CipherComponent,
     resultNameState: TextFieldState,
     onExecute: () -> Unit,
@@ -476,12 +481,16 @@ private fun CipherSidePanel(
         color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                .then(if (isImmersive) Modifier.statusBarsPadding() else Modifier),
+        ) {
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .then(if (compactHeight) Modifier.imePadding() else Modifier)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -502,10 +511,6 @@ private fun CipherSidePanel(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (compactHeight) Modifier.navigationBarsPadding()
-                        else Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                    )
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 GlassButton(

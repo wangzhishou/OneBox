@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">香农熵</string>
     <string name="ui_cipher_stage_bit_per_byte">比特/字节</string>
     <string name="ui_cipher_stage_original_bytes">原文件抽样</string>
-    <string name="ui_cipher_stage_result_bytes">加解密产物</string>
+    <string name="ui_cipher_stage_result_bytes">结果抽样</string>
     <string name="ui_cipher_stage_sample_cap">最多 4 KB</string>
     <string name="ui_cipher_stage_ecb_note">ECB 会暴露重复分组</string>
     <string name="ui_cipher_stage_legacy_hint">过时算法，安全性较弱</string>

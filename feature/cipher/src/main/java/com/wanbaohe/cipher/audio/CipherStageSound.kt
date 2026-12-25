@@ -77,30 +77,30 @@ class CipherStageSound {
     init {
         scope.launch {
             val bank = withContext(Dispatchers.Default) {
-                Triple(synthRatchet(), synthChord(), synthFailure())
+                val rawRatchet = synthRatchet()
+                val rawChord = synthChord()
+                val rawFailure = synthFailure()
+                val maxFrames = maxOf(rawRatchet.size, rawChord.size, rawFailure.size)
+                Triple(
+                    rawRatchet.copyOf(maxFrames),
+                    rawChord.copyOf(maxFrames),
+                    rawFailure.copyOf(maxFrames),
+                )
             }
             if (released) return@launch
             pcmRatchet = bank.first
             pcmSuccess = bank.second
             pcmFailure = bank.third
-            val maxBytes = maxOf(
-                bank.first.size,
-                bank.second.size,
-                bank.third.size,
-                AudioTrack.getMinBufferSize(
-                    SAMPLE_RATE,
-                    AudioFormat.CHANNEL_OUT_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT,
-                ).coerceAtLeast(1024) / 2,
-            ) * 2
+            val frameBytes = maxOf(pcmRatchet.size, pcmSuccess.size, pcmFailure.size) * 2
             for (i in 0 until VOICE_COUNT) {
                 if (released) break
-                val track = buildStaticTrack(maxBytes)
+                val track = buildStaticTrack(frameBytes)
                 if (track != null) {
                     try {
-                        track.write(pcmRatchet, 0, pcmRatchet.size)
-                        loadedBuffer[i] = pcmRatchet
+                        val written = track.write(pcmRatchet, 0, pcmRatchet.size)
+                        loadedBuffer[i] = if (written == pcmRatchet.size) pcmRatchet else null
                     } catch (_: Exception) {
+                        loadedBuffer[i] = null
                     }
                 }
                 voices[i] = track
@@ -175,11 +175,13 @@ class CipherStageSound {
                 track.stop()
                 if (loadedBuffer[index] !== pcm) {
                     val written = track.write(pcm, 0, pcm.size)
-                    if (written > 0) loadedBuffer[index] = pcm
+                    loadedBuffer[index] = if (written == pcm.size) pcm else null
                 }
+                if (loadedBuffer[index] !== pcm) return@launch
                 track.setPlaybackHeadPosition(0)
                 track.play()
             } catch (_: Exception) {
+                loadedBuffer[index] = null
             }
         }
     }

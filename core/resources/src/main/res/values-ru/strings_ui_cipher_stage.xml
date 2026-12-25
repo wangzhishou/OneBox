@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">Энтропия</string>
     <string name="ui_cipher_stage_bit_per_byte">бит/байт</string>
     <string name="ui_cipher_stage_original_bytes">Исходный фрагмент</string>
-    <string name="ui_cipher_stage_result_bytes">Результат шифра</string>
+    <string name="ui_cipher_stage_result_bytes">Образец результата</string>
     <string name="ui_cipher_stage_sample_cap">До 4 КБ</string>
     <string name="ui_cipher_stage_ecb_note">ECB выявляет повторяющиеся блоки</string>
     <string name="ui_cipher_stage_legacy_hint">Устаревший шифр, слабая защита</string>

@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">エントロピー</string>
     <string name="ui_cipher_stage_bit_per_byte">ビット/バイト</string>
     <string name="ui_cipher_stage_original_bytes">元ファイルのサンプル</string>
-    <string name="ui_cipher_stage_result_bytes">暗号出力</string>
+    <string name="ui_cipher_stage_result_bytes">結果のサンプル</string>
     <string name="ui_cipher_stage_sample_cap">最大4KB</string>
     <string name="ui_cipher_stage_ecb_note">ECBは同一ブロックの繰り返しが露出します</string>
     <string name="ui_cipher_stage_legacy_hint">旧式の暗号です。安全性が低下します</string>

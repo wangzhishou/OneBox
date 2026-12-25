@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">Entropi</string>
     <string name="ui_cipher_stage_bit_per_byte">bit/bayt</string>
     <string name="ui_cipher_stage_original_bytes">Orijinal örnek</string>
-    <string name="ui_cipher_stage_result_bytes">Şifre çıktısı</string>
+    <string name="ui_cipher_stage_result_bytes">Sonuç örneği</string>
     <string name="ui_cipher_stage_sample_cap">En fazla 4 KB</string>
     <string name="ui_cipher_stage_ecb_note">ECB tekrar eden blokları gösterir</string>
     <string name="ui_cipher_stage_legacy_hint">Eski şifreleme, zayıf güvenlik</string>

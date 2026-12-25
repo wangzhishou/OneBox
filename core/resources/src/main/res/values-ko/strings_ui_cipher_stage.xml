@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">엔트로피</string>
     <string name="ui_cipher_stage_bit_per_byte">비트/바이트</string>
     <string name="ui_cipher_stage_original_bytes">원본 샘플</string>
-    <string name="ui_cipher_stage_result_bytes">암호 결과</string>
+    <string name="ui_cipher_stage_result_bytes">결과 샘플</string>
     <string name="ui_cipher_stage_sample_cap">최대 4KB</string>
     <string name="ui_cipher_stage_ecb_note">ECB는 반복 블록이 드러납니다</string>
     <string name="ui_cipher_stage_legacy_hint">구형 알고리즘으로 보안이 약합니다</string>

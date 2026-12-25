@@ -43,10 +43,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -58,6 +58,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.produceState
@@ -107,6 +108,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.PI
@@ -117,15 +119,73 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private class CipherTiltState {
-    val rotationX = Animatable(0f, Float.VectorConverter)
-    val rotationY = Animatable(0f, Float.VectorConverter)
-    val dialAngle = Animatable(0f, Float.VectorConverter)
+    val rotationX = mutableFloatStateOf(0f)
+    val rotationY = mutableFloatStateOf(0f)
+    val dialAngle = mutableFloatStateOf(0f)
+
+    private var jobX: Job? = null
+    private var jobY: Job? = null
+    private var dialJob: Job? = null
+
+    fun stopSprings() {
+        jobX?.cancel()
+        jobY?.cancel()
+        jobX = null
+        jobY = null
+    }
+
+    fun springBackTilt(scope: CoroutineScope) {
+        stopSprings()
+        val startX = rotationX.floatValue
+        val startY = rotationY.floatValue
+        if (abs(startX) < 0.01f && abs(startY) < 0.01f) {
+            rotationX.floatValue = 0f
+            rotationY.floatValue = 0f
+            return
+        }
+        val spec = spring<Float>(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+            visibilityThreshold = 0.05f,
+        )
+        jobX = scope.launch {
+            val anim = Animatable(startX, Float.VectorConverter)
+            anim.animateTo(0f, spec) { rotationX.floatValue = value }
+        }
+        jobY = scope.launch {
+            val anim = Animatable(startY, Float.VectorConverter)
+            anim.animateTo(0f, spec) { rotationY.floatValue = value }
+        }
+    }
+
+    fun settleDial(scope: CoroutineScope) {
+        dialJob?.cancel()
+        val start = dialAngle.floatValue
+        val target = (start / 15f).roundToInt() * 15f
+        if (abs(start - target) < 0.01f) {
+            dialAngle.floatValue = target
+            return
+        }
+        dialJob = scope.launch {
+            val anim = Animatable(start, Float.VectorConverter)
+            anim.animateTo(
+                target,
+                spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium, visibilityThreshold = 0.05f),
+            ) { dialAngle.floatValue = value }
+        }
+    }
 }
 
 private class MatrixTransition {
     var from: IntArray = IntArray(0)
     var to: IntArray = IntArray(0)
 }
+
+private data class LockCoreBrushes(
+    val halo: Brush,
+    val coreGlow: Brush,
+    val coreDisc: Brush,
+)
 
 @Immutable
 private data class StageColors(
@@ -139,7 +199,6 @@ private data class StageColors(
     val secondaryContainer: Color,
     val tertiary: Color,
     val tertiaryContainer: Color,
-    val onTertiaryContainer: Color,
     val onSurface: Color,
     val onSurfaceVariant: Color,
     val outlineVariant: Color,
@@ -164,6 +223,7 @@ private fun matrixPalette(colors: StageColors): MatrixColorTable {
 @Composable
 fun CipherStage(
     component: CipherComponent,
+    isImmersive: Boolean,
     soundEnabled: Boolean,
     onToggleSound: () -> Unit,
     onPickFile: () -> Unit,
@@ -180,29 +240,19 @@ fun CipherStage(
     }
 
     val outputBytes = component.byteArray
-    val hasOutput = outputBytes != null && outputBytes.isNotEmpty()
+    val hasOutput = outputBytes != null
 
     val outputEntropy by produceState<Double?>(initialValue = null, key1 = outputBytes, key2 = component.operationCount) {
-        value = if (hasOutput) computeSampleEntropy(outputBytes) else null
+        value = if (outputBytes != null) computeSampleEntropy(outputBytes) else null
     }
 
     val stageColors = stageColors()
+    val backgroundBrush = remember(stageColors) {
+        Brush.verticalGradient(listOf(stageColors.surface, stageColors.surfaceLow, stageColors.surface))
+    }
     val tiltState = remember { CipherTiltState() }
     val scope = rememberCoroutineScope()
-    val tiltReset: () -> Unit = {
-        scope.launch {
-            tiltState.rotationX.animateTo(
-                0f,
-                spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.05f),
-            )
-        }
-        scope.launch {
-            tiltState.rotationY.animateTo(
-                0f,
-                spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.05f),
-            )
-        }
-    }
+    val tiltReset: () -> Unit = { tiltState.springBackTilt(scope) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val avalancheProgress = remember { Animatable(1f, Float.VectorConverter) }
@@ -229,9 +279,7 @@ fun CipherStage(
         modifier = modifier
             .fillMaxSize()
             .then(if (padBottomInset) Modifier.navigationBarsPadding() else Modifier)
-            .background(
-                Brush.verticalGradient(listOf(stageColors.surface, stageColors.surfaceLow, stageColors.surface))
-            )
+            .background(backgroundBrush)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -241,6 +289,9 @@ fun CipherStage(
     ) {
         val maxW = maxWidth
         val maxH = maxHeight
+        val showSecondaryInfo = maxH >= 280.dp
+        val topReserve = if (isImmersive) 100.dp else 68.dp
+        val bottomReserve = if (showSecondaryInfo) 84.dp else 58.dp
 
         if (uri == null) {
             LockCoreEmptyStage(
@@ -268,17 +319,71 @@ fun CipherStage(
                 matrixRevision = matrixRevision,
                 matrixTransition = matrixTransition,
                 stageContentDescription = stageCd,
+                showSecondaryInfo = showSecondaryInfo,
+                topReserve = topReserve,
+                bottomReserve = bottomReserve,
                 modifier = Modifier.fillMaxSize(),
             )
         }
 
-        MuteToggleButton(
-            soundEnabled = soundEnabled,
-            onToggle = onToggleSound,
+        Row(
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 14.dp, end = 16.dp),
-        )
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .then(if (isImmersive) Modifier.statusBarsPadding() else Modifier)
+                .padding(horizontal = 16.dp, vertical = if (isImmersive) 8.dp else 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (uri != null) {
+                    AlgorithmCapsule(
+                        component = component,
+                        colors = stageColors,
+                    )
+                }
+            }
+            MuteToggleButton(
+                soundEnabled = soundEnabled,
+                onToggle = onToggleSound,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AlgorithmCapsule(
+    component: CipherComponent,
+    colors: StageColors,
+) {
+    GlassSurface(
+        style = GlassStyle.Medium,
+        color = colors.surfaceHigh,
+        shape = CircleShape,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = if (component.isEncrypt) CoreIcons.Outlined.LineShieldKey else CoreIcons.Outlined.LineShieldOpen,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(15.dp),
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+                text = CipherAlgorithmCatalog.sheetTitle(component.cipherType),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -297,7 +402,6 @@ private fun stageColors(): StageColors {
             secondaryContainer = cs.secondaryContainer,
             tertiary = cs.tertiary,
             tertiaryContainer = cs.tertiaryContainer,
-            onTertiaryContainer = cs.onTertiaryContainer,
             onSurface = cs.onSurface,
             onSurfaceVariant = cs.onSurfaceVariant,
             outlineVariant = cs.outlineVariant,
@@ -341,19 +445,11 @@ private fun LockCoreEmptyStage(
     val entrance = remember { Animatable(0.94f, Float.VectorConverter) }
     LaunchedEffect(Unit) {
         entrance.animateTo(1f, tween(durationMillis = 620, easing = FastOutSlowInEasing))
-        tiltState.rotationX.snapTo(-7f)
-        tiltState.rotationX.animateTo(
-            targetValue = 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMediumLow,
-                visibilityThreshold = 0.05f,
-            ),
-        )
     }
 
     val metallicBrush = rememberMetallicBrush(colors)
     val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -366,45 +462,25 @@ private fun LockCoreEmptyStage(
                 .pointerInput(Unit) {
                     var accumulatedNotch = 0f
                     detectDragGestures(
-                        onDragStart = { accumulatedNotch = 0f },
+                        onDragStart = {
+                            accumulatedNotch = 0f
+                            tiltState.stopSprings()
+                        },
                         onDragEnd = {
-                            scope.launch {
-                                val snapped = (tiltState.dialAngle.value / 15f).roundToInt() * 15f
-                                tiltState.dialAngle.animateTo(
-                                    targetValue = snapped,
-                                    animationSpec = spring(
-                                        dampingRatio = 0.65f,
-                                        stiffness = Spring.StiffnessMedium,
-                                        visibilityThreshold = 0.05f,
-                                    ),
-                                )
-                            }
-                            scope.launch {
-                                tiltState.rotationX.animateTo(
-                                    0f,
-                                    spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.05f),
-                                )
-                            }
-                            scope.launch {
-                                tiltState.rotationY.animateTo(
-                                    0f,
-                                    spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.05f),
-                                )
-                            }
+                            tiltState.settleDial(scope)
+                            tiltState.springBackTilt(scope)
                             onDialSettle()
                         },
                         onDragCancel = {
-                            scope.launch { tiltState.rotationX.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) }
-                            scope.launch { tiltState.rotationY.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) }
+                            tiltState.springBackTilt(scope)
                         },
                     ) { _, dragAmount ->
-                        val targetX = (tiltState.rotationX.value - dragAmount.y * 0.08f).coerceIn(-20f, 20f)
-                        val targetY = (tiltState.rotationY.value + dragAmount.x * 0.08f).coerceIn(-20f, 20f)
-                        scope.launch { tiltState.rotationX.animateTo(targetX, spring(stiffness = Spring.StiffnessMedium)) }
-                        scope.launch { tiltState.rotationY.animateTo(targetY, spring(stiffness = Spring.StiffnessMedium)) }
+                        tiltState.rotationX.floatValue =
+                            (tiltState.rotationX.floatValue - dragAmount.y * 0.08f).coerceIn(-20f, 20f)
+                        tiltState.rotationY.floatValue =
+                            (tiltState.rotationY.floatValue + dragAmount.x * 0.08f).coerceIn(-20f, 20f)
                         val deltaAngle = dragAmount.x * 0.42f
-                        val newAngle = tiltState.dialAngle.value + deltaAngle
-                        scope.launch { tiltState.dialAngle.snapTo(newAngle) }
+                        tiltState.dialAngle.floatValue += deltaAngle
                         accumulatedNotch += abs(deltaAngle)
                         if (accumulatedNotch >= 30f) {
                             accumulatedNotch = 0f
@@ -415,17 +491,35 @@ private fun LockCoreEmptyStage(
             contentAlignment = Alignment.Center,
         ) {
             val side = min(maxWidth.value, maxHeight.value * 0.84f).coerceAtLeast(120f)
-            val density = LocalDensity.current
-            val glowColors = remember(colors) {
-                listOf(colors.primaryContainer, colors.tertiaryContainer, Color.Transparent)
+            val sidePx = with(density) { side.dp.toPx() }
+            val ringRadius = sidePx * 0.46f
+            val centerPx = Offset(sidePx / 2f, sidePx / 2f)
+            val emblemBrushes = remember(colors, sidePx) {
+                LockCoreBrushes(
+                    halo = Brush.radialGradient(
+                        colors = listOf(colors.primaryContainer, colors.tertiaryContainer, Color.Transparent),
+                        center = centerPx,
+                        radius = ringRadius * 1.35f,
+                    ),
+                    coreGlow = Brush.radialGradient(
+                        colors = listOf(colors.tertiaryContainer, Color.Transparent),
+                        center = centerPx,
+                        radius = ringRadius * 0.48f,
+                    ),
+                    coreDisc = Brush.verticalGradient(
+                        colors = listOf(colors.surfaceLowest, colors.surfaceHigh),
+                        startY = centerPx.y - ringRadius * 0.4f,
+                        endY = centerPx.y + ringRadius * 0.4f,
+                    ),
+                )
             }
             Box(
                 modifier = Modifier
                     .size(side.dp)
                     .graphicsLayer {
                         cameraDistance = 14f * density.density
-                        rotationX = tiltState.rotationX.value
-                        rotationY = tiltState.rotationY.value
+                        rotationX = tiltState.rotationX.floatValue
+                        rotationY = tiltState.rotationY.floatValue
                         scaleX = entrance.value
                         scaleY = entrance.value
                     },
@@ -435,12 +529,23 @@ private fun LockCoreEmptyStage(
                     val radius = size.minDimension * 0.46f
                     val center = this.center
                     drawCircle(
-                        brush = Brush.radialGradient(colors = glowColors, center = center, radius = radius * 1.35f),
+                        brush = emblemBrushes.halo,
                         radius = radius * 1.35f,
                         center = center,
                     )
-                    drawCipherRings(radius = radius, center = center, dialAngle = tiltState.dialAngle.value, colors = colors, metallicBrush = metallicBrush)
-                    drawLockCoreEmblem(radius = radius, center = center, colors = colors)
+                    drawCipherRings(
+                        radius = radius,
+                        center = center,
+                        dialAngle = tiltState.dialAngle.floatValue,
+                        colors = colors,
+                        metallicBrush = metallicBrush,
+                    )
+                    drawLockCoreEmblem(
+                        radius = radius,
+                        center = center,
+                        colors = colors,
+                        brushes = emblemBrushes,
+                    )
                 }
             }
         }
@@ -561,25 +666,10 @@ private fun DrawScope.drawLockCoreEmblem(
     radius: Float,
     center: Offset,
     colors: StageColors,
+    brushes: LockCoreBrushes,
 ) {
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(colors.tertiaryContainer, Color.Transparent),
-            center = center,
-            radius = radius * 0.48f,
-        ),
-        radius = radius * 0.48f,
-        center = center,
-    )
-    drawCircle(
-        brush = Brush.verticalGradient(
-            colors = listOf(colors.surfaceLowest, colors.surfaceHigh),
-            startY = center.y - radius * 0.4f,
-            endY = center.y + radius * 0.4f,
-        ),
-        radius = radius * 0.4f,
-        center = center,
-    )
+    drawCircle(brush = brushes.coreGlow, radius = radius * 0.48f, center = center)
+    drawCircle(brush = brushes.coreDisc, radius = radius * 0.4f, center = center)
 
     val shackleRadius = radius * 0.14f
     val shackleTop = center.y - radius * 0.24f
@@ -632,6 +722,9 @@ private fun ByteMatrixStage(
     matrixRevision: MutableIntState,
     matrixTransition: MatrixTransition,
     stageContentDescription: String,
+    showSecondaryInfo: Boolean,
+    topReserve: Dp,
+    bottomReserve: Dp,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -679,22 +772,19 @@ private fun ByteMatrixStage(
 
     val colorTable = remember(colors) { matrixPalette(colors) }
     val density = LocalDensity.current
-    val tiltSpring = remember {
-        spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.05f)
-    }
 
     val entropy = if (hasOutput) (outputEntropy ?: 0.0) else (sourceSample?.entropy ?: 0.0)
     val entropyText = remember(entropy) { String.format(Locale.getDefault(), "%.2f", entropy) }
     val sizeBytes = if (hasOutput) (outputBytes?.size?.toLong() ?: 0L) else sourceSample?.sizeBytes
     val humanSize = if (sizeBytes != null && sizeBytes > 0L) rememberHumanFileSize(sizeBytes) else null
+    val entropyLabel = stringResource(CoreR.string.ui_cipher_stage_entropy)
     val bitUnit = stringResource(CoreR.string.ui_cipher_stage_bit_per_byte)
     val sourceLabel = stringResource(
         if (hasOutput) CoreR.string.ui_cipher_stage_result_bytes else CoreR.string.ui_cipher_stage_original_bytes
     )
     val capLabel = stringResource(CoreR.string.ui_cipher_stage_sample_cap)
     val ecbLabel = stringResource(CoreR.string.ui_cipher_stage_ecb_note)
-    val isEcb = CipherAlgorithmCatalog.isEcb(component.cipherType)
-    val algorithmLabel = CipherAlgorithmCatalog.sheetTitle(component.cipherType)
+    val showEcbInline = showSecondaryInfo && CipherAlgorithmCatalog.isEcb(component.cipherType)
 
     Box(modifier = modifier) {
         GlassSurface(
@@ -714,24 +804,19 @@ private fun ByteMatrixStage(
                     }
                     .graphicsLayer {
                         cameraDistance = 14f * density.density
-                        rotationX = tiltState.rotationX.value
-                        rotationY = tiltState.rotationY.value
+                        rotationX = tiltState.rotationX.floatValue
+                        rotationY = tiltState.rotationY.floatValue
                     }
                     .pointerInput(Unit) {
                         detectDragGestures(
-                            onDragEnd = {
-                                scope.launch { tiltState.rotationX.animateTo(0f, tiltSpring) }
-                                scope.launch { tiltState.rotationY.animateTo(0f, tiltSpring) }
-                            },
-                            onDragCancel = {
-                                scope.launch { tiltState.rotationX.animateTo(0f, tiltSpring) }
-                                scope.launch { tiltState.rotationY.animateTo(0f, tiltSpring) }
-                            },
+                            onDragStart = { tiltState.stopSprings() },
+                            onDragEnd = { tiltState.springBackTilt(scope) },
+                            onDragCancel = { tiltState.springBackTilt(scope) },
                         ) { _, dragAmount ->
-                            val targetX = (tiltState.rotationX.value - dragAmount.y * 0.06f).coerceIn(-18f, 18f)
-                            val targetY = (tiltState.rotationY.value + dragAmount.x * 0.06f).coerceIn(-18f, 18f)
-                            scope.launch { tiltState.rotationX.animateTo(targetX, spring(stiffness = Spring.StiffnessMedium)) }
-                            scope.launch { tiltState.rotationY.animateTo(targetY, spring(stiffness = Spring.StiffnessMedium)) }
+                            tiltState.rotationX.floatValue =
+                                (tiltState.rotationX.floatValue - dragAmount.y * 0.06f).coerceIn(-18f, 18f)
+                            tiltState.rotationY.floatValue =
+                                (tiltState.rotationY.floatValue + dragAmount.x * 0.06f).coerceIn(-18f, 18f)
                         }
                     },
                 contentAlignment = Alignment.Center,
@@ -739,7 +824,8 @@ private fun ByteMatrixStage(
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 18.dp, vertical = 76.dp),
+                        .padding(horizontal = 14.dp)
+                        .padding(top = topReserve, bottom = bottomReserve),
                 ) {
                     val gap = size.minDimension * 0.007f
                     val cellW = (size.width - (cols - 1) * gap) / cols
@@ -793,62 +879,31 @@ private fun ByteMatrixStage(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 76.dp, top = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GlassSurface(
-                style = GlassStyle.Medium,
-                color = colors.surfaceHigh,
-                shape = CircleShape,
-                borderWidth = 0.dp,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = if (component.isEncrypt) CoreIcons.Outlined.LineShieldKey else CoreIcons.Outlined.LineShieldOpen,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = algorithmLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-
-        Column(
+        GlassSurface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            style = GlassStyle.Dense,
+            color = colors.surfaceHigh,
+            shape = MaterialTheme.shapes.large,
+            borderWidth = 0.dp,
         ) {
-            GlassSurface(
-                style = GlassStyle.Dense,
-                color = colors.surfaceHigh,
-                shape = CircleShape,
-                borderWidth = 0.dp,
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(1.dp),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = "${stringResource(CoreR.string.ui_cipher_stage_entropy)} $entropyText",
-                        style = MaterialTheme.typography.labelLarge,
+                        text = "$entropyLabel $entropyText",
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.primary,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
@@ -860,32 +915,30 @@ private fun ByteMatrixStage(
                     if (humanSize != null) {
                         Text(
                             text = " · $humanSize",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
-            }
-            Spacer(modifier = Modifier.height(5.dp))
-            Text(
-                text = "$sourceLabel · $capLabel",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (isEcb) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = ecbLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onTertiaryContainer,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .background(colors.tertiaryContainer, CircleShape)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                )
+                if (showSecondaryInfo) {
+                    Text(
+                        text = buildString {
+                            append(sourceLabel)
+                            append(" · ")
+                            append(capLabel)
+                            if (showEcbInline) {
+                                append(" · ")
+                                append(ecbLabel)
+                            }
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (showEcbInline) colors.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">Entropy</string>
     <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
     <string name="ui_cipher_stage_original_bytes">Original sample</string>
-    <string name="ui_cipher_stage_result_bytes">Cipher output</string>
+    <string name="ui_cipher_stage_result_bytes">Result sample</string>
     <string name="ui_cipher_stage_sample_cap">4 KB max</string>
     <string name="ui_cipher_stage_ecb_note">ECB reveals repeated blocks</string>
     <string name="ui_cipher_stage_legacy_hint">Legacy cipher, weaker security</string>

@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">เอนโทรปี</string>
     <string name="ui_cipher_stage_bit_per_byte">บิต/ไบต์</string>
     <string name="ui_cipher_stage_original_bytes">ตัวอย่างไฟล์ต้นฉบับ</string>
-    <string name="ui_cipher_stage_result_bytes">ผลลัพธ์การเข้ารหัส</string>
+    <string name="ui_cipher_stage_result_bytes">ตัวอย่างผลลัพธ์</string>
     <string name="ui_cipher_stage_sample_cap">สูงสุด 4 KB</string>
     <string name="ui_cipher_stage_ecb_note">ECB แสดงบล็อกข้อมูลที่ซ้ำกัน</string>
     <string name="ui_cipher_stage_legacy_hint">อัลกอริทึมเก่า ความปลอดภัยต่ำกว่า</string>

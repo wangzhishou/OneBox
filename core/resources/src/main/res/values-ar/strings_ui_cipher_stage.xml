@@ -11,7 +11,7 @@
     <string name="ui_cipher_stage_entropy">الإنتروبيا</string>
     <string name="ui_cipher_stage_bit_per_byte">بت/بايت</string>
     <string name="ui_cipher_stage_original_bytes">عينة الملف الأصلي</string>
-    <string name="ui_cipher_stage_result_bytes">ناتج التشفير</string>
+    <string name="ui_cipher_stage_result_bytes">عينة النتيجة</string>
     <string name="ui_cipher_stage_sample_cap">حتى 4 كيلوبايت</string>
     <string name="ui_cipher_stage_ecb_note">وضع ECB يكشف الكتل المتكررة</string>
     <string name="ui_cipher_stage_legacy_hint">خوارزمية قديمة، حماية أضعف</string>
