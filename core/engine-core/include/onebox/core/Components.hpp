@@ -1114,6 +1114,12 @@ struct Blessing3DScene {
     int archetype = 0;
     int prevArchetype = 0;
     float archetypeBlend = 1.0F;
+    // -1 = 2D/SVG 人物主题（观音/财神/天使/丘比特），0..7 = 纯代码 3D SDF 器物雕塑
+    int artifactId = -1;
+    float yawRad = 0.0F;
+    float pitchRad = 0.16F;
+    float tapProgress = 0.0F;     // 0..1 敲击/挥槌/招手/绽放 3D 部件动画时间线
+    float squash = 0.0F;          // 受击弹性压扁/拉伸量
     float heroCenterX = 0.50F;
     float heroCenterY = 0.45F;
     float heroRadius = 0.26F;

@@ -1,4 +1,5 @@
 #include "GlBlessingRenderer.hpp"
+#include "BlessingArtifactShader.hpp"
 
 #include <android/log.h>
 
@@ -13,9 +14,20 @@ constexpr const char* kLogTag = "OneBoxBlessingGL";
 constexpr double kMaxRenderPixels = 1'200'000.0;
 constexpr float kMinRenderScale = 0.50F;
 
-GLuint compileShader(GLenum type, const char* src) {
+constexpr std::array<const char*, GlBlessingRenderer::kArtifactCount> kArtifactShaderHeaders{{
+    "#version 300 es\n#define ARTIFACT_ID 0\n",
+    "#version 300 es\n#define ARTIFACT_ID 1\n",
+    "#version 300 es\n#define ARTIFACT_ID 2\n",
+    "#version 300 es\n#define ARTIFACT_ID 3\n",
+    "#version 300 es\n#define ARTIFACT_ID 4\n",
+    "#version 300 es\n#define ARTIFACT_ID 5\n",
+    "#version 300 es\n#define ARTIFACT_ID 6\n",
+    "#version 300 es\n#define ARTIFACT_ID 7\n",
+}};
+
+GLuint compileShaderParts(GLenum type, const char* const* sources, GLsizei count) {
     GLuint shader = glCreateShader(type);
-    glShaderSource(shader, 1, &src, nullptr);
+    glShaderSource(shader, count, sources, nullptr);
     glCompileShader(shader);
     GLint ok = 0;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
@@ -29,9 +41,10 @@ GLuint compileShader(GLenum type, const char* src) {
     return shader;
 }
 
-GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
-    GLuint vert = compileShader(GL_VERTEX_SHADER, vertSrc);
-    GLuint frag = compileShader(GL_FRAGMENT_SHADER, fragSrc);
+GLuint linkProgramParts(const char* vertSrc, const char* const* fragParts, GLsizei fragCount) {
+    const char* vertParts[1] = {vertSrc};
+    GLuint vert = compileShaderParts(GL_VERTEX_SHADER, vertParts, 1);
+    GLuint frag = compileShaderParts(GL_FRAGMENT_SHADER, fragParts, fragCount);
     if (!vert || !frag) {
         if (vert) glDeleteShader(vert);
         if (frag) glDeleteShader(frag);
@@ -53,6 +66,11 @@ GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
         return 0;
     }
     return program;
+}
+
+GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
+    const char* fragParts[1] = {fragSrc};
+    return linkProgramParts(vertSrc, fragParts, 1);
 }
 
 constexpr const char* kFullscreenVert = R"(#version 300 es
@@ -433,6 +451,32 @@ void GlBlessingRenderer::ensureInternalTarget(int targetW, int targetH) {
     stageHeight_ = targetH;
 }
 
+GlBlessingRenderer::ArtifactProgram* GlBlessingRenderer::ensureArtifactProgram(int artifactId) {
+    if (artifactId < 0 || artifactId >= kArtifactCount) return nullptr;
+    auto& slot = artifactPrograms_[static_cast<std::size_t>(artifactId)];
+    if (slot.attempted) return slot.program != 0 ? &slot : nullptr;
+    slot.attempted = true;
+    const char* fragParts[2] = {
+        kArtifactShaderHeaders[static_cast<std::size_t>(artifactId)],
+        kBlessingArtifactSdfFragBody,
+    };
+    slot.program = linkProgramParts(kFullscreenVert, fragParts, 2);
+    if (slot.program == 0) return nullptr;
+    slot.resolutionLoc = glGetUniformLocation(slot.program, "uResolution");
+    slot.timeLoc = glGetUniformLocation(slot.program, "uTime");
+    slot.yawLoc = glGetUniformLocation(slot.program, "uYaw");
+    slot.pitchLoc = glGetUniformLocation(slot.program, "uPitch");
+    slot.tapLoc = glGetUniformLocation(slot.program, "uTap");
+    slot.pulseLoc = glGetUniformLocation(slot.program, "uPulse");
+    slot.squashLoc = glGetUniformLocation(slot.program, "uSquash");
+    slot.chargeLoc = glGetUniformLocation(slot.program, "uCharge");
+    slot.isDarkLoc = glGetUniformLocation(slot.program, "uIsDark");
+    slot.heroCenterLoc = glGetUniformLocation(slot.program, "uHeroCenter");
+    slot.zeroLoc = glGetUniformLocation(slot.program, "uZero");
+    slot.accentLoc = glGetUniformLocation(slot.program, "uAccent");
+    return &slot;
+}
+
 void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuffer, int width, int height) {
     if (!ensureInitialized() || width <= 0 || height <= 0) return;
 
@@ -486,7 +530,29 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
     glBindVertexArray(emptyVao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    // Pass 2: Instanced particles (Premultiplied Alpha blend)
+    // Pass 2: Pure-code 3D SDF Sculpted Vessel Artifact (Premultiplied Alpha over Pass 1)
+    if (scene.artifactId >= 0 && scene.artifactId < kArtifactCount) {
+        if (auto* art = ensureArtifactProgram(scene.artifactId)) {
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+            glUseProgram(art->program);
+            glUniform2f(art->resolutionLoc, static_cast<float>(renderW), static_cast<float>(renderH));
+            glUniform1f(art->timeLoc, scene.time);
+            glUniform1f(art->yawLoc, scene.yawRad);
+            glUniform1f(art->pitchLoc, scene.pitchRad);
+            glUniform1f(art->tapLoc, scene.tapProgress);
+            glUniform1f(art->pulseLoc, scene.pulseGlow);
+            glUniform1f(art->squashLoc, scene.squash);
+            glUniform1f(art->chargeLoc, scene.chargeLevel);
+            glUniform1f(art->isDarkLoc, scene.isDarkTheme);
+            glUniform2f(art->heroCenterLoc, scene.heroCenterX, scene.heroCenterY);
+            glUniform1i(art->zeroLoc, 0);
+            glUniform4fv(art->accentLoc, 1, scene.accentColor.data());
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+        }
+    }
+
+    // Pass 3: Instanced particles (Premultiplied Alpha blend)
     const GLsizei count = (scene.staticMode > 0.5F)
         ? 0
         : static_cast<GLsizei>(std::min<std::uint32_t>(scene.particleCount, Blessing3DScene::kMaxParticles));
@@ -539,6 +605,10 @@ void GlBlessingRenderer::destroy() {
     if (emptyVao_ != 0) glDeleteVertexArrays(1, &emptyVao_);
     if (backdropProgram_ != 0) glDeleteProgram(backdropProgram_);
     if (particleProgram_ != 0) glDeleteProgram(particleProgram_);
+    for (auto& slot : artifactPrograms_) {
+        if (slot.program != 0) glDeleteProgram(slot.program);
+        slot = {};
+    }
     if (stageFbo_ != 0) glDeleteFramebuffers(1, &stageFbo_);
     if (stageTex_ != 0) glDeleteTextures(1, &stageTex_);
     emptyVao_ = 0;

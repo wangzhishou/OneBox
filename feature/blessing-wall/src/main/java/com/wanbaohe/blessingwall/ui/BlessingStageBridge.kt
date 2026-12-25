@@ -35,6 +35,26 @@ internal object BlessingStageProtocol {
     private const val CMD_SET_STAGE_STATE = 302
     private const val CMD_TRIGGER_RIPPLE = 303
     private const val CMD_SET_PLAYBACK = 304
+    private const val CMD_ORBIT_DELTA = 305
+
+    /** 0..7 = 纯代码 3D SDF 器物雕塑；-1 = 2D/SVG 人物主题（观音/财神/天使/丘比特）。 */
+    fun artifact3DIdFor(type: BlessingType): Int = when (type) {
+        BlessingType.WOODEN_FISH -> 0
+        BlessingType.INCENSE -> 1
+        BlessingType.LUCKY_CAT -> 2
+        BlessingType.HAMSA -> 3
+        BlessingType.CLOVER -> 4
+        BlessingType.DREAMCATCHER -> 5
+        BlessingType.WISHBONE -> 6
+        BlessingType.HORSESHOE -> 7
+        BlessingType.GUANYIN,
+        BlessingType.WEALTH_GOD,
+        BlessingType.ANGEL,
+        BlessingType.CUPID,
+        -> -1
+    }
+
+    fun is3DArtifact(type: BlessingType): Boolean = artifact3DIdFor(type) >= 0
 
     /** 0=ZenWood, 1=SacredHalo, 2=IncenseFlow, 3=StarryVeil */
     fun archetypeFor(type: BlessingType): Int = when (type) {
@@ -63,12 +83,20 @@ internal object BlessingStageProtocol {
 
     fun sendArchetype(controller: EngineController, type: BlessingType) {
         val accent = auraAccentFor(type)
-        val buf = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
+        val buf = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN)
         buf.putInt(archetypeFor(type))
         buf.putFloat(accent.red)
         buf.putFloat(accent.green)
         buf.putFloat(accent.blue)
+        buf.putInt(artifact3DIdFor(type))
         controller.dispatchPayload(CMD_SET_ARCHETYPE, buf.array())
+    }
+
+    fun sendOrbitDelta(controller: EngineController, deltaYawRad: Float, deltaPitchRad: Float) {
+        val buf = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putFloat(deltaYawRad)
+        buf.putFloat(deltaPitchRad)
+        controller.dispatchPayload(CMD_ORBIT_DELTA, buf.array())
     }
 
     fun sendTheme(controller: EngineController, scheme: ColorScheme) {
