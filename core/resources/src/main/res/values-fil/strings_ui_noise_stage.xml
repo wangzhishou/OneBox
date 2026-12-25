@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">3D Terrain</string>
+    <string name="ui_noise_stage_2d">2D Texture</string>
+    <string name="ui_noise_stage_reset_view">I-reset ang view</string>
+    <string name="ui_noise_stage_sound">Tunog ng stage</string>
+    <string name="ui_noise_stage_wind">Tunog ng hangin</string>
+    <string name="ui_noise_stage_details">Mga detalye</string>
+</resources>

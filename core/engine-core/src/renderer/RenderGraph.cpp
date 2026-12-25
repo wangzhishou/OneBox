@@ -83,6 +83,12 @@ void Poem3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawPoem3D(scenes.front());
 }
 
+void NoiseTerrain3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<NoiseTerrain3DScene>();
+    if (scenes.empty()) return;
+    backend.drawNoiseTerrain3D(scenes.front());
+}
+
 void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) {
     const auto& scenes = registry.pool<BoardGame3DScene>();
     if (scenes.empty()) return;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">พื้นผิว 3D</string>
+    <string name="ui_noise_stage_2d">ลายพื้น 2D</string>
+    <string name="ui_noise_stage_reset_view">รีเซ็ตมุมมอง</string>
+    <string name="ui_noise_stage_sound">เสียงฉาก</string>
+    <string name="ui_noise_stage_wind">เสียงสายลม</string>
+    <string name="ui_noise_stage_details">รายละเอียด</string>
+</resources>

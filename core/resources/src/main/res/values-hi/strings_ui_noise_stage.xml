@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">3D इलाका</string>
+    <string name="ui_noise_stage_2d">2D बनावट</string>
+    <string name="ui_noise_stage_reset_view">दृश्य रीसेट करें</string>
+    <string name="ui_noise_stage_sound">स्टेज ध्वनि</string>
+    <string name="ui_noise_stage_wind">हवा की ध्वनि</string>
+    <string name="ui_noise_stage_details">विवरण</string>
+</resources>

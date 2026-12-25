@@ -34,6 +34,7 @@ public:
     virtual void drawPiano3D(const Piano3DScene& scene) { (void)scene; }
     virtual void drawBoardGame3D(const BoardGame3DScene& scene) { (void)scene; }
     virtual void drawPoem3D(const Poem3DScene& scene) { (void)scene; }
+    virtual void drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) { (void)scene; }
     virtual void drawSdfBatch(const std::vector<SdfInstance>& instances) = 0;
     virtual void drawParticles(const std::vector<SdfInstance>& instances) = 0;
     virtual void postProcess(bool bloomEnabled) = 0;
@@ -96,6 +97,11 @@ public:
 };
 
 class Poem3DPass final : public RenderPass {
+public:
+    void execute(const Registry& registry, RenderBackend& backend) override;
+};
+
+class NoiseTerrain3DPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
 };

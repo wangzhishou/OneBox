@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">3D 지형</string>
+    <string name="ui_noise_stage_2d">2D 질감</string>
+    <string name="ui_noise_stage_reset_view">시점 초기화</string>
+    <string name="ui_noise_stage_sound">스테이지 효과음</string>
+    <string name="ui_noise_stage_wind">바람 소리</string>
+    <string name="ui_noise_stage_details">세부 설정</string>
+</resources>

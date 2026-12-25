@@ -53,7 +53,9 @@ import com.wanbaohe.noisegeneration.domain.model.NoiseParams
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 
 class NoiseGenerationComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -223,6 +225,55 @@ class NoiseGenerationComponent @AssistedInject internal constructor(
                     _isImageLoading.update { false }
                 }
             }
+        }
+    }
+
+    suspend fun sampleTerrainHeights(
+        gridSize: Int,
+        params: NoiseParams,
+    ): ByteArray? = withContext(defaultDispatcher) {
+        try {
+            // FastNoise 按像素坐标采样：默认 0.01 在 128 网格上仅约 1 个起伏，
+            // 按小网格尺度映射到宏观山体频率（不改变导出纹理参数），并限幅防止高频混叠。
+            val terrainFrequency = (params.frequency * 3.5f).coerceIn(-0.12f, 0.12f)
+            val bitmap = noiseGenerator.generateNoise(
+                width = gridSize,
+                height = gridSize,
+                noiseParams = params.copy(frequency = terrainFrequency),
+            ) ?: return@withContext null
+            try {
+                val count = gridSize * gridSize
+                val pixels = IntArray(count)
+                bitmap.getPixels(pixels, 0, gridSize, 0, 0, gridSize, gridSize)
+                val luma = IntArray(count)
+                var min = Int.MAX_VALUE
+                var max = Int.MIN_VALUE
+                for (i in 0 until count) {
+                    val c = pixels[i]
+                    val r = (c shr 16) and 0xFF
+                    val g = (c shr 8) and 0xFF
+                    val b = c and 0xFF
+                    val value = (r * 77 + g * 150 + b * 29) shr 8
+                    luma[i] = value
+                    if (value < min) min = value
+                    if (value > max) max = value
+                }
+                val span = max - min
+                ByteArray(count) { index ->
+                    val normalized = if (span >= 2) {
+                        ((luma[index] - min) * 255) / span
+                    } else {
+                        luma[index]
+                    }
+                    normalized.coerceIn(0, 255).toByte()
+                }
+            } finally {
+                bitmap.recycle()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
         }
     }
 

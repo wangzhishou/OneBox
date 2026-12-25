@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">تضاريس 3D</string>
+    <string name="ui_noise_stage_2d">نسيج 2D</string>
+    <string name="ui_noise_stage_reset_view">إعادة ضبط العرض</string>
+    <string name="ui_noise_stage_sound">صوت المشهد</string>
+    <string name="ui_noise_stage_wind">صوت الرياح</string>
+    <string name="ui_noise_stage_details">التفاصيل</string>
+</resources>

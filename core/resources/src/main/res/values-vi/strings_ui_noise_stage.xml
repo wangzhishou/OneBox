@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">Địa hình 3D</string>
+    <string name="ui_noise_stage_2d">Kết cấu 2D</string>
+    <string name="ui_noise_stage_reset_view">Đặt lại góc nhìn</string>
+    <string name="ui_noise_stage_sound">Âm thanh sân khấu</string>
+    <string name="ui_noise_stage_wind">Tiếng gió</string>
+    <string name="ui_noise_stage_details">Chi tiết</string>
+</resources>
