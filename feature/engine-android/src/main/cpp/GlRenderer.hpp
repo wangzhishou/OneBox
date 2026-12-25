@@ -10,6 +10,7 @@
 #include "GlStarfieldRenderer.hpp"
 #include "GlIChingRenderer.hpp"
 #include "GlPianoStageRenderer.hpp"
+#include "GlBoardGameRenderer.hpp"
 #include "GlZodiacRenderer.hpp"
 #include "onebox/renderer/RenderGraph.hpp"
 
@@ -31,6 +32,7 @@ public:
     void drawAtmosphere3D(const Atmosphere3DScene& scene) override;
     void drawIChing3D(const IChing3DScene& scene) override;
     void drawPiano3D(const Piano3DScene& scene) override;
+    void drawBoardGame3D(const BoardGame3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -119,6 +121,7 @@ private:
     GlAtmosphereRenderer atmosphereRenderer_;
     GlIChingRenderer ichingRenderer_;
     GlPianoStageRenderer pianoStageRenderer_;
+    GlBoardGameRenderer boardGameRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

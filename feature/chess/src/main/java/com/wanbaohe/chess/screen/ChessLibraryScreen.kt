@@ -20,12 +20,15 @@
 package com.wanbaohe.chess.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.MiniBoardThumbnail
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -103,19 +106,26 @@ private fun ChessLibraryContent(
         deleteContentDescription = stringResource(R.string.chess_delete_game),
     )
 
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    val cache = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 320.dp),
+        cacheWindow = cache,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = AppTheme.dimens.pageHorizontal,
+            end = AppTheme.dimens.pageHorizontal,
+            top = 12.dp,
+            bottom = 84.dp,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(component.games, key = { it.id }) { item ->
+        items(component.games, key = { it.id }, contentType = { "chess_game_card" }) { item ->
             var showOrigin by remember(item.id) { mutableStateOf(false) }
             val origin = item.origin
             GameCard(
                 data = item.toCardData(),
                 labels = labels,
-                // 已结束的局点卡片的本意是"复盘",进行中的才是"继续下"
                 onContinue = {
                     if (item.status.isFinished()) {
                         component.openAnalysis(item.id)
@@ -128,12 +138,17 @@ private fun ChessLibraryContent(
                 onRename = { newTitle -> component.renameGame(item.id, newTitle) },
                 sourceLabel = origin?.let { stringResource(R.string.chess_setup_source_ply, it.ply) }.orEmpty(),
                 onShowSource = if (origin != null) ({ showOrigin = true }) else null,
+                thumbnail = {
+                    MiniBoardThumbnail(
+                        kind = BoardGameKind.CHESS,
+                        seed = item.id.hashCode(),
+                    )
+                },
             )
             if (showOrigin && origin != null) ChessOriginDialog(
                 origin, { showOrigin = false; component.openSourceGame(origin.gameId) }, { showOrigin = false },
             )
         }
-        item { Spacer(modifier = Modifier.height(80.dp)) }
     }
 }
 

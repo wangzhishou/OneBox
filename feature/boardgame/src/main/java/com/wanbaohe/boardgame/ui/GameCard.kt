@@ -20,7 +20,6 @@
 package com.wanbaohe.boardgame.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,35 +45,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSingleEdit
+import com.wanbaohe.boardgame.model.GameCardData
+import com.wanbaohe.boardgame.model.GameCardLabels
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.boardgame.model.GameCardData
-import com.wanbaohe.boardgame.model.GameCardLabels
-import com.wanbaohe.boardgame.model.GameCardPlayer
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.text.DateFormat
 import java.util.Date
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
 
 /**
- * 棋谱库历史对局卡片,棋种无关。
- * 点卡片 = 继续对局/进入复盘(由 [onContinue] 语义决定),右下角入口 = 复盘/回放。
- * 重命名/删除确认弹窗内聚在卡片里,文案由 [labels] 传入。
+ * 棋谱库历史对局卡片（无描边扁平化 + 左侧微缩棋盘快照）。
  */
 @Composable
 fun GameCard(
@@ -89,162 +81,212 @@ fun GameCard(
     onShowSource: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
     shareContentDescription: String = "",
+    thumbnail: (@Composable () -> Unit)? = null,
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
+    val dateLabel = remember(data.updatedAt) {
+        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(data.updatedAt))
+    }
 
     GlassSurface(
-        modifier = modifier.fillMaxWidth().clickable { onContinue() },
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onContinue() },
         style = GlassStyle.Medium,
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        borderWidth = 0.dp,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Box(
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), ThemeCorners(4.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), ThemeCorners(4.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = data.modeBadge.uppercase(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp)
-                    )
-                }
-                Text(
-                    text = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(data.updatedAt)),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                PlayerBadge(player = data.firstPlayer)
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f).padding(horizontal = 16.dp)
-                ) {
-                    Box(modifier = Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)))))
-                    Text(data.vsLabel, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp))
-                    Box(modifier = Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent))))
-                }
-
-                PlayerBadge(player = data.secondPlayer)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(text = data.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = data.statusText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            // 副标题：找局时最先看的两项信息——手数与结果。缺了它们，列表里全是"已结束"。
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = data.plyCountText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (data.resultText.isNotBlank()) {
+                thumbnail?.invoke()
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(ThemeCorners(999.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = data.modeBadge,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                maxLines = 1,
+                            )
+                        }
+                        Text(
+                            text = dateLabel,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                        )
+                    }
+
                     Text(
-                        text = "·",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = data.resultText,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        text = data.title,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+
+                    // 紧凑双人对阵行
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(data.firstPlayer.badgeColor),
+                        )
+                        Text(
+                            text = data.firstPlayer.name,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Text(
+                            text = data.vsLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(data.secondPlayer.badgeColor),
+                        )
+                        Text(
+                            text = data.secondPlayer.name,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = data.plyCountText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = "·",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = data.resultText.ifBlank { data.statusText },
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = if (data.resultText.isNotBlank()) FontWeight.SemiBold else FontWeight.Normal,
+                            ),
+                            color = if (data.resultText.isNotBlank()) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
 
             if (onShowSource != null && sourceLabel.isNotBlank()) {
-                TextButton(onClick = onShowSource, modifier = Modifier.fillMaxWidth(), colors = accentTextButtonColors()) {
-                    Text(
-                        text = sourceLabel,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                Text(
+                    text = sourceLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable(onClick = onShowSource),
+                )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)))
-            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Left: edit + delete icons
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    val subtleTint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
-                    IconButton(onClick = { showRenameDialog = true }) {
+                    val subtleTint = MaterialTheme.colorScheme.onSurfaceVariant
+                    IconButton(onClick = { showRenameDialog = true }, modifier = Modifier.size(36.dp)) {
                         Icon(
-                            Icons.Outlined.Edit,
+                            Icons.Outlined.LineSingleEdit,
                             contentDescription = labels.renameContentDescription,
                             tint = subtleTint,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(17.dp),
                         )
                     }
-                    IconButton(onClick = { showDeleteConfirm = true }) {
+                    IconButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.size(36.dp)) {
                         Icon(
-                            Icons.Outlined.Delete,
+                            Icons.Outlined.LineDeleteOutline,
                             contentDescription = labels.deleteContentDescription,
                             tint = subtleTint,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(17.dp),
                         )
                     }
                     if (onShare != null) {
-                        IconButton(onClick = onShare) {
+                        IconButton(onClick = onShare, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 Icons.Outlined.LineShare,
                                 contentDescription = shareContentDescription,
                                 tint = subtleTint,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(17.dp),
                             )
                         }
                     }
                 }
 
-                // Right: analysis link
                 Row(
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .clickable { onAnalysis() },
+                        .clip(ThemeCorners(999.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .clickable { onAnalysis() }
+                        .heightIn(min = 34.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
                         text = data.actionLabel,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
                     )
-                    Icon(Icons.Outlined.LineArrowForwardIos, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
+                    Icon(
+                        Icons.Outlined.LineArrowForwardIos,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(13.dp),
+                    )
                 }
             }
         }
@@ -257,11 +299,12 @@ fun GameCard(
             title = { Text(labels.deleteConfirmTitle) },
             text = { Text(labels.deleteConfirmMessage) },
             confirmButton = {
-                TextButton(onClick = {
-                    showDeleteConfirm = false
-                    onDelete()
-                },
-                colors = dangerTextButtonColors(),
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        onDelete()
+                    },
+                    colors = dangerTextButtonColors(),
                 ) {
                     Text(labels.confirm)
                 }
@@ -283,43 +326,6 @@ fun GameCard(
                 showRenameDialog = false
                 onRename(newTitle)
             },
-        )
-    }
-}
-
-@Composable
-private fun PlayerBadge(
-    player: GameCardPlayer,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.widthIn(max = 96.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // 圆只表示执子颜色。Black / White / Schwarz 这类词塞不进 40dp,会裁成 Blac。
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(player.badgeBackground, CircleShape)
-                .border(1.dp, player.badgeBorder, CircleShape),
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = player.name,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = player.badge,
-            color = player.badgeColor,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
         )
     }
 }

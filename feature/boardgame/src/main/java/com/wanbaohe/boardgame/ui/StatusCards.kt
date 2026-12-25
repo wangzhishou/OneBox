@@ -19,18 +19,21 @@
 
 package com.wanbaohe.boardgame.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -58,16 +63,19 @@ import kotlinx.coroutines.delay
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
-/** 状态卡默认高度(AI 失败卡) */
-val StatusCardHeight = 140.dp
+/** 状态卡默认高度(保留常量兼容外部引用，实际渲染采用紧凑单行自适应高度) */
+val StatusCardHeight = 44.dp
 
-/** 状态卡默认高度(AI 本地兜底提示卡) */
-val FallbackCardHeight = 92.dp
+/** 状态卡默认高度(AI 本地兜底提示条) */
+val FallbackCardHeight = 40.dp
 
 /** 棋盘自适应布局的最小可用高度,低于此回退为整宽棋盘 + 整页滚动 */
 val MinAdaptiveBoardHeight = 280.dp
 
-/** 固定高度的状态卡:标题 + 走马灯副标题 + 可选尾部/操作区,棋种无关 */
+/**
+ * 极紧凑单行玻璃状态条（不遮挡棋盘）：
+ * 默认仅占一行（约 38-42dp），展示主提示与快捷操作按钮；轻点文案可按需展开/收起详细错误原因。
+ */
 @Composable
 fun StatusCard(
     title: String,
@@ -78,34 +86,57 @@ fun StatusCard(
     titleTrailing: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
 ) {
+    var showDetail by remember(subtitle) { mutableStateOf(false) }
+    val hasDetail = subtitle.isNotBlank() && subtitle != title
     GlassSurface(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = height)
-            .padding(horizontal = 12.dp),
-        style = GlassStyle.Medium,
+        modifier = modifier.fillMaxWidth(),
+        style = GlassStyle.Regular,
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        borderWidth = 0.dp,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(titleColor),
+                )
                 Text(
-                    title,
-                    style = MaterialTheme.typography.titleSmall,
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (hasDetail) Modifier.clickable { showDetail = !showDetail } else Modifier,
+                        ),
                 )
                 titleTrailing?.invoke()
             }
-            VerticalMarqueeText(
-                text = subtitle,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            )
+            AnimatedVisibility(visible = showDetail && hasDetail) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showDetail = false },
+                )
+            }
             actions?.invoke()
         }
     }

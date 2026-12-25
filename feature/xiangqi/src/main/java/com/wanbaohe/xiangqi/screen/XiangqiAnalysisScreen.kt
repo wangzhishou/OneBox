@@ -27,16 +27,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material3.AlertDialog
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.BoardGameAdaptiveStage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -185,47 +186,13 @@ private fun XiangqiAnalysisContent(
         if (index >= 0) listState.animateScrollToItem(index)
     }
 
-    Column(
-        modifier = modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            XiangqiBoard(
-                boardState = state.boardState,
-                selectedPoint = null,
-                candidateTargets = emptySet(),
-                onCellTap = { _, _ -> },
-            )
-        }
-
-        ReplayControls(
-            isAutoPlaying = state.isAutoPlaying,
-            onStart = component::goToStart,
-            onPrev = component::goPrev,
-            onToggleAutoPlay = component::toggleAutoPlay,
-            onNext = component::goNext,
-            onEnd = component::goToEnd,
-        )
-
-        if (resultText.isNotBlank()) {
-            Text(
-                text = resultText,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
+    val moveLedger: @Composable (Modifier) -> Unit = { ledgerMod ->
         GlassSurface(
-            // weight 让面板占据剩余高度：棋盘与导出入口固定，只有着法表内部滚动。
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(0.65f),
+            modifier = ledgerMod,
             style = GlassStyle.Medium,
+            borderWidth = 0.dp,
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxSize()) {
                 AnalysisPanelHeader(
                     moveCount = state.plies.size,
                     isSoundOn = state.isSoundOn,
@@ -265,6 +232,50 @@ private fun XiangqiAnalysisContent(
                 }
             }
         }
+    }
+
+    BoardGameAdaptiveStage(
+        modifier = modifier,
+        boardKind = BoardGameKind.XIANGQI,
+        header = {
+            if (resultText.isNotBlank()) {
+                Text(
+                    text = resultText,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
+        companionMiddle = {
+            moveLedger(Modifier.fillMaxWidth().weight(1f))
+        },
+        controls = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ReplayControls(
+                    isAutoPlaying = state.isAutoPlaying,
+                    onStart = component::goToStart,
+                    onPrev = component::goPrev,
+                    onToggleAutoPlay = component::toggleAutoPlay,
+                    onNext = component::goNext,
+                    onEnd = component::goToEnd,
+                )
+                if (!com.wanbaohe.boardgame.ui.LocalBoardGameWideLandscape.current) {
+                    moveLedger(Modifier.fillMaxWidth().heightIn(max = 220.dp))
+                }
+            }
+        },
+    ) {
+        XiangqiBoard(
+            boardState = state.boardState,
+            selectedPoint = null,
+            candidateTargets = emptySet(),
+            onCellTap = { _, _ -> },
+        )
     }
 }
 
@@ -315,13 +326,12 @@ private fun AnalysisPanelHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            // 声音总开关：关掉后这一步的音效和背景音乐一起停
             GlassTonalIconButton(onClick = onToggleSound) {
                 Icon(
                     imageVector = if (isSoundOn) {
-                        Icons.AutoMirrored.Outlined.VolumeUp
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVolumeUp
                     } else {
-                        Icons.AutoMirrored.Outlined.VolumeOff
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVolumeOff
                     },
                     contentDescription = stringResource(
                         if (isSoundOn) R.string.xiangqi_analysis_sound_on else R.string.xiangqi_analysis_sound_off,

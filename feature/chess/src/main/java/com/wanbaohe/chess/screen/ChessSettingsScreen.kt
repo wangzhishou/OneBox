@@ -56,6 +56,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.BoardAppearanceSection
 import com.wanbaohe.boardgame.ui.OfflineEngineManageCard
 import com.wanbaohe.chess.R
 import com.shifenmiao.theme.AppTheme
@@ -129,6 +131,7 @@ fun ChessSettingsScreen(
             .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        BoardAppearanceSection(kind = BoardGameKind.CHESS)
         OfflineEngineManageCard(
             engineName = component.localEngine.title,
             packaged = component.isLocalEnginePackaged,

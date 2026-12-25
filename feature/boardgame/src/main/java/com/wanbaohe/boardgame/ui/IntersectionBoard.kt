@@ -21,11 +21,16 @@ package com.wanbaohe.boardgame.ui
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,34 +38,50 @@ import androidx.compose.foundation.magnifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.model.BoardMaterialTheme
+import com.wanbaohe.boardgame.model.BoardPalette
+import com.wanbaohe.boardgame.model.BoardRenderEngine
+import com.wanbaohe.boardgame.model.rememberBoardPalette
+import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private const val STONE_RATIO = 0.93f
 
 /** 逻辑坐标按行排列，绘制、触摸和键盘操作使用同一映射。 */
 private class Grid(val lines: Int, width: Float, val flipped: Boolean, margin: Float) {
     val padding = boardPaddingForPieces(
-        width / (2 * lines), width, width,
-        lines - 1f, lines - 1f, STONE_RATIO, margin,
+        basePaddingPx = maxOf(width / (2f * lines), width * 0.048f),
+        boardWidthPx = width,
+        boardHeightPx = width,
+        fileGaps = lines - 1f,
+        rankGaps = lines - 1f,
+        pieceRatio = STONE_RATIO,
+        marginPx = margin,
     )
     val gap = (width - padding * 2) / (lines - 1)
     val radius = gap * STONE_RATIO / 2
@@ -89,42 +110,96 @@ private class Grid(val lines: Int, width: Float, val flipped: Boolean, margin: F
     }
 }
 
-private class Discs(val radius: Float) {
-    private val shine = Offset(-radius * .3f, -radius * .35f)
-    val black = Brush.radialGradient(listOf(Color.DarkGray, Color.Black), shine, radius * 1.5f)
-    val white = Brush.radialGradient(listOf(Color.White, Color.LightGray), shine, radius * 1.5f)
+private class Discs(val radius: Float, palette: BoardPalette) {
+    private val shine = Offset(-radius * .32f, -radius * .36f)
+    val black = Brush.radialGradient(
+        colorStops = arrayOf(
+            0.0f to Color(0xFF4F575E),
+            0.22f to Color(0xFF2A2E33),
+            0.78f to palette.pieceDarkFill,
+            1.0f to Color(0xFF0E1012),
+        ),
+        center = shine,
+        radius = radius * 1.55f,
+    )
+    val white = Brush.radialGradient(
+        colorStops = arrayOf(
+            0.0f to Color(0xFFFFFFFF),
+            0.48f to palette.pieceLightFill,
+            0.85f to Color(0xFFE5DFD2),
+            1.0f to palette.pieceLightEdge,
+        ),
+        center = shine,
+        radius = radius * 1.55f,
+    )
+    val blackRim = palette.pieceDarkEdge.copy(alpha = 0.55f)
+    val whiteRim = palette.pieceLightEdge.copy(alpha = 0.65f)
 }
 
-private fun DrawScope.stone(discs: Discs, black: Boolean, center: Offset, flat: Boolean, alpha: Float = 1f) {
-    val radius = discs.radius
+private fun DrawScope.stone(
+    discs: Discs,
+    black: Boolean,
+    center: Offset,
+    flat: Boolean,
+    alpha: Float = 1f,
+    scale: Float = 1f,
+) {
+    val radius = discs.radius * scale
     translate(center.x, center.y) {
-        if (flat) drawCircle(if (black) Color.Black else Color.White, radius, Offset.Zero, alpha)
-        else {
-            drawCircle(Color.Black, radius, Offset(0f, radius * .10f), alpha * .17f)
+        if (flat) {
+            drawCircle(if (black) Color(0xFF1A1D20) else Color(0xFFFAF6EE), radius, Offset.Zero, alpha)
+            drawCircle(
+                if (black) Color(0xFF0E1012) else Color(0xFF9F9686),
+                radius,
+                Offset.Zero,
+                alpha,
+                style = Stroke(minOf(1.dp.toPx(), radius * .10f)),
+            )
+        } else {
+            // 柔和双层接触投影：偏右下环境光 + 紧贴底沿 AO
+            drawCircle(Color.Black, radius * 1.03f, Offset(radius * .12f, radius * .17f), alpha * .22f)
+            drawCircle(Color.Black, radius * 0.99f, Offset(radius * .04f, radius * .07f), alpha * .20f)
             drawCircle(if (black) discs.black else discs.white, radius, Offset.Zero, alpha)
+            // 细微高光反光点（蛤碁石/云子光泽）
+            drawCircle(
+                color = Color.White,
+                radius = radius * 0.24f,
+                center = Offset(-radius * 0.30f, -radius * 0.32f),
+                alpha = alpha * if (black) 0.14f else 0.42f,
+            )
+            // 边缘微弱次表面轮廓
+            drawCircle(
+                color = if (black) discs.blackRim else discs.whiteRim,
+                radius = radius - 0.5f,
+                center = Offset.Zero,
+                alpha = alpha * 0.7f,
+                style = Stroke(minOf(0.9.dp.toPx(), radius * .08f)),
+            )
         }
-        drawCircle(
-            if (black) Color.Black else Color.Gray, radius, Offset.Zero,
-            alpha, style = Stroke(minOf(1.dp.toPx(), radius * .10f)),
-        )
     }
 }
 
 @Composable
 fun StoneDisc(black: Boolean, modifier: Modifier = Modifier) {
+    val palette = rememberBoardPalette(BoardGameKind.WEIQI, BoardMaterialTheme.CRAFT)
     Canvas(modifier.fillMaxSize().drawWithCache {
-        val discs = Discs(size.minDimension * .46f)
+        val discs = Discs(size.minDimension * .46f, palette)
         onDrawBehind { stone(discs, black, center, false) }
     }) {}
 }
 
-/** 共享交点盘，'B'/'W' 为棋子，'.' 为空点。动态提示层和静态盘面分开绘制。 */
+/**
+ * 共享交点盘（围棋 & 五子棋），支持实体名木/玄石/素宣/琉璃材质、
+ * 落子微弹与声波涟漪、可配置 3D 外部叠加桥接。
+ */
 @Composable
 fun IntersectionBoard(
     lines: Int,
     stones: String,
     onPoint: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
+    kind: BoardGameKind = BoardGameKind.WEIQI,
+    themeOverride: BoardMaterialTheme? = null,
     flipped: Boolean = false,
     last: Int? = null,
     selected: Int? = null,
@@ -136,70 +211,564 @@ fun IntersectionBoard(
     territory: String? = null,
     moveNumbers: Map<Int, Int> = emptyMap(),
     forExport: Boolean = false,
+    ghostStones: Map<Int, Boolean> = emptyMap(),
     pointLabel: (Int) -> String = { "" + ('A' + it % lines) + (it / lines + 1) },
 ) {
     val callback by rememberUpdatedState(onPoint)
     val scheme = MaterialTheme.colorScheme
+    val visualConfig = rememberBoardVisualConfig(kind)
+    val activeTheme = themeOverride ?: visualConfig.theme
+    val palette = rememberBoardPalette(kind, activeTheme, forExport = forExport)
+
     val numberPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             typeface = Typeface.DEFAULT_BOLD
         }
     }
+    val coordPaint = remember {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        }
+    }
+
+    // 落子微弹缩放与触盘声波涟漪
+    val dropAnim = remember { Animatable(1f) }
+    LaunchedEffect(last) {
+        if (!forExport && last != null) {
+            dropAnim.snapTo(0f)
+            dropAnim.animateTo(1f, tween(durationMillis = 360, easing = FastOutSlowInEasing))
+        } else {
+            dropAnim.snapTo(1f)
+        }
+    }
+
     SoundEffectOnInteraction(enabled = false) {
+        if (!forExport && visualConfig.renderEngine == BoardRenderEngine.GL_3D) {
+            GlIntersectionBoard(
+                lines = lines,
+                stones = stones,
+                onPoint = callback,
+                modifier = modifier,
+                kind = kind,
+                flipped = flipped,
+                last = last,
+                selected = selected,
+                candidates = candidates,
+                winning = winning,
+                turn = turn,
+                drag = drag,
+                dead = dead,
+                territory = territory,
+                moveNumbers = moveNumbers,
+                ghostStones = ghostStones,
+                palette = palette,
+                visualConfig = visualConfig,
+                numberPaint = numberPaint,
+                pointLabel = pointLabel,
+            )
+            return@SoundEffectOnInteraction
+        }
+        BoxWithConstraints(modifier.aspectRatio(1f)) {
+            val density = androidx.compose.ui.platform.LocalDensity.current.density
+            val width = constraints.maxWidth
+            if (width == 0) return@BoxWithConstraints
+            val grid = remember(lines, width, flipped, density) { Grid(lines, width.toFloat(), flipped, density * 2.5f) }
+            val discs = remember(grid, palette) { Discs(grid.radius, palette) }
+            var finger by remember(grid, stones, drag, onPoint != null) { mutableStateOf<Int?>(null) }
+            var focus by remember(grid) { mutableIntStateOf(lines * lines / 2) }
+            var showFocus by remember(grid) { mutableStateOf(false) }
+
+            val input = if (onPoint == null || forExport) Modifier else Modifier
+                .semantics {
+                    stateDescription = pointLabel(focus)
+                    progressBarRangeInfo = ProgressBarRangeInfo(focus.toFloat(), 0f..stones.lastIndex.toFloat(), stones.lastIndex - 1)
+                    setProgress { focus = it.roundToInt().coerceIn(stones.indices); showFocus = true; true }
+                    onClick { callback?.invoke(focus); true }
+                }
+                .onKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    val p = grid.map(focus)
+                    when (event.key) {
+                        Key.DirectionLeft -> if (p % lines > 0) focus = grid.map(p - 1)
+                        Key.DirectionRight -> if (p % lines < lines - 1) focus = grid.map(p + 1)
+                        Key.DirectionDown -> if (p + lines < stones.length) focus = grid.map(p + lines)
+                        Key.DirectionUp -> if (p >= lines) focus = grid.map(p - lines)
+                        Key.Enter, Key.DirectionCenter, Key.Spacebar -> callback?.invoke(focus)
+                        else -> return@onKeyEvent false
+                    }
+                    showFocus = true
+                    true
+                }
+                .focusable()
+                .pointerInput(grid, stones, drag) {
+                    if (!drag) detectTapGestures(
+                        onPress = { offset ->
+                            finger = grid.hit(offset)
+                            try { tryAwaitRelease() } finally { finger = null }
+                        },
+                    ) { offset ->
+                        showFocus = false
+                        grid.hit(offset)?.let { focus = it; callback?.invoke(it) }
+                    } else awaitEachGesture {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        showFocus = false
+                        finger = grid.hit(down.position)
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.singleOrNull() ?: break
+                                if (change.id != down.id || change.isConsumed) break
+                                finger = grid.hit(change.position)
+                                change.consume()
+                                if (!change.pressed) {
+                                    finger?.let { focus = it; callback?.invoke(it) }
+                                    break
+                                }
+                            }
+                        } finally {
+                            finger = null
+                        }
+                    }
+                }
+                .then(
+                    if (drag) Modifier.magnifier(
+                        sourceCenter = { finger?.let(grid::center) ?: Offset.Unspecified }, zoom = 2f,
+                    ) else Modifier,
+                )
+
+            val boardContainer: @Composable (@Composable () -> Unit) -> Unit = { inner ->
+                if (palette.isTranslucentGlass && !forExport) {
+                    GlassSurface(
+                        modifier = Modifier.fillMaxSize(),
+                        shape = BoardShape,
+                        style = GlassStyle.Medium,
+                        color = Color.Unspecified,
+                    ) { inner() }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (forExport) Modifier
+                                else Modifier.shadow(10.dp, BoardShape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.28f)),
+                            )
+                            .clip(BoardShape)
+                            .background(palette.surfacePrimary),
+                    ) { inner() }
+                }
+            }
+
+            boardContainer {
+                // 静态底层：木纹底面 + 倒角外框 + 网格 + 星位 + 棋子
+                Canvas(
+                    Modifier
+                        .fillMaxSize()
+                        .then(input),
+                ) {
+                    drawCraftBoardSurface(palette, forExport)
+                    with(grid) {
+                        val baseStroke = if (forExport) 1.dp.toPx() else maxOf(1.1f, .82.dp.toPx())
+                        val outerStroke = baseStroke * 1.45f
+                        val ink = palette.gridLine
+                        // 内网格线
+                        for (i in 0 until lines) {
+                            val v = padding + i * gap
+                            val sw = if (i == 0 || i == lines - 1) outerStroke else baseStroke
+                            drawLine(ink, Offset(padding, v), Offset(end, v), sw)
+                            drawLine(ink, Offset(v, padding), Offset(v, end), sw)
+                        }
+                        // 星位（含轻微高光感）
+                        val starRadius = (gap * .105f).coerceIn(2.2f, 5.2f)
+                        stars.forEach { starIdx ->
+                            val sc = center(starIdx)
+                            drawCircle(ink.copy(alpha = (ink.alpha + 0.18f).coerceAtMost(0.95f)), starRadius, sc)
+                        }
+                        // 极简边路坐标（仅空间充足且路数 <= 15 或宽屏时显示，保持呼吸克制）
+                        if (padding >= 14.dp.toPx() && lines <= 15) {
+                            coordPaint.color = palette.coordInk.copy(alpha = 0.62f).toArgb()
+                            coordPaint.textSize = (padding * 0.34f).coerceIn(7f * density, 11f * density)
+                            val fm = coordPaint.fontMetrics
+                            val bottomY = size.height - padding * 0.42f - (fm.ascent + fm.descent) / 2f
+                            for (i in 0 until lines) {
+                                val x = padding + i * gap
+                                val fileChar = ('A' + if (flipped) lines - 1 - i else i).toString()
+                                drawContext.canvas.nativeCanvas.drawText(fileChar, x, bottomY, coordPaint)
+                            }
+                        }
+
+                        // 首屏无子时的柔和起手意象（不干扰真实棋局）
+                        if (ghostStones.isNotEmpty() && stones.all { it == '.' }) {
+                            ghostStones.forEach { (pt, isBlack) ->
+                                if (pt in stones.indices) {
+                                    stone(discs, isBlack, center(pt), forExport, alpha = 0.34f)
+                                }
+                            }
+                        }
+
+                        // 真实棋子
+                        for (p in stones.indices) {
+                            val ch = stones[p]
+                            if (ch != '.') {
+                                val at = center(p)
+                                val isLatest = !forExport && p == last
+                                val dropT = if (isLatest) dropAnim.value else 1f
+                                val stoneScale = if (isLatest) 1.12f - 0.12f * dropT else 1f
+                                stone(
+                                    discs = discs,
+                                    black = ch == 'B',
+                                    center = at,
+                                    flat = forExport,
+                                    alpha = if (p in dead) .32f else 1f,
+                                    scale = stoneScale,
+                                )
+                            }
+                            val at = center(p)
+                            val owner = territory?.get(p)
+                            if (owner == 'B' || owner == 'W') {
+                                val r = gap * .15f
+                                drawRoundRect(
+                                    color = if (owner == 'B') palette.pieceDarkFill.copy(alpha = 0.86f) else palette.pieceLightFill.copy(alpha = 0.92f),
+                                    topLeft = at - Offset(r, r),
+                                    size = Size(2 * r, 2 * r),
+                                    cornerRadius = CornerRadius(r * 0.35f, r * 0.35f),
+                                )
+                            }
+                            if (p in dead) {
+                                val d = radius * .48f
+                                val cross = Offset(d, d)
+                                drawLine(palette.checkAccent, at - cross, at + cross, baseStroke * 2.2f, StrokeCap.Round)
+                                drawLine(palette.checkAccent, at + Offset(d, -d), at + Offset(-d, d), baseStroke * 2.2f, StrokeCap.Round)
+                            } else if (ch != '.') {
+                                val number = moveNumbers[p]
+                                if (number != null) {
+                                    numberPaint.color = (if (ch == 'B') Color(0xFFF6F2EA) else Color(0xFF1D2024)).toArgb()
+                                    numberPaint.textSize = radius * when {
+                                        number >= 100 -> 0.84f
+                                        number >= 10 -> 1.00f
+                                        else -> 1.14f
+                                    }
+                                    val baseline = at.y - (numberPaint.descent() + numberPaint.ascent()) / 2f
+                                    drawContext.canvas.nativeCanvas.drawText(number.toString(), at.x, baseline, numberPaint)
+                                }
+                            }
+                        }
+                        if (selected != null) {
+                            drawCircle(palette.selectionAccent, radius * 1.10f, center(selected), style = Stroke(baseStroke * 2.2f))
+                        }
+                        // 最后一手克制标记：细环
+                        if (last != null && last in stones.indices && last !in dead && last !in moveNumbers) {
+                            drawCircle(
+                                color = palette.lastMoveAccent,
+                                radius = radius * .36f,
+                                center = center(last),
+                                style = Stroke(width = maxOf(1.6.dp.toPx(), radius * 0.14f)),
+                            )
+                        }
+                        // 五子连珠温润金丝光脉
+                        if (winning.isNotEmpty()) {
+                            drawLine(
+                                color = palette.lastMoveAccent.copy(alpha = 0.36f),
+                                start = center(winning.first()),
+                                end = center(winning.last()),
+                                strokeWidth = 7.dp.toPx(),
+                                cap = StrokeCap.Round,
+                            )
+                            drawLine(
+                                color = palette.lastMoveAccent,
+                                start = center(winning.first()),
+                                end = center(winning.last()),
+                                strokeWidth = 2.8.dp.toPx(),
+                                cap = StrokeCap.Round,
+                            )
+                            winning.forEach {
+                                drawCircle(palette.lastMoveAccent, radius * 1.04f, center(it), style = Stroke(2.dp.toPx()))
+                            }
+                        }
+                        if (forExport) candidates.forEach { drawCircle(palette.selectionAccent, radius * .35f, center(it)) }
+                    }
+                }
+
+                // 动态提示层：落子声波涟漪 + 候选点呼吸
+                if (!forExport && (last != null || candidates.isNotEmpty())) {
+                    val motion = rememberBoardCueMotion(last, selected)
+                    Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+                        last?.takeIf { it in stones.indices }?.let { idx ->
+                            val c = grid.center(idx)
+                            val ripT = dropAnim.value
+                            if (ripT < 0.99f) {
+                                val ripR = grid.radius * (1.0f + ripT * 1.35f)
+                                val ripA = (1f - ripT) * (1f - ripT) * 0.55f
+                                drawCircle(
+                                    color = palette.lastMoveAccent.copy(alpha = ripA),
+                                    radius = ripR,
+                                    center = c,
+                                    style = Stroke(width = 1.6.dp.toPx()),
+                                )
+                            }
+                            drawMoveHalo(c, grid.radius, palette.lastMoveAccent, motion.glow, 1.25.dp.toPx(), true)
+                        }
+                        candidates.forEach {
+                            if (it != last) {
+                                drawPulsingDot(
+                                    center = grid.center(it),
+                                    baseRadius = grid.radius * .36f,
+                                    color = scheme.tertiaryContainer,
+                                    hint = motion.hint,
+                                    edgeColor = scheme.onTertiaryContainer,
+                                    edgeWidth = 1.5.dp.toPx(),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // 触控/键盘悬停准星层
+                if (!forExport && onPoint != null) {
+                    Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+                        val p = finger ?: if (showFocus) focus else return@Canvas
+                        val at = grid.center(p)
+                        if (turn != null && stones[p] == '.') {
+                            stone(discs, turn == 'B', at, false, .58f, scale = 1.04f)
+                        }
+                        if (finger != null) {
+                            val guideColor = palette.selectionAccent.copy(alpha = 0.65f)
+                            drawLine(guideColor, Offset(grid.padding, at.y), Offset(grid.end, at.y), 1.dp.toPx())
+                            drawLine(guideColor, Offset(at.x, grid.padding), Offset(at.x, grid.end), 1.dp.toPx())
+                        }
+                        drawBoardFocus(at, grid.gap * .5f, palette.selectionAccent, 1f)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 程序化名木/玄石/素宣盘面绘制：零贴图开销，带微弱顺木纹、顶部暖漫射光与倒角边框。
+ */
+fun DrawScope.drawCraftBoardSurface(palette: BoardPalette, forExport: Boolean) {
+    if (palette.isTranslucentGlass && !forExport) return
+    // 基础柔和漫射渐变（模拟左上自然漫射窗光）
+    drawRect(
+        brush = Brush.linearGradient(
+            colors = listOf(palette.surfacePrimary, palette.surfaceSecondary),
+            start = Offset(0f, 0f),
+            end = Offset(size.width, size.height),
+        ),
+    )
+    // 程序微木纹（仅木质/纸质主题，极克制不抢格线）
+    if (palette.woodGrainStrength > 0.01f && !forExport) {
+        val bands = 28
+        val bandH = size.height / bands
+        val grainTint = palette.frameOuter
+        for (i in 0 until bands) {
+            val wave = 0.5f + 0.5f * sin(i * 1.47f + sin(i * 0.43f) * 2.1f)
+            val alpha = wave * palette.woodGrainStrength * 0.14f
+            drawRect(
+                color = grainTint.copy(alpha = alpha),
+                topLeft = Offset(0f, i * bandH),
+                size = Size(size.width, bandH * 0.62f),
+            )
+        }
+    }
+    // 顶部柔光高光带 + 底部温润暗角
+    if (!forExport) {
+        drawRect(
+            brush = Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0.0f to Color.White.copy(alpha = 0.09f),
+                    0.22f to Color.Transparent,
+                    0.82f to Color.Transparent,
+                    1.0f to Color.Black.copy(alpha = 0.08f),
+                ),
+            ),
+        )
+    }
+    // 精致器物倒角木框（外实内亮）
+    val outerW = 3.2.dp.toPx()
+    drawRoundRect(
+        color = palette.frameOuter.copy(alpha = 0.72f),
+        topLeft = Offset(outerW / 2f, outerW / 2f),
+        size = Size(size.width - outerW, size.height - outerW),
+        cornerRadius = CornerRadius(12.dp.toPx(), 12.dp.toPx()),
+        style = Stroke(width = outerW),
+    )
+    val bevelInset = outerW + 0.8.dp.toPx()
+    drawRoundRect(
+        color = palette.frameInnerBevel.copy(alpha = 0.45f),
+        topLeft = Offset(bevelInset, bevelInset),
+        size = Size(size.width - bevelInset * 2f, size.height - bevelInset * 2f),
+        cornerRadius = CornerRadius(10.dp.toPx(), 10.dp.toPx()),
+        style = Stroke(width = 0.8.dp.toPx()),
+    )
+}
+
+private const val GL_INTERSECTION_PAD = 0.052f
+
+@Composable
+private fun GlIntersectionBoard(
+    lines: Int,
+    stones: String,
+    onPoint: ((Int) -> Unit)?,
+    modifier: Modifier,
+    kind: BoardGameKind,
+    flipped: Boolean,
+    last: Int?,
+    selected: Int?,
+    candidates: Set<Int>,
+    winning: List<Int>,
+    turn: Char?,
+    drag: Boolean,
+    dead: Set<Int>,
+    territory: String?,
+    moveNumbers: Map<Int, Int>,
+    ghostStones: Map<Int, Boolean>,
+    palette: BoardPalette,
+    visualConfig: com.wanbaohe.boardgame.model.BoardVisualConfig,
+    numberPaint: Paint,
+    pointLabel: (Int) -> String,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.background.luminance() < 0.42f
+    val tiltRad = rememberAnimatedBoardTilt(visualConfig.cameraMode)
+    val onPointLatest by rememberUpdatedState(onPoint)
+    val span = 1f - GL_INTERSECTION_PAD * 2f
+    val worldGap = (2f * span) / (lines - 1).coerceAtLeast(1)
+    val worldRadius = worldGap * 0.465f
+
+    fun mapIdx(idx: Int) = if (flipped) lines * lines - 1 - idx else idx
+    fun uvOf(idx: Int): Offset {
+        val d = mapIdx(idx)
+        val col = d % lines
+        val row = d / lines
+        return Offset(
+            GL_INTERSECTION_PAD + (col.toFloat() / (lines - 1)) * span,
+            GL_INTERSECTION_PAD + (row.toFloat() / (lines - 1)) * span,
+        )
+    }
+
+    val glPieces = remember(stones, ghostStones, flipped, lines, dead, selected, last, worldRadius) {
+        buildList {
+            if (ghostStones.isNotEmpty() && stones.all { it == '.' }) {
+                ghostStones.forEach { (idx, isBlack) ->
+                    if (idx in stones.indices) {
+                        val uv = uvOf(idx)
+                        add(GlPieceSpec(uv.x, uv.y, radius = worldRadius, side = if (isBlack) 0 else 1, alpha = 0.90f))
+                    }
+                }
+            } else {
+                for (p in stones.indices) {
+                    val ch = stones[p]
+                    if (ch == '.') continue
+                    val uv = uvOf(p)
+                    add(
+                        GlPieceSpec(
+                            u = uv.x,
+                            v = uv.y,
+                            lift = if (p == selected) 0.055f else 0f,
+                            radius = worldRadius,
+                            side = if (ch == 'B') 0 else 1,
+                            alpha = if (p in dead) 0.34f else 1f,
+                            selected = p == selected,
+                            isLastMove = p == last,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    var impactSeq by remember { mutableIntStateOf(0) }
+    var lastImpact by remember { mutableStateOf<GlImpactEvent?>(null) }
+    var prevLast by remember { mutableStateOf(last) }
+    LaunchedEffect(last) {
+        if (last != null && last != prevLast && last in stones.indices) {
+            val uv = uvOf(last)
+            impactSeq += 1
+            lastImpact = GlImpactEvent(impactSeq, uv.x, uv.y, isAlert = false, playAudio = false, soundProfile = 1)
+        }
+        prevLast = last
+    }
+
+    val winLine = remember(winning, flipped, lines) {
+        if (winning.size >= 2) uvOf(winning.first()) to uvOf(winning.last()) else null
+    }
+
     BoxWithConstraints(modifier.aspectRatio(1f)) {
-        val density = androidx.compose.ui.platform.LocalDensity.current.density
-        val width = constraints.maxWidth
-        if (width == 0) return@BoxWithConstraints
-        val grid = remember(lines, width, flipped, density) { Grid(lines, width.toFloat(), flipped, density) }
-        val discs = remember(grid) { Discs(grid.radius) }
-        var finger by remember(grid, stones, drag, onPoint != null) { mutableStateOf<Int?>(null) }
-        var focus by remember(grid) { mutableIntStateOf(lines * lines / 2) }
-        var showFocus by remember(grid) { mutableStateOf(false) }
-        val input = if (onPoint == null || forExport) Modifier else Modifier
+        val w = constraints.maxWidth.toFloat().coerceAtLeast(1f)
+        val h = constraints.maxHeight.toFloat().coerceAtLeast(1f)
+        val viewportAspect = w / h
+        var finger by remember(lines, stones, drag, onPoint != null) { mutableStateOf<Int?>(null) }
+        var focus by remember(lines) { mutableIntStateOf(lines * lines / 2) }
+        var showFocus by remember(lines) { mutableStateOf(false) }
+
+        fun hitPoint(offset: Offset): Int? {
+            val uv = BoardCameraProjection.screenToBoardUv(
+                nx = offset.x / w,
+                ny = offset.y / h,
+                viewportAspect = viewportAspect,
+                boardAspect = 1f,
+                tiltRad = tiltRad,
+            ) ?: return null
+            val col = (((uv.x - GL_INTERSECTION_PAD) / span) * (lines - 1)).roundToInt()
+            val row = (((uv.y - GL_INTERSECTION_PAD) / span) * (lines - 1)).roundToInt()
+            return if (col in 0 until lines && row in 0 until lines) mapIdx(row * lines + col) else null
+        }
+
+        fun screenCenter(idx: Int): Offset {
+            val uv = uvOf(idx)
+            val norm = BoardCameraProjection.boardUvToScreen(uv.x, uv.y, viewportAspect, 1f, tiltRad)
+            return Offset(norm.x * w, norm.y * h)
+        }
+
+        val input = if (onPoint == null) Modifier else Modifier
             .semantics {
                 stateDescription = pointLabel(focus)
                 progressBarRangeInfo = ProgressBarRangeInfo(focus.toFloat(), 0f..stones.lastIndex.toFloat(), stones.lastIndex - 1)
                 setProgress { focus = it.roundToInt().coerceIn(stones.indices); showFocus = true; true }
-                onClick { callback?.invoke(focus); true }
+                onClick { onPointLatest?.invoke(focus); true }
             }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                val p = grid.map(focus)
+                val p = mapIdx(focus)
                 when (event.key) {
-                    Key.DirectionLeft -> if (p % lines > 0) focus = grid.map(p - 1)
-                    Key.DirectionRight -> if (p % lines < lines - 1) focus = grid.map(p + 1)
-                    Key.DirectionDown -> if (p + lines < stones.length) focus = grid.map(p + lines)
-                    Key.DirectionUp -> if (p >= lines) focus = grid.map(p - lines)
-                    Key.Enter, Key.DirectionCenter, Key.Spacebar -> callback?.invoke(focus)
+                    Key.DirectionLeft -> if (p % lines > 0) focus = mapIdx(p - 1)
+                    Key.DirectionRight -> if (p % lines < lines - 1) focus = mapIdx(p + 1)
+                    Key.DirectionDown -> if (p + lines < stones.length) focus = mapIdx(p + lines)
+                    Key.DirectionUp -> if (p >= lines) focus = mapIdx(p - lines)
+                    Key.Enter, Key.DirectionCenter, Key.Spacebar -> onPointLatest?.invoke(focus)
                     else -> return@onKeyEvent false
                 }
                 showFocus = true
                 true
-            }.focusable()
-            .pointerInput(grid, stones, drag) {
+            }
+            .focusable()
+            .pointerInput(lines, stones, drag, tiltRad, w, h, flipped) {
                 if (!drag) detectTapGestures(
                     onPress = { offset ->
-                        finger = grid.hit(offset)
+                        finger = hitPoint(offset)
                         try { tryAwaitRelease() } finally { finger = null }
                     },
                 ) { offset ->
                     showFocus = false
-                    grid.hit(offset)?.let { focus = it; callback?.invoke(it) }
+                    hitPoint(offset)?.let { focus = it; onPointLatest?.invoke(it) }
                 } else awaitEachGesture {
                     val down = awaitFirstDown()
                     down.consume()
                     showFocus = false
-                    finger = grid.hit(down.position)
+                    finger = hitPoint(down.position)
                     try {
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.singleOrNull() ?: break
                             if (change.id != down.id || change.isConsumed) break
-                            finger = grid.hit(change.position)
+                            finger = hitPoint(change.position)
                             change.consume()
                             if (!change.pressed) {
-                                finger?.let { focus = it; callback?.invoke(it) }
+                                finger?.let { focus = it; onPointLatest?.invoke(it) }
                                 break
                             }
                         }
@@ -207,88 +776,109 @@ fun IntersectionBoard(
                         finger = null
                     }
                 }
-            }.then(if (drag) Modifier.magnifier(
-                sourceCenter = { finger?.let(grid::center) ?: Offset.Unspecified }, zoom = 2f,
-            ) else Modifier)
-        GlassSurface(
+            }
+            .then(
+                if (drag) Modifier.magnifier(
+                    sourceCenter = { finger?.let(::screenCenter) ?: Offset.Unspecified },
+                    zoom = 2f,
+                ) else Modifier,
+            )
+
+        val motion = rememberBoardCueMotion(last, selected)
+        val approxCellPx = (w * span) / (lines - 1).coerceAtLeast(1)
+        val hoverDiscs = remember(approxCellPx, palette) { Discs(approxCellPx * 0.44f, palette) }
+        GlBoardGameStage(
+            kind = kind,
+            gridCols = lines,
+            gridRows = lines,
+            boardAspect = 1f,
+            flipped = flipped,
+            palette = palette,
+            isDark = isDark,
+            visualConfig = visualConfig,
+            pieces = glPieces,
             modifier = Modifier.fillMaxSize(),
-            shape = BoardShape,
-            style = if (forExport) GlassStyle.None else GlassStyle.Medium,
-            color = if (forExport) scheme.surfaceContainer else Color.Unspecified,
+            tiltRad = tiltRad,
+            impactEvent = lastImpact,
+            winningLine = winLine,
         ) {
             Canvas(Modifier.fillMaxSize().then(input)) {
-                with(grid) {
-                    val stroke = if (forExport) 1.dp.toPx() else maxOf(1f, .65.dp.toPx())
-                    val ink = scheme.onSurface.copy(alpha = if (forExport) .60f else .38f)
-                    for (i in 0 until lines) {
-                        val v = padding + i * gap
-                        drawLine(ink, Offset(padding, v), Offset(end, v), stroke)
-                        drawLine(ink, Offset(v, padding), Offset(v, end), stroke)
+                val stonePx = approxCellPx * 0.44f
+
+                if (last != null && last in stones.indices && last !in dead && last !in moveNumbers) {
+                    val c = screenCenter(last)
+                    drawCircle(
+                        color = palette.lastMoveAccent,
+                        radius = stonePx * 0.34f,
+                        center = c,
+                        style = Stroke(width = maxOf(1.6.dp.toPx(), stonePx * 0.14f)),
+                    )
+                    drawMoveHalo(c, stonePx, palette.lastMoveAccent, motion.glow, 1.25.dp.toPx(), true)
+                }
+
+                candidates.forEach { idx ->
+                    if (idx != last) {
+                        drawPulsingDot(
+                            center = screenCenter(idx),
+                            baseRadius = stonePx * 0.34f,
+                            color = scheme.tertiaryContainer,
+                            hint = motion.hint,
+                            edgeColor = scheme.onTertiaryContainer,
+                            edgeWidth = 1.4.dp.toPx(),
+                        )
                     }
-                    stars.forEach { drawCircle(scheme.onSurface, gap * .09f, center(it)) }
+                }
+
+                if (territory != null || dead.isNotEmpty() || moveNumbers.isNotEmpty()) {
                     for (p in stones.indices) {
-                        val at = center(p)
-                        if (stones[p] != '.') stone(discs, stones[p] == 'B', at, forExport, if (p in dead) .32f else 1f)
-                        val owner = territory?.get(p)
+                        val at = screenCenter(p)
+                        val owner = territory?.getOrNull(p)
                         if (owner == 'B' || owner == 'W') {
-                            val r = gap * .14f
-                            drawRect(if (owner == 'B') Color.Black else Color.White, at - Offset(r, r), Size(2*r, 2*r))
+                            val r = approxCellPx * 0.15f
+                            drawRoundRect(
+                                color = if (owner == 'B') palette.pieceDarkFill.copy(alpha = 0.88f) else palette.pieceLightFill.copy(alpha = 0.92f),
+                                topLeft = at - Offset(r, r),
+                                size = Size(r * 2f, r * 2f),
+                                cornerRadius = CornerRadius(r * 0.35f, r * 0.35f),
+                            )
                         }
                         if (p in dead) {
-                            val d = radius * .52f
-                            val cross = Offset(d, d)
-                            drawLine(scheme.error, at - cross, at + cross, stroke * 2)
-                            drawLine(scheme.error, at + Offset(d, -d), at + Offset(-d, d), stroke * 2)
+                            val d = stonePx * 0.46f
+                            drawLine(palette.checkAccent, at - Offset(d, d), at + Offset(d, d), 2.dp.toPx(), StrokeCap.Round)
+                            drawLine(palette.checkAccent, at + Offset(d, -d), at + Offset(-d, d), 2.dp.toPx(), StrokeCap.Round)
                         } else if (stones[p] != '.') {
-                            val number = moveNumbers[p]
-                            if (number != null) {
-                                numberPaint.color = (if (stones[p] == 'B') Color.White else Color.Black).toArgb()
-                                numberPaint.textSize = radius * when {
-                                    number >= 100 -> 0.86f
-                                    number >= 10 -> 1.02f
-                                    else -> 1.16f
-                                }
+                            val num = moveNumbers[p]
+                            if (num != null) {
+                                numberPaint.color = (if (stones[p] == 'B') Color(0xFFF6F2EA) else Color(0xFF1A1D21)).toArgb()
+                                numberPaint.textSize = stonePx * if (num >= 100) 0.80f else 1.04f
                                 val baseline = at.y - (numberPaint.descent() + numberPaint.ascent()) / 2f
-                                drawContext.canvas.nativeCanvas.drawText(number.toString(), at.x, baseline, numberPaint)
+                                drawContext.canvas.nativeCanvas.drawText(num.toString(), at.x, baseline, numberPaint)
                             }
                         }
                     }
-                    if (selected != null) drawCircle(scheme.primary, radius * 1.12f, center(selected), style = Stroke(stroke * 2))
-                    if (last != null && last in stones.indices && last !in dead && last !in moveNumbers) {
-                        drawCircle(if (stones[last] == 'B') Color.White else Color.Black, radius * .28f, center(last))
-                    }
-                    if (winning.isNotEmpty()) {
-                        drawLine(scheme.error, center(winning.first()), center(winning.last()), 3.dp.toPx(), StrokeCap.Round)
-                        winning.forEach { drawCircle(scheme.error, radius, center(it), style = Stroke(2.dp.toPx())) }
-                    }
-                    if (forExport) candidates.forEach { drawCircle(scheme.primary, radius * .35f, center(it)) }
                 }
-            }
-            if (!forExport && (last != null || candidates.isNotEmpty())) {
-                val motion = rememberBoardCueMotion(last, selected)
-                Canvas(Modifier.fillMaxSize().graphicsLayer()) {
-                    last?.takeIf { it in stones.indices }?.let {
-                        drawMoveHalo(grid.center(it), grid.radius, scheme.onPrimaryContainer, motion.glow, 1.15.dp.toPx(), true)
-                    }
-                    candidates.forEach {
-                        if (it != last) drawPulsingDot(grid.center(it), grid.radius * .38f, scheme.tertiaryContainer,
-                            motion.hint, edgeColor = scheme.onTertiaryContainer, edgeWidth = 1.5.dp.toPx())
-                    }
-                }
-            }
-            if (!forExport && onPoint != null) {
-                Canvas(Modifier.fillMaxSize().graphicsLayer()) {
-                    val p = finger ?: if (showFocus) focus else return@Canvas
-                    val at = grid.center(p)
-                    if (turn != null && stones[p] == '.') stone(discs, turn == 'B', at, false, .65f)
+
+                val activeHover = finger ?: if (showFocus) focus else null
+                if (activeHover != null && onPointLatest != null) {
+                    val at = screenCenter(activeHover)
                     if (finger != null) {
-                        drawLine(scheme.primary, Offset(grid.padding, at.y), Offset(grid.end, at.y), 1.dp.toPx())
-                        drawLine(scheme.primary, Offset(at.x, grid.padding), Offset(at.x, grid.end), 1.dp.toPx())
+                        val disp = mapIdx(activeHover)
+                        val row = disp / lines
+                        val col = disp % lines
+                        val rowStart = screenCenter(mapIdx(row * lines))
+                        val rowEnd = screenCenter(mapIdx(row * lines + lines - 1))
+                        val colStart = screenCenter(mapIdx(col))
+                        val colEnd = screenCenter(mapIdx((lines - 1) * lines + col))
+                        val guideColor = palette.selectionAccent.copy(alpha = 0.65f)
+                        drawLine(guideColor, rowStart, rowEnd, 1.dp.toPx())
+                        drawLine(guideColor, colStart, colEnd, 1.dp.toPx())
                     }
-                    drawBoardFocus(at, grid.gap * .5f, scheme.primary, 1f)
+                    if (turn != null && activeHover in stones.indices && stones[activeHover] == '.') {
+                        stone(hoverDiscs, turn == 'B', at, false, alpha = 0.58f, scale = 1.04f)
+                    }
+                    drawBoardFocus(at, stonePx * 1.05f, palette.selectionAccent, 1f)
                 }
             }
         }
-    }
     }
 }

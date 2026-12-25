@@ -161,4 +161,22 @@
     <string name="boardgame_player_cloud_badge">Cloud</string>
     <string name="boardgame_player_offline_badge">Lokal</string>
     <string name="boardgame_swap_sides">Magpalit ng panig</string>
+    <string name="boardgame_appearance_title">Board at view</string>
+    <string name="boardgame_appearance_subtitle">Materyal, anggulo ng camera, at rendering engine</string>
+    <string name="boardgame_theme_craft">Kahoy</string>
+    <string name="boardgame_theme_slate">Slate</string>
+    <string name="boardgame_theme_paper">Papel</string>
+    <string name="boardgame_theme_glass">Salamin</string>
+    <string name="boardgame_camera_mode_title">Perspektibo</string>
+    <string name="boardgame_camera_2_5d">2.5D Eksakto</string>
+    <string name="boardgame_camera_3d">3D Mesa</string>
+    <string name="boardgame_render_engine_title">Rendering</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">Klasikong 2D</string>
+    <string name="boardgame_face_to_face">Harapan</string>
+    <string name="boardgame_live_moves">Mga galaw</string>
+    <string name="boardgame_view_toggle">View</string>
+    <string name="boardgame_theme_theme">Tugma sa Tema</string>
+    <string name="boardgame_quick_style">Istilo ng board</string>
+    <string name="boardgame_camera_2d">2D Patag</string>
 </resources>

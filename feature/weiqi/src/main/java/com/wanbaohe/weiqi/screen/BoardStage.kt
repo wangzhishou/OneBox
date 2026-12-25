@@ -35,39 +35,26 @@ import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.boardgame.R as B
 import com.wanbaohe.boardgame.engine.EngineWeights
+import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.*
 import com.wanbaohe.weiqi.domain.*
 import com.wanbaohe.weiqi.router.Tab
 import com.wanbaohe.weiqi.router.WeiqiRouterComponent
 
-/** 横向宽屏把操作区放在棋盘旁边，避免高度被按钮和玩家栏挤占。 */
+/** 横向宽屏把操作区放在棋盘旁边，复用四棋统一响应式舞台。 */
 @Composable
 internal fun Stage(
     header: @Composable () -> Unit,
     controls: @Composable () -> Unit,
     board: @Composable BoxScope.() -> Unit,
 ) {
-    BoxWithConstraints(
-        Modifier.fillMaxSize().padding(vertical = 8.dp),
-    ) {
-        if (maxWidth > maxHeight && maxWidth >= 520.dp) {
-            Row(Modifier.fillMaxSize().padding(horizontal = AppTheme.dimens.pageHorizontal), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center, content = board)
-                Column(
-                    Modifier.widthIn(max = 380.dp).fillMaxWidth(.44f).align(Alignment.CenterVertically)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) { header(); controls() }
-            }
-        } else {
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal)) { header() }
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center, content = board)
-                Column(Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal)) { controls() }
-            }
-        }
-    }
+    BoardGameAdaptiveStage(
+        header = header,
+        controls = controls,
+        boardKind = BoardGameKind.WEIQI,
+        board = board,
+    )
 }
 
 @Composable
@@ -158,6 +145,18 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
     val canTouch = match != null && match.result.isEmpty() && !component.busy && !match.computerTurn
     val black = colorName(BLACK)
     val white = colorName(WHITE)
+    val previewStones = remember(position.size, match == null) {
+        if (match != null) emptyMap()
+        else {
+            val s = position.size
+            val e = if (s == 9) 2 else 3
+            mapOf(
+                e * s + (s - 1 - e) to true,
+                (s - 1 - e) * s + e to false,
+                (s - 1 - e) * s + (s - 1 - e) to true,
+            )
+        }
+    }
     Stage(
         header = {
             val running = match?.playing == true && !(mode == Mode.AI_VS_AI && component.selfPlayPaused)
@@ -199,12 +198,18 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
         Box(Modifier.aspectRatio(1f), contentAlignment = Alignment.Center) {
             IntersectionBoard(
                 lines = position.size, stones = position.stones,
-                onPoint = if (canTouch) component::tap else null,
+                onPoint = when {
+                    match == null -> { _ -> component.start() }
+                    canTouch -> component::tap
+                    else -> null
+                },
+                kind = BoardGameKind.WEIQI,
                 flipped = if (match == null) mode == Mode.HUMAN_WHITE else component.flipped,
                 last = position.last?.takeIf { it >= 0 && !counting },
                 turn = position.turn.takeUnless { counting },
-                drag = !counting && component.settings.input == Input.DRAG,
+                drag = !counting && match != null && component.settings.input == Input.DRAG,
                 dead = match?.dead.orEmpty(), territory = score?.territory,
+                ghostStones = previewStones,
                 pointLabel = { point ->
                     position.coordinate(point) + when (position.stones[point]) {
                         BLACK -> " " + black
@@ -214,7 +219,7 @@ internal fun PlayScreen(component: WeiqiRouterComponent, show: (Panel) -> Unit) 
                 },
             )
             when {
-                match == null -> BoardStartOverlay(stringResource(B.string.boardgame_start_play), component::start)
+                match == null -> Unit
                 match.result.isNotEmpty() && component.showResult -> BoardGameOverOverlay(
                     resultTitle = resultLabel(match.result),
                     headerEmoji = when {

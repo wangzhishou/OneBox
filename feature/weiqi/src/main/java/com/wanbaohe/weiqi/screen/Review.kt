@@ -21,6 +21,9 @@ package com.wanbaohe.weiqi.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -221,10 +224,12 @@ internal fun HistoryScreen(component: WeiqiRouterComponent, show: (Panel) -> Uni
         stringResource(B.string.boardgame_rename_game), stringResource(B.string.boardgame_delete_game),
     )
     val cache = remember { LazyLayoutCacheWindow(aheadFraction = .5f, behindFraction = .3f) }
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 320.dp),
         cacheWindow = cache,
-        contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
+        contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(games, key = { it.id }, contentType = { "game" }) { game ->
             GameCard(
@@ -235,6 +240,13 @@ internal fun HistoryScreen(component: WeiqiRouterComponent, show: (Panel) -> Uni
                 onRename = { component.rename(game.id, it) },
                 onShare = { component.openForExport(game.id) { export = it; panel = Panel.EXPORT } },
                 shareContentDescription = stringResource(B.string.boardgame_export_share),
+                thumbnail = {
+                    MiniBoardThumbnail(
+                        kind = BoardGameKind.WEIQI,
+                        lines = game.size,
+                        seed = game.id.hashCode(),
+                    )
+                },
             )
         }
     }

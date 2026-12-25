@@ -22,11 +22,19 @@ package com.wanbaohe.gomoku.ui.board
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.ui.IntersectionBoard
 import com.wanbaohe.gomoku.domain.GameArbiter
 import com.wanbaohe.gomoku.domain.model.BoardPoint
 import com.wanbaohe.gomoku.domain.model.BoardState
 import com.wanbaohe.gomoku.domain.model.Side
+
+/** 空盘准备态下的天元起手意象，让首屏一眼区别于围棋且不再是干瘪空白网格。 */
+private val GOMOKU_PREVIEW_STONES = mapOf(
+    7 * 15 + 7 to true,
+    6 * 15 + 8 to false,
+    8 * 15 + 8 to true,
+)
 
 @Composable
 fun GomokuBoard(
@@ -38,14 +46,17 @@ fun GomokuBoard(
     bottomSide: Side = Side.BLACK,
     lastMove: BoardPoint? = null,
     forExport: Boolean = false,
+    showPreviewStones: Boolean = false,
 ) {
     val stones = remember(boardState) {
         buildString {
-            for (side in boardState.board) append(when (side) {
-                Side.BLACK -> 'B'
-                Side.WHITE -> 'W'
-                null -> '.'
-            })
+            for (side in boardState.board) append(
+                when (side) {
+                    Side.BLACK -> 'B'
+                    Side.WHITE -> 'W'
+                    null -> '.'
+                },
+            )
         }
     }
     val winning = remember(boardState, lastMove) {
@@ -56,11 +67,13 @@ fun GomokuBoard(
         stones = stones,
         onPoint = { onCellTap(it % BoardPoint.FILE_COUNT, it / BoardPoint.FILE_COUNT) },
         modifier = modifier,
+        kind = BoardGameKind.GOMOKU,
         flipped = bottomSide == Side.WHITE,
         last = lastMove?.index,
         selected = selectedPoint?.index,
         candidates = remember(candidateTargets) { candidateTargets.mapTo(mutableSetOf()) { it.index } },
         winning = winning,
         forExport = forExport,
+        ghostStones = if (showPreviewStones && !forExport) GOMOKU_PREVIEW_STONES else emptyMap(),
     )
 }

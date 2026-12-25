@@ -38,10 +38,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Fullscreen
-import androidx.compose.material.icons.outlined.FullscreenExit
-import androidx.compose.material.icons.outlined.GridOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreenExit
+import com.wanbaohe.boardgame.ui.BoardGameAdaptiveStage
+import com.wanbaohe.boardgame.ui.VerticalPlayersPanel
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -57,6 +57,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -115,6 +116,7 @@ import androidx.compose.animation.core.tween
 import com.wanbaohe.boardgame.ui.BoardGameOverOverlay
 import com.wanbaohe.boardgame.ui.BoardStartOverlay
 import com.wanbaohe.boardgame.model.BoardGameAction
+import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.ActionBar as BoardGameActionBar
 import com.wanbaohe.boardgame.ui.PlayersBar as BoardGamePlayersBar
@@ -173,6 +175,9 @@ fun XiangqiGameScreen(
         scope.launch {
             isCapturing = true
             runCatching {
+                // 等待两帧以切至无 GL 透明空洞的 2D 导出画布并隐去顶部快捷栏
+                withFrameNanos { }
+                withFrameNanos { }
                 val bitmap = captureController.bitmap()
                 val imageInfo = ImageInfo(
                     width = bitmap.width,
@@ -194,6 +199,7 @@ fun XiangqiGameScreen(
             component = component,
             modifier = contentModifier,
             captureController = captureController,
+            isCapturing = isCapturing,
             onExport = { exportDialog = true },
             onPickAiFor = { side -> pickingSide = side },
             onShowOrigin = { showOrigin = true },
@@ -358,6 +364,7 @@ private fun XiangqiGameContent(
     component: XiangqiGameComponent,
     modifier: Modifier,
     captureController: com.wanbaohe.core.ui.utils.capturable.CaptureController,
+    isCapturing: Boolean,
     onExport: () -> Unit,
     onPickAiFor: (Side) -> Unit,
     onShowOrigin: () -> Unit,
@@ -389,64 +396,73 @@ private fun XiangqiGameContent(
     val localSwapPly = swapCandidatePly?.takeIf { component.localSwapNoticeVisible }
     val showDebugPanel = BuildConfig.DEBUG && state.mode == GameMode.ONLINE_PVP
 
-    BoxWithConstraints(modifier = modifier) {
-        val statusDetailsHeight = minOf(180.dp, maxHeight / 3)
-        Column(
-            modifier = Modifier.fillMaxSize().padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+    val localInstalled = component.localEngineInstallState.collectAsState().value is EngineWeights.InstallState.Installed
+    BoardGameAdaptiveStage(
+        modifier = modifier,
+        boardKind = BoardGameKind.XIANGQI,
+        captureModifier = Modifier.capturable(captureController),
+        hideQuickBar = isCapturing,
+        header = {
+            XiangqiPlayersRow(
+                state = state,
+                onPickAiFor = onPickAiFor,
+                onShowOrigin = onShowOrigin,
+                modifier = Modifier.fillMaxWidth(),
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localInstalled,
+            )
+        },
+        companionHeader = {
+            XiangqiPlayersRow(
+                state = state,
+                onPickAiFor = onPickAiFor,
+                onShowOrigin = onShowOrigin,
+                modifier = Modifier.fillMaxWidth(),
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localInstalled,
+                vertical = true,
+            )
+        },
+        companionMiddle = {
+            XiangqiLiveMovesCompanionCard(
+                history = state.history,
+                currentPly = state.currentPly,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+        },
+        controls = {
+            GameActionBar(component, state, immersiveState, onExport, playable, onShowOrigin)
+        },
+        boardOverlay = if (showErrorCard || showDebugPanel || localSwapPly != null || fallbackPly != null) {
+            {
                 Column(
-                    modifier = Modifier.fillMaxSize().capturable(captureController),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    val localInstalled = component.localEngineInstallState.collectAsState().value is EngineWeights.InstallState.Installed
-                    XiangqiPlayersRow(
-                        state = state,
-                        onPickAiFor = onPickAiFor,
-                        onShowOrigin = onShowOrigin,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                        localEnginePackaged = component.isLocalEnginePackaged,
-                        localEngineInstalled = localInstalled,
-                    )
-                    GameBoardArea(
-                        component = component,
-                        state = state,
-                        bottomSide = bottomSide,
-                        lastMove = lastMove,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    )
-                }
-                if (showErrorCard || showDebugPanel || localSwapPly != null || fallbackPly != null) {
-                    // 浮层锚定在棋盘区底部，避免出现/关闭状态卡时挤压棋盘造成抖动
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(bottom = 6.dp)
-                            .heightIn(max = statusDetailsHeight)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (showErrorCard) ErrorStatusCard(component, state, onPickAiFor)
-                        if (showDebugPanel) OnlineDebugPanel(state = state)
-                        if (localSwapPly != null) {
-                            LocalEngineSwapCard(
-                                state = state,
-                                swapPly = localSwapPly,
-                                onDismiss = component::dismissLocalSwapNotice,
-                                onPickAiFor = onPickAiFor,
-                            )
-                        } else if (fallbackPly != null) {
-                            FallbackStatusCard(state, fallbackPly, onPickAiFor)
-                        }
+                    if (showErrorCard) ErrorStatusCard(component, state, onPickAiFor)
+                    if (showDebugPanel) OnlineDebugPanel(state = state)
+                    if (localSwapPly != null) {
+                        LocalEngineSwapCard(
+                            state = state,
+                            swapPly = localSwapPly,
+                            onDismiss = component::dismissLocalSwapNotice,
+                            onPickAiFor = onPickAiFor,
+                        )
+                    } else if (fallbackPly != null) {
+                        FallbackStatusCard(state, fallbackPly, onPickAiFor)
                     }
                 }
             }
-            GameActionBar(component, state, immersiveState, onExport, playable, onShowOrigin)
-        }
+        } else null,
+    ) {
+        GameBoardArea(
+            component = component,
+            state = state,
+            bottomSide = bottomSide,
+            lastMove = lastMove,
+            forExport = isCapturing,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
@@ -456,6 +472,7 @@ private fun GameBoardArea(
     state: XiangqiGameUiState,
     bottomSide: Side,
     lastMove: Pair<BoardPoint, BoardPoint>?,
+    forExport: Boolean,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -473,6 +490,7 @@ private fun GameBoardArea(
                 dragTargets = component::dragTargets,
                 onPieceDrop = component::onPieceDrop,
                 boardAspectRatio = boardAspectRatio,
+                forExport = forExport,
             )
             if (!state.isLoaded) CircularProgressIndicator()
             if (state.isLoaded && (state.status == GameStatus.NOT_STARTED || state.status == GameStatus.PAUSED)) {
@@ -619,9 +637,7 @@ private fun GameActionBar(
     onShowOrigin: () -> Unit,
 ) {
     ActionBar(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         onUndo = component::undo,
         onRedo = component::redo,
         onAnalysis = component::openAnalysis,
@@ -707,7 +723,8 @@ private fun FallbackStatusCard(
                 GlassTonalButton(
                     // 复用象棋设置的 AI 选择器, 针对兜底发生的那一方
                     onClick = { onPickAiFor(fallbackPly.moverSide) },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                    modifier = Modifier.heightIn(min = 28.dp),
                 ) {
                     Text(
                         stringResource(R.string.xiangqi_switch_ai_model),
@@ -837,11 +854,16 @@ internal fun XiangqiPlayersRow(
     onSwapSides: (() -> Unit)? = null,
     localEnginePackaged: Boolean = false,
     localEngineInstalled: Boolean = false,
+    vertical: Boolean = false,
 ) {
     val login = LocalLoginState.current
     val bottomSide = state.bottomSide()
-    val humanName = BaseUtils.getDisplayName(login.nickname, login.username)
-        .ifBlank { stringResource(R.string.xiangqi_player_you) }
+    val humanName = if (login.isLogin) {
+        BaseUtils.getDisplayName(login.nickname, login.username)
+            .ifBlank { stringResource(R.string.xiangqi_player_you) }
+    } else {
+        stringResource(R.string.xiangqi_player_you)
+    }
     val playable = state.isLoaded && (state.status == GameStatus.PLAYING || state.status == GameStatus.CHECK)
 
     @Composable
@@ -887,22 +909,128 @@ internal fun XiangqiPlayersRow(
             statusBadgeEmphasized = type == PlayerType.LLM && localEnginePackaged && !localEngineInstalled,
         )
     }
-    BoardGamePlayersBar(
-        top = player(bottomSide.opposite()),
-        bottom = player(bottomSide),
-        vsLabel = stringResource(R.string.xiangqi_vs_short),
-        turnLabel = stringResource(R.string.xiangqi_turn_badge),
-        modifier = modifier,
-        emphasizeVs = state.status == GameStatus.NOT_STARTED && state.startedAt == 0L,
-        onVsClick = if (state.origin != null) onShowOrigin else onSwapSides,
-        vsActionLabel = stringResource(
-            when {
-                state.origin != null -> R.string.xiangqi_setup_source
-                onSwapSides != null -> BoardGameR.string.boardgame_swap_sides
-                else -> R.string.xiangqi_vs_short
-            },
-        ),
+    val topPlayer = player(bottomSide.opposite())
+    val bottomPlayer = player(bottomSide)
+    val vsLabel = stringResource(R.string.xiangqi_vs_short)
+    val turnLabel = stringResource(R.string.xiangqi_turn_badge)
+    val emphasizeVs = state.status == GameStatus.NOT_STARTED && state.startedAt == 0L
+    val onVsClick = if (state.origin != null) onShowOrigin else onSwapSides
+    val vsActionLabel = stringResource(
+        when {
+            state.origin != null -> R.string.xiangqi_setup_source
+            onSwapSides != null -> BoardGameR.string.boardgame_swap_sides
+            else -> R.string.xiangqi_vs_short
+        },
     )
+    if (vertical) {
+        VerticalPlayersPanel(
+            top = topPlayer,
+            bottom = bottomPlayer,
+            vsLabel = vsLabel,
+            turnLabel = turnLabel,
+            modifier = modifier,
+            emphasizeVs = emphasizeVs,
+            onVsClick = onVsClick,
+            vsActionLabel = vsActionLabel,
+        )
+    } else {
+        BoardGamePlayersBar(
+            top = topPlayer,
+            bottom = bottomPlayer,
+            vsLabel = vsLabel,
+            turnLabel = turnLabel,
+            modifier = modifier,
+            emphasizeVs = emphasizeVs,
+            onVsClick = onVsClick,
+            vsActionLabel = vsActionLabel,
+        )
+    }
+}
+
+@Composable
+private fun XiangqiLiveMovesCompanionCard(
+    history: List<XiangqiPlyRecord>,
+    currentPly: Int,
+    modifier: Modifier = Modifier,
+) {
+    val visible = remember(history, currentPly) { history.filter { it.ply <= currentPly } }
+    GlassSurface(
+        modifier = modifier,
+        style = GlassStyle.Regular,
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        borderWidth = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(BoardGameR.string.boardgame_live_moves),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "${visible.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (visible.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.xiangqi_no_history),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                val pairs = remember(visible) { visible.chunked(2) }
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    pairs.forEachIndexed { idx, pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${idx + 1}.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(28.dp),
+                            )
+                            Text(
+                                text = pair.getOrNull(0)?.let { it.moveCn.ifBlank { it.moveUcci } }.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = pair.getOrNull(1)?.let { it.moveCn.ifBlank { it.moveUcci } }.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -996,7 +1124,7 @@ private fun ActionBar(
         modifier = modifier,
         actions = listOf(
             BoardGameAction(
-                icon = if (isImmersive) Icons.Outlined.FullscreenExit else Icons.Outlined.Fullscreen,
+                icon = if (isImmersive) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreenExit else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreen,
                 contentDescription = stringResource(R.string.xiangqi_fullscreen),
                 enabled = fullscreenEnabled,
                 selected = isImmersive,

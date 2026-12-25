@@ -160,4 +160,22 @@
     <string name="boardgame_player_cloud_badge">Cloud</string>
     <string name="boardgame_player_offline_badge">Local</string>
     <string name="boardgame_swap_sides">Inverser les camps</string>
+    <string name="boardgame_appearance_title">Plateau &amp; perspective</string>
+    <string name="boardgame_appearance_subtitle">Matériau, angle de caméra et moteur de rendu</string>
+    <string name="boardgame_theme_craft">Bois noble</string>
+    <string name="boardgame_theme_slate">Ardoise</string>
+    <string name="boardgame_theme_paper">Papier</string>
+    <string name="boardgame_theme_glass">Verre</string>
+    <string name="boardgame_camera_mode_title">Perspective</string>
+    <string name="boardgame_camera_2_5d">2.5D Précis</string>
+    <string name="boardgame_camera_3d">3D Table</string>
+    <string name="boardgame_render_engine_title">Rendu</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">2D Classique</string>
+    <string name="boardgame_face_to_face">Face à face</string>
+    <string name="boardgame_live_moves">Coups</string>
+    <string name="boardgame_view_toggle">Vue</string>
+    <string name="boardgame_theme_theme">Thème actif</string>
+    <string name="boardgame_quick_style">Style du plateau</string>
+    <string name="boardgame_camera_2d">2D Plat</string>
 </resources>

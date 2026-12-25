@@ -22,13 +22,8 @@ package com.wanbaohe.chess.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.GridOn
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,24 +40,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
-import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
-import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.boardgame.ui.BoardCover
-import com.wanbaohe.boardgame.ui.BoardGamePillButton
 import com.wanbaohe.boardgame.R as BoardGameR
+import com.wanbaohe.boardgame.engine.EngineWeights
+import com.wanbaohe.boardgame.model.BoardGameAction
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.ActionBar
+import com.wanbaohe.boardgame.ui.BoardGameAdaptiveStage
+import com.wanbaohe.boardgame.ui.BoardGameToolButton
 import com.wanbaohe.chess.R
 import com.wanbaohe.chess.application.dto.engineSlotFor
 import com.wanbaohe.chess.application.port.outbound.EngineSlot
 import com.wanbaohe.chess.domain.SetupPositionValidator
 import com.wanbaohe.chess.domain.model.Side
 import com.wanbaohe.chess.router.screenLogic.ChessRouterComponent
-import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.chess.ui.ChessOpponentPicker
 import com.wanbaohe.chess.ui.board.ChessBoard
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
+import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
+import com.wanbaohe.core.ui.utils.navigation.Screen
 
 @Composable
 fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Modifier) {
@@ -70,8 +70,10 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
     val working by component.currentAIEngine.collectAsState()
     val duelA by component.duelEngineA.collectAsState()
     val duelB by component.duelEngineB.collectAsState()
-    val state = remember(component.preparation, defaults, working, duelA, duelB,
-        component.isRestoringRecentGame, component.isStartingPreparation) { component.preparationUiState() }
+    val state = remember(
+        component.preparation, defaults, working, duelA, duelB,
+        component.isRestoringRecentGame, component.isStartingPreparation,
+    ) { component.preparationUiState() }
     var pickingSide by remember { mutableStateOf<Side?>(null) }
     var showOrigin by remember { mutableStateOf(false) }
     var importFen by remember { mutableStateOf(false) }
@@ -90,103 +92,121 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
         )
         return
     }
-    Column(
-        modifier = modifier.fillMaxSize().padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val localEngineState by component.engineState.collectAsState()
-        ChessPlayersRow(
-            state, { pickingSide = it }, { showOrigin = true },
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            emphasizeVs = true,
-            onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
-            localEnginePackaged = component.isLocalEnginePackaged,
-            localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
-        )
-        val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            Box(contentAlignment = Alignment.Center) {
-                ChessBoard(state.boardState, null, emptySet(), { _, _ -> }, bottomSide = state.bottomSide())
-                if (component.isRestoringRecentGame) {
-                    CircularProgressIndicator()
-                } else {
-                    BoardCover {
-                        BoardGamePillButton(
-                            label = stringResource(
+
+    val localEngineState by component.engineState.collectAsState()
+    val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
+    val canStart = state.isLoaded && !state.isUpdating && issue == null && !component.isRestoringRecentGame
+    val barEnabled = state.isLoaded && !state.isUpdating
+
+    BoardGameAdaptiveStage(
+        modifier = modifier,
+        boardKind = BoardGameKind.CHESS,
+        header = {
+            ChessPlayersRow(
+                state, { pickingSide = it }, { showOrigin = true },
+                Modifier.fillMaxWidth(),
+                emphasizeVs = true,
+                onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
+            )
+        },
+        companionHeader = {
+            ChessPlayersRow(
+                state, { pickingSide = it }, { showOrigin = true },
+                Modifier.fillMaxWidth(),
+                emphasizeVs = true,
+                onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
+                vertical = true,
+            )
+        },
+        controls = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (issue != null) {
+                    Text(
+                        setupIssueText(issue),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                ActionBar(
+                    modifier = Modifier.fillMaxWidth(),
+                    actions = listOf(
+                        BoardGameAction(
+                            icon = Icons.Outlined.LinePlay,
+                            contentDescription = stringResource(
                                 if (state.isUpdating) R.string.chess_setup_starting else R.string.chess_start_action,
                             ),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
+                            enabled = canStart,
+                            selected = canStart,
                             onClick = component::startPreparation,
-                            enabled = state.isLoaded && !state.isUpdating && issue == null,
-                            primary = true,
-                        )
-                    }
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineGridOn,
+                            contentDescription = stringResource(R.string.chess_setup_action),
+                            enabled = barEnabled,
+                            onClick = component::beginPreparationSetup,
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineUploadFile,
+                            contentDescription = stringResource(R.string.chess_bar_import),
+                            enabled = barEnabled,
+                            onClick = { importFen = true },
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineMagic,
+                            contentDescription = stringResource(R.string.chess_bar_ai_create),
+                            enabled = barEnabled,
+                            onClick = {
+                                onNavigate(
+                                    Screen.AITabChatScreen(
+                                        Conversation(
+                                            entryType = AIConversationEntryType.ASSISTANT,
+                                            title = aiChatTitle,
+                                            template = aiCreatePrefill,
+                                        ),
+                                    ),
+                                )
+                            },
+                        ),
+                    ),
+                ) {
+                    NewGameDropMenu(
+                        component.libraryComponent,
+                        modifier = Modifier.weight(1f),
+                        openAbove = true,
+                        trigger = { openMenu ->
+                            BoardGameToolButton(
+                                icon = Icons.Outlined.LineMore,
+                                label = stringResource(BoardGameR.string.boardgame_more),
+                                onClick = openMenu,
+                                enabled = barEnabled,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                    )
                 }
             }
-        }
-        if (issue != null) Text(
-            setupIssueText(issue), color = MaterialTheme.colorScheme.onErrorContainer,
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp),
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val barEnabled = state.isLoaded && !state.isUpdating
-            BoardGamePillButton(
-                label = stringResource(R.string.chess_setup_action),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
-                onClick = component::beginPreparationSetup,
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
+        },
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            ChessBoard(
+                boardState = state.boardState,
+                selectedPoint = null,
+                candidateTargets = emptySet(),
+                onCellTap = { _, _ -> if (canStart) component.startPreparation() },
+                bottomSide = state.bottomSide(),
             )
-            BoardGamePillButton(
-                label = stringResource(R.string.chess_bar_import),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUploadFile,
-                onClick = { importFen = true },
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            BoardGamePillButton(
-                label = stringResource(R.string.chess_bar_ai_create),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-                onClick = {
-                    onNavigate(
-                        Screen.AITabChatScreen(
-                            Conversation(
-                                entryType = AIConversationEntryType.ASSISTANT,
-                                title = aiChatTitle,
-                                template = aiCreatePrefill,
-                            )
-                        )
-                    )
-                },
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            NewGameDropMenu(
-                component.libraryComponent,
-                modifier = Modifier.weight(1f),
-                openAbove = true,
-                trigger = { openMenu ->
-                    BoardGamePillButton(
-                        label = stringResource(BoardGameR.string.boardgame_more),
-                        icon = Icons.Outlined.MoreHoriz,
-                        onClick = openMenu,
-                        enabled = barEnabled,
-                        compact = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                },
-            )
+            if (component.isRestoringRecentGame) {
+                CircularProgressIndicator()
+            }
         }
     }
+
     pickingSide?.let { side ->
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()

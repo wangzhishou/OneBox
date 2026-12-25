@@ -30,7 +30,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.BoardAppearanceSection
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
@@ -123,6 +124,8 @@ fun XiangqiSettingsScreen(
             .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        BoardAppearanceSection(kind = BoardGameKind.XIANGQI)
+
         // TTS 音效生成
         SettingsSection(
             title = stringResource(R.string.xiangqi_settings_tts_title),

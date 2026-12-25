@@ -32,6 +32,7 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.storage)
     implementation(projects.feature.common)
+    implementation(projects.feature.engineAndroid)
 }
 
 android.ndkVersion = libs.versions.androidNdk.get()

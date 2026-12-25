@@ -161,4 +161,22 @@
     <string name="boardgame_player_cloud_badge">क्लाउड</string>
     <string name="boardgame_player_offline_badge">लोकल</string>
     <string name="boardgame_swap_sides">पक्ष बदलें</string>
+    <string name="boardgame_appearance_title">बोर्ड व दृश्य</string>
+    <string name="boardgame_appearance_subtitle">सतह की बनावट, कैमरा कोण और रेंडरिंग इंजन</string>
+    <string name="boardgame_theme_craft">लकड़ी</string>
+    <string name="boardgame_theme_slate">स्लेट</string>
+    <string name="boardgame_theme_paper">कागज़</string>
+    <string name="boardgame_theme_glass">ग्लास</string>
+    <string name="boardgame_camera_mode_title">दृष्टिकोण</string>
+    <string name="boardgame_camera_2_5d">2.5D सटीक</string>
+    <string name="boardgame_camera_3d">3D टेबल</string>
+    <string name="boardgame_render_engine_title">रेंडरिंग</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">क्लासिक 2D</string>
+    <string name="boardgame_face_to_face">आमने-सामने</string>
+    <string name="boardgame_live_moves">चालें</string>
+    <string name="boardgame_view_toggle">दृश्य बदलें</string>
+    <string name="boardgame_theme_theme">थीम अनुसार</string>
+    <string name="boardgame_quick_style">बोर्ड शैली</string>
+    <string name="boardgame_camera_2d">2D समतल</string>
 </resources>

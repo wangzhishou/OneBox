@@ -522,4 +522,77 @@ struct Piano3DScene {
     std::array<float, kWaveSamples> waveform{};
 };
 
+// ── 棋类游戏统一 3D 器物棋台场景（象棋 / 国际象棋 / 围棋 / 五子棋）──
+struct BoardPiece3D {
+    float u = 0.5F;          // 棋盘平面归一化 X (0..1)
+    float v = 0.5F;          // 棋盘平面归一化 Z (0..1)
+    float lift = 0.0F;       // 离盘高度（世界单位，提子/抛物线落子）
+    float scale = 1.0F;      // 半径微调缩放
+    float radius = 0.045F;   // 棋盘归一化半径（相对半宽 1.0）
+    int side = 0;            // 0 = 先手/黑/红, 1 = 后手/白/黑
+    int glyphIndex = -1;     // 图集索引（-1 表示纯程序棋子如围棋/五子棋）
+    float alpha = 1.0F;
+    float selected = 0.0F;
+    float isLastMove = 0.0F;
+};
+
+struct BoardRipple3D {
+    float u = 0.5F;
+    float v = 0.5F;
+    float ageSeconds = -1.0F;
+    float isAlert = 0.0F;    // 0 = 温润落子波纹, 1 = 将军朱砂警波
+};
+
+struct BoardGame3DScene {
+    static constexpr std::size_t kMaxRipples = 4;
+
+    int gameKind = 0;        // 0=Xiangqi, 1=Chess, 2=Weiqi, 3=Gomoku
+    int gridCols = 9;        // 9 (Xiangqi), 8 (Chess), 9/13/19 (Weiqi), 15 (Gomoku)
+    int gridRows = 10;       // 10 (Xiangqi), 8 (Chess), 9/13/19 (Weiqi), 15 (Gomoku)
+    float boardAspect = 1.0F; // width / height
+    float flipped = 0.0F;
+
+    // 相机：2.5D 正俯 (tilt ~ 0.05 rad) <-> 3D 桌台 (tilt ~ 0.46 rad)
+    float tiltRad = 0.05F;
+    float yawRad = 0.0F;
+    float time = 0.0F;
+    float isDarkTheme = 0.0F;
+    float woodGrainStrength = 0.30F;
+    float isGlassTheme = 0.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> surfacePrimary{0.91F, 0.84F, 0.72F, 1.0F};
+    std::array<float, 4> surfaceSecondary{0.87F, 0.77F, 0.62F, 1.0F};
+    std::array<float, 4> frameOuter{0.61F, 0.46F, 0.30F, 1.0F};
+    std::array<float, 4> frameInnerBevel{0.78F, 0.65F, 0.46F, 1.0F};
+    std::array<float, 4> gridLine{0.30F, 0.20F, 0.12F, 0.80F};
+    std::array<float, 4> pieceLight{0.97F, 0.94F, 0.88F, 1.0F};
+    std::array<float, 4> pieceLightEdge{0.75F, 0.64F, 0.47F, 1.0F};
+    std::array<float, 4> pieceDark{0.11F, 0.12F, 0.14F, 1.0F};
+    std::array<float, 4> pieceDarkEdge{0.26F, 0.30F, 0.33F, 1.0F};
+    std::array<float, 4> redInk{0.70F, 0.16F, 0.13F, 1.0F};
+    std::array<float, 4> blackInk{0.12F, 0.17F, 0.20F, 1.0F};
+    std::array<float, 4> lastMoveAccent{0.83F, 0.61F, 0.23F, 1.0F};
+    std::array<float, 4> selectionAccent{0.20F, 0.52F, 0.36F, 1.0F};
+    std::array<float, 4> checkAccent{0.80F, 0.20F, 0.16F, 1.0F};
+
+    // 五子连珠高光连线（起点/终点归一化 UV；winningActive > 0.5 时生效）
+    float winningActive = 0.0F;
+    float winU0 = 0.0F;
+    float winV0 = 0.0F;
+    float winU1 = 0.0F;
+    float winV1 = 0.0F;
+
+    std::array<BoardRipple3D, kMaxRipples> ripples{};
+    std::vector<BoardPiece3D> pieces;
+
+    // 离线光栅化的清晰字形/Staunton 矢量图集（RGBA 4×4 网格，零 APK 贴图体积）
+    std::uint64_t atlasRevision = 0;
+    int atlasWidth = 0;
+    int atlasHeight = 0;
+    int atlasCols = 4;
+    int atlasRows = 4;
+    std::vector<std::uint8_t> atlasRgba;
+};
+
 }  // namespace onebox

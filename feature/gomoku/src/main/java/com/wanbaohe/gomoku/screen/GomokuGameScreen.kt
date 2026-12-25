@@ -27,16 +27,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FullscreenExit
-import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreenExit
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.BoardGameAdaptiveStage
+import com.wanbaohe.boardgame.ui.VerticalPlayersPanel
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -54,7 +61,6 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.utils.BaseUtils
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
-import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
@@ -133,6 +139,8 @@ fun GomokuGameScreen(component: GomokuGameComponent, modifier: Modifier = Modifi
         scope.launch {
             isCapturing = true
             runCatching {
+                withFrameNanos { }
+                withFrameNanos { }
                 val bitmap = capture.bitmap()
                 shareProvider.shareImage(
                     ImageInfo(width = bitmap.width, height = bitmap.height, imageFormat = ImageFormat.Png.Lossless, originalUri = "gomoku_screenshot"),
@@ -142,7 +150,7 @@ fun GomokuGameScreen(component: GomokuGameComponent, modifier: Modifier = Modifi
         }
     }
     val content: @Composable (Modifier) -> Unit = { contentModifier ->
-        GameContent(component, contentModifier, capture, { exportDialog = true }, { pickingSide = it }, { showOrigin = true })
+        GameContent(component, contentModifier, capture, isCapturing, { exportDialog = true }, { pickingSide = it }, { showOrigin = true })
     }
     if (showChrome) {
         BaseScreen(title = state.title.ifBlank { stringResource(R.string.gomoku_game_title) }, onGoBack = component.onGoBack) {
@@ -226,6 +234,7 @@ private fun GameContent(
     component: GomokuGameComponent,
     modifier: Modifier,
     capture: CaptureController,
+    isCapturing: Boolean,
     onExport: () -> Unit,
     onPickAi: (Side) -> Unit,
     onShowOrigin: () -> Unit,
@@ -236,115 +245,223 @@ private fun GameContent(
     val fallback = state.history.firstOrNull { it.ply == state.currentPly && MoveDecision.isLocalFallback(it.aiReason) }
     val disconnected = state.mode == GameMode.ONLINE_PVP && state.onlineConnectionState in
         setOf(ConnectionState.OPPONENT_DISCONNECTED, ConnectionState.ERROR)
-    Column(
-        modifier = modifier.fillMaxSize().padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(Modifier.weight(1f).capturable(capture), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val localEngineState by component.engineState.collectAsState()
+    val localEngineState by component.engineState.collectAsState()
+    BoardGameAdaptiveStage(
+        modifier = modifier,
+        boardKind = BoardGameKind.GOMOKU,
+        captureModifier = Modifier.capturable(capture),
+        hideQuickBar = isCapturing,
+        header = {
             GomokuPlayersRow(
-                state, onPickAi, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                state, onPickAi, Modifier.fillMaxWidth(),
                 onShowOrigin = if (state.origin != null) onShowOrigin else null,
                 localEnginePackaged = component.isLocalEnginePackaged,
                 localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
             )
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Box(contentAlignment = Alignment.Center) {
-                    GomokuBoard(state.boardState, state.interaction.selectedPoint, state.interaction.candidateTargets,
-                        component::onCellTap, bottomSide = state.humanOrBottomSide(), lastMove = lastMove)
-                    if (!state.isLoaded) CircularProgressIndicator()
-                    if (state.isLoaded && (state.status == GameStatus.NOT_STARTED || state.status == GameStatus.PAUSED)) {
-                        BoardStartOverlay(
-                            stringResource(if (state.isUpdating) R.string.gomoku_starting
-                                else if (state.status == GameStatus.PAUSED) BoardGameR.string.boardgame_resume_action else BoardGameR.string.boardgame_start_play),
-                            component::start,
-                        )
-                    }
-                    if (resultText.isNotBlank() && component.showGameOverOverlay) {
-                        BoardGameOverOverlay(
-                            resultTitle = resultText,
-                            restartLabel = stringResource(BoardGameR.string.boardgame_same_position),
-                            reviewLabel = stringResource(BoardGameR.string.boardgame_game_over_review),
-                            backLabel = stringResource(BoardGameR.string.boardgame_game_over_back),
-                            onRestart = component::restart,
-                            onReview = component::openAnalysis,
-                            onBack = component.onGoBack,
-                            emphasizeResult = state.status != GameStatus.DRAW,
-                            resultColor = gameOverTitleColor(state.status, state.winnerSide),
-                            dismissLabel = stringResource(BoardGameR.string.boardgame_close),
-                            onDismiss = { component.showGameOverOverlay = false },
-                        )
-                    }
-                    if (resultText.isNotBlank() && !component.showGameOverOverlay) {
-                        BoardResultBadge(
-                            label = resultText,
-                            onClick = { component.showGameOverOverlay = true },
-                            accentColor = gameOverTitleColor(state.status, state.winnerSide),
-                        )
-                    }
-                }
-                if (state.errorMessage.isNotBlank() || fallback != null || disconnected) {
-                    GlassSurface(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(bottom = 6.dp)
-                            .heightIn(max = 110.dp),
-                        style = GlassStyle.Dense,
+        },
+        companionHeader = {
+            GomokuPlayersRow(
+                state, onPickAi, Modifier.fillMaxWidth(),
+                onShowOrigin = if (state.origin != null) onShowOrigin else null,
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
+                vertical = true,
+            )
+        },
+        companionMiddle = {
+            GomokuLiveMovesCompanionCard(
+                state = state,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+        },
+        controls = {
+            GameControls(component, onExport, onShowOrigin)
+        },
+        boardOverlay = if (state.errorMessage.isNotBlank() || fallback != null || disconnected) {
+            {
+                GlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    style = GlassStyle.Regular,
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                    borderWidth = 0.dp,
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                            if (state.errorMessage.isNotBlank()) {
-                                Text(
-                                    stringResource(when (state.errorMessage) {
+                        if (state.errorMessage.isNotBlank()) {
+                            Text(
+                                stringResource(
+                                    when (state.errorMessage) {
                                         "AI_OPPONENT_UNAVAILABLE" -> R.string.gomoku_ai_opponent_unavailable
                                         "GAME_MISSING" -> BoardGameR.string.boardgame_game_missing
                                         else -> R.string.gomoku_ai_failed
-                                    }),
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall,
-                                )
-                                Row(Modifier.fillMaxWidth()) {
-                                    TextButton(onClick = component::retryAiMove, modifier = Modifier.weight(1f),
-                                        enabled = state.status == GameStatus.PLAYING && !state.isUpdating,
-                                        colors = accentTextButtonColors(),
-                                    ) {
-                                        Text(stringResource(R.string.gomoku_retry_ai), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                    if (state.playerTypeFor(state.boardState.sideToMove) == PlayerType.LLM) {
-                                        TextButton(onClick = { onPickAi(state.boardState.sideToMove) }, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                                            Text(stringResource(R.string.gomoku_change_opponent), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        }
-                                    }
-                                    TextButton(onClick = component::dismissError, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                                        Text(stringResource(BoardGameR.string.boardgame_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    },
+                                ),
+                                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall,
+                            )
+                            Row(Modifier.fillMaxWidth()) {
+                                TextButton(
+                                    onClick = component::retryAiMove, modifier = Modifier.weight(1f),
+                                    enabled = state.status == GameStatus.PLAYING && !state.isUpdating,
+                                    colors = accentTextButtonColors(),
+                                ) {
+                                    Text(stringResource(R.string.gomoku_retry_ai), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                if (state.playerTypeFor(state.boardState.sideToMove) == PlayerType.LLM) {
+                                    TextButton(onClick = { onPickAi(state.boardState.sideToMove) }, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
+                                        Text(stringResource(R.string.gomoku_change_opponent), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
+                                TextButton(onClick = component::dismissError, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
+                                    Text(stringResource(BoardGameR.string.boardgame_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
-                            if (fallback != null) {
-                                Text(stringResource(R.string.gomoku_ai_local_fallback_title), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                OfflineEngineInlineBanner(
-                                    engineName = component.localEngine.title,
-                                    packaged = component.isLocalEnginePackaged,
-                                    state = localEngineState,
-                                    totalBytes = component.localEngine.weights.bytes,
-                                    onDownload = component.localEngine.weights::startDownload,
-                                    onCancel = component.localEngine.weights::cancelDownload,
-                                    compact = true,
-                                )
-                            }
-                            if (disconnected) {
-                                Text(stringResource(R.string.gomoku_signaling_disconnected), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
-                            }
+                        }
+                        if (fallback != null) {
+                            Text(
+                                stringResource(R.string.gomoku_ai_local_fallback_title), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            OfflineEngineInlineBanner(
+                                engineName = component.localEngine.title,
+                                packaged = component.isLocalEnginePackaged,
+                                state = localEngineState,
+                                totalBytes = component.localEngine.weights.bytes,
+                                onDownload = component.localEngine.weights::startDownload,
+                                onCancel = component.localEngine.weights::cancelDownload,
+                                compact = true,
+                            )
+                        }
+                        if (disconnected) {
+                            Text(
+                                stringResource(R.string.gomoku_signaling_disconnected), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                    }
+                }
+            }
+        } else null,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            GomokuBoard(
+                state.boardState, state.interaction.selectedPoint, state.interaction.candidateTargets,
+                component::onCellTap, bottomSide = state.humanOrBottomSide(), lastMove = lastMove,
+                forExport = isCapturing,
+            )
+            if (!state.isLoaded) CircularProgressIndicator()
+            if (state.isLoaded && (state.status == GameStatus.NOT_STARTED || state.status == GameStatus.PAUSED)) {
+                BoardStartOverlay(
+                    stringResource(
+                        if (state.isUpdating) R.string.gomoku_starting
+                        else if (state.status == GameStatus.PAUSED) BoardGameR.string.boardgame_resume_action else BoardGameR.string.boardgame_start_play,
+                    ),
+                    component::start,
+                )
+            }
+            if (resultText.isNotBlank() && component.showGameOverOverlay) {
+                BoardGameOverOverlay(
+                    resultTitle = resultText,
+                    restartLabel = stringResource(BoardGameR.string.boardgame_same_position),
+                    reviewLabel = stringResource(BoardGameR.string.boardgame_game_over_review),
+                    backLabel = stringResource(BoardGameR.string.boardgame_game_over_back),
+                    onRestart = component::restart,
+                    onReview = component::openAnalysis,
+                    onBack = component.onGoBack,
+                    emphasizeResult = state.status != GameStatus.DRAW,
+                    resultColor = gameOverTitleColor(state.status, state.winnerSide),
+                    dismissLabel = stringResource(BoardGameR.string.boardgame_close),
+                    onDismiss = { component.showGameOverOverlay = false },
+                )
+            }
+            if (resultText.isNotBlank() && !component.showGameOverOverlay) {
+                BoardResultBadge(
+                    label = resultText,
+                    onClick = { component.showGameOverOverlay = true },
+                    accentColor = gameOverTitleColor(state.status, state.winnerSide),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GomokuLiveMovesCompanionCard(
+    state: GomokuGameUiState,
+    modifier: Modifier = Modifier,
+) {
+    val visible = remember(state.history, state.currentPly) {
+        state.history.filter { it.ply <= state.currentPly }
+    }
+    GlassSurface(
+        modifier = modifier,
+        style = GlassStyle.Regular,
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        borderWidth = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(BoardGameR.string.boardgame_live_moves),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "${visible.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (visible.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.gomoku_no_history),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                val pairs = remember(visible) { visible.chunked(2) }
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    pairs.forEachIndexed { idx, pair ->
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "${idx + 1}.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(28.dp),
+                            )
+                            Text(
+                                text = pair.getOrNull(0)?.moveUcci.orEmpty().uppercase(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = pair.getOrNull(1)?.moveUcci.orEmpty().uppercase(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
             }
         }
-        GameControls(component, onExport, onShowOrigin)
     }
 }
 
@@ -367,26 +484,50 @@ internal fun GomokuPlayersRow(
     onSwapSides: (() -> Unit)? = null,
     localEnginePackaged: Boolean = false,
     localEngineInstalled: Boolean = false,
+    vertical: Boolean = false,
 ) {
     val login = LocalLoginState.current
-    val humanName = BaseUtils.getDisplayName(login.nickname, login.username).ifBlank { stringResource(BoardGameR.string.boardgame_player_you) }
+    val humanName = if (login.isLogin) {
+        BaseUtils.getDisplayName(login.nickname, login.username).ifBlank { stringResource(BoardGameR.string.boardgame_player_you) }
+    } else {
+        stringResource(BoardGameR.string.boardgame_player_you)
+    }
     val rightSide = state.humanOrBottomSide()
-    PlayersBar(
-        top = gomokuPlayerData(state, rightSide.opposite(), humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor, localEnginePackaged, localEngineInstalled),
-        bottom = gomokuPlayerData(state, rightSide, humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor, localEnginePackaged, localEngineInstalled),
-        vsLabel = stringResource(BoardGameR.string.boardgame_vs_short),
-        turnLabel = stringResource(R.string.gomoku_turn_badge),
-        modifier = modifier,
-        emphasizeVs = emphasizeVs,
-        onVsClick = onShowOrigin ?: onSwapSides,
-        vsActionLabel = stringResource(
-            when {
-                onShowOrigin != null -> R.string.gomoku_setup_source
-                onSwapSides != null -> BoardGameR.string.boardgame_swap_sides
-                else -> BoardGameR.string.boardgame_vs_short
-            },
-        ),
+    val topData = gomokuPlayerData(state, rightSide.opposite(), humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor, localEnginePackaged, localEngineInstalled)
+    val bottomData = gomokuPlayerData(state, rightSide, humanName, login.avatar.orEmpty(), login.isLogin, onPickAiFor, localEnginePackaged, localEngineInstalled)
+    val vsLabel = stringResource(BoardGameR.string.boardgame_vs_short)
+    val turnLabel = stringResource(R.string.gomoku_turn_badge)
+    val onVsClick = onShowOrigin ?: onSwapSides
+    val vsActionLabel = stringResource(
+        when {
+            onShowOrigin != null -> R.string.gomoku_setup_source
+            onSwapSides != null -> BoardGameR.string.boardgame_swap_sides
+            else -> BoardGameR.string.boardgame_vs_short
+        },
     )
+    if (vertical) {
+        VerticalPlayersPanel(
+            top = topData,
+            bottom = bottomData,
+            vsLabel = vsLabel,
+            turnLabel = turnLabel,
+            modifier = modifier,
+            emphasizeVs = emphasizeVs,
+            onVsClick = onVsClick,
+            vsActionLabel = vsActionLabel,
+        )
+    } else {
+        PlayersBar(
+            top = topData,
+            bottom = bottomData,
+            vsLabel = vsLabel,
+            turnLabel = turnLabel,
+            modifier = modifier,
+            emphasizeVs = emphasizeVs,
+            onVsClick = onVsClick,
+            vsActionLabel = vsActionLabel,
+        )
+    }
 }
 
 @Composable
@@ -455,8 +596,8 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
     ActionBar(
         actions = listOf(
             BoardGameAction(
-                icon = if (immersive?.isImmersive == true) Icons.Outlined.FullscreenExit
-                    else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Fullscreen,
+                icon = if (immersive?.isImmersive == true) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreenExit
+                else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFullscreen,
                 contentDescription = stringResource(BoardGameR.string.boardgame_fullscreen),
                 enabled = immersive != null,
                 selected = immersive?.isImmersive == true,
@@ -481,7 +622,7 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
                 onClick = component::redo,
             ),
         ),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Box(Modifier.weight(1f)) {
             BoardGameToolButton(

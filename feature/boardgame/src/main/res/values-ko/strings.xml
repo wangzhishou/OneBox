@@ -160,4 +160,22 @@
     <string name="boardgame_player_cloud_badge">클라우드</string>
     <string name="boardgame_player_offline_badge">로컬</string>
     <string name="boardgame_swap_sides">선후공 바꾸기</string>
+    <string name="boardgame_appearance_title">보드 재질 및 시점</string>
+    <string name="boardgame_appearance_subtitle">표면 질감, 카메라 각도 및 렌더링 엔진</string>
+    <string name="boardgame_theme_craft">원목</string>
+    <string name="boardgame_theme_slate">현석</string>
+    <string name="boardgame_theme_paper">한지</string>
+    <string name="boardgame_theme_glass">글래스</string>
+    <string name="boardgame_camera_mode_title">시점</string>
+    <string name="boardgame_camera_2_5d">2.5D 정면</string>
+    <string name="boardgame_camera_3d">3D 테이블</string>
+    <string name="boardgame_render_engine_title">렌더링</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">클래식 2D</string>
+    <string name="boardgame_face_to_face">대면 모드</string>
+    <string name="boardgame_live_moves">기보</string>
+    <string name="boardgame_view_toggle">시점 전환</string>
+    <string name="boardgame_theme_theme">테마 연동</string>
+    <string name="boardgame_quick_style">보드 스타일</string>
+    <string name="boardgame_camera_2d">2D 평면</string>
 </resources>

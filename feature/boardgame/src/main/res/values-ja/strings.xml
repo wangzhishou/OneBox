@@ -160,4 +160,22 @@
     <string name="boardgame_player_cloud_badge">クラウド</string>
     <string name="boardgame_player_offline_badge">ローカル</string>
     <string name="boardgame_swap_sides">先手・後手を交代</string>
+    <string name="boardgame_appearance_title">盤面と視点</string>
+    <string name="boardgame_appearance_subtitle">盤面の質感・カメラ角度・描画エンジン</string>
+    <string name="boardgame_theme_craft">銘木</string>
+    <string name="boardgame_theme_slate">玄石</string>
+    <string name="boardgame_theme_paper">和紙</string>
+    <string name="boardgame_theme_glass">ガラス</string>
+    <string name="boardgame_camera_mode_title">視点</string>
+    <string name="boardgame_camera_2_5d">2.5D 俯瞰</string>
+    <string name="boardgame_camera_3d">3D 卓上</string>
+    <string name="boardgame_render_engine_title">描画</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">2D クラシック</string>
+    <string name="boardgame_face_to_face">対面モード</string>
+    <string name="boardgame_live_moves">棋譜</string>
+    <string name="boardgame_view_toggle">視点切替</string>
+    <string name="boardgame_theme_theme">テーマ連動</string>
+    <string name="boardgame_quick_style">盤面切替</string>
+    <string name="boardgame_camera_2d">2D 平面</string>
 </resources>

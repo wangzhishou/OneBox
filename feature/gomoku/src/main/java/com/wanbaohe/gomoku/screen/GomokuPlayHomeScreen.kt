@@ -22,13 +22,8 @@ package com.wanbaohe.gomoku.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.GridOn
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,24 +40,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
+import com.wanbaohe.boardgame.R as BoardGameR
+import com.wanbaohe.boardgame.engine.EngineWeights
+import com.wanbaohe.boardgame.model.BoardGameAction
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.ActionBar
+import com.wanbaohe.boardgame.ui.BoardGameAdaptiveStage
+import com.wanbaohe.boardgame.ui.BoardGameToolButton
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.boardgame.R as BoardGameR
-import com.wanbaohe.boardgame.ui.BoardCover
-import com.wanbaohe.boardgame.ui.BoardGamePillButton
 import com.wanbaohe.gomoku.R
 import com.wanbaohe.gomoku.application.dto.engineSlotFor
 import com.wanbaohe.gomoku.application.port.outbound.EngineSlot
 import com.wanbaohe.gomoku.domain.SetupPositionValidator
 import com.wanbaohe.gomoku.domain.model.Side
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
-import com.wanbaohe.boardgame.engine.EngineWeights
 import com.wanbaohe.gomoku.ui.GomokuOpponentPicker
 import com.wanbaohe.gomoku.ui.board.GomokuBoard
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = Modifier) {
@@ -70,8 +70,10 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
     val working by component.currentAIEngine.collectAsState()
     val duelA by component.duelEngineA.collectAsState()
     val duelB by component.duelEngineB.collectAsState()
-    val state = remember(component.preparation, defaults, working, duelA, duelB,
-        component.isRestoringRecentGame, component.isStartingPreparation) { component.preparationUiState() }
+    val state = remember(
+        component.preparation, defaults, working, duelA, duelB,
+        component.isRestoringRecentGame, component.isStartingPreparation,
+    ) { component.preparationUiState() }
     var pickingSide by remember { mutableStateOf<Side?>(null) }
     var showOrigin by remember { mutableStateOf(false) }
     var importFen by remember { mutableStateOf(false) }
@@ -89,100 +91,120 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
         return
     }
     val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
-    Column(
-        modifier = modifier.fillMaxSize().padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val localEngineState by component.engineState.collectAsState()
-        GomokuPlayersRow(
-            state, { pickingSide = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            emphasizeVs = true,
-            onShowOrigin = if (state.origin != null) ({ showOrigin = true }) else null,
-            onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
-            localEnginePackaged = component.isLocalEnginePackaged,
-            localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
-        )
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            Box(contentAlignment = Alignment.Center) {
-                GomokuBoard(state.boardState, null, emptySet(), { _, _ -> }, bottomSide = state.humanOrBottomSide())
-                if (component.isRestoringRecentGame) {
-                    CircularProgressIndicator()
-                } else {
-                    BoardCover {
-                        BoardGamePillButton(
-                            label = stringResource(
+    val localEngineState by component.engineState.collectAsState()
+    val canStart = state.isLoaded && !state.isUpdating && issue == null && !component.isRestoringRecentGame
+    val barEnabled = state.isLoaded && !state.isUpdating
+
+    BoardGameAdaptiveStage(
+        modifier = modifier,
+        boardKind = BoardGameKind.GOMOKU,
+        header = {
+            GomokuPlayersRow(
+                state, { pickingSide = it }, Modifier.fillMaxWidth(),
+                emphasizeVs = true,
+                onShowOrigin = if (state.origin != null) ({ showOrigin = true }) else null,
+                onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
+            )
+        },
+        companionHeader = {
+            GomokuPlayersRow(
+                state, { pickingSide = it }, Modifier.fillMaxWidth(),
+                emphasizeVs = true,
+                onShowOrigin = if (state.origin != null) ({ showOrigin = true }) else null,
+                onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
+                vertical = true,
+            )
+        },
+        controls = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (issue != null) {
+                    Text(
+                        setupIssueText(issue),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                ActionBar(
+                    modifier = Modifier.fillMaxWidth(),
+                    actions = listOf(
+                        BoardGameAction(
+                            icon = Icons.Outlined.LinePlay,
+                            contentDescription = stringResource(
                                 if (state.isUpdating) R.string.gomoku_starting else BoardGameR.string.boardgame_start_play,
                             ),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
+                            enabled = canStart,
+                            selected = canStart,
                             onClick = component::startPreparation,
-                            enabled = state.isLoaded && !state.isUpdating && issue == null,
-                            primary = true,
-                        )
-                    }
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineGridOn,
+                            contentDescription = stringResource(BoardGameR.string.boardgame_setup_action),
+                            enabled = barEnabled,
+                            onClick = component::beginPreparationSetup,
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineUploadFile,
+                            contentDescription = stringResource(R.string.gomoku_bar_import),
+                            enabled = barEnabled,
+                            onClick = { importFen = true },
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineMagic,
+                            contentDescription = stringResource(R.string.gomoku_bar_ai_create),
+                            enabled = barEnabled,
+                            onClick = {
+                                onNavigate(
+                                    Screen.AITabChatScreen(
+                                        Conversation(
+                                            entryType = AIConversationEntryType.ASSISTANT,
+                                            title = aiChatTitle,
+                                            template = aiCreatePrefill,
+                                        ),
+                                    ),
+                                )
+                            },
+                        ),
+                    ),
+                ) {
+                    NewGameDropMenu(
+                        component.libraryComponent,
+                        Modifier.weight(1f),
+                        openAbove = true,
+                        trigger = { onClick ->
+                            BoardGameToolButton(
+                                icon = Icons.Outlined.LineMore,
+                                label = stringResource(BoardGameR.string.boardgame_more),
+                                onClick = onClick,
+                                enabled = barEnabled,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                    )
                 }
             }
-        }
-        if (issue != null) {
-            Text(setupIssueText(issue), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 12.dp))
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val barEnabled = state.isLoaded && !state.isUpdating
-            BoardGamePillButton(
-                label = stringResource(BoardGameR.string.boardgame_setup_action),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
-                onClick = component::beginPreparationSetup,
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
+        },
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            GomokuBoard(
+                boardState = state.boardState,
+                selectedPoint = null,
+                candidateTargets = emptySet(),
+                onCellTap = { _, _ -> if (canStart) component.startPreparation() },
+                bottomSide = state.humanOrBottomSide(),
+                showPreviewStones = true,
             )
-            BoardGamePillButton(
-                label = stringResource(R.string.gomoku_bar_import),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUploadFile,
-                onClick = { importFen = true },
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            BoardGamePillButton(
-                label = stringResource(R.string.gomoku_bar_ai_create),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-                onClick = {
-                    onNavigate(
-                        Screen.AITabChatScreen(
-                            Conversation(
-                                entryType = AIConversationEntryType.ASSISTANT,
-                                title = aiChatTitle,
-                                template = aiCreatePrefill,
-                            )
-                        )
-                    )
-                },
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            NewGameDropMenu(
-                component.libraryComponent, Modifier.weight(1f), openAbove = true,
-                trigger = { onClick ->
-                    BoardGamePillButton(
-                        label = stringResource(BoardGameR.string.boardgame_more),
-                        icon = Icons.Outlined.MoreHoriz,
-                        onClick = onClick,
-                        enabled = barEnabled,
-                        compact = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                },
-            )
+            if (component.isRestoringRecentGame) {
+                CircularProgressIndicator()
+            }
         }
     }
+
     pickingSide?.let { side ->
         val engines by component.allAiEngines.collectAsState()
         val models by component.modelsByProvider.collectAsState()
@@ -196,7 +218,8 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
             component.preparationAiConfig(side), engine, engines, models,
             { component.switchPreparationAi(side, it) },
             { selected, model -> component.switchPreparationModel(side, selected, model) },
-            { pickingSide = null })
+            { pickingSide = null },
+        )
     }
     if (importFen) {
         val importedFenTitle = stringResource(R.string.gomoku_imported_fen_title)
@@ -211,7 +234,10 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
         )
     }
     state.origin?.let { origin ->
-        if (showOrigin) GomokuOriginDialog(origin,
-            { showOrigin = false; component.libraryComponent.openSourceGame(origin.gameId) }, { showOrigin = false })
+        if (showOrigin) GomokuOriginDialog(
+            origin,
+            { showOrigin = false; component.libraryComponent.openSourceGame(origin.gameId) },
+            { showOrigin = false },
+        )
     }
 }

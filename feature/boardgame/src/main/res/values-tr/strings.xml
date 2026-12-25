@@ -161,4 +161,22 @@
     <string name="boardgame_player_cloud_badge">Bulut</string>
     <string name="boardgame_player_offline_badge">Yerel</string>
     <string name="boardgame_swap_sides">Tarafları değiştir</string>
+    <string name="boardgame_appearance_title">Tahta ve görünüm</string>
+    <string name="boardgame_appearance_subtitle">Yüzey dokusu, kamera açısı ve işleme motoru</string>
+    <string name="boardgame_theme_craft">Ahşap</string>
+    <string name="boardgame_theme_slate">Arduvaz</string>
+    <string name="boardgame_theme_paper">Kağıt</string>
+    <string name="boardgame_theme_glass">Cam</string>
+    <string name="boardgame_camera_mode_title">Perspektif</string>
+    <string name="boardgame_camera_2_5d">2.5D Hassas</string>
+    <string name="boardgame_camera_3d">3D Masa</string>
+    <string name="boardgame_render_engine_title">İşleme</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">Klasik 2D</string>
+    <string name="boardgame_face_to_face">Yüz yüze</string>
+    <string name="boardgame_live_moves">Hamleler</string>
+    <string name="boardgame_view_toggle">Görünüm</string>
+    <string name="boardgame_theme_theme">Tema uyumlu</string>
+    <string name="boardgame_quick_style">Tahta stili</string>
+    <string name="boardgame_camera_2d">2D Düz</string>
 </resources>

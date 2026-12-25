@@ -160,4 +160,22 @@
     <string name="boardgame_player_cloud_badge">云端</string>
     <string name="boardgame_player_offline_badge">离线</string>
     <string name="boardgame_swap_sides">交换先后手</string>
+    <string name="boardgame_appearance_title">棋盘器物与视角</string>
+    <string name="boardgame_appearance_subtitle">盘面材质、镜头俯角与渲染引擎</string>
+    <string name="boardgame_theme_craft">名器木韵</string>
+    <string name="boardgame_theme_slate">玄石砚台</string>
+    <string name="boardgame_theme_paper">素宣淡墨</string>
+    <string name="boardgame_theme_glass">琉璃极简</string>
+    <string name="boardgame_camera_mode_title">镜头视角</string>
+    <string name="boardgame_camera_2_5d">2.5D 正俯</string>
+    <string name="boardgame_camera_3d">3D 桌台</string>
+    <string name="boardgame_render_engine_title">渲染引擎</string>
+    <string name="boardgame_render_gl">3D 质感引擎</string>
+    <string name="boardgame_render_2d">极简 2D</string>
+    <string name="boardgame_face_to_face">面对面</string>
+    <string name="boardgame_live_moves">实时着法</string>
+    <string name="boardgame_view_toggle">切换视角</string>
+    <string name="boardgame_theme_theme">跟随主题</string>
+    <string name="boardgame_quick_style">切换棋盘</string>
+    <string name="boardgame_camera_2d">2D 平面</string>
 </resources>

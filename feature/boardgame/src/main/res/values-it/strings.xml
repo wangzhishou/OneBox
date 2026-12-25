@@ -141,4 +141,22 @@
     <string name="boardgame_player_cloud_badge">Cloud</string>
     <string name="boardgame_player_offline_badge">Locale</string>
     <string name="boardgame_swap_sides">Inverti i lati</string>
+    <string name="boardgame_appearance_title">Tavola e visuale</string>
+    <string name="boardgame_appearance_subtitle">Materiale, angolazione e motore di rendering</string>
+    <string name="boardgame_theme_craft">Legno</string>
+    <string name="boardgame_theme_slate">Ardesia</string>
+    <string name="boardgame_theme_paper">Carta</string>
+    <string name="boardgame_theme_glass">Vetro</string>
+    <string name="boardgame_camera_mode_title">Prospettiva</string>
+    <string name="boardgame_camera_2_5d">2.5D Precisione</string>
+    <string name="boardgame_camera_3d">3D Tavolo</string>
+    <string name="boardgame_render_engine_title">Rendering</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">2D Classico</string>
+    <string name="boardgame_face_to_face">Faccia a faccia</string>
+    <string name="boardgame_live_moves">Mosse</string>
+    <string name="boardgame_view_toggle">Vista</string>
+    <string name="boardgame_theme_theme">Tema attivo</string>
+    <string name="boardgame_quick_style">Stile scacchiera</string>
+    <string name="boardgame_camera_2d">2D Piatto</string>
 </resources>

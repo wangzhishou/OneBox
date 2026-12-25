@@ -21,11 +21,6 @@ package com.wanbaohe.boardgame.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -37,11 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSingleEdit
+import com.wanbaohe.boardgame.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
-import com.wanbaohe.boardgame.R
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 
 @Composable
 fun AnalysisActionsMenu(
@@ -62,19 +61,19 @@ fun AnalysisActionsMenu(
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
         GlassTonalIconButton(onClick = { expanded = true }, enabled = enabled) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore, stringResource(R.string.boardgame_more), Modifier.size(18.dp))
+            Icon(Icons.Outlined.LineMore, stringResource(R.string.boardgame_more), Modifier.size(18.dp))
         }
         EnhancedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(returnLabel) },
-                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, Modifier.size(18.dp)) },
+                leadingIcon = { Icon(Icons.Outlined.LineChevronLeft, null, Modifier.size(18.dp)) },
                 enabled = enabled,
                 onClick = { expanded = false; onReturnToGame() },
             )
             if (onPractice != null) {
                 DropdownMenuItem(
                     text = { Text(practiceLabel) },
-                    leadingIcon = { Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Outlined.LineSingleEdit, null, Modifier.size(18.dp)) },
                     enabled = enabled && practiceEnabled,
                     onClick = { expanded = false; onPractice() },
                 )
@@ -82,21 +81,21 @@ fun AnalysisActionsMenu(
             if (onShowSource != null) {
                 DropdownMenuItem(
                     text = { Text(sourceLabel) },
-                    leadingIcon = { Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInfo, null, Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Outlined.LineInfo, null, Modifier.size(18.dp)) },
                     enabled = enabled,
                     onClick = { expanded = false; onShowSource() },
                 )
             }
             DropdownMenuItem(
                 text = { Text(exportLabel) },
-                leadingIcon = { Icon(Icons.Outlined.FileDownload, null, Modifier.size(18.dp)) },
+                leadingIcon = { Icon(Icons.Outlined.LineDownload, null, Modifier.size(18.dp)) },
                 enabled = enabled,
                 onClick = { expanded = false; onExport() },
             )
             if (onGenerateGif != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.boardgame_export_gif)) },
-                    leadingIcon = { Icon(Icons.Outlined.FileDownload, null, Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Outlined.LineDownload, null, Modifier.size(18.dp)) },
                     enabled = enabled && gifEnabled,
                     onClick = { expanded = false; onGenerateGif() },
                 )

@@ -815,6 +815,7 @@ void GlRenderer::destroy() {
     atmosphereRenderer_.destroy();
     ichingRenderer_.destroy();
     pianoStageRenderer_.destroy();
+    boardGameRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -960,6 +961,12 @@ void GlRenderer::drawIChing3D(const IChing3DScene& scene) {
 void GlRenderer::drawPiano3D(const Piano3DScene& scene) {
     if (scene.transparentBackground) transparentBackground_ = true;
     pianoStageRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+}
+
+void GlRenderer::drawBoardGame3D(const BoardGame3DScene& scene) {
+    ensureSceneDepth();
+    if (scene.transparentBackground) transparentBackground_ = true;
+    boardGameRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {

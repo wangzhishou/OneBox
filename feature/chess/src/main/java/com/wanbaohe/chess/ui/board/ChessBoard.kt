@@ -19,47 +19,68 @@
 
 package com.wanbaohe.chess.ui.board
 
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import androidx.compose.ui.unit.sp
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.model.BoardPalette
+import com.wanbaohe.boardgame.model.BoardRenderEngine
+import com.wanbaohe.boardgame.model.rememberBoardPalette
+import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
+import com.wanbaohe.boardgame.ui.BoardCameraProjection
 import com.wanbaohe.boardgame.ui.BoardDrag
 import com.wanbaohe.boardgame.ui.BoardShape
+import com.wanbaohe.boardgame.ui.GlBoardGameStage
+import com.wanbaohe.boardgame.ui.GlGlideEvent
+import com.wanbaohe.boardgame.ui.GlImpactEvent
+import com.wanbaohe.boardgame.ui.GlPieceSpec
+import com.wanbaohe.boardgame.ui.bakeChessStauntonAtlas
 import com.wanbaohe.boardgame.ui.drawBoardFocus
+import com.wanbaohe.boardgame.ui.drawMoveHalo
 import com.wanbaohe.boardgame.ui.drawPulsingDot
+import com.wanbaohe.boardgame.ui.rememberAnimatedBoardTilt
 import com.wanbaohe.boardgame.ui.rememberBoardCueMotion
 import com.wanbaohe.chess.domain.GameArbiter
 import com.wanbaohe.chess.domain.model.BoardPoint
@@ -67,10 +88,13 @@ import com.wanbaohe.chess.domain.model.BoardState
 import com.wanbaohe.chess.domain.model.Piece
 import com.wanbaohe.chess.domain.model.PieceType
 import com.wanbaohe.chess.domain.model.Side
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import kotlin.math.roundToInt
+import kotlin.math.floor
+import kotlin.math.sin
 
-// 白方用空心字形、黑方用实心字形,统一深色字色;附 \uFE0E 防止部分 ROM 将 ♟ 等渲染成彩色 Emoji
+// 保留用于纯文本导出/无障碍回退
 internal fun Piece.glyph(): String = when (type) {
     PieceType.KING -> if (side == Side.WHITE) "♔\uFE0E" else "♚\uFE0E"
     PieceType.QUEEN -> if (side == Side.WHITE) "♕\uFE0E" else "♛\uFE0E"
@@ -80,27 +104,9 @@ internal fun Piece.glyph(): String = when (type) {
     PieceType.PAWN -> if (side == Side.WHITE) "♙\uFE0E" else "♟\uFE0E"
 }
 
-/** 格子底色:米白/灰蓝交替 */
-private val LIGHT_SQUARE = Color(0xFFF0EBDD)
-private val DARK_SQUARE = Color(0xFF8A9BB4)
-
 /**
- * 棋面油墨:格子是**固定浅色材质**(不跟主题走),所以画在格子上的前景色也必须与主题无关。
- *
- * 踩过的坑:棋子字形与高亮曾取 `onSurface` / `onPrimaryContainer` / `onTertiaryContainer`,
- * 这些角色在暗色主题下会翻成浅色 —— 白到发灰的字形压在米白格上等于隐形(棋子、
- * 候选落点、上一步高亮全部看不清,导出 GIF 因为用固定浅色底更是整盘看不见棋子)。
- * 这里钉死一套浅底专用油墨,浅色/暗色/动态取色下表现一致。
- */
-private val PIECE_INK = Color(0xFF262626)
-private val LAST_MOVE_TINT = Color(0xFFB8860B)
-private val SELECTED_TINT = Color(0xFF2E7D32)
-private val CANDIDATE_INK = Color(0xFF262626)
-private val CHECK_TINT = Color(0xFFC62828)
-
-/**
- * 国际象棋棋盘:8×8 交替格 + a-h/1-8 坐标标注 + Unicode 字形棋子。
- * 选中高亮、候选点、上一步高亮、将军格高亮;[bottomSide] 支持翻转视角。
+ * 国际象棋棋盘（单 Canvas 高性能渲染 + 精雕 Staunton 矢量棋子 + 温润胡桃/枫木边框 + 滑行落子动效）。
+ * 彻底淘汰系统 Unicode 字形与 64 嵌套 Box 节点。
  */
 @Composable
 fun ChessBoard(
@@ -116,298 +122,339 @@ fun ChessBoard(
     forExport: Boolean = false,
     dragTargets: ((BoardPoint) -> Set<BoardPoint>)? = null,
 ) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    BoxWithConstraints(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-    ) {
-        val boardSize = minOf(maxWidth, maxHeight).coerceAtLeast(1.dp)
-        BoxWithConstraints(Modifier.size(boardSize)) {
-        // 外圈留白放坐标标注;内层是真正的 8×8 棋盘
-        val padding = minOf(12.dp, boardSize / 16)
-        val paddingPx = with(androidx.compose.ui.platform.LocalDensity.current) { padding.toPx() }
-        // 格宽在外层作用域先算好:内层 Box lambda 里拿不到 constraints
-        val cellPx = (constraints.maxWidth - paddingPx * 2) / BoardPoint.FILE_COUNT
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val cell = with(density) { cellPx.toDp() }
-        val labelSize = with(density) { (padding * .77f).toSp() }
-        val inCheckPoint = remember(boardState) {
-            if (GameArbiter.isInCheck(boardState, boardState.sideToMove)) {
-                GameArbiter.findKing(boardState, boardState.sideToMove)
-            } else null
-        }
+    val visualConfig = rememberBoardVisualConfig(BoardGameKind.CHESS)
+    val palette = rememberBoardPalette(BoardGameKind.CHESS, visualConfig.theme, forExport = forExport)
+    val onTapLatest by rememberUpdatedState(onCellTap)
+    val onDropLatest by rememberUpdatedState(onPieceDrop)
+    val dragTargetsLatest by rememberUpdatedState(dragTargets)
 
-        var drag by remember(boardState, bottomSide, cellPx) { mutableStateOf<BoardDrag<BoardPoint>?>(null) }
-        GlassSurface(
-            shape = BoardShape,
-            modifier = Modifier.fillMaxSize(),
-            style = if (forExport) GlassStyle.None else GlassStyle.Medium,
-            color = if (forExport) Color(0xFFF3E8CE) else Color.Unspecified,
-        ) {
-            val selectedColor = SELECTED_TINT
-            val lastMoveColor = LAST_MOVE_TINT
-            val checkColor = CHECK_TINT
-            val candidateColor = CANDIDATE_INK
-
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                for (rank in 0 until BoardPoint.RANK_COUNT) {
-                    for (file in 0 until BoardPoint.FILE_COUNT) {
-                        val point = displayPointToBoardPoint(file, rank, bottomSide)
-                        val x = paddingPx + file * cellPx
-                        val y = paddingPx + rank * cellPx
-
-                        // 交替底色
-                        drawRect(
-                            color = if ((point.file + point.rank) % 2 == 0) DARK_SQUARE else LIGHT_SQUARE,
-                            topLeft = Offset(x, y),
-                            size = androidx.compose.ui.geometry.Size(cellPx, cellPx),
-                        )
-                        // 高亮层独立叠加，避免 lastMove 分支短路吞掉被将军王格高亮
-                        if (point == lastMove?.first || point == lastMove?.second) {
-                            drawRect(
-                                color = lastMoveColor.copy(alpha = if (point == lastMove.second) .34f else .17f),
-                                topLeft = Offset(x, y),
-                                size = Size(cellPx, cellPx),
-                            )
-                        }
-                        if (point == selectedPoint) {
-                            drawRect(
-                                color = selectedColor.copy(alpha = 0.4f),
-                                topLeft = Offset(x, y),
-                                size = Size(cellPx, cellPx),
-                            )
-                        }
-                        if (point == inCheckPoint) {
-                            drawRect(
-                                color = checkColor.copy(alpha = 0.48f),
-                                topLeft = Offset(x, y),
-                                size = Size(cellPx, cellPx),
-                            )
-                        }
-                        // 候选落点:空格小圆点,吃子格圆环
-                        if (forExport && point in candidateTargets) {
-                            val center = Offset(x + cellPx / 2, y + cellPx / 2)
-                            if (boardState.pieceAt(point) == null) {
-                                drawCircle(color = candidateColor.copy(alpha = 0.45f), radius = cellPx * 0.14f, center = center)
-                            } else {
-                                drawCircle(
-                                    color = candidateColor.copy(alpha = 0.55f),
-                                    radius = cellPx * 0.44f,
-                                    center = center,
-                                    style = Stroke(width = cellPx * 0.07f),
-                                )
-                            }
-                        }
-                        }
-                    }
-                }
-            }
-            val activePoint = drag?.from ?: selectedPoint
-            val targets = drag?.targets ?: candidateTargets
-            if (!forExport && (activePoint != null || targets.isNotEmpty() || lastMove != null || (inCheckPoint != null && checkNotice.isNotBlank()))) {
-                ChessCueLayer(
-                    boardState = boardState,
-                    candidateTargets = targets,
-                    lastMove = lastMove,
-                    inCheckPoint = inCheckPoint.takeIf { checkNotice.isNotBlank() },
-                    bottomSide = bottomSide,
-                    paddingPx = paddingPx,
-                    cellPx = cellPx,
-                    selectedPoint = activePoint,
-                )
-            }
-
-            // 坐标标注:底行 a-h(贴底)、左列 1-8(贴左)
-            for (i in 0 until BoardPoint.FILE_COUNT) {
-                val fileLabel = "${'a' + displayPointToBoardPoint(i, 0, bottomSide).file}"
-                val rankLabel = "${displayPointToBoardPoint(0, i, bottomSide).rank + 1}"
-                Box(Modifier.absoluteOffset(x = padding + cell * i, y = boardSize - padding)
-                    .size(cell, padding), contentAlignment = Alignment.Center) {
-                    Text(fileLabel, fontSize = labelSize, lineHeight = labelSize)
-                }
-                Box(Modifier.absoluteOffset(y = padding + cell * i)
-                    .size(padding, cell), contentAlignment = Alignment.Center) {
-                    Text(rankLabel, fontSize = labelSize, lineHeight = labelSize)
-                }
-            }
-
-            // 棋子与点击层
-            Box(modifier = Modifier.fillMaxSize()) {
-                for (displayRank in 0 until BoardPoint.RANK_COUNT) {
-                    for (displayFile in 0 until BoardPoint.FILE_COUNT) {
-                        val point = displayPointToBoardPoint(displayFile, displayRank, bottomSide)
-                        val piece = boardState.pieceAt(point)
-                        var dragOffset by remember(boardState, point) { mutableStateOf(Offset.Zero) }
-                        var dragStart by remember(boardState, point) { mutableStateOf(Offset.Zero) }
-                        val dragging = drag?.from == point
-
-                        Box(
-                            modifier = Modifier
-                                .zIndex(if (dragging) 1f else 0f)
-                                .absoluteOffset {
-                                    IntOffset(
-                                        (paddingPx + displayFile * cellPx).roundToInt(),
-                                        (paddingPx + displayRank * cellPx).roundToInt(),
-                                    )
-                                }
-                                .size(with(androidx.compose.ui.platform.LocalDensity.current) { cellPx.toDp() })
-                                .then(
-                                    if (onPieceDrop == null || piece == null) Modifier else Modifier.pointerInput(
-                                        boardState, point, bottomSide, cellPx, onPieceDrop,
-                                    ) {
-                                        detectDragGestures(
-                                            onDragStart = {
-                                                val start = BoardDrag.start(point, dragTargets) ?: return@detectDragGestures
-                                                dragStart = it
-                                                dragOffset = Offset.Zero
-                                                drag = start
-                                            },
-                                            onDragCancel = { dragOffset = Offset.Zero; drag = null },
-                                            onDragEnd = {
-                                                if (drag?.from != point) return@detectDragGestures
-                                                val position = dragStart + dragOffset
-                                                val targetFile = displayFile + kotlin.math.floor(position.x / cellPx).toInt()
-                                                val targetRank = displayRank + kotlin.math.floor(position.y / cellPx).toInt()
-                                                if (targetFile in 0..7 && targetRank in 0..7) {
-                                                    onPieceDrop.invoke(point, displayPointToBoardPoint(targetFile, targetRank, bottomSide))
-                                                }
-                                                dragOffset = Offset.Zero
-                                                drag = null
-                                            },
-                                        ) { change, amount ->
-                                            if (drag?.from != point) return@detectDragGestures
-                                            change.consume()
-                                            dragOffset += amount
-                                        }
-                                    }
-                                )
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = { onCellTap(point.file, point.rank) }
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (piece != null) {
-                                Text(
-                                    text = piece.glyph(),
-                                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (cellPx * 0.84f).toSp() },
-                                    color = PIECE_INK,
-                                    modifier = Modifier.graphicsLayer {
-                                        translationX = dragOffset.x
-                                        translationY = dragOffset.y
-                                    },
-                                    fontWeight = FontWeight.Normal,
-                                )
-                            }
-                            }
-                        }
-                    }
-                }
-                if (checkNotice.isNotBlank()) {
-                    // 嵌入棋盘顶边留白带（0..padding），不遮挡顶行棋子与王
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .clip(ThemeCorners(999.dp))
-                            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.96f))
-                            .border(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.65f),
-                                shape = ThemeCorners(999.dp),
-                            )
-                            .padding(horizontal = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = checkNotice,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = labelSize,
-                            lineHeight = labelSize, maxLines = 1,
-                        )
-                    }
-                }
-            }
+    val moveAnim = remember { Animatable(1f) }
+    LaunchedEffect(lastMove) {
+        if (!forExport && lastMove != null) {
+            moveAnim.snapTo(0f)
+            moveAnim.animateTo(1f, tween(durationMillis = 220, easing = FastOutSlowInEasing))
+        } else {
+            moveAnim.snapTo(1f)
         }
     }
-}
 
-@Composable
-private fun ChessCueLayer(
-    boardState: BoardState,
-    candidateTargets: Set<BoardPoint>,
-    lastMove: Pair<BoardPoint, BoardPoint>?,
-    inCheckPoint: BoardPoint?,
-    bottomSide: Side,
-    paddingPx: Float,
-    cellPx: Float,
-    selectedPoint: BoardPoint?,
-) {
-    val motion = rememberBoardCueMotion(lastMove, selectedPoint)
-    val dotColor = Color.White
-    val dotEdge = CANDIDATE_INK
-    Canvas(Modifier.fillMaxSize()) {
-        if (inCheckPoint != null) {
-            val displayFile = if (bottomSide == Side.WHITE) inCheckPoint.file else BoardPoint.FILE_COUNT - 1 - inCheckPoint.file
-            val displayRank = if (bottomSide == Side.WHITE) BoardPoint.RANK_COUNT - 1 - inCheckPoint.rank else inCheckPoint.rank
-            val stroke = 2.4.dp.toPx()
-            val inset = stroke / 2f
-            val pulse = motion.glow.coerceIn(0f, 1f)
-            drawRect(
-                color = CHECK_TINT.copy(alpha = 0.55f + 0.4f * pulse),
-                topLeft = Offset(paddingPx + displayFile * cellPx + inset, paddingPx + displayRank * cellPx + inset),
-                size = Size(cellPx - inset * 2f, cellPx - inset * 2f),
-                style = Stroke(width = stroke),
+    val coordPaint = remember {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+    }
+
+    SoundEffectOnInteraction(enabled = false) {
+        if (!forExport && visualConfig.renderEngine == BoardRenderEngine.GL_3D) {
+            GlChessBoard(
+                boardState = boardState,
+                selectedPoint = selectedPoint,
+                candidateTargets = candidateTargets,
+                onCellTap = onTapLatest,
+                modifier = modifier,
+                bottomSide = bottomSide,
+                checkNotice = checkNotice,
+                lastMove = lastMove,
+                onPieceDrop = onDropLatest,
+                dragTargets = dragTargetsLatest,
+                palette = palette,
+                visualConfig = visualConfig,
             )
+            return@SoundEffectOnInteraction
         }
-        val move = lastMove
-        if (move != null) {
-            val glow = motion.glow
-            val stroke = 1.15.dp.toPx()
-            val inset = stroke / 2f + 1.dp.toPx()
-            for (displayRank in 0 until BoardPoint.RANK_COUNT) {
-                for (displayFile in 0 until BoardPoint.FILE_COUNT) {
-                    val point = displayPointToBoardPoint(displayFile, displayRank, bottomSide)
-                    if (point != move.first && point != move.second) continue
-                    val topLeft = Offset(paddingPx + displayFile * cellPx, paddingPx + displayRank * cellPx)
-                    val alpha = if (point == move.second) 0.74f + 0.26f * glow else 0.38f + 0.18f * glow
-                    drawRect(
-                        color = LAST_MOVE_TINT.copy(alpha = alpha),
-                        topLeft = Offset(topLeft.x + inset, topLeft.y + inset),
-                        size = Size(cellPx - inset * 2f, cellPx - inset * 2f),
-                        style = Stroke(width = stroke),
-                    )
-                }
-            }
-        }
-        selectedPoint?.let {
-            val file = if (bottomSide == Side.WHITE) it.file else 7 - it.file
-            val rank = if (bottomSide == Side.WHITE) 7 - it.rank else it.rank
-            val at = Offset(paddingPx + (file + .5f) * cellPx, paddingPx + (rank + .5f) * cellPx)
-            drawBoardFocus(at, cellPx * .48f, SELECTED_TINT, motion.turn)
-        }
-        if (candidateTargets.isEmpty()) return@Canvas
-        val hint = motion.hint
-        for (displayRank in 0 until BoardPoint.RANK_COUNT) {
-            for (displayFile in 0 until BoardPoint.FILE_COUNT) {
-                val point = displayPointToBoardPoint(displayFile, displayRank, bottomSide)
-                if (point !in candidateTargets) continue
-                val center = Offset(
-                    paddingPx + displayFile * cellPx + cellPx / 2f,
-                    paddingPx + displayRank * cellPx + cellPx / 2f,
-                )
-                if (boardState.pieceAt(point) == null) {
-                    drawPulsingDot(
-                        center = center,
-                        baseRadius = cellPx * 0.16f,
-                        color = dotColor,
-                        hint = hint,
-                        edgeColor = dotEdge,
-                        edgeWidth = 1.5.dp.toPx(),
-                    )
-                } else {
-                    drawBoardFocus(center, cellPx * .48f, CHECK_TINT, motion.turn, capture = true)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            BoxWithConstraints(
+                modifier = modifier,
+                contentAlignment = Alignment.Center,
+            ) {
+                val boardSize = minOf(maxWidth, maxHeight).coerceAtLeast(1.dp)
+                val density = LocalDensity.current
+                BoxWithConstraints(Modifier.size(boardSize)) {
+                    val framePx = with(density) { (if (forExport) 4.dp else 5.dp).toPx() }
+                    val boardPx = constraints.maxWidth.toFloat()
+                    val innerPx = (boardPx - framePx * 2f).coerceAtLeast(1f)
+                    val cellPx = innerPx / BoardPoint.FILE_COUNT
+
+                    val inCheckPoint = remember(boardState) {
+                        if (GameArbiter.isInCheck(boardState, boardState.sideToMove)) {
+                            GameArbiter.findKing(boardState, boardState.sideToMove)
+                        } else null
+                    }
+                    var drag by remember(boardState, bottomSide) { mutableStateOf<BoardDrag<BoardPoint>?>(null) }
+                    var dragPos by remember(boardState, bottomSide) { mutableStateOf<Offset?>(null) }
+
+                    fun pointAt(offset: Offset): BoardPoint? {
+                        val f = floor((offset.x - framePx) / cellPx).toInt()
+                        val r = floor((offset.y - framePx) / cellPx).toInt()
+                        if (f !in 0..7 || r !in 0..7) return null
+                        return displayPointToBoardPoint(f, r, bottomSide)
+                    }
+
+                    val activePoint = drag?.from ?: selectedPoint
+                    val targets = drag?.targets ?: candidateTargets
+                    val motion = rememberBoardCueMotion(lastMove, activePoint)
+
+                    val inputModifier = if (forExport) Modifier else Modifier
+                        .pointerInput(boardState, bottomSide, cellPx, framePx) {
+                            detectTapGestures { offset ->
+                                pointAt(offset)?.let { onTapLatest(it.file, it.rank) }
+                            }
+                        }
+                        .pointerInput(boardState, bottomSide, cellPx, framePx, onPieceDrop != null) {
+                            if (onPieceDrop == null) return@pointerInput
+                            detectDragGestures(
+                                onDragStart = { offset ->
+                                    val from = pointAt(offset)?.takeIf { boardState.pieceAt(it) != null }
+                                    drag = from?.let { BoardDrag.start(it, dragTargetsLatest) }
+                                    dragPos = offset.takeIf { drag != null }
+                                },
+                                onDrag = { change, amount ->
+                                    if (drag != null) {
+                                        change.consume()
+                                        dragPos = dragPos?.plus(amount)
+                                    }
+                                },
+                                onDragEnd = {
+                                    val from = drag?.from
+                                    val to = dragPos?.let(::pointAt)
+                                    drag = null
+                                    dragPos = null
+                                    if (from != null && to != null && from != to) {
+                                        onDropLatest?.invoke(from, to)
+                                    }
+                                },
+                                onDragCancel = {
+                                    drag = null
+                                    dragPos = null
+                                },
+                            )
+                        }
+
+                    val containerModifier = if (palette.isTranslucentGlass && !forExport) {
+                        Modifier.fillMaxSize()
+                    } else {
+                        Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (forExport) Modifier
+                                else Modifier.shadow(10.dp, BoardShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.30f)),
+                            )
+                            .clip(BoardShape)
+                            .background(palette.frameOuter)
+                    }
+
+                    val boardBody: @Composable () -> Unit = {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Canvas(modifier = Modifier.fillMaxSize().then(inputModifier)) {
+                                // 外木框与内倒角
+                                if (!palette.isTranslucentGlass || forExport) {
+                                    drawRoundRect(
+                                        color = palette.frameOuter,
+                                        cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
+                                    )
+                                    drawRoundRect(
+                                        color = palette.frameInnerBevel.copy(alpha = 0.55f),
+                                        topLeft = Offset(framePx - 1f, framePx - 1f),
+                                        size = Size(innerPx + 2f, innerPx + 2f),
+                                        cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                                        style = Stroke(width = 1.2.dp.toPx()),
+                                    )
+                                }
+
+                                // 8×8 棋格 + 微木纹 + 格内角标坐标
+                                coordPaint.textSize = (cellPx * 0.22f).coerceIn(8.5f * density.density, 12.5f * density.density)
+                                val fm = coordPaint.fontMetrics
+                                for (rank in 0 until BoardPoint.RANK_COUNT) {
+                                    for (file in 0 until BoardPoint.FILE_COUNT) {
+                                        val point = displayPointToBoardPoint(file, rank, bottomSide)
+                                        val x = framePx + file * cellPx
+                                        val y = framePx + rank * cellPx
+                                        val isDarkSquare = (point.file + point.rank) % 2 == 0
+                                        val baseSquare = if (isDarkSquare) palette.surfaceSecondary else palette.surfacePrimary
+
+                                        drawRect(
+                                            color = baseSquare,
+                                            topLeft = Offset(x, y),
+                                            size = Size(cellPx + 0.5f, cellPx + 0.5f),
+                                        )
+
+                                        // 细腻横向木纹条（仅木质主题）
+                                        if (palette.woodGrainStrength > 0.05f && !forExport) {
+                                            val grainA = (0.5f + 0.5f * sin((file * 3.1f + rank * 1.7f))) * palette.woodGrainStrength * 0.14f
+                                            drawRect(
+                                                color = Color.Black.copy(alpha = grainA),
+                                                topLeft = Offset(x, y + cellPx * 0.24f),
+                                                size = Size(cellPx, cellPx * 0.14f),
+                                            )
+                                            drawRect(
+                                                color = Color.White.copy(alpha = grainA * 0.45f),
+                                                topLeft = Offset(x, y + cellPx * 0.64f),
+                                                size = Size(cellPx, cellPx * 0.11f),
+                                            )
+                                        }
+
+                                        // 上一步 / 选中 / 将军温润着色
+                                        if (point == lastMove?.first || point == lastMove?.second) {
+                                            drawRect(
+                                                color = palette.lastMoveAccent.copy(alpha = if (point == lastMove.second) 0.34f else 0.18f),
+                                                topLeft = Offset(x, y),
+                                                size = Size(cellPx, cellPx),
+                                            )
+                                        }
+                                        if (point == activePoint) {
+                                            drawRect(
+                                                color = palette.selectionAccent.copy(alpha = 0.32f),
+                                                topLeft = Offset(x, y),
+                                                size = Size(cellPx, cellPx),
+                                            )
+                                        }
+                                        if (point == inCheckPoint) {
+                                            val pulse = if (forExport) 0.5f else motion.glow.coerceIn(0f, 1f)
+                                            drawRect(
+                                                color = palette.checkAccent.copy(alpha = 0.34f + 0.22f * pulse),
+                                                topLeft = Offset(x, y),
+                                                size = Size(cellPx, cellPx),
+                                            )
+                                        }
+
+                                        // 格内极简角标（左列 1-8，底行 a-h；高对比取反格色）
+                                        val labelColor = if (isDarkSquare) palette.surfacePrimary else palette.surfaceSecondary
+                                        coordPaint.color = labelColor.copy(alpha = 0.84f).toArgb()
+                                        if (file == 0) {
+                                            coordPaint.textAlign = Paint.Align.LEFT
+                                            val rankText = "${point.rank + 1}"
+                                            drawContext.canvas.nativeCanvas.drawText(
+                                                rankText,
+                                                x + cellPx * 0.08f,
+                                                y + cellPx * 0.08f - fm.ascent,
+                                                coordPaint,
+                                            )
+                                        }
+                                        if (rank == 7) {
+                                            coordPaint.textAlign = Paint.Align.RIGHT
+                                            val fileText = "${'a' + point.file}"
+                                            drawContext.canvas.nativeCanvas.drawText(
+                                                fileText,
+                                                x + cellPx * 0.92f,
+                                                y + cellPx * 0.92f - fm.descent,
+                                                coordPaint,
+                                            )
+                                        }
+                                    }
+                                }
+
+                                // 候选落点与吃子提示
+                                targets.forEach { point ->
+                                    val df = if (bottomSide == Side.WHITE) point.file else 7 - point.file
+                                    val dr = if (bottomSide == Side.WHITE) 7 - point.rank else point.rank
+                                    val center = Offset(framePx + (df + 0.5f) * cellPx, framePx + (dr + 0.5f) * cellPx)
+                                    if (boardState.pieceAt(point) == null) {
+                                        drawPulsingDot(
+                                            center = center,
+                                            baseRadius = cellPx * 0.145f,
+                                            color = palette.selectionAccent.copy(alpha = 0.72f),
+                                            hint = if (forExport) 0.5f else motion.hint,
+                                            edgeColor = Color.White.copy(alpha = 0.85f),
+                                            edgeWidth = 1.2.dp.toPx(),
+                                        )
+                                    } else {
+                                        drawBoardFocus(center, cellPx * 0.46f, palette.checkAccent, if (forExport) 1f else motion.turn, capture = true)
+                                    }
+                                }
+
+                                // 选中焦环
+                                activePoint?.let { sp ->
+                                    val df = if (bottomSide == Side.WHITE) sp.file else 7 - sp.file
+                                    val dr = if (bottomSide == Side.WHITE) 7 - sp.rank else sp.rank
+                                    val center = Offset(framePx + (df + 0.5f) * cellPx, framePx + (dr + 0.5f) * cellPx)
+                                    drawBoardFocus(center, cellPx * 0.47f, palette.selectionAccent, if (forExport) 1f else motion.turn)
+                                }
+
+                                // 渲染所有静止棋子（正在滑行的最后一手做抛物线插值）
+                                val glideT = moveAnim.value
+                                for (rank in 0 until BoardPoint.RANK_COUNT) {
+                                    for (file in 0 until BoardPoint.FILE_COUNT) {
+                                        val point = displayPointToBoardPoint(file, rank, bottomSide)
+                                        if (point == drag?.from) continue
+                                        val piece = boardState.pieceAt(point) ?: continue
+                                        val destTL = Offset(framePx + file * cellPx, framePx + rank * cellPx)
+
+                                        val drawTL = if (!forExport && glideT < 0.999f && lastMove != null && point == lastMove.second) {
+                                            val sf = if (bottomSide == Side.WHITE) lastMove.first.file else 7 - lastMove.first.file
+                                            val sr = if (bottomSide == Side.WHITE) 7 - lastMove.first.rank else lastMove.first.rank
+                                            val startTL = Offset(framePx + sf * cellPx, framePx + sr * cellPx)
+                                            val arcLift = 4f * glideT * (1f - glideT) * cellPx * 0.24f
+                                            Offset(
+                                                x = startTL.x + (destTL.x - startTL.x) * glideT,
+                                                y = startTL.y + (destTL.y - startTL.y) * glideT - arcLift,
+                                            )
+                                        } else {
+                                            destTL
+                                        }
+                                        val liftScale = if (!forExport && glideT < 0.999f && lastMove != null && point == lastMove.second) {
+                                            1f + 0.08f * 4f * glideT * (1f - glideT)
+                                        } else {
+                                            1f
+                                        }
+                                        drawStauntonPiece(
+                                            piece = piece,
+                                            topLeft = drawTL,
+                                            cellSize = cellPx,
+                                            forExport = forExport,
+                                            elevationScale = liftScale,
+                                        )
+                                    }
+                                }
+
+                                // 拖拽悬空棋子
+                                val draggedFrom = drag?.from
+                                val draggedPos = dragPos
+                                if (draggedFrom != null && draggedPos != null) {
+                                    boardState.pieceAt(draggedFrom)?.let { p ->
+                                        drawStauntonPiece(
+                                            piece = p,
+                                            topLeft = Offset(draggedPos.x - cellPx * 0.5f, draggedPos.y - cellPx * 0.62f),
+                                            cellSize = cellPx,
+                                            forExport = false,
+                                            elevationScale = 1.12f,
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (checkNotice.isNotBlank()) {
+                                GlassSurface(
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .padding(top = 8.dp),
+                                    shape = ThemeCorners(999.dp),
+                                    style = GlassStyle.Dense,
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    borderWidth = 0.dp,
+                                ) {
+                                    Text(
+                                        text = checkNotice,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (palette.isTranslucentGlass && !forExport) {
+                        GlassSurface(
+                            shape = BoardShape,
+                            modifier = containerModifier,
+                            style = GlassStyle.Medium,
+                            color = Color.Unspecified,
+                        ) { boardBody() }
+                    } else {
+                        Box(modifier = containerModifier) { boardBody() }
+                    }
                 }
             }
         }
@@ -417,8 +464,275 @@ private fun ChessCueLayer(
 /** 棋盘坐标 → 显示坐标;bottomSide 为黑方时翻转视角(白方在底部是默认) */
 internal fun displayPointToBoardPoint(displayFile: Int, displayRank: Int, bottomSide: Side): BoardPoint =
     if (bottomSide == Side.WHITE) {
-        // 白方在底:屏幕底行是 rank 0
         BoardPoint(displayFile, BoardPoint.RANK_COUNT - 1 - displayRank)
     } else {
         BoardPoint(BoardPoint.FILE_COUNT - 1 - displayFile, displayRank)
     }
+
+private fun chessGlyphIndex(piece: Piece): Int {
+    val base = if (piece.side == Side.WHITE) 0 else 6
+    val offset = when (piece.type) {
+        PieceType.KING -> 0
+        PieceType.QUEEN -> 1
+        PieceType.ROOK -> 2
+        PieceType.BISHOP -> 3
+        PieceType.KNIGHT -> 4
+        PieceType.PAWN -> 5
+    }
+    return base + offset
+}
+
+private const val GL_CHESS_PAD = 0.026f
+
+@Composable
+private fun GlChessBoard(
+    boardState: BoardState,
+    selectedPoint: BoardPoint?,
+    candidateTargets: Set<BoardPoint>,
+    onCellTap: (file: Int, rank: Int) -> Unit,
+    modifier: Modifier,
+    bottomSide: Side,
+    checkNotice: String,
+    lastMove: Pair<BoardPoint, BoardPoint>?,
+    onPieceDrop: ((BoardPoint, BoardPoint) -> Unit)?,
+    dragTargets: ((BoardPoint) -> Set<BoardPoint>)?,
+    palette: BoardPalette,
+    visualConfig: com.wanbaohe.boardgame.model.BoardVisualConfig,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.background.luminance() < 0.42f
+    val tiltRad = rememberAnimatedBoardTilt(visualConfig.cameraMode)
+    val onCellTapLatest by rememberUpdatedState(onCellTap)
+    val onPieceDropLatest by rememberUpdatedState(onPieceDrop)
+    val dragTargetsLatest by rememberUpdatedState(dragTargets)
+    val atlas = remember { bakeChessStauntonAtlas() }
+
+    val span = 1f - GL_CHESS_PAD * 2f
+    val cellWorld = (2f * span) / 8f
+    val worldRadius = cellWorld * 0.415f
+
+    val inCheckPoint = remember(boardState) {
+        if (GameArbiter.isInCheck(boardState, boardState.sideToMove)) {
+            GameArbiter.findKing(boardState, boardState.sideToMove)
+        } else null
+    }
+
+    fun uvOf(point: BoardPoint): Offset {
+        val df = if (bottomSide == Side.WHITE) point.file else 7 - point.file
+        val dr = if (bottomSide == Side.WHITE) 7 - point.rank else point.rank
+        return Offset(
+            GL_CHESS_PAD + ((df + 0.5f) / 8f) * span,
+            GL_CHESS_PAD + ((dr + 0.5f) / 8f) * span,
+        )
+    }
+
+    var drag by remember(boardState, bottomSide) { mutableStateOf<BoardDrag<BoardPoint>?>(null) }
+    var dragUv by remember(boardState, bottomSide) { mutableStateOf<Offset?>(null) }
+
+    val piecesWithIndex = remember(boardState, bottomSide, selectedPoint, lastMove, drag, dragUv, worldRadius) {
+        val list = ArrayList<GlPieceSpec>(32)
+        var lastIdx = -1
+        for (rank in 0 until BoardPoint.RANK_COUNT) {
+            for (file in 0 until BoardPoint.FILE_COUNT) {
+                val pt = displayPointToBoardPoint(file, rank, bottomSide)
+                val piece = boardState.pieceAt(pt) ?: continue
+                val isDragged = pt == drag?.from && dragUv != null
+                val uv = if (isDragged) dragUv!! else uvOf(pt)
+                val isSel = (drag == null && pt == selectedPoint) || isDragged
+                if (pt == lastMove?.second) lastIdx = list.size
+                list.add(
+                    GlPieceSpec(
+                        u = uv.x,
+                        v = uv.y,
+                        lift = when {
+                            isDragged -> 0.14f
+                            isSel -> 0.055f
+                            else -> 0f
+                        },
+                        radius = worldRadius,
+                        side = if (piece.side == Side.WHITE) 0 else 1,
+                        glyphIndex = chessGlyphIndex(piece),
+                        selected = isSel,
+                        isLastMove = pt == lastMove?.second,
+                    ),
+                )
+            }
+        }
+        list to lastIdx
+    }
+
+    var seq by remember { mutableIntStateOf(0) }
+    var impactEvent by remember { mutableStateOf<GlImpactEvent?>(null) }
+    var glideEvent by remember { mutableStateOf<GlGlideEvent?>(null) }
+    var prevMove by remember { mutableStateOf(lastMove) }
+    LaunchedEffect(lastMove, checkNotice) {
+        if (lastMove != null && lastMove != prevMove) {
+            val fromUv = uvOf(lastMove.first)
+            val toUv = uvOf(lastMove.second)
+            seq += 1
+            val isCheck = checkNotice.isNotBlank()
+            impactEvent = GlImpactEvent(
+                seq = seq,
+                u = toUv.x,
+                v = toUv.y,
+                isAlert = isCheck,
+                playAudio = false,
+                soundProfile = if (isCheck) 3 else 0,
+            )
+            if (piecesWithIndex.second >= 0) {
+                glideEvent = GlGlideEvent(seq, fromUv.x, fromUv.y, toUv.x, toUv.y, piecesWithIndex.second)
+            }
+        }
+        prevMove = lastMove
+    }
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+            val boardSize = minOf(maxWidth, maxHeight).coerceAtLeast(1.dp)
+            BoxWithConstraints(Modifier.size(boardSize)) {
+                val w = constraints.maxWidth.toFloat().coerceAtLeast(1f)
+                val h = constraints.maxHeight.toFloat().coerceAtLeast(1f)
+                val viewportAspect = w / h
+
+                fun pointAt(offset: Offset): BoardPoint? {
+                    val uv = BoardCameraProjection.screenToBoardUv(
+                        nx = offset.x / w,
+                        ny = offset.y / h,
+                        viewportAspect = viewportAspect,
+                        boardAspect = 1f,
+                        tiltRad = tiltRad,
+                    ) ?: return null
+                    val f = floor(((uv.x - GL_CHESS_PAD) / span) * 8f).toInt()
+                    val r = floor(((uv.y - GL_CHESS_PAD) / span) * 8f).toInt()
+                    if (f !in 0..7 || r !in 0..7) return null
+                    return displayPointToBoardPoint(f, r, bottomSide)
+                }
+
+                fun screenCenter(pt: BoardPoint): Offset {
+                    val uv = uvOf(pt)
+                    val norm = BoardCameraProjection.boardUvToScreen(uv.x, uv.y, viewportAspect, 1f, tiltRad)
+                    return Offset(norm.x * w, norm.y * h)
+                }
+
+                val activePoint = drag?.from ?: selectedPoint
+                val targets = drag?.targets ?: candidateTargets
+                val motion = rememberBoardCueMotion(lastMove, activePoint)
+
+                val inputMod = Modifier
+                    .pointerInput(boardState, bottomSide, tiltRad, w, h) {
+                        detectTapGestures { offset ->
+                            pointAt(offset)?.let { onCellTapLatest(it.file, it.rank) }
+                        }
+                    }
+                    .pointerInput(boardState, bottomSide, tiltRad, w, h, onPieceDrop != null) {
+                        if (onPieceDrop == null) return@pointerInput
+                        detectDragGestures(
+                            onDragStart = { offset ->
+                                val from = pointAt(offset)?.takeIf { boardState.pieceAt(it) != null }
+                                drag = from?.let { BoardDrag.start(it, dragTargetsLatest) }
+                                dragUv = if (drag != null) {
+                                    BoardCameraProjection.screenToBoardUv(offset.x / w, offset.y / h, viewportAspect, 1f, tiltRad)
+                                } else null
+                            },
+                            onDrag = { change, _ ->
+                                if (drag != null) {
+                                    change.consume()
+                                    dragUv = BoardCameraProjection.screenToBoardUv(
+                                        change.position.x / w,
+                                        change.position.y / h,
+                                        viewportAspect,
+                                        1f,
+                                        tiltRad,
+                                    )
+                                }
+                            },
+                            onDragEnd = {
+                                val from = drag?.from
+                                val endUv = dragUv
+                                drag = null
+                                dragUv = null
+                                if (from != null && endUv != null) {
+                                    val f = floor(((endUv.x - GL_CHESS_PAD) / span) * 8f).toInt()
+                                    val r = floor(((endUv.y - GL_CHESS_PAD) / span) * 8f).toInt()
+                                    if (f in 0..7 && r in 0..7) {
+                                        val to = displayPointToBoardPoint(f, r, bottomSide)
+                                        if (to != from) onPieceDropLatest?.invoke(from, to)
+                                    }
+                                }
+                            },
+                            onDragCancel = { drag = null; dragUv = null },
+                        )
+                    }
+
+                GlBoardGameStage(
+                    kind = BoardGameKind.CHESS,
+                    gridCols = 8,
+                    gridRows = 8,
+                    boardAspect = 1f,
+                    flipped = bottomSide == Side.BLACK,
+                    palette = palette,
+                    isDark = isDark,
+                    visualConfig = visualConfig,
+                    pieces = piecesWithIndex.first,
+                    modifier = Modifier.fillMaxSize(),
+                    tiltRad = tiltRad,
+                    atlas = atlas,
+                    impactEvent = impactEvent,
+                    glideEvent = glideEvent,
+                ) {
+                    Canvas(Modifier.fillMaxSize().then(inputMod)) {
+                        val approxRadiusPx = (w * span / 8f) * 0.44f
+                        inCheckPoint?.let { kp ->
+                            drawBoardFocus(screenCenter(kp), approxRadiusPx * 1.12f, palette.checkAccent, motion.turn, capture = true)
+                        }
+                        lastMove?.let { mv ->
+                            drawMoveHalo(screenCenter(mv.first), approxRadiusPx * 0.84f, palette.lastMoveAccent, motion.glow, 1.3.dp.toPx(), strong = false)
+                            if (mv.second != activePoint) {
+                                drawMoveHalo(screenCenter(mv.second), approxRadiusPx, palette.lastMoveAccent, motion.glow, 1.5.dp.toPx(), strong = true)
+                            }
+                        }
+                        activePoint?.let {
+                            drawBoardFocus(screenCenter(it), approxRadiusPx * 1.06f, palette.selectionAccent, motion.turn)
+                        }
+                        targets.forEach { pt ->
+                            val c = screenCenter(pt)
+                            if (boardState.pieceAt(pt) == null) {
+                                drawPulsingDot(
+                                    center = c,
+                                    baseRadius = approxRadiusPx * 0.34f,
+                                    color = palette.selectionAccent.copy(alpha = 0.80f),
+                                    hint = motion.hint,
+                                    edgeColor = Color.White.copy(alpha = 0.88f),
+                                    edgeWidth = 1.4.dp.toPx(),
+                                )
+                            } else {
+                                drawBoardFocus(c, approxRadiusPx * 1.08f, palette.checkAccent, motion.turn, capture = true)
+                            }
+                        }
+                    }
+
+                    if (checkNotice.isNotBlank()) {
+                        GlassSurface(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 8.dp),
+                            shape = ThemeCorners(999.dp),
+                            style = GlassStyle.Dense,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            borderWidth = 0.dp,
+                        ) {
+                            Text(
+                                text = checkNotice,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

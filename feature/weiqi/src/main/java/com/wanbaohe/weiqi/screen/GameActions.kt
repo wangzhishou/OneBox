@@ -41,6 +41,7 @@ import com.wanbaohe.boardgame.R as B
 import com.wanbaohe.boardgame.ui.OfflineEngineInlineBanner
 import com.wanbaohe.boardgame.ui.OfflineEngineManageCard
 import com.wanbaohe.boardgame.model.BoardGameAction
+import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.model.BoardGameSideOption
 import com.wanbaohe.boardgame.ui.*
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
@@ -90,14 +91,14 @@ internal fun Preparation(component: WeiqiRouterComponent, show: (Panel) -> Unit)
     val nextSize = boardSizes[(boardSizes.indexOf(settings.size) + 1) % boardSizes.size]
     ActionBar(
         listOf(
+            BoardGameAction(Icons.Outlined.LinePlay, stringResource(B.string.boardgame_start_play), selected = true) {
+                component.start()
+            },
             BoardGameAction(Icons.Outlined.LineGrid4x4, "${settings.size} × ${settings.size}") {
                 component.configure(settings.copy(size = nextSize))
             },
             BoardGameAction(Icons.Outlined.LineGridOn, stringResource(B.string.boardgame_setup_action)) {
                 component.edit(component.startingPosition)
-            },
-            BoardGameAction(Icons.Outlined.LineUploadFile, stringResource(B.string.boardgame_import_dialog_title)) {
-                show(Panel.IMPORT)
             },
             BoardGameAction(Icons.Outlined.LineTune, stringResource(
                 when (settings.mode) {
@@ -121,6 +122,7 @@ internal fun SettingsScreen(component: WeiqiRouterComponent) {
             .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        BoardAppearanceSection(kind = BoardGameKind.WEIQI)
         OfflineEngineManageCard(
             engineName = component.localEngine.title,
             packaged = component.isLocalEnginePackaged,

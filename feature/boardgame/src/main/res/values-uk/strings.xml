@@ -144,4 +144,22 @@
     <string name="boardgame_player_cloud_badge">Хмара</string>
     <string name="boardgame_player_offline_badge">Локально</string>
     <string name="boardgame_swap_sides">Поміняти сторони</string>
+    <string name="boardgame_appearance_title">Дошка та огляд</string>
+    <string name="boardgame_appearance_subtitle">Матеріал, кут камери та рушій рендерингу</string>
+    <string name="boardgame_theme_craft">Дерево</string>
+    <string name="boardgame_theme_slate">Сланець</string>
+    <string name="boardgame_theme_paper">Папір</string>
+    <string name="boardgame_theme_glass">Скло</string>
+    <string name="boardgame_camera_mode_title">Перспектива</string>
+    <string name="boardgame_camera_2_5d">2.5D Точний</string>
+    <string name="boardgame_camera_3d">3D Стіл</string>
+    <string name="boardgame_render_engine_title">Рендеринг</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">Класика 2D</string>
+    <string name="boardgame_face_to_face">Віч-на-віч</string>
+    <string name="boardgame_live_moves">Ходи</string>
+    <string name="boardgame_view_toggle">Вигляд</string>
+    <string name="boardgame_theme_theme">У тон теми</string>
+    <string name="boardgame_quick_style">Стиль дошки</string>
+    <string name="boardgame_camera_2d">2D Плоский</string>
 </resources>

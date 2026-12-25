@@ -144,4 +144,22 @@
     <string name="boardgame_player_cloud_badge">Chmura</string>
     <string name="boardgame_player_offline_badge">Lokalny</string>
     <string name="boardgame_swap_sides">Zamień strony</string>
+    <string name="boardgame_appearance_title">Plansza i widok</string>
+    <string name="boardgame_appearance_subtitle">Materiał, kąt kamery i silnik renderowania</string>
+    <string name="boardgame_theme_craft">Drewno</string>
+    <string name="boardgame_theme_slate">Łupek</string>
+    <string name="boardgame_theme_paper">Papier</string>
+    <string name="boardgame_theme_glass">Szkło</string>
+    <string name="boardgame_camera_mode_title">Perspektywa</string>
+    <string name="boardgame_camera_2_5d">2.5D Precyzja</string>
+    <string name="boardgame_camera_3d">3D Stół</string>
+    <string name="boardgame_render_engine_title">Renderowanie</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">Klasyczne 2D</string>
+    <string name="boardgame_face_to_face">Twarzą w twarz</string>
+    <string name="boardgame_live_moves">Ruchy</string>
+    <string name="boardgame_view_toggle">Widok</string>
+    <string name="boardgame_theme_theme">Motyw aplikacji</string>
+    <string name="boardgame_quick_style">Styl planszy</string>
+    <string name="boardgame_camera_2d">2D Płaski</string>
 </resources>

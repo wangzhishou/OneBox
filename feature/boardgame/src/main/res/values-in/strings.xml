@@ -160,4 +160,22 @@
     <string name="boardgame_player_cloud_badge">Awan</string>
     <string name="boardgame_player_offline_badge">Lokal</string>
     <string name="boardgame_swap_sides">Tukar sisi</string>
+    <string name="boardgame_appearance_title">Papan &amp; tampilan</string>
+    <string name="boardgame_appearance_subtitle">Material permukaan, sudut kamera, dan mesin render</string>
+    <string name="boardgame_theme_craft">Kayu</string>
+    <string name="boardgame_theme_slate">Batu Tulis</string>
+    <string name="boardgame_theme_paper">Kertas</string>
+    <string name="boardgame_theme_glass">Kaca</string>
+    <string name="boardgame_camera_mode_title">Perspektif</string>
+    <string name="boardgame_camera_2_5d">2.5D Presisi</string>
+    <string name="boardgame_camera_3d">3D Meja</string>
+    <string name="boardgame_render_engine_title">Render</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">2D Klasik</string>
+    <string name="boardgame_face_to_face">Tatap muka</string>
+    <string name="boardgame_live_moves">Langkah</string>
+    <string name="boardgame_view_toggle">Tampilan</string>
+    <string name="boardgame_theme_theme">Ikuti Tema</string>
+    <string name="boardgame_quick_style">Gaya papan</string>
+    <string name="boardgame_camera_2d">2D Datar</string>
 </resources>

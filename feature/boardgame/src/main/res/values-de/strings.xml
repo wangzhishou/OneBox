@@ -161,4 +161,22 @@
     <string name="boardgame_player_cloud_badge">Cloud</string>
     <string name="boardgame_player_offline_badge">Lokal</string>
     <string name="boardgame_swap_sides">Seiten tauschen</string>
+    <string name="boardgame_appearance_title">Brett &amp; Perspektive</string>
+    <string name="boardgame_appearance_subtitle">Oberfläche, Kamerawinkel und Rendering-Engine</string>
+    <string name="boardgame_theme_craft">Edelholz</string>
+    <string name="boardgame_theme_slate">Schiefer</string>
+    <string name="boardgame_theme_paper">Büttenpapier</string>
+    <string name="boardgame_theme_glass">Glas</string>
+    <string name="boardgame_camera_mode_title">Perspektive</string>
+    <string name="boardgame_camera_2_5d">2.5D Präzision</string>
+    <string name="boardgame_camera_3d">3D Tisch</string>
+    <string name="boardgame_render_engine_title">Rendering</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">Klassisch 2D</string>
+    <string name="boardgame_face_to_face">Gegenüber</string>
+    <string name="boardgame_live_moves">Züge</string>
+    <string name="boardgame_view_toggle">Ansicht</string>
+    <string name="boardgame_theme_theme">App-Design</string>
+    <string name="boardgame_quick_style">Brettstil</string>
+    <string name="boardgame_camera_2d">2D Flach</string>
 </resources>

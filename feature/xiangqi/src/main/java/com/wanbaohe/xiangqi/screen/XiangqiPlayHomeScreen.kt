@@ -23,13 +23,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.GridOn
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,15 +41,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
+import com.wanbaohe.boardgame.R as BoardGameR
+import com.wanbaohe.boardgame.engine.EngineWeights
+import com.wanbaohe.boardgame.model.BoardGameAction
+import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.ui.ActionBar
+import com.wanbaohe.boardgame.ui.BoardGameAdaptiveStage
+import com.wanbaohe.boardgame.ui.BoardGameToolButton
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.boardgame.engine.EngineWeights
-import com.wanbaohe.boardgame.ui.BoardCover
-import com.wanbaohe.boardgame.ui.BoardGamePillButton
-import com.wanbaohe.boardgame.R as BoardGameR
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.application.dto.engineSlotFor
 import com.wanbaohe.xiangqi.domain.SetupPositionValidator
@@ -63,7 +64,6 @@ import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
 import com.wanbaohe.xiangqi.ui.XiangqiOpponentPicker
 import com.wanbaohe.xiangqi.ui.board.XiangqiBoard
 import com.wanbaohe.xiangqi.ui.board.xiangqiBoardAspectRatio
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier = Modifier) {
@@ -94,112 +94,123 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
         return
     }
 
-    Column(
-        modifier = modifier.fillMaxSize().padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
+    val canStart = state.isLoaded && !state.isUpdating && issue == null && !component.isRestoringRecentGame
+    val barEnabled = state.isLoaded && !state.isUpdating
+
+    BoardGameAdaptiveStage(
+        modifier = modifier,
+        boardKind = BoardGameKind.XIANGQI,
+        header = {
+            XiangqiPlayersRow(
+                state = state,
+                onPickAiFor = { pickingSide = it },
+                onShowOrigin = { showOrigin = true },
+                onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
+                modifier = Modifier.fillMaxWidth(),
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngine is EngineWeights.InstallState.Installed,
+            )
+        },
+        companionHeader = {
+            XiangqiPlayersRow(
+                state = state,
+                onPickAiFor = { pickingSide = it },
+                onShowOrigin = { showOrigin = true },
+                onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
+                modifier = Modifier.fillMaxWidth(),
+                localEnginePackaged = component.isLocalEnginePackaged,
+                localEngineInstalled = localEngine is EngineWeights.InstallState.Installed,
+                vertical = true,
+            )
+        },
+        controls = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (issue != null) {
+                    Text(
+                        setupIssueText(issue),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                ActionBar(
+                    modifier = Modifier.fillMaxWidth(),
+                    actions = listOf(
+                        BoardGameAction(
+                            icon = Icons.Outlined.LinePlay,
+                            contentDescription = stringResource(
+                                if (state.isUpdating) R.string.xiangqi_setup_starting else R.string.xiangqi_start_play,
+                            ),
+                            enabled = canStart,
+                            selected = canStart,
+                            onClick = component::startPreparation,
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineGridOn,
+                            contentDescription = stringResource(R.string.xiangqi_setup_action),
+                            enabled = barEnabled,
+                            onClick = component::beginPreparationSetup,
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineUploadFile,
+                            contentDescription = stringResource(R.string.xiangqi_bar_import),
+                            enabled = barEnabled,
+                            onClick = { importFen = true },
+                        ),
+                        BoardGameAction(
+                            icon = Icons.Outlined.LineMagic,
+                            contentDescription = stringResource(R.string.xiangqi_bar_ai_create),
+                            enabled = barEnabled,
+                            onClick = {
+                                onNavigate(
+                                    Screen.AITabChatScreen(
+                                        Conversation(
+                                            entryType = AIConversationEntryType.ASSISTANT,
+                                            title = aiChatTitle,
+                                            template = aiCreatePrefill,
+                                        ),
+                                    ),
+                                )
+                            },
+                        ),
+                    ),
+                ) {
+                    NewGameDropMenu(
+                        component = component.libraryComponent,
+                        modifier = Modifier.weight(1f),
+                        openAbove = true,
+                        trigger = { openMenu ->
+                            BoardGameToolButton(
+                                icon = Icons.Outlined.LineMore,
+                                label = stringResource(BoardGameR.string.boardgame_more),
+                                onClick = openMenu,
+                                enabled = barEnabled,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                    )
+                }
+            }
+        },
     ) {
-        val localEngineState by component.localEngineInstallState.collectAsState()
-        XiangqiPlayersRow(
-            state = state,
-            onPickAiFor = { pickingSide = it },
-            onShowOrigin = { showOrigin = true },
-            onSwapSides = if (component.canSwapPreparationSides) component::swapPreparationSides else null,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            localEnginePackaged = component.isLocalEnginePackaged,
-            localEngineInstalled = localEngineState is EngineWeights.InstallState.Installed,
-        )
-        val issue = remember(state.boardState) { SetupPositionValidator.validate(state.boardState) }
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        // 去掉白雾遮罩，呈现通透实体名木棋盘；轻触盘面即可无缝开局
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val aspect = xiangqiBoardAspectRatio(maxWidth.value, maxHeight.value)
             Box(contentAlignment = Alignment.Center) {
                 XiangqiBoard(
-                    state.boardState, null, emptySet(), { _, _ -> },
+                    boardState = state.boardState,
+                    selectedPoint = null,
+                    candidateTargets = emptySet(),
+                    onCellTap = { _, _ -> if (canStart) component.startPreparation() },
                     bottomSide = state.bottomSide(),
                     boardAspectRatio = aspect,
                 )
                 if (component.isRestoringRecentGame) {
                     CircularProgressIndicator()
-                } else {
-                    BoardCover {
-                        BoardGamePillButton(
-                            label = stringResource(
-                                if (state.isUpdating) R.string.xiangqi_setup_starting else R.string.xiangqi_start_play,
-                            ),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
-                            onClick = component::startPreparation,
-                            enabled = state.isLoaded && !state.isUpdating && issue == null,
-                            primary = true,
-                        )
-                    }
                 }
             }
-        }
-        if (issue != null) {
-            Text(
-                setupIssueText(issue),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.padding(horizontal = 12.dp),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val barEnabled = state.isLoaded && !state.isUpdating
-            BoardGamePillButton(
-                label = stringResource(R.string.xiangqi_setup_action),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
-                onClick = component::beginPreparationSetup,
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            BoardGamePillButton(
-                label = stringResource(R.string.xiangqi_bar_import),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUploadFile,
-                onClick = { importFen = true },
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            BoardGamePillButton(
-                label = stringResource(R.string.xiangqi_bar_ai_create),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-                onClick = {
-                    onNavigate(
-                        Screen.AITabChatScreen(
-                            Conversation(
-                                entryType = AIConversationEntryType.ASSISTANT,
-                                title = aiChatTitle,
-                                template = aiCreatePrefill,
-                            )
-                        )
-                    )
-                },
-                enabled = barEnabled,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            NewGameDropMenu(
-                component = component.libraryComponent,
-                modifier = Modifier.weight(1f),
-                openAbove = true,
-                trigger = { openMenu ->
-                    BoardGamePillButton(
-                        label = stringResource(BoardGameR.string.boardgame_more),
-                        icon = Icons.Outlined.MoreHoriz,
-                        onClick = openMenu,
-                        enabled = barEnabled,
-                        compact = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                },
-            )
         }
     }
 

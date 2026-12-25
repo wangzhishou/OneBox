@@ -10,6 +10,7 @@ import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.boardgame.R as BoardGameR
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.PlayersBar
+import com.wanbaohe.boardgame.ui.VerticalPlayersPanel
 import com.wanbaohe.chess.R
 import com.wanbaohe.chess.component.ChessGameUiState
 import com.wanbaohe.chess.domain.model.GameMode
@@ -33,10 +34,15 @@ internal fun ChessPlayersRow(
     onSwapSides: (() -> Unit)? = null,
     localEnginePackaged: Boolean = false,
     localEngineInstalled: Boolean = false,
+    vertical: Boolean = false,
 ) {
     val login = LocalLoginState.current
-    val humanName = BaseUtils.getDisplayName(login.nickname, login.username)
-        .ifBlank { stringResource(R.string.chess_player_you) }
+    val humanName = if (login.isLogin) {
+        BaseUtils.getDisplayName(login.nickname, login.username)
+            .ifBlank { stringResource(R.string.chess_player_you) }
+    } else {
+        stringResource(R.string.chess_player_you)
+    }
     val bottom = state.bottomSide()
     val playable = state.isLoaded && (state.status == GameStatus.PLAYING || state.status == GameStatus.CHECK)
 
@@ -87,18 +93,37 @@ internal fun ChessPlayersRow(
     }
 
     val origin = state.origin
-    PlayersBar(
-        top = player(bottom.opposite()),
-        bottom = player(bottom),
-        vsLabel = stringResource(R.string.chess_vs_short),
-        turnLabel = stringResource(R.string.chess_turn_badge),
-        modifier = modifier,
-        emphasizeVs = emphasizeVs,
-        onVsClick = if (origin != null) onShowOrigin else onSwapSides,
-        vsActionLabel = when {
-            origin != null -> stringResource(R.string.chess_setup_source_ply, origin.ply)
-            onSwapSides != null -> stringResource(BoardGameR.string.boardgame_swap_sides)
-            else -> stringResource(R.string.chess_vs_short)
-        },
-    )
+    val topData = player(bottom.opposite())
+    val bottomData = player(bottom)
+    val vsLabel = stringResource(R.string.chess_vs_short)
+    val turnLabel = stringResource(R.string.chess_turn_badge)
+    val onVsClick = if (origin != null) onShowOrigin else onSwapSides
+    val vsActionLabel = when {
+        origin != null -> stringResource(R.string.chess_setup_source_ply, origin.ply)
+        onSwapSides != null -> stringResource(BoardGameR.string.boardgame_swap_sides)
+        else -> stringResource(R.string.chess_vs_short)
+    }
+    if (vertical) {
+        VerticalPlayersPanel(
+            top = topData,
+            bottom = bottomData,
+            vsLabel = vsLabel,
+            turnLabel = turnLabel,
+            modifier = modifier,
+            emphasizeVs = emphasizeVs,
+            onVsClick = onVsClick,
+            vsActionLabel = vsActionLabel,
+        )
+    } else {
+        PlayersBar(
+            top = topData,
+            bottom = bottomData,
+            vsLabel = vsLabel,
+            turnLabel = turnLabel,
+            modifier = modifier,
+            emphasizeVs = emphasizeVs,
+            onVsClick = onVsClick,
+            vsActionLabel = vsActionLabel,
+        )
+    }
 }

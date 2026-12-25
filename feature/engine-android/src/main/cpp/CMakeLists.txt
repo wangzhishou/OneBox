@@ -19,6 +19,7 @@ add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/compass/native" "${CMAKE_BINARY
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/altitude/native" "${CMAKE_BINARY_DIR}/altitude")
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/iching-divination/native" "${CMAKE_BINARY_DIR}/iching-divination")
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/piano/native" "${CMAKE_BINARY_DIR}/piano")
+add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/boardgame/native" "${CMAKE_BINARY_DIR}/boardgame")
 get_property(ONEBOX_GAME_PLUGIN_TARGETS GLOBAL PROPERTY ONEBOX_GAME_PLUGIN_TARGETS)
 
 find_package(oboe REQUIRED CONFIG)
@@ -31,6 +32,7 @@ add_library(onebox_engine SHARED
         GlCompassRenderer.cpp
         GlIChingRenderer.cpp
         GlPianoStageRenderer.cpp
+        GlBoardGameRenderer.cpp
         GlMathPlotRenderer.cpp
         GlStarfieldRenderer.cpp
         GlZodiacRenderer.cpp

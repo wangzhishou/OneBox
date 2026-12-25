@@ -165,4 +165,22 @@
     <string name="boardgame_player_cloud_badge">سحابي</string>
     <string name="boardgame_player_offline_badge">محلي</string>
     <string name="boardgame_swap_sides">تبديل الأدوار</string>
+    <string name="boardgame_appearance_title">الرقعة والمنظور</string>
+    <string name="boardgame_appearance_subtitle">خامة السطح وزاوية الكاميرا ومحرك العرض</string>
+    <string name="boardgame_theme_craft">خشب فاخر</string>
+    <string name="boardgame_theme_slate">حجر داكن</string>
+    <string name="boardgame_theme_paper">ورق دافئ</string>
+    <string name="boardgame_theme_glass">زجاجي</string>
+    <string name="boardgame_camera_mode_title">المنظور</string>
+    <string name="boardgame_camera_2_5d">2.5D دقيق</string>
+    <string name="boardgame_camera_3d">3D طاولة</string>
+    <string name="boardgame_render_engine_title">العرض</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">ثنائي الأبعاد</string>
+    <string name="boardgame_face_to_face">وجهاً لوجه</string>
+    <string name="boardgame_live_moves">النقلات</string>
+    <string name="boardgame_view_toggle">تبديل المنظور</string>
+    <string name="boardgame_theme_theme">مطابق للسمة</string>
+    <string name="boardgame_quick_style">نمط اللوح</string>
+    <string name="boardgame_camera_2d">2D مسطح</string>
 </resources>

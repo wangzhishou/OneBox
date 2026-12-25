@@ -161,4 +161,22 @@
     <string name="boardgame_player_cloud_badge">Cloud</string>
     <string name="boardgame_player_offline_badge">Local</string>
     <string name="boardgame_swap_sides">Swap sides</string>
+    <string name="boardgame_appearance_title">Board craft &amp; view</string>
+    <string name="boardgame_appearance_subtitle">Surface material, camera perspective, and rendering engine</string>
+    <string name="boardgame_theme_craft">Craft Wood</string>
+    <string name="boardgame_theme_slate">Ink Slate</string>
+    <string name="boardgame_theme_paper">Archival Paper</string>
+    <string name="boardgame_theme_glass">Liquid Glass</string>
+    <string name="boardgame_camera_mode_title">Perspective</string>
+    <string name="boardgame_camera_2_5d">2.5D Precision</string>
+    <string name="boardgame_camera_3d">3D Tabletop</string>
+    <string name="boardgame_render_engine_title">Rendering</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">Classic 2D</string>
+    <string name="boardgame_face_to_face">Face-to-face</string>
+    <string name="boardgame_live_moves">Moves</string>
+    <string name="boardgame_view_toggle">2.5D / 3D</string>
+    <string name="boardgame_theme_theme">Match Theme</string>
+    <string name="boardgame_quick_style">Board style</string>
+    <string name="boardgame_camera_2d">2D Flat</string>
 </resources>

@@ -36,13 +36,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -671,7 +669,7 @@ private fun JoinRoomPanel(
                 style = MaterialTheme.typography.titleMedium,
             )
             IconButton(onClick = onRefresh, enabled = !isLoading) {
-                Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh, contentDescription = null)
+                Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSync, contentDescription = null)
             }
         }
 

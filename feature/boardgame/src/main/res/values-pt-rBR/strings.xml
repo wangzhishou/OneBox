@@ -161,4 +161,22 @@
     <string name="boardgame_player_cloud_badge">Nube</string>
     <string name="boardgame_player_offline_badge">Local</string>
     <string name="boardgame_swap_sides">Trocar de lado</string>
+    <string name="boardgame_appearance_title">Tabuleiro e visão</string>
+    <string name="boardgame_appearance_subtitle">Material, ângulo da câmera e motor gráfico</string>
+    <string name="boardgame_theme_craft">Madeira</string>
+    <string name="boardgame_theme_slate">Ardósia</string>
+    <string name="boardgame_theme_paper">Papel</string>
+    <string name="boardgame_theme_glass">Vidro</string>
+    <string name="boardgame_camera_mode_title">Perspectiva</string>
+    <string name="boardgame_camera_2_5d">2.5D Precisão</string>
+    <string name="boardgame_camera_3d">3D Mesa</string>
+    <string name="boardgame_render_engine_title">Renderização</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">2D Clássico</string>
+    <string name="boardgame_face_to_face">Frente a frente</string>
+    <string name="boardgame_live_moves">Lances</string>
+    <string name="boardgame_view_toggle">Visão</string>
+    <string name="boardgame_theme_theme">Seguir tema</string>
+    <string name="boardgame_quick_style">Estilo do tabuleiro</string>
+    <string name="boardgame_camera_2d">2D Plano</string>
 </resources>

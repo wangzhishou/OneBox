@@ -160,4 +160,22 @@
     <string name="boardgame_player_cloud_badge">Đám mây</string>
     <string name="boardgame_player_offline_badge">Cục bộ</string>
     <string name="boardgame_swap_sides">Đổi bên</string>
+    <string name="boardgame_appearance_title">Bàn cờ &amp; góc nhìn</string>
+    <string name="boardgame_appearance_subtitle">Chất liệu bề mặt, góc camera và bộ kết xuất</string>
+    <string name="boardgame_theme_craft">Gỗ mộc</string>
+    <string name="boardgame_theme_slate">Đá phiến</string>
+    <string name="boardgame_theme_paper">Giấy ấm</string>
+    <string name="boardgame_theme_glass">Kính lỏng</string>
+    <string name="boardgame_camera_mode_title">Góc nhìn</string>
+    <string name="boardgame_camera_2_5d">2.5D Chuẩn</string>
+    <string name="boardgame_camera_3d">3D Bàn cờ</string>
+    <string name="boardgame_render_engine_title">Kết xuất</string>
+    <string name="boardgame_render_gl">OpenGL 3D</string>
+    <string name="boardgame_render_2d">2D Cổ điển</string>
+    <string name="boardgame_face_to_face">Đối diện</string>
+    <string name="boardgame_live_moves">Nước đi</string>
+    <string name="boardgame_view_toggle">Đổi góc nhìn</string>
+    <string name="boardgame_theme_theme">Theo chủ đề</string>
+    <string name="boardgame_quick_style">Kiểu bàn cờ</string>
+    <string name="boardgame_camera_2d">2D Phẳng</string>
 </resources>
