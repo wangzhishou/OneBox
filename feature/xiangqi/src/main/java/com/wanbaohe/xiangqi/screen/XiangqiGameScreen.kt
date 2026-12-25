@@ -517,13 +517,13 @@ private fun GameBoardArea(
                         GameStatus.DRAW -> stringResource(R.string.xiangqi_game_over_draw)
                         else -> localizedResignResultText(state.winnerSide)
                     },
-                    restartLabel = stringResource(R.string.xiangqi_game_over_restart),
-                    reviewLabel = stringResource(R.string.xiangqi_game_over_review),
-                    backLabel = stringResource(R.string.xiangqi_game_over_back),
+                    restartLabel = stringResource(BoardGameR.string.boardgame_game_over_play_again),
+                    reviewLabel = stringResource(BoardGameR.string.boardgame_game_over_review),
+                    backLabel = stringResource(BoardGameR.string.boardgame_game_over_back),
                     onRestart = component::restart,
                     onReview = component::openAnalysis,
                     onBack = component.onGoBack,
-                    dismissLabel = stringResource(R.string.xiangqi_game_over_dismiss),
+                    dismissLabel = stringResource(BoardGameR.string.boardgame_close),
                     onDismiss = component::dismissGameOverOverlay,
                     emphasizeResult = state.status != GameStatus.DRAW,
                     resultColor = gameOverTitleColor(state.status, state.winnerSide),

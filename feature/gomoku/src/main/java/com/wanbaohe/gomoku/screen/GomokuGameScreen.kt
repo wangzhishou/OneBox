@@ -364,7 +364,7 @@ private fun GameContent(
             if (resultText.isNotBlank() && component.showGameOverOverlay) {
                 BoardGameOverOverlay(
                     resultTitle = resultText,
-                    restartLabel = stringResource(BoardGameR.string.boardgame_same_position),
+                    restartLabel = stringResource(BoardGameR.string.boardgame_game_over_play_again),
                     reviewLabel = stringResource(BoardGameR.string.boardgame_game_over_review),
                     backLabel = stringResource(BoardGameR.string.boardgame_game_over_back),
                     onRestart = component::restart,

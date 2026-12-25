@@ -95,7 +95,7 @@
     <string name="boardgame_resign_confirm_title">Desistir?</string>
     <string name="boardgame_resign_confirm_message">Você perderá esta partida. Deseja continuar?</string>
     <string name="boardgame_resume_action">Continuar</string>
-    <string name="boardgame_game_over_review">Ver replay</string>
+    <string name="boardgame_game_over_review">Revisar</string>
     <string name="boardgame_game_over_play_again">Jogar novamente</string>
     <string name="boardgame_game_over_back">Voltar</string>
     <string name="boardgame_confirm">Confirmar</string>

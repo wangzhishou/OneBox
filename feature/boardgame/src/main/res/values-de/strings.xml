@@ -95,7 +95,7 @@
     <string name="boardgame_resign_confirm_title">Aufgeben?</string>
     <string name="boardgame_resign_confirm_message">Sie verlieren dieses Spiel. Fortfahren?</string>
     <string name="boardgame_resume_action">Fortsetzen</string>
-    <string name="boardgame_game_over_review">Wiederholung ansehen</string>
+    <string name="boardgame_game_over_review">Analyse</string>
     <string name="boardgame_game_over_play_again">Erneut spielen</string>
     <string name="boardgame_game_over_back">Zurück</string>
     <string name="boardgame_confirm">Bestätigen</string>

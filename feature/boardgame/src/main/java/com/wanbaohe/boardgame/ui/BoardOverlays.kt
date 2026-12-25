@@ -26,37 +26,48 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexJustifyContent
-import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMedal
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.wanbaohe.boardgame.R
+import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
+import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.LocalPillButtonGlassStyle
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
@@ -105,8 +116,8 @@ fun BoxScope.BoardStartOverlay(
 }
 
 /**
- * 终局结算卡片：彻底移除原始 Emoji 与裸 M3 按钮，
- * 使用线性矢量徽章 + Dense 玻璃卡片 + OnePrimaryButton / OneSecondaryButton。
+ * 终局结算弹窗：复用 [BasicEnhancedAlertDialog] 触发全局背景虚化，卡片采用高清晰度磨砂/实底容器色，
+ * 右上角提供独立关闭图标按钮，底部操作区采用居中对称等宽排布且所有按钮前置线性图标。
  */
 @Composable
 fun BoxScope.BoardGameOverOverlay(
@@ -131,37 +142,67 @@ fun BoxScope.BoardGameOverOverlay(
     }
     val titleColor = when {
         resultColor != Color.Unspecified -> resultColor
-        emphasizeResult -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurface
+        emphasizeResult -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Box(
-        modifier = modifier
-            .matchParentSize()
-            .clip(BoardShape)
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.28f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { onDismiss?.invoke() },
-            ),
-        contentAlignment = Alignment.Center,
+    val cardShape = ThemeCorners(OneBoxDesignSystem.largeRadius)
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val useGlass = isOverlayGlassAvailable()
+    val closeContentDescription = dismissLabel.ifBlank { stringResource(R.string.boardgame_close) }
+
+    BasicEnhancedAlertDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        properties = DialogProperties(
+            dismissOnBackPress = onDismiss != null,
+            dismissOnClickOutside = onDismiss != null,
+        ),
     ) {
-        GlassSurface(
+        Box(
             modifier = Modifier
-                .padding(20.dp)
-                .widthIn(max = 310.dp),
-            shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
-            style = GlassStyle.Dense,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            borderWidth = 0.dp,
+                .widthIn(min = 296.dp, max = 360.dp)
+                .fillMaxWidth()
+                .clip(cardShape)
+                .then(
+                    if (useGlass) {
+                        Modifier.floatingPanelTint(cardShape, cardColor)
+                    } else {
+                        Modifier.background(cardColor, cardShape)
+                    }
+                ),
         ) {
+            if (onDismiss != null) {
+                GlassIconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 8.dp, end = 8.dp),
+                    style = GlassStyle.Regular,
+                    glassBorderWidth = 0.dp,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineClose,
+                        contentDescription = closeContentDescription,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+
             Column(
-                modifier = Modifier.padding(horizontal = 22.dp, vertical = 20.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 OneBoxLeadingIconBadge(
                     icon = badgeIcon,
+                    modifier = Modifier.size(48.dp),
                     containerColor = if (emphasizeResult) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
@@ -173,59 +214,97 @@ fun BoxScope.BoardGameOverOverlay(
                         MaterialTheme.colorScheme.onSecondaryContainer
                     },
                 )
+
                 Column(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
                         text = resultTitle,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                         color = titleColor,
                         textAlign = TextAlign.Center,
                     )
                     if (resultSubtitle.isNotBlank()) {
                         Text(
                             text = resultSubtitle,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
                     }
                 }
-                FlexBox(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    config = {
-                        wrap(FlexWrap.Wrap)
-                        justifyContent(FlexJustifyContent.End)
-                        columnGap(8.dp)
-                        rowGap(8.dp)
-                    },
-                ) {
-                    if (onDismiss != null && dismissLabel.isNotBlank()) {
-                        OneSecondaryButton(
-                            text = dismissLabel,
-                            leadingIcon = Icons.Outlined.LineClose,
-                            onClick = onDismiss,
-                        )
-                    }
-                    if (onBack != null && backLabel.isNotBlank()) {
-                        OneSecondaryButton(
-                            text = backLabel,
-                            onClick = onBack,
-                        )
-                    }
-                    OneSecondaryButton(
-                        text = reviewLabel,
-                        leadingIcon = Icons.Outlined.LineAnalytics,
-                        onClick = onReview,
+
+                val labelStyle = MaterialTheme.typography.labelLarge
+                val buttonAutoSize = remember(labelStyle.fontSize) {
+                    val maxSize = labelStyle.fontSize.takeIf { it.isSpecified } ?: 14.sp
+                    val minSize = 11.sp
+                    TextAutoSize.StepBased(
+                        minFontSize = if (maxSize > minSize) minSize else maxSize,
+                        maxFontSize = maxSize,
+                        stepSize = 0.5.sp,
                     )
-                    OnePrimaryButton(
-                        text = restartLabel,
-                        leadingIcon = Icons.Outlined.LineRestartAlt,
-                        onClick = onRestart,
-                    )
+                }
+                val hasBack = onBack != null && backLabel.isNotBlank()
+                CompositionLocalProvider(LocalPillButtonGlassStyle provides GlassStyle.Dense) {
+                    if (hasBack) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            OnePrimaryButton(
+                                text = restartLabel,
+                                leadingIcon = Icons.Outlined.LineRestartAlt,
+                                onClick = onRestart,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAutoSize = buttonAutoSize,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                OneSecondaryButton(
+                                    text = backLabel,
+                                    leadingIcon = Icons.Outlined.LineChevronLeft,
+                                    onClick = onBack!!,
+                                    modifier = Modifier.weight(1f),
+                                    textAutoSize = buttonAutoSize,
+                                )
+                                OneSecondaryButton(
+                                    text = reviewLabel,
+                                    leadingIcon = Icons.Outlined.LineAnalytics,
+                                    onClick = onReview,
+                                    modifier = Modifier.weight(1f),
+                                    textAutoSize = buttonAutoSize,
+                                )
+                            }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            OneSecondaryButton(
+                                text = reviewLabel,
+                                leadingIcon = Icons.Outlined.LineAnalytics,
+                                onClick = onReview,
+                                modifier = Modifier.weight(1f),
+                                textAutoSize = buttonAutoSize,
+                            )
+                            OnePrimaryButton(
+                                text = restartLabel,
+                                leadingIcon = Icons.Outlined.LineRestartAlt,
+                                onClick = onRestart,
+                                modifier = Modifier.weight(1f),
+                                textAutoSize = buttonAutoSize,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -243,15 +322,26 @@ fun BoxScope.BoardResultBadge(
     accentColor: Color = Color.Unspecified,
 ) {
     val contentColor = if (accentColor != Color.Unspecified) accentColor else MaterialTheme.colorScheme.onPrimaryContainer
-    GlassSurface(
+    val pillShape = ThemeCorners(999.dp)
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val useGlass = isOverlayGlassAvailable()
+    Surface(
         onClick = onClick,
         modifier = modifier
             .align(Alignment.TopCenter)
-            .padding(top = 10.dp),
-        shape = ThemeCorners(999.dp),
-        style = GlassStyle.Dense,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        borderWidth = 0.dp,
+            .padding(top = 10.dp)
+            .then(
+                if (useGlass) {
+                    Modifier.floatingPanelTint(pillShape, containerColor)
+                } else {
+                    Modifier
+                }
+            ),
+        shape = pillShape,
+        color = if (useGlass) Color.Transparent else containerColor,
+        contentColor = contentColor,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),

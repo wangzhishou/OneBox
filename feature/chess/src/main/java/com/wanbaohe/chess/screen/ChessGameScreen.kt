@@ -21,7 +21,6 @@ package com.wanbaohe.chess.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -382,8 +381,7 @@ private fun ChessGameContent(
             }
         } else null,
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val compactHeight = maxHeight < 340.dp
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Box(contentAlignment = Alignment.Center) {
                 ChessBoard(
                     boardState = state.boardState,
@@ -406,10 +404,7 @@ private fun ChessGameContent(
                     ),
                     onStart = component::start,
                 )
-                if (compactHeight && state.status.isFinished() && component.showGameOverOverlay) {
-                    CompactGameOverDialog(component, state)
-                }
-                if (!compactHeight && state.status.isFinished() && component.showGameOverOverlay) BoardGameOverOverlay(
+                if (state.status.isFinished() && component.showGameOverOverlay) BoardGameOverOverlay(
                     resultTitle = localizedGameResultText(state.status),
                     resultSubtitle = stringResource(
                         when (state.status) {
@@ -421,13 +416,13 @@ private fun ChessGameContent(
                     ),
                     emphasizeResult = state.status != GameStatus.DRAW,
                     resultColor = gameOverTitleColor(state.status, state.winnerSide),
-                    restartLabel = stringResource(R.string.chess_game_over_play_again),
-                    reviewLabel = stringResource(R.string.chess_game_over_review),
-                    backLabel = stringResource(R.string.chess_game_over_back),
+                    restartLabel = stringResource(BoardGameR.string.boardgame_game_over_play_again),
+                    reviewLabel = stringResource(BoardGameR.string.boardgame_game_over_review),
+                    backLabel = stringResource(BoardGameR.string.boardgame_game_over_back),
                     onRestart = component::restart,
                     onReview = component::openAnalysis,
                     onBack = component.onGoBack,
-                    dismissLabel = stringResource(R.string.chess_setup_return),
+                    dismissLabel = stringResource(BoardGameR.string.boardgame_close),
                     onDismiss = component::dismissGameOverOverlay,
                 )
                 if (state.status.isFinished() && !component.showGameOverOverlay) {
@@ -538,27 +533,6 @@ private fun gameOverTitleColor(status: GameStatus, winnerSide: String): Color {
     }
 }
 
-@Composable
-private fun CompactGameOverDialog(component: ChessGameComponent, state: ChessGameUiState) {
-    EnhancedAlertDialog(
-        visible = true,
-        onDismissRequest = component::dismissGameOverOverlay,
-        // 与竖屏的 BoardGameOverOverlay 卡片同底:弹层要实色,别让棋盘透上来
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        title = { Text(localizedGameResultText(state.status), color = gameOverTitleColor(state.status, state.winnerSide)) },
-        text = {
-            TextButton(onClick = component::restart, modifier = Modifier.fillMaxWidth(), colors = accentTextButtonColors()) {
-                Text(stringResource(R.string.chess_game_over_play_again), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = component::openAnalysis, colors = accentTextButtonColors()) { Text(stringResource(R.string.chess_game_over_review)) }
-        },
-        dismissButton = {
-            TextButton(onClick = component::dismissGameOverOverlay, colors = accentTextButtonColors()) { Text(stringResource(R.string.chess_setup_return)) }
-        },
-    )
-}
 
 @Composable
 private fun GameActions(component: ChessGameComponent, onExport: () -> Unit) {

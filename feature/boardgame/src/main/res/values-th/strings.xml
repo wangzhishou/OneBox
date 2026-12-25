@@ -76,7 +76,7 @@
     <string name="boardgame_resign_confirm_title">ยอมแพ้?</string>
     <string name="boardgame_resign_confirm_message">หากยอมแพ้จะถือว่าแพ้ในเกมนี้ ยืนยันการยอมแพ้หรือไม่?</string>
     <string name="boardgame_resume_action">ดำเนินการต่อ</string>
-    <string name="boardgame_game_over_review">ทบทวนเกม</string>
+    <string name="boardgame_game_over_review">ทบทวน</string>
     <string name="boardgame_game_over_play_again">เล่นอีกเกม</string>
     <string name="boardgame_game_over_back">กลับ</string>
     <string name="boardgame_confirm">ยืนยัน</string>
