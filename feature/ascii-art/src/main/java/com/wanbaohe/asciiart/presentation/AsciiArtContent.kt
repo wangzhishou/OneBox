@@ -327,7 +327,7 @@ fun AsciiArtContent(
                                 onTabClick = { tabId ->
                                     activeBottomTab = if (activeBottomTab == tabId) null else tabId
                                 },
-                                maxPanelHeight = 250.dp,
+                                maxPanelHeight = 272.dp,
                                 navigationBarsPadding = true,
                                 trailingAction = {
                                     Row(
@@ -368,7 +368,7 @@ fun AsciiArtContent(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .heightIn(max = 250.dp)
+                                            .heightIn(max = 268.dp)
                                             .verticalScroll(rememberScrollState())
                                     ) {
                                         AsciiArtControls(
