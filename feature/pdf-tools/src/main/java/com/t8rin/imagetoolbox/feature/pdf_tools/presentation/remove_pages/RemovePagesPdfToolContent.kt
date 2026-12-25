@@ -60,6 +60,7 @@ fun RemovePagesPdfToolContent(
         canShowScreenData = component.uri != null,
         title = stringResource(R.string.remove_pages_pdf),
         canSave = component.pagesToDelete.size < pagesCount,
+        controlsScrollable = false,
         controls = {
             component.uri?.let {
                 PdfPreviewItem(

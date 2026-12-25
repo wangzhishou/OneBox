@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">結合と分割</string>
+    <string name="ui_pdf_stage_group_page_layout">ページ調整</string>
+    <string name="ui_pdf_stage_group_security_signature">セキュリティと署名</string>
+    <string name="ui_pdf_stage_group_convert_export">変換と書き出し</string>
+    <string name="ui_pdf_stage_select_all">すべて選択</string>
+    <string name="ui_pdf_stage_rotate_all">すべて回転</string>
+    <string name="ui_pdf_stage_paper_sound">ページめくり音</string>
+</resources>

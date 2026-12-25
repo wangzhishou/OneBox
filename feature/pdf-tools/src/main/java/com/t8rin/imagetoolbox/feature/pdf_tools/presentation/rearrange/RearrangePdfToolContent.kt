@@ -75,6 +75,7 @@ fun RearrangePdfToolContent(
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
         title = stringResource(R.string.rearrange_pdf),
+        controlsScrollable = false,
         controls = {
             component.uri?.let {
                 PdfPreviewItem(

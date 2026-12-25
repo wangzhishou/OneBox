@@ -26,25 +26,44 @@
 package com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlexAlignItems
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
-import com.t8rin.imagetoolbox.core.resources.Icons
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,25 +72,42 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.wanbaohe.core.ui.utils.content_pickers.ResultLauncher
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
-import com.wanbaohe.core.ui.widget.AdaptiveLayoutScreen
-import com.wanbaohe.core.ui.widget.buttons.BottomButtonsBlock
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.dialogs.ExitBackHandler
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.PasswordRequestDialog
+import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
+import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
+import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
 import com.wanbaohe.core.ui.widget.image.FileNotPickedWidget
 import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.text.TopAppBarTitle
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
+import com.wanbaohe.pdftools.audio.PaperFlipSoundHost
+
+private const val PDF_TAB_OPTIONS = "pdf_options"
 
 @Composable
 internal fun BasePdfToolContent(
@@ -85,14 +121,14 @@ internal fun BasePdfToolContent(
     imagePreview: @Composable () -> Unit = {},
     placeImagePreview: Boolean = false,
     showImagePreviewAsStickyHeader: Boolean = false,
-    controls: (@Composable ColumnScope.(LazyListState) -> Unit)?,
+    controls: (@Composable ColumnScope.(LazyListState) -> Unit)? = null,
     canSave: Boolean = true,
     canShare: Boolean = canSave,
     onFilledPassword: () -> Unit = {},
     forceImagePreviewToMax: Boolean = false,
     placeControlsSeparately: Boolean = false,
     addHorizontalCutoutPaddingIfNoPreview: Boolean = placeImagePreview && showImagePreviewAsStickyHeader,
-    secondaryButtonIcon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen,
+    secondaryButtonIcon: ImageVector = Icons.Outlined.LineFileOpen,
     secondaryButtonText: String = stringResource(R.string.pick_file),
     noDataText: String = stringResource(R.string.pick_file_to_start),
     onPrimaryButtonClick: (() -> Unit)? = null,
@@ -100,18 +136,20 @@ internal fun BasePdfToolContent(
     drawBottomShadow: Boolean = true,
     shareDialogTitle: String = "PDF",
     shareDialogIcon: ImageVector = Icons.Outlined.LinePdf,
-    noDataOverlay: (@Composable () -> Unit)? = null
+    noDataOverlay: (@Composable () -> Unit)? = null,
+    controlsScrollable: Boolean = true,
+    primaryButtonText: String = stringResource(R.string.save),
+    primaryButtonIcon: ImageVector = Icons.Outlined.LineSave,
 ) {
+    PaperFlipSoundHost()
+
     val saveLauncher = rememberFileCreator(
         mimeType = component.mimeType,
         onSuccess = component::saveTo
     )
 
     var showExitDialog by rememberSaveable { mutableStateOf(false) }
-
-    val isPortrait by isPortraitOrientationAsState()
-
-    val onBack = {
+    val onBack: () -> Unit = {
         if (component.haveChanges) showExitDialog = true
         else component.onGoBack()
     }
@@ -122,33 +160,34 @@ internal fun BasePdfToolContent(
     )
 
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-
     LaunchedEffect(component) {
-        snapshotFlow { isRtl }
-            .collect { component.updateIsRtl(it) }
+        snapshotFlow { isRtl }.collect { component.updateIsRtl(it) }
     }
 
-    AdaptiveLayoutScreen(
-        shouldDisableBackHandler = !component.haveChanges,
-        placeImagePreview = placeImagePreview,
-        addHorizontalCutoutPaddingIfNoPreview = addHorizontalCutoutPaddingIfNoPreview,
-        showImagePreviewAsStickyHeader = showImagePreviewAsStickyHeader,
-        title = {
-            TopAppBarTitle(
-                title = title,
-                input = null,
-                isLoading = component.isImageLoading,
-                size = null
-            )
-        },
-        forceImagePreviewToMax = forceImagePreviewToMax,
-        placeControlsSeparately = placeControlsSeparately,
-        onGoBack = onBack,
-        actions = {
-            var editSheetData by remember {
-                mutableStateOf(listOf<Uri>())
-            }
+    val immersiveModeState = rememberImmersiveModeState()
+    val listState = rememberLazyListState()
+    val controlsScrollState = rememberScrollState()
+    var editSheetData by remember { mutableStateOf(emptyList<Uri>()) }
 
+    val hasPreviewStage = canShowScreenData && placeImagePreview
+    val hasBottomPanelControls = hasPreviewStage && controls != null
+    val showBottomChrome = canShowScreenData && hasBottomPanelControls
+    val showWorkspaceChrome = canShowScreenData && !hasPreviewStage
+
+    val optionsLabel = stringResource(R.string.options)
+    val bottomTabs = remember(optionsLabel) {
+        listOf(GlassEditorTab(id = PDF_TAB_OPTIONS, label = optionsLabel, icon = Icons.Outlined.LineTune))
+    }
+    var activeBottomTab by rememberSaveable { mutableStateOf<String?>(PDF_TAB_OPTIONS) }
+    var floatingBarExpanded by rememberSaveable { mutableStateOf(true) }
+
+    val closeLabel = stringResource(R.string.close)
+    val primaryClick: () -> Unit = onPrimaryButtonClick ?: {
+        saveLauncher.make(component.createTargetFilename())
+    }
+
+    val shareButton: @Composable () -> Unit = {
+        if (canShowScreenData && canShare) {
             ShareButton(
                 enabled = canShare,
                 onShare = {
@@ -159,92 +198,293 @@ internal fun BasePdfToolContent(
                 },
                 onEdit = {
                     component.prepareForSharing(
-                        onSuccess = {
-                            editSheetData = it
-                        },
+                        onSuccess = { editSheetData = it },
                         onFailure = AppToastHost::showFailureToast
                     )
                 },
                 dialogTitle = shareDialogTitle,
                 dialogIcon = shareDialogIcon
             )
+        }
+    }
 
-            ProcessImagesPreferenceSheet(
-                uris = editSheetData,
-                visible = editSheetData.isNotEmpty(),
-                onDismiss = {
-                    editSheetData = emptyList()
-                },
-                extraDataType = component.extraDataType,
-                onNavigate = component.onNavigate
+    val primaryTrailingAction: @Composable () -> Unit = {
+        if (canSave || controls != null) {
+            PdfExportButtons(
+                primaryButtonText = primaryButtonText,
+                primaryButtonIcon = primaryButtonIcon,
+                secondaryButtonText = secondaryButtonText,
+                secondaryButtonIcon = secondaryButtonIcon,
+                canSave = canSave,
+                showSave = controls != null,
+                onSave = primaryClick,
+                onPickFile = contentPicker::launch,
             )
+        } else {
+            OnePrimaryButton(
+                text = secondaryButtonText.ifBlank { stringResource(R.string.pick_file) },
+                leadingIcon = secondaryButtonIcon,
+                onClick = contentPicker::launch,
+            )
+        }
+    }
 
-            actions()
-        },
-        topAppBarPersistentActions = {
-            if (!canShowScreenData) {
-                TopAppBarEmoji()
-            } else {
-                topAppBarPersistentActions()
-            }
-        },
-        imagePreview = imagePreview,
-        controls = controls?.let {
-            {
-                Column(
-                    modifier = if (!placeImagePreview && !isPortrait) {
-                        Modifier.windowInsetsPadding(
-                            WindowInsets.displayCutout.only(WindowInsetsSides.Start)
+    Box(modifier = Modifier.fillMaxSize()) {
+        BaseScreen(
+            title = {
+                TopAppBarTitle(
+                    title = title,
+                    input = null,
+                    isLoading = component.isImageLoading,
+                    size = null
+                )
+            },
+            onGoBack = onBack,
+            type = EnhancedTopAppBarType.Center,
+            showNavigationBarsPadding = false,
+            isShowDefaultActions = false,
+            isBackHandler = false,
+            consumeImeInsets = true,
+            immersiveModeState = immersiveModeState,
+            actions = {
+                if (canShowScreenData) {
+                    topAppBarPersistentActions()
+                    shareButton()
+                    actions()
+                } else {
+                    TopAppBarEmoji()
+                }
+            },
+            bottomBar = {
+                if (immersiveModeState.isUiVisible) {
+                    when {
+                        !canShowScreenData -> GlassEditorBottomChrome(
+                            tabs = emptyList(),
+                            activeTabId = null,
+                            onTabClick = {},
+                            trailingAction = {
+                                OnePrimaryButton(
+                                    text = secondaryButtonText.ifBlank { stringResource(R.string.pick_file) },
+                                    leadingIcon = secondaryButtonIcon,
+                                    onClick = contentPicker::launch,
+                                )
+                            },
+                            panelContent = null,
                         )
-                    } else {
-                        Modifier
-                    },
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    controls(this, it)
+
+                        showWorkspaceChrome -> GlassEditorBottomChrome(
+                            tabs = emptyList(),
+                            activeTabId = null,
+                            onTabClick = {},
+                            trailingAction = {
+                                PdfExportButtons(
+                                    primaryButtonText = primaryButtonText,
+                                    primaryButtonIcon = primaryButtonIcon,
+                                    secondaryButtonText = secondaryButtonText,
+                                    secondaryButtonIcon = secondaryButtonIcon,
+                                    canSave = canSave,
+                                    showSave = controls != null,
+                                    onSave = primaryClick,
+                                    onPickFile = contentPicker::launch,
+                                )
+                            },
+                            panelContent = null,
+                        )
+
+                        hasBottomPanelControls -> BoxWithConstraints {
+                            if (maxWidth < 840.dp) {
+                                GlassEditorBottomChrome(
+                                    tabs = bottomTabs,
+                                    activeTabId = activeBottomTab,
+                                    onTabClick = { tabId ->
+                                        activeBottomTab = if (activeBottomTab == tabId) null else tabId
+                                    },
+                                    maxPanelHeight = 290.dp,
+                                    trailingAction = {
+                                        PdfExportButtons(
+                                            primaryButtonText = primaryButtonText,
+                                            primaryButtonIcon = primaryButtonIcon,
+                                            secondaryButtonText = secondaryButtonText,
+                                            secondaryButtonIcon = secondaryButtonIcon,
+                                            canSave = canSave,
+                                            showSave = true,
+                                            onSave = primaryClick,
+                                            onPickFile = contentPicker::launch,
+                                        )
+                                    },
+                                    panelContent = { tabId ->
+                                        if (tabId == PDF_TAB_OPTIONS) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .verticalScroll(controlsScrollState),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                controls(this, listState)
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                val isWideTwoPane = hasBottomPanelControls && maxWidth >= 840.dp
+                val isBottomChromeConsumingNav = immersiveModeState.isUiVisible && (
+                    !canShowScreenData || showWorkspaceChrome || (hasBottomPanelControls && !isWideTwoPane)
+                )
+
+                when {
+                    !canShowScreenData -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            FileNotPickedWidget(
+                                text = noDataText,
+                                onPickFile = contentPicker::launch
+                            )
+                        }
+                    }
+
+                    isWideTwoPane -> {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .navigationBarsPadding(),
+                        ) {
+                            PdfPreviewStage(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                                onStageBlankTap = { immersiveModeState.toggle() },
+                                showFloatingBar = immersiveModeState.isUiVisible,
+                                floatingBarExpanded = floatingBarExpanded,
+                                onFloatingBarExpandedChange = { floatingBarExpanded = it },
+                                expandDescription = secondaryButtonText,
+                                collapseDescription = closeLabel,
+                                secondaryButtonIcon = secondaryButtonIcon,
+                                onPickFile = contentPicker::launch,
+                                imagePreview = imagePreview,
+                            )
+                            GlassSurface(
+                                modifier = Modifier
+                                    .width(360.dp)
+                                    .fillMaxHeight()
+                                    .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                                shape = ShapeDefaults.large,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                style = GlassStyle.Regular,
+                                borderWidth = 0.dp,
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .verticalScroll(controlsScrollState)
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    controls(this, listState)
+                                    primaryTrailingAction()
+                                }
+                            }
+                        }
+                    }
+
+                    hasPreviewStage -> {
+                        PdfPreviewStage(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier)
+                                .then(if (!immersiveModeState.isUiVisible) Modifier.statusBarsPadding() else Modifier),
+                            onStageBlankTap = {
+                                if (hasBottomPanelControls && activeBottomTab != null) {
+                                    activeBottomTab = null
+                                } else {
+                                    immersiveModeState.toggle()
+                                }
+                            },
+                            showFloatingBar = immersiveModeState.isUiVisible,
+                            floatingBarExpanded = floatingBarExpanded,
+                            onFloatingBarExpandedChange = { floatingBarExpanded = it },
+                            expandDescription = secondaryButtonText,
+                            collapseDescription = closeLabel,
+                            secondaryButtonIcon = secondaryButtonIcon,
+                            onPickFile = contentPicker::launch,
+                            imagePreview = imagePreview,
+                        )
+                    }
+
+                    else -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (controlsScrollable) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxWidth()
+                                        .widthIn(max = 680.dp)
+                                        .verticalScroll(controlsScrollState),
+                                    verticalArrangement = Arrangement.Center,
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    controls?.invoke(this, listState)
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxWidth(),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.fillMaxSize(),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        controls?.invoke(this, listState)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
-        },
-        buttons = { actions ->
-            BottomButtonsBlock(
-                isNoData = !canShowScreenData,
-                isPrimaryButtonVisible = canSave,
-                secondaryButtonIcon = secondaryButtonIcon,
-                secondaryButtonText = secondaryButtonText,
-                onSecondaryButtonClick = contentPicker::launch,
-                onPrimaryButtonClick = onPrimaryButtonClick ?: {
-                    saveLauncher.make(component.createTargetFilename())
-                },
-                onPrimaryButtonLongClick = onPrimaryButtonLongClick,
-                actions = {
-                    if (isPortrait) actions()
-                },
-                enableHorizontalStroke = drawBottomShadow
-            )
-        },
-        noDataControls = {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                FileNotPickedWidget(
-                    text = noDataText,
-                    onPickFile = contentPicker::launch
-                )
-                noDataOverlay?.invoke()
-            }
-        },
-        portraitTopPadding = 20.dp,
-        canShowScreenData = canShowScreenData
-    )
+        }
+
+        noDataOverlay?.invoke()
+
+        ProcessImagesPreferenceSheet(
+            uris = editSheetData,
+            visible = editSheetData.isNotEmpty(),
+            onDismiss = { editSheetData = emptyList() },
+            extraDataType = component.extraDataType,
+            onNavigate = component.onNavigate
+        )
+    }
 
     LoadingDialog(
         visible = component.isSaving,
         onCancelLoading = component::cancelSaving
     )
 
+    BackHandler(enabled = immersiveModeState.isImmersive) {
+        immersiveModeState.exitImmersive()
+    }
     ExitBackHandler(
-        enabled = component.haveChanges,
+        enabled = component.haveChanges && !immersiveModeState.isImmersive,
         onBack = onBack
     )
 
@@ -265,4 +505,112 @@ internal fun BasePdfToolContent(
             onFilledPassword()
         }
     )
+}
+
+@Composable
+private fun PdfPreviewStage(
+    onStageBlankTap: () -> Unit,
+    showFloatingBar: Boolean,
+    floatingBarExpanded: Boolean,
+    onFloatingBarExpandedChange: (Boolean) -> Unit,
+    expandDescription: String,
+    collapseDescription: String,
+    secondaryButtonIcon: ImageVector,
+    onPickFile: () -> Unit,
+    imagePreview: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = if (showFloatingBar) 48.dp else 4.dp,
+                    bottom = 4.dp,
+                    start = 4.dp,
+                    end = 4.dp,
+                )
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onStageBlankTap,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            imagePreview()
+        }
+
+        if (showFloatingBar) {
+            CollapsibleFloatingBar(
+                expanded = floatingBarExpanded,
+                onExpandedChange = onFloatingBarExpandedChange,
+                expandContentDescription = expandDescription,
+                collapseContentDescription = collapseDescription,
+                collapsedIcon = secondaryButtonIcon,
+                collapseIcon = Icons.Outlined.LineKeyboardArrowUp,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 4.dp),
+            ) {
+                EnhancedIconButton(
+                    onClick = onPickFile,
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Icon(
+                        imageVector = secondaryButtonIcon,
+                        contentDescription = expandDescription,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PdfExportButtons(
+    primaryButtonText: String,
+    primaryButtonIcon: ImageVector,
+    secondaryButtonText: String,
+    secondaryButtonIcon: ImageVector,
+    canSave: Boolean,
+    showSave: Boolean,
+    onSave: () -> Unit,
+    onPickFile: () -> Unit,
+) {
+    val safeSecondaryText = secondaryButtonText.ifBlank { stringResource(R.string.pick_file) }
+    val autoSize = TextAutoSize.StepBased(
+        minFontSize = 10.sp,
+        maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+        stepSize = 0.5.sp,
+    )
+    FlexBox(
+        config = FlexBoxConfig {
+            wrap(FlexWrap.Wrap)
+            justifyContent(FlexJustifyContent.End)
+            alignItems(FlexAlignItems.Center)
+            columnGap(8.dp)
+            rowGap(6.dp)
+        },
+    ) {
+        if (showSave) {
+            OneSecondaryButton(
+                text = safeSecondaryText,
+                onClick = onPickFile,
+                leadingIcon = secondaryButtonIcon,
+                textAutoSize = autoSize,
+            )
+            OnePrimaryButton(
+                text = primaryButtonText.ifBlank { stringResource(R.string.save) },
+                onClick = onSave,
+                enabled = canSave,
+                leadingIcon = primaryButtonIcon,
+                textAutoSize = autoSize,
+            )
+        }
+    }
 }

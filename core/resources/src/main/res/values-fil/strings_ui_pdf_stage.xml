@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">Pagsama at paghahati</string>
+    <string name="ui_pdf_stage_group_page_layout">Ayos ng pahina</string>
+    <string name="ui_pdf_stage_group_security_signature">Seguridad at lagda</string>
+    <string name="ui_pdf_stage_group_convert_export">I-convert at i-export</string>
+    <string name="ui_pdf_stage_select_all">Piliin lahat</string>
+    <string name="ui_pdf_stage_rotate_all">I-rotate lahat</string>
+    <string name="ui_pdf_stage_paper_sound">Tunog ng pahina</string>
+</resources>

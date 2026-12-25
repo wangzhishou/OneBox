@@ -65,6 +65,7 @@ fun RotatePdfToolContent(
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
         title = stringResource(R.string.rotate_pdf),
+        controlsScrollable = false,
         controls = {
             component.uri?.let {
                 PdfPreviewItem(

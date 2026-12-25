@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">รวมและแยก</string>
+    <string name="ui_pdf_stage_group_page_layout">การจัดวางหน้า</string>
+    <string name="ui_pdf_stage_group_security_signature">ความปลอดภัยและลายเซ็น</string>
+    <string name="ui_pdf_stage_group_convert_export">แปลงและส่งออก</string>
+    <string name="ui_pdf_stage_select_all">เลือกทั้งหมด</string>
+    <string name="ui_pdf_stage_rotate_all">หมุนทั้งหมด</string>
+    <string name="ui_pdf_stage_paper_sound">เสียงพลิกหน้า</string>
+</resources>

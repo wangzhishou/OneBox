@@ -26,66 +26,57 @@
 package com.t8rin.imagetoolbox.feature.pdf_tools.presentation.rotate.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.AutoMode
-import com.t8rin.imagetoolbox.core.resources.icons.Restore
-import com.t8rin.imagetoolbox.core.resources.icons.RotateRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.wanbaohe.core.ui.utils.animation.lessSpringySpec
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.enhancedFlingBehavior
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
-import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
-import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
+import com.wanbaohe.pdftools.ui.DEFAULT_PDF_ASPECT_RATIO
+import com.wanbaohe.pdftools.ui.PdfGridActionChip
+import com.wanbaohe.pdftools.ui.PdfPageGridScaffold
+import com.wanbaohe.pdftools.ui.PdfPageNumberBadge
+import com.wanbaohe.pdftools.ui.pdfGridContentPadding
 
 @Composable
 internal fun PdfPagesRotationGrid(
     pages: List<Any>,
-    modifier: Modifier = Modifier
-        .container(
-            shape = ShapeDefaults.extraLarge,
-            clip = false
-        ),
+    modifier: Modifier = Modifier,
     onAutoClick: () -> Unit,
     onRotateAll: () -> Unit,
     onClearAll: () -> Unit,
@@ -94,170 +85,143 @@ internal fun PdfPagesRotationGrid(
     title: String = stringResource(R.string.pages),
     coerceHeight: Boolean = true
 ) {
-    Column(
-        modifier = modifier
-            .then(
-                if (coerceHeight) {
-                    Modifier
-                        .heightIn(
-                            max = LocalWindowInfo.current.containerDpSize.height * 0.7f
-                        )
-                } else {
-                    Modifier
-                }
-            ),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier
-                .padding(
-                    top = 16.dp,
-                    bottom = 8.dp,
-                    start = 16.dp,
-                    end = 8.dp
-                )
-        ) {
-            Text(
-                fontWeight = FontWeight.Medium,
-                text = title,
-                modifier = Modifier.weight(1f),
-                fontSize = 18.sp,
-            )
-            Spacer(Modifier.width(16.dp))
-
-            EnhancedButton(
+    PdfPageGridScaffold(
+        title = title,
+        pageCount = pages.size,
+        modifier = modifier.then(
+            if (coerceHeight) {
+                Modifier.heightIn(max = LocalWindowInfo.current.containerDpSize.height * 0.82f)
+            } else {
+                Modifier
+            }
+        ),
+        actions = {
+            PdfGridActionChip(
+                text = stringResource(R.string.auto),
+                icon = Icons.Outlined.LineAutoFix,
+                contentDescription = stringResource(R.string.auto),
                 onClick = onAutoClick,
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .height(30.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoMode,
-                        contentDescription = "auto",
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.auto))
-                }
-            }
-
-            EnhancedButton(
+            )
+            PdfGridActionChip(
+                text = stringResource(R.string.all),
+                icon = Icons.Outlined.LineRotateRight,
+                contentDescription = stringResource(R.string.ui_pdf_stage_rotate_all),
                 onClick = onRotateAll,
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .height(30.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateRight,
-                        contentDescription = "Rotate 90",
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.all))
-                }
-            }
-
-            EnhancedButton(
+            )
+            PdfGridActionChip(
+                text = stringResource(R.string.reset),
+                icon = Icons.Outlined.LineUndo,
+                contentDescription = stringResource(R.string.restore),
                 onClick = onClearAll,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
-                modifier = Modifier
-                    .padding(start = 8.dp, end = 8.dp)
-                    .height(30.dp),
-            ) {
-                Row {
-                    Icon(
-                        imageVector = Icons.Rounded.Restore,
-                        contentDescription = "Restore",
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.reset))
-                }
-            }
-        }
-        Box(modifier = Modifier.weight(1f, false)) {
-            val listState = rememberLazyGridState()
-            LazyVerticalGrid(
-                state = listState,
-                modifier = Modifier
-                    .fadingEdges(
-                        scrollableState = listState,
-                        isVertical = true
-                    )
-                    .animateContentSizeNoClip(),
-                contentPadding = PaddingValues(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                flingBehavior = enhancedFlingBehavior(),
-                columns = GridCells.Adaptive(minSize = 150.dp)
-            ) {
-                itemsIndexed(
-                    items = pages,
-                    key = { _, uri -> uri.toString() + uri.hashCode() }
-                ) { index, uri ->
-                    Box(
+            )
+        },
+    ) { columns ->
+        val listState = rememberLazyGridState()
+        LazyVerticalGrid(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .fadingEdges(scrollableState = listState, isVertical = true),
+            contentPadding = pdfGridContentPadding(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            flingBehavior = enhancedFlingBehavior(),
+            columns = GridCells.Fixed(columns),
+        ) {
+            itemsIndexed(
+                items = pages,
+                key = { _, uri -> uri.toString() + uri.hashCode() },
+                contentType = { _, _ -> "pdf_rotation_page" },
+            ) { index, uri ->
+                var aspect by remember(uri) { mutableFloatStateOf(DEFAULT_PDF_ASPECT_RATIO) }
+                val targetRotation = ((rotations.getOrNull(index) ?: 0) % 360 + 360) % 360
+                val animatedAngle by animateFloatAsState(
+                    targetValue = rotations.getOrNull(index)?.toFloat() ?: 0f,
+                    animationSpec = lessSpringySpec(),
+                    label = "pageRotationAngle",
+                )
+                GlassSurface(
+                    style = if (targetRotation != 0) GlassStyle.Thick else GlassStyle.Regular,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = ShapeDefaults.large,
+                    borderWidth = 0.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(aspect)
+                        .hapticsClickable { onRotateAt(index) },
+                ) {
+                    BoxWithConstraints(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(1f)
-                            .container(
-                                color = MaterialTheme.colorScheme.surface,
-                                resultPadding = 8.dp
-                            )
-                            .container(
-                                shape = ShapeDefaults.small,
-                                color = Color.Transparent,
-                                resultPadding = 0.dp
-                            )
-                            .hapticsClickable {
-                                onRotateAt(index)
-                            }
+                            .fillMaxSize()
+                            .padding(6.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
+                        val quarterTurn = targetRotation % 180 != 0
+                        val fitWidth = if (quarterTurn) {
+                            minOf(maxHeight, maxWidth * aspect)
+                        } else {
+                            minOf(maxWidth, maxHeight * aspect)
+                        }
+                        val fitHeight = fitWidth / aspect
                         Picture(
                             model = uri,
                             modifier = Modifier
-                                .fillMaxSize()
-                                .transparencyChecker()
-                                .rotate(
-                                    animateFloatAsState(
-                                        targetValue = rotations.getOrNull(index)?.toFloat() ?: 0f,
-                                        animationSpec = lessSpringySpec()
-                                    ).value
-                                ),
+                                .size(width = fitWidth, height = fitHeight)
+                                .align(Alignment.Center)
+                                .rotate(animatedAngle),
                             showTransparencyChecker = false,
-                            shape = RectangleShape,
-                            contentScale = ContentScale.Inside
+                            contentScale = ContentScale.Fit,
+                            onSuccess = { success ->
+                                val image = success.result.image
+                                if (image.height > 0) {
+                                    aspect = (image.width.toFloat() / image.height)
+                                        .coerceIn(0.4f, 2.5f)
+                                }
+                            },
                         )
-                        Box(
+                        PdfPageNumberBadge(
+                            pageNumber = index + 1,
                             modifier = Modifier
-                                .matchParentSize()
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceContainerLow.copy(0.6f)
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "${index + 1}",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold
+                                .align(Alignment.TopStart)
+                                .padding(2.dp),
+                        )
+                        if (targetRotation != 0) {
+                            PdfRotationDegreeBadge(
+                                degrees = targetRotation,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(2.dp),
                             )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PdfRotationDegreeBadge(
+    degrees: Int,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .glassBackground(
+                style = GlassStyle.Thick,
+                shape = ShapeDefaults.circle,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                borderWidth = 0.dp,
+            )
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "${degrees}°",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
     }
 }

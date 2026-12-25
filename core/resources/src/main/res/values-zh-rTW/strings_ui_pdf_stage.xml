@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">合併與拆分</string>
+    <string name="ui_pdf_stage_group_page_layout">頁面調整</string>
+    <string name="ui_pdf_stage_group_security_signature">安全與簽章</string>
+    <string name="ui_pdf_stage_group_convert_export">轉換與匯出</string>
+    <string name="ui_pdf_stage_select_all">全選</string>
+    <string name="ui_pdf_stage_rotate_all">全部旋轉</string>
+    <string name="ui_pdf_stage_paper_sound">翻紙音效</string>
+</resources>

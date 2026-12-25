@@ -28,8 +28,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import com.t8rin.imagetoolbox.core.resources.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,16 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
-import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.t8rin.imagetoolbox.feature.pdf_tools.data.utils.canUseNewPdfFully
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
@@ -62,8 +57,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 @Composable
 fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
-    val isPortrait by isPortraitOrientationAsState()
-
     var isSearching by remember(component.uri) {
         mutableStateOf(false)
     }
@@ -91,9 +84,8 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
         title = component.uri?.let {
             rememberFilename(it)
         }.orEmpty().ifEmpty { stringResource(R.string.preview_pdf) },
-        actions = {},
         forceImagePreviewToMax = component.uri != null,
-        placeControlsSeparately = true,
+        placeImagePreview = true,
         canShare = true,
         canSave = false,
         topAppBarPersistentActions = {
@@ -110,19 +102,17 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
                 }
             }
         },
-        drawBottomShadow = !isSearching,
-        controls = {
+        imagePreview = {
             if (rememberPdfPages(component.uri).value > 0) {
                 PdfViewer(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(bottom = if (isPortrait) 104.dp else 0.dp),
+                    modifier = Modifier.fillMaxSize(),
                     uri = component.uri,
                     contentPadding = PaddingValues(),
                     isSearching = isSearching
                 )
             }
         },
+        controls = null,
         onFilledPassword = {
             component.setUri(component.uri)
         },

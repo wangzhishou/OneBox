@@ -56,6 +56,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
 import com.wanbaohe.core.ui.theme.takeColorFromScheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedBadge
 import com.wanbaohe.core.ui.widget.modifier.detectSwipes
+import com.wanbaohe.pdftools.audio.PaperFlipSound
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 
 @Composable
@@ -78,9 +79,11 @@ internal fun PageSwitcher(
                 key = indices,
                 onSwipeLeft = {
                     page = indices.rightFrom(page)
+                    if (pageCount > 1) PaperFlipSound.play()
                 },
                 onSwipeRight = {
                     page = indices.leftFrom(page)
+                    if (pageCount > 1) PaperFlipSound.play()
                 }
             ),
         verticalArrangement = Arrangement.Center,

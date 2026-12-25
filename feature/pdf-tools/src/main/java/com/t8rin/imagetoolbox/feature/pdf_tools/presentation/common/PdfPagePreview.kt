@@ -52,6 +52,7 @@ import com.t8rin.imagetoolbox.core.utils.makeLog
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.image.BadImageWidget
+import com.wanbaohe.pdftools.ui.PaperFanBackdrop
 import kotlin.math.roundToInt
 
 @Composable
@@ -67,7 +68,7 @@ internal fun PdfPagePreview(
         pageCount = pageCount,
         activePages = activePages,
     ) { page ->
-        var aspectRatio by rememberSaveable { mutableFloatStateOf(0.72f) }
+        var aspectRatio by rememberSaveable { mutableFloatStateOf(1f / 1.414f) }
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,6 +76,10 @@ internal fun PdfPagePreview(
                 .aspectRatio(aspectRatio),
             contentAlignment = Alignment.Center,
         ) {
+            PaperFanBackdrop(
+                pageIndex = page,
+                modifier = Modifier.fillMaxSize(),
+            )
             val density = LocalDensity.current
             val widthPx = with(density) { maxWidth.toPx() }.roundToInt()
             val heightPx = with(density) { maxHeight.toPx() }.roundToInt()

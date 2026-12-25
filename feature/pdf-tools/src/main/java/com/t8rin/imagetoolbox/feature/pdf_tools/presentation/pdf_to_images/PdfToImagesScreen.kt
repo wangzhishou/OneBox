@@ -131,7 +131,7 @@ fun PdfToImagesScreen(component: ExtractPagesPdfToolComponent) {
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.SelectAll,
-                        contentDescription = "Select All"
+                        contentDescription = stringResource(R.string.ui_pdf_stage_select_all)
                     )
                 }
             }

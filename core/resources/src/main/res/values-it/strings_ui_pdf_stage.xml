@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">Unisci e dividi</string>
+    <string name="ui_pdf_stage_group_page_layout">Layout pagina</string>
+    <string name="ui_pdf_stage_group_security_signature">Sicurezza e firma</string>
+    <string name="ui_pdf_stage_group_convert_export">Converti ed esporta</string>
+    <string name="ui_pdf_stage_select_all">Seleziona tutto</string>
+    <string name="ui_pdf_stage_rotate_all">Ruota tutto</string>
+    <string name="ui_pdf_stage_paper_sound">Suono di sfoglia</string>
+</resources>

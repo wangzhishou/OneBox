@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">병합 및 분할</string>
+    <string name="ui_pdf_stage_group_page_layout">페이지 조정</string>
+    <string name="ui_pdf_stage_group_security_signature">보안 및 서명</string>
+    <string name="ui_pdf_stage_group_convert_export">변환 및 저장</string>
+    <string name="ui_pdf_stage_select_all">모두 선택</string>
+    <string name="ui_pdf_stage_rotate_all">모두 회전</string>
+    <string name="ui_pdf_stage_paper_sound">페이지 넘김 소리</string>
+</resources>
