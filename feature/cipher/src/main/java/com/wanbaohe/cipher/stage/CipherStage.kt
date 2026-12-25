@@ -31,7 +31,6 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -189,7 +188,6 @@ private data class LockCoreBrushes(
 
 @Immutable
 private data class StageColors(
-    val surface: Color,
     val surfaceLow: Color,
     val surfaceHigh: Color,
     val surfaceLowest: Color,
@@ -197,6 +195,7 @@ private data class StageColors(
     val primaryContainer: Color,
     val onPrimaryContainer: Color,
     val secondaryContainer: Color,
+    val secondary: Color,
     val tertiary: Color,
     val tertiaryContainer: Color,
     val onSurface: Color,
@@ -207,15 +206,14 @@ private data class StageColors(
 private class MatrixColorTable(val argb: IntArray)
 
 private fun matrixPalette(colors: StageColors): MatrixColorTable {
+    val lowStart = lerp(colors.secondaryContainer, colors.primary, 0.22f)
     val argb = IntArray(256) { value ->
         val f = value / 255f
         val c = when {
-            f < 0.38f -> lerp(colors.surfaceHigh, colors.secondaryContainer, f / 0.38f)
-            f < 0.78f -> lerp(colors.secondaryContainer, colors.primaryContainer, (f - 0.38f) / 0.40f)
-            else -> lerp(colors.primaryContainer, colors.primary, (f - 0.78f) / 0.22f)
+            f < 0.48f -> lerp(lowStart, colors.primary, f / 0.48f)
+            else -> lerp(colors.primary, colors.tertiary, (f - 0.48f) / 0.52f)
         }
-        val mixed = if (value >= 246) lerp(c, colors.tertiary, (value - 246f) / 18f) else c
-        mixed.toArgb()
+        c.toArgb()
     }
     return MatrixColorTable(argb)
 }
@@ -247,9 +245,6 @@ fun CipherStage(
     }
 
     val stageColors = stageColors()
-    val backgroundBrush = remember(stageColors) {
-        Brush.verticalGradient(listOf(stageColors.surface, stageColors.surfaceLow, stageColors.surface))
-    }
     val tiltState = remember { CipherTiltState() }
     val scope = rememberCoroutineScope()
     val tiltReset: () -> Unit = { tiltState.springBackTilt(scope) }
@@ -279,7 +274,6 @@ fun CipherStage(
         modifier = modifier
             .fillMaxSize()
             .then(if (padBottomInset) Modifier.navigationBarsPadding() else Modifier)
-            .background(backgroundBrush)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -289,9 +283,14 @@ fun CipherStage(
     ) {
         val maxW = maxWidth
         val maxH = maxHeight
+        val showBottomInfo = maxH >= 200.dp
         val showSecondaryInfo = maxH >= 280.dp
         val topReserve = if (isImmersive) 100.dp else 68.dp
-        val bottomReserve = if (showSecondaryInfo) 84.dp else 58.dp
+        val bottomReserve = when {
+            !showBottomInfo -> 14.dp
+            showSecondaryInfo -> if (isImmersive) 112.dp else 84.dp
+            else -> if (isImmersive) 86.dp else 58.dp
+        }
 
         if (uri == null) {
             LockCoreEmptyStage(
@@ -319,6 +318,8 @@ fun CipherStage(
                 matrixRevision = matrixRevision,
                 matrixTransition = matrixTransition,
                 stageContentDescription = stageCd,
+                isImmersive = isImmersive,
+                showBottomInfo = showBottomInfo,
                 showSecondaryInfo = showSecondaryInfo,
                 topReserve = topReserve,
                 bottomReserve = bottomReserve,
@@ -360,7 +361,7 @@ private fun AlgorithmCapsule(
     colors: StageColors,
 ) {
     GlassSurface(
-        style = GlassStyle.Medium,
+        style = GlassStyle.Thin,
         color = colors.surfaceHigh,
         shape = CircleShape,
         borderWidth = 0.dp,
@@ -392,7 +393,6 @@ private fun stageColors(): StageColors {
     val cs = MaterialTheme.colorScheme
     return remember(cs) {
         StageColors(
-            surface = cs.surface,
             surfaceLow = cs.surfaceContainerLow,
             surfaceHigh = cs.surfaceContainerHigh,
             surfaceLowest = cs.surfaceContainerLowest,
@@ -400,6 +400,7 @@ private fun stageColors(): StageColors {
             primaryContainer = cs.primaryContainer,
             onPrimaryContainer = cs.onPrimaryContainer,
             secondaryContainer = cs.secondaryContainer,
+            secondary = cs.secondary,
             tertiary = cs.tertiary,
             tertiaryContainer = cs.tertiaryContainer,
             onSurface = cs.onSurface,
@@ -722,6 +723,8 @@ private fun ByteMatrixStage(
     matrixRevision: MutableIntState,
     matrixTransition: MatrixTransition,
     stageContentDescription: String,
+    isImmersive: Boolean,
+    showBottomInfo: Boolean,
     showSecondaryInfo: Boolean,
     topReserve: Dp,
     bottomReserve: Dp,
@@ -792,7 +795,7 @@ private fun ByteMatrixStage(
                 .fillMaxSize()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             shape = MaterialTheme.shapes.extraLarge,
-            style = GlassStyle.Regular,
+            style = GlassStyle.Thin,
             color = colors.surfaceLow,
             borderWidth = 0.dp,
         ) {
@@ -879,65 +882,68 @@ private fun ByteMatrixStage(
             }
         }
 
-        GlassSurface(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            style = GlassStyle.Dense,
-            color = colors.surfaceHigh,
-            shape = MaterialTheme.shapes.large,
-            borderWidth = 0.dp,
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(1.dp),
+        if (showBottomInfo) {
+            GlassSurface(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .then(if (isImmersive) Modifier.navigationBarsPadding() else Modifier)
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                style = GlassStyle.Regular,
+                color = colors.surfaceHigh,
+                shape = MaterialTheme.shapes.large,
+                borderWidth = 0.dp,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
-                    Text(
-                        text = "$entropyLabel $entropyText",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = bitUnit,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                    if (humanSize != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
                         Text(
-                            text = " · $humanSize",
+                            text = "$entropyLabel $entropyText",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = bitUnit,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                        if (humanSize != null) {
+                            Text(
+                                text = " · $humanSize",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    if (showSecondaryInfo) {
+                        Text(
+                            text = buildString {
+                                append(sourceLabel)
+                                append(" · ")
+                                append(capLabel)
+                                if (showEcbInline) {
+                                    append(" · ")
+                                    append(ecbLabel)
+                                }
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (showEcbInline) colors.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                }
-                if (showSecondaryInfo) {
-                    Text(
-                        text = buildString {
-                            append(sourceLabel)
-                            append(" · ")
-                            append(capLabel)
-                            if (showEcbInline) {
-                                append(" · ")
-                                append(ecbLabel)
-                            }
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (showEcbInline) colors.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
             }
         }

@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB révèle les blocs répétés</string>
     <string name="ui_cipher_stage_legacy_hint">Chiffrement ancien, sécurité réduite</string>
     <string name="ui_cipher_stage_stage_cd">Visualisation du chiffrement. Glisser pour incliner, double toucher pour réinitialiser.</string>
+    <string name="ui_cipher_stage_default_mode">Mode par défaut</string>
 </resources>

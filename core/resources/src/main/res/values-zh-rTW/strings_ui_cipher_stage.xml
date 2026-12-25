@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB 會暴露重複分組</string>
     <string name="ui_cipher_stage_legacy_hint">過時演算法，安全性較弱</string>
     <string name="ui_cipher_stage_stage_cd">加解密視覺化。拖曳可傾斜，雙擊復位。</string>
+    <string name="ui_cipher_stage_default_mode">預設模式</string>
 </resources>

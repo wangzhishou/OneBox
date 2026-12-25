@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB tekrar eden blokları gösterir</string>
     <string name="ui_cipher_stage_legacy_hint">Eski şifreleme, zayıf güvenlik</string>
     <string name="ui_cipher_stage_stage_cd">Şifre görselleştirmesi. Eğmek için sürükleyin, sıfırlamak için çift dokunun.</string>
+    <string name="ui_cipher_stage_default_mode">Varsayılan mod</string>
 </resources>

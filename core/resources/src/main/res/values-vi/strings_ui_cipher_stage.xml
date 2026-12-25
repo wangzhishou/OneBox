@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB làm lộ các khối lặp lại</string>
     <string name="ui_cipher_stage_legacy_hint">Thuật toán cũ, bảo mật yếu hơn</string>
     <string name="ui_cipher_stage_stage_cd">Hình ảnh mã hóa. Kéo để nghiêng, chạm hai lần để đặt lại.</string>
+    <string name="ui_cipher_stage_default_mode">Chế độ mặc định</string>
 </resources>

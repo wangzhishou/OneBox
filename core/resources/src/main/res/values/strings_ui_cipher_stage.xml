@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB reveals repeated blocks</string>
     <string name="ui_cipher_stage_legacy_hint">Legacy cipher, weaker security</string>
     <string name="ui_cipher_stage_stage_cd">Cipher visualization. Drag to tilt, double-tap to reset.</string>
+    <string name="ui_cipher_stage_default_mode">Default mode</string>
 </resources>

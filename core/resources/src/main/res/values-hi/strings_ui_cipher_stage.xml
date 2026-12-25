@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB दोहराए गए ब्लॉक दिखाता है</string>
     <string name="ui_cipher_stage_legacy_hint">पुराना सिफर, कमज़ोर सुरक्षा</string>
     <string name="ui_cipher_stage_stage_cd">सिफर विज़ुअलाइज़ेशन। झुकाने के लिए खींचें, रीसेट करने के लिए दोबारा टैप करें।</string>
+    <string name="ui_cipher_stage_default_mode">डिफ़ॉल्ट मोड</string>
 </resources>

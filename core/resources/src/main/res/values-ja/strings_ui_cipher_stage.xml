@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECBは同一ブロックの繰り返しが露出します</string>
     <string name="ui_cipher_stage_legacy_hint">旧式の暗号です。安全性が低下します</string>
     <string name="ui_cipher_stage_stage_cd">暗号の可視化。ドラッグで傾け、ダブルタップでリセットします。</string>
+    <string name="ui_cipher_stage_default_mode">既定のモード</string>
 </resources>

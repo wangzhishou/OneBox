@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB แสดงบล็อกข้อมูลที่ซ้ำกัน</string>
     <string name="ui_cipher_stage_legacy_hint">อัลกอริทึมเก่า ความปลอดภัยต่ำกว่า</string>
     <string name="ui_cipher_stage_stage_cd">ภาพแสดงการเข้ารหัส ลากเพื่อเอียง และแตะสองครั้งเพื่อรีเซ็ต</string>
+    <string name="ui_cipher_stage_default_mode">โหมดเริ่มต้น</string>
 </resources>

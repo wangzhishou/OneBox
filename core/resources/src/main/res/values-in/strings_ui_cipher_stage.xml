@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB memperlihatkan blok berulang</string>
     <string name="ui_cipher_stage_legacy_hint">Cipher lama, keamanan lebih lemah</string>
     <string name="ui_cipher_stage_stage_cd">Visualisasi cipher. Seret untuk memiringkan, ketuk dua kali untuk mereset.</string>
+    <string name="ui_cipher_stage_default_mode">Mode default</string>
 </resources>

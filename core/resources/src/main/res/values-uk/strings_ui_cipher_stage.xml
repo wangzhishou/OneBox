@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB виявляє повторювані блоки</string>
     <string name="ui_cipher_stage_legacy_hint">Застарілий шифр, слабкий захист</string>
     <string name="ui_cipher_stage_stage_cd">Візуалізація шифрування. Потягніть для нахилу, двічі торкніться для скидання.</string>
+    <string name="ui_cipher_stage_default_mode">Режим за замовчуванням</string>
 </resources>

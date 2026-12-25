@@ -99,10 +99,69 @@ internal object CipherAlgorithmCatalog {
         "ECB" in normalize(type.name) || "ECB" in normalize(type.cipher)
 
     fun chipLabel(type: CipherType): String =
-        shorten(readableName(type), maxLength = 22)
+        shorten(sheetTitle(type), maxLength = 22)
 
-    fun sheetTitle(type: CipherType): String =
-        shorten(readableName(type), maxLength = 30)
+    fun sheetTitle(type: CipherType): String {
+        val name = type.name.trim()
+        if (!isPureOid(name)) return shorten(name, maxLength = 30)
+        val cipher = type.cipher.trim()
+        if (cipher.isNotEmpty() && !isPureOid(cipher)) return shorten(cipher, maxLength = 30)
+        val oid = name.ifEmpty { cipher }
+        val prefix = oidFamilyPrefix(oid)
+        val tail = oid.split('.').filter { it.isNotBlank() }.takeLast(2).joinToString(".")
+        return shorten("$prefix · $tail", maxLength = 24)
+    }
+
+    fun sheetSubtitle(
+        type: CipherType,
+        title: String,
+        fallbackDefaultMode: String,
+    ): String {
+        val detail = when {
+            type.cipher.isNotBlank() && type.cipher.trim() != title -> type.cipher.trim()
+            else -> shortFamilyLabel(type).takeUnless { it.equals(title, ignoreCase = true) } ?: fallbackDefaultMode
+        }
+        return shorten(detail, maxLength = 34)
+    }
+
+    private fun shortFamilyLabel(type: CipherType): String = when (familyIdOf(type)) {
+        "aes" -> "AES"
+        "chacha" -> if ("SALSA" in type.name.uppercase()) "Salsa20" else "ChaCha20"
+        "blowfish" -> "Blowfish"
+        "twofish" -> "Twofish"
+        "serpent" -> "Serpent"
+        "camellia" -> "Camellia"
+        "pbe" -> "PBE"
+        "sm4" -> when {
+            type.name.contains("SM4", true) -> "SM4"
+            type.name.contains("SEED", true) -> "SEED"
+            else -> "ARIA"
+        }
+        "legacy" -> when {
+            type.name.contains("DESEDE", true) || type.name.contains("3DES", true) -> "3DES"
+            type.name.contains("RC", true) || type.name.contains("ARC", true) -> "RC"
+            else -> "DES"
+        }
+        else -> "OID"
+    }
+
+    private fun isPureOid(value: String): Boolean {
+        val trimmed = value.removePrefix("OID.").trim()
+        return trimmed.isNotEmpty() && trimmed.all { it.isDigit() || it == '.' || it == ' ' } && trimmed.contains('.')
+    }
+
+    private fun oidFamilyPrefix(oid: String): String {
+        val clean = oid.removePrefix("OID.")
+        return when {
+            clean.startsWith("2.16.840.1.101.3.4.1") -> "AES"
+            clean.startsWith("1.2.156.10197.1.104") -> "SM4"
+            clean.startsWith("1.2.410.200046.1.1") -> "ARIA"
+            clean.startsWith("1.2.840.113549.3.7") || clean.startsWith("1.3.14.3.2.17") -> "3DES"
+            clean.startsWith("1.2.840.113549.3") -> "RC"
+            clean.startsWith("1.2.840.113549.1.12") -> "PBE"
+            else -> "OID"
+        }
+    }
 
     fun matchesQuery(type: CipherType, query: String): Boolean {
         val trimmed = query.trim()
@@ -117,12 +176,6 @@ internal object CipherAlgorithmCatalog {
     fun availableFilterFamilies(): List<CipherFamily> {
         val presentIds = allEntries.mapTo(mutableSetOf()) { familyIdOf(it) }
         return families.filter { it.id in presentIds }
-    }
-
-    private fun readableName(type: CipherType): String {
-        val name = type.name.trim()
-        val compact = name.all { it.isDigit() || it == '.' || it == ' ' }
-        return if (compact && type.cipher.isNotBlank()) type.cipher else name
     }
 
     private fun shorten(text: String, maxLength: Int): String =

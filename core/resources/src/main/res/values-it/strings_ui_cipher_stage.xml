@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB rivela i blocchi ripetuti</string>
     <string name="ui_cipher_stage_legacy_hint">Cifrario datato, sicurezza ridotta</string>
     <string name="ui_cipher_stage_stage_cd">Visualizzazione del cifrario. Trascina per inclinare, doppio tocco per ripristinare.</string>
+    <string name="ui_cipher_stage_default_mode">Modalità predefinita</string>
 </resources>

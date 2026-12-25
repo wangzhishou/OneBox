@@ -29,21 +29,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -89,6 +86,7 @@ import com.t8rin.imagetoolbox.feature.cipher.domain.WrongKeyException
 import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherAllAlgorithmsSheet
 import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherAlgorithmControls
 import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherKeyControls
+import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherPasswordField
 import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherResultControls
 import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherTipSheet
 import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
@@ -212,7 +210,7 @@ fun CipherContent(
         ),
         onGoBack = onBack,
         showNavigationBarsPadding = false,
-        consumeImeInsets = false,
+        consumeImeInsets = true,
         isShowDefaultActions = false,
         immersiveModeState = immersiveModeState,
         isBackHandler = !showAllAlgorithms,
@@ -241,10 +239,9 @@ fun CipherContent(
         },
     ) {
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            val sidePanelWidth = if (maxWidth >= 900.dp) 320.dp else 300.dp
-            val useSidePanel = maxWidth >= 680.dp &&
-                maxHeight >= 420.dp &&
-                (maxWidth - sidePanelWidth) >= 360.dp
+            val contentMaxHeight = maxHeight
+            val sidePanelWidth = if (maxWidth >= 960.dp) 320.dp else 280.dp
+            val useSidePanel = maxWidth >= 640.dp && maxWidth > maxHeight
             LaunchedEffect(useSidePanel) {
                 if (useSidePanel) activeBottomTab = null
             }
@@ -279,6 +276,7 @@ fun CipherContent(
                     )
                     CipherSidePanel(
                         width = sidePanelWidth,
+                        compactLayout = contentMaxHeight < 220.dp,
                         isImmersive = immersiveModeState.isImmersive,
                         component = component,
                         resultNameState = resultNameState,
@@ -333,9 +331,8 @@ fun CipherContent(
                                     executeContent()
                                 }
                             },
-                            modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
-                            maxPanelHeight = 270.dp,
-                            navigationBarsPadding = false,
+                            maxPanelHeight = (contentMaxHeight - 100.dp).coerceIn(0.dp, 270.dp),
+                            navigationBarsPadding = true,
                             panelContent = { tabId ->
                                 Column(
                                     modifier = Modifier
@@ -460,6 +457,7 @@ private fun CipherOverflowMenu(
 @Composable
 private fun CipherSidePanel(
     width: Dp,
+    compactLayout: Boolean,
     isImmersive: Boolean,
     component: CipherComponent,
     resultNameState: TextFieldState,
@@ -477,50 +475,80 @@ private fun CipherSidePanel(
             .width(width)
             .padding(start = 4.dp),
         shape = MaterialTheme.shapes.large,
-        style = GlassStyle.Medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        style = GlassStyle.Thin,
         borderWidth = 0.dp,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                .then(if (compactLayout) Modifier else Modifier.navigationBarsPadding())
                 .then(if (isImmersive) Modifier.statusBarsPadding() else Modifier),
+            verticalArrangement = if (compactLayout) Arrangement.Center else Arrangement.Top,
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                CipherKeyControls(component = component, onExecute = onExecute)
-                CipherAlgorithmControls(
-                    component = component,
-                    onOpenAll = onOpenAllAlgorithms,
-                    onAlgorithmSelected = onAlgorithmSelected,
-                )
-                CipherResultControls(
-                    component = component,
-                    nameState = resultNameState,
-                    onSave = onSave,
-                    onShare = onShare,
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-            ) {
-                GlassButton(
-                    onClick = onExecute,
-                    enabled = executeEnabled,
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            if (compactLayout) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    executeContent()
+                    CipherPasswordField(
+                        component = component,
+                        onExecute = onExecute,
+                        compact = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    GlassButton(
+                        onClick = onExecute,
+                        enabled = executeEnabled,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        executeContent()
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    CipherKeyControls(
+                        component = component,
+                        onExecute = onExecute,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    CipherAlgorithmControls(
+                        component = component,
+                        onOpenAll = onOpenAllAlgorithms,
+                        onAlgorithmSelected = onAlgorithmSelected,
+                    )
+                    CipherResultControls(
+                        component = component,
+                        nameState = resultNameState,
+                        onSave = onSave,
+                        onShare = onShare,
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    GlassButton(
+                        onClick = onExecute,
+                        enabled = executeEnabled,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ) {
+                        executeContent()
+                    }
                 }
             }
         }

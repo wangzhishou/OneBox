@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -110,23 +111,6 @@ internal fun CipherKeyControls(
     onExecute: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val keyState = rememberTextFieldState(component.key)
-    var keyVisible by rememberSaveable { mutableStateOf(false) }
-
-    LaunchedEffect(component.key) {
-        if (keyState.text.toString() != component.key) {
-            keyState.setTextAndPlaceCursorAtEnd(component.key)
-        }
-    }
-    LaunchedEffect(keyState) {
-        snapshotFlow { keyState.text.toString() }.collectLatest { text ->
-            if (text != component.key) component.updateKey(text)
-        }
-    }
-
-    val canExecute = component.key.isNotEmpty() && component.uri != null && !component.isSaving
-    val showPasswordDescription = stringResource(CoreR.string.ui_cipher_stage_show_password)
-    val hidePasswordDescription = stringResource(CoreR.string.ui_cipher_stage_hide_password)
     val filename = component.uri?.let { rememberFilename(it) }
 
     Column(
@@ -173,18 +157,57 @@ internal fun CipherKeyControls(
             }
         }
 
-        GlassOutlinedTextField(
-            state = keyState,
-            label = { Text(stringResource(CoreR.string.key)) },
-            leadingIcon = {
-                Icon(
-                    imageVector = CoreIcons.Outlined.LineLock,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-            },
-            trailingIcon = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+        CipherPasswordField(
+            component = component,
+            onExecute = onExecute,
+            compact = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        if (CipherAlgorithmCatalog.isLegacy(component.cipherType)) {
+            LegacyCipherHint()
+        }
+    }
+}
+
+@Composable
+internal fun CipherPasswordField(
+    component: CipherComponent,
+    onExecute: () -> Unit,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val keyState = rememberTextFieldState(component.key)
+    var keyVisible by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(component.key) {
+        if (keyState.text.toString() != component.key) {
+            keyState.setTextAndPlaceCursorAtEnd(component.key)
+        }
+    }
+    LaunchedEffect(keyState) {
+        snapshotFlow { keyState.text.toString() }.collectLatest { text ->
+            if (text != component.key) component.updateKey(text)
+        }
+    }
+
+    val canExecute = component.key.isNotEmpty() && component.uri != null && !component.isSaving
+    val keyLabel = stringResource(CoreR.string.key)
+
+    GlassOutlinedTextField(
+        state = keyState,
+        label = if (compact) null else ({ Text(keyLabel) }),
+        placeholder = if (compact) ({ Text(keyLabel) }) else null,
+        leadingIcon = {
+            Icon(
+                imageVector = CoreIcons.Outlined.LineLock,
+                contentDescription = null,
+                modifier = Modifier.size(if (compact) 18.dp else 20.dp),
+            )
+        },
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!compact) {
                     GlassIconButton(
                         onClick = { component.updateKey(component.generateRandomPassword()) },
                         showBackground = false,
@@ -196,64 +219,68 @@ internal fun CipherKeyControls(
                             modifier = Modifier.size(20.dp),
                         )
                     }
-                    GlassIconButton(
-                        onClick = { keyVisible = !keyVisible },
-                        showBackground = false,
-                    ) {
-                        Icon(
-                            imageVector = if (keyVisible) CoreIcons.Outlined.LineVisibilityOff else CoreIcons.Outlined.LineVisibility,
-                            contentDescription = if (keyVisible) hidePasswordDescription else showPasswordDescription,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
                 }
-            },
-            outputTransformation = if (keyVisible) {
-                null
-            } else {
-                OutputTransformation {
-                    if (length > 0) replace(0, length, "•".repeat(length))
+                GlassIconButton(
+                    onClick = { keyVisible = !keyVisible },
+                    showBackground = false,
+                ) {
+                    Icon(
+                        imageVector = if (keyVisible) CoreIcons.Outlined.LineVisibilityOff else CoreIcons.Outlined.LineVisibility,
+                        contentDescription = stringResource(
+                            if (keyVisible) CoreR.string.ui_cipher_stage_hide_password
+                            else CoreR.string.ui_cipher_stage_show_password
+                        ),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(if (compact) 18.dp else 20.dp),
+                    )
                 }
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            onKeyboardAction = KeyboardActionHandler {
-                if (canExecute) onExecute()
-            },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            style = GlassStyle.Medium,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        if (CipherAlgorithmCatalog.isLegacy(component.cipherType)) {
-            LegacyCipherHint()
-        }
-    }
+            }
+        },
+        outputTransformation = if (keyVisible) {
+            null
+        } else {
+            OutputTransformation {
+                if (length > 0) replace(0, length, "•".repeat(length))
+            }
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        onKeyboardAction = KeyboardActionHandler {
+            if (canExecute) onExecute()
+        },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        style = if (compact) GlassStyle.Regular else GlassStyle.Medium,
+        contentPadding = if (compact) PaddingValues(horizontal = 10.dp, vertical = 4.dp) else null,
+        modifier = modifier,
+    )
 }
 
 @Composable
 private fun LegacyCipherHint() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.medium)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+    GlassSurface(
+        style = GlassStyle.Thin,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        shape = CircleShape,
+        borderWidth = 0.dp,
     ) {
-        Icon(
-            imageVector = CoreIcons.Outlined.LineWarning,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = stringResource(CoreR.string.ui_cipher_stage_legacy_hint),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        ) {
+            Icon(
+                imageVector = CoreIcons.Outlined.LineWarning,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = stringResource(CoreR.string.ui_cipher_stage_legacy_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -473,7 +500,12 @@ private fun AllAlgorithmsContent(
         }
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .imePadding()
+    ) {
         GlassSearchTextField(
             state = searchState,
             placeholder = stringResource(CoreR.string.ui_cipher_stage_search_algorithms),
@@ -487,7 +519,7 @@ private fun AllAlgorithmsContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp),
         ) {
             GlassFilterChip(
                 selected = selectedFamily == "all",
@@ -513,18 +545,15 @@ private fun AllAlgorithmsContent(
                     .padding(32.dp),
             )
         } else {
-            val gridModifier = Modifier
-                .fillMaxWidth()
-                .weight(1f, fill = false)
-                .heightIn(max = 480.dp)
-                .navigationBarsPadding()
             SoundEffectOnInteraction(enabled = false) {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 156.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-                    modifier = gridModifier,
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 440.dp),
                 ) {
                     items(
                         items = filtered,
@@ -562,12 +591,16 @@ private fun AlgorithmGridItem(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
+    val title = CipherAlgorithmCatalog.sheetTitle(type)
+    val detail = CipherAlgorithmCatalog.sheetSubtitle(
+        type = type,
+        title = title,
+        fallbackDefaultMode = stringResource(CoreR.string.ui_cipher_stage_default_mode),
+    )
     val subtitle = if (CipherAlgorithmCatalog.isLegacy(type)) {
-        stringResource(CoreR.string.legacy)
+        "${stringResource(CoreR.string.legacy)} · $detail"
     } else {
-        CipherAlgorithmCatalog.families
-            .firstOrNull { it.id == CipherAlgorithmCatalog.familyIdOf(type) }
-            ?.label ?: type.cipher
+        detail
     }
 
     GlassSurface(
@@ -585,7 +618,7 @@ private fun AlgorithmGridItem(
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Text(
-                text = CipherAlgorithmCatalog.sheetTitle(type),
+                text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                 color = contentColor,
@@ -597,8 +630,6 @@ private fun AlgorithmGridItem(
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.onPrimaryContainer
-                } else if (CipherAlgorithmCatalog.isLegacy(type)) {
-                    MaterialTheme.colorScheme.onTertiaryContainer
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },

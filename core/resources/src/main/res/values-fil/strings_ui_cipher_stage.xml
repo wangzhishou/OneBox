@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">Ipinapakita ng ECB ang mga umuulit na block</string>
     <string name="ui_cipher_stage_legacy_hint">Lumang cipher, mas mahinang proteksyon</string>
     <string name="ui_cipher_stage_stage_cd">Visualization ng cipher. I-drag para i-tilt, i-double-tap para i-reset.</string>
+    <string name="ui_cipher_stage_default_mode">Default na mode</string>
 </resources>

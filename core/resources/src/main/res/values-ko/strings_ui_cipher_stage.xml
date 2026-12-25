@@ -16,4 +16,5 @@
     <string name="ui_cipher_stage_ecb_note">ECB는 반복 블록이 드러납니다</string>
     <string name="ui_cipher_stage_legacy_hint">구형 알고리즘으로 보안이 약합니다</string>
     <string name="ui_cipher_stage_stage_cd">암호 시각화. 드래그하여 기울이고 두 번 탭하여 초기화하세요.</string>
+    <string name="ui_cipher_stage_default_mode">기본 모드</string>
 </resources>
