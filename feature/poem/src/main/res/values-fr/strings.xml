@@ -127,4 +127,19 @@
     <string name="poem_log_unfavorited">Retirer « %1$s » des favoris</string>
     <string name="poem_log_deleted">Supprimer « %1$s »</string>
     <string name="poem_make_card">Créer une carte texte</string>
+    <string name="poem_offline_title">Bibliothèque de poésie hors ligne</string>
+    <string name="poem_offline_badge_ready">Disponible hors ligne</string>
+    <string name="poem_offline_badge_online">Mode en ligne</string>
+    <string name="poem_offline_ready_desc">%1$s poèmes enregistrés localement (%2$s). La sélection aléatoire et la recherche sont instantanées, sans connexion.</string>
+    <string name="poem_offline_idle_desc">Téléchargez la bibliothèque complète de poésie chinoise simplifiée (%1$s) pour un accès hors ligne instantané. L\'API en ligne reste utilisée jusqu\'au téléchargement.</string>
+    <string name="poem_offline_downloading">Téléchargement de la bibliothèque de poésie hors ligne…</string>
+    <string name="poem_offline_extracting">Vérification et décompression de la bibliothèque hors ligne…</string>
+    <string name="poem_offline_download">Télécharger la bibliothèque hors ligne</string>
+    <string name="poem_offline_delete_confirm_title">Supprimer la bibliothèque de poésie hors ligne</string>
+    <string name="poem_offline_delete_confirm">Supprimer la bibliothèque hors ligne téléchargée pour libérer de l\'espace ? L\'historique et les favoris seront conservés, puis le mode en ligne reprendra automatiquement.</string>
+    <string name="poem_offline_source_note">Source : projet open source Shiquan (chinese-poetry-api) · jeu de données chinese-poetry</string>
+    <string name="poem_offline_download_failed">Échec du téléchargement. Vérifiez votre connexion réseau et réessayez.</string>
+    <string name="poem_offline_checksum_failed">Échec de la vérification du fichier. Veuillez télécharger à nouveau.</string>
+    <string name="poem_offline_space_failed">Espace de stockage insuffisant pour décompresser la bibliothèque hors ligne. Libérez de l\'espace et réessayez.</string>
+    <string name="poem_offline_corrupt_failed">Le fichier de la bibliothèque hors ligne est invalide. Veuillez télécharger à nouveau.</string>
 </resources>

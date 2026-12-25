@@ -2372,6 +2372,7 @@
     <string name="clear_space_dir_downloaded_fonts">已下载字体</string>
     <string name="clear_space_dir_text_card_papers">图文卡片信纸</string>
     <string name="clear_space_dir_remote_resources">远端素材包</string>
+    <string name="clear_space_dir_poetry_data">离线诗词库</string>
     <string name="clear_space_dir_llm_models">本地对话/翻译/语音模型</string>
     <string name="clear_space_dir_llm_inference_cache">模型推理编译缓存</string>
     <string name="clear_space_dir_ocr_models">端侧 OCR 模型</string>

@@ -592,6 +592,7 @@ internal fun directoryLabel(directory: StorageDirectory): String = when (directo
     StorageDirectory.DOWNLOADED_FONTS -> stringResource(R.string.clear_space_dir_downloaded_fonts)
     StorageDirectory.TEXT_CARD_PAPERS -> stringResource(R.string.clear_space_dir_text_card_papers)
     StorageDirectory.REMOTE_RESOURCES -> stringResource(R.string.clear_space_dir_remote_resources)
+    StorageDirectory.POETRY_DATA -> stringResource(R.string.clear_space_dir_poetry_data)
     StorageDirectory.LLM_MODELS -> stringResource(R.string.clear_space_dir_llm_models)
     StorageDirectory.LLM_INFERENCE_CACHE -> stringResource(R.string.clear_space_dir_llm_inference_cache)
     StorageDirectory.OCR_MODELS -> stringResource(R.string.clear_space_dir_ocr_models)

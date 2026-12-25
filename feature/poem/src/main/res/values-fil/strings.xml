@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">Tinanggal sa paborito: “%1$s”</string>
     <string name="poem_log_deleted">Tinanggal: “%1$s”</string>
     <string name="poem_make_card">Gumawa ng text card</string>
+    <string name="poem_offline_title">Offline na Aklatan ng Tula</string>
+    <string name="poem_offline_badge_ready">Magagamit offline</string>
+    <string name="poem_offline_badge_online">Online mode</string>
+    <string name="poem_offline_ready_desc">May %1$s tula na naka-imbak sa device (%2$s). Agad na gumagana ang random na tula at paghahanap kahit walang network.</string>
+    <string name="poem_offline_idle_desc">I-download ang buong library ng tula sa simplified Chinese (%1$s) para magamit ito offline. Online API muna ang gagamitin hanggang matapos ang download.</string>
+    <string name="poem_offline_downloading">Dina-download ang offline na library ng tula…</string>
+    <string name="poem_offline_extracting">Bine-verify at binubuksan ang offline na library…</string>
+    <string name="poem_offline_download">I-download ang Offline Library</string>
+    <string name="poem_offline_delete_confirm_title">Tanggalin ang Offline na Aklatan ng Tula</string>
+    <string name="poem_offline_delete_confirm">Tanggalin ang na-download na offline library para makapagbakante ng storage? Mananatili ang history at favorites, at online mode na ang gagamitin pagkatapos.</string>
+    <string name="poem_offline_source_note">Pinagmulan: Shiquan open-source project (chinese-poetry-api) · chinese-poetry dataset</string>
+    <string name="poem_offline_download_failed">Nabigo ang download. Suriin ang koneksyon sa network at subukan ulit.</string>
+    <string name="poem_offline_checksum_failed">Nabigo ang pag-verify ng file. I-download ulit.</string>
+    <string name="poem_offline_space_failed">Kulang ang storage para buksan ang offline library. Magbakante ng espasyo at subukan ulit.</string>
+    <string name="poem_offline_corrupt_failed">Hindi valid ang file ng offline library. I-download ulit.</string>
 </resources>

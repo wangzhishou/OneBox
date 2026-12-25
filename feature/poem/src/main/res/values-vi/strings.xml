@@ -127,4 +127,19 @@
     <string name="poem_log_unfavorited">Bỏ yêu thích《%1$s》</string>
     <string name="poem_log_deleted">Xóa《%1$s》</string>
     <string name="poem_make_card">Tạo thẻ văn bản</string>
+    <string name="poem_offline_title">Thư viện thơ ngoại tuyến</string>
+    <string name="poem_offline_badge_ready">Dùng ngoại tuyến</string>
+    <string name="poem_offline_badge_online">Chế độ trực tuyến</string>
+    <string name="poem_offline_ready_desc">Đã lưu %1$s bài thơ trên máy (%2$s). Chọn ngẫu nhiên và tìm kiếm chạy tức thì, không cần mạng.</string>
+    <string name="poem_offline_idle_desc">Tải toàn bộ thư viện thơ chữ Hán giản thể (%1$s) để dùng ngoại tuyến ngay lập tức. Trước khi tải xong, ứng dụng vẫn dùng API trực tuyến.</string>
+    <string name="poem_offline_downloading">Đang tải thư viện thơ ngoại tuyến…</string>
+    <string name="poem_offline_extracting">Đang xác minh và giải nén thư viện ngoại tuyến…</string>
+    <string name="poem_offline_download">Tải thư viện ngoại tuyến</string>
+    <string name="poem_offline_delete_confirm_title">Xóa thư viện thơ ngoại tuyến</string>
+    <string name="poem_offline_delete_confirm">Xóa thư viện ngoại tuyến đã tải để giải phóng dung lượng? Lịch sử và mục yêu thích vẫn được giữ lại, sau đó ứng dụng sẽ tự chuyển sang chế độ trực tuyến.</string>
+    <string name="poem_offline_source_note">Nguồn dữ liệu: dự án mã nguồn mở Shiquan (chinese-poetry-api) · bộ dữ liệu chinese-poetry</string>
+    <string name="poem_offline_download_failed">Tải xuống thất bại. Vui lòng kiểm tra kết nối mạng và thử lại.</string>
+    <string name="poem_offline_checksum_failed">Xác minh tệp thất bại. Vui lòng tải xuống lại.</string>
+    <string name="poem_offline_space_failed">Không đủ dung lượng để giải nén thư viện ngoại tuyến. Vui lòng giải phóng dung lượng và thử lại.</string>
+    <string name="poem_offline_corrupt_failed">Tệp thư viện ngoại tuyến không hợp lệ. Vui lòng tải xuống lại.</string>
 </resources>

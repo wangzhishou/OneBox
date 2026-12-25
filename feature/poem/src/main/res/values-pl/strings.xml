@@ -108,4 +108,19 @@
     <string name="poem_log_unfavorited">Usuń „%1$s” z ulubionych</string>
     <string name="poem_log_deleted">Usuń „%1$s”</string>
     <string name="poem_make_card">Utwórz kartę tekstową</string>
+    <string name="poem_offline_title">Biblioteka poezji offline</string>
+    <string name="poem_offline_badge_ready">Dostępna offline</string>
+    <string name="poem_offline_badge_online">Tryb online</string>
+    <string name="poem_offline_ready_desc">Lokalnie zapisano %1$s wierszy (%2$s). Losowanie i wyszukiwanie działają natychmiast, bez internetu.</string>
+    <string name="poem_offline_idle_desc">Pobierz pełną bibliotekę poezji chińskiej (%1$s), aby korzystać z niej offline. Do czasu pobrania używane jest API online.</string>
+    <string name="poem_offline_downloading">Pobieranie biblioteki poezji offline…</string>
+    <string name="poem_offline_extracting">Weryfikowanie i rozpakowywanie biblioteki offline…</string>
+    <string name="poem_offline_download">Pobierz bibliotekę offline</string>
+    <string name="poem_offline_delete_confirm_title">Usuń bibliotekę poezji offline</string>
+    <string name="poem_offline_delete_confirm">Usunąć pobraną bibliotekę offline, aby zwolnić miejsce? Historia i ulubione zostaną zachowane, a aplikacja wróci do trybu online.</string>
+    <string name="poem_offline_source_note">Źródło danych: projekt open source Shiquan (chinese-poetry-api) · zbiór chinese-poetry</string>
+    <string name="poem_offline_download_failed">Pobieranie nie powiodło się. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="poem_offline_checksum_failed">Weryfikacja pliku nie powiodła się. Pobierz go ponownie.</string>
+    <string name="poem_offline_space_failed">Za mało miejsca, aby rozpakować bibliotekę offline. Zwolnij miejsce i spróbuj ponownie.</string>
+    <string name="poem_offline_corrupt_failed">Plik biblioteki offline jest nieprawidłowy. Pobierz go ponownie.</string>
 </resources>

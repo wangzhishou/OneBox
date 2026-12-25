@@ -20,6 +20,7 @@
 package com.wanbaohe.poem.component
 
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.poem.service.PoemOfflineState
 
 data class PoemUiState(
     val poem: Poem? = null,
@@ -41,4 +42,8 @@ data class PoemUiState(
     val isReciting: Boolean = false,
     /** 全部历史(时间倒序),含当前展示的诗词;主页滑动翻页与历史弹层共用 */
     val history: List<Poem> = emptyList(),
+    /** 离线诗词语料库下载/安装状态 */
+    val offlineState: PoemOfflineState = PoemOfflineState.NotDownloaded,
+    /** 本地离线语料库收录诗词总数(已安装时展示) */
+    val offlinePoemCount: Long = 0L,
 )

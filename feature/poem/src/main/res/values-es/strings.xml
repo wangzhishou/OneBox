@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">Quitado de favoritos: “%1$s”</string>
     <string name="poem_log_deleted">Eliminado: “%1$s”</string>
     <string name="poem_make_card">Generar tarjeta de texto</string>
+    <string name="poem_offline_title">Biblioteca de poesía sin conexión</string>
+    <string name="poem_offline_badge_ready">Disponible sin conexión</string>
+    <string name="poem_offline_badge_online">Modo en línea</string>
+    <string name="poem_offline_ready_desc">%1$s poemas guardados en el dispositivo (%2$s). Los poemas aleatorios y la búsqueda funcionan al instante sin conexión.</string>
+    <string name="poem_offline_idle_desc">Descarga la biblioteca completa de poesía en chino simplificado (%1$s) para acceder al instante sin conexión. Hasta entonces se usará la API en línea.</string>
+    <string name="poem_offline_downloading">Descargando la biblioteca de poesía sin conexión…</string>
+    <string name="poem_offline_extracting">Verificando y descomprimiendo la biblioteca sin conexión…</string>
+    <string name="poem_offline_download">Descargar biblioteca sin conexión</string>
+    <string name="poem_offline_delete_confirm_title">Eliminar biblioteca de poesía sin conexión</string>
+    <string name="poem_offline_delete_confirm">¿Eliminar la biblioteca sin conexión descargada para liberar espacio? Se conservarán el historial y los favoritos, y se volverá al modo en línea.</string>
+    <string name="poem_offline_source_note">Fuente: proyecto de código abierto Shiquan (chinese-poetry-api) · conjunto de datos chinese-poetry</string>
+    <string name="poem_offline_download_failed">Error de descarga. Comprueba la conexión de red e inténtalo de nuevo.</string>
+    <string name="poem_offline_checksum_failed">Error de verificación del archivo. Vuelve a descargarlo.</string>
+    <string name="poem_offline_space_failed">No hay espacio de almacenamiento suficiente para descomprimir la biblioteca sin conexión. Libera espacio e inténtalo de nuevo.</string>
+    <string name="poem_offline_corrupt_failed">El archivo de la biblioteca sin conexión no es válido. Vuelve a descargarlo.</string>
 </resources>

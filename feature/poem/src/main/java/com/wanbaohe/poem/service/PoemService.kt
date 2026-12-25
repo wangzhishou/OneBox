@@ -36,6 +36,7 @@ import com.wanbaohe.poem.model.toDomain
 import com.wanbaohe.poem.model.toEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
@@ -49,6 +50,7 @@ import javax.inject.Singleton
 /**
  * 诗泉 API 与本地诗词库的组合服务。
  *
+ * - 离线语料:优先走 [PoemOfflineStore] 本地 SQLite(已下载离线库时无需联网),未命中/未下载回退网络
  * - 网络:随机取诗 / 关键词搜索 / 朝代与体裁筛选项,base URL 由 remoteConfig 下发
  * - 本地:历史与收藏的读写统一走 [PoemRepository]
  * - 行为日志:随机取诗、收藏、删除经 [ActivityLogRecorder] 记录
@@ -58,6 +60,7 @@ class PoemService @Inject constructor(
     @Named("PoemOkHttpClient") private val okHttpClient: OkHttpClient,
     private val poemRepository: PoemRepository,
     private val activityLogRecorder: ActivityLogRecorder,
+    private val offlineStore: PoemOfflineStore,
 ) {
     // 诗泉 API 响应解析已迁移 kotlinx.serialization(阶段①),与 Retrofit 侧共用全局 Json 实例
     private val json = ModelProvider.AppJson
@@ -72,7 +75,23 @@ class PoemService @Inject constructor(
             ?.takeIf { it.isNotBlank() }
             ?: DEFAULT_BASE_URL
 
-    // ── 网络:随机取诗 ─────────────────────────────
+    // ── 离线语料库管理(下载/删除/状态) ───────────────────────
+
+    val offlineState: StateFlow<PoemOfflineState> = offlineStore.state
+
+    fun startOfflineDownload() = offlineStore.startDownload()
+
+    fun cancelOfflineDownload() = offlineStore.cancelDownload()
+
+    suspend fun deleteOfflineLibrary() = offlineStore.deleteOfflineLibrary()
+
+    fun refreshOfflineState() = offlineStore.refreshState()
+
+    suspend fun isOfflineLibraryReady(): Boolean = offlineStore.isReady()
+
+    suspend fun localPoemCount(): Long = offlineStore.localPoemCount()
+
+    // ── 随机取诗(本地优先,未命中回退网络) ──────────────────
 
     suspend fun fetchRandomPoem(
         author: String? = null,
@@ -82,23 +101,41 @@ class PoemService @Inject constructor(
         recordLog: Boolean = true,
     ): Result<Poem> = withContext(Dispatchers.IO) {
         runCatching {
-            val url = baseUrl.toHttpUrl().newBuilder()
-                .addPathSegments("api/poems/random")
-                .apply {
-                    author?.takeIf { it.isNotBlank() }?.let { addQueryParameter("author", it) }
-                    dynasty?.takeIf { it.isNotBlank() }?.let { addQueryParameter("dynasty", it) }
-                    type?.takeIf { it.isNotBlank() }?.let { addQueryParameter("type", it) }
-                    char?.takeIf { it.isNotBlank() }?.let { addQueryParameter("char", it) }
-                }
-                .build()
-            val poem = get<SinglePoemResponse>(url.toString()).data?.toDomain()
-                ?: error("诗泉 API 返回为空")
+            val poem = offlineStore.randomPoem(
+                author = author,
+                dynasty = dynasty,
+                type = type,
+                char = char,
+            ) ?: fetchRemoteRandomPoem(
+                author = author,
+                dynasty = dynasty,
+                type = type,
+                char = char,
+            ) ?: error("诗泉 API 返回为空")
             poemRepository.upsert(poem.toEntity())
             if (recordLog) {
                 recordPoemLog(actionType = "GENERATE", poem = poem)
             }
             poem
         }.onFailure { it.makeLog(TAG) }
+    }
+
+    private fun fetchRemoteRandomPoem(
+        author: String?,
+        dynasty: String?,
+        type: String?,
+        char: String?,
+    ): Poem? {
+        val url = baseUrl.toHttpUrl().newBuilder()
+            .addPathSegments("api/poems/random")
+            .apply {
+                author?.takeIf { it.isNotBlank() }?.let { addQueryParameter("author", it) }
+                dynasty?.takeIf { it.isNotBlank() }?.let { addQueryParameter("dynasty", it) }
+                type?.takeIf { it.isNotBlank() }?.let { addQueryParameter("type", it) }
+                char?.takeIf { it.isNotBlank() }?.let { addQueryParameter("char", it) }
+            }
+            .build()
+        return get<SinglePoemResponse>(url.toString()).data?.toDomain()
     }
 
     /**
@@ -124,10 +161,25 @@ class PoemService @Inject constructor(
         }.onFailure { it.makeLog(TAG) }
     }
 
-    // ── 网络:搜索 ─────────────────────────────────
+    // ── 搜索(本地优先,未下载离线库回退在线 API) ────────────
 
-    suspend fun searchPoems(query: String): Result<List<Poem>> = withContext(Dispatchers.IO) {
+    suspend fun searchPoems(
+        query: String,
+        dynasty: String? = null,
+        type: String? = null,
+        author: String? = null,
+        limit: Int = DEFAULT_SEARCH_LIMIT,
+    ): Result<List<Poem>> = withContext(Dispatchers.IO) {
         val keyword = query.trim()
+        val hasFilter = listOf(dynasty, type, author).any { !it.isNullOrBlank() }
+        if (keyword.isEmpty() && !hasFilter) return@withContext Result.success(emptyList())
+        offlineStore.searchPoems(
+            query = keyword,
+            dynasty = dynasty,
+            type = type,
+            author = author,
+            limit = limit,
+        )?.let { return@withContext Result.success(it) }
         if (keyword.isEmpty()) return@withContext Result.success(emptyList())
         runCatching {
             val url = baseUrl.toHttpUrl().newBuilder()
@@ -137,12 +189,14 @@ class PoemService @Inject constructor(
             get<PoemListResponse>(url.toString())
                 .data.orEmpty()
                 .map { it.toDomain() }
+                .take(limit)
         }.onFailure { it.makeLog(TAG) }
     }
 
-    // ── 网络:筛选项(内存 + MMKV 持久缓存,加载过一次就不再请求) ──
+    // ── 筛选项(本地离线库字典优先,其次内存 + MMKV 持久缓存,最后网络) ──
 
     suspend fun fetchDynasties(): Result<List<String>> = withContext(Dispatchers.IO) {
+        offlineStore.dynasties()?.let { return@withContext Result.success(it) }
         loadFilterCache(KEY_DYNASTIES)?.let { return@withContext Result.success(it) }
         runCatching {
             fetchNameList("api/dynasties")
@@ -151,6 +205,7 @@ class PoemService @Inject constructor(
     }
 
     suspend fun fetchTypes(): Result<List<String>> = withContext(Dispatchers.IO) {
+        offlineStore.types()?.let { return@withContext Result.success(it) }
         loadFilterCache(KEY_TYPES)?.let { return@withContext Result.success(it) }
         runCatching {
             fetchNameList("api/types")
@@ -200,6 +255,12 @@ class PoemService @Inject constructor(
 
     suspend fun getPoem(id: Long): Poem? {
         return poemRepository.getById(id)?.toDomain()
+    }
+
+    /** 先查 Room 历史记录，未命中再从已安装的离线语料库按 id 解析并落库（供 AI 工具解析 deeplink id）。 */
+    suspend fun getOrResolvePoem(id: Long): Poem? = withContext(Dispatchers.IO) {
+        poemRepository.getById(id)?.toDomain()
+            ?: offlineStore.poemById(id)?.also { poemRepository.upsert(it.toEntity()) }
     }
 
     suspend fun upsertPoem(poem: Poem) {
@@ -277,5 +338,7 @@ class PoemService @Inject constructor(
 
         /** 诗泉 API 兜底地址,remoteConfig 未下发时使用 */
         const val DEFAULT_BASE_URL = "https://poetry.palemoky.com"
+
+        private const val DEFAULT_SEARCH_LIMIT = 100
     }
 }

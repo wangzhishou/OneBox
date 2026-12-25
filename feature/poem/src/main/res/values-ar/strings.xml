@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">إزالة من المفضلة: “%1$s”</string>
     <string name="poem_log_deleted">محذوف: “%1$s”</string>
     <string name="poem_make_card">إنشاء بطاقة نصية</string>
+    <string name="poem_offline_title">مكتبة الشعر دون اتصال</string>
+    <string name="poem_offline_badge_ready">متاحة دون اتصال</string>
+    <string name="poem_offline_badge_online">وضع الاتصال</string>
+    <string name="poem_offline_ready_desc">تم تخزين %1$s قصيدة محليًا (%2$s). يعمل الاختيار العشوائي والبحث فورًا دون إنترنت.</string>
+    <string name="poem_offline_idle_desc">نزّل مكتبة الشعر الصيني الكاملة (%1$s) للوصول الفوري دون اتصال. يُستخدم الاتصال بالإنترنت حتى اكتمال التنزيل.</string>
+    <string name="poem_offline_downloading">جارٍ تنزيل مكتبة الشعر دون اتصال…</string>
+    <string name="poem_offline_extracting">جارٍ التحقق من المكتبة وفك ضغطها…</string>
+    <string name="poem_offline_download">تنزيل المكتبة دون اتصال</string>
+    <string name="poem_offline_delete_confirm_title">حذف مكتبة الشعر دون اتصال</string>
+    <string name="poem_offline_delete_confirm">هل تريد حذف المكتبة المنزّلة لتحرير مساحة التخزين؟ سيتم الاحتفاظ بالسجل والمفضلة، وسيُستخدم وضع الاتصال بعد ذلك.</string>
+    <string name="poem_offline_source_note">المصدر: مشروع Shiquan مفتوح المصدر (chinese-poetry-api) · مجموعة بيانات chinese-poetry</string>
+    <string name="poem_offline_download_failed">فشل التنزيل. تحقق من اتصالك بالشبكة ثم أعد المحاولة.</string>
+    <string name="poem_offline_checksum_failed">فشل التحقق من الملف. يُرجى التنزيل مرة أخرى.</string>
+    <string name="poem_offline_space_failed">لا توجد مساحة تخزين كافية لفك ضغط المكتبة. حرّر مساحة ثم أعد المحاولة.</string>
+    <string name="poem_offline_corrupt_failed">ملف المكتبة دون اتصال غير صالح. يُرجى التنزيل مرة أخرى.</string>
 </resources>

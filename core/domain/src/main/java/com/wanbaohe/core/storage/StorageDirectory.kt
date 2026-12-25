@@ -181,6 +181,10 @@ enum class StorageDirectory(
         relativePath = "resources/remote",
         legacyDirs = listOf(LegacyDirRef(LegacyRoot.FILES_DIR, "remoteResources")),
     ),
+    POETRY_DATA(
+        tier = StorageTier.RESOURCES,
+        relativePath = "resources/poetry",
+    ),
 
     // ── Tier 3: 可随时回收缓存与临时目录 (cacheDir) ─────────────────────────
     SPEECH_TEMP(

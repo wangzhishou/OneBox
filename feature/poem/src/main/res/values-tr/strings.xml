@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">Favoriden çıkarıldı: “%1$s”</string>
     <string name="poem_log_deleted">Silindi: “%1$s”</string>
     <string name="poem_make_card">Metin kartı oluştur</string>
+    <string name="poem_offline_title">Çevrimdışı Şiir Kitaplığı</string>
+    <string name="poem_offline_badge_ready">Çevrimdışı kullanıma hazır</string>
+    <string name="poem_offline_badge_online">Çevrimiçi mod</string>
+    <string name="poem_offline_ready_desc">Yerel olarak %1$s şiir kayıtlı (%2$s). Rastgele şiir ve arama internet olmadan anında çalışır.</string>
+    <string name="poem_offline_idle_desc">Anında çevrimdışı erişim için tam Basitleştirilmiş Çince şiir kitaplığını (%1$s) indirin. İndirme tamamlanana kadar çevrimiçi API kullanılır.</string>
+    <string name="poem_offline_downloading">Çevrimdışı şiir kitaplığı indiriliyor…</string>
+    <string name="poem_offline_extracting">Çevrimdışı kitaplık doğrulanıyor ve açılıyor…</string>
+    <string name="poem_offline_download">Çevrimdışı Kitaplığı İndir</string>
+    <string name="poem_offline_delete_confirm_title">Çevrimdışı Şiir Kitaplığını Sil</string>
+    <string name="poem_offline_delete_confirm">Yer açmak için indirilen çevrimdışı kitaplık silinsin mi? Geçmiş ve favoriler korunur, ardından çevrimiçi mod kullanılır.</string>
+    <string name="poem_offline_source_note">Kaynak: Shiquan açık kaynak projesi (chinese-poetry-api) · chinese-poetry veri kümesi</string>
+    <string name="poem_offline_download_failed">İndirme başarısız. Ağ bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="poem_offline_checksum_failed">Dosya doğrulaması başarısız. Lütfen yeniden indirin.</string>
+    <string name="poem_offline_space_failed">Çevrimdışı kitaplığı açmak için yeterli depolama alanı yok. Yer açıp tekrar deneyin.</string>
+    <string name="poem_offline_corrupt_failed">Çevrimdışı kitaplık dosyası geçersiz. Lütfen yeniden indirin.</string>
 </resources>

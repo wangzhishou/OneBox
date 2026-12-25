@@ -67,6 +67,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoStories
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDone
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePoem
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
@@ -81,10 +83,12 @@ import com.wanbaohe.poem.component.PoemComponent
 import com.wanbaohe.poem.component.PoemUiState
 import com.wanbaohe.poem.model.Poem
 import com.wanbaohe.poem.model.isPinyinAligned
+import com.wanbaohe.poem.service.PoemOfflineState
 
 @Composable
 fun PoemScreen(component: PoemComponent) {
     val uiState by component.uiState.collectAsState()
+    var showOfflineSheet by remember { mutableStateOf(false) }
 
     // 离开页面即停止朗诵,避免音频残留
     DisposableEffect(Unit) {
@@ -95,6 +99,23 @@ fun PoemScreen(component: PoemComponent) {
         title = stringResource(R.string.poem_page_title),
         onGoBack = component.onGoBack,
         actions = {
+            // 离线诗词库:未下载显示云下载,已下载显示云完成角标,点击打开管理弹层
+            GlassIconButton(
+                onClick = {
+                    component.refreshOfflineState()
+                    showOfflineSheet = true
+                },
+            ) {
+                val isOfflineReady = uiState.offlineState is PoemOfflineState.Ready
+                Icon(
+                    imageVector = if (isOfflineReady) {
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudDone
+                    } else {
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudDownload
+                    },
+                    contentDescription = stringResource(R.string.poem_offline_title),
+                )
+            }
             // 诗朗诵:合成中转圈 / 播放中显示停止 / 空闲显示喇叭
             GlassIconButton(
                 onClick = component::toggleRecite,
@@ -204,6 +225,16 @@ fun PoemScreen(component: PoemComponent) {
                 )
             }
         }
+
+        PoemOfflineSheet(
+            visible = showOfflineSheet,
+            offlineState = uiState.offlineState,
+            offlinePoemCount = uiState.offlinePoemCount,
+            onDownload = component::startOfflineDownload,
+            onCancel = component::cancelOfflineDownload,
+            onDelete = component::deleteOfflineLibrary,
+            onDismiss = { showOfflineSheet = false },
+        )
     }
 }
 

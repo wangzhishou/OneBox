@@ -22,6 +22,7 @@ package com.wanbaohe.profile.clearspace.service
 import android.content.Context
 import android.os.Environment
 import android.os.StatFs
+import com.shifenmiao.network.downloader.BackgroundDownloadService
 import com.shifenmiao.webview.di.WebViewEntryPoint
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.common.localmodel.LocalModelDeletionCoordinator
@@ -50,6 +51,7 @@ class AppSpaceCleanerService @Inject constructor(
     @ApplicationContext private val context: Context,
     private val storageRegistry: AppStorageRegistry,
     private val localModelDeletionCoordinator: LocalModelDeletionCoordinator,
+    private val backgroundDownloadService: BackgroundDownloadService,
     private val dispatchersHolder: DispatchersHolder,
 ) {
 
@@ -81,6 +83,12 @@ class AppSpaceCleanerService @Inject constructor(
     }
 
     suspend fun clearDirectory(directory: StorageDirectory): Long = withContext(dispatchersHolder.ioDispatcher) {
+        if (directory == StorageDirectory.POETRY_DATA) {
+            val target = storageRegistry.dir(directory, createIfMissing = false)
+            return@withContext backgroundDownloadService.withDirectoryDownloadsPaused(target) {
+                storageRegistry.clear(directory)
+            }
+        }
         if (directory != StorageDirectory.LLM_MODELS && directory != StorageDirectory.CUTOUT_MODELS) {
             return@withContext storageRegistry.clear(directory)
         }
@@ -95,7 +103,7 @@ class AppSpaceCleanerService @Inject constructor(
     }
 
     suspend fun clearTier(tier: StorageTier): Long = withContext(dispatchersHolder.ioDispatcher) {
-        if (tier != StorageTier.MODELS) {
+        if (tier != StorageTier.MODELS && tier != StorageTier.RESOURCES) {
             return@withContext storageRegistry.clearTier(tier)
         }
         var freed = 0L

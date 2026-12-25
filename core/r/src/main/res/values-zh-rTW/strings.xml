@@ -2883,4 +2883,5 @@
     <string name="piano_demos_short">示範曲</string>
     <string name="piano_octave_range">音區滑窗</string>
     <string name="ads_privacy_options">廣告隱私偏好</string>
+    <string name="clear_space_dir_poetry_data">離線詩詞庫</string>
 </resources>

@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">Batal favorit: “%1$s”</string>
     <string name="poem_log_deleted">Dihapus: “%1$s”</string>
     <string name="poem_make_card">Buat kartu teks</string>
+    <string name="poem_offline_title">Pustaka Puisi Offline</string>
+    <string name="poem_offline_badge_ready">Siap offline</string>
+    <string name="poem_offline_badge_online">Mode online</string>
+    <string name="poem_offline_ready_desc">%1$s puisi tersimpan secara lokal (%2$s). Puisi acak dan pencarian berjalan instan tanpa jaringan.</string>
+    <string name="poem_offline_idle_desc">Unduh pustaka puisi Tionghoa sederhana lengkap (%1$s) untuk akses offline instan. API online tetap digunakan sampai unduhan selesai.</string>
+    <string name="poem_offline_downloading">Mengunduh pustaka puisi offline…</string>
+    <string name="poem_offline_extracting">Memverifikasi dan mengekstrak pustaka offline…</string>
+    <string name="poem_offline_download">Unduh Pustaka Offline</string>
+    <string name="poem_offline_delete_confirm_title">Hapus Pustaka Puisi Offline</string>
+    <string name="poem_offline_delete_confirm">Hapus pustaka offline yang sudah diunduh untuk mengosongkan ruang penyimpanan? Riwayat dan favorit tetap disimpan, lalu aplikasi beralih ke mode online.</string>
+    <string name="poem_offline_source_note">Sumber data: proyek sumber terbuka Shiquan (chinese-poetry-api) · dataset chinese-poetry</string>
+    <string name="poem_offline_download_failed">Unduhan gagal. Periksa koneksi jaringan lalu coba lagi.</string>
+    <string name="poem_offline_checksum_failed">Verifikasi file gagal. Silakan unduh ulang.</string>
+    <string name="poem_offline_space_failed">Ruang penyimpanan tidak cukup untuk mengekstrak pustaka offline. Kosongkan ruang lalu coba lagi.</string>
+    <string name="poem_offline_corrupt_failed">File pustaka offline tidak valid. Silakan unduh ulang.</string>
 </resources>

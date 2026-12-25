@@ -2945,4 +2945,5 @@
     <string name="piano_demos_short">ألحان</string>
     <string name="piano_octave_range">نطاق الأوكتاف</string>
     <string name="ads_privacy_options">خصوصية الإعلانات</string>
+    <string name="clear_space_dir_poetry_data">مكتبة الشعر دون اتصال</string>
 </resources>

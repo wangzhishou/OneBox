@@ -450,6 +450,12 @@ data class RemoteConfig(
      * 必须追加在 Parcelable 末尾。
      */
     val homeFeedAds: HomeFeedAdsConfig? = null,
+
+    /** 古诗词离线语料库压缩包下载地址，未下发时回退内置默认地址。必须追加在 Parcelable 末尾。 */
+    val poemDbUrl: String? = null,
+
+    /** 古诗词离线语料库压缩包 SHA-256，与 poemDbUrl 配套下发；仅使用内置地址时回退内置校验值。 */
+    val poemDbSha256: String? = null,
 ) : Parcelable {
 
     /**
@@ -541,7 +547,9 @@ data class RemoteConfig(
         gamePointsConfig = mergeField(net.gamePointsConfig, gamePointsConfig),
         localAsrModelUrl = mergeField(net.localAsrModelUrl, localAsrModelUrl) { !it.isNullOrBlank() },
         localAsrLegacyModelUrl = mergeField(net.localAsrLegacyModelUrl, localAsrLegacyModelUrl) { !it.isNullOrBlank() },
-        homeFeedAds = mergeField(net.homeFeedAds, homeFeedAds)
+        homeFeedAds = mergeField(net.homeFeedAds, homeFeedAds),
+        poemDbUrl = mergeField(net.poemDbUrl, poemDbUrl) { !it.isNullOrBlank() },
+        poemDbSha256 = mergeField(net.poemDbSha256, poemDbSha256) { !it.isNullOrBlank() },
     )
 
     /**
@@ -623,7 +631,9 @@ data class RemoteConfig(
                 gamePointsConfig == other.gamePointsConfig &&
                 localAsrModelUrl == other.localAsrModelUrl &&
                 localAsrLegacyModelUrl == other.localAsrLegacyModelUrl &&
-                homeFeedAds == other.homeFeedAds
+                homeFeedAds == other.homeFeedAds &&
+                poemDbUrl == other.poemDbUrl &&
+                poemDbSha256 == other.poemDbSha256
     }
 
     override fun hashCode(): Int {
@@ -691,7 +701,9 @@ data class RemoteConfig(
             gamePointsConfig,
             localAsrModelUrl,
             localAsrLegacyModelUrl,
-            homeFeedAds
+            homeFeedAds,
+            poemDbUrl,
+            poemDbSha256
         )
     }
 }

@@ -108,4 +108,19 @@
     <string name="poem_log_unfavorited">ลบ《%1$s》ออกจากรายการโปรด</string>
     <string name="poem_log_deleted">ลบ《%1$s》</string>
     <string name="poem_make_card">สร้างการ์ดข้อความ</string>
+    <string name="poem_offline_title">คลังบทกวีออฟไลน์</string>
+    <string name="poem_offline_badge_ready">พร้อมใช้ออฟไลน์</string>
+    <string name="poem_offline_badge_online">โหมดออนไลน์</string>
+    <string name="poem_offline_ready_desc">มีบทกวีในเครื่องแล้ว %1$s บท (%2$s) สุ่มและค้นหาได้ทันทีโดยไม่ต้องต่อเน็ต</string>
+    <string name="poem_offline_idle_desc">ดาวน์โหลดคลังบทกวีจีนตัวย่อฉบับเต็ม (%1$s) เพื่อใช้งานออฟไลน์ได้ทันที ระหว่างนี้จะใช้ API ออนไลน์จนกว่าจะดาวน์โหลดเสร็จ</string>
+    <string name="poem_offline_downloading">กำลังดาวน์โหลดคลังบทกวีออฟไลน์…</string>
+    <string name="poem_offline_extracting">กำลังตรวจสอบและแตกไฟล์คลังออฟไลน์…</string>
+    <string name="poem_offline_download">ดาวน์โหลดคลังออฟไลน์</string>
+    <string name="poem_offline_delete_confirm_title">ลบคลังบทกวีออฟไลน์</string>
+    <string name="poem_offline_delete_confirm">ลบคลังออฟไลน์ที่ดาวน์โหลดไว้เพื่อเพิ่มพื้นที่ว่างใช่ไหม ประวัติและรายการโปรดจะยังอยู่ และระบบจะกลับไปใช้โหมดออนไลน์โดยอัตโนมัติ</string>
+    <string name="poem_offline_source_note">แหล่งข้อมูล: โปรเจกต์โอเพนซอร์ส Shiquan (chinese-poetry-api) · ชุดข้อมูล chinese-poetry</string>
+    <string name="poem_offline_download_failed">ดาวน์โหลดไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อเครือข่ายแล้วลองอีกครั้ง</string>
+    <string name="poem_offline_checksum_failed">ตรวจสอบไฟล์ไม่ผ่าน โปรดดาวน์โหลดอีกครั้ง</string>
+    <string name="poem_offline_space_failed">พื้นที่จัดเก็บไม่พอสำหรับแตกไฟล์คลังออฟไลน์ โปรดเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
+    <string name="poem_offline_corrupt_failed">ไฟล์คลังออฟไลน์ไม่ถูกต้อง โปรดดาวน์โหลดอีกครั้ง</string>
 </resources>

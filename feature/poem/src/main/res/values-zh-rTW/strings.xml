@@ -127,4 +127,19 @@
     <string name="poem_log_unfavorited">取消收藏《%1$s》</string>
     <string name="poem_log_deleted">刪除《%1$s》</string>
     <string name="poem_make_card">生成文字卡片</string>
+    <string name="poem_offline_title">離線詩詞庫</string>
+    <string name="poem_offline_badge_ready">離線可用</string>
+    <string name="poem_offline_badge_online">線上模式</string>
+    <string name="poem_offline_ready_desc">本機已收錄 %1$s 首詩詞（%2$s），隨機與搜尋皆可離線使用，即時回應</string>
+    <string name="poem_offline_idle_desc">下載完整簡體詩詞庫（%1$s）後，即可離線賞詩與搜尋；下載完成前仍使用線上介面</string>
+    <string name="poem_offline_downloading">正在下載離線詩詞庫…</string>
+    <string name="poem_offline_extracting">正在驗證並解壓縮離線庫…</string>
+    <string name="poem_offline_download">下載離線庫</string>
+    <string name="poem_offline_delete_confirm_title">刪除離線詩詞庫</string>
+    <string name="poem_offline_delete_confirm">要刪除已下載的離線詩詞庫以釋放儲存空間嗎？歷史紀錄與收藏會保留，之後將自動切回線上模式。</string>
+    <string name="poem_offline_source_note">資料來源：詩泉開源專案（chinese-poetry-api）· chinese-poetry 資料集</string>
+    <string name="poem_offline_download_failed">下載失敗，請檢查網路連線後再試一次</string>
+    <string name="poem_offline_checksum_failed">檔案驗證失敗，請重新下載</string>
+    <string name="poem_offline_space_failed">儲存空間不足，無法解壓縮離線詩詞庫，請釋放空間後再試一次</string>
+    <string name="poem_offline_corrupt_failed">離線庫檔案無效，請重新下載</string>
 </resources>

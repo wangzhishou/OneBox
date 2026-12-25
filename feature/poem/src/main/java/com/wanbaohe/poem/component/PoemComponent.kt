@@ -39,6 +39,7 @@ import com.wanbaohe.poem.R
 import com.wanbaohe.poem.model.Poem
 import com.wanbaohe.poem.model.isPinyinAligned
 import com.wanbaohe.poem.service.PoemInsightService
+import com.wanbaohe.poem.service.PoemOfflineState
 import com.wanbaohe.poem.service.PoemService
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -79,6 +80,17 @@ class PoemComponent @AssistedInject internal constructor(
     private val pinyinAttempts = mutableSetOf<Long>()
 
     init {
+        poemService.refreshOfflineState()
+        componentScope.launch {
+            poemService.offlineState.collect { offlineState ->
+                val count = if (offlineState is PoemOfflineState.Ready) {
+                    poemService.localPoemCount()
+                } else {
+                    0L
+                }
+                _uiState.update { it.copy(offlineState = offlineState, offlinePoemCount = count) }
+            }
+        }
         // 历史记录:全量供滑动翻页与历史弹层;无 deeplink 且用户未操作时,自动回填最新一首
         componentScope.launch {
             poemService.observeHistory().collect { history ->
@@ -96,6 +108,20 @@ class PoemComponent @AssistedInject internal constructor(
                 _uiState.update { it.copy(poem = poem, isLoading = false) }
                 maybeGeneratePinyin(poem)
             }
+        }
+    }
+
+    // ── 离线诗词库管理 ──────────────────────────────
+
+    fun refreshOfflineState() = poemService.refreshOfflineState()
+
+    fun startOfflineDownload() = poemService.startOfflineDownload()
+
+    fun cancelOfflineDownload() = poemService.cancelOfflineDownload()
+
+    fun deleteOfflineLibrary() {
+        componentScope.launch(ioDispatcher) {
+            poemService.deleteOfflineLibrary()
         }
     }
 

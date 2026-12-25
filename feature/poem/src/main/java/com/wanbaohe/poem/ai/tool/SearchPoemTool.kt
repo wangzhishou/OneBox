@@ -37,8 +37,8 @@ import javax.inject.Inject
 /**
  * AI Agent 工具:`search_poem` — 按关键词搜索中国古诗词。
  *
- * 搜索策略对齐 PoemSearchComponent:关键词 ≥3 字符走诗泉全文搜索;
- * 短关键词(如两字诗人名)走 char 筛选多次随机取样 + 本地 contains 过滤。
+ * 搜索策略:本地离线语料库已安装时直接本地检索(不限字数);
+ * 未安装时关键词 ≥3 字符走诗泉全文搜索,短关键词(如两字诗人名)走 char 筛选多次取样 + 本地 contains 过滤。
  */
 class SearchPoemTool @Inject constructor(
     private val poemService: PoemService,
@@ -98,7 +98,7 @@ class SearchPoemTool @Inject constructor(
                 ?.coerceAtMost(MAX_RESULTS)
                 ?: DEFAULT_MAX_RESULTS
 
-            val poems = searchPoems(query).take(maxResults)
+            val poems = searchPoems(query, maxResults)
 
             val deeplink = poemSearchDeeplink(query)
             val deepLinks = listOf(
@@ -129,8 +129,11 @@ class SearchPoemTool @Inject constructor(
         }
     }
 
-    /** ≥3 字符走全文搜索;短关键词走 char 取样 + 本地 contains 过滤(对齐搜索页短词逻辑) */
-    private suspend fun searchPoems(query: String): List<Poem> {
+    /** 离线库就绪走本地检索;在线模式下 ≥3 字符走全文搜索,短关键词走 char 取样 + 本地过滤 */
+    private suspend fun searchPoems(query: String, maxResults: Int): List<Poem> {
+        if (poemService.isOfflineLibraryReady()) {
+            return poemService.searchPoems(query, limit = maxResults).getOrThrow()
+        }
         if (query.length >= MIN_FULL_TEXT_QUERY_LENGTH) {
             return poemService.searchPoems(query).getOrThrow()
         }

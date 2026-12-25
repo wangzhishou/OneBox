@@ -81,22 +81,33 @@ class PoemSearchComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 搜索:关键词优先;关键词为空但选中了诗人时,以诗人名作为关键词。
-     * search API 要求 q≥3 字符,短关键词(如两字诗人)改用 random 带筛选多次取样并本地过滤。
-     * 两者皆空则只保留现有结果(靠本地筛选)。
+     * 搜索:本地离线库就绪时走本地 SQL 检索(支持 1–2 字短词、全部筛选项组合与纯筛选浏览);
+     * 在线模式下关键词 ≥3 字符走 search API,短关键词(如两字诗人)改用 random 带筛选多次取样并本地过滤。
      */
     fun search() {
         val state = uiState.value
+        if (state.isSearching) return
         val keyword = state.query.trim()
         val effectiveQuery = keyword.ifBlank { state.selectedAuthor.orEmpty() }
-        if (effectiveQuery.isEmpty() || state.isSearching) return
         componentScope.launch {
+            val offlineReady = poemService.isOfflineLibraryReady()
+            val hasFilter = listOf(state.selectedDynasty, state.selectedType, state.selectedAuthor)
+                .any { !it.isNullOrBlank() }
+            if (effectiveQuery.isEmpty() && !(offlineReady && hasFilter)) return@launch
+
             _uiState.update { it.copy(isSearching = true, error = null) }
-            val result = if (effectiveQuery.length >= MIN_QUERY_LENGTH) {
-                poemService.searchPoems(effectiveQuery)
-            } else {
-                // 短关键词:诗人筛选走 author 精确过滤;手输短词走 char 取样 + 本地 contains 过滤
-                poemService.fetchRandomPoems(
+            val result = when {
+                offlineReady -> poemService.searchPoems(
+                    query = keyword,
+                    dynasty = state.selectedDynasty,
+                    type = state.selectedType,
+                    author = state.selectedAuthor,
+                    limit = LOCAL_SEARCH_LIMIT,
+                )
+
+                effectiveQuery.length >= MIN_QUERY_LENGTH -> poemService.searchPoems(effectiveQuery)
+
+                else -> poemService.fetchRandomPoems(
                     author = state.selectedAuthor,
                     dynasty = state.selectedDynasty,
                     type = state.selectedType,
@@ -157,8 +168,9 @@ class PoemSearchComponent @AssistedInject internal constructor(
     }
 
     companion object {
-        /** search API 要求关键词至少 3 个字符 */
+        /** search API 要求关键词至少 3 个字符(仅在线模式) */
         private const val MIN_QUERY_LENGTH = 3
+        private const val LOCAL_SEARCH_LIMIT = 100
 
         /** 诗人筛选固定列表(不调 /api/authors 全量);固定两行横向滚动展示,可放更多 */
         val FIXED_AUTHORS = listOf(

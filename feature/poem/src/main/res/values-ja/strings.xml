@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">お気に入り解除: 「%1$s」</string>
     <string name="poem_log_deleted">削除: 「%1$s」</string>
     <string name="poem_make_card">テキストカードを作成</string>
+    <string name="poem_offline_title">オフライン詩歌ライブラリ</string>
+    <string name="poem_offline_badge_ready">オフライン利用可能</string>
+    <string name="poem_offline_badge_online">オンラインモード</string>
+    <string name="poem_offline_ready_desc">詩歌 %1$s 首をローカルに保存済み（%2$s）。ランダム表示と検索はネットワークなしで即座に動作します。</string>
+    <string name="poem_offline_idle_desc">簡体字中国語の詩歌ライブラリ全体（%1$s）をダウンロードすると、オフラインで閲覧・検索できます。ダウンロード完了まではオンラインAPIを使用します。</string>
+    <string name="poem_offline_downloading">オフライン詩歌ライブラリをダウンロード中…</string>
+    <string name="poem_offline_extracting">オフラインライブラリを検証・展開中…</string>
+    <string name="poem_offline_download">オフラインライブラリをダウンロード</string>
+    <string name="poem_offline_delete_confirm_title">オフライン詩歌ライブラリを削除</string>
+    <string name="poem_offline_delete_confirm">ダウンロード済みのオフラインライブラリを削除して空き容量を確保しますか？履歴とお気に入りは保持され、以降はオンラインモードに切り替わります。</string>
+    <string name="poem_offline_source_note">データ提供：詩泉オープンソースプロジェクト（chinese-poetry-api）・chinese-poetry データセット</string>
+    <string name="poem_offline_download_failed">ダウンロードに失敗しました。ネットワーク接続を確認して再試行してください。</string>
+    <string name="poem_offline_checksum_failed">ファイルの検証に失敗しました。もう一度ダウンロードしてください。</string>
+    <string name="poem_offline_space_failed">空き容量が不足しているため、オフラインライブラリを展開できません。容量を確保してから再試行してください。</string>
+    <string name="poem_offline_corrupt_failed">オフラインライブラリのファイルが無効です。もう一度ダウンロードしてください。</string>
 </resources>

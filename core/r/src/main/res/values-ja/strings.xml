@@ -2882,4 +2882,5 @@
     <string name="piano_demos_short">デモ曲</string>
     <string name="piano_octave_range">オクターブ範囲</string>
     <string name="ads_privacy_options">広告のプライバシー</string>
+    <string name="clear_space_dir_poetry_data">オフライン詩歌ライブラリ</string>
 </resources>

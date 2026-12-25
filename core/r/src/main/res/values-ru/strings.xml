@@ -2917,4 +2917,5 @@
     <string name="piano_demos_short">Демо</string>
     <string name="piano_octave_range">Диапазон октав</string>
     <string name="ads_privacy_options">Конфиденциальность рекламы</string>
+    <string name="clear_space_dir_poetry_data">Офлайн-библиотека стихов</string>
 </resources>

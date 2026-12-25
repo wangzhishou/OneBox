@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">Favorit entfernt: “%1$s”</string>
     <string name="poem_log_deleted">Gelöscht: “%1$s”</string>
     <string name="poem_make_card">Textkarte erstellen</string>
+    <string name="poem_offline_title">Offline-Gedichtbibliothek</string>
+    <string name="poem_offline_badge_ready">Offline verfügbar</string>
+    <string name="poem_offline_badge_online">Online-Modus</string>
+    <string name="poem_offline_ready_desc">%1$s Gedichte lokal gespeichert (%2$s). Zufallsauswahl und Suche funktionieren sofort ohne Netzwerk.</string>
+    <string name="poem_offline_idle_desc">Laden Sie die vollständige Gedichtbibliothek in vereinfachtem Chinesisch (%1$s) herunter, um sie sofort offline zu nutzen. Bis zum Abschluss des Downloads wird die Online-API verwendet.</string>
+    <string name="poem_offline_downloading">Offline-Gedichtbibliothek wird heruntergeladen…</string>
+    <string name="poem_offline_extracting">Offline-Bibliothek wird geprüft und entpackt…</string>
+    <string name="poem_offline_download">Offline-Bibliothek herunterladen</string>
+    <string name="poem_offline_delete_confirm_title">Offline-Gedichtbibliothek löschen</string>
+    <string name="poem_offline_delete_confirm">Heruntergeladene Offline-Bibliothek löschen, um Speicherplatz freizugeben? Verlauf und Favoriten bleiben erhalten; anschließend wird wieder der Online-Modus verwendet.</string>
+    <string name="poem_offline_source_note">Quelle: Open-Source-Projekt Shiquan (chinese-poetry-api) · chinese-poetry-Datensatz</string>
+    <string name="poem_offline_download_failed">Download fehlgeschlagen. Bitte prüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut.</string>
+    <string name="poem_offline_checksum_failed">Dateiprüfung fehlgeschlagen. Bitte laden Sie die Datei erneut herunter.</string>
+    <string name="poem_offline_space_failed">Nicht genügend Speicherplatz zum Entpacken der Offline-Bibliothek. Bitte geben Sie Speicherplatz frei und versuchen Sie es erneut.</string>
+    <string name="poem_offline_corrupt_failed">Die Datei der Offline-Bibliothek ist ungültig. Bitte laden Sie sie erneut herunter.</string>
 </resources>

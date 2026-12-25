@@ -108,4 +108,19 @@
     <string name="poem_log_unfavorited">Rimuovi «%1$s» dai preferiti</string>
     <string name="poem_log_deleted">Elimina «%1$s»</string>
     <string name="poem_make_card">Genera scheda di testo</string>
+    <string name="poem_offline_title">Libreria poesie offline</string>
+    <string name="poem_offline_badge_ready">Disponibile offline</string>
+    <string name="poem_offline_badge_online">Modalità online</string>
+    <string name="poem_offline_ready_desc">%1$s poesie salvate in locale (%2$s). Poesie casuali e ricerca funzionano subito, senza connessione.</string>
+    <string name="poem_offline_idle_desc">Scarica la libreria completa di poesie in cinese semplificato (%1$s) per consultarle offline all\'istante. Fino al completamento del download viene usata l\'API online.</string>
+    <string name="poem_offline_downloading">Download della libreria poesie offline…</string>
+    <string name="poem_offline_extracting">Verifica ed estrazione della libreria offline…</string>
+    <string name="poem_offline_download">Scarica libreria offline</string>
+    <string name="poem_offline_delete_confirm_title">Elimina libreria poesie offline</string>
+    <string name="poem_offline_delete_confirm">Eliminare la libreria offline scaricata per liberare spazio? Cronologia e preferiti verranno conservati e si tornerà alla modalità online.</string>
+    <string name="poem_offline_source_note">Fonte: progetto open source Shiquan (chinese-poetry-api) · dataset chinese-poetry</string>
+    <string name="poem_offline_download_failed">Download non riuscito. Controlla la connessione di rete e riprova.</string>
+    <string name="poem_offline_checksum_failed">Verifica del file non riuscita. Scarica di nuovo.</string>
+    <string name="poem_offline_space_failed">Spazio di archiviazione insufficiente per estrarre la libreria offline. Libera spazio e riprova.</string>
+    <string name="poem_offline_corrupt_failed">Il file della libreria offline non è valido. Scarica di nuovo.</string>
 </resources>

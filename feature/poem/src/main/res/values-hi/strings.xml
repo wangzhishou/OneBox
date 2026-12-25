@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">पसंदीदा हटाया: “%1$s”</string>
     <string name="poem_log_deleted">हटाया गया: “%1$s”</string>
     <string name="poem_make_card">टेक्स्ट कार्ड बनाएं</string>
+    <string name="poem_offline_title">ऑफ़लाइन कविता लाइब्रेरी</string>
+    <string name="poem_offline_badge_ready">ऑफ़लाइन उपलब्ध</string>
+    <string name="poem_offline_badge_online">ऑनलाइन मोड</string>
+    <string name="poem_offline_ready_desc">स्थानीय रूप से %1$s कविताएँ सहेजी गई हैं (%2$s)। रैंडम कविता और खोज बिना नेटवर्क के तुरंत काम करते हैं।</string>
+    <string name="poem_offline_idle_desc">तुरंत ऑफ़लाइन उपयोग के लिए पूरी सरलीकृत चीनी कविता लाइब्रेरी (%1$s) डाउनलोड करें। डाउनलोड पूरा होने तक ऑनलाइन API का उपयोग होगा।</string>
+    <string name="poem_offline_downloading">ऑफ़लाइन कविता लाइब्रेरी डाउनलोड हो रही है…</string>
+    <string name="poem_offline_extracting">ऑफ़लाइन लाइब्रेरी की जाँच और अनपैक हो रही है…</string>
+    <string name="poem_offline_download">ऑफ़लाइन लाइब्रेरी डाउनलोड करें</string>
+    <string name="poem_offline_delete_confirm_title">ऑफ़लाइन कविता लाइब्रेरी हटाएँ</string>
+    <string name="poem_offline_delete_confirm">जगह खाली करने के लिए डाउनलोड की गई ऑफ़लाइन लाइब्रेरी हटाएँ? इतिहास और पसंदीदा सुरक्षित रहेंगे, और इसके बाद ऑनलाइन मोड का उपयोग होगा।</string>
+    <string name="poem_offline_source_note">स्रोत: Shiquan ओपन-सोर्स प्रोजेक्ट (chinese-poetry-api) · chinese-poetry डेटासेट</string>
+    <string name="poem_offline_download_failed">डाउनलोड विफल रहा। कृपया नेटवर्क कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="poem_offline_checksum_failed">फ़ाइल सत्यापन विफल रहा। कृपया फिर से डाउनलोड करें।</string>
+    <string name="poem_offline_space_failed">ऑफ़लाइन लाइब्रेरी अनपैक करने के लिए पर्याप्त स्टोरेज नहीं है। कृपया जगह खाली करें और फिर से कोशिश करें।</string>
+    <string name="poem_offline_corrupt_failed">ऑफ़लाइन लाइब्रेरी फ़ाइल अमान्य है। कृपया फिर से डाउनलोड करें।</string>
 </resources>

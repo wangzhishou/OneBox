@@ -2408,6 +2408,7 @@
     <string name="clear_space_dir_downloaded_fonts">Downloaded Fonts</string>
     <string name="clear_space_dir_text_card_papers">Text Card Papers</string>
     <string name="clear_space_dir_remote_resources">Remote Resource Packs</string>
+    <string name="clear_space_dir_poetry_data">Offline Poetry Library</string>
     <string name="clear_space_dir_llm_models">Local LLM, Translation &amp; Speech Models</string>
     <string name="clear_space_dir_llm_inference_cache">LLM Inference Cache</string>
     <string name="clear_space_dir_ocr_models">On-Device OCR Models</string>

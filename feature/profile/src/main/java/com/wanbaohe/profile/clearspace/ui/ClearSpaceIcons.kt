@@ -38,6 +38,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNetworkCell
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOcrDocument
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePoem
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
@@ -66,6 +67,7 @@ internal fun storageItemIcon(directory: StorageDirectory): ImageVector = when (d
     StorageDirectory.DOWNLOADED_FONTS -> Icons.Outlined.LineFont
     StorageDirectory.TEXT_CARD_PAPERS -> Icons.Outlined.LineTextCard
     StorageDirectory.REMOTE_RESOURCES -> Icons.Outlined.LineCloudDownload
+    StorageDirectory.POETRY_DATA -> Icons.Outlined.LinePoem
     else -> Icons.Outlined.LineFolder
 }
 

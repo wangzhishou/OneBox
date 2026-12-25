@@ -108,4 +108,19 @@
     <string name="poem_log_unfavorited">Видалити «%1$s» з обраного</string>
     <string name="poem_log_deleted">Видалити «%1$s»</string>
     <string name="poem_make_card">Створити текстову картку</string>
+    <string name="poem_offline_title">Офлайн-бібліотека поезії</string>
+    <string name="poem_offline_badge_ready">Доступно офлайн</string>
+    <string name="poem_offline_badge_online">Онлайн-режим</string>
+    <string name="poem_offline_ready_desc">Локально збережено %1$s поезій (%2$s). Випадковий вибір і пошук працюють миттєво без мережі.</string>
+    <string name="poem_offline_idle_desc">Завантажте повну бібліотеку китайської поезії (%1$s), щоб читати й шукати офлайн. Доки її не завантажено, використовується онлайн-API.</string>
+    <string name="poem_offline_downloading">Завантаження офлайн-бібліотеки…</string>
+    <string name="poem_offline_extracting">Перевірка та розпакування бібліотеки…</string>
+    <string name="poem_offline_download">Завантажити офлайн-бібліотеку</string>
+    <string name="poem_offline_delete_confirm_title">Видалити офлайн-бібліотеку поезії</string>
+    <string name="poem_offline_delete_confirm">Видалити завантажену офлайн-бібліотеку, щоб звільнити місце? Історія та обране збережуться, після чого застосунок перейде в онлайн-режим.</string>
+    <string name="poem_offline_source_note">Джерело: відкритий проєкт Shiquan (chinese-poetry-api) · набір даних chinese-poetry</string>
+    <string name="poem_offline_download_failed">Не вдалося завантажити. Перевірте з’єднання з мережею та спробуйте ще раз.</string>
+    <string name="poem_offline_checksum_failed">Не вдалося перевірити файл. Завантажте його ще раз.</string>
+    <string name="poem_offline_space_failed">Недостатньо місця для розпакування офлайн-бібліотеки. Звільніть місце та спробуйте ще раз.</string>
+    <string name="poem_offline_corrupt_failed">Файл офлайн-бібліотеки пошкоджено. Завантажте його ще раз.</string>
 </resources>

@@ -2883,4 +2883,5 @@
     <string name="piano_demos_short">Demos</string>
     <string name="piano_octave_range">Rango de octavas</string>
     <string name="ads_privacy_options">Privacidad de anuncios</string>
+    <string name="clear_space_dir_poetry_data">Biblioteca de poesía sin conexión</string>
 </resources>

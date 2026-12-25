@@ -128,4 +128,19 @@
     <string name="poem_log_unfavorited">Removido dos favoritos: “%1$s”</string>
     <string name="poem_log_deleted">Excluído: “%1$s”</string>
     <string name="poem_make_card">Gerar cartão de texto</string>
+    <string name="poem_offline_title">Biblioteca de poesia offline</string>
+    <string name="poem_offline_badge_ready">Disponível offline</string>
+    <string name="poem_offline_badge_online">Modo online</string>
+    <string name="poem_offline_ready_desc">%1$s poemas armazenados localmente (%2$s). Poemas aleatórios e buscas funcionam na hora, sem internet.</string>
+    <string name="poem_offline_idle_desc">Baixe a biblioteca completa de poesia em chinês simplificado (%1$s) para acesso instantâneo offline. A API online é usada até o download terminar.</string>
+    <string name="poem_offline_downloading">Baixando a biblioteca de poesia offline…</string>
+    <string name="poem_offline_extracting">Verificando e descompactando a biblioteca offline…</string>
+    <string name="poem_offline_download">Baixar biblioteca offline</string>
+    <string name="poem_offline_delete_confirm_title">Excluir biblioteca de poesia offline</string>
+    <string name="poem_offline_delete_confirm">Excluir a biblioteca offline baixada para liberar espaço? O histórico e os favoritos serão mantidos, e o modo online será usado depois.</string>
+    <string name="poem_offline_source_note">Fonte: projeto open-source Shiquan (chinese-poetry-api) · conjunto de dados chinese-poetry</string>
+    <string name="poem_offline_download_failed">Falha no download. Verifique sua conexão com a internet e tente novamente.</string>
+    <string name="poem_offline_checksum_failed">Falha na verificação do arquivo. Baixe novamente.</string>
+    <string name="poem_offline_space_failed">Espaço de armazenamento insuficiente para descompactar a biblioteca offline. Libere espaço e tente novamente.</string>
+    <string name="poem_offline_corrupt_failed">O arquivo da biblioteca offline é inválido. Baixe novamente.</string>
 </resources>

@@ -132,4 +132,20 @@
     <string name="poem_log_unfavorited">Unfavorited: “%1$s”</string>
     <string name="poem_log_deleted">Deleted: “%1$s”</string>
     <string name="poem_make_card">Create text card</string>
+
+    <string name="poem_offline_title">Offline Poetry Library</string>
+    <string name="poem_offline_badge_ready">Offline ready</string>
+    <string name="poem_offline_badge_online">Online mode</string>
+    <string name="poem_offline_ready_desc">%1$s poems stored locally (%2$s). Random poems and search run instantly without network.</string>
+    <string name="poem_offline_idle_desc">Download the full simplified Chinese poetry library (%1$s) for instant offline access. Online API is used until downloaded.</string>
+    <string name="poem_offline_downloading">Downloading offline poetry library…</string>
+    <string name="poem_offline_extracting">Verifying and unpacking offline library…</string>
+    <string name="poem_offline_download">Download Offline Library</string>
+    <string name="poem_offline_delete_confirm_title">Delete Offline Poetry Library</string>
+    <string name="poem_offline_delete_confirm">Delete the downloaded offline library to free up space? History and favorites will be kept, and online mode will be used afterwards.</string>
+    <string name="poem_offline_source_note">Source: Shiquan open-source project (chinese-poetry-api) · chinese-poetry dataset</string>
+    <string name="poem_offline_download_failed">Download failed. Please check your network connection and try again.</string>
+    <string name="poem_offline_checksum_failed">File verification failed. Please download again.</string>
+    <string name="poem_offline_space_failed">Not enough storage space to unpack the offline library. Please free up space and retry.</string>
+    <string name="poem_offline_corrupt_failed">The offline library file is invalid. Please download again.</string>
 </resources>

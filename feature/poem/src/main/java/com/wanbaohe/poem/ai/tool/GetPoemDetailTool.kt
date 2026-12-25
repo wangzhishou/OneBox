@@ -131,10 +131,10 @@ class GetPoemDetailTool @Inject constructor(
         }
     }
 
-    /** id 优先查本地;否则按标题搜索精确匹配。线上结果落库后再返回,本地同 id 记录优先 */
+    /** id 优先查本地(Room 或已下载离线语料库);否则按标题搜索精确匹配。线上结果落库后再返回,本地同 id 记录优先 */
     private suspend fun resolvePoem(poemId: Long, title: String, author: String): Poem? {
         if (poemId > 0) {
-            poemService.getPoem(poemId)?.let { return it }
+            poemService.getOrResolvePoem(poemId)?.let { return it }
             if (title.isBlank()) return null
         }
         if (title.isBlank()) return null

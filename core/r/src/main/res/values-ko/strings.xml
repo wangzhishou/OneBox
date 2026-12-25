@@ -2872,4 +2872,5 @@
     <string name="piano_demos_short">데모곡</string>
     <string name="piano_octave_range">옥타브 범위</string>
     <string name="ads_privacy_options">광고 개인정보 설정</string>
+    <string name="clear_space_dir_poetry_data">오프라인 시집 라이브러리</string>
 </resources>
