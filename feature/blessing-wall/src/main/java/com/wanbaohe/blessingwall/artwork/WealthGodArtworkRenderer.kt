@@ -58,6 +58,7 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_wealth_god)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
@@ -68,9 +69,9 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.06f, size.height * 0.66f)
+                val s = min(size.width * 0.98f, size.height * 0.64f)
                 val cx = size.width * 0.50f
-                val cy = size.height * 0.42f
+                val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
                 val isDark = colorScheme.surface.luminance() < 0.5f
@@ -92,15 +93,6 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                     Offset(ingotCenter.x, ingotCenter.y - s * 0.11f),
                 )
 
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFFFFC145).copy(alpha = 0.24f) else Color(0xFFFFD15C).copy(alpha = 0.32f),
-                        if (isDark) Color(0xFFD92B2B).copy(alpha = 0.10f) else Color(0xFFFFE4A0).copy(alpha = 0.15f),
-                        Color.Transparent,
-                    ),
-                    center = Offset(cx, cy),
-                    radius = maxOf(size.width, size.height) * 0.56f,
-                )
                 val rippleStroke = Stroke(width = (s * 0.0085f).coerceAtLeast(2f))
 
                 onDrawBehind {
@@ -115,29 +107,20 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                         if (tap > 0f) sin(tap * PI * 3.0).toFloat() * 4.8f * (1f - tap * 0.25f) else 0f
                     val floatY = sin(idle) * s * 0.008f - tapEnv * s * 0.020f
 
-                    // 1. 全屏金红招财氛围光晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle) + tapEnv * 0.22f)
-
-                    // 2. 背后缓慢旋转的招财金光射线
-                    val rayCenter = Offset(cx, cy - s * 0.04f)
-                    val rayR = s * (0.26f + 0.008f * sin(idle) + tapEnv * 0.04f)
-                    rotate(degrees = (idle * 180f / PI.toFloat()) * 0.20f, pivot = rayCenter) {
-                        repeat(12) { i ->
-                            val a = (i * 30.0) * PI / 180.0
-                            val innerR = rayR * 0.72f
-                            val outerR = rayR * (1.18f + tapEnv * 0.22f)
-                            drawLine(
-                                color = goldBright.copy(alpha = 0.16f + tapEnv * 0.34f),
-                                start = Offset(rayCenter.x + cos(a).toFloat() * innerR, rayCenter.y + sin(a).toFloat() * innerR),
-                                end = Offset(rayCenter.x + cos(a).toFloat() * outerR, rayCenter.y + sin(a).toFloat() * outerR),
-                                strokeWidth = (s * 0.007f).coerceAtLeast(1.4f),
-                                cap = StrokeCap.Round,
-                            )
-                        }
+                    // 1. 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛，接入 GLES 时体积佛光由 GPU 承担
+                    if (!useGlBackdrop) {
+                        drawSanctuaryAlcove(
+                            center = Offset(cx, cy),
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = goldBright,
+                            isDark = isDark,
+                            rimHighlight = true,
+                            alphaScale = 0.85f + 0.15f * sin(idle),
+                        )
                     }
 
-                    // 3. 点击扩散全屏暖金双波纹
-                    if (tap > 0f) {
+                    // 2. 点击扩散双波纹（仅无 GLES 时补绘）
+                    if (!useGlBackdrop && tap > 0f) {
                         repeat(2) { idx ->
                             val phase = (tap * 1.25f - idx * 0.20f).coerceIn(0f, 1f)
                             if (phase > 0f && phase < 1f) {

@@ -1093,4 +1093,47 @@ struct BrowserStage3DScene {
     std::vector<std::uint8_t> thumbAtlasRgba;
 };
 
+// ── 祈福墙 2.5D 静室光影舞台场景（Pocket Sanctuary Stage）──
+struct BlessingParticle3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float depth = 0.5F;       // 0.25..1.0 景深
+    float size = 0.018F;
+    float rotation = 0.0F;
+    float alpha = 0.5F;
+    float kind = 0.0F;        // 0=bokeh mote, 1=lotus/petal, 2=four-point star, 3=incense wisp
+    float tintMix = 0.0F;
+};
+
+struct Blessing3DScene {
+    static constexpr std::size_t kMaxParticles = 56;
+    static constexpr std::size_t kMaxRipples = 4;
+
+    float time = 0.0F;
+    // 0=ZenWood, 1=SacredHalo, 2=IncenseFlow, 3=StarryVeil
+    int archetype = 0;
+    int prevArchetype = 0;
+    float archetypeBlend = 1.0F;
+    float heroCenterX = 0.50F;
+    float heroCenterY = 0.45F;
+    float heroRadius = 0.26F;
+    float chargeLevel = 0.0F;     // 0..1 长按蓄力祈愿进度
+    float pulseGlow = 0.0F;       // 0..1 点击/里程碑光晕脉冲
+    float ritualProgress = 0.0F;  // 0..1 周期祈愿进度
+    float isDarkTheme = 0.0F;
+    float staticMode = 0.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> primaryColor{0.34F, 0.48F, 0.72F, 1.0F};
+    std::array<float, 4> secondaryColor{0.48F, 0.54F, 0.68F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.82F, 0.60F, 0.34F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+    std::array<float, 4> accentColor{0.88F, 0.68F, 0.30F, 1.0F};
+
+    // (normX, normY from bottom, ageSec < 0 inactive, strength)
+    std::array<std::array<float, 4>, kMaxRipples> ripples{};
+    std::uint32_t particleCount = 0;
+    std::array<BlessingParticle3D, kMaxParticles> particles{};
+};
+
 }  // namespace onebox

@@ -60,6 +60,7 @@ object HamsaArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -69,20 +70,10 @@ object HamsaArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.04f, size.height * 0.64f)
+                val s = min(size.width * 0.98f, size.height * 0.62f)
                 val cx = size.width * 0.50f
-                val cy = size.height * 0.42f
+                val cy = size.height * 0.43f
                 val isDark = colorScheme.surface.luminance() < 0.5f
-
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFF4BA3D9).copy(alpha = 0.22f) else Color(0xFF8FD0F5).copy(alpha = 0.26f),
-                        if (isDark) Color(0xFFE6BA58).copy(alpha = 0.10f) else Color(0xFFFFE5B2).copy(alpha = 0.14f),
-                        Color.Transparent,
-                    ),
-                    center = Offset(cx, cy),
-                    radius = maxOf(size.width, size.height) * 0.55f,
-                )
                 val ivoryBrush = Brush.verticalGradient(
                     colors = listOf(Color(0xFFFFFDF7), Color(0xFFFDF6E8), Color(0xFFF4EBD8)),
                     startY = -s * 0.34f,
@@ -110,11 +101,19 @@ object HamsaArtworkRenderer : BlessingArtworkRenderer {
                     val floatY = sin(idle) * s * 0.008f - tapEnv * s * 0.016f
                     val handScale = 1f + tapEnv * 0.045f
 
-                    // 1. 全屏蔚蓝与暖金交融光晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle) + tapEnv * 0.22f)
+                    // 1. 圆形柔焦光龛（零方形裁切）
+                    if (!useGlBackdrop) {
+                        drawSanctuaryAlcove(
+                            center = Offset(cx, cy),
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = Color(0xFF4B94C4),
+                            isDark = isDark,
+                            alphaScale = 0.85f + 0.15f * sin(idle),
+                        )
+                    }
 
-                    // 2. 点击从掌心之眼向外扩散双层守护光环
-                    if (tap > 0f) {
+                    // 2. 点击扩散双层守护光环（仅无 GLES 时补绘）
+                    if (!useGlBackdrop && tap > 0f) {
                         repeat(2) { idx ->
                             val phase = (tap * 1.25f - idx * 0.20f).coerceIn(0f, 1f)
                             if (phase > 0f && phase < 1f) {

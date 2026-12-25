@@ -63,6 +63,7 @@ object LuckyCatArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -72,20 +73,10 @@ object LuckyCatArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.04f, size.height * 0.64f)
+                val s = min(size.width * 0.98f, size.height * 0.62f)
                 val cx = size.width * 0.50f
-                val cy = size.height * 0.44f
+                val cy = size.height * 0.45f
                 val isDark = colorScheme.surface.luminance() < 0.5f
-
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFFFFCA4F).copy(alpha = 0.22f) else Color(0xFFFFD873).copy(alpha = 0.28f),
-                        if (isDark) Color(0xFFF39C38).copy(alpha = 0.08f) else Color(0xFFFFEAB3).copy(alpha = 0.12f),
-                        Color.Transparent,
-                    ),
-                    center = Offset(cx, cy - s * 0.02f),
-                    radius = maxOf(size.width, size.height) * 0.55f,
-                )
                 val furBrush = Brush.verticalGradient(
                     colors = listOf(Color(0xFFFFFDF8), Color(0xFFFDF6E9), Color(0xFFF2E6D2)),
                     startY = -s * 0.34f,
@@ -161,11 +152,19 @@ object LuckyCatArtworkRenderer : BlessingArtworkRenderer {
                     val bellSwingDeg = sin(idle + 0.6f) * 5f +
                         if (tap > 0f) -sin(tap * PI * 5.0).toFloat() * 20f * (1f - tap * 0.2f) else 0f
 
-                    // 1. 全屏氛围光晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle) + tapEnv * 0.18f)
+                    // 1. 圆形柔焦光龛（零方形裁切）
+                    if (!useGlBackdrop) {
+                        drawSanctuaryAlcove(
+                            center = Offset(cx, cy - s * 0.02f),
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = Color(0xFFE29B47),
+                            isDark = isDark,
+                            alphaScale = 0.85f + 0.15f * sin(idle),
+                        )
+                    }
 
-                    // 2. 点击扩散全屏暖金双波纹
-                    if (tap > 0f) {
+                    // 2. 点击扩散暖金双波纹（仅无 GLES 时补绘）
+                    if (!useGlBackdrop && tap > 0f) {
                         repeat(2) { idx ->
                             val phase = (tap * 1.25f - idx * 0.22f).coerceIn(0f, 1f)
                             if (phase > 0f && phase < 1f) {

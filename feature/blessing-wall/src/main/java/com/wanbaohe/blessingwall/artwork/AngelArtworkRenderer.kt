@@ -12,9 +12,6 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.blessingwall.artwork
@@ -39,11 +36,9 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 基于真实 SVG 路径驱动的「守护天使」全屏背景：
- * - 造型：直接解析 `res/raw/blessing_angel.svg` 保留细腻金色卷发、洁白大羽翼、金色光环与合十祈祷神态；
- * - 交互动效：
- *   - 待机态：全屏暖金圣洁柔光呼吸 + 轻盈悬浮微摆；
- *   - 点击态：轻盈上浮微放 + 暖金双守护光环向外扩散。
+ * 精简 SVG + 圣洁柔焦光龛衬底驱动的「守护天使」：
+ * - 为洁白羽翼与白袍提供温润暖金+淡天蓝对比衬底，浅色模式下轮廓依然清晰优雅；
+ * - 配合 GLES 3.0 舞台去除冗余硬边底晕。
  */
 object AngelArtworkRenderer : BlessingArtworkRenderer {
     override val type: BlessingType = BlessingType.ANGEL
@@ -55,6 +50,7 @@ object AngelArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_angel)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
@@ -65,7 +61,7 @@ object AngelArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.06f, size.height * 0.64f)
+                val s = min(size.width * 0.98f, size.height * 0.62f)
                 val cx = size.width * 0.50f
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
@@ -80,48 +76,47 @@ object AngelArtworkRenderer : BlessingArtworkRenderer {
                 ).orEmpty()
 
                 val centerPivot = Offset(cx, cy)
-                val haloGold = Color(0xFFF6CA5B)
-
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFFFFDF8E).copy(alpha = 0.22f) else Color(0xFFFFEBB8).copy(alpha = 0.34f),
-                        if (isDark) Color(0xFF9AC8FF).copy(alpha = 0.10f) else Color(0xFFEAF4FF).copy(alpha = 0.16f),
-                        Color.Transparent,
-                    ),
-                    center = Offset(cx, cy - s * 0.06f),
-                    radius = maxOf(size.width, size.height) * 0.56f,
+                val haloGold = Color(0xFFD9B262)
+                val wingBackplate = Brush.radialGradient(
+                    0.0f to if (isDark) Color(0xFF9AC2EE).copy(alpha = 0.22f) else Color(0xFFC2B29A).copy(alpha = 0.25f),
+                    0.62f to if (isDark) Color(0xFFE6C478).copy(alpha = 0.08f) else Color(0xFFD4C8B8).copy(alpha = 0.13f),
+                    1.0f to Color.Transparent,
+                    center = Offset(cx, cy - s * 0.02f),
+                    radius = s * 0.48f,
                 )
-                val rippleStroke = Stroke(width = (s * 0.008f).coerceAtLeast(1.8f))
+                val ringStroke = Stroke(width = (s * 0.0042f).coerceAtLeast(1f))
 
                 onDrawBehind {
                     val idle = sampler.idlePhase
                     val tap = sampler.tapProgress
                     val tapEnv = if (tap > 0f) sin(tap * PI).toFloat() else 0f
 
-                    val floatY = sin(idle) * s * 0.013f - tapEnv * s * 0.022f
-                    val swayDeg = sin(idle * 0.85f) * 1.8f
-                    val angelScale = 1f + tapEnv * 0.032f
+                    val floatY = sin(idle) * s * 0.011f - tapEnv * s * 0.020f
+                    val swayDeg = sin(idle * 0.85f) * 1.6f
+                    val angelScale = 1f + tapEnv * 0.030f
 
-                    // 1. 全屏圣洁柔光底晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle) + tapEnv * 0.22f)
-
-                    // 2. 点击扩散全屏暖金守护光环
-                    if (tap > 0f) {
-                        repeat(2) { idx ->
-                            val phase = (tap * 1.25f - idx * 0.22f).coerceIn(0f, 1f)
-                            if (phase > 0f && phase < 1f) {
-                                val alpha = (1f - phase) * (1f - phase) * 0.55f
-                                drawCircle(
-                                    color = haloGold.copy(alpha = alpha),
-                                    radius = s * (0.18f + phase * 0.62f),
-                                    center = Offset(cx, cy - s * 0.06f),
-                                    style = rippleStroke,
-                                )
-                            }
-                        }
+                    // 柔焦对比光龛（白翼白袍在浅色底上始终有精致立体边界）
+                    drawCircle(
+                        brush = wingBackplate,
+                        radius = s * 0.48f,
+                        center = Offset(cx, cy - s * 0.02f),
+                    )
+                    if (!useGlBackdrop) {
+                        drawCircle(
+                            color = haloGold.copy(alpha = (if (isDark) 0.18f else 0.22f) + tapEnv * 0.14f),
+                            radius = s * (0.36f + 0.004f * sin(idle)),
+                            center = Offset(cx, cy - s * 0.02f),
+                            style = ringStroke,
+                        )
+                        drawSanctuaryAlcove(
+                            center = centerPivot,
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = haloGold,
+                            isDark = isDark,
+                            alphaScale = 0.70f,
+                        )
                     }
 
-                    // 3. SVG 细腻守护天使主体
                     translate(top = floatY) {
                         rotate(degrees = swayDeg, pivot = centerPivot) {
                             scale(scale = angelScale, pivot = centerPivot) {

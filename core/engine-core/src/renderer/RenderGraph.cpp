@@ -95,6 +95,12 @@ void BrowserStage3DPass::execute(const Registry& registry, RenderBackend& backen
     backend.drawBrowserStage3D(scenes.front());
 }
 
+void Blessing3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Blessing3DScene>();
+    if (scenes.empty()) return;
+    backend.drawBlessing3D(scenes.front());
+}
+
 void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) {
     const auto& scenes = registry.pool<BoardGame3DScene>();
     if (scenes.empty()) return;

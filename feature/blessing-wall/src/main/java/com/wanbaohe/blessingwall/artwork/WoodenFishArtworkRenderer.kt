@@ -58,6 +58,7 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -67,19 +68,10 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.04f, size.height * 0.64f)
+                val s = min(size.width * 0.98f, size.height * 0.62f)
                 val cx = size.width * 0.47f
-                val cy = size.height * 0.43f
+                val cy = size.height * 0.44f
                 val isDark = colorScheme.surface.luminance() < 0.5f
-
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFFE9A526).copy(alpha = 0.20f) else Color(0xFFFFD87A).copy(alpha = 0.26f),
-                        Color.Transparent,
-                    ),
-                    center = Offset(cx, cy),
-                    radius = maxOf(size.width, size.height) * 0.55f,
-                )
 
                 val shadowColor = if (isDark) {
                     Color.Black.copy(alpha = 0.42f)
@@ -151,8 +143,16 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                     val squashY = 1f - impactWave * 0.095f
                     val idleBobY = sin(idle) * s * 0.008f
 
-                    // 0. 全屏背景柔和氛围光晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle))
+                    // 0. 圆形柔焦光龛（零方形裁切；接入 GLES 舞台时由 GPU 承担）
+                    if (!useGlBackdrop) {
+                        drawSanctuaryAlcove(
+                            center = Offset(cx, cy),
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = Color(0xFFD99A44),
+                            isDark = isDark,
+                            alphaScale = 0.85f + 0.15f * sin(idle),
+                        )
+                    }
 
                     // 1. 底部柔和投影
                     val shadowW = s * (0.58f + impactWave * 0.04f)

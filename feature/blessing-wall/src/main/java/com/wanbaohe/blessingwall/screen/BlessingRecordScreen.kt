@@ -6,15 +6,8 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.blessingwall.screen
@@ -23,10 +16,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,7 +30,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +76,7 @@ import com.wanbaohe.blessingwall.model.DailyBlessingRecord
 import com.wanbaohe.blessingwall.model.resolveTabText
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.time.DayOfWeek
@@ -90,70 +90,278 @@ import java.util.Locale
 @Composable
 fun BlessingRecordScreen(component: BlessingRecordComponent) {
     val uiState by component.uiState.collectAsState()
-    val recordDates = remember(uiState.monthRecords) {
-        uiState.monthRecords.map { it.date }.toSet()
+    val dailyTotals = remember(uiState.monthRecords) {
+        uiState.monthRecords.associate { it.date to it.total }
+    }
+    val monthStats = remember(uiState.monthRecords) {
+        computeMonthStats(uiState.monthRecords)
     }
 
     BaseScreen(
         title = stringResource(R.string.blessing_record_title),
         onGoBack = component.onGoBack,
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item(key = "calendar_card", contentType = "calendar") {
-                CalendarCard(
-                    currentYearMonth = uiState.currentYearMonth,
-                    selectedDate = uiState.selectedDate,
-                    recordDates = recordDates,
-                    calendarDayLabels = uiState.calendarDayLabels,
-                    onPreviousMonth = component::previousMonth,
-                    onNextMonth = component::nextMonth,
-                    onMonthSelected = component::selectMonth,
-                    onDateSelected = { component.onDateSelected(it) },
-                )
-            }
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWide = maxWidth >= 720.dp
+            val horizontalPad = AppTheme.dimens.pageHorizontal
+            val gap = AppTheme.dimens.contentGap
 
-            item(key = "stats_header", contentType = "header") {
-                Text(
-                    text = stringResource(R.string.blessing_daily_stats_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            if (uiState.selectedDayRecords.isEmpty()) {
-                item(key = "empty_state", contentType = "empty") {
-                    Box(
+            if (isWide) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = horizontalPad, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center,
+                            .width(380.dp)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(gap),
                     ) {
-                        Text(
-                            text = stringResource(R.string.blessing_empty_state),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                        MonthlySummaryStrip(stats = monthStats)
+                        CalendarCard(
+                            currentYearMonth = uiState.currentYearMonth,
+                            selectedDate = uiState.selectedDate,
+                            dailyTotals = dailyTotals,
+                            calendarDayLabels = uiState.calendarDayLabels,
+                            onPreviousMonth = component::previousMonth,
+                            onNextMonth = component::nextMonth,
+                            onMonthSelected = component::selectMonth,
+                            onDateSelected = component::onDateSelected,
                         )
                     }
-                }
-            } else {
-                items(
-                    items = uiState.selectedDayRecords,
-                    key = { it.date },
-                    contentType = { "daily_record" },
-                ) { record ->
-                    DailyRecordItem(
-                        record = record,
-                        customizations = uiState.tabCustomizationsByDate[record.date].orEmpty(),
-                        remoteTexts = uiState.remoteTabTexts,
-                        onTypeClick = { type -> component.openWall(record.date, type) },
+
+                    RecordJournalList(
+                        records = uiState.selectedDayRecords,
+                        tabCustomizationsByDate = uiState.tabCustomizationsByDate,
+                        remoteTabTexts = uiState.remoteTabTexts,
+                        onOpenWall = component::openWall,
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                     )
                 }
+            } else {
+                val listState = rememberLazyListState(
+                    cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f),
+                )
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = horizontalPad,
+                        end = horizontalPad,
+                        top = 12.dp,
+                        bottom = 24.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    item(key = "month_summary", contentType = "summary") {
+                        MonthlySummaryStrip(stats = monthStats)
+                    }
+
+                    item(key = "calendar_card", contentType = "calendar") {
+                        CalendarCard(
+                            currentYearMonth = uiState.currentYearMonth,
+                            selectedDate = uiState.selectedDate,
+                            dailyTotals = dailyTotals,
+                            calendarDayLabels = uiState.calendarDayLabels,
+                            onPreviousMonth = component::previousMonth,
+                            onNextMonth = component::nextMonth,
+                            onMonthSelected = component::selectMonth,
+                            onDateSelected = component::onDateSelected,
+                        )
+                    }
+
+                    item(key = "stats_header", contentType = "header") {
+                        Text(
+                            text = stringResource(R.string.blessing_daily_stats_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+
+                    if (uiState.selectedDayRecords.isEmpty()) {
+                        item(key = "empty_state", contentType = "empty") {
+                            EmptyRecordNotice()
+                        }
+                    } else {
+                        items(
+                            items = uiState.selectedDayRecords,
+                            key = { it.date },
+                            contentType = { "daily_record" },
+                        ) { record ->
+                            DailyRecordItem(
+                                record = record,
+                                customizations = uiState.tabCustomizationsByDate[record.date].orEmpty(),
+                                remoteTexts = uiState.remoteTabTexts,
+                                onTypeClick = { type -> component.openWall(record.date, type) },
+                            )
+                        }
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun RecordJournalList(
+    records: List<DailyBlessingRecord>,
+    tabCustomizationsByDate: Map<String, Map<BlessingType, BlessingTabCustomization>>,
+    remoteTabTexts: Map<BlessingType, BlessingWallTabText>,
+    onOpenWall: (String, BlessingType) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState(
+        cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f),
+    )
+    LazyColumn(
+        state = listState,
+        modifier = modifier,
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "stats_header", contentType = "header") {
+            Text(
+                text = stringResource(R.string.blessing_daily_stats_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        if (records.isEmpty()) {
+            item(key = "empty_state", contentType = "empty") {
+                EmptyRecordNotice()
+            }
+        } else {
+            items(
+                items = records,
+                key = { it.date },
+                contentType = { "daily_record" },
+            ) { record ->
+                DailyRecordItem(
+                    record = record,
+                    customizations = tabCustomizationsByDate[record.date].orEmpty(),
+                    remoteTexts = remoteTabTexts,
+                    onTypeClick = { type -> onOpenWall(record.date, type) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyRecordNotice() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 36.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.blessing_empty_state),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+private data class MonthBlessingStats(
+    val activeDays: Int,
+    val totalCount: Int,
+    val bestStreak: Int,
+)
+
+private fun computeMonthStats(records: List<DailyBlessingRecord>): MonthBlessingStats {
+    if (records.isEmpty()) return MonthBlessingStats(0, 0, 0)
+    val totalCount = records.sumOf { it.total }
+    val activeDates = records
+        .mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }
+        .distinct()
+        .sorted()
+    var best = 0
+    var current = 0
+    var prev: LocalDate? = null
+    for (d in activeDates) {
+        current = if (prev != null && prev.plusDays(1) == d) current + 1 else 1
+        if (current > best) best = current
+        prev = d
+    }
+    return MonthBlessingStats(
+        activeDays = activeDates.size,
+        totalCount = totalCount,
+        bestStreak = best,
+    )
+}
+
+@Composable
+private fun MonthlySummaryStrip(stats: MonthBlessingStats) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        SummaryMetricTile(
+            label = stringResource(R.string.blessing_record_month_days),
+            value = stringResource(R.string.blessing_record_day_unit, stats.activeDays),
+            accent = false,
+            modifier = Modifier.weight(1f),
+        )
+        SummaryMetricTile(
+            label = stringResource(R.string.blessing_record_month_total),
+            value = stats.totalCount.toString(),
+            accent = true,
+            modifier = Modifier.weight(1f),
+        )
+        SummaryMetricTile(
+            label = stringResource(R.string.blessing_record_month_streak),
+            value = stringResource(R.string.blessing_record_day_unit, stats.bestStreak),
+            accent = false,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun SummaryMetricTile(
+    label: String,
+    value: String,
+    accent: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    GlassSurface(
+        style = if (accent) GlassStyle.Medium else GlassStyle.Regular,
+        color = if (accent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.Bold,
+                color = if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -162,7 +370,7 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
 private fun CalendarCard(
     currentYearMonth: YearMonth,
     selectedDate: String?,
-    recordDates: Set<String>,
+    dailyTotals: Map<String, Int>,
     calendarDayLabels: Map<LocalDate, BlessingCalendarDayLabel>,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
@@ -185,10 +393,12 @@ private fun CalendarCard(
     }
 
     GlassSurface(
+        style = GlassStyle.Regular,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
-        shape = ThemeCorners(16.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(AppTheme.dimens.cardContentPadding)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -245,17 +455,38 @@ private fun CalendarCard(
                 },
                 isDateEnabled = { YearMonth.from(it) == currentYearMonth },
             ) { day ->
-                val hasRecord = day.date.format(dateFormatter) in recordDates
+                val dateKey = day.date.format(dateFormatter)
+                val dayTotal = dailyTotals[dateKey]
+                val hasRecord = dayTotal != null
                 val dayLabel = calendarDayLabels[day.date]
+
+                // 3 阶热力印记（遵循 GlassStyle 阶梯，不靠硬编码 alpha）
+                val thermalModifier = when {
+                    day.isSelected -> Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                    !hasRecord -> Modifier
+                    (dayTotal ?: 0) >= 36 -> Modifier.glassBackground(
+                        style = GlassStyle.Dense,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = CircleShape,
+                    )
+                    (dayTotal ?: 0) >= 10 -> Modifier.glassBackground(
+                        style = GlassStyle.Medium,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = CircleShape,
+                    )
+                    else -> Modifier.glassBackground(
+                        style = GlassStyle.Thin,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        shape = CircleShape,
+                    )
+                }
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(2.dp)
                         .clip(CircleShape)
-                        .background(
-                            if (day.isSelected) MaterialTheme.colorScheme.primaryContainer
-                            else Color.Transparent
-                        ),
+                        .then(thermalModifier),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -264,13 +495,14 @@ private fun CalendarCard(
                             fontSize = 13.sp,
                             color = when {
                                 day.isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                                hasRecord && (dayTotal ?: 0) >= 36 -> MaterialTheme.colorScheme.onPrimaryContainer
                                 day.isToday -> MaterialTheme.colorScheme.onPrimaryContainer
                                 !day.isCurrentMonth -> {
                                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
                                 }
                                 else -> MaterialTheme.colorScheme.onSurface
                             },
-                            fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal,
+                            fontWeight = if (day.isToday || hasRecord) FontWeight.SemiBold else FontWeight.Normal,
                         )
                         if (dayLabel != null && dayLabel.text.isNotEmpty()) {
                             Text(
@@ -287,14 +519,6 @@ private fun CalendarCard(
                                 },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        if (hasRecord && !day.isSelected) {
-                            Box(
-                                modifier = Modifier
-                                    .size(4.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primaryContainer)
                             )
                         }
                     }
@@ -342,7 +566,7 @@ private fun DailyRecordItem(
         runCatching { LocalDate.parse(record.date, dateFormatter) }.getOrNull()
     }
     val displayDateFormatter = remember(Locale.getDefault()) {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(Locale.getDefault())
     }
     val dateDisplay = localDate?.format(displayDateFormatter) ?: record.date
@@ -354,20 +578,20 @@ private fun DailyRecordItem(
 
     GlassSurface(
         style = GlassStyle.Regular,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = dateDisplay,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -375,9 +599,16 @@ private fun DailyRecordItem(
 
                 Text(
                     text = stringResource(R.string.blessing_total_count, record.total),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .glassBackground(
+                            style = GlassStyle.Medium,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = ThemeCorners(50),
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
 
@@ -392,7 +623,7 @@ private fun DailyRecordItem(
                         .padding(top = 8.dp)
                         .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { onTypeClick(type) }
-                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -400,10 +631,10 @@ private fun DailyRecordItem(
                     ) {
                         BlessingArtworkThumbnail(
                             type = type,
-                            scaleFactor = 1.38f,
-                            modifier = Modifier.size(24.dp),
+                            scaleFactor = 1.28f,
+                            modifier = Modifier.size(30.dp),
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = resolveTabText(
@@ -423,6 +654,8 @@ private fun DailyRecordItem(
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         Text(
@@ -430,8 +663,9 @@ private fun DailyRecordItem(
                                 R.string.blessing_total_count,
                                 record.counts[type] ?: 0,
                             ),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                     if (wish.isNotBlank()) {
@@ -439,7 +673,7 @@ private fun DailyRecordItem(
                             text = stringResource(R.string.blessing_record_note_prefix, wish),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 28.dp, top = 2.dp),
+                            modifier = Modifier.padding(start = 40.dp, top = 4.dp),
                         )
                     }
                 }

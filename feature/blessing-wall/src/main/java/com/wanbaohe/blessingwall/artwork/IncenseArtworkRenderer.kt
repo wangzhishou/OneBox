@@ -58,6 +58,7 @@ object IncenseArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -67,19 +68,10 @@ object IncenseArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.04f, size.height * 0.64f)
+                val s = min(size.width * 0.98f, size.height * 0.62f)
                 val cx = size.width * 0.50f
-                val cy = size.height * 0.45f
+                val cy = size.height * 0.46f
                 val isDark = colorScheme.surface.luminance() < 0.5f
-
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFFFFB74D).copy(alpha = 0.22f) else Color(0xFFFFD699).copy(alpha = 0.28f),
-                        Color.Transparent,
-                    ),
-                    center = Offset(cx, cy - s * 0.10f),
-                    radius = maxOf(size.width, size.height) * 0.55f,
-                )
                 val burnerBrush = Brush.verticalGradient(
                     colors = listOf(Color(0xFFB56E2A), Color(0xFF96561D), Color(0xFF7B4314)),
                     startY = s * 0.08f,
@@ -104,11 +96,19 @@ object IncenseArtworkRenderer : BlessingArtworkRenderer {
                     val tap = sampler.tapProgress
                     val tapEnv = if (tap > 0f) sin(tap * PI).toFloat() else 0f
 
-                    // 1. 全屏柔和暖金氛围底晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle) + tapEnv * 0.22f)
+                    // 1. 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛
+                    if (!useGlBackdrop) {
+                        drawSanctuaryAlcove(
+                            center = Offset(cx, cy - s * 0.04f),
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = Color(0xFFC89B5B),
+                            isDark = isDark,
+                            alphaScale = 0.85f + 0.15f * sin(idle) + tapEnv * 0.18f,
+                        )
+                    }
 
-                    // 2. 点击扩散全屏暖金涟漪
-                    if (tap > 0f) {
+                    // 2. 无 GLES 舞台时由 Canvas 补绘涟漪
+                    if (!useGlBackdrop && tap > 0f) {
                         repeat(2) { idx ->
                             val phase = (tap * 1.25f - idx * 0.22f).coerceIn(0f, 1f)
                             if (phase > 0f && phase < 1f) {

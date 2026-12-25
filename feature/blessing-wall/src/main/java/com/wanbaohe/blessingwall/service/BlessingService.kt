@@ -54,8 +54,12 @@ class BlessingService @Inject constructor(
 
     override fun todayString(): String = LocalDate.now().format(dateFormatter)
 
-    suspend fun bless(type: BlessingType) {
-        repository.incrementCount(date = todayString(), type = type.key)
+    suspend fun bless(type: BlessingType, times: Int = 1) {
+        val count = times.coerceIn(1, 10)
+        val today = todayString()
+        repeat(count) {
+            repository.incrementCount(date = today, type = type.key)
+        }
     }
 
     override suspend fun blessByKey(typeKey: String) {

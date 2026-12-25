@@ -20,11 +20,10 @@
 package com.wanbaohe.blessingwall.service
 
 import android.content.Context
-import android.media.SoundPool
 import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.shifenmiao.tts.service.TTSService
 import com.t8rin.logger.makeLog
-import com.wanbaohe.blessingwall.R
+import com.wanbaohe.blessingwall.audio.BlessingAcousticEngine
 import com.wanbaohe.blessingwall.model.BlessingType
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
@@ -38,11 +37,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 祈福音效服务。
+ * 祈福音效服务（全代码化物理器物声学 + 可选主动朗读心愿）。
  *
- * - 木鱼：SoundPool 播放本地 raw 资源，低延迟、支持快速连击；
- * - 其它祈福：以当前主题主标题为文本做 TTS 合成，复用 [TTSService] 缓存；
- * - 关闭音效、切换主题或离开详情页时立即停止当前 TTS 播放并释放语音锁。
+ * - 全部 12 主题敲击、长按蓄力、周期里程碑、落印均由 [BlessingAcousticEngine] 实时物理合成，
+ *   0 音频文件、低延迟、支持高频连击与立体声声像；
+ * - 原 TTS 朗读不再于点击时自动触发，仅保留为主动“朗读心愿”菜单项；
+ * - 关闭音效、切换主题或退后台时立即静音并挂起音频线程。
  */
 @Singleton
 class BlessingSoundService @Inject constructor(
@@ -51,33 +51,39 @@ class BlessingSoundService @Inject constructor(
     private val networkAudioPlayer: NetworkAudioPlayer,
 ) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val acousticEngine = BlessingAcousticEngine()
 
     private val _soundEnabled = MutableStateFlow(prefs.getBoolean(KEY_SOUND_ENABLED, true))
     val soundEnabled: StateFlow<Boolean> = _soundEnabled.asStateFlow()
 
-    private val soundPool = SoundPool.Builder().setMaxStreams(4).build()
+    private val _ambientEnabled = MutableStateFlow(prefs.getBoolean(KEY_AMBIENT_ENABLED, false))
+    val ambientEnabled: StateFlow<Boolean> = _ambientEnabled.asStateFlow()
+
     private val blessingSpeechActive = AtomicBoolean(false)
     private val blessingSpeechGeneration = AtomicInteger(0)
 
-    @Volatile
-    private var woodenFishSoundId: Int = 0
-
-    @Volatile
-    private var woodenFishLoaded: Boolean = false
-
     init {
-        soundPool.setOnLoadCompleteListener { _, sampleId, status ->
-            if (status == 0 && sampleId == woodenFishSoundId) woodenFishLoaded = true
-        }
-        woodenFishSoundId = soundPool.load(context, R.raw.blessing_wooden_fish_tap, 1)
+        acousticEngine.enabled = _soundEnabled.value
+        acousticEngine.ambientEnabled = _ambientEnabled.value
     }
 
     fun setSoundEnabled(enabled: Boolean) {
         _soundEnabled.value = enabled
+        acousticEngine.enabled = enabled
         prefs.edit().putBoolean(KEY_SOUND_ENABLED, enabled).apply()
         if (!enabled) {
-            stopBlessingAudio()
+            stopSpeech()
         }
+    }
+
+    fun setAmbientEnabled(enabled: Boolean) {
+        _ambientEnabled.value = enabled
+        acousticEngine.ambientEnabled = enabled
+        prefs.edit().putBoolean(KEY_AMBIENT_ENABLED, enabled).apply()
+    }
+
+    fun setActiveTheme(type: BlessingType) {
+        acousticEngine.setThemeContext(type)
     }
 
     fun getLastSelectedTypeKey(): String? {
@@ -88,22 +94,53 @@ class BlessingSoundService @Inject constructor(
         prefs.edit().putString(KEY_LAST_TYPE, typeKey).apply()
     }
 
+    fun pauseAudio() {
+        stopSpeech()
+        acousticEngine.pause()
+    }
+
+    fun resumeAudio() {
+        acousticEngine.resume()
+    }
+
     fun stopBlessingAudio() {
-        blessingSpeechGeneration.incrementAndGet()
-        blessingSpeechActive.set(false)
-        networkAudioPlayer.stopEffect()
+        stopSpeech()
+        acousticEngine.pause()
     }
 
-    fun playWoodenFish() {
-        if (!_soundEnabled.value || !woodenFishLoaded) return
-        runCatching {
-            soundPool.play(woodenFishSoundId, 1f, 1f, 1, 0, 1f)
-        }.onFailure { it.makeLog("BlessingSoundService") }
+    fun playTap(type: BlessingType, pan: Float = 0f, stepCount: Int = 0) {
+        if (!_soundEnabled.value) return
+        acousticEngine.resume()
+        acousticEngine.playTap(type = type, pan = pan, stepCount = stepCount)
     }
 
-    suspend fun playBlessingAudio(type: BlessingType, text: String) {
+    fun playChannelRelease(type: BlessingType, pan: Float = 0f) {
+        if (!_soundEnabled.value) return
+        acousticEngine.resume()
+        acousticEngine.playChannelRelease(type = type, pan = pan)
+    }
+
+    fun playMilestone(type: BlessingType, grand: Boolean) {
+        if (!_soundEnabled.value) return
+        acousticEngine.resume()
+        acousticEngine.playMilestone(type = type, grand = grand)
+    }
+
+    fun playWishSeal() {
+        if (!_soundEnabled.value) return
+        acousticEngine.resume()
+        acousticEngine.playWishSeal()
+    }
+
+    fun playSwitchSanctuary() {
+        if (!_soundEnabled.value) return
+        acousticEngine.resume()
+        acousticEngine.playSwitchSanctuary()
+    }
+
+    /** 仅在用户主动点击「朗读心愿」菜单项时调用。 */
+    suspend fun speakWish(type: BlessingType, text: String) {
         if (!_soundEnabled.value || text.isBlank()) return
-        if (type == BlessingType.WOODEN_FISH) return
         if (!blessingSpeechActive.compareAndSet(false, true)) return
         val generation = blessingSpeechGeneration.incrementAndGet()
         runCatching {
@@ -128,6 +165,12 @@ class BlessingSoundService @Inject constructor(
         finishBlessingSpeech(generation)
     }
 
+    private fun stopSpeech() {
+        blessingSpeechGeneration.incrementAndGet()
+        blessingSpeechActive.set(false)
+        networkAudioPlayer.stopEffect()
+    }
+
     private fun finishBlessingSpeech(generation: Int) {
         if (blessingSpeechGeneration.get() == generation) {
             blessingSpeechActive.set(false)
@@ -137,6 +180,7 @@ class BlessingSoundService @Inject constructor(
     private companion object {
         const val PREFS_NAME = "blessing_wall_settings"
         const val KEY_SOUND_ENABLED = "sound_enabled"
+        const val KEY_AMBIENT_ENABLED = "ambient_enabled"
         const val KEY_LAST_TYPE = "last_type_key"
         const val BLESSING_SPEECH_GUARD_MS = 15_000L
     }

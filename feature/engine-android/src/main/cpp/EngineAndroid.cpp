@@ -242,6 +242,7 @@ private:
         graph.addPass(std::make_unique<Pinball3DPass>());
         graph.addPass(std::make_unique<NoiseTerrain3DPass>());
         graph.addPass(std::make_unique<BrowserStage3DPass>());
+        graph.addPass(std::make_unique<Blessing3DPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));

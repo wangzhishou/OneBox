@@ -41,7 +41,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import com.wanbaohe.blessingwall.model.BlessingType
 import kotlin.math.PI
@@ -53,9 +58,14 @@ import kotlin.math.PI
 internal val LocalBlessingStaticPreview = staticCompositionLocalOf { false }
 
 /**
- * 祈福墙原生 Canvas / SVG 渲染器接口（参考机器人模块 AssistantAvatarRenderer 设计）。
+ * 标记当前舞台底层是否已挂载 OpenGL ES 3.0 静室光影舞台。
+ * 为 true 时矢量渲染器自动跳过冗余全屏扁平底晕与生硬射线，交由 GLES 体积光/涟漪/粒子承担，避免双层重影与额外填充开销。
+ */
+internal val LocalBlessingUseGlBackdrop = staticCompositionLocalOf { false }
+
+/**
+ * 祈福墙原生 Canvas / SVG 渲染器接口。
  *
- * 将“祈福形象的矢量绘制与部件级交互动画”与页面布局、点击计数、特效弹窗彻底解耦：
  * - 实现类在 `drawWithCache` 中预缓存所有几何 Path、Brush、Stroke，每帧零分配；
  * - 动画状态仅在 `onDrawBehind` 阶段采样，保证 60/120fps 运行时零 Compose 重组。
  */
@@ -63,14 +73,6 @@ internal val LocalBlessingStaticPreview = staticCompositionLocalOf { false }
 interface BlessingArtworkRenderer {
     val type: BlessingType
 
-    /**
-     * 渲染祈福主体画面。
-     *
-     * @param interactionTrigger 每次用户点击祈福时递增，用于驱动敲击、招手、绽放等瞬态互动动画。
-     * @param modifier 外部布局与点击修饰符。
-     * @param colorScheme 当前主题配色板（用于深浅色投影、高光与光环自适应）。
-     * @param interactive 为 false 时（如历史只读模式）仅保留柔和待机态，不响应点击冲量动画。
-     */
     @Composable
     fun Render(
         interactionTrigger: Int,
@@ -78,6 +80,43 @@ interface BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     )
+}
+
+/**
+ * 统一的柔焦光龛衬底绘制助手：
+ * - 以圆形径向完全渐隐至透明（半径严控在容器边界内），彻底消除旧 `drawRect` 在卡片内被切出方形硬边雾斑的问题；
+ * - 浅色模式下为白衣/浅色圣物提供温润低饱和衬底对比，杜绝主体融进淡色背景。
+ */
+internal fun DrawScope.drawSanctuaryAlcove(
+    center: Offset,
+    radius: Float,
+    tint: Color,
+    isDark: Boolean,
+    rimHighlight: Boolean = false,
+    alphaScale: Float = 1f,
+) {
+    if (radius <= 1f || alphaScale <= 0.01f) return
+    val coreAlpha = (if (isDark) 0.24f else 0.18f) * alphaScale
+    val midAlpha = (if (isDark) 0.10f else 0.08f) * alphaScale
+    drawCircle(
+        brush = Brush.radialGradient(
+            0.0f to tint.copy(alpha = coreAlpha.coerceIn(0f, 0.5f)),
+            0.55f to tint.copy(alpha = midAlpha.coerceIn(0f, 0.3f)),
+            1.0f to Color.Transparent,
+            center = center,
+            radius = radius,
+        ),
+        radius = radius,
+        center = center,
+    )
+    if (rimHighlight) {
+        drawCircle(
+            color = tint.copy(alpha = (if (isDark) 0.16f else 0.22f) * alphaScale),
+            radius = radius * 0.68f,
+            center = center,
+            style = Stroke(width = (radius * 0.012f).coerceAtLeast(1f)),
+        )
+    }
 }
 
 /**
@@ -89,10 +128,8 @@ internal class BlessingMotionSampler(
     private val blinkPhaseState: State<Float>,
     private val tapProgressAnim: Animatable<Float, *>,
 ) {
-    /** 0..2π 连续循环的待机呼吸/摇曳相位 */
     val idlePhase: Float get() = idlePhaseState.value
 
-    /** 0..1 周期眨眼相位（0.94..1.0 完成一次自然眨眼） */
     val blinkOpenness: Float
         get() {
             val t = blinkPhaseState.value
@@ -103,7 +140,6 @@ internal class BlessingMotionSampler(
             }
         }
 
-    /** 0f = 空闲，0f..1f = 单次祈福互动冲量时间线 */
     val tapProgress: Float get() = tapProgressAnim.value
 
     val isTapAnimating: Boolean get() = tapProgressAnim.value in 0.001f..0.999f
@@ -207,18 +243,20 @@ fun BlessingArtworkCanvas(
 }
 
 /**
- * 静态零动画矢量/SVG 缩略图，用于祈福墙首页封面与记录列表图标，
- * 彻底替代原有的 12 张静态 WebP 图片，保持任意分辨率清晰且与详情页造型 100% 一致。
+ * 静态零动画矢量/SVG 缩略图，用于祈福墙首页封面与记录列表图标。
  */
 @Composable
 fun BlessingArtworkThumbnail(
     type: BlessingType,
     modifier: Modifier = Modifier,
-    scaleFactor: Float = 1.24f,
+    scaleFactor: Float = 1.18f,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
 ) {
     val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) } ?: return
-    CompositionLocalProvider(LocalBlessingStaticPreview provides true) {
+    CompositionLocalProvider(
+        LocalBlessingStaticPreview provides true,
+        LocalBlessingUseGlBackdrop provides false,
+    ) {
         Box(modifier = modifier.clipToBounds()) {
             BlessingArtworkCanvas(
                 renderer = renderer,
@@ -230,7 +268,7 @@ fun BlessingArtworkThumbnail(
                     .graphicsLayer {
                         scaleX = scaleFactor
                         scaleY = scaleFactor
-                        transformOrigin = TransformOrigin(0.5f, 0.44f)
+                        transformOrigin = TransformOrigin(0.5f, 0.45f)
                     },
             )
         }

@@ -12,9 +12,6 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.blessingwall.artwork
@@ -30,7 +27,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
@@ -43,11 +39,9 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 纯程序化 Canvas 自绘「捕梦网」全屏背景：
- * - 造型：丁香紫编织圆环、几何梦网与彩色串珠、中心萌系紫球笑脸、左上金星与右下弯月、3 根紫粉羽毛 + 2 串水晶珠链。
- * - 精准动作单元：
- *   - 底部 5 条挂饰（3 根羽毛 + 2 串水晶链）按独立相位随微风物理摇曳；
- *   - 点击时整体轻晃、中心萌脸切换开心笑眼、5 条羽毛与水晶链产生连锁惯性大摆动 + 全屏星梦光环扩散。
+ * 精修古金紫晶「好梦捕梦网」（去卡通紫球笑脸，升级为紫水晶月石核心 + 细金曼陀罗梦网 + 渐层羽饰）：
+ * - 待机态：5 条挂饰按独立相位随微风摇曳；
+ * - 点击态：圆环微晃、紫晶核心流光脉动、5 条挂饰产生连锁惯性轻摆。
  */
 object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
     override val type: BlessingType = BlessingType.DREAMCATCHER
@@ -59,6 +53,7 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -68,46 +63,49 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.02f, size.height * 0.64f)
+                val s = min(size.width * 0.96f, size.height * 0.62f)
                 val cx = size.width * 0.50f
-                val cy = size.height * 0.34f
+                val cy = size.height * 0.35f
                 val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFFB38BE8).copy(alpha = 0.24f) else Color(0xFFD9C2F7).copy(alpha = 0.32f),
-                        if (isDark) Color(0xFFF3A2BD).copy(alpha = 0.10f) else Color(0xFFFFDCE8).copy(alpha = 0.16f),
-                        Color.Transparent,
-                    ),
-                    center = Offset(cx, cy + s * 0.08f),
-                    radius = maxOf(size.width, size.height) * 0.56f,
-                )
-                val hoopPurple = Color(0xFFB594DA)
-                val hoopOutline = Color(0xFF755794)
-                val webGold = Color(0xFFD8B894)
-                val beadPink = Color(0xFFF59AB0)
-                val beadSky = Color(0xFF8ECAE6)
-                val starGold = Color(0xFFF9D56E)
-                val eyeInk = Color(0xFF3E2949)
+                val hoopGold = Color(0xFFD5A95E)
+                val hoopOutline = Color(0xFF8C6B4B)
+                val hoopLavender = Color(0xFFA286CA)
+                val webGold = Color(0xFFD8B88A).copy(alpha = 0.82f)
+                val beadRose = Color(0xFFE397AC)
+                val beadMist = Color(0xFF8AB8D4)
+                val starGold = Color(0xFFF3CF72)
 
-                val featherPurpleBrush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFFCBB0EC), Color(0xFFA782D6), Color(0xFFF5B7C8)),
-                    startY = 0f,
-                    endY = s * 0.26f,
+                val moonstoneBrush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFF6EEFF), Color(0xFFC1A6E8), Color(0xFF7D5FA8)),
+                    center = Offset(-s * 0.015f, -s * 0.015f),
+                    radius = s * 0.060f,
                 )
-                val featherPinkBrush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFFFFC5D3), Color(0xFFF59BB2)),
+                val featherPurpleBrush = Brush.verticalGradient(
+                    colors = listOf(Color(0xFFCBB2EC), Color(0xFF9C7BC8), Color(0xFFEBB6C8)),
                     startY = 0f,
-                    endY = s * 0.22f,
+                    endY = s * 0.25f,
+                )
+                val featherRoseBrush = Brush.verticalGradient(
+                    colors = listOf(Color(0xFFF7CBD6), Color(0xFFDFA0B4)),
+                    startY = 0f,
+                    endY = s * 0.21f,
                 )
 
                 val hoopR = s * 0.185f
-                val hoopStroke = Stroke(width = (s * 0.024f).coerceAtLeast(4.5f))
-                val webStroke = Stroke(width = (s * 0.005f).coerceAtLeast(1.1f))
-                val stringStroke = Stroke(width = (s * 0.0055f).coerceAtLeast(1.2f), cap = StrokeCap.Round)
-                val faceStroke = Stroke(width = (s * 0.008f).coerceAtLeast(1.6f), cap = StrokeCap.Round)
-                val rippleStroke = Stroke(width = (s * 0.008f).coerceAtLeast(1.8f))
+                val hoopStroke = Stroke(width = (s * 0.020f).coerceAtLeast(3.8f))
+                val innerHoopStroke = Stroke(width = (s * 0.006f).coerceAtLeast(1.2f))
+                val webStroke = Stroke(width = (s * 0.0048f).coerceAtLeast(1.0f))
+                val stringStroke = Stroke(width = (s * 0.0050f).coerceAtLeast(1.1f), cap = StrokeCap.Round)
                 val featherPath = buildFeatherPath(s)
+                val facetDiamond = Path().apply {
+                    val r = s * 0.032f
+                    moveTo(0f, -r)
+                    lineTo(r * 0.65f, 0f)
+                    lineTo(0f, r)
+                    lineTo(-r * 0.65f, 0f)
+                    close()
+                }
 
                 onDrawBehind {
                     val idle = sampler.idlePhase
@@ -115,36 +113,26 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
                     val tapEnv = if (tap > 0f) sin(tap * PI).toFloat() else 0f
 
                     val topAnchor = Offset(cx, cy - hoopR - s * 0.085f)
-                    val ringSway = sin(idle) * 2.5f +
-                        if (tap > 0f) sin(tap * PI * 2.5).toFloat() * 7f * (1f - tap * 0.25f) else 0f
+                    val ringSway = sin(idle) * 2.2f +
+                        if (tap > 0f) sin(tap * PI * 2.5).toFloat() * 6.5f * (1f - tap * 0.25f) else 0f
 
-                    // 1. 全屏紫粉梦境氛围底晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle) + tapEnv * 0.22f)
-
-                    // 2. 点击从网心扩散双层星梦光环
-                    if (tap > 0f) {
-                        repeat(2) { idx ->
-                            val phase = (tap * 1.25f - idx * 0.20f).coerceIn(0f, 1f)
-                            if (phase > 0f && phase < 1f) {
-                                val alpha = (1f - phase) * (1f - phase) * 0.56f
-                                drawCircle(
-                                    color = if (idx == 0) hoopPurple.copy(alpha = alpha) else starGold.copy(alpha = alpha),
-                                    radius = s * (0.14f + phase * 0.62f),
-                                    center = Offset(cx, cy),
-                                    style = rippleStroke,
-                                )
-                            }
-                        }
+                    if (!useGlBackdrop) {
+                        drawSanctuaryAlcove(
+                            center = Offset(cx, cy + s * 0.06f),
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = hoopLavender,
+                            isDark = isDark,
+                            alphaScale = 0.85f + 0.15f * sin(idle),
+                        )
                     }
 
                     rotate(degrees = ringSway, pivot = topAnchor) {
                         translate(left = cx, top = cy) {
-                            // 顶部挂绳与彩珠
                             drawLine(hoopOutline, Offset(0f, -hoopR - s * 0.085f), Offset(0f, -hoopR), stringStroke.width)
-                            drawCircle(beadPink, radius = s * 0.015f, center = Offset(0f, -hoopR - s * 0.052f))
-                            drawCircle(hoopPurple, radius = s * 0.016f, center = Offset(0f, -hoopR - s * 0.025f))
+                            drawCircle(beadRose, radius = s * 0.013f, center = Offset(0f, -hoopR - s * 0.052f))
+                            drawCircle(hoopGold, radius = s * 0.014f, center = Offset(0f, -hoopR - s * 0.025f))
 
-                            // 3. 底部 5 条独立相位摇曳的羽毛与水晶链
+                            // 5 条独立相位摇曳挂饰
                             val hangings = listOf(
                                 Triple(-hoopR * 0.84f, hoopR * 0.52f, 0.0f),
                                 Triple(-hoopR * 0.48f, hoopR * 0.88f, 0.9f),
@@ -153,59 +141,54 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
                                 Triple(hoopR * 0.84f, hoopR * 0.52f, 3.6f),
                             )
                             hangings.forEachIndexed { idx, (hx, hy, phaseOff) ->
-                                val swing = sin(idle + phaseOff) * 6.5f +
-                                    if (tap > 0f) sin(tap * PI * 3.0 - idx * 0.45).toFloat() * 17f * (1f - tap * 0.22f) else 0f
+                                val swing = sin(idle + phaseOff) * 5.8f +
+                                    if (tap > 0f) sin(tap * PI * 3.0 - idx * 0.45).toFloat() * 15f * (1f - tap * 0.22f) else 0f
                                 rotate(degrees = swing, pivot = Offset(hx, hy)) {
                                     when (idx) {
                                         0, 2, 4 -> {
-                                            val fScale = if (idx == 2) 1.08f else 0.88f
-                                            drawLine(webGold, Offset(hx, hy), Offset(hx, hy + s * 0.075f), stringStroke.width)
-                                            drawCircle(if (idx == 2) hoopPurple else beadPink, radius = s * 0.015f, center = Offset(hx, hy + s * 0.032f))
-                                            drawCircle(beadSky, radius = s * 0.012f, center = Offset(hx, hy + s * 0.058f))
-                                            translate(left = hx, top = hy + s * 0.072f) {
+                                            val fScale = if (idx == 2) 1.06f else 0.86f
+                                            drawLine(webGold, Offset(hx, hy), Offset(hx, hy + s * 0.072f), stringStroke.width)
+                                            drawCircle(if (idx == 2) hoopLavender else beadRose, radius = s * 0.014f, center = Offset(hx, hy + s * 0.032f))
+                                            drawCircle(beadMist, radius = s * 0.011f, center = Offset(hx, hy + s * 0.058f))
+                                            translate(left = hx, top = hy + s * 0.070f) {
                                                 scale(scale = fScale, pivot = Offset.Zero) {
                                                     drawPath(featherPath, brush = featherPurpleBrush)
                                                     drawLine(
-                                                        color = Color.White.copy(alpha = 0.65f),
+                                                        color = Color.White.copy(alpha = 0.62f),
                                                         start = Offset.Zero,
-                                                        end = Offset(0f, s * 0.22f),
-                                                        strokeWidth = (s * 0.005f).coerceAtLeast(1.1f),
+                                                        end = Offset(0f, s * 0.21f),
+                                                        strokeWidth = (s * 0.0045f).coerceAtLeast(1f),
                                                         cap = StrokeCap.Round,
                                                     )
                                                 }
                                             }
                                         }
                                         1 -> {
-                                            drawLine(webGold, Offset(hx, hy), Offset(hx, hy + s * 0.080f), stringStroke.width)
-                                            drawCircle(beadSky, radius = s * 0.013f, center = Offset(hx, hy + s * 0.038f))
-                                            drawCircle(hoopPurple, radius = s * 0.013f, center = Offset(hx, hy + s * 0.065f))
-                                            translate(left = hx, top = hy + s * 0.076f) {
-                                                scale(scale = 0.82f, pivot = Offset.Zero) {
-                                                    drawPath(featherPath, brush = featherPinkBrush)
+                                            drawLine(webGold, Offset(hx, hy), Offset(hx, hy + s * 0.078f), stringStroke.width)
+                                            drawCircle(beadMist, radius = s * 0.012f, center = Offset(hx, hy + s * 0.038f))
+                                            drawCircle(hoopGold, radius = s * 0.012f, center = Offset(hx, hy + s * 0.064f))
+                                            translate(left = hx, top = hy + s * 0.074f) {
+                                                scale(scale = 0.80f, pivot = Offset.Zero) {
+                                                    drawPath(featherPath, brush = featherRoseBrush)
                                                 }
                                             }
                                         }
                                         3 -> {
-                                            val len = s * 0.19f
+                                            val len = s * 0.185f
                                             drawLine(webGold, Offset(hx, hy), Offset(hx, hy + len), stringStroke.width)
-                                            drawCircle(beadPink, radius = s * 0.014f, center = Offset(hx, hy + len * 0.25f))
-                                            drawCircle(starGold, radius = s * 0.012f, center = Offset(hx, hy + len * 0.58f))
-                                            val cyCrystal = hy + len + s * 0.018f
-                                            val cr = s * 0.024f
-                                            val crystal = Path().apply {
-                                                moveTo(hx, cyCrystal - cr)
-                                                lineTo(hx + cr * 0.65f, cyCrystal)
-                                                lineTo(hx, cyCrystal + cr)
-                                                lineTo(hx - cr * 0.65f, cyCrystal)
-                                                close()
+                                            drawCircle(beadRose, radius = s * 0.013f, center = Offset(hx, hy + len * 0.26f))
+                                            drawCircle(starGold, radius = s * 0.011f, center = Offset(hx, hy + len * 0.58f))
+                                            translate(left = hx, top = hy + len + s * 0.018f) {
+                                                scale(scale = 0.72f, pivot = Offset.Zero) {
+                                                    drawPath(facetDiamond, color = hoopLavender)
+                                                }
                                             }
-                                            drawPath(crystal, color = hoopPurple)
                                         }
                                     }
                                 }
                             }
 
-                            // 4. 编织星网（8 对称花瓣弧线 + 彩珠节点）
+                            // 双层曼陀罗编织星网
                             repeat(8) { i ->
                                 val a1 = (i * 45.0) * PI / 180.0
                                 val a2 = ((i + 1) * 45.0) * PI / 180.0
@@ -221,48 +204,39 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
                                 }
                                 drawPath(web, color = webGold, style = webStroke)
                                 drawCircle(
-                                    color = if (i % 2 == 0) beadPink else beadSky,
-                                    radius = s * 0.0085f,
+                                    color = if (i % 2 == 0) beadRose else beadMist,
+                                    radius = s * 0.008f,
                                     center = Offset(cos(a1).toFloat() * hoopR * 0.64f, sin(a1).toFloat() * hoopR * 0.64f),
                                 )
                             }
 
-                            // 5. 丁香紫编织圆环
-                            drawCircle(color = hoopPurple, radius = hoopR, center = Offset.Zero, style = hoopStroke)
-                            drawCircle(
-                                color = hoopOutline.copy(alpha = 0.45f),
-                                radius = hoopR + s * 0.012f,
-                                center = Offset.Zero,
-                                style = Stroke(width = (s * 0.004f).coerceAtLeast(1f)),
-                            )
+                            // 丁香紫镶古金双色圆环
+                            drawCircle(color = hoopLavender, radius = hoopR, center = Offset.Zero, style = hoopStroke)
+                            drawCircle(color = hoopGold, radius = hoopR + s * 0.010f, center = Offset.Zero, style = innerHoopStroke)
 
-                            // 左上小金星 & 右下小弯月装饰
-                            translate(left = -hoopR * 0.68f, top = -hoopR * 0.72f) {
-                                scale(scale = 1f + tapEnv * 0.25f, pivot = Offset.Zero) {
-                                    drawCircle(starGold, radius = s * 0.028f, center = Offset.Zero)
-                                    drawCircle(Color.White.copy(alpha = 0.5f), radius = s * 0.009f, center = Offset(-s * 0.007f, -s * 0.007f))
-                                }
-                            }
-                            translate(left = hoopR * 0.88f, top = hoopR * 0.34f) {
-                                drawArc(starGold, 40f, 220f, true, Offset(-s * 0.030f, -s * 0.030f), Size(s * 0.060f, s * 0.060f))
+                            // 细弯月饰
+                            translate(left = hoopR * 0.86f, top = hoopR * 0.30f) {
+                                drawArc(starGold, 42f, 220f, true, Offset(-s * 0.026f, -s * 0.026f), Size(s * 0.052f, s * 0.052f))
                             }
 
-                            // 6. 中心萌系紫球笑脸（待机眨眼，点击变开心笑眼并闪耀）
+                            // 中心紫水晶月石核心（取代卡通笑脸）
                             val coreScale = 1f + tapEnv * 0.14f
                             scale(scale = coreScale, pivot = Offset.Zero) {
-                                drawCircle(color = Color(0xFFCBB0EC), radius = s * 0.048f, center = Offset.Zero)
-                                drawCircle(color = hoopOutline.copy(alpha = 0.65f), radius = s * 0.048f, center = Offset.Zero, style = Stroke(width = (s * 0.005f).coerceAtLeast(1.1f)))
-                                drawOval(beadPink.copy(alpha = 0.55f), Offset(-s * 0.032f, s * 0.006f), Size(s * 0.018f, s * 0.010f))
-                                drawOval(beadPink.copy(alpha = 0.55f), Offset(s * 0.014f, s * 0.006f), Size(s * 0.018f, s * 0.010f))
-                                if (tapEnv > 0.30f) {
-                                    drawArc(eyeInk, 195f, 150f, false, Offset(-s * 0.026f, -s * 0.012f), Size(s * 0.020f, s * 0.014f), style = faceStroke)
-                                    drawArc(eyeInk, 195f, 150f, false, Offset(s * 0.006f, -s * 0.012f), Size(s * 0.020f, s * 0.014f), style = faceStroke)
-                                } else {
-                                    val ry = s * 0.009f * sampler.blinkOpenness.coerceIn(0.15f, 1f)
-                                    drawOval(eyeInk, Offset(-s * 0.024f, -ry), Size(s * 0.018f, ry * 2f))
-                                    drawOval(eyeInk, Offset(s * 0.006f, -ry), Size(s * 0.018f, ry * 2f))
+                                if (tapEnv > 0.02f) {
+                                    drawCircle(
+                                        color = Color(0xFFDCC8FA).copy(alpha = tapEnv * 0.45f),
+                                        radius = s * (0.068f + tapEnv * 0.025f),
+                                        center = Offset.Zero,
+                                    )
                                 }
-                                drawArc(eyeInk, 15f, 150f, false, Offset(-s * 0.010f, s * 0.004f), Size(s * 0.020f, s * 0.014f), style = faceStroke)
+                                drawCircle(brush = moonstoneBrush, radius = s * 0.048f, center = Offset.Zero)
+                                drawCircle(color = hoopGold, radius = s * 0.048f, center = Offset.Zero, style = innerHoopStroke)
+                                drawPath(facetDiamond, color = Color.White.copy(alpha = 0.28f + tapEnv * 0.24f))
+                                drawCircle(
+                                    color = Color.White.copy(alpha = 0.85f),
+                                    radius = s * 0.011f,
+                                    center = Offset(-s * 0.016f, -s * 0.016f),
+                                )
                             }
                         }
                     }
@@ -274,7 +248,7 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
 
 private fun buildFeatherPath(s: Float): Path = Path().apply {
     moveTo(0f, 0f)
-    cubicTo(-s * 0.055f, s * 0.045f, -s * 0.068f, s * 0.165f, 0f, s * 0.255f)
-    cubicTo(s * 0.068f, s * 0.165f, s * 0.055f, s * 0.045f, 0f, 0f)
+    cubicTo(-s * 0.052f, s * 0.045f, -s * 0.064f, s * 0.160f, 0f, s * 0.245f)
+    cubicTo(s * 0.064f, s * 0.160f, s * 0.052f, s * 0.045f, 0f, 0f)
     close()
 }

@@ -57,6 +57,7 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
+        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_cupid)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
@@ -67,9 +68,9 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 1.08f, size.height * 0.66f)
+                val s = min(size.width * 0.98f, size.height * 0.64f)
                 val cx = size.width * 0.50f
-                val cy = size.height * 0.42f
+                val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
                 val isDark = colorScheme.surface.luminance() < 0.5f
@@ -87,15 +88,6 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
                 val arrowGold = Color(0xFFFFD166)
                 val heartPath = buildCupidHeartPath(s * 0.040f)
 
-                val ambientGlowBrush = Brush.radialGradient(
-                    colors = listOf(
-                        if (isDark) Color(0xFFF6829B).copy(alpha = 0.24f) else Color(0xFFFFB5C5).copy(alpha = 0.32f),
-                        if (isDark) Color(0xFFFFCE6B).copy(alpha = 0.10f) else Color(0xFFFFE5C4).copy(alpha = 0.14f),
-                        Color.Transparent,
-                    ),
-                    center = centerPivot,
-                    radius = maxOf(size.width, size.height) * 0.56f,
-                )
                 val rippleStroke = Stroke(width = (s * 0.008f).coerceAtLeast(1.8f))
 
                 onDrawBehind {
@@ -116,11 +108,19 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
                     val tiltDeg = sin(idle * 0.9f) * 2.4f - pullFactor * 6.5f + arrowFlight * (1f - arrowFlight) * 5f
                     val cupidScale = 1f + pullFactor * 0.03f + tapEnv * 0.025f
 
-                    // 1. 全屏暖粉氛围光晕
-                    drawRect(brush = ambientGlowBrush, alpha = 0.85f + 0.15f * sin(idle) + tapEnv * 0.22f)
+                    // 1. 圆形柔焦光龛（零方形裁切）
+                    if (!useGlBackdrop) {
+                        drawSanctuaryAlcove(
+                            center = centerPivot,
+                            radius = min(size.width, size.height) * 0.44f,
+                            tint = sashPink,
+                            isDark = isDark,
+                            alphaScale = 0.85f + 0.15f * sin(idle),
+                        )
+                    }
 
-                    // 2. 放箭瞬间从弓箭处爆发暖粉双光环
-                    if (arrowFlight > 0f) {
+                    // 2. 放箭光环（仅无 GLES 时补绘）
+                    if (!useGlBackdrop && arrowFlight > 0f) {
                         repeat(2) { idx ->
                             val phase = (arrowFlight * 1.25f - idx * 0.20f).coerceIn(0f, 1f)
                             if (phase > 0f && phase < 1f) {
