@@ -91,7 +91,12 @@ internal fun PageSwitcher(
     ) {
         val targetPage = if (indices.isEmpty()) 0 else indices[page]
 
-        Box {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
             content(targetPage)
         }
 

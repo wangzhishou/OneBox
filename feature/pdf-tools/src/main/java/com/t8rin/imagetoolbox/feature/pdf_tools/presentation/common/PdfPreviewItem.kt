@@ -26,18 +26,18 @@
 package com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import com.t8rin.imagetoolbox.core.resources.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,19 +49,22 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberHumanFileSize
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.container
-import com.wanbaohe.core.ui.widget.preferences.PreferenceItemDefaults
+import com.wanbaohe.pdftools.ui.LocalPdfCompactControls
+import com.wanbaohe.pdftools.ui.cleanPdfTitle
 
 @Composable
 internal fun PdfPreviewItem(
@@ -69,62 +72,106 @@ internal fun PdfPreviewItem(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .container(
-                resultPadding = 8.dp
-            )
-    ) {
-        Picture(
-            model = uri,
-            modifier = Modifier
-                .height(80.dp)
-                .defaultMinSize(minWidth = 60.dp)
-                .widthIn(max = 120.dp)
-                .container(
-                    shape = ShapeDefaults.small,
-                    color = Color.Transparent,
-                    resultPadding = 0.dp
-                ),
-            shape = RectangleShape,
-            contentScale = ContentScale.Fit
-        )
-        Spacer(Modifier.width(16.dp))
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = rememberFilename(uri) ?: uri.toString(),
-                style = PreferenceItemDefaults.TitleFontStyle
-            )
-            Spacer(Modifier.height(4.dp))
-            val size = rememberHumanFileSize(uri)
-            val pages by rememberPdfPages(uri)
+    val compact = LocalPdfCompactControls.current
+    val filename = cleanPdfTitle(rememberFilename(uri)) ?: uri.toString()
+    val size = rememberHumanFileSize(uri)
+    val pages by rememberPdfPages(uri)
+    val metaText = "$size • $pages ${stringResource(R.string.pages_short)}"
 
-            Text(
-                text = "$size • $pages ${stringResource(R.string.pages_short)}",
-                fontSize = 12.sp,
-                textAlign = TextAlign.Start,
-                fontWeight = FontWeight.Normal,
-                lineHeight = 14.sp,
-                color = LocalContentColor.current.copy(alpha = 0.5f)
-            )
-        }
-        Spacer(Modifier.width(16.dp))
-        EnhancedIconButton(
-            onClick = onRemove,
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(
-                0.4f
-            ),
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.padding(top = 4.dp)
+    GlassSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = ShapeDefaults.default,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        style = GlassStyle.Thin,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = if (compact) 8.dp else 12.dp,
+                    vertical = if (compact) 2.dp else 8.dp,
+                ),
         ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                contentDescription = null
+            Picture(
+                model = uri,
+                modifier = Modifier
+                    .height(if (compact) 32.dp else 72.dp)
+                    .widthIn(min = if (compact) 24.dp else 50.dp, max = if (compact) 30.dp else 100.dp),
+                shape = ShapeDefaults.extraSmall,
+                contentScale = ContentScale.Fit,
+                showTransparencyChecker = false,
             )
+            Spacer(Modifier.width(if (compact) 8.dp else 14.dp))
+            if (compact) {
+                Text(
+                    text = filename,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = metaText,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            } else {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = filename,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = metaText,
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.width(if (compact) 6.dp else 12.dp))
+            if (compact) {
+                GlassSurface(
+                    onClick = onRemove,
+                    shape = ShapeDefaults.circle,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    style = GlassStyle.Regular,
+                    borderWidth = 0.dp,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    }
+                }
+            } else {
+                EnhancedIconButton(
+                    onClick = onRemove,
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                    )
+                }
+            }
         }
     }
 }

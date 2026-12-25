@@ -49,10 +49,12 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.pdftools.ui.rememberPdfDisplayTitle
 import com.t8rin.imagetoolbox.feature.pdf_tools.data.utils.canUseNewPdfFully
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.preview.screenLogic.PreviewPdfToolComponent
@@ -85,9 +87,10 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
         ),
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
-        title = component.uri?.let {
-            rememberFilename(it)
-        }.orEmpty().ifEmpty { stringResource(R.string.preview_pdf) },
+        title = rememberPdfDisplayTitle(
+            uri = component.uri,
+            fallback = stringResource(R.string.preview_pdf),
+        ),
         forceImagePreviewToMax = component.uri != null,
         placeImagePreview = true,
         canShare = true,
@@ -109,7 +112,9 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
         imagePreview = {
             if (rememberPdfPages(component.uri).value > 0) {
                 PdfViewer(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(end = 12.dp),
                     uri = component.uri,
                     contentPadding = PaddingValues(),
                     isSearching = isSearching
@@ -121,29 +126,38 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
             component.setUri(component.uri)
         },
         noDataOverlay = {
-            // 覆盖层仅位于 BaseScreen content 区域(顶栏下方),外层用主题 surface 容器色;
-            // FileAccessGuidance 文案固定为白色,仅局部垫深色圆角卡片保证可读
+            // 覆盖层仅位于 BaseScreen content 区且透明,透出全局主题背景;
+            // FileAccessGuidance 内部文案为白色,仅局部套紧凑深色玻璃小卡
             if (accessController.isGuidanceVisible || accessController.isCheckingPersistedGrants) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     if (accessController.isGuidanceVisible) {
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 24.dp)
-                                .clip(ShapeDefaults.extraLarge)
-                                .background(Color.Black)
+                        GlassSurface(
+                            shape = ShapeDefaults.extraLarge,
+                            color = Color.Black,
+                            style = GlassStyle.Medium,
+                            borderWidth = 0.dp,
                         ) {
                             FileAccessGuidance(accessController)
                         }
                     } else {
-                        // 静默检查已持久化授权期间只出 loading,不闪引导面板
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        GlassSurface(
+                            shape = ShapeDefaults.circle,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            style = GlassStyle.Thin,
+                            borderWidth = 0.dp,
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(16.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator(
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -139,7 +139,7 @@ internal fun PdfPagesRotationGrid(
                     label = "pageRotationAngle",
                 )
                 GlassSurface(
-                    style = if (targetRotation != 0) GlassStyle.Thick else GlassStyle.Regular,
+                    style = if (targetRotation != 0) GlassStyle.Regular else GlassStyle.Thin,
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     shape = ShapeDefaults.large,
                     borderWidth = 0.dp,
@@ -199,7 +199,7 @@ private fun PdfRotationDegreeBadge(
     Box(
         modifier = modifier
             .glassBackground(
-                style = GlassStyle.Thick,
+                style = GlassStyle.Regular,
                 shape = ShapeDefaults.circle,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 borderWidth = 0.dp,

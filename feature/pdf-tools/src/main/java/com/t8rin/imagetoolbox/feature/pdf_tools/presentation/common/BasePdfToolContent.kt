@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -58,6 +57,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import com.wanbaohe.pdftools.ui.cleanPdfTitle
+import com.wanbaohe.pdftools.ui.LocalPdfCompactControls
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -105,7 +111,6 @@ import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
-import com.wanbaohe.core.ui.widget.text.TopAppBarTitle
 import com.wanbaohe.pdftools.audio.PaperFlipSoundHost
 import com.wanbaohe.pdftools.audio.PaperFlipSoundToggleButton
 
@@ -234,11 +239,18 @@ internal fun BasePdfToolContent(
     Box(modifier = Modifier.fillMaxSize()) {
         BaseScreen(
             title = {
-                TopAppBarTitle(
-                    title = title,
-                    input = null,
-                    isLoading = component.isImageLoading,
-                    size = null
+                Text(
+                    text = if (component.isImageLoading) {
+                        stringResource(R.string.loading)
+                    } else {
+                        cleanPdfTitle(title) ?: title
+                    },
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             },
             onGoBack = onBack,
@@ -340,6 +352,7 @@ internal fun BasePdfToolContent(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     val isWideTwoPane = hasBottomPanelControls && maxWidth >= 840.dp
+                val bodyMaxHeight = maxHeight
                     val isBottomChromeConsumingNav = immersiveModeState.isUiVisible && (
                         !canShowScreenData || showWorkspaceChrome || (hasBottomPanelControls && !isWideTwoPane)
                     )
@@ -382,13 +395,13 @@ internal fun BasePdfToolContent(
                                 )
                                 GlassSurface(
                                     modifier = Modifier
-                                        .width(336.dp)
+                                        .width(if (bodyMaxHeight < 380.dp) 320.dp else 336.dp)
                                         .fillMaxHeight()
                                         .then(if (!immersiveModeState.isUiVisible) Modifier.statusBarsPadding() else Modifier)
                                         .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                                     shape = ShapeDefaults.large,
                                     color = MaterialTheme.colorScheme.surfaceContainer,
-                                    style = GlassStyle.Regular,
+                                    style = GlassStyle.Thin,
                                     borderWidth = 0.dp,
                                 ) {
                                     Column(
@@ -439,11 +452,16 @@ internal fun BasePdfToolContent(
                         }
 
                         else -> {
+                        val isCompactBody = !controlsScrollable && bodyMaxHeight < 380.dp
+                        CompositionLocalProvider(LocalPdfCompactControls provides isCompactBody) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier)
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    .padding(
+                                        horizontal = if (isCompactBody) 8.dp else 12.dp,
+                                        vertical = if (isCompactBody) 2.dp else 8.dp,
+                                    ),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 if (controlsScrollable) {
@@ -474,6 +492,7 @@ internal fun BasePdfToolContent(
                                 }
                             }
                         }
+                    }
                     }
                     }
 
@@ -536,7 +555,7 @@ private fun PdfPreviewStage(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier,
+        modifier = modifier.clipToBounds(),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -551,26 +570,16 @@ private fun PdfPreviewStage(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .clipToBounds()
                 .padding(
-                    top = if (showFloatingBar) 48.dp else 4.dp,
-                    bottom = 4.dp,
+                    top = if (showFloatingBar) 56.dp else 8.dp,
+                    bottom = 8.dp,
                     start = 8.dp,
                     end = 8.dp,
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .wrapContentSize(Alignment.Center)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                imagePreview()
-            }
+            imagePreview()
         }
 
         if (showFloatingBar) {
@@ -614,7 +623,7 @@ private fun PdfExportButtons(
 ) {
     val safeSecondaryText = secondaryButtonText.ifBlank { stringResource(R.string.pick_file) }
     val autoSize = TextAutoSize.StepBased(
-        minFontSize = 10.sp,
+        minFontSize = 12.sp,
         maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
         stepSize = 0.5.sp,
     )

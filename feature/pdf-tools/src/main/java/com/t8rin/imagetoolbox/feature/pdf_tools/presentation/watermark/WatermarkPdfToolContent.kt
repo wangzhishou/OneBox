@@ -28,8 +28,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,10 +56,11 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
 import com.wanbaohe.core.ui.widget.controls.page.PageSelectionItem
 import com.wanbaohe.core.ui.widget.controls.selection.AlphaSelector
-import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
+import com.wanbaohe.pdftools.ui.PdfTextColorSelector
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontWeight
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSliderItem
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.PdfPagePreview
@@ -107,14 +110,26 @@ fun WatermarkPdfToolContent(
         },
         placeImagePreview = true,
         controls = {
-            RoundedTextField(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                value = params.text,
-                onValueChange = { component.updateParams(params.copy(text = it)) },
-                label = stringResource(R.string.text),
-                singleLine = false,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            )
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.text),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+                RoundedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = params.text,
+                    onValueChange = { component.updateParams(params.copy(text = it)) },
+                    label = "",
+                    singleLine = false,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                )
+            }
             Spacer(Modifier.height(8.dp))
             PageSelectionItem(
                 value = params.pages,
@@ -152,12 +167,12 @@ fun WatermarkPdfToolContent(
                 shape = ShapeDefaults.large,
             )
             Spacer(Modifier.height(8.dp))
-            ColorRowSelector(
+            PdfTextColorSelector(
                 value = Color(params.color),
                 onValueChange = { component.updateParams(params.copy(color = it.toArgb())) },
                 title = stringResource(R.string.text_color),
                 allowAlpha = false,
-                modifier = Modifier.container(shape = ShapeDefaults.large),
+                modifier = Modifier.fillMaxWidth(),
             )
         },
         onFilledPassword = { component.setUri(component.uri) },

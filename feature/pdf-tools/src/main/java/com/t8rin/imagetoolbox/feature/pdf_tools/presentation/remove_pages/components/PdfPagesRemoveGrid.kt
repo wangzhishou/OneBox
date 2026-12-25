@@ -129,7 +129,7 @@ internal fun PdfPagesRemoveGrid(
             ) { index, uri ->
                 val markedForRemoval = index in pagesToDelete
                 GlassSurface(
-                    style = if (markedForRemoval) GlassStyle.Thick else GlassStyle.Regular,
+                    style = if (markedForRemoval) GlassStyle.Regular else GlassStyle.Thin,
                     color = if (markedForRemoval) {
                         MaterialTheme.colorScheme.errorContainer
                     } else {

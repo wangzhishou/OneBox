@@ -31,11 +31,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,13 +51,16 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 
 const val DEFAULT_PDF_ASPECT_RATIO: Float = 1f / 1.414f
 
+val LocalPdfCompactControls = staticCompositionLocalOf { false }
+
 @Composable
 fun pdfGridContentPadding(horizontal: Float = 12f): PaddingValues {
+    val compact = LocalPdfCompactControls.current
     return PaddingValues(
         start = horizontal.dp,
         end = horizontal.dp,
-        top = 6.dp,
-        bottom = 20.dp,
+        top = if (compact) 4.dp else 6.dp,
+        bottom = if (compact) 12.dp else 20.dp,
     )
 }
 
@@ -69,62 +72,104 @@ fun PdfPageGridScaffold(
     modifier: Modifier = Modifier,
     content: @Composable (columns: Int) -> Unit,
 ) {
+    val compact = LocalPdfCompactControls.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            PaperFanGlyph(modifier = Modifier.size(width = 26.dp, height = 24.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Box(
+        if (compact) {
+            Row(
                 modifier = Modifier
-                    .glassBackground(
-                        style = GlassStyle.Thick,
-                        shape = ShapeDefaults.circle,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        borderWidth = 0.dp,
-                    )
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Text(
                     text = pageCount.toString(),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
+                    modifier = Modifier
+                        .glassBackground(
+                            style = GlassStyle.Thin,
+                            shape = ShapeDefaults.circle,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            borderWidth = 0.dp,
+                        )
+                        .padding(horizontal = 6.dp, vertical = 1.dp),
                 )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    actions()
+                }
             }
-        }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, top = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PaperFanGlyph(modifier = Modifier.size(width = 26.dp, height = 24.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    modifier = Modifier
+                        .glassBackground(
+                            style = GlassStyle.Thin,
+                            shape = ShapeDefaults.circle,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            borderWidth = 0.dp,
+                        )
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                ) {
+                    Text(
+                        text = pageCount.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
 
-        FlexBox(
-            config = FlexBoxConfig {
-                wrap(FlexWrap.Wrap)
-                justifyContent(FlexJustifyContent.End)
-                alignItems(FlexAlignItems.Center)
-                columnGap(6.dp)
-                rowGap(6.dp)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
-        ) {
-            actions()
+            FlexBox(
+                config = FlexBoxConfig {
+                    wrap(FlexWrap.Wrap)
+                    justifyContent(FlexJustifyContent.End)
+                    alignItems(FlexAlignItems.Center)
+                    columnGap(6.dp)
+                    rowGap(6.dp)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+            ) {
+                actions()
+            }
         }
 
         BoxWithConstraints(
@@ -152,29 +197,37 @@ fun PdfGridActionChip(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
+    val compact = LocalPdfCompactControls.current
     GlassSurface(
         onClick = onClick,
         shape = ShapeDefaults.circle,
         color = containerColor,
         contentColor = contentColor,
-        style = GlassStyle.Regular,
+        style = if (compact) GlassStyle.Thin else GlassStyle.Regular,
         borderWidth = 0.dp,
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 11.dp, vertical = 8.dp),
+                .padding(
+                    horizontal = if (compact) 8.dp else 11.dp,
+                    vertical = if (compact) 3.dp else 8.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = contentColor,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(if (compact) 13.dp else 16.dp),
             )
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelMedium,
+                style = if (compact) {
+                    MaterialTheme.typography.labelSmall
+                } else {
+                    MaterialTheme.typography.labelMedium
+                },
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
                 maxLines = 1,
@@ -193,7 +246,7 @@ fun PdfPageNumberBadge(
         modifier = modifier
             .clip(ShapeDefaults.circle)
             .glassBackground(
-                style = GlassStyle.Thick,
+                style = GlassStyle.Regular,
                 shape = ShapeDefaults.circle,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,
@@ -222,7 +275,7 @@ fun PdfPageCornerBadge(
         modifier = modifier
             .size(26.dp)
             .glassBackground(
-                style = GlassStyle.Thick,
+                style = GlassStyle.Regular,
                 shape = ShapeDefaults.circle,
                 color = containerColor,
                 borderWidth = 0.dp,

@@ -133,7 +133,7 @@ internal fun PdfPagesRearrangeGrid(
                     key = page.toString() + page.hashCode(),
                 ) { isDragging ->
                     GlassSurface(
-                        style = if (isDragging) GlassStyle.Dense else GlassStyle.Regular,
+                        style = if (isDragging) GlassStyle.Dense else GlassStyle.Thin,
                         color = if (isDragging) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {

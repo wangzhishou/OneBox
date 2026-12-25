@@ -467,7 +467,7 @@ private fun PaperImportHeroCard(
             interactionSource = interactionSource,
             shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            style = GlassStyle.Medium,
+            style = GlassStyle.Thin,
             borderWidth = 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -511,7 +511,7 @@ private fun PaperImportHeroCard(
                                 modifier = Modifier
                                     .padding(top = 2.dp)
                                     .glassBackground(
-                                        style = GlassStyle.Thick,
+                                        style = GlassStyle.Regular,
                                         shape = ShapeDefaults.circle,
                                         color = MaterialTheme.colorScheme.primaryContainer,
                                         borderWidth = 0.dp,
@@ -615,7 +615,7 @@ private fun RecentPdfChip(
         onClick = onClick,
         shape = ShapeDefaults.circle,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        style = GlassStyle.Thick,
+        style = GlassStyle.Thin,
         borderWidth = 0.dp,
     ) {
         Row(
@@ -656,7 +656,7 @@ private fun ToolCard(
         modifier = modifier.defaultMinSize(minHeight = 124.dp),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        style = GlassStyle.Regular,
+        style = GlassStyle.Thin,
         borderWidth = 0.dp,
     ) {
         Column(
@@ -704,7 +704,7 @@ private fun RecentDocCard(
             .height(124.dp),
         shape = ThemeCorners(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        style = GlassStyle.Regular,
+        style = GlassStyle.Thin,
         borderWidth = 0.dp,
     ) {
         Column(
@@ -717,7 +717,7 @@ private fun RecentDocCard(
                 modifier = Modifier
                     .size(38.dp)
                     .glassBackground(
-                        style = GlassStyle.Thick,
+                        style = GlassStyle.Regular,
                         shape = ShapeDefaults.small,
                         color = MaterialTheme.colorScheme.primaryContainer,
                         borderWidth = 0.dp,

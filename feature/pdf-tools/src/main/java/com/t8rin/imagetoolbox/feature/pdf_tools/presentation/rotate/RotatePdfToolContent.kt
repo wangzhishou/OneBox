@@ -41,6 +41,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.PdfPreviewItem
+import com.wanbaohe.pdftools.ui.LocalPdfCompactControls
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.rotate.components.PdfPagesRotationGrid
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.rotate.screenLogic.RotatePdfToolComponent
 
@@ -72,7 +73,7 @@ fun RotatePdfToolContent(
                     uri = it,
                     onRemove = { component.setUri(null) }
                 )
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(if (LocalPdfCompactControls.current) 2.dp else 16.dp))
             }
             PdfPagesRotationGrid(
                 pages = remember(pagesCount, component.uri) {
