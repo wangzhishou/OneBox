@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">Silinder HSV</string>
+    <string name="ui_color_stage_hsl_double_cone">Kerucut ganda HSL</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">Suara panggung aktif</string>
+    <string name="ui_color_stage_sound_off">Suara panggung nonaktif</string>
+    <string name="ui_color_stage_gesture_hint">Seret untuk memutar · Ketuk untuk memilih</string>
+    <string name="ui_color_stage_seed_role">Dasar</string>
+    <string name="ui_color_stage_shade_hint">Ketuk atau seret untuk memilih warna</string>
+    <string name="ui_color_stage_reset_view">Reset tampilan</string>
+</resources>

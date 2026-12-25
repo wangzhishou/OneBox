@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">HSV円柱</string>
+    <string name="ui_color_stage_hsl_double_cone">HSL双円錐</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">ステージサウンドオン</string>
+    <string name="ui_color_stage_sound_off">ステージサウンドオフ</string>
+    <string name="ui_color_stage_gesture_hint">ドラッグで回転 · タップで色を選択</string>
+    <string name="ui_color_stage_seed_role">基本色</string>
+    <string name="ui_color_stage_shade_hint">タップまたはドラッグで色調を選択</string>
+    <string name="ui_color_stage_reset_view">視点をリセット</string>
+</resources>

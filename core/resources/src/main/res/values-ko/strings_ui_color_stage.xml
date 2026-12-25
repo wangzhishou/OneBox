@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">HSV 원기둥</string>
+    <string name="ui_color_stage_hsl_double_cone">HSL 이중 원뿔</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">스테이지 사운드 켜짐</string>
+    <string name="ui_color_stage_sound_off">스테이지 사운드 꺼짐</string>
+    <string name="ui_color_stage_gesture_hint">드래그하여 회전 · 탭하여 선택</string>
+    <string name="ui_color_stage_seed_role">기본</string>
+    <string name="ui_color_stage_shade_hint">탭하거나 드래그하여 색조를 선택</string>
+    <string name="ui_color_stage_reset_view">시점 초기화</string>
+</resources>

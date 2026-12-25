@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">Cylinder HSV</string>
+    <string name="ui_color_stage_hsl_double_cone">Podwójny stożek HSL</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">Dźwięk sceny włączony</string>
+    <string name="ui_color_stage_sound_off">Dźwięk sceny wyłączony</string>
+    <string name="ui_color_stage_gesture_hint">Przeciągnij, aby obrócić · Dotknij, aby wybrać</string>
+    <string name="ui_color_stage_seed_role">Podstawa</string>
+    <string name="ui_color_stage_shade_hint">Dotknij lub przeciągnij, aby wybrać odcień</string>
+    <string name="ui_color_stage_reset_view">Resetuj widok</string>
+</resources>

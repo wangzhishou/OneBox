@@ -28,10 +28,16 @@ package com.wanbaohe.colortools.presentation.components
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -51,11 +57,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -66,16 +74,30 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassTextFieldContainer
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 private enum class EditingField { HEX, RGB, HSV, HSL, CMYK, NAME }
+
+private data class ColorFieldSpec(
+    val label: String,
+    val value: String,
+    val onFocusChange: (Boolean) -> Unit,
+    val onValueChange: (String) -> Unit,
+    val onCopy: (String) -> Unit,
+    val copyValue: String = value,
+    val inputTransformation: InputTransformation? = null,
+    val outputTransformation: OutputTransformation? = null
+)
 
 @Composable
 internal fun ColorInfoDisplay(
     value: Color,
     onValueChange: (Color) -> Unit,
-    onCopy: (String) -> Unit
+    onCopy: (String) -> Unit,
+    revealFocus: Boolean = false
 ) {
     val formattedHex = remember(value) { ColorSpaceConverter.formatHexWithAlpha(value) }
     val formattedRgb = remember(value) { ColorSpaceConverter.formatRgb(value) }
@@ -89,8 +111,6 @@ internal fun ColorInfoDisplay(
 
     var focusedField by remember { mutableStateOf<EditingField?>(null) }
 
-    // 草稿不直接绑 remember(value)，仅在失焦或无焦点且外部颜色变更时同步格式化值，
-    // 防止用户逐字输入时一命中合法前缀就被改写打断光标。
     var hexDraft by remember { mutableStateOf(formattedHex) }
     var rgbDraft by remember { mutableStateOf(formattedRgb) }
     var hsvDraft by remember { mutableStateOf(formattedHsv) }
@@ -117,120 +137,104 @@ internal fun ColorInfoDisplay(
         if (focusedField != EditingField.NAME) nameDraft = formattedName
     }
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            val hexInputTransformation = remember {
-                InputTransformation {
-                    val raw = asCharSequence().toString()
-                    val filtered = raw
-                        .replace("#", "")
-                        .filter { hexRegexSingleChar.matches(it.toString()) }
-                        .uppercase(Locale.US)
-                        .take(8)
-                    if (filtered != raw) {
-                        replace(0, length, filtered)
+    val hexInputTransformation = remember {
+        InputTransformation {
+            val raw = asCharSequence().toString()
+            val filtered = raw
+                .replace("#", "")
+                .filter { hexRegexSingleChar.matches(it.toString()) }
+                .uppercase(Locale.US)
+                .take(8)
+            if (filtered != raw) {
+                replace(0, length, filtered)
+            }
+        }
+    }
+    val hexOutputTransformation = remember { OutputTransformation { insert(0, "#") } }
+    val hexLabel = "HEX"
+    val nameLabel = stringResource(CoreR.string.name)
+
+    val specs = listOf(
+        ColorFieldSpec(
+            label = hexLabel,
+            value = hexDraft.removePrefix("#"),
+            copyValue = hexDraft,
+            onCopy = onCopy,
+            inputTransformation = hexInputTransformation,
+            outputTransformation = hexOutputTransformation,
+            onValueChange = { rawInput ->
+                val cleaned = rawInput.replace("#", "").uppercase(Locale.US)
+                hexDraft = "#$cleaned"
+                ColorSpaceConverter.parseHexToColor(cleaned, allowShorthand = false)
+                    ?.let(onValueChange)
+            },
+            onFocusChange = { focused ->
+                if (focused) {
+                    focusedField = EditingField.HEX
+                } else {
+                    if (focusedField == EditingField.HEX) focusedField = null
+                    val parsed = ColorSpaceConverter.parseHexToColor(hexDraft, allowShorthand = true)
+                    if (parsed != null) {
+                        onValueChange(parsed)
+                        hexDraft = ColorSpaceConverter.formatHexWithAlpha(parsed)
+                    } else {
+                        hexDraft = formattedHex
                     }
                 }
             }
-            ColorEditableField(
-                label = "HEX",
-                value = hexDraft.removePrefix("#"),
-                copyValue = hexDraft,
-                onCopy = onCopy,
-                inputTransformation = hexInputTransformation,
-                outputTransformation = OutputTransformation { insert(0, "#") },
-                onValueChange = { rawInput ->
-                    val cleaned = rawInput.replace("#", "").uppercase(Locale.US)
-                    hexDraft = "#$cleaned"
-                    // 实时输入仅在完整 6/8 位时提交，避免 3 位短写（如 1A7）提前展开打断输入
-                    ColorSpaceConverter.parseHexToColor(cleaned, allowShorthand = false)
-                        ?.let(onValueChange)
-                },
-                modifier = Modifier.weight(1f),
-                onFocusChange = { focused ->
-                    if (focused) {
-                        focusedField = EditingField.HEX
-                    } else {
-                        if (focusedField == EditingField.HEX) focusedField = null
-                        val parsed = ColorSpaceConverter.parseHexToColor(
-                            hexDraft,
-                            allowShorthand = true
-                        )
-                        if (parsed != null) {
-                            onValueChange(parsed)
-                            hexDraft = ColorSpaceConverter.formatHexWithAlpha(parsed)
-                        } else {
-                            hexDraft = formattedHex
-                        }
-                    }
+        ),
+        ColorFieldSpec(
+            label = "RGB",
+            value = rgbDraft,
+            onValueChange = { newRgb ->
+                rgbDraft = newRgb
+                ColorSpaceConverter.parseRgb(newRgb, fallbackAlpha = value.alpha)?.let(onValueChange)
+            },
+            onCopy = onCopy,
+            onFocusChange = { focused ->
+                if (focused) {
+                    focusedField = EditingField.RGB
+                } else {
+                    if (focusedField == EditingField.RGB) focusedField = null
+                    rgbDraft = formattedRgb
                 }
-            )
-            ColorEditableField(
-                label = "RGB",
-                value = rgbDraft,
-                onValueChange = { newRgb ->
-                    rgbDraft = newRgb
-                    ColorSpaceConverter.parseRgb(newRgb, fallbackAlpha = value.alpha)?.let(onValueChange)
-                },
-                onCopy = onCopy,
-                modifier = Modifier.weight(1f),
-                onFocusChange = { focused ->
-                    if (focused) {
-                        focusedField = EditingField.RGB
-                    } else {
-                        if (focusedField == EditingField.RGB) focusedField = null
-                        rgbDraft = formattedRgb
-                    }
+            }
+        ),
+        ColorFieldSpec(
+            label = "HSV",
+            value = hsvDraft,
+            onValueChange = { newHsv ->
+                hsvDraft = newHsv
+                ColorSpaceConverter.parseHsv(newHsv, alpha = value.alpha)?.let(onValueChange)
+            },
+            onCopy = onCopy,
+            onFocusChange = { focused ->
+                if (focused) {
+                    focusedField = EditingField.HSV
+                } else {
+                    if (focusedField == EditingField.HSV) focusedField = null
+                    hsvDraft = formattedHsv
                 }
-            )
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            ColorEditableField(
-                label = "HSV",
-                value = hsvDraft,
-                onValueChange = { newHsv ->
-                    hsvDraft = newHsv
-                    ColorSpaceConverter.parseHsv(newHsv, alpha = value.alpha)?.let(onValueChange)
-                },
-                onCopy = onCopy,
-                modifier = Modifier.weight(1f),
-                onFocusChange = { focused ->
-                    if (focused) {
-                        focusedField = EditingField.HSV
-                    } else {
-                        if (focusedField == EditingField.HSV) focusedField = null
-                        hsvDraft = formattedHsv
-                    }
+            }
+        ),
+        ColorFieldSpec(
+            label = "HSL",
+            value = hslDraft,
+            onValueChange = { newHsl ->
+                hslDraft = newHsl
+                ColorSpaceConverter.parseHsl(newHsl, alpha = value.alpha)?.let(onValueChange)
+            },
+            onCopy = onCopy,
+            onFocusChange = { focused ->
+                if (focused) {
+                    focusedField = EditingField.HSL
+                } else {
+                    if (focusedField == EditingField.HSL) focusedField = null
+                    hslDraft = formattedHsl
                 }
-            )
-            ColorEditableField(
-                label = "HSL",
-                value = hslDraft,
-                onValueChange = { newHsl ->
-                    hslDraft = newHsl
-                    ColorSpaceConverter.parseHsl(newHsl, alpha = value.alpha)?.let(onValueChange)
-                },
-                onCopy = onCopy,
-                modifier = Modifier.weight(1f),
-                onFocusChange = { focused ->
-                    if (focused) {
-                        focusedField = EditingField.HSL
-                    } else {
-                        if (focusedField == EditingField.HSL) focusedField = null
-                        hslDraft = formattedHsl
-                    }
-                }
-            )
-        }
-
-        ColorEditableField(
+            }
+        ),
+        ColorFieldSpec(
             label = "CMYK",
             value = cmykDraft,
             onValueChange = { newCmyk ->
@@ -238,7 +242,6 @@ internal fun ColorInfoDisplay(
                 ColorSpaceConverter.parseCmyk(newCmyk, alpha = value.alpha)?.let(onValueChange)
             },
             onCopy = onCopy,
-            modifier = Modifier.fillMaxWidth(),
             onFocusChange = { focused ->
                 if (focused) {
                     focusedField = EditingField.CMYK
@@ -247,10 +250,9 @@ internal fun ColorInfoDisplay(
                     cmykDraft = formattedCmyk
                 }
             }
-        )
-
-        ColorEditableField(
-            label = stringResource(CoreR.string.name),
+        ),
+        ColorFieldSpec(
+            label = nameLabel,
             value = nameDraft,
             onValueChange = { newName ->
                 nameDraft = newName
@@ -266,7 +268,6 @@ internal fun ColorInfoDisplay(
                 }
             },
             onCopy = onCopy,
-            modifier = Modifier.fillMaxWidth(),
             onFocusChange = { focused ->
                 if (focused) {
                     focusedField = EditingField.NAME
@@ -276,81 +277,128 @@ internal fun ColorInfoDisplay(
                 }
             }
         )
+    )
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val spacing = 6.dp
+        val singleColumn = maxWidth < 360.dp
+        val containerMaxWidth = maxWidth
+        val twoColumnWidth = (((containerMaxWidth - spacing) / 2f) - 0.5.dp).coerceAtLeast(120.dp)
+        // 固定顺序单一循环：单列/双列切换只改宽度，不移动 composable 位置，焦点与草稿实例不丢。
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                columnGap(spacing)
+                rowGap(spacing)
+            }
+        ) {
+            specs.forEachIndexed { index, spec ->
+                val itemWidth = if (index >= 4 || singleColumn) containerMaxWidth else twoColumnWidth
+                ColorEditableField(
+                    spec = spec,
+                    revealFocus = revealFocus,
+                    modifier = Modifier.width(itemWidth)
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun ColorEditableField(
-    label: String,
-    value: String,
-    onFocusChange: (Boolean) -> Unit,
-    copyValue: String = value,
-    inputTransformation: InputTransformation? = null,
-    outputTransformation: OutputTransformation? = null,
-    onValueChange: (String) -> Unit,
-    onCopy: (String) -> Unit,
+    spec: ColorFieldSpec,
+    revealFocus: Boolean,
     modifier: Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val textFieldState = rememberTextFieldState(initialText = value)
-    val latestValue by rememberUpdatedState(value)
-    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    val textFieldState = rememberTextFieldState(initialText = spec.value)
+    val latestValue by rememberUpdatedState(spec.value)
+    val latestOnValueChange by rememberUpdatedState(spec.onValueChange)
+    val latestOnFocusChange by rememberUpdatedState(spec.onFocusChange)
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+
+    LaunchedEffect(isFocused, revealFocus) {
+        if (isFocused) {
+            delay(50L)
+            bringIntoViewRequester.bringIntoView()
+        }
+    }
+
     LaunchedEffect(textFieldState) {
         snapshotFlow { textFieldState.text.toString() }.collect { current ->
             if (current != latestValue) latestOnValueChange(current)
         }
     }
-    LaunchedEffect(value) {
-        if (value != textFieldState.text.toString()) {
-            textFieldState.setTextAndPlaceCursorAtEnd(value)
+    LaunchedEffect(spec.value) {
+        if (spec.value != textFieldState.text.toString()) {
+            textFieldState.setTextAndPlaceCursorAtEnd(spec.value)
         }
     }
 
-    GlassTextFieldContainer(
-        modifier = modifier,
-        isFocused = isFocused,
-        shape = MaterialTheme.shapes.medium,
-        borderWidth = 0.dp,
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            top = 10.dp,
-            end = 8.dp,
-            bottom = 10.dp
-        )
+    val shape = MaterialTheme.shapes.medium
+    val contentColor = if (isFocused) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+
+    GlassSurface(
+        modifier = modifier.bringIntoViewRequester(bringIntoViewRequester),
+        style = if (isFocused) GlassStyle.Regular else GlassStyle.Thin,
+        shape = shape,
+        color = if (isFocused) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+        borderWidth = 0.dp
     ) {
-        Column(
-            modifier = Modifier.weight(1f)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, top = 6.dp, end = 4.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            BasicTextField(
-                state = textFieldState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { onFocusChange(it.isFocused) },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textDirection = TextDirection.Ltr
-                ),
-                lineLimits = TextFieldLineLimits.SingleLine,
-                inputTransformation = inputTransformation,
-                outputTransformation = outputTransformation,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                interactionSource = interactionSource,
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer)
-            )
-        }
-        EnhancedIconButton(
-            onClick = { onCopy(copyValue) }
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.ContentCopy,
-                contentDescription = stringResource(CoreR.string.copy)
-            )
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = spec.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = contentColor
+                )
+                BasicTextField(
+                    state = textFieldState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { focusState ->
+                            latestOnFocusChange(focusState.isFocused)
+                        },
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = contentColor,
+                        fontFamily = FontFamily.Monospace,
+                        textDirection = TextDirection.Ltr
+                    ),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    inputTransformation = spec.inputTransformation,
+                    outputTransformation = spec.outputTransformation,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    interactionSource = interactionSource,
+                    cursorBrush = SolidColor(contentColor)
+                )
+            }
+            EnhancedIconButton(
+                onClick = { spec.onCopy(spec.copyValue) },
+                containerColor = Color.Transparent
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = stringResource(CoreR.string.copy),
+                    modifier = Modifier.padding(4.dp)
+                )
+            }
         }
     }
 }

@@ -28,14 +28,12 @@ package com.wanbaohe.colortools.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,20 +43,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.smarttoolfactory.colordetector.parser.ColorNameParser
 import com.t8rin.dynamic.theme.ColorTuple
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.saver.ColorSaver
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 
 @Composable
 internal fun ColorMixing(
@@ -67,28 +63,25 @@ internal fun ColorMixing(
     onSelectColor: (Color) -> Unit,
     onSaveToPalette: (List<Color>) -> Unit,
 ) {
-    var mixingVariation by rememberSaveable {
-        mutableIntStateOf(8)
-    }
-    var colorToMix by rememberSaveable(
-        stateSaver = ColorSaver
-    ) {
+    var mixingVariation by rememberSaveable { mutableIntStateOf(8) }
+    var colorToMix by rememberSaveable(stateSaver = com.wanbaohe.core.ui.widget.saver.ColorSaver) {
         mutableStateOf(appColorTuple.tertiary ?: Color.Yellow)
     }
-    val mixedColors by remember(selectedColor, mixingVariation, colorToMix) {
-        derivedStateOf {
-            ColorSpaceConverter.mixColors(
-                base = selectedColor,
-                target = colorToMix,
-                variations = mixingVariation,
-                maxPercent = 1f
-            )
+    val mixedColors = remember(selectedColor, mixingVariation, colorToMix) {
+        ColorSpaceConverter.mixColors(
+            base = selectedColor,
+            target = colorToMix,
+            variations = mixingVariation,
+            maxPercent = 1f
+        )
+    }
+    val mixLabels = remember(mixedColors.size) {
+        List(mixedColors.size) { index ->
+            if (mixedColors.size <= 1) "0%" else "${(index * 100f / (mixedColors.size - 1)).toInt()}%"
         }
     }
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val columns = if (screenWidthDp >= 600) 4 else 2
 
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ColorRowSelector(
             value = colorToMix,
             onValueChange = { colorToMix = it },
@@ -96,64 +89,50 @@ internal fun ColorMixing(
             icon = null,
             title = stringResource(CoreR.string.color_to_mix)
         )
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(
+
+        GlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            style = GlassStyle.Regular,
+            borderWidth = 0.dp,
+            shape = MaterialTheme.shapes.large
         ) {
-            VariationSlider(
-                value = mixingVariation,
-                onValueChange = { mixingVariation = it },
-                modifier = Modifier.weight(1f)
-            )
-            EnhancedIconButton(
-                onClick = { onSaveToPalette(mixedColors) },
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = stringResource(CoreR.string.image_palette_save_all)
+                VariationSlider(
+                    value = mixingVariation,
+                    onValueChange = { mixingVariation = it },
+                    modifier = Modifier.weight(1f)
                 )
-            }
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            mixedColors.chunked(columns).forEach { rowColors ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                GlassIconButton(
+                    onClick = { onSaveToPalette(mixedColors) },
+                    modifier = Modifier.size(40.dp),
+                    style = GlassStyle.Medium,
+                    glassBorderWidth = 0.dp
                 ) {
-                    rowColors.forEach { color ->
-                        val hex = remember(color) { ColorSpaceConverter.formatHexWithAlpha(color) }
-                        val colorName = remember(color) {
-                            if (color.alpha == 0f) null else ColorNameParser.parseColorName(color)
-                        }
-                        LargeColorBlock(
-                            color = color,
-                            onClick = {
-                                Clipboard.copy(
-                                    text = hex,
-                                    message = CoreR.string.color_copied
-                                )
-                            },
-                            onLongClick = { onSelectColor(color) },
-                            primaryText = hex,
-                            secondaryText = colorName ?: stringResource(CoreR.string.color_transparent),
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 100.dp)
-                        )
-                    }
-                    repeat(columns - rowColors.size) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = stringResource(CoreR.string.image_palette_save_all),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
+
+        ColorSwatchGrid(
+            colors = mixedColors,
+            roleLabels = mixLabels,
+            onColorClick = { color, _ -> onSelectColor(color) },
+            onCopyColor = { color ->
+                Clipboard.copy(
+                    text = ColorSpaceConverter.formatHexWithAlpha(color),
+                    message = CoreR.string.color_copied
+                )
+            }
+        )
     }
 }

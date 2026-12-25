@@ -56,8 +56,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smarttoolfactory.colordetector.parser.ColorNameParser
@@ -84,13 +86,13 @@ import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.color_picker.ColorPickerSheet
-import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.color_picker.contentColor
 import com.wanbaohe.core.ui.widget.color_picker.newPaletteName
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
@@ -181,7 +183,7 @@ internal fun PaletteEditor(
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 156.dp),
+        columns = GridCells.Adaptive(minSize = 120.dp),
         state = gridState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -580,67 +582,99 @@ private fun PaletteColorBlock(
     val badgeBg = color.copy(alpha = 1f)
     val badgeContent = color.contentColor()
 
-    LargeColorBlock(
-        color = color,
-        onClick = onSelect,
-        showCopyIcon = false,
-        modifier = modifier.heightIn(min = 96.dp),
-        shape = MaterialTheme.shapes.large,
-        primaryText = ColorSpaceConverter.formatHexWithAlpha(argb),
-        secondaryText = colorName ?: stringResource(CoreR.string.color_transparent),
-        badge = {
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(28.dp),
-                    tint = if (color.alpha < 1f) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        badgeContent
-                    }
-                )
-            }
-            // 左上角移除按钮
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(8.dp)
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(badgeBg)
-                    .hapticsClickable(onClick = onRemove),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineClose,
-                    contentDescription = stringResource(CoreR.string.palette_remove_color),
-                    modifier = Modifier.size(16.dp),
-                    tint = badgeContent
-                )
-            }
-            // 右上角独立复制按钮：点色块=选中，点复制图标=复制色值，语义完全分离
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp)
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(badgeBg)
-                    .hapticsClickable(onClick = onCopy),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = stringResource(CoreR.string.copy),
-                    modifier = Modifier.size(14.dp),
-                    tint = badgeContent
-                )
-            }
+    val shape = MaterialTheme.shapes.large
+    val needsChecker = color.alpha < 1f
+    val labelContentColor = if (needsChecker) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        badgeContent
+    }
+    val hexText = remember(argb) { ColorSpaceConverter.formatHexWithAlpha(argb) }
+    val nameText = colorName ?: stringResource(CoreR.string.color_transparent)
+
+    Box(
+        modifier = modifier
+            .heightIn(min = 108.dp)
+            .clip(shape)
+            .then(if (needsChecker) Modifier.transparencyChecker() else Modifier)
+            .background(color)
+            .hapticsClickable(onClick = onSelect)
+    ) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = nameText,
+                style = MaterialTheme.typography.labelSmall,
+                color = labelContentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = hexText,
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                color = labelContentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-    )
+
+        if (selected) {
+            Icon(
+                imageVector = Icons.Outlined.Check,
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 8.dp)
+                    .size(22.dp),
+                tint = labelContentColor
+            )
+        }
+        // 左上角移除按钮
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(8.dp)
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(badgeBg)
+                .hapticsClickable(onClick = onRemove),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineClose,
+                contentDescription = stringResource(CoreR.string.palette_remove_color),
+                modifier = Modifier.size(16.dp),
+                tint = badgeContent
+            )
+        }
+        // 右上角独立复制按钮：点色块=选中，点复制图标=复制色值，语义完全分离
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(badgeBg)
+                .hapticsClickable(onClick = onCopy),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.ContentCopy,
+                contentDescription = stringResource(CoreR.string.copy),
+                modifier = Modifier.size(14.dp),
+                tint = badgeContent
+            )
+        }
+    }
 }
 
 @Composable

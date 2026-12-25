@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">HSV 圆柱体</string>
+    <string name="ui_color_stage_hsl_double_cone">HSL 双锥体</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">舞台音效已开启</string>
+    <string name="ui_color_stage_sound_off">舞台音效已关闭</string>
+    <string name="ui_color_stage_gesture_hint">拖动旋转视角 · 点按摘取颜色</string>
+    <string name="ui_color_stage_seed_role">基色</string>
+    <string name="ui_color_stage_shade_hint">点按或滑动渐变色带取色</string>
+    <string name="ui_color_stage_reset_view">重置视角</string>
+</resources>

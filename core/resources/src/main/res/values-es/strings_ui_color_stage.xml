@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_color_stage_hsv_cylinder">Cilindro HSV</string>
+    <string name="ui_color_stage_hsl_double_cone">Doble cono HSL</string>
+    <string name="ui_color_stage_hsl">HSL</string>
+    <string name="ui_color_stage_sound_on">Sonido del escenario activado</string>
+    <string name="ui_color_stage_sound_off">Sonido del escenario desactivado</string>
+    <string name="ui_color_stage_gesture_hint">Arrastra para girar · Toca para elegir</string>
+    <string name="ui_color_stage_seed_role">Base</string>
+    <string name="ui_color_stage_shade_hint">Toca o arrastra para elegir un tono</string>
+    <string name="ui_color_stage_reset_view">Restablecer vista</string>
+</resources>
