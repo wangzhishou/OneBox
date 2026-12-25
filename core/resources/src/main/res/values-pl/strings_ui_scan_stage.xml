@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">Aparat w gotowości</string>
+    <string name="scan_stage_camera_standby_subtitle">Uruchom obiektyw, aby skanować na żywo, lub odczytaj kod ze zdjęcia.</string>
+    <string name="scan_stage_camera_unavailable">Podgląd aparatu jest tutaj niedostępny. Nadal możesz odczytać kod ze zdjęć.</string>
+    <string name="scan_stage_permission_needed">Dostęp do aparatu jest wyłączony. Zezwól na skanowanie na żywo lub wybierz zdjęcie.</string>
+    <string name="scan_stage_scan_from_image">Skanuj ze zdjęcia</string>
+    <string name="scan_stage_torch">Latarka</string>
+    <string name="scan_stage_pause_lens">Wstrzymaj obiektyw</string>
+    <string name="scan_stage_sound">Dźwięki skanowania</string>
+    <string name="scan_stage_immersive">Tryb immersyjny</string>
+    <string name="scan_stage_theme_settings">Ustawienia motywu</string>
+    <string name="scan_stage_search_history">Szukaj w historii skanów</string>
+    <string name="scan_stage_open_link">Otwórz link</string>
+    <string name="scan_stage_copy_password">Kopiuj hasło</string>
+    <string name="scan_stage_copy_text">Kopiuj tekst</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">E-mail</string>
+    <string name="scan_stage_type_phone">Telefon</string>
+    <string name="scan_stage_type_barcode">Kod produktu</string>
+    <string name="scan_stage_recent_count">Ostatnie wyniki (%1$d)</string>
+    <string name="scan_stage_scan_again">Skanuj ponownie</string>
+    <string name="scan_stage_seeking">Szukanie kodu</string>
+    <string name="scan_stage_empty_filtered">Brak pasujących wyników</string>
+    <string name="scan_stage_no_history_yet">Brak skanów</string>
+</resources>

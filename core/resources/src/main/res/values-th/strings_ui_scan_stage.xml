@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">กล้องพร้อมสแกน</string>
+    <string name="scan_stage_camera_standby_subtitle">เปิดเลนส์เพื่อสแกนสด หรืออ่านโค้ดจากรูปภาพ</string>
+    <string name="scan_stage_camera_unavailable">ไม่สามารถแสดงตัวอย่างกล้องได้ที่นี่ คุณยังอ่านโค้ดจากรูปภาพได้</string>
+    <string name="scan_stage_permission_needed">ปิดสิทธิ์การเข้าถึงกล้อง อนุญาตเพื่อสแกนสด หรือเลือกรูปภาพ</string>
+    <string name="scan_stage_scan_from_image">สแกนจากรูปภาพ</string>
+    <string name="scan_stage_torch">ไฟฉาย</string>
+    <string name="scan_stage_pause_lens">หยุดเลนส์ชั่วคราว</string>
+    <string name="scan_stage_sound">เสียงการสแกน</string>
+    <string name="scan_stage_immersive">มุมมองแบบเต็มจอ</string>
+    <string name="scan_stage_theme_settings">การตั้งค่าธีม</string>
+    <string name="scan_stage_search_history">ค้นหาประวัติการสแกน</string>
+    <string name="scan_stage_open_link">เปิดลิงก์</string>
+    <string name="scan_stage_copy_password">คัดลอกรหัสผ่าน</string>
+    <string name="scan_stage_copy_text">คัดลอกข้อความ</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">อีเมล</string>
+    <string name="scan_stage_type_phone">โทรศัพท์</string>
+    <string name="scan_stage_type_barcode">บาร์โค้ดสินค้า</string>
+    <string name="scan_stage_recent_count">ผลลัพธ์ล่าสุด (%1$d)</string>
+    <string name="scan_stage_scan_again">สแกนต่อ</string>
+    <string name="scan_stage_seeking">กำลังค้นหาโค้ด</string>
+    <string name="scan_stage_empty_filtered">ไม่พบผลลัพธ์ที่ตรงกัน</string>
+    <string name="scan_stage_no_history_yet">ยังไม่มีการสแกน</string>
+</resources>

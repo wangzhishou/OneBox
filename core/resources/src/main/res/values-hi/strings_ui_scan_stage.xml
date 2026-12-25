@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">कैमरा स्टैंडबाय पर</string>
+    <string name="scan_stage_camera_standby_subtitle">लाइव स्कैन के लिए लेंस शुरू करें, या फ़ोटो से कोड डिकोड करें।</string>
+    <string name="scan_stage_camera_unavailable">यहाँ कैमरा पूर्वावलोकन उपलब्ध नहीं है। आप फ़ोटो से कोड पढ़ सकते हैं।</string>
+    <string name="scan_stage_permission_needed">कैमरा अनुमति बंद है। लाइव स्कैन के लिए अनुमति दें या फ़ोटो चुनें।</string>
+    <string name="scan_stage_scan_from_image">तस्वीर से स्कैन करें</string>
+    <string name="scan_stage_torch">टॉर्च</string>
+    <string name="scan_stage_pause_lens">लेंस रोकें</string>
+    <string name="scan_stage_sound">स्कैन ध्वनियाँ</string>
+    <string name="scan_stage_immersive">इमर्सिव दृश्य</string>
+    <string name="scan_stage_theme_settings">थीम सेटिंग</string>
+    <string name="scan_stage_search_history">स्कैन इतिहास खोजें</string>
+    <string name="scan_stage_open_link">लिंक खोलें</string>
+    <string name="scan_stage_copy_password">पासवर्ड कॉपी करें</string>
+    <string name="scan_stage_copy_text">टेक्स्ट कॉपी करें</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">ईमेल</string>
+    <string name="scan_stage_type_phone">फ़ोन</string>
+    <string name="scan_stage_type_barcode">उत्पाद कोड</string>
+    <string name="scan_stage_recent_count">हालिया परिणाम (%1$d)</string>
+    <string name="scan_stage_scan_again">फिर स्कैन करें</string>
+    <string name="scan_stage_seeking">कोड खोजा जा रहा है</string>
+    <string name="scan_stage_empty_filtered">कोई मिलान परिणाम नहीं</string>
+    <string name="scan_stage_no_history_yet">अभी कोई स्कैन नहीं</string>
+</resources>

@@ -37,4 +37,9 @@ dependencies {
     implementation(projects.core.filters)
     implementation(libs.quickie.foss)
     implementation(projects.libs.opencvTools)
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.android.embedded)
 }

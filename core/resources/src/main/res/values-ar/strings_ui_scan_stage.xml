@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">الكاميرا في وضع الاستعداد</string>
+    <string name="scan_stage_camera_standby_subtitle">ابدأ العدسة للمسح المباشر، أو فك الرمز من صورة.</string>
+    <string name="scan_stage_camera_unavailable">معاينة الكاميرا غير متاحة هنا. لا يزال بإمكانك فك الرموز من الصور.</string>
+    <string name="scan_stage_permission_needed">إذن الكاميرا مغلق. اسمح بالوصول للمسح المباشر أو فك رمز من صورة.</string>
+    <string name="scan_stage_scan_from_image">المسح من صورة</string>
+    <string name="scan_stage_torch">المصباح</string>
+    <string name="scan_stage_pause_lens">إيقاف العدسة مؤقتًا</string>
+    <string name="scan_stage_sound">أصوات المسح</string>
+    <string name="scan_stage_immersive">العرض الغامر</string>
+    <string name="scan_stage_theme_settings">إعدادات المظهر</string>
+    <string name="scan_stage_search_history">البحث في سجل المسح</string>
+    <string name="scan_stage_open_link">فتح الرابط</string>
+    <string name="scan_stage_copy_password">نسخ كلمة المرور</string>
+    <string name="scan_stage_copy_text">نسخ النص</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">بريد إلكتروني</string>
+    <string name="scan_stage_type_phone">هاتف</string>
+    <string name="scan_stage_type_barcode">رمز المنتج</string>
+    <string name="scan_stage_recent_count">النتائج الأخيرة (%1$d)</string>
+    <string name="scan_stage_scan_again">مسح مجددًا</string>
+    <string name="scan_stage_seeking">جارٍ البحث عن رمز</string>
+    <string name="scan_stage_empty_filtered">لا توجد نتائج مطابقة</string>
+    <string name="scan_stage_no_history_yet">لا توجد عمليات مسح بعد</string>
+</resources>

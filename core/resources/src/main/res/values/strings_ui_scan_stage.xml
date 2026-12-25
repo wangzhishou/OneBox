@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">Camera standby</string>
+    <string name="scan_stage_camera_standby_subtitle">Start the lens to scan live, or decode a code from a photo.</string>
+    <string name="scan_stage_camera_unavailable">Camera preview is unavailable here. You can still decode codes from photos.</string>
+    <string name="scan_stage_permission_needed">Camera access is off. Allow camera permission to scan live, or decode a photo instead.</string>
+    <string name="scan_stage_scan_from_image">Scan from image</string>
+    <string name="scan_stage_torch">Flashlight</string>
+    <string name="scan_stage_pause_lens">Pause lens</string>
+    <string name="scan_stage_sound">Scan sounds</string>
+    <string name="scan_stage_immersive">Immersive stage</string>
+    <string name="scan_stage_theme_settings">Theme settings</string>
+    <string name="scan_stage_search_history">Search scan history</string>
+    <string name="scan_stage_open_link">Open link</string>
+    <string name="scan_stage_copy_password">Copy password</string>
+    <string name="scan_stage_copy_text">Copy text</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">Email</string>
+    <string name="scan_stage_type_phone">Phone</string>
+    <string name="scan_stage_type_barcode">Product code</string>
+    <string name="scan_stage_recent_count">Recent results (%1$d)</string>
+    <string name="scan_stage_scan_again">Scan again</string>
+    <string name="scan_stage_seeking">Scanning for code</string>
+    <string name="scan_stage_empty_filtered">No matching results</string>
+    <string name="scan_stage_no_history_yet">No scans yet</string>
+</resources>

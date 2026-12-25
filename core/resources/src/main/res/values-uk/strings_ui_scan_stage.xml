@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">Камера в очікуванні</string>
+    <string name="scan_stage_camera_standby_subtitle">Запустіть об’єктив для сканування наживо або розпізнайте код зі фото.</string>
+    <string name="scan_stage_camera_unavailable">Попередній перегляд камери тут недоступний. Ви можете розпізнати код зі світлини.</string>
+    <string name="scan_stage_permission_needed">Доступ до камери вимкнено. Дозвольте його для сканування або виберіть фото.</string>
+    <string name="scan_stage_scan_from_image">Сканувати зі зображення</string>
+    <string name="scan_stage_torch">Ліхтарик</string>
+    <string name="scan_stage_pause_lens">Призупинити об’єктив</string>
+    <string name="scan_stage_sound">Звуки сканування</string>
+    <string name="scan_stage_immersive">Імерсивний вигляд</string>
+    <string name="scan_stage_theme_settings">Налаштування теми</string>
+    <string name="scan_stage_search_history">Пошук в історії сканувань</string>
+    <string name="scan_stage_open_link">Відкрити посилання</string>
+    <string name="scan_stage_copy_password">Скопіювати пароль</string>
+    <string name="scan_stage_copy_text">Скопіювати текст</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">Ел. пошта</string>
+    <string name="scan_stage_type_phone">Телефон</string>
+    <string name="scan_stage_type_barcode">Штрихкод товару</string>
+    <string name="scan_stage_recent_count">Останні результати (%1$d)</string>
+    <string name="scan_stage_scan_again">Сканувати ще</string>
+    <string name="scan_stage_seeking">Пошук коду</string>
+    <string name="scan_stage_empty_filtered">Немає відповідних результатів</string>
+    <string name="scan_stage_no_history_yet">Ще немає сканувань</string>
+</resources>

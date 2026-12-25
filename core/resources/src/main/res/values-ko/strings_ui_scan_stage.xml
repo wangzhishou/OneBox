@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">카메라 대기</string>
+    <string name="scan_stage_camera_standby_subtitle">카메라 렌즈를 켜서 실시간으로 스캔하거나 사진에서 코드를 읽으세요.</string>
+    <string name="scan_stage_camera_unavailable">이 기기에서는 카메라 미리보기를 사용할 수 없습니다. 사진에서 코드를 읽을 수 있습니다.</string>
+    <string name="scan_stage_permission_needed">카메라 권한이 꺼져 있습니다. 실시간 스캔을 허용하거나 사진을 선택하세요.</string>
+    <string name="scan_stage_scan_from_image">이미지에서 스캔</string>
+    <string name="scan_stage_torch">손전등</string>
+    <string name="scan_stage_pause_lens">렌즈 일시정지</string>
+    <string name="scan_stage_sound">스캔 효과음</string>
+    <string name="scan_stage_immersive">몰입형 화면</string>
+    <string name="scan_stage_theme_settings">테마 설정</string>
+    <string name="scan_stage_search_history">스캔 기록 검색</string>
+    <string name="scan_stage_open_link">링크 열기</string>
+    <string name="scan_stage_copy_password">비밀번호 복사</string>
+    <string name="scan_stage_copy_text">텍스트 복사</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">이메일</string>
+    <string name="scan_stage_type_phone">전화</string>
+    <string name="scan_stage_type_barcode">상품 코드</string>
+    <string name="scan_stage_recent_count">최근 결과 (%1$d)</string>
+    <string name="scan_stage_scan_again">다시 스캔</string>
+    <string name="scan_stage_seeking">코드 찾는 중</string>
+    <string name="scan_stage_empty_filtered">일치하는 결과 없음</string>
+    <string name="scan_stage_no_history_yet">아직 스캔 기록이 없습니다</string>
+</resources>

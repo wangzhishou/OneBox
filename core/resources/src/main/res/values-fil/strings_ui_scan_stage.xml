@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">Naghihintay ang camera</string>
+    <string name="scan_stage_camera_standby_subtitle">Simulan ang lens para sa live na pag-scan, o mag-decode mula sa larawan.</string>
+    <string name="scan_stage_camera_unavailable">Hindi available ang camera preview dito. Maaari pa ring mag-decode mula sa mga larawan.</string>
+    <string name="scan_stage_permission_needed">Naka-off ang camera access. Payagan para sa live scan o pumili ng larawan.</string>
+    <string name="scan_stage_scan_from_image">Mag-scan mula sa larawan</string>
+    <string name="scan_stage_torch">Flashlight</string>
+    <string name="scan_stage_pause_lens">I-pause ang lens</string>
+    <string name="scan_stage_sound">Mga sound ng scan</string>
+    <string name="scan_stage_immersive">Immersive na view</string>
+    <string name="scan_stage_theme_settings">Mga setting ng tema</string>
+    <string name="scan_stage_search_history">Maghanap sa kasaysayan</string>
+    <string name="scan_stage_open_link">Buksan ang link</string>
+    <string name="scan_stage_copy_password">Kopyahin ang password</string>
+    <string name="scan_stage_copy_text">Kopyahin ang teksto</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">Email</string>
+    <string name="scan_stage_type_phone">Telepono</string>
+    <string name="scan_stage_type_barcode">Code ng produkto</string>
+    <string name="scan_stage_recent_count">Kamakailang resulta (%1$d)</string>
+    <string name="scan_stage_scan_again">Mag-scan muli</string>
+    <string name="scan_stage_seeking">Naghahanap ng code</string>
+    <string name="scan_stage_empty_filtered">Walang nahanap na tugma</string>
+    <string name="scan_stage_no_history_yet">Wala pang nai-scan</string>
+</resources>

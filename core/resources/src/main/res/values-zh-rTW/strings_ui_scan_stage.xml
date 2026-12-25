@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">鏡頭待命</string>
+    <string name="scan_stage_camera_standby_subtitle">開啟鏡頭即時掃碼，或從相簿圖片辨識 QR Code。</string>
+    <string name="scan_stage_camera_unavailable">此裝置無法預覽相機畫面，仍可從相簿圖片辨識。</string>
+    <string name="scan_stage_permission_needed">相機權限未開啟。授權後可即時取景掃碼，或直接選圖辨識。</string>
+    <string name="scan_stage_scan_from_image">從相簿選圖辨識</string>
+    <string name="scan_stage_torch">手電筒</string>
+    <string name="scan_stage_pause_lens">暫停鏡頭</string>
+    <string name="scan_stage_sound">掃碼音效</string>
+    <string name="scan_stage_immersive">沉浸舞台</string>
+    <string name="scan_stage_theme_settings">主題設定</string>
+    <string name="scan_stage_search_history">搜尋掃碼記錄</string>
+    <string name="scan_stage_open_link">開啟連結</string>
+    <string name="scan_stage_copy_password">複製密碼</string>
+    <string name="scan_stage_copy_text">複製文字</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">電子郵件</string>
+    <string name="scan_stage_type_phone">電話</string>
+    <string name="scan_stage_type_barcode">商品條碼</string>
+    <string name="scan_stage_recent_count">最近辨識（%1$d）</string>
+    <string name="scan_stage_scan_again">繼續掃碼</string>
+    <string name="scan_stage_seeking">正在尋找條碼</string>
+    <string name="scan_stage_empty_filtered">沒有相符的記錄</string>
+    <string name="scan_stage_no_history_yet">尚無掃碼記錄</string>
+</resources>
