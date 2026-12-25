@@ -30,6 +30,8 @@ import android.text.TextPaint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.poem.model.PoemSealConfig
+import com.wanbaohe.poem.model.PoemSealShape
 import com.wanbaohe.poem.model.dynastySealText
 import com.wanbaohe.poem.model.parseTitleParts
 import java.io.File
@@ -43,6 +45,7 @@ internal data class PoemPosterSpec(
     val onSurfaceColor: Color,
     val onSurfaceVariantColor: Color,
     val sealColor: Color,
+    val sealConfig: PoemSealConfig = PoemSealConfig(),
     val isDark: Boolean,
 )
 
@@ -189,32 +192,56 @@ internal object PoemPosterRenderer {
         canvas.restore()
         cursorY += bodyLayout.height + 64f
 
-        // 8. 底部朱砂小印（实心落印）
-        val sealText = spec.poem.dynastySealText()
-        val sealW = 62f
-        val sealH = if (sealText.length > 1) 86f else 62f
+        // 8. 底部朱砂/私人闲章落印（支持 1~4 字、方印/椭圆、白文/朱文）
+        val sealText = spec.sealConfig.resolveDisplayText(spec.poem.dynastySealText())
+        val isFourGrid = sealText.length >= 3
+        val sealW = if (isFourGrid) 88f else 62f
+        val sealH = when {
+            isFourGrid -> 88f
+            sealText.length == 2 -> 92f
+            else -> 62f
+        }
         val sealLeft = width / 2f - sealW / 2f
-        val sealTop = minOf(cursorY, height - 230f)
+        val sealTop = minOf(cursorY, height - 240f)
         val sealRect = RectF(sealLeft, sealTop, sealLeft + sealW, sealTop + sealH)
-        canvas.drawRoundRect(
-            sealRect,
-            10f,
-            10f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sealArgb },
-        )
+        val isSolid = spec.sealConfig.preferSolidWhenFavorited
+        val sealBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = sealArgb
+            style = if (isSolid) Paint.Style.FILL else Paint.Style.STROKE
+            strokeWidth = 3.5f
+        }
+        if (spec.sealConfig.shape == PoemSealShape.OVAL) {
+            canvas.drawOval(sealRect, sealBgPaint)
+        } else {
+            canvas.drawRoundRect(sealRect, 10f, 10f, sealBgPaint)
+        }
         val sealTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = Typeface.create(typeface, Typeface.BOLD)
-            color = 0xFFFDF8F4.toInt()
+            color = if (isSolid) 0xFFFDF8F4.toInt() else sealArgb
             textSize = if (sealText.length > 1) 28f else 34f
             textAlign = Paint.Align.CENTER
         }
-        if (sealText.length > 1) {
-            canvas.drawText(sealText[0].toString(), sealRect.centerX(), sealRect.top + 36f, sealTextPaint)
-            canvas.drawText(sealText[1].toString(), sealRect.centerX(), sealRect.top + 70f, sealTextPaint)
-        } else {
-            val fm = sealTextPaint.fontMetrics
-            val baseline = sealRect.centerY() - (fm.ascent + fm.descent) / 2f
-            canvas.drawText(sealText, sealRect.centerX(), baseline, sealTextPaint)
+        val fm = sealTextPaint.fontMetrics
+        val midOffset = -(fm.ascent + fm.descent) / 2f
+        when (sealText.length) {
+            1 -> canvas.drawText(sealText, sealRect.centerX(), sealRect.centerY() + midOffset, sealTextPaint)
+            2 -> {
+                canvas.drawText(sealText[0].toString(), sealRect.centerX(), sealRect.top + sealH * 0.30f + midOffset, sealTextPaint)
+                canvas.drawText(sealText[1].toString(), sealRect.centerX(), sealRect.top + sealH * 0.72f + midOffset, sealTextPaint)
+            }
+            else -> {
+                val chars = sealText.take(4)
+                val rightX = sealRect.left + sealW * 0.72f
+                val leftX = sealRect.left + sealW * 0.28f
+                val topY = sealRect.top + sealH * 0.30f + midOffset
+                val botY = sealRect.top + sealH * 0.72f + midOffset
+                canvas.drawText(chars[0].toString(), rightX, topY, sealTextPaint)
+                canvas.drawText(chars[1].toString(), rightX, botY, sealTextPaint)
+                canvas.drawText(chars[2].toString(), leftX, topY, sealTextPaint)
+                if (chars.length >= 4) {
+                    canvas.drawText(chars[3].toString(), leftX, botY, sealTextPaint)
+                }
+            }
         }
 
         // 9. 极克制底栏品牌水印

@@ -65,6 +65,7 @@ import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +74,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import com.arkivanov.essenty.backhandler.BackCallback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,7 +103,9 @@ import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoStories
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBadge
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBrush
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDone
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDownload
@@ -113,6 +117,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreenExit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
@@ -121,6 +126,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextRotation
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVideogame
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.t8rin.imagetoolbox.core.settings.domain.model.DomainFontFamily
@@ -143,8 +149,11 @@ import com.wanbaohe.engine.android.surface.GameSurface
 import com.wanbaohe.poem.R
 import com.wanbaohe.poem.component.PoemComponent
 import com.wanbaohe.poem.component.PoemUiState
+import com.wanbaohe.poem.model.CharProsody
 import com.wanbaohe.poem.model.Poem
 import com.wanbaohe.poem.model.PoemDisplayMode
+import com.wanbaohe.poem.model.ProsodyTone
+import com.wanbaohe.poem.model.dynastySealText
 import com.wanbaohe.poem.service.PoemOfflineState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -169,15 +178,21 @@ fun PoemScreen(component: PoemComponent) {
     var showStudySheet by remember { mutableStateOf(false) }
     var showOfflineSheet by remember { mutableStateOf(false) }
     var showFontSheet by remember { mutableStateOf(false) }
+    var showPlaygroundSheet by remember { mutableStateOf(false) }
+    var showSealSheet by remember { mutableStateOf(false) }
+    var calligraphyCharIndex by remember { mutableStateOf<Int?>(null) }
     var offlineBannerDismissed by remember { mutableStateOf(false) }
 
     val readingFont = rememberPoemReadingFontFamily(uiState.customFontPath)
-    val sealAccent = poemSealColor()
+    val sealAccent = poemSealColor(uiState.sealConfig.ink)
     val appBrand = stringResource(CoreR.string.app_name)
 
-    // 离开页面即停止朗诵
+    // 离开页面即停止朗诵与自动弹诗
     DisposableEffect(Unit) {
-        onDispose { component.stopRecite() }
+        onDispose {
+            component.stopRecite()
+            component.stopAutoStrum()
+        }
     }
 
     // 生命周期与省电协同：退后台自动挂起 OpenGL 渲染线程
@@ -229,6 +244,7 @@ fun PoemScreen(component: PoemComponent) {
             onSurfaceVariantColor = colorScheme.onSurfaceVariant,
             sealColor = sealAccent,
             isDark = colorScheme.surface.luminance() < 0.5f,
+            sealConfig = uiState.sealConfig,
         )
         scope.launch {
             val poster = withContext(Dispatchers.Default) {
@@ -241,9 +257,22 @@ fun PoemScreen(component: PoemComponent) {
         }
     }
 
-    BackHandler {
+    val hasOverlay = moreMenuExpanded ||
+        calligraphyCharIndex != null ||
+        showSealSheet ||
+        showPlaygroundSheet ||
+        showStudySheet ||
+        showOfflineSheet ||
+        showFontSheet ||
+        uiState.zenFullscreen ||
+        immersiveState.isImmersive
+
+    val dismissTopOverlay: () -> Unit = {
         when {
             moreMenuExpanded -> moreMenuExpanded = false
+            calligraphyCharIndex != null -> calligraphyCharIndex = null
+            showSealSheet -> showSealSheet = false
+            showPlaygroundSheet -> showPlaygroundSheet = false
             showStudySheet -> showStudySheet = false
             showOfflineSheet -> showOfflineSheet = false
             showFontSheet -> showFontSheet = false
@@ -252,14 +281,40 @@ fun PoemScreen(component: PoemComponent) {
                 immersiveState.exitImmersive()
             }
             immersiveState.isImmersive -> immersiveState.exitImmersive()
-            else -> component.onGoBack()
         }
+    }
+    val currentDismissTopOverlay by rememberUpdatedState(dismissTopOverlay)
+
+    // 注册 Decompose BackCallback，优先于 RootComponent.childStack(handleBackButton = true) 拦截返回键
+    val decomposeBackCallback = remember(component) {
+        BackCallback(isEnabled = false) {
+            currentDismissTopOverlay()
+        }
+    }
+    SideEffect {
+        decomposeBackCallback.isEnabled = hasOverlay
+    }
+    DisposableEffect(component, decomposeBackCallback) {
+        component.backHandler.register(decomposeBackCallback)
+        onDispose { component.backHandler.unregister(decomposeBackCallback) }
+    }
+
+    BackHandler(enabled = hasOverlay) {
+        currentDismissTopOverlay()
     }
 
     // 全屏单实例 OpenGL ES 3.0 水墨画幕 + 透明顶栏 + 沉浸态
     BaseScreen(
         modifier = Modifier.onPreviewKeyEvent { event ->
-            if (event.type != KeyEventType.KeyDown || showStudySheet || showOfflineSheet || showFontSheet) {
+            if (
+                event.type != KeyEventType.KeyDown ||
+                showStudySheet ||
+                showOfflineSheet ||
+                showFontSheet ||
+                showPlaygroundSheet ||
+                showSealSheet ||
+                calligraphyCharIndex != null
+            ) {
                 return@onPreviewKeyEvent false
             }
             when (event.key) {
@@ -326,6 +381,13 @@ fun PoemScreen(component: PoemComponent) {
             )
         },
         actions = {
+            GlassIconButton(onClick = { showPlaygroundSheet = true }) {
+                Icon(
+                    imageVector = Icons.Outlined.LineVideogame,
+                    contentDescription = stringResource(R.string.poem_play_entry),
+                    tint = colorScheme.onSurface,
+                )
+            }
             GlassIconButton(onClick = component::navigateToSearch) {
                 Icon(
                     imageVector = Icons.Outlined.LineSearch,
@@ -345,6 +407,22 @@ fun PoemScreen(component: PoemComponent) {
                     expanded = moreMenuExpanded,
                     uiState = uiState,
                     onDismiss = { moreMenuExpanded = false },
+                    onOpenPlayground = {
+                        moreMenuExpanded = false
+                        showPlaygroundSheet = true
+                    },
+                    onToggleProsodyGuqin = {
+                        moreMenuExpanded = false
+                        component.toggleProsodyGuqin()
+                    },
+                    onOpenCalligraphy = {
+                        moreMenuExpanded = false
+                        calligraphyCharIndex = 0
+                    },
+                    onOpenSealWorkshop = {
+                        moreMenuExpanded = false
+                        showSealSheet = true
+                    },
                     onCycleDisplayMode = {
                         moreMenuExpanded = false
                         component.cycleDisplayMode()
@@ -455,6 +533,13 @@ fun PoemScreen(component: PoemComponent) {
                             onToggleRecite = component::toggleRecite,
                             onToggleFavorite = { component.toggleFavorite(heroCenterX, 0.45f) },
                             onSelectDisplayMode = component::setDisplayMode,
+                            onToggleProsodyGuqin = component::toggleProsodyGuqin,
+                            onPluckChar = { key, nx, ny, p ->
+                                component.pluckPoemChar(key, nx, ny, p.pitchIndex, p.tone == ProsodyTone.PING, p.isRhyme)
+                            },
+                            onToggleAutoStrum = component::toggleAutoStrum,
+                            onOpenSealWorkshop = { showSealSheet = true },
+                            onOpenCalligraphyChar = { idx -> calligraphyCharIndex = idx },
                             onToggleMemoryVeil = component::toggleMemoryVeil,
                             onToggleZen = {
                                 val next = !uiState.zenFullscreen
@@ -509,6 +594,13 @@ fun PoemScreen(component: PoemComponent) {
                             onToggleRecite = component::toggleRecite,
                             onToggleFavorite = { component.toggleFavorite(0.50f, 0.42f) },
                             onSelectDisplayMode = component::setDisplayMode,
+                            onToggleProsodyGuqin = component::toggleProsodyGuqin,
+                            onPluckChar = { key, nx, ny, p ->
+                                component.pluckPoemChar(key, nx, ny, p.pitchIndex, p.tone == ProsodyTone.PING, p.isRhyme)
+                            },
+                            onToggleAutoStrum = component::toggleAutoStrum,
+                            onOpenSealWorkshop = { showSealSheet = true },
+                            onOpenCalligraphyChar = { idx -> calligraphyCharIndex = idx },
                             onOpenStudySheet = { showStudySheet = true },
                             onRevealVeil = component::revealVeilToken,
                             onRevealAllVeils = component::revealAllVeils,
@@ -582,6 +674,49 @@ fun PoemScreen(component: PoemComponent) {
         onDismiss = { showOfflineSheet = it },
     )
 
+    PoemPlaygroundSheet(
+        visible = showPlaygroundSheet,
+        gameEngine = component.gameEngine,
+        fontFamily = readingFont,
+        bestFeihuaStreak = uiState.bestFeihuaStreak,
+        bestMosaicStreak = uiState.bestMosaicStreak,
+        onUpdateBestFeihua = component::updateBestFeihuaStreak,
+        onUpdateBestMosaic = component::updateBestMosaicStreak,
+        onPlayNote = component::playGameGuqinNote,
+        onOpenPoemById = component::openPoemById,
+        onDismiss = { showPlaygroundSheet = false },
+    )
+
+    uiState.poem?.let { activePoem ->
+        PoemSealWorkshopSheet(
+            visible = showSealSheet,
+            config = uiState.sealConfig,
+            fallbackDynastyText = activePoem.dynastySealText(),
+            onSave = component::saveSealConfig,
+            onDismiss = { showSealSheet = false },
+        )
+
+        val practiceChars = remember(activePoem.id, activePoem.content, activePoem.pinyin) {
+            splitPoemSegments(activePoem).flatMap { seg ->
+                seg.cells.mapIndexed { idx, cell ->
+                    CalligraphyCharItem(cell.char, seg.pinyinTokens.getOrNull(idx))
+                }
+            }
+        }
+        PoemCalligraphyPracticeSheet(
+            visible = calligraphyCharIndex != null,
+            chars = practiceChars,
+            initialIndex = calligraphyCharIndex ?: 0,
+            fontFamily = readingFont,
+            customFontPath = uiState.customFontPath,
+            poemTitle = activePoem.title,
+            onShareBitmap = { bmp ->
+                component.sharePoster(bmp) { bmp.recycle() }
+            },
+            onDismiss = { calligraphyCharIndex = null },
+        )
+    }
+
     // 复用全局可下载/自定义书法字体选择器（0 KB APK 体积增量）
     PickFontFamilySheet(
         visible = showFontSheet,
@@ -640,6 +775,11 @@ private fun PoemPhoneStageLayout(
     onToggleRecite: () -> Unit,
     onToggleFavorite: () -> Unit,
     onSelectDisplayMode: (PoemDisplayMode) -> Unit,
+    onToggleProsodyGuqin: () -> Unit,
+    onPluckChar: (String, Float, Float, CharProsody) -> Unit,
+    onToggleAutoStrum: () -> Unit,
+    onOpenSealWorkshop: () -> Unit,
+    onOpenCalligraphyChar: (Int) -> Unit,
     onOpenStudySheet: () -> Unit,
     onRevealVeil: (String) -> Unit,
     onRevealAllVeils: (Set<String>) -> Unit,
@@ -676,6 +816,10 @@ private fun PoemPhoneStageLayout(
             bottomClearance = if (immersive) 28.dp else 148.dp,
             onPageSelected = onSelectPoem,
             onPagerOffsetChanged = onPagerOffsetChanged,
+            onPluckChar = onPluckChar,
+            onToggleAutoStrum = onToggleAutoStrum,
+            onOpenSealWorkshop = onOpenSealWorkshop,
+            onOpenCalligraphyChar = onOpenCalligraphyChar,
             onRevealVeil = onRevealVeil,
             onRevealAllVeils = onRevealAllVeils,
             onToggleFocusLine = onToggleFocusLine,
@@ -700,7 +844,7 @@ private fun PoemPhoneStageLayout(
             )
         }
 
-        // 底部：快捷三版式切换胶囊（清赏 / 长卷 / 习字）+ 四器悬浮玻璃坞
+        // 底部：快捷三版式切换与弹诗胶囊 + 四器悬浮玻璃坞
         AnimatedVisibility(
             visible = !immersive,
             enter = fadeIn() + slideInVertically { it / 2 },
@@ -716,7 +860,9 @@ private fun PoemPhoneStageLayout(
             ) {
                 PoemLayoutQuickSwitcher(
                     selectedMode = uiState.displayMode,
+                    prosodyGuqinEnabled = uiState.prosodyGuqinEnabled,
                     onSelectMode = onSelectDisplayMode,
+                    onToggleProsodyGuqin = onToggleProsodyGuqin,
                 )
                 PoemFloatingDock(
                     poem = poem,
@@ -755,6 +901,11 @@ private fun PoemPadDualPaneLayout(
     onToggleRecite: () -> Unit,
     onToggleFavorite: () -> Unit,
     onSelectDisplayMode: (PoemDisplayMode) -> Unit,
+    onToggleProsodyGuqin: () -> Unit,
+    onPluckChar: (String, Float, Float, CharProsody) -> Unit,
+    onToggleAutoStrum: () -> Unit,
+    onOpenSealWorkshop: () -> Unit,
+    onOpenCalligraphyChar: (Int) -> Unit,
     onToggleMemoryVeil: () -> Unit,
     onToggleZen: () -> Unit,
     onRevealVeil: (String) -> Unit,
@@ -810,6 +961,10 @@ private fun PoemPadDualPaneLayout(
                 bottomClearance = if (uiState.zenFullscreen) 32.dp else 136.dp,
                 onPageSelected = onSelectPoem,
                 onPagerOffsetChanged = onPagerOffsetChanged,
+                onPluckChar = onPluckChar,
+                onToggleAutoStrum = onToggleAutoStrum,
+                onOpenSealWorkshop = onOpenSealWorkshop,
+                onOpenCalligraphyChar = onOpenCalligraphyChar,
                 onRevealVeil = onRevealVeil,
                 onRevealAllVeils = onRevealAllVeils,
                 onToggleFocusLine = onToggleFocusLine,
@@ -833,7 +988,7 @@ private fun PoemPadDualPaneLayout(
                 )
             }
 
-            // 左栏底部：三版式一键快切 + 书斋悬浮操作坞
+            // 左栏底部：三版式与弹诗快切 + 书斋悬浮操作坞
             androidx.compose.animation.AnimatedVisibility(
                 visible = !uiState.zenFullscreen,
                 enter = fadeIn() + slideInVertically { it / 2 },
@@ -848,7 +1003,9 @@ private fun PoemPadDualPaneLayout(
                 ) {
                     PoemLayoutQuickSwitcher(
                         selectedMode = uiState.displayMode,
+                        prosodyGuqinEnabled = uiState.prosodyGuqinEnabled,
                         onSelectMode = onSelectDisplayMode,
+                        onToggleProsodyGuqin = onToggleProsodyGuqin,
                     )
                     PoemFloatingDock(
                         poem = poem,
@@ -935,6 +1092,10 @@ private fun PoemScrollPager(
     bottomClearance: androidx.compose.ui.unit.Dp,
     onPageSelected: (Long) -> Unit,
     onPagerOffsetChanged: (Float) -> Unit,
+    onPluckChar: (String, Float, Float, CharProsody) -> Unit,
+    onToggleAutoStrum: () -> Unit,
+    onOpenSealWorkshop: () -> Unit,
+    onOpenCalligraphyChar: (Int) -> Unit,
     onRevealVeil: (String) -> Unit,
     onRevealAllVeils: (Set<String>) -> Unit,
     onToggleFocusLine: (Int) -> Unit,
@@ -950,6 +1111,10 @@ private fun PoemScrollPager(
             isWideStage = isWideStage,
             bottomClearance = bottomClearance,
             pageBadge = null,
+            onPluckChar = onPluckChar,
+            onToggleAutoStrum = onToggleAutoStrum,
+            onOpenSealWorkshop = onOpenSealWorkshop,
+            onOpenCalligraphyChar = onOpenCalligraphyChar,
             onRevealVeil = onRevealVeil,
             onRevealAllVeils = onRevealAllVeils,
             onToggleFocusLine = onToggleFocusLine,
@@ -1002,6 +1167,10 @@ private fun PoemScrollPager(
                 isWideStage = isWideStage,
                 bottomClearance = bottomClearance,
                 pageBadge = badge,
+                onPluckChar = onPluckChar,
+                onToggleAutoStrum = onToggleAutoStrum,
+                onOpenSealWorkshop = onOpenSealWorkshop,
+                onOpenCalligraphyChar = onOpenCalligraphyChar,
                 onRevealVeil = onRevealVeil,
                 onRevealAllVeils = onRevealAllVeils,
                 onToggleFocusLine = onToggleFocusLine,
@@ -1020,6 +1189,10 @@ private fun SinglePoemStageContainer(
     isWideStage: Boolean,
     bottomClearance: androidx.compose.ui.unit.Dp,
     pageBadge: String?,
+    onPluckChar: (String, Float, Float, CharProsody) -> Unit,
+    onToggleAutoStrum: () -> Unit,
+    onOpenSealWorkshop: () -> Unit,
+    onOpenCalligraphyChar: (Int) -> Unit,
     onRevealVeil: (String) -> Unit,
     onRevealAllVeils: (Set<String>) -> Unit,
     onToggleFocusLine: (Int) -> Unit,
@@ -1056,6 +1229,14 @@ private fun SinglePoemStageContainer(
                         revealedVeilKeys = uiState.revealedVeilKeys,
                         focusedLineIndex = uiState.focusedLineIndex,
                         isWideStage = isWideStage,
+                        sealConfig = uiState.sealConfig,
+                        prosodyGuqinEnabled = uiState.prosodyGuqinEnabled,
+                        activeGuqinCharKey = uiState.activeGuqinCharKey,
+                        isAutoStrumming = uiState.isAutoStrumming,
+                        onPluckChar = onPluckChar,
+                        onToggleAutoStrum = onToggleAutoStrum,
+                        onOpenSealWorkshop = onOpenSealWorkshop,
+                        onOpenCalligraphyChar = onOpenCalligraphyChar,
                         onRevealVeil = onRevealVeil,
                         onRevealAllVeils = onRevealAllVeils,
                         onToggleFocusLine = onToggleFocusLine,
@@ -1181,7 +1362,9 @@ private fun PoemOfflineTopPill(
 @Composable
 private fun PoemLayoutQuickSwitcher(
     selectedMode: PoemDisplayMode,
+    prosodyGuqinEnabled: Boolean,
     onSelectMode: (PoemDisplayMode) -> Unit,
+    onToggleProsodyGuqin: () -> Unit,
 ) {
     GlassSurface(
         style = GlassStyle.Thin,
@@ -1221,7 +1404,7 @@ private fun PoemLayoutQuickSwitcher(
                             }
                         )
                         .clickable { onSelectMode(mode) }
-                        .padding(horizontal = 11.dp, vertical = 5.dp),
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -1238,6 +1421,44 @@ private fun PoemLayoutQuickSwitcher(
                         maxLines = 1,
                     )
                 }
+            }
+            // 平仄 · 抚琴弹诗一键快切
+            val guqinColor = if (prosodyGuqinEnabled) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .then(
+                        if (prosodyGuqinEnabled) {
+                            Modifier.coloredGlass(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(50),
+                                borderWidth = 0.dp,
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .clickable(onClick = onToggleProsodyGuqin)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineMusicNote,
+                    contentDescription = null,
+                    tint = guqinColor,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = stringResource(R.string.poem_prosody_guqin_short),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = guqinColor,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -1405,6 +1626,10 @@ private fun PoemMoreDropdownMenu(
     expanded: Boolean,
     uiState: PoemUiState,
     onDismiss: () -> Unit,
+    onOpenPlayground: () -> Unit,
+    onToggleProsodyGuqin: () -> Unit,
+    onOpenCalligraphy: () -> Unit,
+    onOpenSealWorkshop: () -> Unit,
     onCycleDisplayMode: () -> Unit,
     onToggleMemoryVeil: () -> Unit,
     onOpenFontPicker: () -> Unit,
@@ -1421,6 +1646,36 @@ private fun PoemMoreDropdownMenu(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.poem_play_entry)) },
+            leadingIcon = { Icon(Icons.Outlined.LineVideogame, contentDescription = null) },
+            onClick = onOpenPlayground,
+        )
+        DropdownMenuItem(
+            text = {
+                Text(
+                    stringResource(
+                        if (uiState.prosodyGuqinEnabled) R.string.poem_menu_prosody_guqin_on
+                        else R.string.poem_menu_prosody_guqin
+                    )
+                )
+            },
+            leadingIcon = { Icon(Icons.Outlined.LineMusicNote, contentDescription = null) },
+            onClick = onToggleProsodyGuqin,
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.poem_calligraphy_title)) },
+            leadingIcon = { Icon(Icons.Outlined.LineBrush, contentDescription = null) },
+            enabled = uiState.poem != null,
+            onClick = onOpenCalligraphy,
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.poem_seal_workshop_title)) },
+            leadingIcon = { Icon(Icons.Outlined.LineBadge, contentDescription = null) },
+            enabled = uiState.poem != null,
+            onClick = onOpenSealWorkshop,
+        )
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
         DropdownMenuItem(
             text = {
                 Text(

@@ -41,6 +41,7 @@ internal object PoemStageProtocol {
     const val CMD_TRIGGER_SEAL_STAMP = 261
     const val CMD_UPLOAD_XUAN_TEXTURE = 262
     const val CMD_UPLOAD_INK_ATLAS = 263
+    const val CMD_PLAY_GUQIN_NOTE = 264
 
     private const val ASSET_XUAN_PAPER = "poem/poem_xuan_paper_tile.webp"
     private const val ASSET_INK_ATLAS = "poem/poem_ink_stamps_atlas.webp"
@@ -117,6 +118,23 @@ internal object PoemStageProtocol {
         buf.putFloat(normYFromBottom)
         buf.putFloat(if (favorited) 1f else 0f)
         controller.dispatchPayload(CMD_TRIGGER_SEAL_STAMP, buf.array())
+    }
+
+    fun playGuqinNote(
+        controller: EngineController,
+        normX: Float,
+        normYFromBottom: Float,
+        pitchIndex: Int,
+        isPing: Boolean,
+        isRhyme: Boolean,
+    ) {
+        val buf = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putFloat(normX.coerceIn(0.05f, 0.95f))
+        buf.putFloat(normYFromBottom.coerceIn(0.05f, 0.95f))
+        buf.putFloat(pitchIndex.coerceIn(0, 5).toFloat())
+        buf.putFloat(if (isPing) 1f else 0f)
+        buf.putFloat(if (isRhyme) 1f else 0f)
+        controller.dispatchPayload(CMD_PLAY_GUQIN_NOTE, buf.array())
     }
 
     /** 在 IO 线程一次性解码 2 张微 WebP 为 R8 字节流上传至 OpenGL ES 3.0，失败自动回落纯数学噪声 */
