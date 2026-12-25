@@ -30,7 +30,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,8 +83,7 @@ fun BoardGameAdaptiveStage(
                 }
                 Column(
                     modifier = Modifier
-                        .widthIn(min = 296.dp, max = 380.dp)
-                        .fillMaxWidth(0.38f)
+                        .width((this@BoxWithConstraints.maxWidth * 0.38f).coerceIn(296.dp, 380.dp))
                         .fillMaxHeight()
                         .padding(vertical = 2.dp, horizontal = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

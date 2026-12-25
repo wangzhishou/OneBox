@@ -48,9 +48,20 @@ val Screen.landscapeShellMode: LandscapeShellMode
         Screen.Minesweeper,
         Screen.Sudoku,
         Screen.Snake,
-        Screen.Pinball -> LandscapeShellMode.ContentOnly
-
+        Screen.Pinball,
+        Screen.Survive30s,
+        Screen.DiceRoller,
+        is Screen.XiangqiRouter,
+        is Screen.GomokuRouter,
+        is Screen.WeiqiRouter,
+        is Screen.ChessRouter,
+        is Screen.BlessingWall,
+        Screen.BlessingWallRecord,
+        Screen.MathVisualizer,
+        is Screen.Poem,
+        is Screen.PoemSearch,
         is Screen.ImageStitching -> LandscapeShellMode.ContentOnly
+
         else -> LandscapeShellMode.Standard
     }
 

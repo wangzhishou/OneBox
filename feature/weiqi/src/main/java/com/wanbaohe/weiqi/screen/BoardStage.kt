@@ -123,14 +123,29 @@ private fun Players(
             statusBadgeEmphasized = isAiSide && localEnginePackaged && !localEngineInstalled,
         )
     }
-    PlayersBar(
-        top = player(BLACK), bottom = player(WHITE),
-        vsLabel = if (ply == 0) stringResource(B.string.boardgame_vs_short) else ply.toString(),
-        turnLabel = stringResource(R.string.weiqi_next), modifier = Modifier.fillMaxWidth(),
-        emphasizeVs = onSwapSides != null,
-        onVsClick = onSwapSides,
-        vsActionLabel = stringResource(if (onSwapSides != null) B.string.boardgame_swap_sides else B.string.boardgame_vs_short),
-    )
+    val vsLabel = if (ply == 0) stringResource(B.string.boardgame_vs_short) else ply.toString()
+    val vsActionLabel = stringResource(if (onSwapSides != null) B.string.boardgame_swap_sides else B.string.boardgame_vs_short)
+    val topPlayer = player(BLACK)
+    val bottomPlayer = player(WHITE)
+    if (LocalBoardGameWideLandscape.current) {
+        VerticalPlayersPanel(
+            top = topPlayer, bottom = bottomPlayer,
+            vsLabel = vsLabel,
+            turnLabel = stringResource(R.string.weiqi_next), modifier = Modifier.fillMaxWidth(),
+            emphasizeVs = onSwapSides != null,
+            onVsClick = onSwapSides,
+            vsActionLabel = vsActionLabel,
+        )
+    } else {
+        PlayersBar(
+            top = topPlayer, bottom = bottomPlayer,
+            vsLabel = vsLabel,
+            turnLabel = stringResource(R.string.weiqi_next), modifier = Modifier.fillMaxWidth(),
+            emphasizeVs = onSwapSides != null,
+            onVsClick = onSwapSides,
+            vsActionLabel = vsActionLabel,
+        )
+    }
 }
 
 @Composable

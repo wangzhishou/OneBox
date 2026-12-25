@@ -19,23 +19,22 @@
 
 package com.wanbaohe.mathvisualizer.screen
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,7 +67,6 @@ import com.wanbaohe.mathvisualizer.ui.PresetWaterfallCard
  * 展示全部 2D / 3D 数学模型瀑布流卡片，搜索与分类筛选一步直达；
  * 轻点任意示例卡片即无缝进入全屏 C++ GLES3 交互舞台（Screen 2）。
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MathGalleryScreen(
     activePresetId: String,
@@ -80,9 +78,6 @@ fun MathGalleryScreen(
 ) {
     val context = LocalContext.current
     val searchState = rememberTextFieldState()
-    val cacheWindow = remember { LazyLayoutCacheWindow(ahead = 260.dp, behind = 120.dp) }
-    val gridState = rememberLazyStaggeredGridState()
-
     val query = searchState.text.toString().trim().lowercase()
     val filteredPresets = remember(filter, query) {
         MathPresets.all.filter { preset ->
@@ -173,32 +168,46 @@ fun MathGalleryScreen(
                     )
                 }
             } else {
-                LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(2),
-                    state = gridState,
-                    cacheWindow = cacheWindow,
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
-                    contentPadding = PaddingValues(
-                        start = AppTheme.dimens.pageHorizontal,
-                        end = AppTheme.dimens.pageHorizontal,
-                        top = 2.dp,
-                        bottom = 24.dp,
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalItemSpacing = 12.dp,
                 ) {
-                    items(
-                        items = filteredPresets,
-                        key = { it.id },
-                        contentType = { it.category },
-                    ) { preset ->
-                        PresetWaterfallCard(
-                            preset = preset,
-                            selected = preset.id == activePresetId,
-                            onClick = { onSelectPreset(preset) },
-                        )
+                    val columns = when {
+                        maxWidth >= 1080.dp -> 4
+                        maxWidth >= 700.dp -> 3
+                        else -> 2
+                    }
+                    val horizontalPad = AppTheme.dimens.pageHorizontal
+                    val spacing = 12.dp
+                    val itemWidth =
+                        (maxWidth - horizontalPad * 2 - spacing * (columns - 1)) / columns
+
+                    FlexBox(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(
+                                start = horizontalPad,
+                                end = horizontalPad,
+                                top = 2.dp,
+                                bottom = 24.dp,
+                            ),
+                        config = {
+                            wrap(FlexWrap.Wrap)
+                            columnGap(spacing)
+                            rowGap(spacing)
+                        },
+                    ) {
+                        filteredPresets.forEach { preset ->
+                            Box(modifier = Modifier.width(itemWidth)) {
+                                PresetWaterfallCard(
+                                    preset = preset,
+                                    selected = preset.id == activePresetId,
+                                    onClick = { onSelectPreset(preset) },
+                                )
+                            }
+                        }
                     }
                 }
             }

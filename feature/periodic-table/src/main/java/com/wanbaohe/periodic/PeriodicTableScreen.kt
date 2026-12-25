@@ -150,6 +150,8 @@ private fun LayerSelector(layer: Layer, onLayer: (Layer) -> Unit) {
             else -> null
         } },
         spanCount = 1,
+        canExpand = false,
+        wrapItems = true,
         behaveAsContainer = false,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     )

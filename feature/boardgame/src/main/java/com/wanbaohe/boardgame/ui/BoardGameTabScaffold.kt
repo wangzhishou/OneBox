@@ -206,7 +206,7 @@ private fun BoardGameSideRail(
 ) {
     GlassSurface(
         modifier = modifier
-            .width(76.dp)
+            .width(88.dp)
             .fillMaxHeight(),
         style = GlassStyle.Regular,
         shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
@@ -275,7 +275,7 @@ private fun BoardGameSideRail(
                             text = tab.label,
                             style = MaterialTheme.typography.labelSmall,
                             color = contentColor,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Center,
                         )
