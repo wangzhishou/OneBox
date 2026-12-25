@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">插入色標</string>
+    <string name="ui_gradient_stage_copy_color">複製 %1$s</string>
+    <string name="ui_gradient_stage_device_frame">裝置畫框：%1$s</string>
+    <string name="ui_gradient_stage_edit_color">編輯色標顏色</string>
+    <string name="ui_gradient_stage_export_size">匯出尺寸</string>
+    <string name="ui_gradient_stage_frame_off">全幅色場</string>
+    <string name="ui_gradient_stage_frame_pad">平板 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">手機 19.5:9</string>
+    <string name="ui_gradient_stage_height">高度</string>
+    <string name="ui_gradient_stage_immersive_enter">沉浸預覽</string>
+    <string name="ui_gradient_stage_preset_amber">琥珀微光</string>
+    <string name="ui_gradient_stage_preset_aurora">極光</string>
+    <string name="ui_gradient_stage_preset_forest">深林</string>
+    <string name="ui_gradient_stage_preset_lavender">薰衣草霧</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">極地網格</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">柑橘盛放</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">賽博霓虹</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">綺夢網格</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">粉彩雲</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">餘燼網格</string>
+    <string name="ui_gradient_stage_preset_midnight">午夜藍</string>
+    <string name="ui_gradient_stage_preset_mint">薄荷清風</string>
+    <string name="ui_gradient_stage_preset_ocean">潮汐玻璃</string>
+    <string name="ui_gradient_stage_preset_peach">蜜桃蘇打</string>
+    <string name="ui_gradient_stage_preset_rose">玫瑰暮色</string>
+    <string name="ui_gradient_stage_preset_sunset">落霞</string>
+    <string name="ui_gradient_stage_reset_transform">重設角度與中心</string>
+    <string name="ui_gradient_stage_sound_off">舞台音效已靜音</string>
+    <string name="ui_gradient_stage_sound_on">舞台音效已開啟</string>
+    <string name="ui_gradient_stage_stop_a11y">色標 %1$d，位置 %2$d%%，%3$s</string>
+    <string name="ui_gradient_stage_theme_settings">主題設定</string>
+    <string name="ui_gradient_stage_width">寬度</string>
+    <string name="ui_gradient_stage_canvas_desc">活體漸層色場：拖動調整角度或光心，雙擊或雙指點擊插入色標</string>
+</resources>

@@ -92,9 +92,11 @@ fun PickImageFromUrisSheet(
         sheetContent = {
             val gridState = rememberLazyGridState()
             LaunchedEffect(Unit) {
-                gridState.scrollToItem(
-                    uris?.indexOf(selectedUri) ?: 0
-                )
+                if (!uris.isNullOrEmpty()) {
+                    gridState.scrollToItem(
+                        (uris?.indexOf(selectedUri) ?: 0).coerceAtLeast(0)
+                    )
+                }
             }
             Box {
                 LazyVerticalGrid(

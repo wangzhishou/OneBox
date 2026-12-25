@@ -12,101 +12,117 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.gradientmaker.presentation.components
 
-import android.net.Uri
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.SoundEffectOnInteraction
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.domain.model.IntegerSize
 import com.wanbaohe.core.ui.theme.inverseByLuma
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.image.Picture
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.detectSwipes
 import com.wanbaohe.core.ui.widget.modifier.meshGradient
-import com.wanbaohe.core.ui.widget.modifier.shimmer
-import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
+import com.t8rin.imagetoolbox.core.resources.R as CoreRes
+import com.wanbaohe.gradientmaker.domain.GradientType
+import com.wanbaohe.gradientmaker.presentation.screenLogic.GradientMakerComponent
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
-private val CANVAS_CORNER_SHAPE = ThemeCorners(16.dp)
+const val DEVICE_FRAME_OFF = 0
+const val DEVICE_FRAME_PHONE = 1
+const val DEVICE_FRAME_PAD = 2
 
-/**
- * 所见即所得全画布主舞台：
- * - 按输出尺寸宽高比（纯画布）或底图宽高比（叠图）居中自适应填充；
- * - 网格模式下直接将可拖拽控制点叠加在主画布上，避免「预览 + 独立编辑小窗」双重画布割裂；
- * - 多图叠图时，标准模式或隐藏手柄时支持左右滑动切换当前底图，与网格节点拖拽互不冲突。
- */
+private val STAGE_CORNER_SHAPE = RoundedCornerShape(26.dp)
+
 @Composable
 internal fun GradientCanvasStage(
-    isMeshMode: Boolean,
-    showMeshHandles: Boolean,
-    selectedMeshNode: Pair<Int, Int>,
-    brush: ShaderBrush?,
-    meshGradientState: UiMeshGradientState,
-    gradientAlpha: Float,
-    showOriginal: Boolean,
-    hasOverlayImage: Boolean,
-    canSwipeImages: Boolean,
-    gradientSize: IntegerSize,
-    imageAspectRatio: Float,
-    selectedUri: Uri,
-    onPreviewSizeChanged: (Size) -> Unit,
-    onMeshNodeSelected: (row: Int, col: Int) -> Unit,
-    onMeshNodeMoved: (row: Int, col: Int, newOffset: Offset) -> Unit,
-    onSwipeLeft: () -> Unit,
-    onSwipeRight: () -> Unit,
+    component: GradientMakerComponent,
+    deviceFrameMode: Int,
+    transitionFromBrush: ShaderBrush?,
+    transitionKey: Int,
     onCanvasEmptyTap: () -> Unit,
+    onAngleDragTick: () -> Unit,
+    onInsertStopAt: (Offset, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val targetAspectRatio = if (hasOverlayImage) {
-        imageAspectRatio.coerceIn(0.15f, 6f)
-    } else {
-        gradientSize.aspectRatio.coerceIn(0.15f, 6f)
-    }
-    val animatedAspectRatio by animateFloatAsState(
-        targetValue = targetAspectRatio,
-        label = "gradientCanvasAspectRatio",
-    )
-    val effectiveAlpha by animateFloatAsState(
-        targetValue = when {
-            showOriginal -> 0f
-            !isMeshMode && brush == null -> 1f
-            else -> gradientAlpha
-        },
-        label = "gradientOverlayAlpha",
-    )
+    val isMeshMode = component.isMeshMode
+    val showMeshHandles = component.showMeshHandles
+    val showOriginal = component.showOriginal
+    val hasOverlayImage = component.hasOverlayImage
+    val canSwipeImages = component.uris.size > 1
+    val swipeEnabled = hasOverlayImage && canSwipeImages && (!isMeshMode || !showMeshHandles)
 
-    val swipeEnabled = canSwipeImages && (!isMeshMode || !showMeshHandles)
+    val contourColor = Color.White
+
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+
+    LaunchedEffect(canvasSize) {
+        if (canvasSize.width > 1 && canvasSize.height > 1) {
+            component.setPreviewSize(Size(canvasSize.width.toFloat(), canvasSize.height.toFloat()))
+        }
+    }
+
+    val transitionProgress = remember { Animatable(1f) }
+    var activeFromBrush by remember { mutableStateOf<ShaderBrush?>(null) }
+    LaunchedEffect(transitionKey) {
+        if (transitionKey == 0 || transitionFromBrush == null) return@LaunchedEffect
+        activeFromBrush = transitionFromBrush
+        transitionProgress.snapTo(0f)
+        transitionProgress.animateTo(1f, tween(360, easing = FastOutSlowInEasing))
+        activeFromBrush = null
+    }
 
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
@@ -115,38 +131,41 @@ internal fun GradientCanvasStage(
             .then(
                 if (swipeEnabled) {
                     Modifier.detectSwipes(
-                        onSwipeRight = onSwipeRight,
-                        onSwipeLeft = onSwipeLeft,
+                        onSwipeRight = component::selectLeftUri,
+                        onSwipeLeft = component::selectRightUri,
                     )
-                } else {
-                    Modifier
-                }
+                } else Modifier
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
         val availWidth = maxWidth
         val availHeight = maxHeight
-        val containerAspect = if (availHeight.value > 0f) availWidth.value / availHeight.value else 1f
-        val (canvasWidth, canvasHeight) = if (animatedAspectRatio >= containerAspect) {
-            availWidth to (availWidth / animatedAspectRatio)
-        } else {
-            (availHeight * animatedAspectRatio) to availHeight
-        }
+        val targetAspect = if (hasOverlayImage) {
+            component.imageAspectRatio.coerceIn(0.15f, 6f)
+        } else null
 
-        val solidFallback = SolidColor(MaterialTheme.colorScheme.surfaceContainerLow)
+        val (stageW, stageH) = if (targetAspect != null) {
+            val containerAspect = if (availHeight.value > 0f) availWidth.value / availHeight.value else 1f
+            if (targetAspect >= containerAspect) {
+                availWidth to (availWidth / targetAspect)
+            } else {
+                (availHeight * targetAspect) to availHeight
+            }
+        } else {
+            availWidth to availHeight
+        }
 
         Box(
             modifier = Modifier
-                .size(width = canvasWidth, height = canvasHeight)
-                .clip(CANVAS_CORNER_SHAPE)
-                .then(if (!hasOverlayImage) Modifier.transparencyChecker() else Modifier),
+                .size(width = stageW, height = stageH)
+                .clip(STAGE_CORNER_SHAPE),
             contentAlignment = Alignment.Center,
         ) {
             if (hasOverlayImage) {
                 Picture(
-                    model = selectedUri,
+                    model = component.selectedUri,
                     modifier = Modifier.fillMaxSize(),
-                    shape = CANVAS_CORNER_SHAPE,
+                    shape = STAGE_CORNER_SHAPE,
                     size = 1500,
                 )
             }
@@ -156,19 +175,20 @@ internal fun GradientCanvasStage(
                     modifier = Modifier
                         .fillMaxSize()
                         .meshGradient(
-                            points = meshGradientState.points,
-                            resolutionX = meshGradientState.resolutionX,
-                            resolutionY = meshGradientState.resolutionY,
-                            alpha = effectiveAlpha,
+                            points = component.meshGradientState.points,
+                            resolutionX = component.meshResolutionX,
+                            resolutionY = component.meshResolutionY,
+                            alpha = if (showOriginal) 0f else component.gradientAlpha,
                         )
                 )
-
                 if (showMeshHandles && !showOriginal) {
                     MeshDirectEditOverlay(
-                        meshGradientState = meshGradientState,
-                        selectedNode = selectedMeshNode,
-                        onNodeSelected = onMeshNodeSelected,
-                        onNodeMoved = onMeshNodeMoved,
+                        meshGradientState = component.meshGradientState,
+                        selectedNode = component.selectedMeshNode,
+                        onNodeSelected = { row, col ->
+                            component.selectMeshNode(row, col)
+                        },
+                        onNodeMoved = component::updateMeshNodePosition,
                         onEmptyTap = onCanvasEmptyTap,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -182,35 +202,347 @@ internal fun GradientCanvasStage(
                     )
                 }
             } else {
-                Box(
+                StandardLivingField(
+                    component = component,
+                    deviceFrameMode = deviceFrameMode,
+                    overlayAlpha = when {
+                        showOriginal -> 0f
+                        hasOverlayImage -> component.gradientAlpha
+                        else -> 1f
+                    },
+                    activeFromBrush = activeFromBrush,
+                    transitionProgress = transitionProgress.value,
+                    contourColor = contourColor,
+                    onSizeChangedPx = { canvasSize = it },
+                    onCanvasEmptyTap = onCanvasEmptyTap,
+                    onAngleDragTick = onAngleDragTick,
+                    onInsertStopAt = onInsertStopAt,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StandardLivingField(
+    component: GradientMakerComponent,
+    deviceFrameMode: Int,
+    overlayAlpha: Float,
+    activeFromBrush: ShaderBrush?,
+    transitionProgress: Float,
+    contourColor: Color,
+    onSizeChangedPx: (IntSize) -> Unit,
+    onCanvasEmptyTap: () -> Unit,
+    onAngleDragTick: () -> Unit,
+    onInsertStopAt: (Offset, Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val latestOnEmptyTap by rememberUpdatedState(onCanvasEmptyTap)
+    val latestOnAngleTick by rememberUpdatedState(onAngleDragTick)
+    val onInsertExternal by rememberUpdatedState(onInsertStopAt)
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val touchSlopPx = with(density) { 10.dp.toPx() }
+    val multiTouchSlopPx = with(density) { 36.dp.toPx() }
+    val ringStrokePx = with(density) { 1.dp.toPx() }
+
+    val currentBrush = component.brush
+    val solidFallback = SolidColor(MaterialTheme.colorScheme.surfaceContainerLow)
+    val fallbackColor = component.colorStops.firstOrNull()?.second ?: MaterialTheme.colorScheme.primary
+
+    var dragReadout by remember { mutableStateOf<String?>(null) }
+    var insertFlash by remember { mutableStateOf<Pair<Offset, Float>?>(null) }
+    val insertPulse = remember { Animatable(1f) }
+
+    val latestAngle by rememberUpdatedState(component.angle)
+    val latestType by rememberUpdatedState(component.gradientType)
+    val latestCenter by rememberUpdatedState(component.centerFriction)
+    val latestRadius by rememberUpdatedState(component.radiusFriction)
+
+    val insertAtPoint: (Offset, Float) -> Unit = { pt, f ->
+        insertFlash = pt to f
+        onInsertExternal(pt, f)
+    }
+
+    LaunchedEffect(insertFlash) {
+        if (insertFlash != null) {
+            insertPulse.snapTo(0f)
+            insertPulse.animateTo(1f, tween(420, easing = FastOutSlowInEasing))
+            insertFlash = null
+        }
+    }
+
+    SoundEffectOnInteraction(enabled = false) {
+        val canvasDesc = stringResource(CoreRes.string.ui_gradient_stage_canvas_desc)
+        Box(
+            modifier = modifier.semantics { contentDescription = canvasDesc },
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onSizeChanged(onSizeChangedPx)
+                    .pointerInput(Unit) {
+                        var lastTapTime = 0L
+                        var lastTapPos = Offset.Zero
+                        var pendingSingleTap: Job? = null
+
+                        awaitEachGesture {
+                            val firstDown = awaitFirstDown(requireUnconsumed = false)
+                            val startPos = firstDown.position
+                            val startTime = firstDown.uptimeMillis
+                            val angleAtStart = latestAngle
+                            var maxPointers = 1
+                            var maxSpread = 0f
+                            var dragging = false
+                            var lastAngleNotified = angleAtStart
+
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val pressed = event.changes.filter { it.pressed }
+                                if (pressed.isEmpty()) {
+                                    val upTime = event.changes.maxOfOrNull { it.uptimeMillis } ?: startTime
+                                    val elapsed = upTime - startTime
+                                    val lastPos = event.changes.firstOrNull()?.position ?: startPos
+                                    if (maxPointers >= 2) {
+                                        pendingSingleTap?.cancel()
+                                        if (elapsed < 450L && maxSpread < multiTouchSlopPx * 3f) {
+                                            val w = size.width.toFloat().coerceAtLeast(1f)
+                                            val h = size.height.toFloat().coerceAtLeast(1f)
+                                            val f = computeStopFraction(
+                                                point = Offset(
+                                                    (startPos.x.coerceIn(0f, w)),
+                                                    (startPos.y.coerceIn(0f, h)),
+                                                ),
+                                                size = Size(w, h),
+                                                type = latestType,
+                                                angle = angleAtStart,
+                                                center = latestCenter,
+                                                radius = latestRadius,
+                                            )
+                                            insertAtPoint(startPos, f)
+                                        }
+                                    } else if (!dragging && elapsed < 320L) {
+                                        val now = lastPos
+                                        val sinceLast = System.currentTimeMillis() - lastTapTime
+                                        if (sinceLast < 320L && hypot(now.x - lastTapPos.x, now.y - lastTapPos.y) < multiTouchSlopPx) {
+                                            pendingSingleTap?.cancel()
+                                            lastTapTime = 0L
+                                            val w = size.width.toFloat().coerceAtLeast(1f)
+                                            val h = size.height.toFloat().coerceAtLeast(1f)
+                                            val f = computeStopFraction(
+                                                point = Offset(now.x.coerceIn(0f, w), now.y.coerceIn(0f, h)),
+                                                size = Size(w, h),
+                                                type = latestType,
+                                                angle = angleAtStart,
+                                                center = latestCenter,
+                                                radius = latestRadius,
+                                            )
+                                            insertAtPoint(now, f)
+                                        } else {
+                                            lastTapTime = System.currentTimeMillis()
+                                            lastTapPos = now
+                                            pendingSingleTap?.cancel()
+                                            pendingSingleTap = scope.launch {
+                                                delay(330L)
+                                                latestOnEmptyTap.invoke()
+                                            }
+                                        }
+                                    }
+                                    dragReadout = null
+                                    break
+                                }
+
+                                maxPointers = maxOf(maxPointers, pressed.size)
+                                if (pressed.size >= 2) {
+                                    val a = pressed[0].position
+                                    val b = pressed[1].position
+                                    maxSpread = maxOf(maxSpread, hypot(a.x - b.x, a.y - b.y))
+                                }
+
+                                val main = pressed[0]
+                                if (!dragging && hypot(main.position.x - startPos.x, main.position.y - startPos.y) > touchSlopPx) {
+                                    dragging = true
+                                }
+                                if (dragging && maxPointers == 1) {
+                                    main.consume()
+                                    val w = size.width.toFloat().coerceAtLeast(1f)
+                                    val h = size.height.toFloat().coerceAtLeast(1f)
+                                    when (latestType) {
+                                        GradientType.Linear -> {
+                                            val nextAngle = (angleAtStart + (main.position.x - startPos.x) * 0.45f)
+                                                .mod(360f)
+                                            component.updateLinearAngle(nextAngle)
+                                            if (abs(nextAngle - lastAngleNotified) >= 6f) {
+                                                lastAngleNotified = nextAngle
+                                                latestOnAngleTick.invoke()
+                                            }
+                                            dragReadout = "${nextAngle.roundToInt()}°"
+                                        }
+
+                                        GradientType.Radial -> {
+                                            val nx = (main.position.x / w).coerceIn(0f, 1f)
+                                            val ny = (main.position.y / h).coerceIn(0f, 1f)
+                                            component.setRadialProperties(Offset(nx, ny), latestRadius)
+                                            dragReadout = "${(nx * 100).roundToInt()}% · ${(ny * 100).roundToInt()}%"
+                                        }
+
+                                        GradientType.Sweep -> {
+                                            val nx = (main.position.x / w).coerceIn(0f, 1f)
+                                            val ny = (main.position.y / h).coerceIn(0f, 1f)
+                                            component.setRadialProperties(Offset(nx, ny), latestRadius)
+                                            dragReadout = "${(nx * 100).roundToInt()}% · ${(ny * 100).roundToInt()}%"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+            ) {
+                val w = size.width
+                val h = size.height
+                val targetBrush = currentBrush ?: solidFallback
+
+                if (activeFromBrush != null && transitionProgress < 1f) {
+                    drawRect(brush = activeFromBrush, alpha = overlayAlpha)
+                    drawRect(brush = targetBrush, alpha = (overlayAlpha * transitionProgress).coerceIn(0f, 1f))
+                } else {
+                    drawRect(brush = targetBrush, alpha = overlayAlpha)
+                }
+
+                drawContourTexture(contourColor, ringStrokePx)
+
+                if (deviceFrameMode != DEVICE_FRAME_OFF) {
+                    val ratio = if (deviceFrameMode == DEVICE_FRAME_PHONE) 19.5f / 9f else 16f / 10f
+                    var fw = w
+                    var fh = fw / ratio
+                    if (fh > h * 0.92f) {
+                        fh = h * 0.92f
+                        fw = fh * ratio
+                    }
+                    val left = (w - fw) / 2f
+                    val top = (h - fh) / 2f
+                    val scrim = Color.Black.copy(alpha = 0.22f)
+                    drawRect(scrim, Offset.Zero, Size(w, top))
+                    drawRect(scrim, Offset(0f, top + fh), Size(w, h - top - fh))
+                    drawRect(scrim, Offset(0f, top), Size(left, fh))
+                    drawRect(scrim, Offset(left + fw, top), Size(w - left - fw, fh))
+                    drawRoundRect(
+                        color = Color.Black.copy(alpha = 0.35f),
+                        topLeft = Offset(left, top),
+                        size = Size(fw, fh),
+                        cornerRadius = CornerRadius(36f, 36f),
+                        style = Stroke(width = ringStrokePx * 5f),
+                    )
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.88f),
+                        topLeft = Offset(left, top),
+                        size = Size(fw, fh),
+                        cornerRadius = CornerRadius(36f, 36f),
+                        style = Stroke(width = ringStrokePx * 1.6f),
+                    )
+                }
+
+                insertFlash?.let { (center, _) ->
+                    val p = insertPulse.value
+                    drawCircle(
+                        color = Color.White.copy(alpha = (1f - p) * 0.85f),
+                        radius = (18f + p * 64f),
+                        center = center,
+                        style = Stroke(width = ringStrokePx * 3f),
+                    )
+                    drawCircle(
+                        color = fallbackColor.copy(alpha = 1f - p * 0.5f),
+                        radius = (1f - p) * 16f + 4f,
+                        center = center,
+                    )
+                }
+            }
+
+            dragReadout?.let { readout ->
+                GlassSurface(
+                    style = GlassStyle.Medium,
+                    shape = CircleShape,
                     modifier = Modifier
-                        .fillMaxSize()
-                        .drawBehind {
-                            drawRect(
-                                brush = brush ?: solidFallback,
-                                alpha = effectiveAlpha,
-                            )
-                        }
-                        .onGloballyPositioned { coords ->
-                            onPreviewSizeChanged(
-                                Size(
-                                    coords.size.width.toFloat(),
-                                    coords.size.height.toFloat(),
-                                )
-                            )
-                        }
-                        .pointerInput(Unit) {
-                            detectTapGestures(onTap = { onCanvasEmptyTap() })
-                        },
+                        .align(Alignment.TopCenter)
+                        .padding(top = 12.dp),
                 ) {
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .shimmer(visible = brush == null)
+                    Text(
+                        text = readout,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    )
+                }
+            }
+
+            if (deviceFrameMode != DEVICE_FRAME_OFF) {
+                GlassSurface(
+                    style = GlassStyle.Medium,
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 14.dp, bottom = 10.dp),
+                ) {
+                    Text(
+                        text = if (deviceFrameMode == DEVICE_FRAME_PHONE) "19.5:9" else "16:10",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                     )
                 }
             }
         }
+    }
+}
+
+private fun computeStopFraction(
+    point: Offset,
+    size: Size,
+    type: GradientType,
+    angle: Float,
+    center: Offset,
+    radius: Float,
+): Float = when (type) {
+    GradientType.Linear -> {
+        val (start, end) = linearGradientEndpoints(size, angle)
+        val dx = end.x - start.x
+        val dy = end.y - start.y
+        val denom = (dx * dx + dy * dy).coerceAtLeast(1f)
+        (((point.x - start.x) * dx + (point.y - start.y) * dy) / denom).coerceIn(0f, 1f)
+    }
+
+    GradientType.Radial -> {
+        val cx = size.width * center.x
+        val cy = size.height * center.y
+        val r = (size.width.coerceAtLeast(size.height) / 2f * radius).coerceAtLeast(1f)
+        (hypot(point.x - cx, point.y - cy) / r).coerceIn(0f, 1f)
+    }
+
+    GradientType.Sweep -> {
+        val cx = size.width * center.x
+        val cy = size.height * center.y
+        val deg = Math.toDegrees(atan2(point.y - cy, point.x - cx).toDouble()).toFloat()
+        ((deg + 360f) % 360f) / 360f
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawContourTexture(
+    tint: Color,
+    strokePx: Float,
+) {
+    val w = size.width
+    val h = size.height
+    val textureColor = tint.copy(alpha = 0.055f)
+    val path = Path()
+    for (i in 0 until 5) {
+        val base = h * (0.18f + i * 0.17f)
+        path.reset()
+        path.moveTo(0f, base)
+        path.cubicTo(w * 0.28f, base - h * 0.11f, w * 0.68f, base + h * 0.13f, w, base - h * 0.04f)
+        drawPath(path, color = textureColor, style = Stroke(width = strokePx))
     }
 }
 
@@ -249,7 +581,7 @@ private fun MeshDirectEditOverlay(
                     if (hit != null) {
                         latestOnSelected(hit.first, hit.second)
                     } else {
-                        latestOnEmptyTap()
+                        latestOnEmptyTap.invoke()
                     }
                 }
             }
@@ -269,20 +601,16 @@ private fun MeshDirectEditOverlay(
                             latestOnSelected(hit.first, hit.second)
                         }
                     },
-                    onDrag = { change, dragAmount ->
+                    onDrag = { change, _ ->
                         val cell = draggingCell ?: return@detectDragGestures
                         change.consume()
                         val (row, col) = cell
-                        val currentOffset = latestState.points
-                            .getOrNull(row)
-                            ?.getOrNull(col)
-                            ?.first
-                            ?: return@detectDragGestures
+                        val posInChange = change.position
                         val width = size.width.toFloat().coerceAtLeast(1f)
                         val height = size.height.toFloat().coerceAtLeast(1f)
                         val updated = Offset(
-                            x = ((currentOffset.x * width + dragAmount.x) / width).coerceIn(0f, 1f),
-                            y = ((currentOffset.y * height + dragAmount.y) / height).coerceIn(0f, 1f),
+                            x = (posInChange.x / width).coerceIn(0f, 1f),
+                            y = (posInChange.y / height).coerceIn(0f, 1f),
                         )
                         latestOnMoved(row, col, updated)
                     },
@@ -294,8 +622,7 @@ private fun MeshDirectEditOverlay(
         val rows = meshGradientState.points
         if (rows.isEmpty()) return@Canvas
 
-        // 绘制轻量化网格参考线，便于直觉感知拓扑结构
-        val lineColor = Color.White.copy(alpha = 0.28f)
+        val lineColor = Color.White.copy(alpha = 0.24f)
         for (r in rows.indices) {
             val row = rows[r]
             for (c in row.indices) {
@@ -311,7 +638,6 @@ private fun MeshDirectEditOverlay(
             }
         }
 
-        // 绘制控制点手柄（选中节点最后画，避免被邻近节点遮挡）
         var selectedDrawParams: Triple<Offset, Color, Color>? = null
         for (r in rows.indices) {
             val row = rows[r]
@@ -322,47 +648,18 @@ private fun MeshDirectEditOverlay(
                 if (selectedNode.first == r && selectedNode.second == c) {
                     selectedDrawParams = Triple(center, color, inverseColor)
                 } else {
-                    drawCircle(
-                        color = Color.Black.copy(alpha = 0.28f),
-                        radius = normalRadiusPx + ringStrokePx,
-                        center = center,
-                    )
-                    drawCircle(
-                        color = color,
-                        radius = normalRadiusPx,
-                        center = center,
-                    )
-                    drawCircle(
-                        color = inverseColor.copy(alpha = 0.85f),
-                        radius = normalRadiusPx,
-                        center = center,
-                        style = Stroke(width = ringStrokePx * 0.7f),
-                    )
+                    drawCircle(color = Color.Black.copy(alpha = 0.28f), radius = normalRadiusPx + ringStrokePx, center = center)
+                    drawCircle(color = color, radius = normalRadiusPx, center = center)
+                    drawCircle(color = inverseColor.copy(alpha = 0.85f), radius = normalRadiusPx, center = center, style = Stroke(width = ringStrokePx * 0.7f))
                 }
             }
         }
 
         selectedDrawParams?.let { (center, color, inverseColor) ->
-            drawCircle(
-                color = Color.Black.copy(alpha = 0.35f),
-                radius = selectedRadiusPx + ringStrokePx * 1.6f,
-                center = center,
-            )
-            drawCircle(
-                color = inverseColor,
-                radius = selectedRadiusPx + ringStrokePx,
-                center = center,
-            )
-            drawCircle(
-                color = color,
-                radius = selectedRadiusPx - ringStrokePx * 0.4f,
-                center = center,
-            )
-            drawCircle(
-                color = inverseColor,
-                radius = selectedRadiusPx * 0.24f,
-                center = center,
-            )
+            drawCircle(color = Color.Black.copy(alpha = 0.35f), radius = selectedRadiusPx + ringStrokePx * 1.6f, center = center)
+            drawCircle(color = inverseColor, radius = selectedRadiusPx + ringStrokePx, center = center)
+            drawCircle(color = color, radius = selectedRadiusPx - ringStrokePx * 0.4f, center = center)
+            drawCircle(color = inverseColor, radius = selectedRadiusPx * 0.24f, center = center)
         }
     }
 }

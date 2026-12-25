@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">रंग स्टॉप जोड़ें</string>
+    <string name="ui_gradient_stage_copy_color">%1$s कॉपी करें</string>
+    <string name="ui_gradient_stage_device_frame">डिवाइस फ़्रेम: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">स्टॉप रंग संपादित करें</string>
+    <string name="ui_gradient_stage_export_size">आउटपुट आकार</string>
+    <string name="ui_gradient_stage_frame_off">पूरा क्षेत्र</string>
+    <string name="ui_gradient_stage_frame_pad">टैबलेट 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">फ़ोन 19.5:9</string>
+    <string name="ui_gradient_stage_height">ऊँचाई</string>
+    <string name="ui_gradient_stage_immersive_enter">इमर्सिव पूर्वावलोकन</string>
+    <string name="ui_gradient_stage_preset_amber">अंबर रोशनी</string>
+    <string name="ui_gradient_stage_preset_aurora">ध्रुवीय ज्योति</string>
+    <string name="ui_gradient_stage_preset_forest">घना जंगल</string>
+    <string name="ui_gradient_stage_preset_lavender">लैवेंडर कोहरा</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">ध्रुव मेश</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">साइट्रस फूल</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">साइबर नीयन</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">स्वप्न मेश</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">पेस्टल बादल</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">अंगारा मेश</string>
+    <string name="ui_gradient_stage_preset_midnight">आधी रात</string>
+    <string name="ui_gradient_stage_preset_mint">पुदीना हवा</string>
+    <string name="ui_gradient_stage_preset_ocean">ज्वार काँच</string>
+    <string name="ui_gradient_stage_preset_peach">आड़ू सोडा</string>
+    <string name="ui_gradient_stage_preset_rose">गुलाबी संध्या</string>
+    <string name="ui_gradient_stage_preset_sunset">सूर्यास्त</string>
+    <string name="ui_gradient_stage_reset_transform">कोण और केंद्र रीसेट करें</string>
+    <string name="ui_gradient_stage_sound_off">स्टेज ध्वनि बंद</string>
+    <string name="ui_gradient_stage_sound_on">स्टेज ध्वनि चालू</string>
+    <string name="ui_gradient_stage_stop_a11y">रंग स्टॉप %1$d, स्थान %2$d प्रतिशत, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">थीम सेटिंग्स</string>
+    <string name="ui_gradient_stage_width">चौड़ाई</string>
+    <string name="ui_gradient_stage_canvas_desc">ग्रेडिएंट फ़ील्ड: कोण या केंद्र बदलने के लिए खींचें, रंग स्टॉप जोड़ने के लिए दो बार टैप करें</string>
+</resources>

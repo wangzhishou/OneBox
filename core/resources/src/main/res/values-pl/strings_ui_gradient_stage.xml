@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Wstaw przystanek koloru</string>
+    <string name="ui_gradient_stage_copy_color">Kopiuj %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Ramka urządzenia: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Edytuj kolor punktu</string>
+    <string name="ui_gradient_stage_export_size">Rozmiar wyjściowy</string>
+    <string name="ui_gradient_stage_frame_off">Pełne pole</string>
+    <string name="ui_gradient_stage_frame_pad">Tablet 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Telefon 19.5:9</string>
+    <string name="ui_gradient_stage_height">Wysokość</string>
+    <string name="ui_gradient_stage_immersive_enter">Podgląd immersyjny</string>
+    <string name="ui_gradient_stage_preset_amber">Bursztynowy blask</string>
+    <string name="ui_gradient_stage_preset_aurora">Zorza</string>
+    <string name="ui_gradient_stage_preset_forest">Głęboki las</string>
+    <string name="ui_gradient_stage_preset_lavender">Lawendowa mgła</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Siatka polarna</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Kwitnący cytrus</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Cyber neon</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Siatka marzeń</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Pastelowa chmura</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Siatka żarów</string>
+    <string name="ui_gradient_stage_preset_midnight">Północ</string>
+    <string name="ui_gradient_stage_preset_mint">Miętowa bryza</string>
+    <string name="ui_gradient_stage_preset_ocean">Szkło prądu</string>
+    <string name="ui_gradient_stage_preset_peach">Brzoskwiniowa soda</string>
+    <string name="ui_gradient_stage_preset_rose">Różany zmrok</string>
+    <string name="ui_gradient_stage_preset_sunset">Zmierzch</string>
+    <string name="ui_gradient_stage_reset_transform">Resetuj kąt i środek</string>
+    <string name="ui_gradient_stage_sound_off">Dźwięk sceny wyciszony</string>
+    <string name="ui_gradient_stage_sound_on">Dźwięk sceny włączony</string>
+    <string name="ui_gradient_stage_stop_a11y">Przystanek koloru %1$d, pozycja %2$d procent, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Ustawienia motywu</string>
+    <string name="ui_gradient_stage_width">Szerokość</string>
+    <string name="ui_gradient_stage_canvas_desc">Pole gradientu: przeciągnij, aby zmienić kąt lub centrum, dotknij dwukrotnie, aby dodać punkt</string>
+</resources>

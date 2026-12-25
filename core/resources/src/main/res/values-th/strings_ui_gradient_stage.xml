@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">แทรกจุดสี</string>
+    <string name="ui_gradient_stage_copy_color">คัดลอก %1$s</string>
+    <string name="ui_gradient_stage_device_frame">กรอบอุปกรณ์: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">แก้ไขสีจุด</string>
+    <string name="ui_gradient_stage_export_size">ขนาดเอาต์พุต</string>
+    <string name="ui_gradient_stage_frame_off">เต็มพื้นที่</string>
+    <string name="ui_gradient_stage_frame_pad">แท็บเล็ต 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">โทรศัพท์ 19.5:9</string>
+    <string name="ui_gradient_stage_height">ความสูง</string>
+    <string name="ui_gradient_stage_immersive_enter">ดูตัวอย่างแบบเต็มจอ</string>
+    <string name="ui_gradient_stage_preset_amber">แสงอำพัน</string>
+    <string name="ui_gradient_stage_preset_aurora">แสงเหนือ</string>
+    <string name="ui_gradient_stage_preset_forest">ป่าลึก</string>
+    <string name="ui_gradient_stage_preset_lavender">หมอกลาเวนเดอร์</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">เมชขั้วโลก</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">ดอกส้ม</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">ไซเบอร์นีออน</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">เมชฝัน</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">เมฆพาสเทล</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">เมชไฟคลื่น</string>
+    <string name="ui_gradient_stage_preset_midnight">เที่ยงคืน</string>
+    <string name="ui_gradient_stage_preset_mint">ลมมินต์</string>
+    <string name="ui_gradient_stage_preset_ocean">กระจกน้ำขึ้น</string>
+    <string name="ui_gradient_stage_preset_peach">พีชโซดา</string>
+    <string name="ui_gradient_stage_preset_rose">สนธยากุหลาบ</string>
+    <string name="ui_gradient_stage_preset_sunset">สนธยา</string>
+    <string name="ui_gradient_stage_reset_transform">รีเซ็ตมุมและจุดศูนย์กลาง</string>
+    <string name="ui_gradient_stage_sound_off">ปิดเสียงเวที</string>
+    <string name="ui_gradient_stage_sound_on">เปิดเสียงเวที</string>
+    <string name="ui_gradient_stage_stop_a11y">จุดสี %1$d ตำแหน่ง %2$d เปอร์เซ็นต์ %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">การตั้งค่าธีม</string>
+    <string name="ui_gradient_stage_width">ความกว้าง</string>
+    <string name="ui_gradient_stage_canvas_desc">พื้นที่ไล่สี: ลากเพื่อปรับมุมหรือจุดศูนย์กลาง แตะสองครั้งเพื่อแทรกจุดสี</string>
+</resources>

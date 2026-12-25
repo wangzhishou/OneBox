@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">Chèn điểm dừng màu</string>
+    <string name="ui_gradient_stage_copy_color">Sao chép %1$s</string>
+    <string name="ui_gradient_stage_device_frame">Khung thiết bị: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">Sửa màu điểm dừng</string>
+    <string name="ui_gradient_stage_export_size">Kích thước xuất</string>
+    <string name="ui_gradient_stage_frame_off">Toàn bộ trường</string>
+    <string name="ui_gradient_stage_frame_pad">Máy tính bảng 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">Điện thoại 19.5:9</string>
+    <string name="ui_gradient_stage_height">Chiều cao</string>
+    <string name="ui_gradient_stage_immersive_enter">Xem trước tràn màn hình</string>
+    <string name="ui_gradient_stage_preset_amber">Ánh hổ phách</string>
+    <string name="ui_gradient_stage_preset_aurora">Cực quang</string>
+    <string name="ui_gradient_stage_preset_forest">Rừng sâu</string>
+    <string name="ui_gradient_stage_preset_lavender">Sương oải hương</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">Mesh cực địa</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">Hoa cam chanh</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">Neon mạng</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">Mesh giấc mơ</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">Mây pastel</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">Mesh than hồng</string>
+    <string name="ui_gradient_stage_preset_midnight">Nửa đêm</string>
+    <string name="ui_gradient_stage_preset_mint">Gió bạc hà</string>
+    <string name="ui_gradient_stage_preset_ocean">Kính triều</string>
+    <string name="ui_gradient_stage_preset_peach">Soda đào</string>
+    <string name="ui_gradient_stage_preset_rose">Chạng vạng hồng</string>
+    <string name="ui_gradient_stage_preset_sunset">Hoàng hôn</string>
+    <string name="ui_gradient_stage_reset_transform">Đặt lại góc và tâm</string>
+    <string name="ui_gradient_stage_sound_off">Tắt âm thanh sân khấu</string>
+    <string name="ui_gradient_stage_sound_on">Bật âm thanh sân khấu</string>
+    <string name="ui_gradient_stage_stop_a11y">Điểm dừng màu %1$d, vị trí %2$d phần trăm, %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">Cài đặt chủ đề</string>
+    <string name="ui_gradient_stage_width">Chiều rộng</string>
+    <string name="ui_gradient_stage_canvas_desc">Trường đổ dốc: kéo để chỉnh góc hoặc tâm, chạm đúp để chèn điểm dừng màu</string>
+</resources>

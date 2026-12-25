@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_gradient_stage_add_stop">إدراج محطة لون</string>
+    <string name="ui_gradient_stage_copy_color">نسخ %1$s</string>
+    <string name="ui_gradient_stage_device_frame">إطار الجهاز: %1$s</string>
+    <string name="ui_gradient_stage_edit_color">تعديل لون المحطة</string>
+    <string name="ui_gradient_stage_export_size">حجم الإخراج</string>
+    <string name="ui_gradient_stage_frame_off">المجال الكامل</string>
+    <string name="ui_gradient_stage_frame_pad">جهاز لوحي 16:10</string>
+    <string name="ui_gradient_stage_frame_phone">هاتف 19.5:9</string>
+    <string name="ui_gradient_stage_height">الارتفاع</string>
+    <string name="ui_gradient_stage_immersive_enter">معاينة غامرة</string>
+    <string name="ui_gradient_stage_preset_amber">ضوء العنبر</string>
+    <string name="ui_gradient_stage_preset_aurora">الشفق</string>
+    <string name="ui_gradient_stage_preset_forest">الغابة العميقة</string>
+    <string name="ui_gradient_stage_preset_lavender">ضباب الخزامى</string>
+    <string name="ui_gradient_stage_preset_mesh_aurora">الشبكة القطبية</string>
+    <string name="ui_gradient_stage_preset_mesh_citrus">زهرة الحمضيات</string>
+    <string name="ui_gradient_stage_preset_mesh_cyber">نيون سيبراني</string>
+    <string name="ui_gradient_stage_preset_mesh_dream">شبكة الأحلام</string>
+    <string name="ui_gradient_stage_preset_mesh_pastel">سحابة باستيل</string>
+    <string name="ui_gradient_stage_preset_mesh_sunset">شبكة الجمر</string>
+    <string name="ui_gradient_stage_preset_midnight">منتصف الليل</string>
+    <string name="ui_gradient_stage_preset_mint">نسيم النعناع</string>
+    <string name="ui_gradient_stage_preset_ocean">زجاج المد</string>
+    <string name="ui_gradient_stage_preset_peach">صودا الخوخ</string>
+    <string name="ui_gradient_stage_preset_rose">غسق وردي</string>
+    <string name="ui_gradient_stage_preset_sunset">توهج الغروب</string>
+    <string name="ui_gradient_stage_reset_transform">إعادة ضبط الزاوية والمركز</string>
+    <string name="ui_gradient_stage_sound_off">صوت المسرح مكتوم</string>
+    <string name="ui_gradient_stage_sound_on">صوت المسرح مفعّل</string>
+    <string name="ui_gradient_stage_stop_a11y">محطة لون %1$d، الموضع %2$d بالمائة، %3$s</string>
+    <string name="ui_gradient_stage_theme_settings">إعدادات السمة</string>
+    <string name="ui_gradient_stage_width">العرض</string>
+    <string name="ui_gradient_stage_canvas_desc">حقل التدرج: اسحب لتعديل الزاوية أو المركز، انقر نقرًا مزدوجًا لإدراج محطة لون</string>
+</resources>

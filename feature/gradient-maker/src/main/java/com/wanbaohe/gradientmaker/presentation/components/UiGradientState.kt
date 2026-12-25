@@ -79,62 +79,15 @@ class UiGradientState(
     override val brush: ShaderBrush?
         get() = getBrush(size)
 
-    override fun getBrush(size: Size): ShaderBrush? {
-        if (colorStops.isEmpty()) return null
-
-        val sortedStops = colorStops.sortedBy { it.first }.let { pairs ->
-            if (gradientType != GradientType.Sweep) {
-                pairs.distinctBy { it.first }
-            } else pairs
-        }.let {
-            if (it.size == 1) {
-                listOf(it.first(), it.first())
-            } else it
-        }.toTypedArray()
-
-        return runCatching {
-            when (gradientType) {
-                GradientType.Linear -> {
-                    val angleRad = linearGradientAngle / 180f * PI
-                    val x = cos(angleRad).toFloat()
-                    val y = sin(angleRad).toFloat()
-
-                    val radius = sqrt(size.width.pow(2) + size.height.pow(2)) / 2f
-                    val offset = size.center + Offset(x * radius, y * radius)
-
-                    val exactOffset = Offset(
-                        x = min(offset.x.coerceAtLeast(0f), size.width),
-                        y = size.height - min(offset.y.coerceAtLeast(0f), size.height)
-                    )
-                    Brush.linearGradient(
-                        colorStops = sortedStops,
-                        start = Offset(size.width, size.height) - exactOffset,
-                        end = exactOffset,
-                        tileMode = tileMode
-                    )
-                }
-
-                GradientType.Radial -> Brush.radialGradient(
-                    colorStops = sortedStops,
-                    center = Offset(
-                        x = size.width * centerFriction.x,
-                        y = size.height * centerFriction.y
-                    ),
-                    radius = ((size.width.coerceAtLeast(size.height)) / 2 * radiusFriction)
-                        .coerceAtLeast(0.01f),
-                    tileMode = tileMode
-                )
-
-                GradientType.Sweep -> Brush.sweepGradient(
-                    colorStops = sortedStops,
-                    center = Offset(
-                        x = size.width * centerFriction.x,
-                        y = size.height * centerFriction.y
-                    )
-                )
-            } as ShaderBrush
-        }.getOrNull()
-    }
+    override fun getBrush(size: Size): ShaderBrush? = buildGradientBrush(
+        size = size,
+        gradientType = gradientType,
+        stops = colorStops,
+        tileMode = tileMode,
+        angle = linearGradientAngle,
+        center = centerFriction,
+        radius = radiusFriction,
+    )
 
     override var gradientType: GradientType by mutableStateOf(GradientType.Linear)
 
@@ -229,6 +182,74 @@ fun generateMesh(
             Offset(x / (safeSize - 1f), y / (safeSize - 1f)) to color
         }
     }
+}
+
+internal fun linearGradientEndpoints(size: Size, angle: Float): Pair<Offset, Offset> {
+    val angleRad = angle / 180f * PI
+    val x = cos(angleRad).toFloat()
+    val y = sin(angleRad).toFloat()
+    val radiusValue = sqrt(size.width.pow(2) + size.height.pow(2)) / 2f
+    val offset = size.center + Offset(x * radiusValue, y * radiusValue)
+    val exactOffset = Offset(
+        x = min(offset.x.coerceAtLeast(0f), size.width),
+        y = size.height - min(offset.y.coerceAtLeast(0f), size.height)
+    )
+    return (Offset(size.width, size.height) - exactOffset) to exactOffset
+}
+
+internal fun buildGradientBrush(
+    size: Size,
+    gradientType: GradientType,
+    stops: List<Pair<Float, Color>>,
+    tileMode: TileMode,
+    angle: Float,
+    center: Offset,
+    radius: Float,
+): ShaderBrush? {
+    if (stops.isEmpty()) return null
+
+    val sortedStops = stops.sortedBy { it.first }.let { pairs ->
+        if (gradientType != GradientType.Sweep) {
+            pairs.distinctBy { it.first }
+        } else pairs
+    }.let {
+        if (it.size == 1) {
+            listOf(it.first(), it.first())
+        } else it
+    }.toTypedArray()
+
+    return runCatching {
+        when (gradientType) {
+            GradientType.Linear -> {
+                val (startOffset, endOffset) = linearGradientEndpoints(size, angle)
+                Brush.linearGradient(
+                    colorStops = sortedStops,
+                    start = startOffset,
+                    end = endOffset,
+                    tileMode = tileMode
+                )
+            }
+
+            GradientType.Radial -> Brush.radialGradient(
+                colorStops = sortedStops,
+                center = Offset(
+                    x = size.width * center.x,
+                    y = size.height * center.y
+                ),
+                radius = ((size.width.coerceAtLeast(size.height)) / 2 * radius)
+                    .coerceAtLeast(0.01f),
+                tileMode = tileMode
+            )
+
+            GradientType.Sweep -> Brush.sweepGradient(
+                colorStops = sortedStops,
+                center = Offset(
+                    x = size.width * center.x,
+                    y = size.height * center.y
+                )
+            )
+        } as ShaderBrush
+    }.getOrNull()
 }
 
 internal fun randomHarmoniousColor(): Color {
