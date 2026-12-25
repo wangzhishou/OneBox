@@ -743,7 +743,7 @@ private fun NoiseStageArea(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (is3DAvailable) {
-                SoundEffectOnInteraction(enabled = soundEnabled) {
+                SoundEffectOnInteraction(enabled = false) {
                     GlassSegmentedButtonRow(
                         options = listOf(true, false),
                         selectedOption = is3D,
@@ -923,7 +923,7 @@ private fun NoiseGroupFields(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when (group) {
             GROUP_BASIC -> {
-                SoundEffectOnInteraction(enabled = soundEnabled) {
+                SoundEffectOnInteraction(enabled = false) {
                     DataSelector(
                         value = value.noiseType,
                         onValueChange = {
