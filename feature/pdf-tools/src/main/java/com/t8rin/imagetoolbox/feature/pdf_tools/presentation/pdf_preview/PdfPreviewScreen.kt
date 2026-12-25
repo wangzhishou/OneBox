@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import com.t8rin.imagetoolbox.core.resources.Icons
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,19 +41,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
-import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.pdftools.ui.rememberPdfDisplayTitle
 import com.t8rin.imagetoolbox.feature.pdf_tools.data.utils.canUseNewPdfFully
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.preview.screenLogic.PreviewPdfToolComponent
@@ -62,8 +63,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 @Composable
 fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
-    val isPortrait by isPortraitOrientationAsState()
-
     var isSearching by remember(component.uri) {
         mutableStateOf(false)
     }
@@ -88,12 +87,12 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
         ),
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
-        title = component.uri?.let {
-            rememberFilename(it)
-        }.orEmpty().ifEmpty { stringResource(R.string.preview_pdf) },
-        actions = {},
+        title = rememberPdfDisplayTitle(
+            uri = component.uri,
+            fallback = stringResource(R.string.preview_pdf),
+        ),
         forceImagePreviewToMax = component.uri != null,
-        placeControlsSeparately = true,
+        placeImagePreview = true,
         canShare = true,
         canSave = false,
         topAppBarPersistentActions = {
@@ -110,38 +109,55 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
                 }
             }
         },
-        drawBottomShadow = !isSearching,
-        controls = {
+        imagePreview = {
             if (rememberPdfPages(component.uri).value > 0) {
                 PdfViewer(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(bottom = if (isPortrait) 104.dp else 0.dp),
+                        .padding(end = 12.dp),
                     uri = component.uri,
                     contentPadding = PaddingValues(),
                     isSearching = isSearching
                 )
             }
         },
+        controls = null,
         onFilledPassword = {
             component.setUri(component.uri)
         },
         noDataOverlay = {
-            // 授权引导覆盖层:面板是深色背景设计,页面浅色故垫深色容器
+            // 覆盖层仅位于 BaseScreen content 区且透明,透出全局主题背景;
+            // FileAccessGuidance 内部文案为白色,仅局部套紧凑深色玻璃小卡
             if (accessController.isGuidanceVisible || accessController.isCheckingPersistedGrants) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     if (accessController.isGuidanceVisible) {
-                        FileAccessGuidance(accessController)
+                        GlassSurface(
+                            shape = ShapeDefaults.extraLarge,
+                            color = Color.Black,
+                            style = GlassStyle.Medium,
+                            borderWidth = 0.dp,
+                        ) {
+                            FileAccessGuidance(accessController)
+                        }
                     } else {
-                        // 静默检查已持久化授权期间只出 loading,不闪引导面板
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        GlassSurface(
+                            shape = ShapeDefaults.circle,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            style = GlassStyle.Thin,
+                            borderWidth = 0.dp,
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(16.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator(
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                     }
                 }
             }

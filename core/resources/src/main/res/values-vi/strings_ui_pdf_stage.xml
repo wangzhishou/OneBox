@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">Gộp &amp; tách</string>
+    <string name="ui_pdf_stage_group_page_layout">Bố cục trang</string>
+    <string name="ui_pdf_stage_group_security_signature">Bảo mật &amp; chữ ký</string>
+    <string name="ui_pdf_stage_group_convert_export">Chuyển đổi &amp; xuất</string>
+    <string name="ui_pdf_stage_select_all">Chọn tất cả</string>
+    <string name="ui_pdf_stage_rotate_all">Xoay tất cả</string>
+    <string name="ui_pdf_stage_paper_sound">Âm thanh lật trang</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">Merge &amp; split</string>
+    <string name="ui_pdf_stage_group_page_layout">Page layout</string>
+    <string name="ui_pdf_stage_group_security_signature">Security &amp; signature</string>
+    <string name="ui_pdf_stage_group_convert_export">Convert &amp; export</string>
+    <string name="ui_pdf_stage_select_all">Select all</string>
+    <string name="ui_pdf_stage_rotate_all">Rotate all</string>
+    <string name="ui_pdf_stage_paper_sound">Paper flip sound</string>
+</resources>

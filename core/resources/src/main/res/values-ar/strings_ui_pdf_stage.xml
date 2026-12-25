@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">دمج وتقسيم</string>
+    <string name="ui_pdf_stage_group_page_layout">تخطيط الصفحات</string>
+    <string name="ui_pdf_stage_group_security_signature">الحماية والتوقيع</string>
+    <string name="ui_pdf_stage_group_convert_export">التحويل والتصدير</string>
+    <string name="ui_pdf_stage_select_all">تحديد الكل</string>
+    <string name="ui_pdf_stage_rotate_all">تدوير الكل</string>
+    <string name="ui_pdf_stage_paper_sound">صوت قلب الورق</string>
+</resources>

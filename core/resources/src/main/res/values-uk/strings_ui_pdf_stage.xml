@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">Об\'єднання та поділ</string>
+    <string name="ui_pdf_stage_group_page_layout">Макет сторінок</string>
+    <string name="ui_pdf_stage_group_security_signature">Захист і підпис</string>
+    <string name="ui_pdf_stage_group_convert_export">Конвертація й експорт</string>
+    <string name="ui_pdf_stage_select_all">Вибрати все</string>
+    <string name="ui_pdf_stage_rotate_all">Повернути все</string>
+    <string name="ui_pdf_stage_paper_sound">Шелест сторінки</string>
+</resources>

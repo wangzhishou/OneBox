@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">Birleştir ve böl</string>
+    <string name="ui_pdf_stage_group_page_layout">Sayfa düzeni</string>
+    <string name="ui_pdf_stage_group_security_signature">Güvenlik ve imza</string>
+    <string name="ui_pdf_stage_group_convert_export">Dönüştür ve dışa aktar</string>
+    <string name="ui_pdf_stage_select_all">Tümünü seç</string>
+    <string name="ui_pdf_stage_rotate_all">Tümünü döndür</string>
+    <string name="ui_pdf_stage_paper_sound">Sayfa çevirme sesi</string>
+</resources>

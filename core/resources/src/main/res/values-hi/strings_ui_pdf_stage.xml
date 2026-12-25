@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">मिलान और विभाजन</string>
+    <string name="ui_pdf_stage_group_page_layout">पेज लेआउट</string>
+    <string name="ui_pdf_stage_group_security_signature">सुरक्षा और हस्ताक्षर</string>
+    <string name="ui_pdf_stage_group_convert_export">बदलें और निर्यात करें</string>
+    <string name="ui_pdf_stage_select_all">सभी चुनें</string>
+    <string name="ui_pdf_stage_rotate_all">सभी घुमाएँ</string>
+    <string name="ui_pdf_stage_paper_sound">पृष्ठ बदलने की आवाज़</string>
+</resources>

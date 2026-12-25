@@ -91,6 +91,7 @@ fun SignaturePdfToolContent(
         ),
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
+        showPaperSoundToggle = true,
         title = stringResource(R.string.signature),
         canSave = component.hasSignature,
         imagePreview = {

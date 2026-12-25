@@ -60,10 +60,11 @@ import com.t8rin.imagetoolbox.core.domain.model.Position
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
-import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
+import com.wanbaohe.pdftools.ui.PdfTextColorSelector
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.text.font.FontWeight
 import com.wanbaohe.core.ui.widget.controls.selection.PositionSelector
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.PdfPagePreview
@@ -84,6 +85,7 @@ fun PageNumbersPdfToolContent(
         ),
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
+        showPaperSoundToggle = true,
         title = stringResource(R.string.page_numbers),
         canSave = params.labelFormat.isNotBlank(),
         imagePreview = {
@@ -105,15 +107,26 @@ fun PageNumbersPdfToolContent(
         },
         placeImagePreview = true,
         controls = {
-            RoundedTextField(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                value = params.labelFormat,
-                onValueChange = { component.updateParams(params.copy(labelFormat = it)) },
-                label = { Text(stringResource(R.string.page_number_format)) },
-                supportingText = { Text(stringResource(R.string.page_number_format_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            )
+            ) {
+                Text(
+                    text = stringResource(R.string.page_number_format),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+                )
+                RoundedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = params.labelFormat,
+                    onValueChange = { component.updateParams(params.copy(labelFormat = it)) },
+                    label = null,
+                    supportingText = { Text(stringResource(R.string.page_number_format_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("{n}", "{total}").forEach { token ->
@@ -145,11 +158,11 @@ fun PageNumbersPdfToolContent(
                 color = Color.Unspecified,
             )
             Spacer(Modifier.height(8.dp))
-            ColorRowSelector(
+            PdfTextColorSelector(
                 value = Color(params.color),
                 onValueChange = { component.updateParams(params.copy(color = it.toArgb())) },
                 title = stringResource(R.string.text_color),
-                modifier = Modifier.container(shape = ShapeDefaults.large),
+                modifier = Modifier.fillMaxWidth(),
             )
         },
         onFilledPassword = { component.setUri(component.uri) },

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_pdf_stage_group_merge_split">Gabung &amp; pisah</string>
+    <string name="ui_pdf_stage_group_page_layout">Tata letak halaman</string>
+    <string name="ui_pdf_stage_group_security_signature">Keamanan &amp; tanda tangan</string>
+    <string name="ui_pdf_stage_group_convert_export">Konversi &amp; ekspor</string>
+    <string name="ui_pdf_stage_select_all">Pilih semua</string>
+    <string name="ui_pdf_stage_rotate_all">Putar semua</string>
+    <string name="ui_pdf_stage_paper_sound">Suara balik halaman</string>
+</resources>
