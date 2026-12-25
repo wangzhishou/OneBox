@@ -5,6 +5,7 @@
 .gradle
 .qoder
 .mimocode
+.openidea
 # 仅忽略根目录的 release 产物目录 (build_release.sh 输出), 不能写成裸 `release`,
 # 否则会误伤 src/release 源码目录
 /release
