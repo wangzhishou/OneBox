@@ -31,6 +31,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.WebBrowser,
         Screen.Compass,
         Screen.PeriodicTable,
+        Screen.ScanCode,
         is Screen.Constellation,
         is Screen.ChineseZodiac,
         Screen.MeasurementTools,

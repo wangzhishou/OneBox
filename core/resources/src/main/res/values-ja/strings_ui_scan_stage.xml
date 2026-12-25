@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">カメラ待機中</string>
+    <string name="scan_stage_camera_standby_subtitle">レンズを起動してリアルタイムで読み取るか、写真からコードを読み取れます。</string>
+    <string name="scan_stage_camera_unavailable">この端末ではカメラプレビューを利用できません。写真からの読み取りは使用できます。</string>
+    <string name="scan_stage_permission_needed">カメラ権限がオフです。ライブスキャンには許可が必要です。写真選択も可能です。</string>
+    <string name="scan_stage_scan_from_image">画像から読み取る</string>
+    <string name="scan_stage_torch">ライト</string>
+    <string name="scan_stage_pause_lens">カメラを一時停止</string>
+    <string name="scan_stage_sound">スキャン音</string>
+    <string name="scan_stage_immersive">没入ビュー</string>
+    <string name="scan_stage_theme_settings">テーマ設定</string>
+    <string name="scan_stage_search_history">スキャン履歴を検索</string>
+    <string name="scan_stage_open_link">リンクを開く</string>
+    <string name="scan_stage_copy_password">パスワードをコピー</string>
+    <string name="scan_stage_copy_text">テキストをコピー</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">メール</string>
+    <string name="scan_stage_type_phone">電話番号</string>
+    <string name="scan_stage_type_barcode">商品コード</string>
+    <string name="scan_stage_recent_count">最近の結果（%1$d）</string>
+    <string name="scan_stage_scan_again">スキャンを再開</string>
+    <string name="scan_stage_seeking">コードを探索中</string>
+    <string name="scan_stage_empty_filtered">一致する結果がありません</string>
+    <string name="scan_stage_no_history_yet">スキャン履歴はまだありません</string>
+</resources>

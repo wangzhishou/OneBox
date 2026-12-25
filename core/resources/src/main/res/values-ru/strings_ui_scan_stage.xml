@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">Камера в ожидании</string>
+    <string name="scan_stage_camera_standby_subtitle">Запустите объектив для живого сканирования или распознайте код с фото.</string>
+    <string name="scan_stage_camera_unavailable">Предпросмотр камеры здесь недоступен. Вы можете распознать код с фотографии.</string>
+    <string name="scan_stage_permission_needed">Доступ к камере выключен. Разрешите его для живого сканирования или выберите фото.</string>
+    <string name="scan_stage_scan_from_image">Сканировать с фото</string>
+    <string name="scan_stage_torch">Фонарик</string>
+    <string name="scan_stage_pause_lens">Пауза камеры</string>
+    <string name="scan_stage_sound">Звуки сканирования</string>
+    <string name="scan_stage_immersive">Иммерсивный режим</string>
+    <string name="scan_stage_theme_settings">Настройки темы</string>
+    <string name="scan_stage_search_history">Поиск в истории сканов</string>
+    <string name="scan_stage_open_link">Открыть ссылку</string>
+    <string name="scan_stage_copy_password">Скопировать пароль</string>
+    <string name="scan_stage_copy_text">Скопировать текст</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">Эл. почта</string>
+    <string name="scan_stage_type_phone">Телефон</string>
+    <string name="scan_stage_type_barcode">Штрихкод товара</string>
+    <string name="scan_stage_recent_count">Недавние результаты (%1$d)</string>
+    <string name="scan_stage_scan_again">Сканировать ещё</string>
+    <string name="scan_stage_seeking">Поиск кода</string>
+    <string name="scan_stage_empty_filtered">Ничего не найдено</string>
+    <string name="scan_stage_no_history_yet">Пока нет сканов</string>
+</resources>

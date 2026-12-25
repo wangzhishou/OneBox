@@ -33,6 +33,9 @@ data class ScanCodeHistoryItem(
 
 data class ScanCodeUiState(
     val latest: ScanCodeHistoryItem? = null,
-    val history: List<ScanCodeHistoryItem> = emptyList()
+    val history: List<ScanCodeHistoryItem> = emptyList(),
+    val selected: ScanCodeHistoryItem? = null,
+    val isDecodingImage: Boolean = false,
+    val hitCount: Int = 0,
 )
 

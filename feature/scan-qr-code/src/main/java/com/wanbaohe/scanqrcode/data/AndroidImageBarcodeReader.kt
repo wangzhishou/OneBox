@@ -55,11 +55,26 @@ internal class AndroidImageBarcodeReader @Inject constructor(
     override suspend fun readBarcode(
         image: Any
     ): Result<QrType> = withContext(defaultDispatcher) {
-        val bitmap = image as? Bitmap
+        val loadedBitmap = image as? Bitmap
             ?: imageGetter.getImage(
                 data = image,
-                originalSize = false
+                size = MAX_DECODE_DIMENSION
             )
+
+        val bitmap = loadedBitmap?.let { original ->
+            val maxSide = maxOf(original.width, original.height)
+            if (maxSide > MAX_DECODE_DIMENSION) {
+                val scale = MAX_DECODE_DIMENSION.toFloat() / maxSide
+                Bitmap.createScaledBitmap(
+                    original,
+                    (original.width * scale).toInt().coerceAtLeast(1),
+                    (original.height * scale).toInt().coerceAtLeast(1),
+                    true
+                )
+            } else {
+                original
+            }
+        }
 
         if (bitmap == null) {
             return@withContext Result.failure(NullPointerException(getString(R.string.something_went_wrong)))
@@ -76,6 +91,10 @@ internal class AndroidImageBarcodeReader @Inject constructor(
                 }
             )
         }
+    }
+
+    private companion object {
+        const val MAX_DECODE_DIMENSION = 1600
     }
 
 }

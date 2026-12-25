@@ -31,6 +31,8 @@ import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.model.QrType
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.utils.state.update
+import com.wanbaohe.scanqrcode.domain.ImageBarcodeReader
 import com.wanbaohe.scanqrcode.domain.ScanCodeContentType
 import com.wanbaohe.scanqrcode.domain.ScanCodeResultResolver
 import com.wanbaohe.scanqrcode.domain.ScanHistoryRepository
@@ -39,6 +41,8 @@ import com.wanbaohe.scanqrcode.presentation.model.ScanCodeUiState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class ScanCodeComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -46,14 +50,17 @@ class ScanCodeComponent @AssistedInject internal constructor(
     @Assisted val onNavigate: (Screen) -> Unit,
     dispatchersHolder: DispatchersHolder,
     private val scanHistoryRepository: ScanHistoryRepository,
-    private val scanCodeResultResolver: ScanCodeResultResolver
+    private val scanCodeResultResolver: ScanCodeResultResolver,
+    private val imageBarcodeReader: ImageBarcodeReader,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     private val _state = mutableStateOf(ScanCodeUiState())
     val state by _state
 
-    // 2FA 密钥二维码仅暂存内存供本次点击导入，绝不写入明文扫码历史
     private var ephemeralOtpEntry: ScanHistoryEntry? = null
+    private var imageDecodeJob: Job? = null
+    private var lastDecodedRaw: String? = null
+    private var lastDecodedAtMs: Long = 0L
 
     init {
         purgeSensitiveHistoryEntries()
@@ -61,22 +68,32 @@ class ScanCodeComponent @AssistedInject internal constructor(
     }
 
     fun onScanned(qrType: QrType) {
-        val raw = qrType.raw.trim()
+        onBarcodeDecoded(qrType.raw)
+    }
+
+    fun onBarcodeDecoded(rawContent: String) {
+        val raw = rawContent.trim()
         if (raw.isBlank()) return
+
+        val now = System.currentTimeMillis()
+        if (raw == lastDecodedRaw && now - lastDecodedAtMs < DEDUP_WINDOW_MS) return
+        lastDecodedRaw = raw
+        lastDecodedAtMs = now
 
         val type = scanCodeResultResolver.classify(raw)
         if (type == ScanCodeContentType.OTP_AUTH) {
-            ephemeralOtpEntry = ScanHistoryEntry(
+            val entry = ScanHistoryEntry(
                 raw = raw,
-                scannedAtMillis = System.currentTimeMillis(),
+                scannedAtMillis = now,
             )
-            refreshState()
+            ephemeralOtpEntry = entry
+            refreshState(selected = entry.toUiItem(), bumpHit = true)
             return
         }
 
         ephemeralOtpEntry = null
-        scanHistoryRepository.save(raw)
-        refreshState()
+        val savedEntry = scanHistoryRepository.save(raw)
+        refreshState(selected = savedEntry.toUiItem(), bumpHit = true)
 
         if (type == ScanCodeContentType.INTERNAL_DEEPLINK) {
             scanCodeResultResolver.resolveScreen(raw)?.let(onNavigate)
@@ -87,8 +104,35 @@ class ScanCodeComponent @AssistedInject internal constructor(
         }
     }
 
+    fun decodeFromImage(image: Any, onFailure: () -> Unit = {}) {
+        imageDecodeJob?.cancel()
+        imageDecodeJob = componentScope.launch {
+            _state.update { it.copy(isDecodingImage = true) }
+            try {
+                val result = runCatching { imageBarcodeReader.readBarcode(image) }
+                    .getOrElse { Result.failure(it) }
+                val decoded = result.getOrNull()
+                if (decoded != null) {
+                    onBarcodeDecoded(decoded.raw)
+                } else {
+                    onFailure()
+                }
+            } finally {
+                _state.update { it.copy(isDecodingImage = false) }
+            }
+        }
+    }
+
+    fun selectResult(item: ScanCodeHistoryItem) {
+        _state.update { it.copy(selected = item) }
+    }
+
+    fun dismissSelectedResult() {
+        _state.update { it.copy(selected = null) }
+    }
+
     fun openLatest() {
-        state.latest?.entry?.raw?.let(::openRaw)
+        state.selected?.entry?.raw?.let(::openRaw) ?: state.latest?.entry?.raw?.let(::openRaw)
     }
 
     fun openHistoryItem(item: ScanCodeHistoryItem) {
@@ -101,15 +145,15 @@ class ScanCodeComponent @AssistedInject internal constructor(
         } else {
             scanHistoryRepository.remove(item.entry.raw)
         }
-        refreshState()
+        val nextSelected = _state.value.selected?.takeUnless { it.entry.raw == item.entry.raw }
+        refreshState(selected = nextSelected)
     }
 
     fun clearHistory() {
         ephemeralOtpEntry = null
         scanHistoryRepository.clear()
-        refreshState()
+        refreshState(selected = null)
     }
-
 
     private fun openRaw(raw: String) {
         scanCodeResultResolver.resolveScreen(raw)?.let(onNavigate)
@@ -131,15 +175,20 @@ class ScanCodeComponent @AssistedInject internal constructor(
         }
     }
 
-    private fun refreshState() {
+    private fun refreshState(
+        selected: ScanCodeHistoryItem? = _state.value.selected,
+        bumpHit: Boolean = false,
+    ) {
         val history = scanHistoryRepository.loadHistory()
         val latest = ephemeralOtpEntry ?: scanHistoryRepository.loadLast()
 
-        _state.value = ScanCodeUiState(
+        _state.value = _state.value.copy(
             latest = latest?.toUiItem(),
             history = history
                 .filterNot { latest?.isSameContent(it) == true }
-                .map { it.toUiItem() }
+                .map { it.toUiItem() },
+            selected = selected,
+            hitCount = if (bumpHit) _state.value.hitCount + 1 else _state.value.hitCount,
         )
     }
 
@@ -154,6 +203,10 @@ class ScanCodeComponent @AssistedInject internal constructor(
         return raw == other.raw && scannedAtMillis == other.scannedAtMillis
     }
 
+    private companion object {
+        const val DEDUP_WINDOW_MS = 3000L
+    }
+
     @AssistedFactory
     fun interface Factory {
         operator fun invoke(
@@ -163,4 +216,3 @@ class ScanCodeComponent @AssistedInject internal constructor(
         ): ScanCodeComponent
     }
 }
-

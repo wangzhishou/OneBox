@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_stage_camera_standby_title">Caméra en veille</string>
+    <string name="scan_stage_camera_standby_subtitle">Lancez l’objectif pour scanner en direct ou décodez un code depuis une photo.</string>
+    <string name="scan_stage_camera_unavailable">Aperçu caméra indisponible ici. Vous pouvez toujours décoder un code depuis une photo.</string>
+    <string name="scan_stage_permission_needed">L’accès caméra est désactivé. Autorisez-le pour le scan direct ou choisissez une photo.</string>
+    <string name="scan_stage_scan_from_image">Scanner une image</string>
+    <string name="scan_stage_torch">Lampe torche</string>
+    <string name="scan_stage_pause_lens">Mettre la caméra en pause</string>
+    <string name="scan_stage_sound">Sons de scan</string>
+    <string name="scan_stage_immersive">Mode immersif</string>
+    <string name="scan_stage_theme_settings">Réglages du thème</string>
+    <string name="scan_stage_search_history">Rechercher dans l’historique</string>
+    <string name="scan_stage_open_link">Ouvrir le lien</string>
+    <string name="scan_stage_copy_password">Copier le mot de passe</string>
+    <string name="scan_stage_copy_text">Copier le texte</string>
+    <string name="scan_stage_type_wifi">Wi-Fi</string>
+    <string name="scan_stage_type_email">E-mail</string>
+    <string name="scan_stage_type_phone">Téléphone</string>
+    <string name="scan_stage_type_barcode">Code produit</string>
+    <string name="scan_stage_recent_count">Résultats récents (%1$d)</string>
+    <string name="scan_stage_scan_again">Continuer à scanner</string>
+    <string name="scan_stage_seeking">Recherche de code</string>
+    <string name="scan_stage_empty_filtered">Aucun résultat correspondant</string>
+    <string name="scan_stage_no_history_yet">Aucun scan pour le moment</string>
+</resources>
