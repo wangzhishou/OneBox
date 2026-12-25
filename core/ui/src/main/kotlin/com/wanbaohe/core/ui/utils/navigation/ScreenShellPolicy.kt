@@ -44,7 +44,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         Screen.Sudoku,
         Screen.Snake,
         Screen.Pinball -> LandscapeShellMode.ContentOnly
-        Screen.AsciiArt -> LandscapeShellMode.ContentOnly
+        is Screen.AsciiArt -> LandscapeShellMode.ContentOnly
 
         else -> LandscapeShellMode.Standard
     }
