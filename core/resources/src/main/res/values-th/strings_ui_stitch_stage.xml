@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">ธีม</string>
+    <string name="stitch_stage_sound_toggle">สลับเสียงเอฟเฟกต์</string>
+    <string name="stitch_stage_immersive">มุมมองเต็มจอ</string>
+    <string name="stitch_stage_show_controls">แสดงตัวควบคุม</string>
+    <string name="stitch_stage_badge_format">%1$d รูป · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">ขนาดโดยประมาณ %1$s</string>
+    <string name="stitch_stage_big_hint">ผืนผ้าใบใหญ่ · ย่อตัวอย่างแล้ว</string>
+    <string name="stitch_stage_seamless">ไร้รอยต่อ</string>
+    <string name="stitch_stage_breathing">เว้นระยะ</string>
+    <string name="stitch_stage_film">ฟิล์ม</string>
+    <string name="stitch_stage_line">เส้นบาง</string>
+    <string name="stitch_stage_seam_label">รอยต่อ %1$d</string>
+    <string name="stitch_stage_bg_transparent">โปร่งใส</string>
+    <string name="stitch_stage_bg_paper">ขาวกระดาษ</string>
+    <string name="stitch_stage_bg_theme">สีตามธีม</string>
+    <string name="stitch_stage_move_prev">เลื่อนรูป %1$d ไปก่อน</string>
+    <string name="stitch_stage_move_next">เลื่อนรูป %1$d ไปหลัง</string>
+    <string name="stitch_stage_remove">ลบรูป %1$d</string>
+    <string name="stitch_stage_item_desc">รูปที่ %1$d จาก %2$d</string>
+    <string name="stitch_stage_seam_style_title">สไตล์รอยต่อ</string>
+    <string name="stitch_stage_dedup_hint">ตัดส่วนซ้ำอัตโนมัติ · ปรับรอยต่อในเค้าโครง</string>
+</resources>

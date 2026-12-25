@@ -36,6 +36,7 @@ data class SavableCombiningParams(
     val fadingEdgesMode: Int?,
     val alignment: StitchAlignment,
     val autoDedupOverlap: Boolean = false,
+    val seamStyle: Int = StitchSeamStyle.BREATHING.ordinal,
 )
 
 fun CombiningParams.toSavable() = SavableCombiningParams(
@@ -46,6 +47,7 @@ fun CombiningParams.toSavable() = SavableCombiningParams(
     fadingEdgesMode = fadingEdgesMode,
     alignment = alignment,
     autoDedupOverlap = autoDedupOverlap,
+    seamStyle = seamStyle.ordinal,
 )
 
 fun SavableCombiningParams.toParams() = CombiningParams(
@@ -56,4 +58,5 @@ fun SavableCombiningParams.toParams() = CombiningParams(
     fadingEdgesMode = fadingEdgesMode,
     alignment = alignment,
     autoDedupOverlap = autoDedupOverlap,
+    seamStyle = StitchSeamStyle.fromOrdinal(seamStyle),
 )

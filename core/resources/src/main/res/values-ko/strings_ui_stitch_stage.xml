@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">테마</string>
+    <string name="stitch_stage_sound_toggle">효과음 켜기/끄기</string>
+    <string name="stitch_stage_immersive">몰입형 보기</string>
+    <string name="stitch_stage_show_controls">컨트롤 표시</string>
+    <string name="stitch_stage_badge_format">사진 %1$d장 · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">예상 크기 %1$s</string>
+    <string name="stitch_stage_big_hint">대형 캔버스 · 미리보기 축소됨</string>
+    <string name="stitch_stage_seamless">이음매 없음</string>
+    <string name="stitch_stage_breathing">여백</string>
+    <string name="stitch_stage_film">필름</string>
+    <string name="stitch_stage_line">얇은 구분선</string>
+    <string name="stitch_stage_seam_label">이음매 %1$d</string>
+    <string name="stitch_stage_bg_transparent">투명</string>
+    <string name="stitch_stage_bg_paper">종이 흰색</string>
+    <string name="stitch_stage_bg_theme">테마 색상</string>
+    <string name="stitch_stage_move_prev">이미지 %1$d 앞으로 이동</string>
+    <string name="stitch_stage_move_next">이미지 %1$d 뒤로 이동</string>
+    <string name="stitch_stage_remove">이미지 %1$d 삭제</string>
+    <string name="stitch_stage_item_desc">총 %2$d장 중 %1$d번째</string>
+    <string name="stitch_stage_seam_style_title">이음매 스타일</string>
+    <string name="stitch_stage_dedup_hint">겹침 자동 제거 · 레이아웃에서 이음매 조정</string>
+</resources>

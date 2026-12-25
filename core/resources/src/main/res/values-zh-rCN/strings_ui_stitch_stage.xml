@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">主题</string>
+    <string name="stitch_stage_sound_toggle">切换音效</string>
+    <string name="stitch_stage_immersive">沉浸预览</string>
+    <string name="stitch_stage_show_controls">显示控件</string>
+    <string name="stitch_stage_badge_format">%1$d 张 · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">预计体积 %1$s</string>
+    <string name="stitch_stage_big_hint">画幅超大 · 预览已等比缩放</string>
+    <string name="stitch_stage_seamless">无缝贴合</string>
+    <string name="stitch_stage_breathing">呼吸留白</string>
+    <string name="stitch_stage_film">胶片齿孔</string>
+    <string name="stitch_stage_line">细分割线</string>
+    <string name="stitch_stage_seam_label">接缝 %1$d</string>
+    <string name="stitch_stage_bg_transparent">透明</string>
+    <string name="stitch_stage_bg_paper">纸白</string>
+    <string name="stitch_stage_bg_theme">主题色</string>
+    <string name="stitch_stage_move_prev">将第 %1$d 张前移</string>
+    <string name="stitch_stage_move_next">将第 %1$d 张后移</string>
+    <string name="stitch_stage_remove">移除第 %1$d 张</string>
+    <string name="stitch_stage_item_desc">第 %1$d 张，共 %2$d 张</string>
+    <string name="stitch_stage_seam_style_title">接缝样式</string>
+    <string name="stitch_stage_dedup_hint">自动去重已裁切重叠区域 · 可在「布局」微调接缝</string>
+</resources>

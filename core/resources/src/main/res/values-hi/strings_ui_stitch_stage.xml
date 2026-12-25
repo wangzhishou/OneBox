@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_stage_theme">थीम</string>
+    <string name="stitch_stage_sound_toggle">साउंड प्रभाव टॉगल करें</string>
+    <string name="stitch_stage_immersive">इमर्सिव व्यू</string>
+    <string name="stitch_stage_show_controls">नियंत्रण दिखाएँ</string>
+    <string name="stitch_stage_badge_format">%1$d फ़ोटो · %2$d × %3$d px</string>
+    <string name="stitch_stage_est_size">अनुमानित आकार %1$s</string>
+    <string name="stitch_stage_big_hint">बड़ा कैनवास · पूर्वावलोकन छोटा किया गया</string>
+    <string name="stitch_stage_seamless">बिना जोड़</string>
+    <string name="stitch_stage_breathing">दूरी</string>
+    <string name="stitch_stage_film">फ़िल्म</string>
+    <string name="stitch_stage_line">पतली रेखा</string>
+    <string name="stitch_stage_seam_label">जोड़ %1$d</string>
+    <string name="stitch_stage_bg_transparent">पारदर्शी</string>
+    <string name="stitch_stage_bg_paper">कागज़ सफ़ेद</string>
+    <string name="stitch_stage_bg_theme">थीम रंग</string>
+    <string name="stitch_stage_move_prev">छवि %1$d को पहले ले जाएँ</string>
+    <string name="stitch_stage_move_next">छवि %1$d को बाद में ले जाएँ</string>
+    <string name="stitch_stage_remove">छवि %1$d हटाएँ</string>
+    <string name="stitch_stage_item_desc">छवि %1$d / %2$d</string>
+    <string name="stitch_stage_seam_style_title">जोड़ शैली</string>
+    <string name="stitch_stage_dedup_hint">ऑटो-डेडुप सक्रिय · लेआउट में जोड़ समायोजित करें</string>
+</resources>
