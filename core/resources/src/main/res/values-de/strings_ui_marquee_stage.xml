@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_marquee_material_neon">Neon</string>
+    <string name="ui_marquee_material_led">LED-Matrix</string>
+    <string name="ui_marquee_material_editorial">Editorial</string>
+    <string name="ui_marquee_pure_mode">Reines Leuchtschild</string>
+    <string name="ui_marquee_exit_pure">Vollansicht verlassen</string>
+    <string name="ui_marquee_pause">Lauftext pausieren</string>
+    <string name="ui_marquee_resume">Lauftext fortsetzen</string>
+    <string name="ui_marquee_mute">Ton stummschalten</string>
+    <string name="ui_marquee_unmute">Ton aktivieren</string>
+    <string name="ui_marquee_test_light">Lichtprobe</string>
+    <string name="ui_marquee_palette_label">Stimmungspalette</string>
+    <string name="ui_marquee_palette_aurora">Aurora</string>
+    <string name="ui_marquee_palette_sakura">Kirschblüte</string>
+    <string name="ui_marquee_palette_night">Neonnacht</string>
+    <string name="ui_marquee_custom_colors">Eigene Farben</string>
+    <string name="ui_marquee_text_color_short">Text</string>
+    <string name="ui_marquee_bg_color_short">Hintergrund</string>
+    <string name="ui_marquee_gesture_hint">Größe kneifen · Tempo wischen · Tippen pausiert</string>
+    <string name="ui_marquee_more_effects">Effekte und Wiedergabemodi</string>
+    <string name="ui_marquee_stage_desc">Leuchtschild-Bühne</string>
+    <string name="ui_marquee_mode_label">Wiedergabemodus</string>
+</resources>

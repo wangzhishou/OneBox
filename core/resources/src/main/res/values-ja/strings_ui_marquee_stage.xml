@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_marquee_material_neon">ネオン管</string>
+    <string name="ui_marquee_material_led">LED ドット</string>
+    <string name="ui_marquee_material_editorial">エディトリアル</string>
+    <string name="ui_marquee_pure_mode">ピュア表示</string>
+    <string name="ui_marquee_exit_pure">ピュア表示を終了</string>
+    <string name="ui_marquee_pause">スクロールを一時停止</string>
+    <string name="ui_marquee_resume">スクロールを再開</string>
+    <string name="ui_marquee_mute">サウンドをミュート</string>
+    <string name="ui_marquee_unmute">サウンドをオン</string>
+    <string name="ui_marquee_test_light">点灯テスト</string>
+    <string name="ui_marquee_palette_label">ムードパレット</string>
+    <string name="ui_marquee_palette_aurora">オーロラ</string>
+    <string name="ui_marquee_palette_sakura">桜</string>
+    <string name="ui_marquee_palette_night">ネオン夜市</string>
+    <string name="ui_marquee_custom_colors">カスタム配色</string>
+    <string name="ui_marquee_text_color_short">文字色</string>
+    <string name="ui_marquee_bg_color_short">背景色</string>
+    <string name="ui_marquee_gesture_hint">ピンチでサイズ · 横スワイプで速度 · タップで一時停止</string>
+    <string name="ui_marquee_more_effects">エフェクトと再生モード</string>
+    <string name="ui_marquee_stage_desc">電光掲示板ステージ</string>
+    <string name="ui_marquee_mode_label">再生モード</string>
+</resources>

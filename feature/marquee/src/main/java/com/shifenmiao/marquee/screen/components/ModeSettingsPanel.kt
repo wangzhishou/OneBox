@@ -70,7 +70,8 @@ fun ModeSettingsPanel(
     onCountdownShowMillisChange: (Boolean) -> Unit,
     onBouncingSpeedChange: (Float) -> Unit = {},
     modifier: Modifier = Modifier,
-    saveState: () -> Unit = {}
+    saveState: () -> Unit = {},
+    includeVelocity: Boolean = true
 ) {
     AnimatedContent(
         targetState = marqueeSettings.presentationMode,
@@ -89,7 +90,8 @@ fun ModeSettingsPanel(
                         velocity = marqueeSettings.marqueeTextVelocity,
                         onSpacingChange = onTextSpacingChange,
                         onVelocityChange = onTextVelocityChange,
-                        saveState = saveState
+                        saveState = saveState,
+                        includeVelocity = includeVelocity
                     )
                 }
 
@@ -153,37 +155,39 @@ private fun ClassicMarqueeSettings(
     velocity: Float,
     onSpacingChange: (Float) -> Unit,
     onVelocityChange: (Float) -> Unit,
-    saveState: () -> Unit
+    saveState: () -> Unit,
+    includeVelocity: Boolean = true
 ) {
-    // 弹幕速度
-    var velocityValue by remember(velocity) { mutableFloatStateOf(velocity) }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = stringResource(id = R.string.marquee_velocity),
-            style = AppTheme.typography.getCardTitle()
-        )
-        Text(
-            text = (velocityValue / 100).toInt().toString(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-    GlassCustomSlider(
-        value = velocityValue,
-        onValueChange = { velocityValue = (it * 100).toInt() / 100f },
-        valueRange = 500f..2000f,
-        steps = 10,
-        onValueChangeFinished = {
-            onVelocityChange(velocityValue)
-            saveState()
+    if (includeVelocity) {
+        var velocityValue by remember(velocity) { mutableFloatStateOf(velocity) }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(id = R.string.marquee_velocity),
+                style = AppTheme.typography.getCardTitle()
+            )
+            Text(
+                text = (velocityValue / 100).toInt().toString(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-    )
+        GlassCustomSlider(
+            value = velocityValue,
+            onValueChange = { velocityValue = (it * 100).toInt() / 100f },
+            valueRange = 500f..2000f,
+            steps = 10,
+            onValueChangeFinished = {
+                onVelocityChange(velocityValue)
+                saveState()
+            }
+        )
 
-    Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+    }
 
     // 字间距
     Text(

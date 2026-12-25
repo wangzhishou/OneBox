@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_marquee_material_neon">霓虹灯管</string>
+    <string name="ui_marquee_material_led">LED 点阵</string>
+    <string name="ui_marquee_material_editorial">杂志灯箱</string>
+    <string name="ui_marquee_pure_mode">纯享灯牌</string>
+    <string name="ui_marquee_exit_pure">退出纯享灯牌</string>
+    <string name="ui_marquee_pause">暂停滚动</string>
+    <string name="ui_marquee_resume">继续滚动</string>
+    <string name="ui_marquee_mute">静音</string>
+    <string name="ui_marquee_unmute">取消静音</string>
+    <string name="ui_marquee_test_light">试灯</string>
+    <string name="ui_marquee_palette_label">氛围色板</string>
+    <string name="ui_marquee_palette_aurora">极光</string>
+    <string name="ui_marquee_palette_sakura">樱花</string>
+    <string name="ui_marquee_palette_night">霓虹夜市</string>
+    <string name="ui_marquee_custom_colors">自定义配色</string>
+    <string name="ui_marquee_text_color_short">文字色</string>
+    <string name="ui_marquee_bg_color_short">底色</string>
+    <string name="ui_marquee_gesture_hint">捏合字号 · 横滑调速 · 点按暂停</string>
+    <string name="ui_marquee_more_effects">特效与播放模式</string>
+    <string name="ui_marquee_stage_desc">灯牌舞台</string>
+    <string name="ui_marquee_mode_label">播放模式</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_marquee_material_neon">Néon</string>
+    <string name="ui_marquee_material_led">Matrice LED</string>
+    <string name="ui_marquee_material_editorial">Éditorial</string>
+    <string name="ui_marquee_pure_mode">Mode pur</string>
+    <string name="ui_marquee_exit_pure">Quitter le mode pur</string>
+    <string name="ui_marquee_pause">Mettre en pause</string>
+    <string name="ui_marquee_resume">Reprendre le défilement</string>
+    <string name="ui_marquee_mute">Couper le son</string>
+    <string name="ui_marquee_unmute">Activer le son</string>
+    <string name="ui_marquee_test_light">Essai lumineux</string>
+    <string name="ui_marquee_palette_label">Palette d’ambiance</string>
+    <string name="ui_marquee_palette_aurora">Aurore</string>
+    <string name="ui_marquee_palette_sakura">Sakura</string>
+    <string name="ui_marquee_palette_night">Nuit néon</string>
+    <string name="ui_marquee_custom_colors">Couleurs perso</string>
+    <string name="ui_marquee_text_color_short">Texte</string>
+    <string name="ui_marquee_bg_color_short">Fond</string>
+    <string name="ui_marquee_gesture_hint">Pincer : taille · Glisser : vitesse · Toucher : pause</string>
+    <string name="ui_marquee_more_effects">Effets et modes de lecture</string>
+    <string name="ui_marquee_stage_desc">Scène de la guirlande lumineuse</string>
+    <string name="ui_marquee_mode_label">Mode de lecture</string>
+</resources>

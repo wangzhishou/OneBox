@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_marquee_material_neon">Neón</string>
+    <string name="ui_marquee_material_led">Matriz LED</string>
+    <string name="ui_marquee_material_editorial">Editorial</string>
+    <string name="ui_marquee_pure_mode">Modo puro</string>
+    <string name="ui_marquee_exit_pure">Salir del modo puro</string>
+    <string name="ui_marquee_pause">Pausar marquesina</string>
+    <string name="ui_marquee_resume">Reanudar marquesina</string>
+    <string name="ui_marquee_mute">Silenciar sonido</string>
+    <string name="ui_marquee_unmute">Activar sonido</string>
+    <string name="ui_marquee_test_light">Prueba de luz</string>
+    <string name="ui_marquee_palette_label">Paleta de ambiente</string>
+    <string name="ui_marquee_palette_aurora">Aurora</string>
+    <string name="ui_marquee_palette_sakura">Sakura</string>
+    <string name="ui_marquee_palette_night">Noche de neón</string>
+    <string name="ui_marquee_custom_colors">Colores propios</string>
+    <string name="ui_marquee_text_color_short">Texto</string>
+    <string name="ui_marquee_bg_color_short">Fondo</string>
+    <string name="ui_marquee_gesture_hint">Pinza tamaño · Desliza velocidad · Toca pausar</string>
+    <string name="ui_marquee_more_effects">Efectos y modos de reproducción</string>
+    <string name="ui_marquee_stage_desc">Escenario de marquesina</string>
+    <string name="ui_marquee_mode_label">Modo de reproducción</string>
+</resources>
