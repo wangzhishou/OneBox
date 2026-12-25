@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">You cleared all 8 levels and earned %1$d bonus points.</string>
     <string name="pinball_final_level_complete_description">Final fortress cleared! Start a fresh round from level 1.</string>
     <string name="pinball_play_again_round">New round</string>
+    <string name="pinball_mute">Mute sound</string>
+    <string name="pinball_unmute">Unmute sound</string>
+    <string name="pinball_fast_forward">1.8× Speed</string>
+    <string name="pinball_keyboard_hint">← → / A D Move · Space Launch/Pause · F Speed</string>
+    <string name="pinball_legend_split_short">+3 Split</string>
+    <string name="pinball_legend_enlarge_short">Grow 12s</string>
+    <string name="pinball_legend_bomb_short">Blast</string>
+    <string name="pinball_legend_armor_short">3-Hit Armor</string>
+    <string name="pinball_level_name_1">Prism Tapestry</string>
+    <string name="pinball_level_name_2">Quiet Courtyard</string>
+    <string name="pinball_level_name_3">Narrow Arch</string>
+    <string name="pinball_level_name_4">Twin-Lock Hall</string>
+    <string name="pinball_level_name_5">Chicane Maze</string>
+    <string name="pinball_level_name_6">Trident Vault</string>
+    <string name="pinball_level_name_7">Orbital Core</string>
+    <string name="pinball_level_name_8">Twin Citadel</string>
 </resources>

@@ -772,6 +772,117 @@ struct Survive3DScene {
     std::vector<SurviveParticle3D> particles;
 };
 
+// ── 解压弹球 3D 折射琉璃弹台场景（Kinetic Prism Pinball）──
+struct PinballBrick3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float width = 24.0F;
+    float height = 20.0F;
+    float rotation = 0.0F;
+    // 0=Normal, 1=Split, 2=Enlarge, 3=Armor, 4=Bomb, 5=Wall, 6=Paddle
+    float kind = 0.0F;
+    float crackLevel = 0.0F;  // 0=完好, 1=轻裂, 2=重裂（或挡板命中偏心 -1..+1）
+    float hitFlash = 0.0F;    // 0..1 受击弹性与高光闪白
+    float appear = 1.0F;      // 0..1 开场波浪浮现比例
+    std::array<float, 4> color{0.80F, 0.84F, 0.94F, 1.0F};
+    std::array<float, 4> accentColor{0.20F, 0.28F, 0.50F, 1.0F};
+};
+
+struct PinballBall3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float radius = 11.0F;
+    float vx = 0.0F;
+    float vy = 0.0F;
+    float enlargeRatio = 0.0F; // 0..1 变大剩余时长比例（>0 激活 3D 陀螺折射环）
+    float flash = 0.0F;        // 0..1 撞击瞬态高光
+    std::array<float, 4> color{0.20F, 0.30F, 0.58F, 1.0F};
+    std::array<float, 4> accentColor{0.85F, 0.90F, 1.0F, 1.0F};
+};
+
+struct PinballTrail3D {
+    float x0 = 0.0F;
+    float y0 = 0.0F;
+    float x1 = 0.0F;
+    float y1 = 0.0F;
+    float radius = 8.0F;
+    float alpha = 0.0F;
+    std::array<float, 4> color{0.35F, 0.52F, 0.88F, 1.0F};
+};
+
+struct PinballRipple3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float ageSeconds = -1.0F;
+    // 0=brick caustic, 1=bomb shockwave, 2=combo/clear sweep, 3=paddle/wall impact
+    float kind = 0.0F;
+};
+
+struct PinballParticle3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float size = 6.0F;
+    float rotation = 0.0F;
+    float alpha = 1.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float kind = 0.0F; // 0=glass shard diamond, 1=star spark
+};
+
+struct PinballAimSegment3D {
+    float x0 = 0.0F;
+    float y0 = 0.0F;
+    float x1 = 0.0F;
+    float y1 = 0.0F;
+    float alpha = 0.0F;
+};
+
+struct Pinball3DScene {
+    static constexpr std::size_t kMaxRipples = 8;
+    static constexpr std::size_t kMaxAimSegments = 2;
+
+    float time = 0.0F;
+    float isDarkTheme = 0.0F;
+    float overlayDim = 0.0F;
+    float comboIntensity = 0.0F;
+    float dangerPulse = 0.0F;
+    float winProgress = 0.0F;
+    float fastForward = 0.0F;
+    bool transparentBackground = true;
+
+    // 视口与逻辑弹台映射（与触摸坐标严格共享唯一变换）
+    float worldMinY = 108.0F;
+    float worldMaxY = 1152.0F;
+    float worldWidth = 720.0F;
+    float safeTopNorm = 0.10F;
+    float safeBottomNorm = 0.12F;
+    float shakeX = 0.0F;
+    float shakeY = 0.0F;
+
+    // 光学瞄准光束与落点靶心
+    float aimActive = 0.0F;
+    float aimHitX = 360.0F;
+    float aimHitY = 400.0F;
+    std::uint32_t aimSegmentCount = 0;
+    std::array<PinballAimSegment3D, kMaxAimSegments> aimSegments{};
+
+    std::array<float, 4> primaryContainer{0.78F, 0.82F, 0.98F, 1.0F};
+    std::array<float, 4> onPrimaryContainer{0.16F, 0.24F, 0.48F, 1.0F};
+    std::array<float, 4> tertiaryContainer{0.93F, 0.78F, 0.91F, 1.0F};
+    std::array<float, 4> onTertiaryContainer{0.39F, 0.19F, 0.38F, 1.0F};
+    std::array<float, 4> onNeutralContainer{0.28F, 0.30F, 0.35F, 1.0F};
+    std::array<float, 4> errorInk{0.78F, 0.16F, 0.20F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+
+    std::uint32_t rippleCount = 0;
+    std::array<PinballRipple3D, kMaxRipples> ripples{};
+    std::vector<PinballBrick3D> bricks;
+    std::vector<PinballBall3D> balls;
+    std::vector<PinballTrail3D> trails;
+    std::vector<PinballParticle3D> particles;
+};
+
 struct NoiseTerrainVertex {
     float x = 0.0F;
     float y = 0.0F;

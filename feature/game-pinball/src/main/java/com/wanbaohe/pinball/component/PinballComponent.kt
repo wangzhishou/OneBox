@@ -20,6 +20,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
@@ -35,10 +36,14 @@ class PinballComponent @AssistedInject internal constructor(
 
     private val mkv by lazy { MMKV.mmkvWithID(MMKV_ID) }
     private var reviveInFlight = false
+    private var lastViewportKey = ""
+    private val pointerPayload = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
+    private val nudgePayload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
 
     private val _uiState = MutableStateFlow(
         PinballUiState(
             bestScore = mkv.decodeInt(KEY_BEST_SCORE, 0),
+            soundMuted = mkv.decodeBool(KEY_SOUND_MUTED, false),
             clearedLevelsMask = mkv.decodeInt(KEY_CLEARED_LEVELS_MASK, 0) and PINBALL_ALL_LEVELS_MASK,
             totalLevelClears = mkv.decodeInt(KEY_TOTAL_LEVEL_CLEARS, 0),
             fullClearCount = mkv.decodeInt(KEY_FULL_CLEAR_COUNT, 0),
@@ -50,6 +55,7 @@ class PinballComponent @AssistedInject internal constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
+        dispatchMute(_uiState.value.soundMuted)
         componentContext.lifecycle.doOnStop {
             GamePointsManager.flushPending()
         }
@@ -64,6 +70,61 @@ class PinballComponent @AssistedInject internal constructor(
         componentScope.launch {
             gameRewardSession.ensureStarted(source = REWARD_SOURCE, bindingKey = REWARD_SOURCE)
         }
+    }
+
+    fun updateViewport(widthPx: Float, heightPx: Float, safeTopNorm: Float, safeBottomNorm: Float) {
+        if (widthPx <= 0f || heightPx <= 0f) return
+        val key = "${widthPx.toInt()}x${heightPx.toInt()}:${(safeTopNorm * 1000).toInt()}:${(safeBottomNorm * 1000).toInt()}"
+        if (key == lastViewportKey) return
+        lastViewportKey = key
+        val payload = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putFloat(widthPx)
+            putFloat(heightPx)
+            putFloat(safeTopNorm)
+            putFloat(safeBottomNorm)
+        }
+        engineController.dispatch(GAME_COMMAND_VIEWPORT, payload.array())
+    }
+
+    fun updateOverlayDim(dimmed: Boolean) {
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putFloat(if (dimmed) 1f else 0f)
+        }
+        engineController.dispatch(GAME_COMMAND_OVERLAY_DIM, payload.array())
+    }
+
+    fun toggleSoundMuted() {
+        val nextMuted = !_uiState.value.soundMuted
+        mkv.encode(KEY_SOUND_MUTED, nextMuted)
+        _uiState.update { it.copy(soundMuted = nextMuted) }
+        dispatchMute(nextMuted)
+    }
+
+    fun toggleFastForward() {
+        setFastForward(!_uiState.value.fastForward)
+    }
+
+    fun setFastForward(enabled: Boolean) {
+        if (_uiState.value.phase != PinballPhase.Playing && enabled) return
+        _uiState.update { it.copy(fastForward = enabled) }
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(if (enabled) 1 else 0)
+        }
+        engineController.dispatch(GAME_COMMAND_FAST_FORWARD, payload.array())
+    }
+
+    fun onPointerPx(action: Int, xPx: Float, yPx: Float) {
+        pointerPayload.clear()
+        pointerPayload.putInt(action)
+        pointerPayload.putFloat(xPx)
+        pointerPayload.putFloat(yPx)
+        engineController.dispatch(GAME_COMMAND_POINTER_PX, pointerPayload.array())
+    }
+
+    fun nudgePaddle(deltaWorldX: Float) {
+        nudgePayload.clear()
+        nudgePayload.putFloat(deltaWorldX)
+        engineController.dispatch(GAME_COMMAND_PADDLE_NUDGE, nudgePayload.array())
     }
 
     fun updateSnapshot(snapshot: EngineSnapshot) {
@@ -101,15 +162,19 @@ class PinballComponent @AssistedInject internal constructor(
                 }
             }
 
+            val totalBricks = snapshot.integers[9].coerceAtLeast(snapshot.integers[3].coerceAtLeast(1))
             val next = current.copy(
                 score = score,
                 bestScore = bestScore,
                 combo = snapshot.integers[1],
                 lives = snapshot.integers[2],
                 remainingBricks = snapshot.integers[3],
+                totalBricks = totalBricks,
                 level = level,
                 phase = phase,
                 awaitingInitialStart = snapshot.integers[8] != 0,
+                fastForward = snapshot.integers[10] != 0,
+                showFastForwardHint = snapshot.integers[11] != 0,
                 comboProgress = snapshot.floats[0].coerceIn(0f, 1f),
                 ballCount = snapshot.integers[6].coerceAtLeast(1),
                 enlargedBallCount = snapshot.integers[7],
@@ -165,7 +230,6 @@ class PinballComponent @AssistedInject internal constructor(
                 proofPayload = proofPayload,
                 showToast = true,
                 onSuccess = {
-                    // 本轮核销完成后为下一轮预签会话
                     ensureRewardSession()
                 },
             )
@@ -181,6 +245,7 @@ class PinballComponent @AssistedInject internal constructor(
             _uiState.updateAndGet {
                 it.copy(
                     revivesUsed = 0,
+                    fastForward = false,
                     maxRevives = GamePointsManager.pinballMaxRevives(),
                     reviveCost = GamePointsManager.costFor(GamePointsAction.PINBALL_REVIVE),
                 )
@@ -199,6 +264,7 @@ class PinballComponent @AssistedInject internal constructor(
         _uiState.updateAndGet {
             it.copy(
                 revivesUsed = 0,
+                fastForward = false,
                 maxRevives = GamePointsManager.pinballMaxRevives(),
                 reviveCost = GamePointsManager.costFor(GamePointsAction.PINBALL_REVIVE),
             )
@@ -213,7 +279,7 @@ class PinballComponent @AssistedInject internal constructor(
             canProceed = { _uiState.value.canRevive && !reviveInFlight },
         ) {
             reviveInFlight = true
-            _uiState.updateAndGet { it.copy(revivesUsed = it.revivesUsed + 1) }
+            _uiState.updateAndGet { it.copy(revivesUsed = it.revivesUsed + 1, fastForward = false) }
             engineController.dispatch(GAME_COMMAND_REVIVE)
         }
     }
@@ -224,6 +290,7 @@ class PinballComponent @AssistedInject internal constructor(
         _uiState.updateAndGet {
             it.copy(
                 revivesUsed = 0,
+                fastForward = false,
                 maxRevives = GamePointsManager.pinballMaxRevives(),
                 reviveCost = GamePointsManager.costFor(GamePointsAction.PINBALL_REVIVE),
             )
@@ -254,6 +321,19 @@ class PinballComponent @AssistedInject internal constructor(
             putInt(colors.paddle)
         }
         engineController.dispatch(GAME_COMMAND_THEME, payload.array())
+
+        val surfacePayload = ByteBuffer.allocate(SURFACE_THEME_BYTES).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(colors.surface)
+            putFloat(if (colors.isDarkTheme) 1f else 0f)
+        }
+        engineController.dispatch(GAME_COMMAND_SURFACE_THEME, surfacePayload.array())
+    }
+
+    private fun dispatchMute(muted: Boolean) {
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(if (muted) 1 else 0)
+        }
+        engineController.dispatch(GAME_COMMAND_MUTE, payload.array())
     }
 
     @AssistedFactory
@@ -269,13 +349,22 @@ class PinballComponent @AssistedInject internal constructor(
         const val REWARD_SOURCE = "pinball_game"
         const val MMKV_ID = "pinball"
         const val KEY_BEST_SCORE = "best_score"
+        const val KEY_SOUND_MUTED = "sound_muted"
         const val KEY_CLEARED_LEVELS_MASK = "cleared_levels_mask"
         const val KEY_TOTAL_LEVEL_CLEARS = "total_level_clears"
         const val KEY_FULL_CLEAR_COUNT = "full_clear_count"
         const val GAME_COMMAND_THEME = 257
         const val GAME_COMMAND_SELECT_LEVEL = GAME_COMMAND_THEME + 1
         const val GAME_COMMAND_REVIVE = GAME_COMMAND_SELECT_LEVEL + 1
+        const val GAME_COMMAND_VIEWPORT = GAME_COMMAND_REVIVE + 1
+        const val GAME_COMMAND_MUTE = GAME_COMMAND_VIEWPORT + 1
+        const val GAME_COMMAND_OVERLAY_DIM = GAME_COMMAND_MUTE + 1
+        const val GAME_COMMAND_SURFACE_THEME = GAME_COMMAND_OVERLAY_DIM + 1
+        const val GAME_COMMAND_FAST_FORWARD = GAME_COMMAND_SURFACE_THEME + 1
+        const val GAME_COMMAND_POINTER_PX = GAME_COMMAND_FAST_FORWARD + 1
+        const val GAME_COMMAND_PADDLE_NUDGE = GAME_COMMAND_POINTER_PX + 1
         const val THEME_PAYLOAD_BYTES = 64
+        const val SURFACE_THEME_BYTES = 8
         const val LEVEL_PAYLOAD_BYTES = 4
     }
 }

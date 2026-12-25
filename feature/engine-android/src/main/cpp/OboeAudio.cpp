@@ -194,6 +194,37 @@ oboe::DataCallbackResult OboeAudio::onAudioReady(
                     sampleR = s * voice.gainR;
                     break;
                 }
+                case AudioTimbre::Marimba: {
+                    // 温润水晶木琴：饱满基频 + 极短 4 倍频敲击瞬态 + 柔和二次泛音
+                    const float attack = std::min(1.0F, progress * 110.0F);
+                    const float decay = std::exp(-progress * 4.4F);
+                    const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
+                    const float env = attack * decay * tail * voice.amplitude;
+                    const float strike = std::exp(-progress * 26.0F);
+                    const float shimmer = std::exp(-progress * 9.0F);
+                    const float s = (std::sin(voice.phase) * 0.78F
+                        + std::sin(voice.phase * 2.0F) * 0.14F * shimmer
+                        + std::sin(voice.phase * 4.0F) * 0.24F * strike) * env;
+                    sampleL = s * voice.gainL;
+                    sampleR = s * voice.gainR;
+                    break;
+                }
+                case AudioTimbre::Ceramic: {
+                    // 清脆釉瓷/琉璃触击：基频 + 2.756x 非谐玻璃泛音 + 极短微滤噪点击
+                    const float attack = std::min(1.0F, progress * 180.0F);
+                    const float decay = std::exp(-progress * 8.2F);
+                    const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
+                    const float env = attack * decay * tail * voice.amplitude;
+                    const float rawN = nextNoise(noiseState_);
+                    voice.lpNoise += (rawN - voice.lpNoise) * 0.28F;
+                    const float clickEnv = std::exp(-progress * 32.0F);
+                    const float s = (std::sin(voice.phase) * 0.62F
+                        + std::sin(voice.phase * 2.756F) * 0.26F * std::exp(-progress * 14.0F)
+                        + voice.lpNoise * 0.24F * clickEnv) * env;
+                    sampleL = s * voice.gainL;
+                    sampleR = s * voice.gainR;
+                    break;
+                }
                 case AudioTimbre::Classic:
                 default: {
                     const float attack = std::min(1.0F, progress * 45.0F);

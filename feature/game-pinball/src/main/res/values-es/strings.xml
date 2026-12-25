@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Completaste los 8 niveles y ganaste %1$d puntos de recompensa.</string>
     <string name="pinball_final_level_complete_description">¡Fortaleza final despejada! Empieza una nueva ronda desde el nivel 1.</string>
     <string name="pinball_play_again_round">Nueva ronda</string>
+    <string name="pinball_mute">Silenciar</string>
+    <string name="pinball_unmute">Activar sonido</string>
+    <string name="pinball_fast_forward">Velocidad 1,8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Mover · Espacio Lanzar/Pausa · F Rápido</string>
+    <string name="pinball_legend_split_short">Dividir +3</string>
+    <string name="pinball_legend_enlarge_short">Crecer 12 s</string>
+    <string name="pinball_legend_bomb_short">Bomba</string>
+    <string name="pinball_legend_armor_short">Blindaje ×3</string>
+    <string name="pinball_level_name_1">Tapiz Prisma</string>
+    <string name="pinball_level_name_2">Patio Sereno</string>
+    <string name="pinball_level_name_3">Arco Estrecho</string>
+    <string name="pinball_level_name_4">Doble Cerrojo</string>
+    <string name="pinball_level_name_5">Laberinto</string>
+    <string name="pinball_level_name_6">Bóveda Tridente</string>
+    <string name="pinball_level_name_7">Núcleo Orbital</string>
+    <string name="pinball_level_name_8">Doble Ciudadela</string>
 </resources>

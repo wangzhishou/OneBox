@@ -19,7 +19,8 @@ private:
         std::uint32_t level,
         bool awaitingInitialStart
     );
-    void updateAimFromPointer(EngineContext& context, float normalizedX, float normalizedY);
+    void handleWorldPointer(EngineContext& context, std::uint32_t action, float worldX, float worldY);
+    void updateAimFromWorld(EngineContext& context, float worldX, float worldY);
     void launch(EngineContext& context);
 };
 

@@ -18,9 +18,13 @@ data class PinballUiState(
     val combo: Int = 0,
     val lives: Int = 3,
     val remainingBricks: Int = 576,
+    val totalBricks: Int = 576,
     val level: Int = 1,
     val phase: PinballPhase = PinballPhase.Ready,
     val awaitingInitialStart: Boolean = true,
+    val soundMuted: Boolean = false,
+    val fastForward: Boolean = false,
+    val showFastForwardHint: Boolean = false,
     val comboProgress: Float = 0f,
     val ballCount: Int = 1,
     val enlargedBallCount: Int = 0,
@@ -38,7 +42,10 @@ data class PinballUiState(
         get() = phase == PinballPhase.GameOver && reviveCost > 0 && revivesUsed < maxRevives
 
     val isLiveCanvasInteractive: Boolean
-        get() = phase == PinballPhase.Playing || (phase == PinballPhase.Ready && !awaitingInitialStart)
+        get() = phase == PinballPhase.Playing || phase == PinballPhase.Ready
+
+    val clearedProgress: Float
+        get() = if (totalBricks <= 0) 0f else (1f - remainingBricks.toFloat() / totalBricks.toFloat()).coerceIn(0f, 1f)
 
     val clearedLevelCount: Int
         get() = Integer.bitCount(clearedLevelsMask and PINBALL_ALL_LEVELS_MASK)
@@ -66,4 +73,6 @@ data class PinballThemeColors(
     val ball: Int,
     val enlargedBall: Int,
     val paddle: Int,
+    val surface: Int,
+    val isDarkTheme: Boolean,
 )

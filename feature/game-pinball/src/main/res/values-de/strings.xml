@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Du hast alle 8 Level geschafft und %1$d Bonuspunkte erhalten.</string>
     <string name="pinball_final_level_complete_description">Letzte Festung geräumt! Starte ab Level 1 eine neue Runde.</string>
     <string name="pinball_play_again_round">Neue Runde</string>
+    <string name="pinball_mute">Stummschalten</string>
+    <string name="pinball_unmute">Ton einschalten</string>
+    <string name="pinball_fast_forward">1,8× Tempo</string>
+    <string name="pinball_keyboard_hint">← → / A D Bewegen · Leertaste Start/Pause · F Tempo</string>
+    <string name="pinball_legend_split_short">+3 Teilung</string>
+    <string name="pinball_legend_enlarge_short">Groß 12s</string>
+    <string name="pinball_legend_bomb_short">Sprengung</string>
+    <string name="pinball_legend_armor_short">3× Panzer</string>
+    <string name="pinball_level_name_1">Prismengewebe</string>
+    <string name="pinball_level_name_2">Stiller Hof</string>
+    <string name="pinball_level_name_3">Schmaler Bogen</string>
+    <string name="pinball_level_name_4">Doppelschloss</string>
+    <string name="pinball_level_name_5">Labyrinth</string>
+    <string name="pinball_level_name_6">Dreizack-Tresor</string>
+    <string name="pinball_level_name_7">Ringfestung</string>
+    <string name="pinball_level_name_8">Zwillingszitadelle</string>
 </resources>

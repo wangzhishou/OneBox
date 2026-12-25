@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Vous avez terminé les 8 niveaux et gagné %1$d points bonus.</string>
     <string name="pinball_final_level_complete_description">Forteresse finale nettoyée ! Relancez une série depuis le niveau 1.</string>
     <string name="pinball_play_again_round">Nouvelle série</string>
+    <string name="pinball_mute">Couper le son</string>
+    <string name="pinball_unmute">Activer le son</string>
+    <string name="pinball_fast_forward">Vitesse 1,8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Déplacer · Espace Lancer/Pause · F Vitesse</string>
+    <string name="pinball_legend_split_short">Division +3</string>
+    <string name="pinball_legend_enlarge_short">Agrandir 12 s</string>
+    <string name="pinball_legend_bomb_short">Explosion</string>
+    <string name="pinball_legend_armor_short">Blindage ×3</string>
+    <string name="pinball_level_name_1">Tapisserie Prisme</string>
+    <string name="pinball_level_name_2">Cour Calme</string>
+    <string name="pinball_level_name_3">Arche Étroite</string>
+    <string name="pinball_level_name_4">Double Verrou</string>
+    <string name="pinball_level_name_5">Labyrinthe</string>
+    <string name="pinball_level_name_6">Coffre Trident</string>
+    <string name="pinball_level_name_7">Cœur Orbital</string>
+    <string name="pinball_level_name_8">Citadelle Double</string>
 </resources>

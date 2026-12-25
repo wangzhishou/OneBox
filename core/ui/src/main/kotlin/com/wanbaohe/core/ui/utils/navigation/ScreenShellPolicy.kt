@@ -41,7 +41,8 @@ val Screen.landscapeShellMode: LandscapeShellMode
         Screen.Game2048,
         Screen.Minesweeper,
         Screen.Sudoku,
-        Screen.Snake -> LandscapeShellMode.ContentOnly
+        Screen.Snake,
+        Screen.Pinball -> LandscapeShellMode.ContentOnly
 
         else -> LandscapeShellMode.Standard
     }

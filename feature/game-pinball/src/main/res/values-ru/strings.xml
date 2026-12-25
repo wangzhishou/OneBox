@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Вы прошли все 8 уровней и получили %1$d бонусных баллов.</string>
     <string name="pinball_final_level_complete_description">Финальная крепость зачищена! Начните новый круг с 1-го уровня.</string>
     <string name="pinball_play_again_round">Новый круг</string>
+    <string name="pinball_mute">Выключить звук</string>
+    <string name="pinball_unmute">Включить звук</string>
+    <string name="pinball_fast_forward">Ускорение 1,8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Движение · Пробел Старт/Пауза · F Скорость</string>
+    <string name="pinball_legend_split_short">+3 шара</string>
+    <string name="pinball_legend_enlarge_short">Рост 12 с</string>
+    <string name="pinball_legend_bomb_short">Взрыв</string>
+    <string name="pinball_legend_armor_short">Броня ×3</string>
+    <string name="pinball_level_name_1">Призма</string>
+    <string name="pinball_level_name_2">Тихий двор</string>
+    <string name="pinball_level_name_3">Узкая арка</string>
+    <string name="pinball_level_name_4">Двойной замок</string>
+    <string name="pinball_level_name_5">Лабиринт</string>
+    <string name="pinball_level_name_6">Трезубец</string>
+    <string name="pinball_level_name_7">Кольцевое ядро</string>
+    <string name="pinball_level_name_8">Двойная цитадель</string>
 </resources>

@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Kamu menuntaskan semua 8 level dan mendapat bonus %1$d poin.</string>
     <string name="pinball_final_level_complete_description">Benteng terakhir bersih! Mulai putaran baru dari level 1.</string>
     <string name="pinball_play_again_round">Putaran baru</string>
+    <string name="pinball_mute">Bisukan</string>
+    <string name="pinball_unmute">Aktifkan suara</string>
+    <string name="pinball_fast_forward">Cepat 1,8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Gerak · Spasi Luncur/Jeda · F Cepat</string>
+    <string name="pinball_legend_split_short">Pecah +3</string>
+    <string name="pinball_legend_enlarge_short">Besar 12 dtk</string>
+    <string name="pinball_legend_bomb_short">Ledakan</string>
+    <string name="pinball_legend_armor_short">Zirah 3×</string>
+    <string name="pinball_level_name_1">Tenun Prisma</string>
+    <string name="pinball_level_name_2">Halaman Tenang</string>
+    <string name="pinball_level_name_3">Gerbang Sempit</string>
+    <string name="pinball_level_name_4">Kunci Ganda</string>
+    <string name="pinball_level_name_5">Labirin</string>
+    <string name="pinball_level_name_6">Brankas Trisula</string>
+    <string name="pinball_level_name_7">Inti Cincin</string>
+    <string name="pinball_level_name_8">Benteng Kembar</string>
 </resources>

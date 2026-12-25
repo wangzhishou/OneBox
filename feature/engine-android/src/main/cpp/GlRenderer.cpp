@@ -819,6 +819,7 @@ void GlRenderer::destroy() {
     tileStageRenderer_.destroy();
     poemRenderer_.destroy();
     survive3DRenderer_.destroy();
+    pinball3DRenderer_.destroy();
     noiseTerrainRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
@@ -989,6 +990,17 @@ void GlRenderer::drawSurvive3D(const Survive3DScene& scene) {
     if (scene.transparentBackground) transparentBackground_ = true;
     survive3DRenderer_.draw(scene, scene_.framebuffer, width_, height_);
     // 使用已知相机混合状态直接恢复，避免每帧 glIsEnabled/glGetIntegerv 同步管线停顿
+    glEnable(GL_BLEND);
+    if (additiveBlending_) {
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    } else {
+        glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    }
+}
+
+void GlRenderer::drawPinball3D(const Pinball3DScene& scene) {
+    if (scene.transparentBackground) transparentBackground_ = true;
+    pinball3DRenderer_.draw(scene, scene_.framebuffer, width_, height_);
     glEnable(GL_BLEND);
     if (additiveBlending_) {
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);

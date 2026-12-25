@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Вітаємо з проходженням усіх 8 рівнів! Нараховано %1$d очок.</string>
     <string name="pinball_final_level_complete_description">Останній рівень очищено! Почніть нове коло з 1-го рівня.</string>
     <string name="pinball_play_again_round">Грати ще раунд</string>
+    <string name="pinball_mute">Вимкнути звук</string>
+    <string name="pinball_unmute">Увімкнути звук</string>
+    <string name="pinball_fast_forward">Швидкість 1,8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Рух · Пробіл Запуск/Пауза · F Швидкість</string>
+    <string name="pinball_legend_split_short">+3 кульки</string>
+    <string name="pinball_legend_enlarge_short">Ріст 12 с</string>
+    <string name="pinball_legend_bomb_short">Вибух</string>
+    <string name="pinball_legend_armor_short">Броня ×3</string>
+    <string name="pinball_level_name_1">Призмовий візерунок</string>
+    <string name="pinball_level_name_2">Тихий двір</string>
+    <string name="pinball_level_name_3">Вузька арка</string>
+    <string name="pinball_level_name_4">Подвійний замок</string>
+    <string name="pinball_level_name_5">Лабіринт</string>
+    <string name="pinball_level_name_6">Тризубець</string>
+    <string name="pinball_level_name_7">Кільцеве ядро</string>
+    <string name="pinball_level_name_8">Подвійна цитадель</string>
 </resources>

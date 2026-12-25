@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Gratulacje, ukończono wszystkie 8 poziomów. Przyznano nagrodę %1$d punktów.</string>
     <string name="pinball_final_level_complete_description">Ostatni poziom ukończony! Możesz rozpocząć nową rundę od poziomu 1.</string>
     <string name="pinball_play_again_round">Zagraj ponownie</string>
+    <string name="pinball_mute">Wycisz</string>
+    <string name="pinball_unmute">Włącz dźwięk</string>
+    <string name="pinball_fast_forward">Tempo 1,8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Ruch · Spacja Start/Pauza · F Tempo</string>
+    <string name="pinball_legend_split_short">Podział +3</string>
+    <string name="pinball_legend_enlarge_short">Większa 12 s</string>
+    <string name="pinball_legend_bomb_short">Wybuch</string>
+    <string name="pinball_legend_armor_short">Pancerz ×3</string>
+    <string name="pinball_level_name_1">Pryzmat</string>
+    <string name="pinball_level_name_2">Cichy dziedziniec</string>
+    <string name="pinball_level_name_3">Wąski łuk</string>
+    <string name="pinball_level_name_4">Podwójny zamek</string>
+    <string name="pinball_level_name_5">Labirynt</string>
+    <string name="pinball_level_name_6">Skarbiec Trójzębu</string>
+    <string name="pinball_level_name_7">Rdzeń orbitalny</string>
+    <string name="pinball_level_name_8">Podwójna cytadela</string>
 </resources>

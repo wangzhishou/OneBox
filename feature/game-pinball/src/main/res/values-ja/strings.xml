@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">全8ステージをクリアし、%1$d ボーナスポイントを獲得しました。</string>
     <string name="pinball_final_level_complete_description">最終ステージを攻略！ステージ1から新しい周回を始められます。</string>
     <string name="pinball_play_again_round">もう一周プレイ</string>
+    <string name="pinball_mute">ミュート</string>
+    <string name="pinball_unmute">音をオン</string>
+    <string name="pinball_fast_forward">1.8倍速</string>
+    <string name="pinball_keyboard_hint">← → / A D 移動 · Space 発射/一時停止 · F 倍速</string>
+    <string name="pinball_legend_split_short">+3 分裂</string>
+    <string name="pinball_legend_enlarge_short">拡大 12秒</string>
+    <string name="pinball_legend_bomb_short">爆破</string>
+    <string name="pinball_legend_armor_short">3耐久装甲</string>
+    <string name="pinball_level_name_1">プリズム織錦</string>
+    <string name="pinball_level_name_2">静寂の中庭</string>
+    <string name="pinball_level_name_3">狭門のアーチ</string>
+    <string name="pinball_level_name_4">双錠の前室</string>
+    <string name="pinball_level_name_5">回廊の迷宮</string>
+    <string name="pinball_level_name_6">三叉の秘庫</string>
+    <string name="pinball_level_name_7">円環の要塞</string>
+    <string name="pinball_level_name_8">双城の終章</string>
 </resources>

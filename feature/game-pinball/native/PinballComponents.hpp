@@ -2,7 +2,10 @@
 
 #include <array>
 #include <cstdint>
+#include <vector>
 
+#include "onebox/core/Command.hpp"
+#include "onebox/core/Components.hpp"
 #include "onebox/core/Snapshot.hpp"
 #include "onebox/ecs/Registry.hpp"
 
@@ -16,7 +19,8 @@ inline constexpr float kEnlargeDurationSeconds = 12.0F;
 inline constexpr std::size_t kMaxClassicBalls = 48;
 inline constexpr std::size_t kMaxFirstLevelBalls = 72;
 inline constexpr std::size_t kMaxDenseBalls = 72;
-inline constexpr std::size_t kAimDotCount = 15;
+inline constexpr std::size_t kBallTrailPoints = 6;
+inline constexpr std::size_t kMaxDelayedAudioNotes = 24;
 
 inline constexpr float defaultBallRadiusForLevel(std::uint32_t level) {
     return level >= 4U ? kDenseBallRadius : kClassicBallRadius;
@@ -64,12 +68,39 @@ struct PinballPalette {
     std::array<float, 4> ball{0.16F, 0.24F, 0.48F, 1.0F};
     std::array<float, 4> enlargedBall{0.58F, 0.20F, 0.42F, 1.0F};
     std::array<float, 4> paddle{0.24F, 0.28F, 0.40F, 1.0F};
+    std::array<float, 4> surface{0.96F, 0.96F, 0.98F, 1.0F};
+    float isDarkTheme = 0.0F;
+};
+
+struct SimPinballParticle {
+    Vec2 position{};
+    Vec2 velocity{};
+    float size = 6.0F;
+    float rotation = 0.0F;
+    float angularVelocity = 0.0F;
+    float age = 0.0F;
+    float lifetime = 0.45F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float kind = 0.0F; // 0=glass shard diamond, 1=star spark
+};
+
+struct DelayedAudioNote {
+    float delaySeconds = 0.0F;
+    float frequency = 440.0F;
+    float amplitude = 0.12F;
+    float durationSeconds = 0.18F;
+    float endFrequency = 0.0F;
+    float pan = 0.0F;
+    AudioTimbre timbre = AudioTimbre::Bell;
+    bool active = false;
 };
 
 struct PinballState {
+    Entity sceneEntity = kInvalidEntity;
     Entity paddle = kInvalidEntity;
     Entity ball = kInvalidEntity;
-    std::array<Entity, kAimDotCount> aimDots{};
     Phase phase = Phase::Ready;
     Phase phaseBeforePause = Phase::Ready;
     std::uint32_t score = 0;
@@ -77,15 +108,53 @@ struct PinballState {
     std::uint32_t lives = 3;
     std::uint32_t level = 1;
     std::uint32_t remainingBricks = 0;
+    std::uint32_t totalBricks = 0;
     float paddleTargetX = 360.0F;
+    float paddleTilt = 0.0F;
+    float paddleDipY = 0.0F;
+    float paddleHitFlash = 0.0F;
+    float paddleHitOffset = 0.0F;
     float aimAngle = 0.0F;
     bool aimingActive = false;
     bool awaitingInitialStart = true;
+    bool soundMuted = false;
+    bool fastForward = false;
+    float visualTime = 0.0F;
+    float worldAgeSeconds = 0.0F;
+    float overlayDim = 0.0F;
+    float targetOverlayDim = 0.0F;
+    float winProgress = 0.0F;
     float comboSeconds = 0.0F;
+    float comboIntensity = 0.0F;
+    float dangerPulse = 0.0F;
     float stallSeconds = 0.0F;
     float audioCooldown = 0.0F;
+    float wallAudioCooldown = 0.0F;
+    float hapticCooldown = 0.0F;
     std::uint32_t hapticSequence = 0;
     float hapticStrength = 0.0F;
+    std::uint32_t lastComboMilestone = 0;
+
+    // 真实视口尺寸与安全区（供渲染与触摸反算共享唯一投影公式）
+    float viewportWidth = 720.0F;
+    float viewportHeight = 1280.0F;
+    float safeTopNorm = 0.10F;
+    float safeBottomNorm = 0.12F;
+
+    // 瞄准光束预览
+    float aimActive = 0.0F;
+    float aimHitX = 360.0F;
+    float aimHitY = 400.0F;
+    std::uint32_t aimSegmentCount = 0;
+    std::array<PinballAimSegment3D, Pinball3DScene::kMaxAimSegments> aimSegments{};
+
+    // 焦散涟漪、切面玻璃粒子与延迟琶音
+    std::uint32_t rippleCursor = 0;
+    std::array<PinballRipple3D, Pinball3DScene::kMaxRipples> ripples{};
+    std::vector<SimPinballParticle> particles;
+    std::array<DelayedAudioNote, kMaxDelayedAudioNotes> delayedNotes{};
+    std::uint32_t randomState = 0x51C3A7E1U;
+
     PinballPalette palette{};
     StateSnapshot lastPublishedSnapshot{};
     bool hasPublishedSnapshot = false;
@@ -94,6 +163,10 @@ struct PinballState {
 struct Ball {
     bool attached = true;
     float enlargeSeconds = 0.0F;
+    float flash = 0.0F;
+    float trailSampleAccum = 0.0F;
+    std::uint32_t trailCount = 0;
+    std::array<Vec2, kBallTrailPoints> trail{};
 };
 
 struct Brick {
@@ -102,6 +175,14 @@ struct Brick {
     std::uint32_t score = 100;
     BrickEffect effect = BrickEffect::Normal;
     std::uint8_t variant = 0;
+    Vec2 visualSize{38.0F, 34.0F};
+    float hitFlash = 0.0F;
+    float appearDelay = 0.0F;
+};
+
+struct BorderBlock {
+    Vec2 visualSize{38.0F, 34.0F};
+    float appearDelay = 0.0F;
 };
 
 struct Bumper {

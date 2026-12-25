@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Congratulazioni per aver completato tutti gli 8 livelli, sono stati assegnati %1$d punti come ricompensa.</string>
     <string name="pinball_final_level_complete_description">Livello finale completato! Puoi iniziare una nuova sfida dal livello 1.</string>
     <string name="pinball_play_again_round">Gioca un altro turno</string>
+    <string name="pinball_mute">Disattiva audio</string>
+    <string name="pinball_unmute">Attiva audio</string>
+    <string name="pinball_fast_forward">Velocità 1,8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Muovi · Spazio Lancia/Pausa · F Rapido</string>
+    <string name="pinball_legend_split_short">Dividi +3</string>
+    <string name="pinball_legend_enlarge_short">Grande 12s</string>
+    <string name="pinball_legend_bomb_short">Esplosione</string>
+    <string name="pinball_legend_armor_short">Corazza ×3</string>
+    <string name="pinball_level_name_1">Arazzo Prisma</string>
+    <string name="pinball_level_name_2">Cortile Quieto</string>
+    <string name="pinball_level_name_3">Arco Stretto</string>
+    <string name="pinball_level_name_4">Doppia Serratura</string>
+    <string name="pinball_level_name_5">Labirinto</string>
+    <string name="pinball_level_name_6">Caveau Tridente</string>
+    <string name="pinball_level_name_7">Nucleo Orbitale</string>
+    <string name="pinball_level_name_8">Doppia Cittadella</string>
 </resources>

@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">恭喜通關全部 8 關，已發放 %1$d 積分獎勵。</string>
     <string name="pinball_final_level_complete_description">終關已清空！可從第 1 關開啟新一輪挑戰。</string>
     <string name="pinball_play_again_round">再玩一輪</string>
+    <string name="pinball_mute">靜音</string>
+    <string name="pinball_unmute">開啟音效</string>
+    <string name="pinball_fast_forward">1.8× 加速</string>
+    <string name="pinball_keyboard_hint">← → / A D 移動 · 空白鍵 發射/暫停 · F 加速</string>
+    <string name="pinball_legend_split_short">+3 分裂</string>
+    <string name="pinball_legend_enlarge_short">變大 12 秒</string>
+    <string name="pinball_legend_bomb_short">連鎖引爆</string>
+    <string name="pinball_legend_armor_short">3 血裝甲</string>
+    <string name="pinball_level_name_1">織錦初鳴</string>
+    <string name="pinball_level_name_2">靜謐庭院</string>
+    <string name="pinball_level_name_3">緋紫拱門</string>
+    <string name="pinball_level_name_4">雙鎖前廳</string>
+    <string name="pinball_level_name_5">折廊迷宮</string>
+    <string name="pinball_level_name_6">三叉秘庫</string>
+    <string name="pinball_level_name_7">環形堡壘</string>
+    <string name="pinball_level_name_8">雙城終章</string>
 </resources>

@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">आपने सभी 8 लेवल पूरे कर लिए और %1$d बोनस पॉइंट जीते।</string>
     <string name="pinball_final_level_complete_description">अंतिम किला साफ हो गया! लेवल 1 से नया राउंड शुरू करें।</string>
     <string name="pinball_play_again_round">नया राउंड</string>
+    <string name="pinball_mute">ध्वनि बंद करें</string>
+    <string name="pinball_unmute">ध्वनि चालू करें</string>
+    <string name="pinball_fast_forward">1.8× गति</string>
+    <string name="pinball_keyboard_hint">← → / A D हिलाएँ · Space लॉन्च/पॉज़ · F गति</string>
+    <string name="pinball_legend_split_short">+3 विभाजन</string>
+    <string name="pinball_legend_enlarge_short">बड़ा 12 सेकंड</string>
+    <string name="pinball_legend_bomb_short">विस्फोट</string>
+    <string name="pinball_legend_armor_short">3-हिट कवच</string>
+    <string name="pinball_level_name_1">प्रिज़्म जाल</string>
+    <string name="pinball_level_name_2">शांत आँगन</string>
+    <string name="pinball_level_name_3">संकरा द्वार</string>
+    <string name="pinball_level_name_4">दोहरा ताला</string>
+    <string name="pinball_level_name_5">भूलभुलैया</string>
+    <string name="pinball_level_name_6">त्रिशूल कक्ष</string>
+    <string name="pinball_level_name_7">वृत्त दुर्ग</string>
+    <string name="pinball_level_name_8">युगल गढ़</string>
 </resources>

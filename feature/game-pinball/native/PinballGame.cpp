@@ -65,6 +65,12 @@ std::array<float, 4> readColor(const Command& command, std::size_t offset) {
     };
 }
 
+float computeAppearDelay(Vec2 position) {
+    const float dx = std::abs(position.x - 360.0F) / 360.0F;
+    const float dy = std::clamp((position.y - kPlayfieldTopY) / 760.0F, 0.0F, 1.0F);
+    return (dx * 0.12F + dy * 0.16F);
+}
+
 Entity addWallCollider(
     EngineContext& context,
     Vec2 position,
@@ -96,12 +102,7 @@ void addBorderVisual(
     transform.position = position;
     transform.rotation = rotation;
     registry.add<BorderTag>(border);
-    auto& render = registry.add<GlowRender>(border);
-    render.shape = SdfShape::RoundedBox;
-    render.size = size;
-    render.color = state(context)->palette.border;
-    render.accentColor = state(context)->palette.borderInk;
-    render.emissive = 0.0F;
+    registry.add<BorderBlock>(border) = BorderBlock{size, computeAppearDelay(position)};
 }
 
 void addBorderBlock(
@@ -132,18 +133,18 @@ void addBrick(
     collider.halfSize = size * 0.5F;
     collider.restitution = 0.98F;
     collider.layer = 4;
-    const Brick brickData{hitPoints, hitPoints, score, effect, variant};
-    registry.add<Brick>(brickEntity) = brickData;
-    const BrickVisual visual = resolveBrickVisual(gameState->palette, brickData, gameState->level);
-    auto& render = registry.add<GlowRender>(brickEntity);
-    render.shape = resolveBrickShape(brickData);
-    render.size = size;
-    render.color = visual.color;
-    render.accentColor = visual.accentColor;
-    render.emissive = (effect == BrickEffect::Split || effect == BrickEffect::Armor || effect == BrickEffect::Bomb || effect == BrickEffect::Enlarge)
-        ? 0.04F
-        : 0.0F;
+    registry.add<Brick>(brickEntity) = Brick{
+        hitPoints,
+        hitPoints,
+        score,
+        effect,
+        variant,
+        size,
+        0.0F,
+        computeAppearDelay(position),
+    };
     ++gameState->remainingBricks;
+    ++gameState->totalBricks;
 }
 
 Vec2 denseCellCenter(int row, int col) {
@@ -182,7 +183,6 @@ void setCellIfBreakable(DenseGrid& grid, int row, int col, DenseCell value) {
 void instantiateDenseGrid(EngineContext& context, const DenseGrid& grid) {
     std::array<std::array<bool, kDenseCols>, kDenseRows> wallColliderAssigned{};
 
-    // 1. Spawn visual border tiles & breakable micro-bricks
     for (int r = 0; r < kDenseRows; ++r) {
         for (int c = 0; c < kDenseCols; ++c) {
             const DenseCell cell = grid[static_cast<std::size_t>(r)][static_cast<std::size_t>(c)];
@@ -221,7 +221,6 @@ void instantiateDenseGrid(EngineContext& context, const DenseGrid& grid) {
         }
     }
 
-    // 2. Merge contiguous horizontal wall runs (len >= 2) into smooth seam-free BoxColliders
     constexpr float wallHalfThicknessX = 9.0F;
     constexpr float wallHalfThicknessY = 7.5F;
     for (int r = 0; r < kDenseRows; ++r) {
@@ -253,7 +252,6 @@ void instantiateDenseGrid(EngineContext& context, const DenseGrid& grid) {
         }
     }
 
-    // 3. Merge remaining unassigned vertical wall runs into smooth vertical BoxColliders
     for (int c = 0; c < kDenseCols; ++c) {
         int r = 0;
         while (r < kDenseRows) {
@@ -285,7 +283,7 @@ void instantiateDenseGrid(EngineContext& context, const DenseGrid& grid) {
     }
 }
 
-// Level 1: Super-satisfying open 24x24 (576 bricks) cascade with abundant Split & Bomb bricks
+// 第 1 关：织锦初鸣（视觉降噪后的 24×24 几何琉璃织锦 + 44 枚对称脉冲分裂核心，5 秒即可引爆 72 球风暴）
 void buildFirstLevel(EngineContext& context) {
     constexpr int rows = 24;
     constexpr int cols = 24;
@@ -295,16 +293,55 @@ void buildFirstLevel(EngineContext& context) {
     constexpr float originY = 148.0F;
     constexpr Vec2 brickSize{24.6F, 20.6F};
 
+    // 44 枚策略分布的 +3 分裂棱晶：菱形花瓣星座 + 底部迎击带（兼顾第一眼高级洁净与爽快连爆）
+    constexpr std::array<std::array<int, 2>, 44> splitCells{{
+        // 底部开局引爆点
+        {{23, 7}}, {{23, 11}}, {{23, 12}}, {{23, 16}},
+        {{21, 4}}, {{21, 9}}, {{21, 14}}, {{21, 19}},
+        {{19, 6}}, {{19, 11}}, {{19, 12}}, {{19, 17}},
+        // 下半区钻石翼
+        {{16, 3}}, {{16, 8}}, {{16, 15}}, {{16, 20}},
+        {{14, 6}}, {{14, 10}}, {{14, 13}}, {{14, 17}},
+        // 中央核心花瓣
+        {{11, 4}}, {{11, 8}}, {{11, 11}}, {{11, 12}}, {{11, 15}}, {{11, 19}},
+        {{9, 6}}, {{9, 10}}, {{9, 13}}, {{9, 17}},
+        // 上半区扩散阵
+        {{7, 3}}, {{7, 8}}, {{7, 15}}, {{7, 20}},
+        {{5, 7}}, {{5, 11}}, {{5, 12}}, {{5, 16}},
+        {{3, 4}}, {{3, 9}}, {{3, 14}}, {{3, 19}},
+        {{1, 11}}, {{1, 12}},
+    }};
+    constexpr std::array<std::array<int, 2>, 12> enlargeCells{{
+        {{18, 2}}, {{18, 10}}, {{18, 13}}, {{18, 21}},
+        {{12, 6}}, {{12, 17}},
+        {{8, 2}}, {{8, 11}}, {{8, 12}}, {{8, 21}},
+        {{4, 6}}, {{4, 17}},
+    }};
+    constexpr std::array<std::array<int, 2>, 8> bombCells{{
+        {{15, 11}}, {{15, 12}},
+        {{13, 4}}, {{13, 19}},
+        {{6, 4}}, {{6, 19}},
+        {{6, 11}}, {{6, 12}},
+    }};
+
     for (int row = 0; row < rows; ++row) {
         for (int col = 0; col < cols; ++col) {
             const Vec2 position{originX + col * pitchX, originY + row * pitchY};
-            const std::uint8_t variant = static_cast<std::uint8_t>(((row / 4) + (col / 6)) % 3);
+            // 对称菱形水波纹三阶色彩织锦
+            const float dist = std::abs(static_cast<float>(row) - 11.5F) + std::abs(static_cast<float>(col) - 11.5F);
+            const std::uint8_t variant = static_cast<std::uint8_t>(static_cast<int>(dist / 4.2F) % 3);
+
             BrickEffect effect = BrickEffect::Normal;
-            if ((row == 5 || row == 14) && (col == 4 || col == 11 || col == 12 || col == 19)) {
+            auto matches = [row, col](const auto& list) {
+                return std::any_of(list.begin(), list.end(), [row, col](const auto& cell) {
+                    return cell[0] == row && cell[1] == col;
+                });
+            };
+            if (matches(bombCells)) {
                 effect = BrickEffect::Bomb;
-            } else if (row == 8 || row == 17) {
+            } else if (matches(enlargeCells)) {
                 effect = BrickEffect::Enlarge;
-            } else if (((row + col) % 2 == 0) || (row >= 19 && (col % 3 == 0))) {
+            } else if (matches(splitCells)) {
                 effect = BrickEffect::Split;
             }
             const std::uint32_t score = effect == BrickEffect::Bomb ? 160 : (effect == BrickEffect::Normal ? 80 : 120);
@@ -351,7 +388,7 @@ void buildEnclosedLevel(EngineContext& context, bool narrowEntrance) {
             if (row == 13 && column >= 5 && column <= 10) continue;
             if (row == 14 && column >= 4 && column <= 11) continue;
 
-            BrickEffect effect = row == 5 ? BrickEffect::Enlarge : BrickEffect::Normal;
+            BrickEffect effect = row == 5 && (column % 3 == 1) ? BrickEffect::Enlarge : BrickEffect::Normal;
             const bool isSplit = std::any_of(
                 splitPositions.begin(),
                 splitPositions.end(),
@@ -384,7 +421,6 @@ void buildEnclosedLevel(EngineContext& context, bool narrowEntrance) {
     }
 }
 
-// Level 4: Twin-Lock Antechamber
 void buildLevel4TwinLock(EngineContext& context) {
     DenseGrid g{};
     frameOuterBorder(g);
@@ -436,7 +472,6 @@ void buildLevel4TwinLock(EngineContext& context) {
     instantiateDenseGrid(context, g);
 }
 
-// Level 5: 3-Layer Staggered Chicane Labyrinth
 void buildLevel5Labyrinth(EngineContext& context) {
     DenseGrid g{};
     frameOuterBorder(g);
@@ -496,7 +531,6 @@ void buildLevel5Labyrinth(EngineContext& context) {
     instantiateDenseGrid(context, g);
 }
 
-// Level 6: Trident Decoy Vault
 void buildLevel6Trident(EngineContext& context) {
     DenseGrid g{};
     frameOuterBorder(g);
@@ -567,7 +601,6 @@ void buildLevel6Trident(EngineContext& context) {
     instantiateDenseGrid(context, g);
 }
 
-// Level 7: Circular Core Fortress
 void buildLevel7CircularFortress(EngineContext& context) {
     for (int c = 0; c < kDenseCols; ++c) {
         addBorderVisual(context, {kDenseOriginX + c * kDensePitchX, kDenseOriginY}, kDenseBorderVisualSize);
@@ -663,7 +696,6 @@ void buildLevel7CircularFortress(EngineContext& context) {
     }
 }
 
-// Level 8: Twin-Citadel Grand Finale
 void buildLevel8Citadel(EngineContext& context) {
     DenseGrid g{};
     frameOuterBorder(g);
@@ -774,6 +806,7 @@ const PinballRegistrar registrar;
 }  // namespace
 
 void PinballGame::onAttach(EngineContext& context) {
+    context.audioEnabled = true;
     context.grid().configure({kWorldWidth, kWorldHeight}, 36.0F);
     context.gravity = {0.0F, 14.0F};
     context.events().subscribe<PaddleControlTag>();
@@ -791,6 +824,7 @@ void PinballGame::onAttach(EngineContext& context) {
     context.systems().addPostPhysics(pentatonicAudioSystem);
     context.systems().addPostPhysics(hapticsSystem);
     context.systems().addPostPhysics(cameraSystem);
+    context.systems().addPostPhysics(renderSceneSystem);
     context.systems().addPostPhysics(snapshotSystem);
 }
 
@@ -798,20 +832,18 @@ void PinballGame::onStart(EngineContext& context) {
     buildWorld(context, 0, 3, 1, /*awaitingInitialStart=*/true);
 }
 
-void PinballGame::updateAimFromPointer(EngineContext& context, float normalizedX, float normalizedY) {
+void PinballGame::updateAimFromWorld(EngineContext& context, float worldX, float worldY) {
     auto* gameState = state(context);
     if (!gameState) return;
     const auto* paddleCollider = context.registry().get<BoxCollider>(gameState->paddle);
     const float margin = (paddleCollider ? paddleCollider->halfSize.x : 72.0F) + 10.0F;
-    const float worldX = std::clamp(normalizedX, 0.0F, 1.0F) * kWorldWidth;
-    const float worldY = std::clamp(normalizedY, 0.0F, 1.0F) * kWorldHeight;
 
-    if (gameState->phase != Phase::Ready || gameState->awaitingInitialStart) {
+    if (gameState->phase != Phase::Ready) {
         gameState->paddleTargetX = std::clamp(worldX, margin, kWorldWidth - margin);
         return;
     }
 
-    if (worldY >= kPaddleY - 82.0F) {
+    if (worldY >= kPaddleY - 88.0F) {
         gameState->paddleTargetX = std::clamp(worldX, margin, kWorldWidth - margin);
     } else {
         const auto* ballTransform = context.registry().get<Transform>(gameState->ball);
@@ -820,15 +852,49 @@ void PinballGame::updateAimFromPointer(EngineContext& context, float normalizedX
             : Vec2{gameState->paddleTargetX, kPaddleY - 26.0F};
         const float dx = worldX - origin.x;
         const float dy = std::min(-36.0F, worldY - origin.y);
-        float angle = std::clamp(std::atan2(dx, -dy), -1.02F, 1.02F);
-        if (std::abs(angle) < 0.032F) angle = 0.0F;
+        float angle = std::clamp(std::atan2(dx, -dy), -1.04F, 1.04F);
+        if (std::abs(angle) < 0.028F) angle = 0.0F;
         gameState->aimAngle = angle;
+    }
+}
+
+void PinballGame::handleWorldPointer(EngineContext& context, std::uint32_t action, float worldX, float worldY) {
+    auto* gameState = state(context);
+    if (!gameState) return;
+    if (action == 0U) { // Down
+        // 顶部顶栏区域不触发舞台瞄准与误射
+        if (worldY < kPlayfieldTopY - 24.0F) {
+            gameState->aimingActive = false;
+            return;
+        }
+        if (gameState->phase == Phase::Ready) {
+            if (worldY < kPaddleY - 88.0F) {
+                gameState->awaitingInitialStart = false;
+                gameState->aimingActive = true;
+            } else {
+                gameState->aimingActive = false;
+            }
+        }
+        updateAimFromWorld(context, worldX, worldY);
+    } else if (action == 1U) { // Move
+        if (worldY < kPlayfieldTopY - 24.0F) return;
+        if (gameState->phase == Phase::Ready && worldY < kPaddleY - 88.0F) {
+            gameState->awaitingInitialStart = false;
+            gameState->aimingActive = true;
+        }
+        updateAimFromWorld(context, worldX, worldY);
+    } else if (action == 2U) { // Up
+        if (gameState->phase == Phase::Ready && gameState->aimingActive) {
+            gameState->aimingActive = false;
+            launch(context);
+        }
     }
 }
 
 void PinballGame::onCommand(EngineContext& context, const Command& command) {
     auto* gameState = state(context);
     if (!gameState) return;
+
     if (command.type == kGameCommandTheme) {
         if (command.payloadSize >= 64U) {
             gameState->palette.border = readColor(command, 0);
@@ -851,6 +917,70 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
         }
         return;
     }
+
+    if (command.type == kGameCommandSurfaceTheme) {
+        if (command.payloadSize >= 8U) {
+            gameState->palette.surface = readColor(command, 0);
+            gameState->palette.isDarkTheme = readFloat(command, 4);
+            applyPalette(context);
+        }
+        return;
+    }
+
+    if (command.type == kGameCommandViewport) {
+        if (command.payloadSize >= 16U) {
+            gameState->viewportWidth = std::max(1.0F, readFloat(command, 0));
+            gameState->viewportHeight = std::max(1.0F, readFloat(command, 4));
+            gameState->safeTopNorm = std::clamp(readFloat(command, 8), 0.0F, 0.35F);
+            gameState->safeBottomNorm = std::clamp(readFloat(command, 12), 0.0F, 0.35F);
+        }
+        return;
+    }
+
+    if (command.type == kGameCommandMute) {
+        if (command.payloadSize >= 4U) {
+            gameState->soundMuted = readUnsignedInt(command, 0) != 0U;
+            if (gameState->soundMuted) fadeAudio(context);
+        }
+        return;
+    }
+
+    if (command.type == kGameCommandOverlayDim) {
+        if (command.payloadSize >= 4U) {
+            gameState->targetOverlayDim = std::clamp(readFloat(command, 0), 0.0F, 1.0F);
+        }
+        return;
+    }
+
+    if (command.type == kGameCommandFastForward) {
+        if (command.payloadSize >= 4U) {
+            gameState->fastForward = readUnsignedInt(command, 0) != 0U;
+        }
+        return;
+    }
+
+    if (command.type == kGameCommandPointerPx) {
+        if (command.payloadSize >= 12U) {
+            const std::uint32_t action = readUnsignedInt(command, 0);
+            const float pxX = readFloat(command, 4);
+            const float pxY = readFloat(command, 8);
+            const Vec2 world = screenPxToWorld(*gameState, pxX, pxY);
+            handleWorldPointer(context, action, world.x, world.y);
+        }
+        return;
+    }
+
+    if (command.type == kGameCommandPaddleNudge) {
+        if (command.payloadSize >= 4U && gameState->phase != Phase::Paused &&
+            gameState->phase != Phase::GameOver && gameState->phase != Phase::LevelComplete) {
+            const float deltaWorldX = readFloat(command, 0);
+            const auto* paddleCollider = context.registry().get<BoxCollider>(gameState->paddle);
+            const float margin = (paddleCollider ? paddleCollider->halfSize.x : 72.0F) + 10.0F;
+            gameState->paddleTargetX = std::clamp(gameState->paddleTargetX + deltaWorldX, margin, kWorldWidth - margin);
+        }
+        return;
+    }
+
     if (command.type == kGameCommandSelectLevel) {
         if (gameState->phase != Phase::Playing) {
             const auto level = std::clamp(readUnsignedInt(command, 0), 1U, kMaxSelectableLevel);
@@ -858,10 +988,12 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
         }
         return;
     }
+
     if (command.type == kGameCommandRevive) {
         if (gameState->phase == Phase::GameOver) {
             gameState->lives = 3U;
             gameState->awaitingInitialStart = false;
+            gameState->fastForward = false;
             resetBall(context);
             if (gameState->level <= 3U) {
                 launch(context);
@@ -871,39 +1003,28 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
     }
 
     const auto type = static_cast<CommonCommand>(command.type);
-    if (type == CommonCommand::PointerDown) {
+    if (type == CommonCommand::PointerDown || type == CommonCommand::PointerMove || type == CommonCommand::PointerUp) {
         const float nx = readFloat(command, 0);
         const float ny = readFloat(command, sizeof(float));
-        if (gameState->phase == Phase::Ready && !gameState->awaitingInitialStart) {
-            gameState->aimingActive = true;
-        }
-        updateAimFromPointer(context, nx, ny);
+        const Vec2 world = screenPxToWorld(*gameState, nx * gameState->viewportWidth, ny * gameState->viewportHeight);
+        const std::uint32_t action = type == CommonCommand::PointerDown ? 0U : (type == CommonCommand::PointerMove ? 1U : 2U);
+        handleWorldPointer(context, action, world.x, world.y);
         return;
     }
-    if (type == CommonCommand::PointerMove) {
-        const float nx = readFloat(command, 0);
-        const float ny = readFloat(command, sizeof(float));
-        updateAimFromPointer(context, nx, ny);
-        return;
-    }
-    if (type == CommonCommand::PointerUp) {
-        if (gameState->phase == Phase::Ready && !gameState->awaitingInitialStart && gameState->aimingActive) {
-            gameState->aimingActive = false;
-            launch(context);
-        }
-        return;
-    }
+
     if (type == CommonCommand::Pause) {
         if (gameState->phase == Phase::Playing || (gameState->phase == Phase::Ready && !gameState->awaitingInitialStart)) {
             gameState->phaseBeforePause = gameState->phase;
             gameState->phase = Phase::Paused;
             gameState->aimingActive = false;
+            fadeAudio(context);
             for (const Entity entity : context.registry().pool<Ball>().entities()) {
                 if (auto* body = context.registry().get<RigidBody>(entity)) body->dynamic = false;
             }
         }
         return;
     }
+
     if (type == CommonCommand::Resume) {
         if (gameState->phase == Phase::Paused) {
             gameState->phase = gameState->phaseBeforePause;
@@ -915,10 +1036,12 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
         }
         return;
     }
+
     if (type == CommonCommand::Reset) {
         buildWorld(context, 0, 3, gameState->level, /*awaitingInitialStart=*/false);
         return;
     }
+
     if (command.type != kGameCommandLaunch) return;
 
     if (gameState->phase == Phase::GameOver) {
@@ -939,18 +1062,13 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
         return;
     }
     if (gameState->phase == Phase::Ready) {
-        if (gameState->awaitingInitialStart) {
-            gameState->awaitingInitialStart = false;
-            if (gameState->level <= 3U) {
-                launch(context);
-            }
-        } else {
-            launch(context);
-        }
+        gameState->awaitingInitialStart = false;
+        launch(context);
     }
 }
 
 void PinballGame::onDetach(EngineContext& context) {
+    fadeAudio(context);
     context.registry().clear();
     context.events().clear();
 }
@@ -963,21 +1081,55 @@ void PinballGame::buildWorld(
     bool awaitingInitialStart
 ) {
     PinballPalette palette;
-    if (const auto* current = state(context)) palette = current->palette;
+    bool soundMuted = false;
+    float viewportW = 720.0F;
+    float viewportH = 1280.0F;
+    float safeTop = 0.10F;
+    float safeBottom = 0.12F;
+    float visualTime = 0.0F;
+    float overlayDim = 0.0F;
+    float targetOverlayDim = 0.0F;
+    if (const auto* current = state(context)) {
+        palette = current->palette;
+        soundMuted = current->soundMuted;
+        viewportW = current->viewportWidth;
+        viewportH = current->viewportHeight;
+        safeTop = current->safeTopNorm;
+        safeBottom = current->safeBottomNorm;
+        visualTime = current->visualTime;
+        overlayDim = current->overlayDim;
+        targetOverlayDim = current->targetOverlayDim;
+    }
+
     auto& registry = context.registry();
     registry.clear();
     context.events().clear();
 
     const Entity stateEntity = registry.create();
     auto& gameState = registry.add<PinballState>(stateEntity);
+    gameState.sceneEntity = stateEntity;
     gameState.score = score;
     gameState.lives = lives;
     gameState.level = level;
     gameState.palette = palette;
+    gameState.soundMuted = soundMuted;
+    gameState.viewportWidth = viewportW;
+    gameState.viewportHeight = viewportH;
+    gameState.safeTopNorm = safeTop;
+    gameState.safeBottomNorm = safeBottom;
+    gameState.visualTime = visualTime;
+    gameState.overlayDim = overlayDim;
+    gameState.targetOverlayDim = targetOverlayDim;
     gameState.awaitingInitialStart = awaitingInitialStart;
     gameState.paddleTargetX = initialPaddleXForLevel(level);
     gameState.aimAngle = initialAimAngleForLevel(level);
+    for (auto& rip : gameState.ripples) rip.ageSeconds = -1.0F;
     registry.add<Camera2D>(stateEntity);
+    auto& scene = registry.add<Pinball3DScene>(stateEntity);
+    scene.bricks.reserve(1100U);
+    scene.balls.reserve(80U);
+    scene.trails.reserve(240U);
+    scene.particles.reserve(240U);
 
     addWallCollider(context, {-4.0F, 640.0F}, {8.0F, 648.0F});
     addWallCollider(context, {724.0F, 640.0F}, {8.0F, 648.0F});
@@ -999,30 +1151,10 @@ void PinballGame::buildWorld(
     registry.add<RigidBody>(paddle);
     registry.add<Velocity>(paddle);
     auto& paddleCollider = registry.add<BoxCollider>(paddle);
-    paddleCollider.halfSize = {paddleWidth * 0.5F, 10.0F};
+    paddleCollider.halfSize = {paddleWidth * 0.5F, 10.5F};
     paddleCollider.restitution = 1.0F;
     paddleCollider.layer = 16;
     registry.add<PaddleTag>(paddle);
-    auto& paddleRender = registry.add<GlowRender>(paddle);
-    paddleRender.shape = SdfShape::RoundedBox;
-    paddleRender.size = {paddleWidth, 20.0F};
-    paddleRender.color = gameState.palette.paddle;
-    paddleRender.accentColor = gameState.palette.onSecondaryContainer;
-    paddleRender.emissive = 0.06F;
-    paddleRender.sphericalShading = 1.0F;
-
-    for (std::size_t i = 0; i < gameState.aimDots.size(); ++i) {
-        const Entity dotEntity = registry.create();
-        registry.add<Transform>(dotEntity).position = {gameState.paddleTargetX, kPaddleY - 40.0F};
-        auto& dotRender = registry.add<GlowRender>(dotEntity);
-        dotRender.shape = SdfShape::Circle;
-        dotRender.size = {6.0F, 6.0F};
-        dotRender.color = gameState.palette.ball;
-        dotRender.color[3] = 0.0F;
-        dotRender.accentColor = gameState.palette.onPrimaryContainer;
-        dotRender.emissive = 0.08F;
-        gameState.aimDots[i] = dotEntity;
-    }
 
     const float restOffset = defaultBallRadiusForLevel(level) + 16.0F;
     gameState.paddle = paddle;
@@ -1037,21 +1169,37 @@ void PinballGame::launch(EngineContext& context) {
     gameState->awaitingInitialStart = false;
     gameState->aimingActive = false;
     gameState->stallSeconds = 0.0F;
+    gameState->paddleHitFlash = 0.72F;
+    gameState->paddleHitOffset = 0.0F;
+    gameState->paddleDipY = 3.2F;
+
     auto* ball = context.registry().get<Ball>(gameState->ball);
     auto* body = context.registry().get<RigidBody>(gameState->ball);
     auto* velocity = context.registry().get<Velocity>(gameState->ball);
-    if (ball) ball->attached = false;
+    const auto* ballTransform = context.registry().get<Transform>(gameState->ball);
+    if (ball) {
+        ball->attached = false;
+        ball->flash = 0.9F;
+    }
     if (body) body->dynamic = true;
     if (velocity) {
         float angle = gameState->aimAngle;
-        if (gameState->level <= 2U && std::abs(angle) < 0.01F) {
-            angle = gameState->paddleTargetX < kWorldWidth * 0.5F ? 0.28F : -0.28F;
+        if (gameState->level == 1U && std::abs(angle) < 0.01F) {
+            angle = gameState->paddleTargetX < kWorldWidth * 0.5F ? 0.06F : -0.06F;
+        } else if (gameState->level == 2U && std::abs(angle) < 0.01F) {
+            angle = gameState->paddleTargetX < kWorldWidth * 0.5F ? 0.24F : -0.24F;
         }
         const Vec2 dir{std::sin(angle), -std::cos(angle)};
-        const float speed = 560.0F + std::min(gameState->level, 10U) * 20.0F;
+        const float speed = (560.0F + std::min(gameState->level, 10U) * 20.0F)
+            * (gameState->fastForward ? 1.75F : 1.0F);
         velocity->value = normalized(dir) * speed;
     }
-    context.audioEvents().push({392.0F, 0.18F, 0.16F});
+    const Vec2 origin = ballTransform ? ballTransform->position : Vec2{gameState->paddleTargetX, kPaddleY - 26.0F};
+    addRipple(*gameState, origin, 3.0F);
+    pushAudio(context, 329.63F, 0.14F, 0.16F, AudioTimbre::Bell, origin.x, 493.88F);
+    pushAudio(context, 1680.0F, 0.05F, 0.045F, AudioTimbre::Tick, origin.x);
+    ++gameState->hapticSequence;
+    gameState->hapticStrength = 0.28F;
 }
 
 }  // namespace onebox::pinball

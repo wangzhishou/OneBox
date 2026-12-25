@@ -107,6 +107,12 @@ void Survive3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawSurvive3D(scenes.front());
 }
 
+void Pinball3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Pinball3DScene>();
+    if (scenes.empty()) return;
+    backend.drawPinball3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

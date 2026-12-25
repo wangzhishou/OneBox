@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">8 bölümün tamamını geçtin ve %1$d bonus puan kazandın.</string>
     <string name="pinball_final_level_complete_description">Son kale temizlendi! 1. bölümden yeni bir tura başla.</string>
     <string name="pinball_play_again_round">Yeni tur</string>
+    <string name="pinball_mute">Sesi kapat</string>
+    <string name="pinball_unmute">Sesi aç</string>
+    <string name="pinball_fast_forward">1,8× Hız</string>
+    <string name="pinball_keyboard_hint">← → / A D Hareket · Boşluk Başlat/Duraklat · F Hız</string>
+    <string name="pinball_legend_split_short">+3 Bölünme</string>
+    <string name="pinball_legend_enlarge_short">Büyüt 12 sn</string>
+    <string name="pinball_legend_bomb_short">Patlama</string>
+    <string name="pinball_legend_armor_short">3 Vuruş Zırh</string>
+    <string name="pinball_level_name_1">Prizma Dokusu</string>
+    <string name="pinball_level_name_2">Sakin Avlu</string>
+    <string name="pinball_level_name_3">Dar Kemer</string>
+    <string name="pinball_level_name_4">Çift Kilit</string>
+    <string name="pinball_level_name_5">Labirent</string>
+    <string name="pinball_level_name_6">Üçlü Mahzen</string>
+    <string name="pinball_level_name_7">Halka Çekirdek</string>
+    <string name="pinball_level_name_8">İkiz Kale</string>
 </resources>

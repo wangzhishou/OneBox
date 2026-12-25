@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Natapos mo ang lahat ng 8 level at nanalo ng %1$d bonus puntos.</string>
     <string name="pinball_final_level_complete_description">Malinis na ang huling kuta! Magsimula ng bagong round sa level 1.</string>
     <string name="pinball_play_again_round">Bagong round</string>
+    <string name="pinball_mute">I-mute</string>
+    <string name="pinball_unmute">I-unmute</string>
+    <string name="pinball_fast_forward">1.8× Bilis</string>
+    <string name="pinball_keyboard_hint">← → / A D Galaw · Space Tira/Pause · F Bilis</string>
+    <string name="pinball_legend_split_short">+3 Hati</string>
+    <string name="pinball_legend_enlarge_short">Laki 12s</string>
+    <string name="pinball_legend_bomb_short">Sabog</string>
+    <string name="pinball_legend_armor_short">3-Hit Baluti</string>
+    <string name="pinball_level_name_1">Habing Prisma</string>
+    <string name="pinball_level_name_2">Tahimik na Looban</string>
+    <string name="pinball_level_name_3">Makitid na Arko</string>
+    <string name="pinball_level_name_4">Dobleng Kandado</string>
+    <string name="pinball_level_name_5">Labirinto</string>
+    <string name="pinball_level_name_6">Silid ng Tridente</string>
+    <string name="pinball_level_name_7">Bilog na Kuta</string>
+    <string name="pinball_level_name_8">Kambal na Kuta</string>
 </resources>

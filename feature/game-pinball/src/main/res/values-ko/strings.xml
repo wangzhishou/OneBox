@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">8개 스테이지를 모두 클리어해 %1$d 보너스 포인트를 받았습니다.</string>
     <string name="pinball_final_level_complete_description">마지막 스테이지를 돌파했습니다! 1스테이지부터 새 회차를 시작해 보세요.</string>
     <string name="pinball_play_again_round">새 회차 시작</string>
+    <string name="pinball_mute">음소거</string>
+    <string name="pinball_unmute">소리 켜기</string>
+    <string name="pinball_fast_forward">1.8× 배속</string>
+    <string name="pinball_keyboard_hint">← → / A D 이동 · Space 발사/일시정지 · F 배속</string>
+    <string name="pinball_legend_split_short">+3 분열</string>
+    <string name="pinball_legend_enlarge_short">확대 12초</string>
+    <string name="pinball_legend_bomb_short">폭발</string>
+    <string name="pinball_legend_armor_short">3회 장갑</string>
+    <string name="pinball_level_name_1">프리즘 태피스트리</string>
+    <string name="pinball_level_name_2">고요한 안뜰</string>
+    <string name="pinball_level_name_3">좁은 아치</string>
+    <string name="pinball_level_name_4">이중 자물쇠 홀</string>
+    <string name="pinball_level_name_5">회랑 미궁</string>
+    <string name="pinball_level_name_6">삼지창 금고</string>
+    <string name="pinball_level_name_7">원형 요새</string>
+    <string name="pinball_level_name_8">쌍성 종장</string>
 </resources>

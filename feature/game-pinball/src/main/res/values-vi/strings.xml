@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">Bạn đã vượt trọn 8 màn và nhận thưởng %1$d điểm.</string>
     <string name="pinball_final_level_complete_description">Đã phá sạch pháo đài cuối! Bắt đầu lượt mới từ màn 1.</string>
     <string name="pinball_play_again_round">Chơi lượt mới</string>
+    <string name="pinball_mute">Tắt tiếng</string>
+    <string name="pinball_unmute">Bật tiếng</string>
+    <string name="pinball_fast_forward">Tốc độ 1.8×</string>
+    <string name="pinball_keyboard_hint">← → / A D Di chuyển · Space Bắn/Tạm dừng · F Nhanh</string>
+    <string name="pinball_legend_split_short">Tách +3</string>
+    <string name="pinball_legend_enlarge_short">Phóng to 12s</string>
+    <string name="pinball_legend_bomb_short">Nổ lan</string>
+    <string name="pinball_legend_armor_short">Giáp 3 lần</string>
+    <string name="pinball_level_name_1">Lăng Kính</string>
+    <string name="pinball_level_name_2">Sân Tĩnh Lặng</string>
+    <string name="pinball_level_name_3">Cổng Hẹp</string>
+    <string name="pinball_level_name_4">Sảnh Khóa Đôi</string>
+    <string name="pinball_level_name_5">Mê Cung</string>
+    <string name="pinball_level_name_6">Kho Đinh Ba</string>
+    <string name="pinball_level_name_7">Lõi Vòng Tròn</string>
+    <string name="pinball_level_name_8">Thành Đôi</string>
 </resources>

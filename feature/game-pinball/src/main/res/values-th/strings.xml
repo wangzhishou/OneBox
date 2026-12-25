@@ -42,4 +42,20 @@
     <string name="pinball_all_levels_reward_description">ยินดีด้วยที่ผ่านครบทั้ง 8 ด่าน ได้รับรางวัล %1$d คะแนนแล้ว</string>
     <string name="pinball_final_level_complete_description">ด่านสุดท้ายเคลียร์แล้ว! เริ่มรอบใหม่ได้จากด่าน 1</string>
     <string name="pinball_play_again_round">เล่นอีกรอบ</string>
+    <string name="pinball_mute">ปิดเสียง</string>
+    <string name="pinball_unmute">เปิดเสียง</string>
+    <string name="pinball_fast_forward">เร่ง 1.8×</string>
+    <string name="pinball_keyboard_hint">← → / A D เลื่อน · Space ยิง/พัก · F เร่ง</string>
+    <string name="pinball_legend_split_short">แตกตัว +3</string>
+    <string name="pinball_legend_enlarge_short">ขยาย 12 วิ</string>
+    <string name="pinball_legend_bomb_short">ระเบิด</string>
+    <string name="pinball_legend_armor_short">เกราะ 3 ครั้ง</string>
+    <string name="pinball_level_name_1">ลายปริซึม</string>
+    <string name="pinball_level_name_2">ลานสงบ</string>
+    <string name="pinball_level_name_3">ซุ้มประตูแคบ</string>
+    <string name="pinball_level_name_4">โถงล็อกคู่</string>
+    <string name="pinball_level_name_5">เขาวงกต</string>
+    <string name="pinball_level_name_6">ห้องลับสามง่าม</string>
+    <string name="pinball_level_name_7">ป้อมวงแหวน</string>
+    <string name="pinball_level_name_8">ปราการคู่</string>
 </resources>
