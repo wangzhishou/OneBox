@@ -772,4 +772,51 @@ struct Survive3DScene {
     std::vector<SurviveParticle3D> particles;
 };
 
+struct NoiseTerrainVertex {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float nx = 0.0F;
+    float ny = 1.0F;
+    float nz = 0.0F;
+    float height = 0.0F;
+    float u = 0.0F;
+    float v = 0.0F;
+};
+
+struct NoiseTerrainMote {
+    float x = 0.0F;
+    float y = 0.0F;
+    float z = 0.0F;
+    float size = 0.03F;
+    float alpha = 0.4F;
+    float phase = 0.0F;
+};
+
+struct NoiseTerrain3DScene {
+    static constexpr int kGridSize = 128;
+    static constexpr std::size_t kMaxMotes = 32;
+
+    Vec3 cameraPos{0.0F, 4.2F, 6.4F};
+    Vec3 cameraTarget{0.0F, 0.05F, 0.0F};
+    Vec3 cameraUp{0.0F, 1.0F, 0.0F};
+    float fovDegrees = 38.0F;
+    float time = 0.0F;
+    float isDarkTheme = 0.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> primaryColor{0.38F, 0.56F, 0.88F, 1.0F};
+    std::array<float, 4> secondaryColor{0.50F, 0.58F, 0.82F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.86F, 0.58F, 0.42F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+    std::array<float, 4> onSurfaceColor{0.10F, 0.11F, 0.14F, 1.0F};
+
+    std::uint64_t geometryRevision = 0;
+    std::vector<NoiseTerrainVertex> vertices;
+    std::vector<std::uint32_t> indices;
+
+    std::uint32_t moteCount = 0;
+    std::array<NoiseTerrainMote, kMaxMotes> motes{};
+};
+
 }  // namespace onebox

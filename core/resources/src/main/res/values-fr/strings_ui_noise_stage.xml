@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">Terrain 3D</string>
+    <string name="ui_noise_stage_2d">Texture 2D</string>
+    <string name="ui_noise_stage_reset_view">Réinitialiser la vue</string>
+    <string name="ui_noise_stage_sound">Son de la scène</string>
+    <string name="ui_noise_stage_wind">Bruit de vent</string>
+    <string name="ui_noise_stage_details">Détails</string>
+</resources>

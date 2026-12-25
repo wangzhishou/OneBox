@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">3D 地形</string>
+    <string name="ui_noise_stage_2d">2D テクスチャ</string>
+    <string name="ui_noise_stage_reset_view">視点をリセット</string>
+    <string name="ui_noise_stage_sound">ステージ効果音</string>
+    <string name="ui_noise_stage_wind">風の環境音</string>
+    <string name="ui_noise_stage_details">詳細設定</string>
+</resources>

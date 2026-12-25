@@ -818,6 +818,7 @@ void GlRenderer::destroy() {
     boardGameRenderer_.destroy();
     poemRenderer_.destroy();
     survive3DRenderer_.destroy();
+    noiseTerrainRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -987,6 +988,12 @@ void GlRenderer::drawSurvive3D(const Survive3DScene& scene) {
     } else {
         glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     }
+}
+
+void GlRenderer::drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) {
+    ensureSceneDepth();
+    if (scene.transparentBackground) transparentBackground_ = true;
+    noiseTerrainRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {

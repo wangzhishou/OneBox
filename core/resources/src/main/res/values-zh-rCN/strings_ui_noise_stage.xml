@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">3D 地形</string>
+    <string name="ui_noise_stage_2d">2D 纹理</string>
+    <string name="ui_noise_stage_reset_view">复位视角</string>
+    <string name="ui_noise_stage_sound">舞台音效</string>
+    <string name="ui_noise_stage_wind">风声环境音</string>
+    <string name="ui_noise_stage_details">细节</string>
+</resources>

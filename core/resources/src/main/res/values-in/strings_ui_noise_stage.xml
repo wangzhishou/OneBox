@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">Medan 3D</string>
+    <string name="ui_noise_stage_2d">Tekstur 2D</string>
+    <string name="ui_noise_stage_reset_view">Atur ulang tampilan</string>
+    <string name="ui_noise_stage_sound">Suara panggung</string>
+    <string name="ui_noise_stage_wind">Suara angin</string>
+    <string name="ui_noise_stage_details">Detail</string>
+</resources>

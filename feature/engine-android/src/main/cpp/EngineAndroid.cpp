@@ -238,6 +238,7 @@ private:
         graph.addPass(std::make_unique<BoardGame3DPass>());
         graph.addPass(std::make_unique<Poem3DPass>());
         graph.addPass(std::make_unique<Survive3DPass>());
+        graph.addPass(std::make_unique<NoiseTerrain3DPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));

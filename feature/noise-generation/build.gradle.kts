@@ -34,5 +34,6 @@ android.namespace = "com.wanbaohe.noisegeneration"
 
 dependencies {
     implementation(projects.feature.common)
+    implementation(projects.feature.engineAndroid)
     implementation(libs.onebox.fast.noise)
 }

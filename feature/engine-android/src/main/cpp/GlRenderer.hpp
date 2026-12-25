@@ -13,6 +13,7 @@
 #include "GlBoardGameRenderer.hpp"
 #include "GlPoemRenderer.hpp"
 #include "GlSurvive3DRenderer.hpp"
+#include "GlNoiseTerrainRenderer.hpp"
 #include "GlZodiacRenderer.hpp"
 #include "onebox/renderer/RenderGraph.hpp"
 
@@ -37,6 +38,7 @@ public:
     void drawBoardGame3D(const BoardGame3DScene& scene) override;
     void drawPoem3D(const Poem3DScene& scene) override;
     void drawSurvive3D(const Survive3DScene& scene) override;
+    void drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -128,6 +130,7 @@ private:
     GlBoardGameRenderer boardGameRenderer_;
     GlPoemRenderer poemRenderer_;
     GlSurvive3DRenderer survive3DRenderer_;
+    GlNoiseTerrainRenderer noiseTerrainRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

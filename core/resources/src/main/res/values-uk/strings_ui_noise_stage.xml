@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_noise_stage_3d">3D-рельєф</string>
+    <string name="ui_noise_stage_2d">2D-текстура</string>
+    <string name="ui_noise_stage_reset_view">Скинути вигляд</string>
+    <string name="ui_noise_stage_sound">Звук сцени</string>
+    <string name="ui_noise_stage_wind">Шум вітру</string>
+    <string name="ui_noise_stage_details">Деталі</string>
+</resources>
