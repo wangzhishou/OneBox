@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">Schild ×%1$d</string>
     <string name="survive_30s_invincible">Schild aktiv · %.1fs</string>
     <string name="survive_30s_pause">Pause</string>
+    <string name="survive_30s_mute">Stummschalten</string>
+    <string name="survive_30s_unmute">Ton einschalten</string>
+    <string name="survive_30s_hint_compact">Ziehen zum Ausweichen · 3× knapp = Schild</string>
+    <string name="survive_30s_drag_to_start">Zum Starten über die Bühne wischen</string>
+    <string name="survive_30s_gap_to_win">Noch %.1fs bis zum Ziel</string>
 </resources>

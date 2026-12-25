@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">보호막 ×%1$d</string>
     <string name="survive_30s_invincible">보호막 적용 중 · %.1fs</string>
     <string name="survive_30s_pause">일시정지</string>
+    <string name="survive_30s_mute">음소거</string>
+    <string name="survive_30s_unmute">음소거 해제</string>
+    <string name="survive_30s_hint_compact">드래그로 회피 · 근접 회피 3회 시 보호막</string>
+    <string name="survive_30s_drag_to_start">화면을 밀어 바로 시작</string>
+    <string name="survive_30s_gap_to_win">클리어까지 %.1fs</string>
 </resources>

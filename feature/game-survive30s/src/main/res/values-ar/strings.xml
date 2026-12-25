@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">درع ×%1$d</string>
     <string name="survive_30s_invincible">الدرع نشط · %.1fs</string>
     <string name="survive_30s_pause">إيقاف مؤقت</string>
+    <string name="survive_30s_mute">كتم الصوت</string>
+    <string name="survive_30s_unmute">إلغاء الكتم</string>
+    <string name="survive_30s_hint_compact">اسحب للتفادي · 3 مراوغات = درع</string>
+    <string name="survive_30s_drag_to_start">اسحب على الساحة للبدء</string>
+    <string name="survive_30s_gap_to_win">متبقي %.1fs للفوز</string>
 </resources>

@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">ढाल ×%1$d</string>
     <string name="survive_30s_invincible">ढाल सक्रिय · %.1fs</string>
     <string name="survive_30s_pause">रोकें</string>
+    <string name="survive_30s_mute">म्यूट करें</string>
+    <string name="survive_30s_unmute">आवाज़ चालू करें</string>
+    <string name="survive_30s_hint_compact">बचने के लिए खींचें · 3 करीबी बचाव = शील्ड</string>
+    <string name="survive_30s_drag_to_start">शुरू करने के लिए स्क्रीन पर स्लाइड करें</string>
+    <string name="survive_30s_gap_to_win">जीत से %.1fs दूर</string>
 </resources>

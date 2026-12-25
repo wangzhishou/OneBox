@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">護盾 ×%1$d</string>
     <string name="survive_30s_invincible">護盾生效 · %.1fs</string>
     <string name="survive_30s_pause">暫停</string>
+    <string name="survive_30s_mute">靜音</string>
+    <string name="survive_30s_unmute">開啟聲音</string>
+    <string name="survive_30s_hint_compact">拖動躲避 · 擦身 3 次得護盾</string>
+    <string name="survive_30s_drag_to_start">滑動舞台即可開局</string>
+    <string name="survive_30s_gap_to_win">距通關 %.1fs</string>
 </resources>

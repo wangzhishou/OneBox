@@ -89,6 +89,12 @@ void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) 
     backend.drawBoardGame3D(scenes.front());
 }
 
+void Survive3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<Survive3DScene>();
+    if (scenes.empty()) return;
+    backend.drawSurvive3D(scenes.front());
+}
+
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
     instances_.clear();
     const auto& renders = registry.pool<GlowRender>();

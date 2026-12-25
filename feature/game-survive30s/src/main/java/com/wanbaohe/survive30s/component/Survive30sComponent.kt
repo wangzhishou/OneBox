@@ -9,7 +9,6 @@ package com.wanbaohe.survive30s.component
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStop
-import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.tencent.mmkv.MMKV
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -25,8 +24,6 @@ import com.wanbaohe.engine.android.EngineSnapshot
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -39,7 +36,6 @@ class Survive30sComponent @AssistedInject internal constructor(
     @Assisted("onGoBack") val onGoBack: () -> Unit,
     @Assisted("onNavigateToAdWatch") val onNavigateToAdWatch: (() -> Unit)?,
     dispatchersHolder: DispatchersHolder,
-    private val audioPlayer: NetworkAudioPlayer,
     private val gameRewardSession: GameRewardSessionManager,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -49,42 +45,60 @@ class Survive30sComponent @AssistedInject internal constructor(
     private val _uiState = MutableStateFlow(
         Survive30sUiState(
             bestTime = loadBestTime(),
+            soundMuted = loadSoundMuted(),
             maxRevives = GamePointsManager.survive30sMaxRevives(),
             reviveCost = GamePointsManager.costFor(GamePointsAction.SURVIVE30S_REVIVE),
             reviveMinSeconds = GamePointsManager.survive30sReviveMinSeconds(),
         )
     )
     val uiState = _uiState.asStateFlow()
-    private var lastSoundSequence = 0
     private var reviveInFlight = false
+    private var awaitingResetSnapshot = false
+    private var awaitingResetFrames = 0
+    private var lastViewportKey = ""
+    private val dragPayloadBuffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
 
     init {
-        componentScope.launch {
-            ALL_SOUNDS.map { url -> async { audioPlayer.warmUp(url) } }.awaitAll()
-        }
+        dispatchMute(_uiState.value.soundMuted)
         componentContext.lifecycle.doOnStop {
             GamePointsManager.flushPending()
         }
         componentContext.lifecycle.doOnDestroy {
             engineController.close()
-            audioPlayer.stopBackground()
-            audioPlayer.stopEffect()
             GamePointsManager.flushPending()
         }
     }
 
-    fun updateCanvasSize(width: Float, height: Float) {
+    fun updateViewport(width: Float, height: Float, safeTopNorm: Float, safeBottomNorm: Float) {
         if (width <= 0f || height <= 0f) return
-        val state = _uiState.value
-        if (state.canvasWidth == width && state.canvasHeight == height) return
+        val key = "${width.toInt()}x${height.toInt()}:${(safeTopNorm * 1000).toInt()}:${(safeBottomNorm * 1000).toInt()}"
+        if (key == lastViewportKey) return
+        lastViewportKey = key
         _uiState.update { it.copy(canvasWidth = width, canvasHeight = height) }
+        val payload = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putFloat(width)
+            putFloat(height)
+            putFloat(safeTopNorm)
+            putFloat(safeBottomNorm)
+        }
+        engineController.dispatch(GAME_COMMAND_VIEWPORT, payload.array())
     }
 
     fun startGame() {
-        lastSoundSequence = 0
         reviveInFlight = false
+        awaitingResetSnapshot = true
+        awaitingResetFrames = 0
         _uiState.update {
             it.copy(
+                gameState = GameState.PLAYING,
+                elapsedSec = 0f,
+                shieldCount = 0,
+                nearMissCount = 0,
+                nearMissCharge = 0,
+                dangerLevel = 0f,
+                invincibleSec = 0f,
+                phase = SurvivalPhase.Warmup,
+                isNewRecord = false,
                 revivesUsed = 0,
                 maxRevives = GamePointsManager.survive30sMaxRevives(),
                 reviveCost = GamePointsManager.costFor(GamePointsAction.SURVIVE30S_REVIVE),
@@ -92,7 +106,6 @@ class Survive30sComponent @AssistedInject internal constructor(
             )
         }
         engineController.dispatch(EngineCommands.RESET)
-        playSound(SOUND_BGM, isBackground = true)
         componentScope.launch {
             gameRewardSession.start(source = REWARD_SOURCE, bindingKey = REWARD_SOURCE)
         }
@@ -105,33 +118,50 @@ class Survive30sComponent @AssistedInject internal constructor(
             canProceed = { _uiState.value.canRevive && !reviveInFlight },
         ) {
             reviveInFlight = true
+            awaitingResetSnapshot = false
             _uiState.update { it.copy(revivesUsed = it.revivesUsed + 1) }
             engineController.dispatch(GAME_COMMAND_REVIVE)
-            playSound(SOUND_BGM, isBackground = true)
         }
     }
 
     fun pauseGame() {
         if (_uiState.value.gameState != GameState.PLAYING) return
+        awaitingResetSnapshot = false
         engineController.setPaused(true)
-        audioPlayer.stopBackground()
     }
 
     fun resumeGame() {
         if (_uiState.value.gameState != GameState.PAUSED) return
         engineController.setPaused(false)
-        playSound(SOUND_BGM, isBackground = true)
     }
 
-    fun movePlayerTo(x: Float, y: Float) {
-        val state = _uiState.value
-        if (state.gameState != GameState.PLAYING) return
-        if (state.canvasWidth <= 0f || state.canvasHeight <= 0f) return
-        engineController.dispatchPointer(
-            type = EngineCommands.POINTER_MOVE,
-            normalizedX = (x / state.canvasWidth).coerceIn(0f, 1f),
-            normalizedY = (y / state.canvasHeight).coerceIn(0f, 1f),
-        )
+    fun toggleSoundMuted() {
+        val nextMuted = !_uiState.value.soundMuted
+        saveSoundMuted(nextMuted)
+        _uiState.update { it.copy(soundMuted = nextMuted) }
+        dispatchMute(nextMuted)
+    }
+
+    fun updateOverlayDim(dimmed: Boolean) {
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putFloat(if (dimmed) 1f else 0f)
+        }
+        engineController.dispatch(GAME_COMMAND_OVERLAY_DIM, payload.array())
+    }
+
+    fun onDragStart() {
+        engineController.dispatch(EngineCommands.POINTER_DOWN)
+    }
+
+    fun onDragDelta(dxPx: Float, dyPx: Float) {
+        dragPayloadBuffer.clear()
+        dragPayloadBuffer.putFloat(dxPx)
+        dragPayloadBuffer.putFloat(dyPx)
+        engineController.dispatch(GAME_COMMAND_DRAG_DELTA, dragPayloadBuffer.array())
+    }
+
+    fun onDragEnd() {
+        engineController.dispatch(EngineCommands.POINTER_UP)
     }
 
     fun updateTheme(colors: SurviveThemeColors) {
@@ -147,7 +177,8 @@ class Survive30sComponent @AssistedInject internal constructor(
             putInt(colors.errorContainer)
             putInt(colors.onErrorContainer)
             putInt(colors.player)
-            putInt(colors.shield)
+            putInt(colors.surface)
+            putFloat(if (colors.isDarkTheme) 1f else 0f)
         }
         engineController.dispatch(GAME_COMMAND_THEME, payload.array())
     }
@@ -155,16 +186,22 @@ class Survive30sComponent @AssistedInject internal constructor(
     fun updateSnapshot(snapshot: EngineSnapshot) {
         val previous = _uiState.value
         val gameState = GameState.entries.getOrElse(snapshot.integers[0]) { GameState.IDLE }
+        // 仅忽略紧随 RESET 前残留的旧 IDLE 快照；任何非 IDLE 态或超 15 帧自动解锁，避免单向死锁
+        if (awaitingResetSnapshot) {
+            if (gameState == GameState.IDLE && ++awaitingResetFrames <= 15) return
+            awaitingResetSnapshot = false
+            awaitingResetFrames = 0
+        }
         if (gameState != GameState.GAME_OVER) {
             reviveInFlight = false
         }
         val elapsed = snapshot.floats[0]
         val isNewTerminalState = gameState != previous.gameState
-        val bestTime = if (
-            isNewTerminalState &&
+        val beatRecord = isNewTerminalState &&
             (gameState == GameState.GAME_OVER || gameState == GameState.WIN) &&
-            elapsed > previous.bestTime
-        ) {
+            elapsed > previous.bestTime &&
+            elapsed >= 0.1f
+        val bestTime = if (beatRecord) {
             saveBestTime(elapsed)
             elapsed
         } else {
@@ -175,6 +212,7 @@ class Survive30sComponent @AssistedInject internal constructor(
                 gameState = gameState,
                 elapsedSec = elapsed,
                 bestTime = bestTime,
+                isNewRecord = if (beatRecord) true else it.isNewRecord,
                 shieldCount = snapshot.integers[1],
                 nearMissCount = snapshot.integers[2],
                 nearMissCharge = snapshot.integers[3],
@@ -184,29 +222,13 @@ class Survive30sComponent @AssistedInject internal constructor(
             )
         }
 
-        val soundSequence = snapshot.integers[5]
-        if (soundSequence != lastSoundSequence) {
-            lastSoundSequence = soundSequence
-            when (snapshot.integers[6]) {
-                SOUND_CODE_GAME_OVER -> playSound(SOUND_GAME_OVER)
-                SOUND_CODE_SHIELD_BLOCK -> playSound(SOUND_SHIELD_BLOCK)
-                SOUND_CODE_NEAR_MISS -> playSound(SOUND_NEAR_MISS)
-                SOUND_CODE_SHIELD_GAIN -> playSound(SOUND_SHIELD_GAIN)
-                SOUND_CODE_PHASE_CHANGE -> playSound(SOUND_PHASE_CHANGE)
-                SOUND_CODE_WIN -> playSound(SOUND_WIN)
-            }
-        }
-        if (!isNewTerminalState) return
-        when (gameState) {
-            GameState.GAME_OVER -> audioPlayer.stopBackground()
-            GameState.WIN -> onWin()
-            else -> Unit
+        if (isNewTerminalState && gameState == GameState.WIN) {
+            onWin()
         }
     }
 
     private fun onWin() {
         GamePointsManager.flushPending()
-        audioPlayer.stopBackground()
         val state = _uiState.value
         val winPoints = RemoteConfigStorage.getRemoteConfig().survive30sWinPoints ?: DEFAULT_WIN_POINTS
         val proofPayload = buildString {
@@ -228,17 +250,20 @@ class Survive30sComponent @AssistedInject internal constructor(
         ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
     }
 
-    private fun playSound(url: String, isBackground: Boolean = false) {
-        componentScope.launch {
-            runCatching {
-                if (isBackground) audioPlayer.playBackground(url) else audioPlayer.playEffect(url)
-            }
+    private fun dispatchMute(muted: Boolean) {
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(if (muted) 1 else 0)
         }
+        engineController.dispatch(GAME_COMMAND_MUTE, payload.array())
     }
 
     private fun loadBestTime(): Float = mkv.decodeFloat("best_time", 0f)
 
     private fun saveBestTime(time: Float) = mkv.encode("best_time", time)
+
+    private fun loadSoundMuted(): Boolean = mkv.decodeBool("sound_muted", false)
+
+    private fun saveSoundMuted(muted: Boolean) = mkv.encode("sound_muted", muted)
 
     @AssistedFactory
     interface Factory {
@@ -255,30 +280,10 @@ class Survive30sComponent @AssistedInject internal constructor(
         private const val DEFAULT_WIN_POINTS = 100
         private const val GAME_COMMAND_THEME = 257
         private const val GAME_COMMAND_REVIVE = GAME_COMMAND_THEME + 1
-        private const val THEME_PAYLOAD_BYTES = 48
-        private const val SOUND_BASE = "https://images.oneboxable.com/audio/survive30s"
-        private const val SOUND_BGM = "$SOUND_BASE/bgm.ogg"
-        private const val SOUND_GAME_OVER = "$SOUND_BASE/game_over.ogg"
-        private const val SOUND_SHIELD_BLOCK = "$SOUND_BASE/shield_block.ogg"
-        private const val SOUND_NEAR_MISS = "$SOUND_BASE/near_miss.ogg"
-        private const val SOUND_SHIELD_GAIN = "$SOUND_BASE/shield_gain.ogg"
-        private const val SOUND_PHASE_CHANGE = "$SOUND_BASE/phase_change.ogg"
-        private const val SOUND_WIN = "$SOUND_BASE/win.ogg"
-        private val ALL_SOUNDS = listOf(
-            SOUND_BGM,
-            SOUND_GAME_OVER,
-            SOUND_SHIELD_BLOCK,
-            SOUND_NEAR_MISS,
-            SOUND_SHIELD_GAIN,
-            SOUND_PHASE_CHANGE,
-            SOUND_WIN,
-        )
-
-        private const val SOUND_CODE_GAME_OVER = 1
-        private const val SOUND_CODE_SHIELD_BLOCK = 2
-        private const val SOUND_CODE_NEAR_MISS = 3
-        private const val SOUND_CODE_SHIELD_GAIN = 4
-        private const val SOUND_CODE_PHASE_CHANGE = 5
-        private const val SOUND_CODE_WIN = 6
+        private const val GAME_COMMAND_VIEWPORT = GAME_COMMAND_THEME + 2
+        private const val GAME_COMMAND_DRAG_DELTA = GAME_COMMAND_THEME + 3
+        private const val GAME_COMMAND_MUTE = GAME_COMMAND_THEME + 4
+        private const val GAME_COMMAND_OVERLAY_DIM = GAME_COMMAND_THEME + 5
+        private const val THEME_PAYLOAD_BYTES = 52
     }
 }

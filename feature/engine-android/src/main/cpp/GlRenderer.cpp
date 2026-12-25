@@ -817,6 +817,7 @@ void GlRenderer::destroy() {
     pianoStageRenderer_.destroy();
     boardGameRenderer_.destroy();
     poemRenderer_.destroy();
+    survive3DRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -842,6 +843,7 @@ void GlRenderer::clear(const Camera2D& camera) {
     alignWorldToTop_ = camera.alignWorldToTop;
     fillViewport_ = camera.fillViewport;
     transparentBackground_ = camera.clearColor[3] < 0.99F;
+    additiveBlending_ = camera.additiveBlending;
     glBindFramebuffer(GL_FRAMEBUFFER, scene_.framebuffer);
     glViewport(0, 0, width_, height_);
     glDisable(GL_DEPTH_TEST);
@@ -973,6 +975,18 @@ void GlRenderer::drawBoardGame3D(const BoardGame3DScene& scene) {
 void GlRenderer::drawPoem3D(const Poem3DScene& scene) {
     if (scene.transparentBackground) transparentBackground_ = true;
     poemRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+}
+
+void GlRenderer::drawSurvive3D(const Survive3DScene& scene) {
+    if (scene.transparentBackground) transparentBackground_ = true;
+    survive3DRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+    // 使用已知相机混合状态直接恢复，避免每帧 glIsEnabled/glGetIntegerv 同步管线停顿
+    glEnable(GL_BLEND);
+    if (additiveBlending_) {
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    } else {
+        glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    }
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {

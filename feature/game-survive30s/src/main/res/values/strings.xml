@@ -54,4 +54,9 @@
     <string name="survive_30s_paused">Paused</string>
     <string name="survive_30s_pause_desc">Your run is frozen. Your progress is safe.</string>
     <string name="survive_30s_resume">Resume</string>
+    <string name="survive_30s_mute">Mute</string>
+    <string name="survive_30s_unmute">Unmute</string>
+    <string name="survive_30s_hint_compact">Drag to dodge · 3 grazes = shield</string>
+    <string name="survive_30s_drag_to_start">Slide anywhere on stage to begin</string>
+    <string name="survive_30s_gap_to_win">%.1fs to clear</string>
 </resources>

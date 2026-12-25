@@ -35,4 +35,9 @@
     <string name="survive_30s_paused">In pausa</string>
     <string name="survive_30s_pause_desc">Partita congelata, progressi salvati, riprendi quando vuoi.</string>
     <string name="survive_30s_resume">Continua</string>
+    <string name="survive_30s_mute">Disattiva audio</string>
+    <string name="survive_30s_unmute">Attiva audio</string>
+    <string name="survive_30s_hint_compact">Trascina per schivare · 3 sfioramenti = scudo</string>
+    <string name="survive_30s_drag_to_start">Scorri sullo schermo per iniziare</string>
+    <string name="survive_30s_gap_to_win">Mancano %.1fs al traguardo</string>
 </resources>

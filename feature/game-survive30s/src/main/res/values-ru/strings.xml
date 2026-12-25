@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">Щит ×%1$d</string>
     <string name="survive_30s_invincible">Щит активен · %.1fs</string>
     <string name="survive_30s_pause">Пауза</string>
+    <string name="survive_30s_mute">Выключить звук</string>
+    <string name="survive_30s_unmute">Включить звук</string>
+    <string name="survive_30s_hint_compact">Ведите для уклонения · 3 касания = щит</string>
+    <string name="survive_30s_drag_to_start">Проведите по полю, чтобы начать</string>
+    <string name="survive_30s_gap_to_win">До победы %.1fs</string>
 </resources>

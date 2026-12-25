@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">シールド ×%1$d</string>
     <string name="survive_30s_invincible">シールド有効 · %.1fs</string>
     <string name="survive_30s_pause">一時停止</string>
+    <string name="survive_30s_mute">ミュート</string>
+    <string name="survive_30s_unmute">ミュート解除</string>
+    <string name="survive_30s_hint_compact">ドラッグで回避 · 3回かすりでシールド</string>
+    <string name="survive_30s_drag_to_start">ステージをスライドして開始</string>
+    <string name="survive_30s_gap_to_win">クリアまで %.1fs</string>
 </resources>

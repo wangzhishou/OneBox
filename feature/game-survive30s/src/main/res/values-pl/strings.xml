@@ -35,4 +35,9 @@
     <string name="survive_30s_paused">Wstrzymano</string>
     <string name="survive_30s_pause_desc">Ta runda została zamrożona, postęp zachowany, możesz kontynuować w dowolnym momencie.</string>
     <string name="survive_30s_resume">Kontynuuj</string>
+    <string name="survive_30s_mute">Wycisz</string>
+    <string name="survive_30s_unmute">Włącz dźwięk</string>
+    <string name="survive_30s_hint_compact">Przeciągaj, by unikać · 3 muśnięcia = tarcza</string>
+    <string name="survive_30s_drag_to_start">Przesuń po arenie, aby zacząć</string>
+    <string name="survive_30s_gap_to_win">Do wygranej %.1fs</string>
 </resources>

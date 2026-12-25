@@ -658,4 +658,118 @@ struct Poem3DScene {
     std::uint64_t inkAtlasRevision = 0;
 };
 
+// ── 坚持 30 秒 3D 光学重力星盘场景（Kinetic Glass Orrery）──
+struct SurviveOrb3D {
+    float x = 0.0F;
+    float z = 0.0F;
+    float radius = 0.06F;
+    float vx = 0.0F;
+    float vz = 0.0F;
+    // 0=Warmup porcelain, 1=Rush metallic-ring, 2=Storm core-pulse, 3=Idle ambient, 4=Player gem
+    float style = 0.0F;
+    float pulse = 0.0F;
+    float alpha = 1.0F;
+    std::array<float, 4> color{0.80F, 0.84F, 0.94F, 1.0F};
+    std::array<float, 4> accentColor{0.20F, 0.28F, 0.50F, 1.0F};
+};
+
+struct SurviveTrailNode3D {
+    float x = 0.0F;
+    float z = 0.0F;
+    float radius = 0.04F;
+    float alpha = 0.0F;
+};
+
+struct SurviveRipple3D {
+    float x = 0.0F;
+    float z = 0.0F;
+    float ageSeconds = -1.0F;
+    // 0=near-miss caustic, 1=shield shockwave, 2=phase sweep, 3=collision freeze ring
+    float kind = 0.0F;
+};
+
+struct SurviveFilament3D {
+    float x0 = 0.0F;
+    float z0 = 0.0F;
+    float x1 = 0.0F;
+    float z1 = 0.0F;
+    float alpha = 0.0F;
+};
+
+struct SurviveTelegraph3D {
+    float x = 0.0F;
+    float z = 0.0F;
+    float nx = 0.0F;
+    float nz = 1.0F;
+    float intensity = 0.0F;
+};
+
+struct SurviveParticle3D {
+    float x = 0.0F;
+    float z = 0.0F;
+    float size = 0.02F;
+    float alpha = 1.0F;
+    float r = 1.0F;
+    float g = 1.0F;
+    float b = 1.0F;
+    float kind = 0.0F; // 0=spark, 1=shard, 2=mote
+};
+
+struct Survive3DScene {
+    static constexpr std::size_t kMaxRipples = 6;
+    static constexpr std::size_t kMaxFilaments = 4;
+    static constexpr std::size_t kMaxTelegraphs = 8;
+    static constexpr std::size_t kMaxTrail = 18;
+
+    float time = 0.0F;
+    float progress = 0.0F;
+    float dangerLevel = 0.0F;
+    float invincibleRatio = 0.0F;
+    float difficultyBlend = 0.0F;
+    float phasePulse = 0.0F;
+    float winProgress = 0.0F;
+    float isDarkTheme = 0.0F;
+    float overlayDim = 0.0F;
+    bool transparentBackground = true;
+
+    // 全屏等比世界半宽/半高（覆盖 100% 视口，无边框盒子）与顶部安全渐变区
+    float worldHalfW = 1.0F;
+    float worldHalfH = 2.0F;
+    float dialCenterZ = -0.06F;
+    float dialRadius = 0.72F;
+    float topFeatherZ = -1.75F;
+
+    float shakeX = 0.0F;
+    float shakeZ = 0.0F;
+
+    float playerX = 0.0F;
+    float playerZ = 0.72F;
+    float playerRadius = 0.072F;
+    float playerVx = 0.0F;
+    float playerVz = 0.0F;
+    int shieldCount = 0;
+    int nearMissCharge = 0;
+    float chargeFlash = 0.0F;
+    float touchActive = 0.0F;
+
+    std::array<float, 4> primaryContainer{0.78F, 0.82F, 0.98F, 1.0F};
+    std::array<float, 4> onPrimaryContainer{0.16F, 0.24F, 0.48F, 1.0F};
+    std::array<float, 4> tertiaryContainer{0.93F, 0.78F, 0.91F, 1.0F};
+    std::array<float, 4> onTertiaryContainer{0.39F, 0.19F, 0.38F, 1.0F};
+    std::array<float, 4> onNeutralContainer{0.28F, 0.30F, 0.35F, 1.0F};
+    std::array<float, 4> onErrorContainer{0.38F, 0.06F, 0.08F, 1.0F};
+    std::array<float, 4> playerColor{0.78F, 0.16F, 0.20F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+
+    std::uint32_t trailCount = 0;
+    std::uint32_t rippleCount = 0;
+    std::uint32_t telegraphCount = 0;
+    std::array<SurviveTrailNode3D, kMaxTrail> trail{};
+    std::array<SurviveRipple3D, kMaxRipples> ripples{};
+    std::array<SurviveFilament3D, kMaxFilaments> filaments{};
+    std::array<SurviveTelegraph3D, kMaxTelegraphs> telegraphs{};
+    std::vector<SurviveOrb3D> orbs;
+    std::vector<SurviveParticle3D> particles;
+};
+
 }  // namespace onebox

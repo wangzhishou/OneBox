@@ -25,10 +25,22 @@ struct Command {
 
 using CommandQueue = SpscRingBuffer<Command, 256>;
 
+enum class AudioTimbre : std::uint8_t {
+    Classic = 0, // 兼容存量游戏：纯净正弦 + 轻柔二次谐波
+    Bell = 1,    // 光学晶体钟/玻璃马林巴：清脆泛音 + 指数衰减
+    Pad = 2,     // 立体声微失谐氛围铺底和弦：慢起音 + 柔和余韵
+    Bass = 3,    // 温润电子脉冲低音：基频 + 衰减泛音滤波感
+    Impact = 4,  // 护盾震爆/碰撞冲击：频率滑降 + 柔和气声碎片
+    Tick = 5,    // 极轻玻璃节拍微敲击：短促高通脉冲
+};
+
 struct AudioEvent {
-    float frequency = 440.0F;
+    float frequency = 440.0F;      // <= 0 表示平滑淡出所有活跃声部（静音/切态防爆音）
     float amplitude = 0.2F;
     float durationSeconds = 0.12F;
+    float endFrequency = 0.0F;     // > 0 时启用平滑频率滑降
+    float pan = 0.0F;              // -1.0 (左) .. +1.0 (右) 立体声声像
+    AudioTimbre timbre = AudioTimbre::Classic;
 };
 
 using AudioEventQueue = SpscRingBuffer<AudioEvent, 512>;

@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">Kalkan ×%1$d</string>
     <string name="survive_30s_invincible">Kalkan aktif · %.1fs</string>
     <string name="survive_30s_pause">Duraklat</string>
+    <string name="survive_30s_mute">Sesi kapat</string>
+    <string name="survive_30s_unmute">Sesi aç</string>
+    <string name="survive_30s_hint_compact">Kaçmak için sürükle · 3 sıyırma = kalkan</string>
+    <string name="survive_30s_drag_to_start">Başlamak için sahnede kaydır</string>
+    <string name="survive_30s_gap_to_win">Zafere %.1fs kaldı</string>
 </resources>

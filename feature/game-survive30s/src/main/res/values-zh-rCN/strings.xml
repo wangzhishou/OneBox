@@ -54,4 +54,9 @@
     <string name="survive_30s_paused">已暂停</string>
     <string name="survive_30s_pause_desc">本局已冻结，进度保留，随时继续。</string>
     <string name="survive_30s_resume">继续</string>
+    <string name="survive_30s_mute">静音</string>
+    <string name="survive_30s_unmute">开启声音</string>
+    <string name="survive_30s_hint_compact">拖动躲避 · 擦身 3 次得护盾</string>
+    <string name="survive_30s_drag_to_start">滑动舞台即可开局</string>
+    <string name="survive_30s_gap_to_win">距通关 %.1fs</string>
 </resources>

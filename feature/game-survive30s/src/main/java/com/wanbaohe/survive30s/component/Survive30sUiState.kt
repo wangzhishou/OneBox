@@ -15,6 +15,7 @@ data class Survive30sUiState(
     val gameState: GameState = GameState.IDLE,
     val elapsedSec: Float = 0f,
     val bestTime: Float = 0f,
+    val isNewRecord: Boolean = false,
     val shieldCount: Int = 0,
     val nearMissCount: Int = 0,
     val nearMissCharge: Int = 0,
@@ -23,6 +24,7 @@ data class Survive30sUiState(
     val phase: SurvivalPhase = SurvivalPhase.Warmup,
     val canvasWidth: Float = 0f,
     val canvasHeight: Float = 0f,
+    val soundMuted: Boolean = false,
     val revivesUsed: Int = 0,
     val maxRevives: Int = 1,
     val reviveCost: Int = 20,
@@ -49,6 +51,7 @@ enum class GameState {
     WIN,
 }
 
+@Immutable
 data class SurviveThemeColors(
     val primaryContainer: Int,
     val onPrimaryContainer: Int,
@@ -61,5 +64,6 @@ data class SurviveThemeColors(
     val errorContainer: Int,
     val onErrorContainer: Int,
     val player: Int,
-    val shield: Int,
+    val surface: Int,
+    val isDarkTheme: Boolean,
 )

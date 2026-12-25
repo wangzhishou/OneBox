@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">Kalasag ×%1$d</string>
     <string name="survive_30s_invincible">Aktibo ang kalasag · %.1fs</string>
     <string name="survive_30s_pause">I-pause</string>
+    <string name="survive_30s_mute">I-mute</string>
+    <string name="survive_30s_unmute">I-unmute</string>
+    <string name="survive_30s_hint_compact">I-drag upang umilag · 3 dikit na ilag = kalasag</string>
+    <string name="survive_30s_drag_to_start">Mag-slide sa stage para magsimula</string>
+    <string name="survive_30s_gap_to_win">%.1fs pa para manalo</string>
 </resources>

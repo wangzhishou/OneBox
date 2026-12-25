@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">Perisai ×%1$d</string>
     <string name="survive_30s_invincible">Perisai aktif · %.1fs</string>
     <string name="survive_30s_pause">Jeda</string>
+    <string name="survive_30s_mute">Bisukan</string>
+    <string name="survive_30s_unmute">Aktifkan suara</string>
+    <string name="survive_30s_hint_compact">Geser untuk menghindar · 3 nyaris = perisai</string>
+    <string name="survive_30s_drag_to_start">Geser di arena untuk mulai</string>
+    <string name="survive_30s_gap_to_win">%.1fs lagi untuk menang</string>
 </resources>

@@ -20,24 +20,23 @@
 package com.wanbaohe.survive30s.screen
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -45,85 +44,106 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePauseBars
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
-import com.wanbaohe.base.ui.button.PrimaryButton
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineReplay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.common.game.GameTonalPalette
 import com.wanbaohe.common.game.rememberGameTonalPalette
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.engine.android.EngineSnapshot
 import com.wanbaohe.engine.android.surface.GameSurface
-import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.survive30s.R
 import com.wanbaohe.survive30s.component.GameState
-import com.wanbaohe.survive30s.component.SURVIVE_GAME_DURATION
 import com.wanbaohe.survive30s.component.Survive30sComponent
-import com.wanbaohe.survive30s.component.Survive30sUiState
 import com.wanbaohe.survive30s.component.SurviveThemeColors
-import com.wanbaohe.survive30s.component.SurvivalPhase
-import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlin.math.hypot
+
+@Immutable
+private data class SurviveChromeState(
+    val gameState: GameState = GameState.IDLE,
+    val shieldCount: Int = 0,
+    val soundMuted: Boolean = false,
+)
 
 @Composable
 fun Survive30sScreen(
     component: Survive30sComponent,
 ) {
-    val state by component.uiState.collectAsState()
+    // 仅收集低频外壳状态，避免 60Hz 计时/危险度刷新触发整页重组
+    val chromeFlow = remember(component) {
+        component.uiState.map {
+            SurviveChromeState(
+                gameState = it.gameState,
+                shieldCount = it.shieldCount,
+                soundMuted = it.soundMuted,
+            )
+        }.distinctUntilChanged()
+    }
+    val chrome by chromeFlow.collectAsState(initial = SurviveChromeState())
     val haptic = LocalHapticFeedback.current
-    var previousGameState by remember { mutableStateOf(state.gameState) }
-    var previousShieldCount by remember { mutableStateOf(state.shieldCount) }
+    var previousGameState by remember { mutableStateOf(chrome.gameState) }
+    var previousShieldCount by remember { mutableStateOf(chrome.shieldCount) }
     var isGameOverPanelVisible by remember { mutableStateOf(true) }
+
     val colorScheme = MaterialTheme.colorScheme
     val tonalPalette = rememberGameTonalPalette()
-    val showTopBarIconBackground = LocalSettingsState.current.isGlassAlphaEnabled
+    val settingsState = LocalSettingsState.current
+    val isGlassEnabled = settingsState.isGlassAlphaEnabled
+    val isDarkTheme = colorScheme.surface.luminance() < 0.5f
+
     val topBarIconColors = IconButtonDefaults.iconButtonColors(
         containerColor = colorScheme.primaryContainer,
-        contentColor = if (showTopBarIconBackground) {
+        contentColor = if (isGlassEnabled) {
             colorScheme.onPrimaryContainer
         } else {
             colorScheme.onSurface
         },
     )
+    val mutedTopBarIconColors = IconButtonDefaults.iconButtonColors(
+        containerColor = colorScheme.surfaceContainer,
+        contentColor = colorScheme.onSurfaceVariant,
+    )
 
-    LaunchedEffect(state.gameState, state.shieldCount) {
-        if (state.shieldCount > previousShieldCount) {
+    LaunchedEffect(chrome.gameState, chrome.shieldCount) {
+        if (chrome.shieldCount > previousShieldCount) {
             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
         }
-        if (state.gameState != previousGameState) {
-            if (state.gameState == GameState.GAME_OVER) isGameOverPanelVisible = true
-            when (state.gameState) {
+        if (chrome.gameState != previousGameState) {
+            if (chrome.gameState == GameState.GAME_OVER) isGameOverPanelVisible = true
+            when (chrome.gameState) {
                 GameState.GAME_OVER -> haptic.performHapticFeedback(HapticFeedbackType.Reject)
                 GameState.WIN -> {
                     haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
@@ -132,15 +152,19 @@ fun Survive30sScreen(
                 else -> Unit
             }
         }
-        previousGameState = state.gameState
-        previousShieldCount = state.shieldCount
-    }
-    LaunchedEffect(tonalPalette) {
-        component.updateTheme(tonalPalette.toSurviveThemeColors())
+        previousGameState = chrome.gameState
+        previousShieldCount = chrome.shieldCount
     }
 
-    var dragTargetX by remember { mutableStateOf(Float.NaN) }
-    var dragTargetY by remember { mutableStateOf(Float.NaN) }
+    LaunchedEffect(tonalPalette, colorScheme.surface, isDarkTheme) {
+        component.updateTheme(
+            tonalPalette.toSurviveThemeColors(
+                surface = colorScheme.surface,
+                isDarkTheme = isDarkTheme,
+            )
+        )
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -150,41 +174,99 @@ fun Survive30sScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val density = LocalDensity.current
+    val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
+    val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+    val topBarAllowancePx = with(density) { 64.dp.toPx() }
+    val bottomBreathPx = with(density) { 12.dp.toPx() }
+    val dragStartSlopPx = with(density) { 18.dp.toPx() }
+    val currentGameState by rememberUpdatedState(chrome.gameState)
+    var stageWidthPx by remember { mutableStateOf(0f) }
+    var stageHeightPx by remember { mutableStateOf(0f) }
+
+    LaunchedEffect(stageWidthPx, stageHeightPx, statusTopPx, navBottomPx) {
+        if (stageWidthPx <= 0f || stageHeightPx <= 0f) return@LaunchedEffect
+        val safeTop = ((statusTopPx + topBarAllowancePx) / stageHeightPx).coerceIn(0.06f, 0.28f)
+        val safeBottom = ((navBottomPx + bottomBreathPx) / stageHeightPx).coerceIn(0.02f, 0.20f)
+        component.updateViewport(stageWidthPx, stageHeightPx, safeTop, safeBottom)
+    }
+
+    val isResultOverlayCoveringStage = chrome.gameState == GameState.PAUSED ||
+        chrome.gameState == GameState.WIN ||
+        (chrome.gameState == GameState.GAME_OVER && isGameOverPanelVisible)
+    LaunchedEffect(isResultOverlayCoveringStage) {
+        component.updateOverlayDim(isResultOverlayCoveringStage)
+    }
+
     BaseScreen(
         modifier = Modifier
             .fillMaxSize()
             .then(
-                if (state.gameState == GameState.PLAYING) {
+                if (chrome.gameState == GameState.PLAYING) {
                     Modifier.systemGestureExclusion()
                 } else {
                     Modifier
                 }
             )
             .pointerInput(Unit) {
+                var idleAccumX = 0f
+                var idleAccumY = 0f
+                var startedByDrag = false
                 detectDragGestures(
-                    onDragStart = { offset ->
-                        dragTargetX = offset.x
-                        dragTargetY = offset.y
-                        component.movePlayerTo(offset.x, offset.y)
+                    onDragStart = {
+                        idleAccumX = 0f
+                        idleAccumY = 0f
+                        startedByDrag = false
+                        if (currentGameState == GameState.PLAYING) {
+                            component.onDragStart()
+                        }
                     },
                     onDragCancel = {
-                        dragTargetX = Float.NaN
-                        dragTargetY = Float.NaN
+                        component.onDragEnd()
                     },
                     onDragEnd = {
-                        dragTargetX = Float.NaN
-                        dragTargetY = Float.NaN
+                        component.onDragEnd()
                     },
                 ) { change, dragAmount ->
-                    change.consume()
-                    val newX = (dragTargetX.takeIf { !it.isNaN() } ?: 0f) + dragAmount.x
-                    val newY = (dragTargetY.takeIf { !it.isNaN() } ?: 0f) + dragAmount.y
-                    dragTargetX = newX
-                    dragTargetY = newY
-                    component.movePlayerTo(newX, newY)
+                    when (currentGameState) {
+                        GameState.PLAYING -> {
+                            change.consume()
+                            component.onDragDelta(dragAmount.x, dragAmount.y)
+                        }
+                        GameState.IDLE -> {
+                            if (startedByDrag) {
+                                change.consume()
+                                component.onDragDelta(dragAmount.x, dragAmount.y)
+                            } else {
+                                idleAccumX += dragAmount.x
+                                idleAccumY += dragAmount.y
+                                if (hypot(idleAccumX, idleAccumY) >= dragStartSlopPx) {
+                                    startedByDrag = true
+                                    change.consume()
+                                    component.startGame()
+                                    component.onDragStart()
+                                    component.onDragDelta(dragAmount.x, dragAmount.y)
+                                }
+                            }
+                        }
+                        else -> Unit
+                    }
                 }
             },
-        title = stringResource(R.string.survive_30s_title),
+        title = {
+            if (chrome.gameState == GameState.PLAYING) {
+                SurviveTopChronometer(
+                    uiState = component.uiState,
+                    palette = tonalPalette,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.survive_30s_title),
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        },
         onGoBack = component.onGoBack,
         showNavigationBarsPadding = false,
         isBackHandler = false,
@@ -193,13 +275,12 @@ fun Survive30sScreen(
                 onClick = component.onGoBack,
                 modifier = Modifier.size(48.dp),
                 colors = topBarIconColors,
-                showBackground = showTopBarIconBackground,
+                showBackground = isGlassEnabled,
                 glassBorderWidth = 0.dp,
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
+                    imageVector = Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.survive_30s_back),
-                    modifier = Modifier,
                 )
             }
         },
@@ -211,104 +292,197 @@ fun Survive30sScreen(
             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         actions = {
-            when {
-                state.gameState == GameState.PLAYING -> {
-                    GlassIconButton(
-                        onClick = component::pauseGame,
-                        modifier = Modifier.size(48.dp),
-                        colors = topBarIconColors,
-                        showBackground = showTopBarIconBackground,
-                        glassBorderWidth = 0.dp,
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePauseBars,
-                            contentDescription = stringResource(R.string.survive_30s_pause),
-                            modifier = Modifier,
-                        )
-                    }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassIconButton(
+                    onClick = component::toggleSoundMuted,
+                    modifier = Modifier.size(48.dp),
+                    colors = if (chrome.soundMuted) mutedTopBarIconColors else topBarIconColors,
+                    showBackground = isGlassEnabled,
+                    glassBorderWidth = 0.dp,
+                ) {
+                    Icon(
+                        imageVector = if (chrome.soundMuted) {
+                            Icons.Outlined.LineVolumeOff
+                        } else {
+                            Icons.Outlined.LineVolumeUp
+                        },
+                        contentDescription = stringResource(
+                            if (chrome.soundMuted) R.string.survive_30s_unmute else R.string.survive_30s_mute,
+                        ),
+                    )
                 }
 
-                state.gameState == GameState.GAME_OVER && !isGameOverPanelVisible -> {
-                    GlassIconButton(
-                        onClick = { isGameOverPanelVisible = true },
-                        modifier = Modifier.size(48.dp),
-                        colors = topBarIconColors,
-                        showBackground = showTopBarIconBackground,
-                        glassBorderWidth = 0.dp,
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-                            contentDescription = stringResource(R.string.survive_30s_show_result),
-                            modifier = Modifier,
-                        )
+                when {
+                    chrome.gameState == GameState.PLAYING -> {
+                        GlassIconButton(
+                            onClick = component::pauseGame,
+                            modifier = Modifier.size(48.dp),
+                            colors = topBarIconColors,
+                            showBackground = isGlassEnabled,
+                            glassBorderWidth = 0.dp,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LinePauseBars,
+                                contentDescription = stringResource(R.string.survive_30s_pause),
+                            )
+                        }
+                    }
+
+                    chrome.gameState == GameState.GAME_OVER && !isGameOverPanelVisible -> {
+                        GlassIconButton(
+                            onClick = { isGameOverPanelVisible = true },
+                            modifier = Modifier.size(48.dp),
+                            colors = topBarIconColors,
+                            showBackground = isGlassEnabled,
+                            glassBorderWidth = 0.dp,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineReplay,
+                                contentDescription = stringResource(R.string.survive_30s_show_result),
+                            )
+                        }
                     }
                 }
             }
         },
-        background = {
-            GameStage(
+        backgroundImage = {
+            Survive3DStage(
                 controller = component.engineController,
                 onSnapshot = component::updateSnapshot,
-                onCanvasSizeChanged = component::updateCanvasSize,
+                onViewportChanged = { width, height ->
+                    stageWidthPx = width
+                    stageHeightPx = height
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         },
         foreground = {
-            if (state.gameState == GameState.PLAYING) {
-                GameHud(
-                    state = state,
+            if (chrome.gameState == GameState.PLAYING) {
+                SurvivePhaseWhisper(
+                    uiState = component.uiState,
                     palette = tonalPalette,
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(
-                            horizontal = AppTheme.dimens.pageHorizontal,
-                            vertical = 16.dp,
-                        ),
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 68.dp),
                 )
             }
-            when (state.gameState) {
-                GameState.IDLE -> IdleOverlay(
-                    onStart = component::startGame,
-                    onBack = component.onGoBack,
-                )
-                GameState.PAUSED -> PausedOverlay(
-                    elapsed = state.elapsedSec,
-                    onResume = component::resumeGame,
-                    onRestart = component::startGame,
-                    onBack = component.onGoBack,
-                )
-                GameState.GAME_OVER -> if (isGameOverPanelVisible) {
-                    GameOverOverlay(
-                        elapsed = state.elapsedSec,
-                        bestTime = state.bestTime,
-                        nearMissCount = state.nearMissCount,
-                        canRevive = state.canRevive,
-                        reviveCost = state.reviveCost,
-                        onRevive = component::revive,
-                        onRestart = component::startGame,
-                        onBack = component.onGoBack,
-                        onShowStage = { isGameOverPanelVisible = false },
-                        onWatchAds = component.onNavigateToAdWatch,
-                    )
-                }
-                GameState.WIN -> WinOverlay(
-                    nearMissCount = state.nearMissCount,
-                    onRestart = component::startGame,
-                    onBack = component.onGoBack,
-                )
-                GameState.PLAYING -> Unit
-            }
+            SurviveOverlayHost(
+                component = component,
+                gameState = chrome.gameState,
+                isGameOverPanelVisible = isGameOverPanelVisible,
+                palette = tonalPalette,
+                onHideGameOverPanel = { isGameOverPanelVisible = false },
+            )
         },
     )
-    // 对局中边缘滑动和系统返回只暂停，不退出。球是跟手拖的，滑动退出会把这一局直接丢掉。
-    // 暂停面板上的「返回」才离开。未开局、暂停、结束时不拦截，准备弹窗自己处理返回。
-    BackHandler(enabled = state.gameState == GameState.PLAYING) {
-        component.pauseGame()
+
+    // 对局中系统返回只暂停不退出；查看定格现场时返回先呼回战报；其余态直接退出
+    BackHandler {
+        when {
+            chrome.gameState == GameState.PLAYING -> component.pauseGame()
+            chrome.gameState == GameState.GAME_OVER && !isGameOverPanelVisible -> isGameOverPanelVisible = true
+            else -> component.onGoBack()
+        }
     }
 }
 
-private fun GameTonalPalette.toSurviveThemeColors(): SurviveThemeColors = SurviveThemeColors(
+@Composable
+private fun SurviveOverlayHost(
+    component: Survive30sComponent,
+    gameState: GameState,
+    isGameOverPanelVisible: Boolean,
+    palette: GameTonalPalette,
+    onHideGameOverPanel: () -> Unit,
+) {
+    // 仅在非 PLAYING 态渲染浮层时才读取完整战绩快照，确保对局中零额外重组
+    val showOverlay = gameState != GameState.PLAYING &&
+        (gameState != GameState.GAME_OVER || isGameOverPanelVisible)
+
+    AnimatedVisibility(
+        visible = showOverlay,
+        enter = fadeIn() + scaleIn(initialScale = 0.96f),
+        exit = fadeOut() + scaleOut(targetScale = 0.96f),
+    ) {
+        val snapshot by component.uiState.collectAsState()
+        when (gameState) {
+            GameState.IDLE -> SurviveIdleOverlay(
+                bestTime = snapshot.bestTime,
+                palette = palette,
+                onStart = component::startGame,
+            )
+
+            GameState.PAUSED -> SurvivePausedOverlay(
+                elapsed = snapshot.elapsedSec,
+                bestTime = snapshot.bestTime,
+                phase = snapshot.phase,
+                palette = palette,
+                onResume = component::resumeGame,
+                onRestart = component::startGame,
+                onBack = component.onGoBack,
+            )
+
+            GameState.GAME_OVER -> SurviveGameOverOverlay(
+                elapsed = snapshot.elapsedSec,
+                bestTime = snapshot.bestTime,
+                isNewRecord = snapshot.isNewRecord,
+                nearMissCount = snapshot.nearMissCount,
+                phase = snapshot.phase,
+                canRevive = snapshot.canRevive,
+                reviveCost = snapshot.reviveCost,
+                palette = palette,
+                onRevive = component::revive,
+                onRestart = component::startGame,
+                onBack = component.onGoBack,
+                onShowStage = onHideGameOverPanel,
+                onWatchAds = component.onNavigateToAdWatch,
+            )
+
+            GameState.WIN -> SurviveWinOverlay(
+                nearMissCount = snapshot.nearMissCount,
+                palette = palette,
+                onRestart = component::startGame,
+                onBack = component.onGoBack,
+            )
+
+            GameState.PLAYING -> Unit
+        }
+    }
+}
+
+@Composable
+private fun Survive3DStage(
+    controller: EngineController,
+    onSnapshot: (EngineSnapshot) -> Unit,
+    onViewportChanged: (Float, Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val currentOnViewportChanged by rememberUpdatedState(onViewportChanged)
+    Box(
+        modifier = modifier.onSizeChanged { size ->
+            if (size.width > 0 && size.height > 0) {
+                currentOnViewportChanged(size.width.toFloat(), size.height.toFloat())
+            }
+        },
+    ) {
+        GameSurface(
+            controller = controller,
+            modifier = Modifier.fillMaxSize(),
+            onSnapshot = onSnapshot,
+            translucent = true,
+            handleTouchInView = false,
+            hapticsStrength = LocalSettingsState.current.hapticsStrength,
+        )
+    }
+}
+
+private fun GameTonalPalette.toSurviveThemeColors(
+    surface: Color,
+    isDarkTheme: Boolean,
+): SurviveThemeColors = SurviveThemeColors(
     primaryContainer = primaryContainer.toArgb(),
     onPrimaryContainer = onPrimaryContainer.toArgb(),
     secondaryContainer = secondaryContainer.toArgb(),
@@ -320,391 +494,6 @@ private fun GameTonalPalette.toSurviveThemeColors(): SurviveThemeColors = Surviv
     errorContainer = errorContainer.toArgb(),
     onErrorContainer = onErrorContainer.toArgb(),
     player = errorInk.toArgb(),
-    shield = primaryContainer.toArgb(),
+    surface = surface.toArgb(),
+    isDarkTheme = isDarkTheme,
 )
-
-@Composable
-private fun GameHud(
-    state: Survive30sUiState,
-    palette: GameTonalPalette,
-    modifier: Modifier = Modifier,
-) {
-    val progress = (state.elapsedSec / SURVIVE_GAME_DURATION).coerceIn(0f, 1f)
-    val remaining = (SURVIVE_GAME_DURATION - state.elapsedSec).coerceAtLeast(0f)
-    val timerColor = timerColorFor(progress, palette)
-    val phaseLabel = when (state.phase) {
-        SurvivalPhase.Warmup -> stringResource(R.string.survive_30s_phase_warmup)
-        SurvivalPhase.Rush -> stringResource(R.string.survive_30s_phase_rush)
-        SurvivalPhase.Storm -> stringResource(R.string.survive_30s_phase_storm)
-    }
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (state.invincibleSec > 0f || state.dangerLevel > 0.45f) {
-            Text(
-                text = if (state.invincibleSec > 0f) {
-                    stringResource(R.string.survive_30s_invincible, state.invincibleSec)
-                } else if (state.dangerLevel > 0.8f) {
-                    stringResource(R.string.survive_30s_danger_high)
-                } else {
-                    stringResource(R.string.survive_30s_danger_medium)
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = if (state.invincibleSec > 0f) {
-                    palette.onPrimaryContainer
-                } else {
-                    dangerColorFor(state.dangerLevel, palette)
-                },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column {
-                Text(
-                    text = String.format(Locale.getDefault(), "%.1fs", remaining),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = timerColor,
-                )
-                Text(
-                    text = stringResource(R.string.survive_30s_remaining),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = phaseLabel + " · " + stringResource(
-                        R.string.survive_30s_charge_value,
-                        state.nearMissCharge,
-                        3,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = stringResource(R.string.survive_30s_shield_count, state.shieldCount),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.survive_30s_near_miss_count, state.nearMissCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (state.bestTime > 0f) {
-                    Text(
-                        text = stringResource(R.string.survive_30s_best_time, state.bestTime),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        TimerProgressBar(
-            progress = progress,
-            color = timerColor,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-private fun dangerColorFor(dangerLevel: Float, palette: GameTonalPalette): Color = when {
-    dangerLevel > 0.8f -> palette.errorInk
-    dangerLevel > 0.45f -> palette.onTertiaryContainer
-    else -> palette.onPrimaryContainer
-}
-
-@Composable
-private fun TimerProgressBar(
-    progress: Float,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress,
-        animationSpec = tween(durationMillis = 100),
-        label = "timer_progress",
-    )
-    GlassLinearProgressIndicator(
-        progress = { 1f - animatedProgress },
-        modifier = modifier.height(3.dp),
-        color = color,
-        trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f),
-    )
-}
-
-private fun timerColorFor(progress: Float, palette: GameTonalPalette): Color = when {
-    progress < 0.33f -> palette.onPrimaryContainer
-    progress < 0.66f -> palette.onTertiaryContainer
-    else -> palette.errorInk
-}
-
-@Composable
-private fun GameStage(
-    controller: EngineController,
-    onSnapshot: (EngineSnapshot) -> Unit,
-    onCanvasSizeChanged: (Float, Float) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.onSizeChanged { size ->
-            onCanvasSizeChanged(size.width.toFloat(), size.height.toFloat())
-        },
-    ) {
-        GameSurface(
-            controller = controller,
-            modifier = Modifier.fillMaxSize(),
-            onSnapshot = onSnapshot,
-            translucent = true,
-            hapticsStrength = LocalSettingsState.current.hapticsStrength,
-        )
-    }
-}
-
-@Composable
-private fun GameDialog(
-    title: String,
-    primaryLabel: String,
-    primaryIcon: ImageVector,
-    onPrimary: () -> Unit,
-    onBack: (() -> Unit)? = null,
-    primaryContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    primaryContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    EnhancedAlertDialog(
-        visible = true,
-        onDismissRequest = { onBack?.invoke() },
-        properties = DialogProperties(
-            dismissOnBackPress = onBack != null,
-            dismissOnClickOutside = false,
-        ),
-        title = { Text(title) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 460.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                content = content,
-            )
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = primaryLabel,
-                onClick = onPrimary,
-                modifier = Modifier.heightIn(min = 48.dp),
-                containerColor = primaryContainerColor,
-                contentColor = primaryContentColor,
-                icon = {
-                    Icon(
-                        imageVector = primaryIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-            )
-        },
-        dismissButton = if (onBack == null) null else {
-            {
-                PrimaryButton(
-                    text = stringResource(R.string.survive_30s_back),
-                    onClick = onBack,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    icon = {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                )
-            }
-        },
-    )
-}
-
-@Composable
-private fun IdleOverlay(onStart: () -> Unit, onBack: () -> Unit) {
-    GameDialog(
-        title = stringResource(R.string.survive_30s_ready),
-        primaryLabel = stringResource(R.string.survive_30s_start),
-        primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
-        onPrimary = onStart,
-        onBack = onBack,
-    ) {
-        Text(
-            text = stringResource(R.string.survive_30s_instruction),
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.survive_30s_instruction_bonus),
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Medium,
-        )
-    }
-}
-
-@Composable
-private fun PausedOverlay(
-    elapsed: Float,
-    onResume: () -> Unit,
-    onRestart: () -> Unit,
-    onBack: () -> Unit,
-) {
-    GameDialog(
-        title = stringResource(R.string.survive_30s_paused),
-        primaryLabel = stringResource(R.string.survive_30s_resume),
-        primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
-        onPrimary = onResume,
-        onBack = onBack,
-    ) {
-        Text(
-            text = stringResource(R.string.survive_30s_survived_time, elapsed),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.survive_30s_pause_desc),
-            textAlign = TextAlign.Center,
-        )
-        PrimaryButton(
-            text = stringResource(R.string.survive_30s_retry),
-            onClick = onRestart,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            icon = {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-            },
-        )
-    }
-}
-
-@Composable
-private fun GameOverOverlay(
-    elapsed: Float,
-    bestTime: Float,
-    nearMissCount: Int,
-    canRevive: Boolean,
-    reviveCost: Int,
-    onRevive: () -> Unit,
-    onRestart: () -> Unit,
-    onBack: () -> Unit,
-    onShowStage: () -> Unit,
-    onWatchAds: (() -> Unit)?,
-) {
-    GameDialog(
-        title = stringResource(R.string.survive_30s_game_over),
-        primaryLabel = stringResource(R.string.survive_30s_retry),
-        primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-        onPrimary = onRestart,
-        onBack = onBack,
-        primaryContainerColor = MaterialTheme.colorScheme.errorContainer,
-        primaryContentColor = MaterialTheme.colorScheme.onErrorContainer,
-    ) {
-        Text(
-            text = stringResource(R.string.survive_30s_survived_time, elapsed),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        if (elapsed >= bestTime) {
-            Text(
-                text = stringResource(R.string.survive_30s_new_record),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-        }
-        Text(
-            text = stringResource(R.string.survive_30s_near_miss_count, nearMissCount),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (canRevive) {
-            PrimaryButton(
-                text = stringResource(CoreR.string.game_survive30s_revive_points, reviveCost),
-                onClick = onRevive,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                icon = {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-            )
-        }
-        PrimaryButton(
-            text = stringResource(R.string.survive_30s_back_to_scene),
-            onClick = onShowStage,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            icon = {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-            },
-        )
-        onWatchAds?.let { watchAds ->
-            PrimaryButton(
-                text = stringResource(R.string.survive_30s_watch_ads_for_points),
-                onClick = watchAds,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                icon = {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun WinOverlay(
-    nearMissCount: Int,
-    onRestart: () -> Unit,
-    onBack: () -> Unit,
-) {
-    GameDialog(
-        title = stringResource(R.string.survive_30s_win),
-        primaryLabel = stringResource(R.string.survive_30s_retry),
-        primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-        onPrimary = onRestart,
-        onBack = onBack,
-    ) {
-        Text(
-            text = stringResource(R.string.survive_30s_win_desc),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.survive_30s_near_miss_count, nearMissCount),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}

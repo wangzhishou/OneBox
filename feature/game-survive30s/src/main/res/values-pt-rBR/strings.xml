@@ -54,4 +54,9 @@
     <string name="survive_30s_shield_count">Escudo ×%1$d</string>
     <string name="survive_30s_invincible">Escudo ativo · %.1fs</string>
     <string name="survive_30s_pause">Pausar</string>
+    <string name="survive_30s_mute">Silenciar</string>
+    <string name="survive_30s_unmute">Ativar som</string>
+    <string name="survive_30s_hint_compact">Arraste para desviar · 3 raspões = escudo</string>
+    <string name="survive_30s_drag_to_start">Deslize na arena para começar</string>
+    <string name="survive_30s_gap_to_win">Faltam %.1fs para vencer</string>
 </resources>

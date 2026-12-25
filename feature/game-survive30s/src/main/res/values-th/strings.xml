@@ -35,4 +35,9 @@
     <string name="survive_30s_paused">หยุดชั่วคราวแล้ว</string>
     <string name="survive_30s_pause_desc">รอบนี้ถูกหยุดไว้ ความคืบหน้าถูกบันทึก กลับมาเล่นต่อได้ทุกเมื่อ</string>
     <string name="survive_30s_resume">เล่นต่อ</string>
+    <string name="survive_30s_mute">ปิดเสียง</string>
+    <string name="survive_30s_unmute">เปิดเสียง</string>
+    <string name="survive_30s_hint_compact">ลากเพื่อหลบ · เฉียด 3 ครั้งรับโล่</string>
+    <string name="survive_30s_drag_to_start">เลื่อนบนสนามเพื่อเริ่มทันที</string>
+    <string name="survive_30s_gap_to_win">อีก %.1fs จะผ่านด่าน</string>
 </resources>
