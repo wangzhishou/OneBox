@@ -551,9 +551,8 @@ private fun NoiseSideBySideLayout(
                     .width(panelWidth)
                     .fillMaxHeight()
                     .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-                style = GlassStyle.Regular,
+                style = GlassStyle.Thin,
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,
             ) {
                 Column(

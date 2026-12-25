@@ -126,7 +126,7 @@ void main() {
     }
 
     float h = clamp(vHeight, 0.0, 1.0);
-    vec3 valley = mix(uSecondary.rgb, uSurface.rgb, mix(0.38, 0.14, uIsDark));
+    vec3 valley = mix(uSecondary.rgb, uSurface.rgb, mix(0.20, 0.08, uIsDark));
     vec3 mid = mix(uPrimary.rgb, uSecondary.rgb, 0.20);
     vec3 high = mix(uPrimary.rgb, uTertiary.rgb, 0.56);
 

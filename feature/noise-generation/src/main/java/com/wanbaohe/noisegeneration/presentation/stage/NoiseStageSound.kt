@@ -22,6 +22,7 @@ package com.wanbaohe.noisegeneration.presentation.stage
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -101,7 +102,11 @@ internal class NoiseStageSound {
             try {
                 if (voice.playState == AudioTrack.PLAYSTATE_PLAYING) voice.pause()
                 if (voice.playState != AudioTrack.PLAYSTATE_STOPPED) voice.stop()
-                if (voice.reloadStaticData() != AudioTrack.SUCCESS) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    if (voice.reloadStaticData() != AudioTrack.SUCCESS) {
+                        voice.setPlaybackHeadPosition(0)
+                    }
+                } else {
                     voice.setPlaybackHeadPosition(0)
                 }
                 voice.play()
