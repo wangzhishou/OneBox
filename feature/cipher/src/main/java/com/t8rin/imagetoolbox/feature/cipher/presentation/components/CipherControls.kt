@@ -26,332 +26,580 @@
 package com.t8rin.imagetoolbox.feature.cipher.presentation.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.domain.model.CipherType
-import com.t8rin.imagetoolbox.core.domain.utils.toInt
-import com.t8rin.imagetoolbox.core.resources.R
-import com.wanbaohe.core.ui.theme.Green
-import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
-import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberHumanFileSize
-import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
-import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButtonGroup
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
-import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
-import com.wanbaohe.core.ui.widget.preferences.PreferenceItem
-import com.wanbaohe.core.ui.widget.text.AutoSizeText
-import com.wanbaohe.core.ui.widget.text.RoundedTextField
-import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
-import kotlin.random.Random
-import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFile
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineHelp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineShuffle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShuffle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWarning
+import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
+import com.wanbaohe.cipher.algorithms.CipherAlgorithmCatalog
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
+import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassSearchTextField
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-internal fun CipherControls(component: CipherComponent) {
-    val isPortrait by isPortraitOrientationAsState()
-    val showConfetti: () -> Unit = AppToastHost::showConfetti
+internal fun CipherKeyControls(
+    component: CipherComponent,
+    onExecute: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val keyState = rememberTextFieldState(component.key)
+    var keyVisible by rememberSaveable { mutableStateOf(false) }
 
-    val saveLauncher = rememberFileCreator(
-        onSuccess = { uri ->
-            component.saveCryptographyTo(
-                uri = uri,
-                onResult = component::parseFileSaveResult
-            )
+    LaunchedEffect(component.key) {
+        if (keyState.text.toString() != component.key) {
+            keyState.setTextAndPlaceCursorAtEnd(component.key)
         }
-    )
-
-    val filename = component.uri?.let {
-        rememberFilename(it)
+    }
+    LaunchedEffect(keyState) {
+        snapshotFlow { keyState.text.toString() }.collectLatest { text ->
+            if (text != component.key) component.updateKey(text)
+        }
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (isPortrait) Spacer(Modifier.height(20.dp))
-        Row(
-            modifier = Modifier
-                .flatGlassContainer(CircleShape)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val items = listOf(
-                stringResource(R.string.encryption),
-                stringResource(R.string.decryption)
-            )
-            EnhancedButtonGroup(
-                enabled = true,
-                itemCount = items.size,
-                selectedIndex = (!component.isEncrypt).toInt(),
-                onIndexChange = {
-                    component.setIsEncrypt(it == 0)
-                },
-                itemContent = {
-                    Text(
-                        text = items[it],
-                        fontSize = 12.sp
-                    )
-                },
-                isScrollable = false,
-                modifier = Modifier.weight(1f)
-            )
-            GlassTonalIconButton(
-                onClick = component::showTip
+    val canExecute = component.key.isNotEmpty() && component.uri != null && !component.isSaving
+    val showPasswordDescription = stringResource(CoreR.string.ui_cipher_stage_show_password)
+    val hidePasswordDescription = stringResource(CoreR.string.ui_cipher_stage_hide_password)
+    val filename = component.uri?.let { rememberFilename(it) }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        GlassSegmentedButtonRow(
+            options = listOf(true, false),
+            selectedOption = component.isEncrypt,
+            onOptionSelected = { component.setIsEncrypt(it) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { encrypt ->
+                Text(
+                    text = stringResource(if (encrypt) CoreR.string.encryption else CoreR.string.decryption),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            rowStyle = GlassStyle.Regular,
+            selectedStyle = GlassStyle.Medium,
+            rowBorderWidth = 0.dp,
+            buttonBorderWidth = 0.dp,
+        )
+
+        if (filename != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHelp,
-                    contentDescription = "Info"
+                    imageVector = CoreIcons.Outlined.LineFile,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = filename,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
-        PreferenceItem(
-            modifier = Modifier,
-            title = filename ?: stringResource(R.string.something_went_wrong),
-            onClick = null,
-            titleFontStyle = LocalTextStyle.current.copy(
-                lineHeight = 16.sp,
-                fontSize = 15.sp
-            ),
-            subtitle = component.uri?.let {
-                stringResource(
-                    id = R.string.size,
-                    rememberHumanFileSize(it)
+
+        GlassOutlinedTextField(
+            state = keyState,
+            label = { Text(stringResource(CoreR.string.key)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineLock,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
                 )
             },
-            startIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFile
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassIconButton(
+                        onClick = { component.updateKey(component.generateRandomPassword()) },
+                        showBackground = false,
+                    ) {
+                        Icon(
+                            imageVector = CoreIcons.Outlined.LineShuffle,
+                            contentDescription = stringResource(CoreR.string.generate_password),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    GlassIconButton(
+                        onClick = { keyVisible = !keyVisible },
+                        showBackground = false,
+                    ) {
+                        Icon(
+                            imageVector = if (keyVisible) CoreIcons.Outlined.LineVisibilityOff else CoreIcons.Outlined.LineVisibility,
+                            contentDescription = if (keyVisible) hidePasswordDescription else showPasswordDescription,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            },
+            outputTransformation = if (keyVisible) {
+                null
+            } else {
+                OutputTransformation {
+                    if (length > 0) replace(0, length, "•".repeat(length))
+                }
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            onKeyboardAction = KeyboardActionHandler {
+                if (canExecute) onExecute()
+            },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            style = GlassStyle.Medium,
+            modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(16.dp))
-        RoundedTextField(
-            modifier = Modifier
-                .flatGlassContainer(
-                    shape = MaterialTheme.shapes.large,
-                    resultPadding = 8.dp
-                ),
-            value = component.key,
-            startIcon = {
-                EnhancedIconButton(
-                    onClick = {
-                        component.updateKey(component.generateRandomPassword())
-                    },
-                    modifier = Modifier.padding(start = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShuffle,
-                        contentDescription = stringResource(R.string.shuffle),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            },
-            endIcon = {
-                EnhancedIconButton(
-                    onClick = { component.updateKey("") },
-                    modifier = Modifier.padding(end = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                        contentDescription = stringResource(R.string.cancel),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            singleLine = false,
-            onValueChange = component::updateKey,
-            label = {
-                Text(stringResource(R.string.key))
+
+        if (CipherAlgorithmCatalog.isLegacy(component.cipherType)) {
+            LegacyCipherHint()
+        }
+    }
+}
+
+@Composable
+private fun LegacyCipherHint() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.medium)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Icon(
+            imageVector = CoreIcons.Outlined.LineWarning,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = stringResource(CoreR.string.ui_cipher_stage_legacy_hint),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+internal fun CipherAlgorithmControls(
+    component: CipherComponent,
+    onOpenAll: () -> Unit,
+    onAlgorithmSelected: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val curatedEntries = remember(component.cipherType) {
+        CipherAlgorithmCatalog.commonWithSelected(component.cipherType)
+    }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                imageVector = CoreIcons.Outlined.LineKey,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = stringResource(CoreR.string.ui_cipher_stage_common_algorithms),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            GlassTextButton(
+                onClick = onOpenAll,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+            ) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineSearch,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.size(4.dp))
+                Text(text = stringResource(CoreR.string.all), maxLines = 1)
             }
+        }
+
+        DataSelector(
+            value = component.cipherType,
+            onValueChange = {
+                component.updateCipherType(it)
+                onAlgorithmSelected()
+            },
+            entries = curatedEntries,
+            title = null,
+            titleIcon = null,
+            itemContentText = { CipherAlgorithmCatalog.chipLabel(it) },
+            spanCount = 2,
+            initialExpanded = true,
+            canExpand = false,
+            wrapItems = true,
+            behaveAsContainer = false,
+            containerColor = MaterialTheme.colorScheme.surface,
+            selectedItemColor = MaterialTheme.colorScheme.primaryContainer,
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.fillMaxWidth(),
         )
-        AnimatedVisibility(visible = component.byteArray != null) {
-            Column(
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = component.cipherType.name,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (CipherAlgorithmCatalog.isLegacy(component.cipherType)) {
+                Text(
+                    text = stringResource(CoreR.string.legacy),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CipherResultControls(
+    component: CipherComponent,
+    nameState: TextFieldState,
+    onSave: (String) -> Unit,
+    onShare: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AnimatedVisibility(
+        visible = component.byteArray != null,
+        modifier = modifier,
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineCheckCircleOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(CoreR.string.file_proceed),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+            }
+
+            GlassOutlinedTextField(
+                state = nameState,
+                label = { Text(stringResource(CoreR.string.filename)) },
+                lineLimits = TextFieldLineLimits.SingleLine,
+                style = GlassStyle.Medium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            FlexBox(
+                modifier = Modifier.fillMaxWidth(),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    justifyContent(FlexJustifyContent.End)
+                    columnGap(8.dp)
+                    rowGap(8.dp)
+                },
+            ) {
+                GlassTonalButton(onClick = { onSave(nameState.text.toString()) }) {
+                    Icon(
+                        imageVector = CoreIcons.Outlined.LineSave,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(text = stringResource(CoreR.string.save), maxLines = 1)
+                }
+                GlassTonalButton(
+                    onClick = { onShare(nameState.text.toString()) },
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Icon(
+                        imageVector = CoreIcons.Outlined.LineShare,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(text = stringResource(CoreR.string.share), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CipherAllAlgorithmsSheet(
+    visible: Boolean,
+    selected: CipherType,
+    onSelect: (CipherType) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    EnhancedModalBottomSheet(
+        visible = visible,
+        onDismiss = { dismissed -> if (!dismissed) onDismiss() },
+        title = stringResource(CoreR.string.ui_cipher_stage_all_algorithms),
+    ) {
+        key(visible) {
+            AllAlgorithmsContent(
+                selected = selected,
+                onSelect = onSelect,
+                onDismiss = onDismiss,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AllAlgorithmsContent(
+    selected: CipherType,
+    onSelect: (CipherType) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val searchState = rememberTextFieldState()
+    var selectedFamily by rememberSaveable { mutableStateOf("all") }
+    val query = searchState.text.toString()
+    val filterFamilies = remember { CipherAlgorithmCatalog.availableFilterFamilies() }
+
+    val filtered = remember(query, selectedFamily) {
+        CipherType.entries.filter { type ->
+            (selectedFamily == "all" || CipherAlgorithmCatalog.familyIdOf(type) == selectedFamily) &&
+                CipherAlgorithmCatalog.matchesQuery(type, query)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        GlassSearchTextField(
+            state = searchState,
+            placeholder = stringResource(CoreR.string.ui_cipher_stage_search_algorithms),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            GlassFilterChip(
+                selected = selectedFamily == "all",
+                onClick = { selectedFamily = "all" },
+                label = { Text(stringResource(CoreR.string.all), maxLines = 1) },
+            )
+            filterFamilies.forEach { family ->
+                GlassFilterChip(
+                    selected = selectedFamily == family.id,
+                    onClick = { selectedFamily = family.id },
+                    label = { Text(family.label, maxLines = 1) },
+                )
+            }
+        }
+
+        if (filtered.isEmpty()) {
+            Text(
+                text = stringResource(CoreR.string.nothing_found_by_search),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 24.dp)
-                    .flatGlassContainer(
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = MaterialTheme
-                            .colorScheme
-                            .surfaceContainer,
-                        resultPadding = 0.dp
-                    )
-                    .padding(16.dp)
+                    .padding(32.dp),
+            )
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 156.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .heightIn(max = 480.dp)
+                    .navigationBarsPadding(),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
-                        contentDescription = null,
-                        tint = Green,
-                        modifier = Modifier
-                            .size(36.dp)
-                            .glassBackground(
-                                style = GlassStyle.Thin,
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = CircleShape,
-                                borderWidth = 0.dp,
-                            )
-                            .padding(4.dp)
-                    )
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Text(
-                        stringResource(R.string.file_proceed),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.store_file_desc),
-                    fontSize = 13.sp,
-                    color = LocalContentColor.current.copy(alpha = 0.7f),
-                    lineHeight = 14.sp,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
-                var name by rememberSaveable(component.byteArray, filename) {
-                    mutableStateOf(
-                        if (component.isEncrypt) {
-                            "enc-"
-                        } else {
-                            "dec-"
-                        } + (filename ?: Random.nextInt())
-                    )
-                }
-                RoundedTextField(
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .flatGlassContainer(
-                            shape = MaterialTheme.shapes.large,
-                            resultPadding = 8.dp
-                        ),
-                    value = name,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    singleLine = false,
-                    onValueChange = { name = it },
-                    label = {
-                        Text(stringResource(R.string.filename))
-                    }
-                )
-
-                Row(
-                    modifier = Modifier
-                        .padding(top = 24.dp)
-                        .fillMaxWidth()
-                ) {
-                    GlassTonalButton(
+                items(
+                    items = filtered,
+                    key = { it.cipher },
+                    contentType = { "cipher_algorithm" },
+                ) { type ->
+                    AlgorithmGridItem(
+                        type = type,
+                        isSelected = type.cipher == selected.cipher,
                         onClick = {
-                            saveLauncher.make(name)
+                            onSelect(type)
+                            onDismiss()
                         },
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .fillMaxWidth(0.5f)
-                            .height(50.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload,
-                                contentDescription = null
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            AutoSizeText(
-                                text = stringResource(id = R.string.save),
-                                maxLines = 1
-                            )
-                        }
-                    }
-                    GlassTonalButton(
-                        onClick = {
-                            component.byteArray?.let {
-                                component.shareFile(
-                                    it = it,
-                                    filename = name,
-                                    onComplete = showConfetti
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-                                contentDescription = stringResource(
-                                    R.string.share
-                                )
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            AutoSizeText(
-                                text = stringResource(id = R.string.share),
-                                maxLines = 1
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        DataSelector(
-            modifier = Modifier,
-            value = component.cipherType,
-            containerColor = Color.Unspecified,
-            spanCount = 5,
-            selectedItemColor = MaterialTheme.colorScheme.secondaryContainer,
-            onValueChange = component::updateCipherType,
-            entries = CipherType.entries,
-            title = stringResource(R.string.algorithms),
-            titleIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKey,
-            itemContentText = {
-                it.name
-            },
-            initialExpanded = true
-        )
+    }
+}
+
+@Composable
+private fun AlgorithmGridItem(
+    type: CipherType,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLow
+    }
+    val contentColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val subtitle = if (CipherAlgorithmCatalog.isLegacy(type)) {
+        stringResource(CoreR.string.legacy)
+    } else {
+        CipherAlgorithmCatalog.families
+            .firstOrNull { it.id == CipherAlgorithmCatalog.familyIdOf(type) }
+            ?.label ?: type.cipher
+    }
+
+    GlassSurface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        style = GlassStyle.Regular,
+        color = containerColor,
+        contentColor = contentColor,
+        borderWidth = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = CipherAlgorithmCatalog.sheetTitle(type),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else if (CipherAlgorithmCatalog.isLegacy(type)) {
+                    MaterialTheme.colorScheme.onTertiaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

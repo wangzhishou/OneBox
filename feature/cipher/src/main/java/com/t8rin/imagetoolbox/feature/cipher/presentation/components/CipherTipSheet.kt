@@ -26,13 +26,12 @@
 package com.t8rin.imagetoolbox.feature.cipher.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,18 +40,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Interface
-import com.t8rin.imagetoolbox.core.resources.icons.Puzzle
+import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFile
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFunctions
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
-import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.wanbaohe.core.ui.widget.text.TitleItem
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFile
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFunctions
 
 @Composable
 fun CipherTipSheet(
@@ -61,86 +59,77 @@ fun CipherTipSheet(
 ) {
     EnhancedModalBottomSheet(
         sheetContent = {
-            Box {
+            Column(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 Column(
                     modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                        .flatGlassContainer(shape = ShapeDefaults.top)
+                        .fillMaxWidth()
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .flatGlassContainer(
-                                shape = ShapeDefaults.top
-                            )
-                            .fillMaxWidth()
-                    ) {
-                        TitleItem(
-                            text = stringResource(R.string.features),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFunctions
-                        )
-                        Text(
-                            text = stringResource(R.string.features_sub),
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            fontSize = 14.sp,
-                            lineHeight = 18.sp
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .flatGlassContainer(
-                                shape = ShapeDefaults.center
-                            )
-                            .fillMaxWidth()
-                    ) {
-                        TitleItem(
-                            text = stringResource(R.string.implementation),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Filled.Interface
-                        )
-                        Text(
-                            text = stringResource(id = R.string.implementation_sub),
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            fontSize = 14.sp,
-                            lineHeight = 18.sp
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .flatGlassContainer(
-                                shape = ShapeDefaults.center
-                            )
-                            .fillMaxWidth()
-                    ) {
-                        TitleItem(
-                            text = stringResource(R.string.file_size),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFile
-                        )
-                        Text(
-                            text = stringResource(id = R.string.file_size_sub),
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            fontSize = 14.sp,
-                            lineHeight = 18.sp
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .flatGlassContainer(
-                                shape = ShapeDefaults.bottom
-                            )
-                            .fillMaxWidth()
-                    ) {
-                        TitleItem(
-                            text = stringResource(R.string.compatibility),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Puzzle
-                        )
-                        Text(
-                            text = stringResource(id = R.string.compatibility_sub),
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            fontSize = 14.sp,
-                            lineHeight = 18.sp
-                        )
-                    }
+                    TitleItem(
+                        text = stringResource(CoreR.string.features),
+                        icon = CoreIcons.Outlined.LineFunctions
+                    )
+                    Text(
+                        text = stringResource(CoreR.string.features_sub),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .flatGlassContainer(shape = ShapeDefaults.center)
+                        .fillMaxWidth()
+                ) {
+                    TitleItem(
+                        text = stringResource(CoreR.string.implementation),
+                        icon = CoreIcons.Outlined.LineSettings
+                    )
+                    Text(
+                        text = stringResource(CoreR.string.implementation_sub),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .flatGlassContainer(shape = ShapeDefaults.center)
+                        .fillMaxWidth()
+                ) {
+                    TitleItem(
+                        text = stringResource(CoreR.string.file_size),
+                        icon = CoreIcons.Outlined.LineFile
+                    )
+                    Text(
+                        text = stringResource(CoreR.string.file_size_sub),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .flatGlassContainer(shape = ShapeDefaults.bottom)
+                        .fillMaxWidth()
+                ) {
+                    TitleItem(
+                        text = stringResource(CoreR.string.compatibility),
+                        icon = CoreIcons.Outlined.LineShield
+                    )
+                    Text(
+                        text = stringResource(CoreR.string.compatibility_sub),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp
+                    )
                 }
             }
         },
@@ -148,14 +137,14 @@ fun CipherTipSheet(
         onDismiss = {
             if (!it) onDismiss()
         },
-        title = stringResource(R.string.cipher),
+        title = stringResource(CoreR.string.cipher),
         confirmButton = {
             GlassTonalButton(
-                onClick = onDismiss
-                , color = MaterialTheme.colorScheme.secondaryContainer,
+                onClick = onDismiss,
+                color = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ) {
-                AutoSizeText(stringResource(R.string.close))
+                Text(stringResource(CoreR.string.close), maxLines = 1)
             }
         }
     )

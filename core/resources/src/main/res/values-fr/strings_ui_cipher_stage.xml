@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Fonctionnement</string>
+    <string name="ui_cipher_stage_all_algorithms">Tous les algorithmes</string>
+    <string name="ui_cipher_stage_common_algorithms">Chiffrements courants</string>
+    <string name="ui_cipher_stage_search_algorithms">Rechercher un algorithme</string>
+    <string name="ui_cipher_stage_show_password">Afficher le mot de passe</string>
+    <string name="ui_cipher_stage_hide_password">Masquer le mot de passe</string>
+    <string name="ui_cipher_stage_mute_sound">Couper les effets sonores</string>
+    <string name="ui_cipher_stage_unmute_sound">Activer les effets sonores</string>
+    <string name="ui_cipher_stage_entropy">Entropie</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/octet</string>
+    <string name="ui_cipher_stage_original_bytes">Échantillon original</string>
+    <string name="ui_cipher_stage_result_bytes">Sortie chiffrée</string>
+    <string name="ui_cipher_stage_sample_cap">4 Ko max.</string>
+    <string name="ui_cipher_stage_ecb_note">ECB révèle les blocs répétés</string>
+    <string name="ui_cipher_stage_legacy_hint">Chiffrement ancien, sécurité réduite</string>
+    <string name="ui_cipher_stage_stage_cd">Visualisation du chiffrement. Glisser pour incliner, double toucher pour réinitialiser.</string>
+</resources>

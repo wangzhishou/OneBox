@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Як це працює</string>
+    <string name="ui_cipher_stage_all_algorithms">Усі алгоритми</string>
+    <string name="ui_cipher_stage_common_algorithms">Поширені шифри</string>
+    <string name="ui_cipher_stage_search_algorithms">Пошук алгоритмів</string>
+    <string name="ui_cipher_stage_show_password">Показати пароль</string>
+    <string name="ui_cipher_stage_hide_password">Приховати пароль</string>
+    <string name="ui_cipher_stage_mute_sound">Вимкнути звукові ефекти</string>
+    <string name="ui_cipher_stage_unmute_sound">Увімкнути звукові ефекти</string>
+    <string name="ui_cipher_stage_entropy">Ентропія</string>
+    <string name="ui_cipher_stage_bit_per_byte">біт/байт</string>
+    <string name="ui_cipher_stage_original_bytes">Фрагмент оригіналу</string>
+    <string name="ui_cipher_stage_result_bytes">Результат шифру</string>
+    <string name="ui_cipher_stage_sample_cap">До 4 КБ</string>
+    <string name="ui_cipher_stage_ecb_note">ECB виявляє повторювані блоки</string>
+    <string name="ui_cipher_stage_legacy_hint">Застарілий шифр, слабкий захист</string>
+    <string name="ui_cipher_stage_stage_cd">Візуалізація шифрування. Потягніть для нахилу, двічі торкніться для скидання.</string>
+</resources>

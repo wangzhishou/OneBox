@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Cara kerja</string>
+    <string name="ui_cipher_stage_all_algorithms">Semua algoritma</string>
+    <string name="ui_cipher_stage_common_algorithms">Cipher umum</string>
+    <string name="ui_cipher_stage_search_algorithms">Cari algoritma</string>
+    <string name="ui_cipher_stage_show_password">Tampilkan kata sandi</string>
+    <string name="ui_cipher_stage_hide_password">Sembunyikan kata sandi</string>
+    <string name="ui_cipher_stage_mute_sound">Bisukan efek suara</string>
+    <string name="ui_cipher_stage_unmute_sound">Aktifkan efek suara</string>
+    <string name="ui_cipher_stage_entropy">Entropi</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
+    <string name="ui_cipher_stage_original_bytes">Sampel asli</string>
+    <string name="ui_cipher_stage_result_bytes">Output cipher</string>
+    <string name="ui_cipher_stage_sample_cap">Maks 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB memperlihatkan blok berulang</string>
+    <string name="ui_cipher_stage_legacy_hint">Cipher lama, keamanan lebih lemah</string>
+    <string name="ui_cipher_stage_stage_cd">Visualisasi cipher. Seret untuk memiringkan, ketuk dua kali untuk mereset.</string>
+</resources>

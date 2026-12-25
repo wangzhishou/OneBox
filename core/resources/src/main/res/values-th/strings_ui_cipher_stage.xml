@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">หลักการทำงาน</string>
+    <string name="ui_cipher_stage_all_algorithms">อัลกอริทึมทั้งหมด</string>
+    <string name="ui_cipher_stage_common_algorithms">การเข้ารหัสที่พบบ่อย</string>
+    <string name="ui_cipher_stage_search_algorithms">ค้นหาอัลกอริทึม</string>
+    <string name="ui_cipher_stage_show_password">แสดงรหัสผ่าน</string>
+    <string name="ui_cipher_stage_hide_password">ซ่อนรหัสผ่าน</string>
+    <string name="ui_cipher_stage_mute_sound">ปิดเสียงเอฟเฟกต์</string>
+    <string name="ui_cipher_stage_unmute_sound">เปิดเสียงเอฟเฟกต์</string>
+    <string name="ui_cipher_stage_entropy">เอนโทรปี</string>
+    <string name="ui_cipher_stage_bit_per_byte">บิต/ไบต์</string>
+    <string name="ui_cipher_stage_original_bytes">ตัวอย่างไฟล์ต้นฉบับ</string>
+    <string name="ui_cipher_stage_result_bytes">ผลลัพธ์การเข้ารหัส</string>
+    <string name="ui_cipher_stage_sample_cap">สูงสุด 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB แสดงบล็อกข้อมูลที่ซ้ำกัน</string>
+    <string name="ui_cipher_stage_legacy_hint">อัลกอริทึมเก่า ความปลอดภัยต่ำกว่า</string>
+    <string name="ui_cipher_stage_stage_cd">ภาพแสดงการเข้ารหัส ลากเพื่อเอียง และแตะสองครั้งเพื่อรีเซ็ต</string>
+</resources>

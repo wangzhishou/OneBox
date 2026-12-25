@@ -28,6 +28,7 @@ package com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic
 import android.net.Uri
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -97,8 +98,19 @@ class CipherComponent @AssistedInject internal constructor(
     private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
     val isSaving by _isSaving
 
+    private val _operationCount = mutableLongStateOf(0L)
+    val operationCount: Long by _operationCount
+
+    private val _lastOperationSuccess = mutableStateOf<Boolean?>(null)
+    val lastOperationSuccess by _lastOperationSuccess
+
     fun setUri(newUri: Uri) {
         _uri.value = newUri
+        resetCalculatedData()
+    }
+
+    fun clearUri() {
+        _uri.value = null
         resetCalculatedData()
     }
 
@@ -109,17 +121,18 @@ class CipherComponent @AssistedInject internal constructor(
     fun startCryptography(
         onComplete: (Throwable?) -> Unit
     ) {
+        if (uri == null || key.isEmpty()) return
         savingJob = componentScope.launch {
             _isSaving.value = true
-            val uri = uri
+            val currentUri = uri
 
-            if (uri == null) {
-                onComplete(null)
+            if (currentUri == null) {
+                _isSaving.value = false
                 return@launch
             }
-            runSuspendCatching {
+            val error = runSuspendCatching {
                 _byteArray.update {
-                    fileController.readBytes(uri.toString()).let { file ->
+                    fileController.readBytes(currentUri.toString()).let { file ->
                         if (isEncrypt) {
                             cryptographyManager.encrypt(
                                 data = file,
@@ -135,8 +148,11 @@ class CipherComponent @AssistedInject internal constructor(
                         }
                     }
                 }
-            }.exceptionOrNull().let(onComplete)
+            }.exceptionOrNull()
             _isSaving.value = false
+            _lastOperationSuccess.value = error == null
+            _operationCount.longValue++
+            onComplete(error)
         }
     }
 
