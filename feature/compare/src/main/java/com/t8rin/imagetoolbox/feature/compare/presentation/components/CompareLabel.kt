@@ -26,22 +26,29 @@
 package com.t8rin.imagetoolbox.feature.compare.presentation.components
 
 import android.net.Uri
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.t8rin.imagetoolbox.core.resources.R
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
+
+private val TimestampPrefixRegex = Regex("^\\d{8,}_")
+
+internal fun cleanDisplayFilename(raw: String?): String? {
+    return raw?.replace(TimestampPrefixRegex, "")?.takeIf { it.isNotBlank() }
+}
 
 @Composable
 internal fun BoxScope.CompareLabel(
@@ -49,23 +56,42 @@ internal fun BoxScope.CompareLabel(
     alignment: Alignment,
     enabled: Boolean,
     shape: Shape,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    badgeText: String? = null,
 ) {
-    AnimatedVisibility(
-        visible = enabled && uri != null,
-        modifier = modifier.align(alignment)
+    if (!enabled || uri == null) return
+    val filename = cleanDisplayFilename(rememberFilename(uri))
+    GlassSurface(
+        style = GlassStyle.Medium,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier
+            .align(alignment)
+            .widthIn(max = 210.dp),
     ) {
-        Text(
-            text = uri?.let { rememberFilename(it) }
-                ?: stringResource(R.string.filename),
-            modifier = Modifier
-                .background(
-                    color = MaterialTheme.colorScheme.scrim.copy(0.4f),
-                    shape = shape
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (badgeText != null) {
+                Text(
+                    text = badgeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
                 )
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-            color = Color.White,
-            fontSize = 13.sp
-        )
+            }
+            if (filename != null) {
+                Text(
+                    text = filename,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }

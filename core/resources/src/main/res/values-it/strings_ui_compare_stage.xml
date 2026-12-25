@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">Lente</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">Reimposta zoom</string>
+    <string name="ui_compare_stage_curtain_handle">Divisore di confronto</string>
+    <string name="ui_compare_stage_before">Prima</string>
+    <string name="ui_compare_stage_after">Dopo</string>
+    <string name="ui_compare_stage_hold_for_b">Tieni premuto per B</string>
+    <string name="ui_compare_stage_release_for_b">Rilascia per A</string>
+    <string name="ui_compare_stage_toggle_ab">Cambia A / B</string>
+    <string name="ui_compare_stage_showing_a">Vista A</string>
+    <string name="ui_compare_stage_showing_b">Vista B</string>
+    <string name="ui_compare_stage_tap_hold_hint">Tocca per cambiare · Tieni per B</string>
+    <string name="ui_compare_stage_saves_percent">Risparmio %1$s</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">Stessa dimensione</string>
+    <string name="ui_compare_stage_sound_on">Audio scena attivo</string>
+    <string name="ui_compare_stage_sound_muted">Audio scena mutato</string>
+    <string name="ui_compare_stage_group_modes">Modalità</string>
+    <string name="ui_compare_stage_group_adjust">Regolazioni</string>
+    <string name="ui_compare_stage_exit_immersive">Esci da schermo intero</string>
+    <string name="ui_compare_stage_params_expand">Mostra regolazioni</string>
+    <string name="ui_compare_stage_params_collapse">Nascondi regolazioni</string>
+</resources>

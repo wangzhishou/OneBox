@@ -41,12 +41,13 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.GradientMaker,
         is Screen.PdfTools,
         is Screen.Marquee,
+        is Screen.Compare,
+        is Screen.AsciiArt,
         Screen.Game2048,
         Screen.Minesweeper,
         Screen.Sudoku,
         Screen.Snake,
         Screen.Pinball -> LandscapeShellMode.ContentOnly
-        is Screen.AsciiArt -> LandscapeShellMode.ContentOnly
 
         else -> LandscapeShellMode.Standard
     }

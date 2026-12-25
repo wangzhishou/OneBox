@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">Kính lúp</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">Đặt lại thu phóng</string>
+    <string name="ui_compare_stage_curtain_handle">Thanh chia so sánh</string>
+    <string name="ui_compare_stage_before">Trước</string>
+    <string name="ui_compare_stage_after">Sau</string>
+    <string name="ui_compare_stage_hold_for_b">Giữ để xem B</string>
+    <string name="ui_compare_stage_release_for_b">Thả ra để về A</string>
+    <string name="ui_compare_stage_toggle_ab">Đổi A / B</string>
+    <string name="ui_compare_stage_showing_a">Đang xem A</string>
+    <string name="ui_compare_stage_showing_b">Đang xem B</string>
+    <string name="ui_compare_stage_tap_hold_hint">Chạm để đổi · Giữ để xem B</string>
+    <string name="ui_compare_stage_saves_percent">Tiết kiệm %1$s</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">Cùng kích thước</string>
+    <string name="ui_compare_stage_sound_on">Đã bật âm thanh sân khấu</string>
+    <string name="ui_compare_stage_sound_muted">Đã tắt âm thanh sân khấu</string>
+    <string name="ui_compare_stage_group_modes">Chế độ</string>
+    <string name="ui_compare_stage_group_adjust">Tinh chỉnh</string>
+    <string name="ui_compare_stage_exit_immersive">Thoát toàn màn hình</string>
+    <string name="ui_compare_stage_params_expand">Hiện tùy chỉnh</string>
+    <string name="ui_compare_stage_params_collapse">Ẩn tùy chỉnh</string>
+</resources>

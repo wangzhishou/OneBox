@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">Лупа</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">Сбросить масштаб</string>
+    <string name="ui_compare_stage_curtain_handle">Разделитель сравнения</string>
+    <string name="ui_compare_stage_before">До</string>
+    <string name="ui_compare_stage_after">После</string>
+    <string name="ui_compare_stage_hold_for_b">Удерживайте для B</string>
+    <string name="ui_compare_stage_release_for_b">Отпустите для A</string>
+    <string name="ui_compare_stage_toggle_ab">Переключить A / B</string>
+    <string name="ui_compare_stage_showing_a">Показана A</string>
+    <string name="ui_compare_stage_showing_b">Показана B</string>
+    <string name="ui_compare_stage_tap_hold_hint">Касание переключает · Удержание показывает B</string>
+    <string name="ui_compare_stage_saves_percent">Экономия %1$s</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">Одинаковый размер</string>
+    <string name="ui_compare_stage_sound_on">Звуки сцены включены</string>
+    <string name="ui_compare_stage_sound_muted">Звуки сцены выключены</string>
+    <string name="ui_compare_stage_group_modes">Режимы</string>
+    <string name="ui_compare_stage_group_adjust">Настройка</string>
+    <string name="ui_compare_stage_exit_immersive">Выйти из полного экрана</string>
+    <string name="ui_compare_stage_params_expand">Показать настройки</string>
+    <string name="ui_compare_stage_params_collapse">Скрыть настройки</string>
+</resources>

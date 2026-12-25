@@ -27,12 +27,14 @@ package com.t8rin.imagetoolbox.feature.compare.presentation.components
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Cube
-import com.t8rin.imagetoolbox.core.resources.icons.Transparency
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoAwesomeMosaic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewColumn
 
 sealed class CompareType(
     val id: String,
@@ -41,37 +43,43 @@ sealed class CompareType(
 ) {
     data object Slide : CompareType(
         id = "slide",
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompare,
+        icon = Icons.Outlined.LineCompare,
         title = R.string.slide
     )
 
-    data object SideBySide : CompareType(
-        id = "side_by_side",
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineZoomIn,
-        title = R.string.side_by_side
+    data object Lens : CompareType(
+        id = "lens",
+        icon = Icons.Outlined.LineSearch,
+        title = com.t8rin.imagetoolbox.core.resources.R.string.ui_compare_stage_mode_lens
     )
 
     data object Tap : CompareType(
         id = "tap",
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTouchApp,
+        icon = Icons.Outlined.LineTouchApp,
         title = R.string.toggle_tap
+    )
+
+    data object SideBySide : CompareType(
+        id = "side_by_side",
+        icon = Icons.Outlined.LineViewColumn,
+        title = R.string.side_by_side
     )
 
     data object Transparency : CompareType(
         id = "transparency",
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Filled.Transparency,
+        icon = Icons.Outlined.LineMarkupLayers,
         title = R.string.transparency
     )
 
     data object PixelByPixel : CompareType(
         id = "pixel_by_pixel",
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Cube,
+        icon = Icons.Outlined.LineAutoAwesomeMosaic,
         title = R.string.pixel_by_pixel
     )
 
     companion object {
         val entries by lazy {
-            listOf(Slide, SideBySide, Tap, Transparency, PixelByPixel)
+            listOf(Slide, Lens, Tap, SideBySide, Transparency, PixelByPixel)
         }
 
         fun fromId(id: String): CompareType? = entries.firstOrNull { it.id == id }

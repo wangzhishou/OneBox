@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">Büyüteç</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">Yakınlaştırmayı sıfırla</string>
+    <string name="ui_compare_stage_curtain_handle">Karşılaştırma ayırıcısı</string>
+    <string name="ui_compare_stage_before">Önce</string>
+    <string name="ui_compare_stage_after">Sonra</string>
+    <string name="ui_compare_stage_hold_for_b">B için basılı tut</string>
+    <string name="ui_compare_stage_release_for_b">A için bırak</string>
+    <string name="ui_compare_stage_toggle_ab">A / B değiştir</string>
+    <string name="ui_compare_stage_showing_a">A gösteriliyor</string>
+    <string name="ui_compare_stage_showing_b">B gösteriliyor</string>
+    <string name="ui_compare_stage_tap_hold_hint">Dokun değiştir · Basılı tut B</string>
+    <string name="ui_compare_stage_saves_percent">%1$s tasarruf</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">Aynı boyut</string>
+    <string name="ui_compare_stage_sound_on">Sahne sesi açık</string>
+    <string name="ui_compare_stage_sound_muted">Sahne sesi kapalı</string>
+    <string name="ui_compare_stage_group_modes">Modlar</string>
+    <string name="ui_compare_stage_group_adjust">Ayarlar</string>
+    <string name="ui_compare_stage_exit_immersive">Tam ekrandan çık</string>
+    <string name="ui_compare_stage_params_expand">Ayarları göster</string>
+    <string name="ui_compare_stage_params_collapse">Ayarları gizle</string>
+</resources>

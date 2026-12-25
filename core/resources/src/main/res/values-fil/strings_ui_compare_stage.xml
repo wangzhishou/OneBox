@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">Lente</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">I-reset ang zoom</string>
+    <string name="ui_compare_stage_curtain_handle">Tagapaghati ng paghahambing</string>
+    <string name="ui_compare_stage_before">Bago</string>
+    <string name="ui_compare_stage_after">Pagkatapos</string>
+    <string name="ui_compare_stage_hold_for_b">Pindutin para sa B</string>
+    <string name="ui_compare_stage_release_for_b">Bitawan para sa A</string>
+    <string name="ui_compare_stage_toggle_ab">Palitan ang A / B</string>
+    <string name="ui_compare_stage_showing_a">Ipinapakita ang A</string>
+    <string name="ui_compare_stage_showing_b">Ipinapakita ang B</string>
+    <string name="ui_compare_stage_tap_hold_hint">I-tap para palitan · Pindutin para sa B</string>
+    <string name="ui_compare_stage_saves_percent">Nakatipid %1$s</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">Parehong laki</string>
+    <string name="ui_compare_stage_sound_on">Naka-on ang tunog</string>
+    <string name="ui_compare_stage_sound_muted">Naka-mute ang tunog</string>
+    <string name="ui_compare_stage_group_modes">Mga mode</string>
+    <string name="ui_compare_stage_group_adjust">Mga setting</string>
+    <string name="ui_compare_stage_exit_immersive">Lumabas sa fullscreen</string>
+    <string name="ui_compare_stage_params_expand">Ipakita ang mga setting</string>
+    <string name="ui_compare_stage_params_collapse">Itago ang mga setting</string>
+</resources>
