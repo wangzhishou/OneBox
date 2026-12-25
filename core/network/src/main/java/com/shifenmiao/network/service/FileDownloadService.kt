@@ -24,6 +24,7 @@ import android.os.Environment
 import com.shifenmiao.network.downloader.DOWNLOAD_METADATA_SUFFIX
 import com.shifenmiao.network.downloader.DownloadState
 import com.shifenmiao.network.downloader.ResumableFileDownloader
+import com.wanbaohe.network.r2.R2DownloadUrlResolver
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -42,7 +43,8 @@ import javax.inject.Singleton
  */
 @Singleton
 class FileDownloadService @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val r2DownloadUrlResolver: R2DownloadUrlResolver,
 ) {
 
     companion object {
@@ -97,7 +99,11 @@ class FileDownloadService @Inject constructor(
                 .build()
         )
 
-        return downloader.download(url, destinationFile)
+        return downloader.download(
+            url = url,
+            destinationFile = destinationFile,
+            urlResolver = r2DownloadUrlResolver.urlResolverFor(url),
+        )
     }
 
     /**
@@ -145,7 +151,13 @@ class FileDownloadService @Inject constructor(
             )
 
             var lastState: DownloadState? = null
-            downloader.download(url, destinationFile).collect { state ->
+            downloader.download(
+                url = url,
+                destinationFile = destinationFile,
+                urlResolver = { original, forceRefresh, rejectedUrl ->
+                    r2DownloadUrlResolver.resolve(original, forceRefresh, rejectedUrl)
+                },
+            ).collect { state ->
                 lastState = state
             }
 

@@ -23,6 +23,7 @@ import android.content.Context
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.saving.KeepAliveService
 import com.t8rin.imagetoolbox.core.resources.R
+import com.wanbaohe.network.r2.R2DownloadUrlResolver
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,7 @@ sealed interface BackgroundDownloadState {
 class BackgroundDownloadService @Inject constructor(
     @ApplicationContext private val context: Context,
     private val keepAliveService: KeepAliveService,
+    private val r2DownloadUrlResolver: R2DownloadUrlResolver,
     dispatchersHolder: DispatchersHolder,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatchersHolder.ioDispatcher)
@@ -233,6 +235,7 @@ class BackgroundDownloadService @Inject constructor(
                 url = request.url,
                 destinationFile = request.destination,
                 keepSourceMetadata = true,
+                urlResolver = r2DownloadUrlResolver.urlResolverFor(request.url),
             ).collect { state ->
                 if (activeJobs[request.id] != job) return@collect
                 when (state) {

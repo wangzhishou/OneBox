@@ -24,6 +24,7 @@ import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.boardgame.engine.EngineWeights
+import com.wanbaohe.network.r2.R2DownloadUrlResolver
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,9 +32,11 @@ import javax.inject.Singleton
 class XiangqiEngineWeights @Inject constructor(
     registry: AppStorageRegistry,
     dispatchers: DispatchersHolder,
+    r2DownloadUrlResolver: R2DownloadUrlResolver,
 ) : EngineWeights(
     registry, dispatchers, StorageDirectory.XIANGQI_WEIGHTS, FILE_NAME, EXPECTED_BYTES, SHA256,
     DEFAULT_DOWNLOAD_URL, RemoteConfig::xiangqiEngineWeightsUrl,
+    r2DownloadUrlResolver,
 ) {
     companion object {
         /** 权重文件名内嵌 sha256 前 12 位,换权重时换文件名即可并存 */

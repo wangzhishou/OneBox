@@ -7,6 +7,7 @@ import com.shifenmiao.model.remote.RemoteConfig
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
+import com.wanbaohe.network.r2.R2DownloadUrlResolver
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -20,6 +21,7 @@ class BoardEngines @Inject constructor(
     @ApplicationContext context: Context,
     private val registry: AppStorageRegistry,
     private val dispatchers: DispatchersHolder,
+    private val r2DownloadUrlResolver: R2DownloadUrlResolver,
 ) {
     private val libs = context.applicationInfo.nativeLibraryDir
 
@@ -34,6 +36,7 @@ class BoardEngines @Inject constructor(
         val executable = File(libs, "lib${title.lowercase()}.so")
         val weights = EngineWeights(
             registry, dispatchers, StorageDirectory.BOARD_WEIGHTS, name, bytes, hash, defaultUrl, mirror,
+            r2DownloadUrlResolver,
         )
         val mutex = Mutex()
         fun ready() = executable.isFile && weights.isInstalled()

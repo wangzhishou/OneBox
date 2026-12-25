@@ -18,6 +18,7 @@
 
 package com.shifenmiao.network.downloader
 
+import com.wanbaohe.network.r2.R2DownloadUrlPolicy
 import okhttp3.Response
 import java.io.File
 import java.io.FileOutputStream
@@ -88,7 +89,12 @@ internal class DownloadSourceStore(destinationFile: File) {
         pendingFile.delete()
     }
 
-    fun matches(url: String): Boolean = read()?.let { it.url == url } ?: true
+    fun matches(url: String): Boolean = read()?.let {
+        canonicalSourceUrl(it.url) == canonicalSourceUrl(url)
+    } ?: true
+
+    private fun canonicalSourceUrl(url: String): String =
+        R2DownloadUrlPolicy.canonicalResourceUrl(url)
 
     private companion object {
         const val URL_KEY = "url"

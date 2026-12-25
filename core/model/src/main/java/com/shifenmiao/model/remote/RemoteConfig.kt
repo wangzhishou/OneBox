@@ -456,6 +456,12 @@ data class RemoteConfig(
 
     /** 古诗词离线语料库压缩包 SHA-256，与 poemDbUrl 配套下发；仅使用内置地址时回退内置校验值。 */
     val poemDbSha256: String? = null,
+
+    /**
+     * R2 大文件短期签名下载配置；默认 null/false 保持原有公开裸链下载。
+     * 必须追加在 Parcelable 末尾。详见 [R2DownloadConfig]。
+     */
+    val r2Download: R2DownloadConfig? = null,
 ) : Parcelable {
 
     /**
@@ -550,6 +556,7 @@ data class RemoteConfig(
         homeFeedAds = mergeField(net.homeFeedAds, homeFeedAds),
         poemDbUrl = mergeField(net.poemDbUrl, poemDbUrl) { !it.isNullOrBlank() },
         poemDbSha256 = mergeField(net.poemDbSha256, poemDbSha256) { !it.isNullOrBlank() },
+        r2Download = mergeField(net.r2Download, r2Download),
     )
 
     /**
@@ -633,7 +640,8 @@ data class RemoteConfig(
                 localAsrLegacyModelUrl == other.localAsrLegacyModelUrl &&
                 homeFeedAds == other.homeFeedAds &&
                 poemDbUrl == other.poemDbUrl &&
-                poemDbSha256 == other.poemDbSha256
+                poemDbSha256 == other.poemDbSha256 &&
+                r2Download == other.r2Download
     }
 
     override fun hashCode(): Int {
@@ -703,7 +711,8 @@ data class RemoteConfig(
             localAsrLegacyModelUrl,
             homeFeedAds,
             poemDbUrl,
-            poemDbSha256
+            poemDbSha256,
+            r2Download
         )
     }
 }
@@ -822,6 +831,20 @@ data class LiteRtCutoutModelConfig(
 /**
  * 外部浏览器打赏渠道配置（用于 FOSS 等无内置支付渠道的远程下发列表）。
  */
+/**
+ * R2 签名下载客户端开关。只有 `enabled == true` 时，匹配 hosts/prefixes 的下载才先向 Go 网关换取短期 URL。
+ * 下载器内部以去掉 `exp`/`sig` 后的规范 URL 标识同一文件，短期 URL 不写入本地完成标记。
+ */
+@Parcelize
+@Serializable
+data class R2DownloadConfig(
+    val enabled: Boolean? = null,
+    /** 默认 ["images.oneboxable.com"] */
+    val hosts: List<String>? = null,
+    /** 默认 ["models/"]，与 Worker 的 PROTECTED_PREFIXES 保持一致 */
+    val prefixes: List<String>? = null,
+) : Parcelable
+
 @Parcelize
 @Serializable
 data class ExternalDonateChannel(

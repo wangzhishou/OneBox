@@ -30,6 +30,7 @@ dependencies {
     implementation(projects.core.base)
     implementation(projects.core.interfaces)
     implementation(projects.core.model)
+    implementation(projects.core.network)
     implementation(projects.core.storage)
     implementation(projects.feature.common)
     implementation(projects.feature.engineAndroid)

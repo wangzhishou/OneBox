@@ -38,6 +38,7 @@ androidComponents.finalizeDsl { android ->
 dependencies {
     implementation(projects.libs.opencvTools)
     implementation(projects.feature.common)
+    implementation(projects.core.network)
     implementation(projects.core.litert)
     implementation(libs.kotlinx.serialization.json)
     "arm64Api"(libs.com.tencent.mmkv)

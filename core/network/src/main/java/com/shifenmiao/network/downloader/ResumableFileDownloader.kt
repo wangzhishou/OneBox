@@ -18,6 +18,7 @@
 
 package com.shifenmiao.network.downloader
 
+import com.wanbaohe.network.r2.R2DownloadUrlPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -51,6 +52,7 @@ class ResumableFileDownloader(
         url: String,
         destinationFile: File,
         keepSourceMetadata: Boolean = false,
+        urlResolver: (suspend (originalUrl: String, forceRefresh: Boolean, rejectedUrl: String?) -> String)? = null,
     ): Flow<DownloadState> = flow {
         val partFile = File(destinationFile.absolutePath + PART_SUFFIX)
         val sourceStore = DownloadSourceStore(destinationFile)
@@ -59,11 +61,15 @@ class ResumableFileDownloader(
             return@flow
         }
 
+        val identityUrl = R2DownloadUrlPolicy.canonicalResourceUrl(url)
+        var currentUrl = url
         var retryCount = 0
+        var resignCount = 0
         while (true) {
             try {
                 downloadOnce(
-                    url = url,
+                    url = currentUrl,
+                    identityUrl = identityUrl,
                     destinationFile = destinationFile,
                     partFile = partFile,
                     sourceStore = sourceStore,
@@ -74,6 +80,20 @@ class ResumableFileDownloader(
                 throw cancelled
             } catch (error: Throwable) {
                 currentCoroutineContext().ensureActive()
+                if (urlResolver != null &&
+                    error is HttpStatusException &&
+                    error.code == HTTP_FORBIDDEN &&
+                    resignCount < MAX_RESIGN_COUNT
+                ) {
+                    resignCount++
+                    runCatching { urlResolver.invoke(url, true, currentUrl) }
+                        .getOrNull()
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { currentUrl = it }
+                    delay(RETRY_BASE_DELAY_MS * resignCount)
+                    continue
+                }
+
                 val restartFromScratch = error is HttpStatusException &&
                     error.code == HTTP_RANGE_NOT_SATISFIABLE || error is SourceChangedException
                 val retryable = when (error) {
@@ -96,6 +116,12 @@ class ResumableFileDownloader(
                     }
                 }
                 retryCount++
+                if (urlResolver != null) {
+                    runCatching { urlResolver.invoke(url, false, null) }
+                        .getOrNull()
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { currentUrl = it }
+                }
                 delay(RETRY_BASE_DELAY_MS * retryCount)
             }
         }
@@ -106,6 +132,7 @@ class ResumableFileDownloader(
 
     private suspend fun downloadOnce(
         url: String,
+        identityUrl: String,
         destinationFile: File,
         partFile: File,
         sourceStore: DownloadSourceStore,
@@ -114,7 +141,9 @@ class ResumableFileDownloader(
     ) {
         var existingBytes = if (partFile.isFile) partFile.length() else 0L
         val savedSource = sourceStore.read()
-        if (existingBytes > 0L && savedSource != null && savedSource.url != url) {
+        if (existingBytes > 0L && savedSource != null &&
+            R2DownloadUrlPolicy.canonicalResourceUrl(savedSource.url) != identityUrl
+        ) {
             deletePartialFile(partFile)
             existingBytes = 0L
         }
@@ -169,7 +198,7 @@ class ResumableFileDownloader(
                     throw IOException("Cannot overwrite partial download")
                 }
 
-                sourceStore.write(DownloadSource.from(url, response))
+                sourceStore.write(DownloadSource.from(identityUrl, response))
                 val expectedBodyBytes = contentRange?.byteCount
                     ?: body.contentLength().takeIf { it >= 0L }
                 val totalBytes = contentRange?.totalBytes ?: expectedBodyBytes?.let { length ->
@@ -288,8 +317,10 @@ class ResumableFileDownloader(
         const val PROGRESS_INTERVAL_MS = 200L
         const val HTTP_PARTIAL_CONTENT = 206
         const val HTTP_RANGE_NOT_SATISFIABLE = 416
+        const val HTTP_FORBIDDEN = 403
         const val HTTP_REQUEST_TIMEOUT = 408
         const val HTTP_TOO_MANY_REQUESTS = 429
+        const val MAX_RESIGN_COUNT = 3
         val CONTENT_RANGE_REGEX = Regex("""bytes (\d+)-(\d+)/(\d+|\*)""")
         val UNSATISFIED_CONTENT_RANGE_REGEX = Regex("""bytes \*/(\d+)""")
     }

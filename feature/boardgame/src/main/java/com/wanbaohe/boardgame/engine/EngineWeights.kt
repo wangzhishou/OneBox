@@ -6,6 +6,7 @@ import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
+import com.wanbaohe.network.r2.DownloadUrlResolver
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,7 @@ open class EngineWeights(
     private val sha256: String,
     private val defaultUrl: String,
     private val mirror: (RemoteConfig) -> String?,
+    private val downloadUrlResolver: DownloadUrlResolver? = null,
 ) {
     sealed interface InstallState {
         data object NotInstalled : InstallState
@@ -36,6 +38,10 @@ open class EngineWeights(
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.ioDispatcher)
     private val lock = Mutex()
     private var job: Job? = null
+
+    private companion object {
+        const val MAX_SIGN_RETRY = 1
+    }
     private val status = MutableStateFlow<InstallState>(InstallState.NotInstalled)
     val state = status.asStateFlow()
 
@@ -91,40 +97,61 @@ open class EngineWeights(
     private suspend fun download(dir: File) {
         val temp = File(dir, "$name.download")
         // 下载开始时再查配置，单例创建后收到的换源也能生效。
-        val url = mirror(RemoteConfigStorage.getRemoteConfig())?.trim().orEmpty().ifBlank { defaultUrl }
-        val connection = URL(url).openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = 15000
-            connection.readTimeout = 30000
-            connection.setRequestProperty("Accept-Encoding", "identity")
-            check(connection.responseCode == 200)
-            val digest = MessageDigest.getInstance("SHA-256")
-            var received = 0L
-            var percent = 0L
-            connection.inputStream.use { input ->
-                temp.outputStream().use { output ->
-                    val buffer = ByteArray(65536)
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val n = input.read(buffer)
-                        if (n < 0) break
-                        received += n
-                        check(received <= bytes)
-                        digest.update(buffer, 0, n)
-                        output.write(buffer, 0, n)
-                        if (received * 100 / bytes > percent) {
-                            percent = received * 100 / bytes
-                            status.value = InstallState.Downloading(received, bytes)
+        val baseUrl = mirror(RemoteConfigStorage.getRemoteConfig())?.trim().orEmpty().ifBlank { defaultUrl }
+        val resolver = downloadUrlResolver?.takeIf { it.isEnabledFor(baseUrl) }
+        var attempt = 0
+        var lastAttemptUrl: String? = null
+        while (true) {
+            val url = if (resolver != null) {
+                resolver.resolve(
+                    baseUrl,
+                    attempt > 0,
+                    if (attempt > 0) lastAttemptUrl else null,
+                )
+            } else {
+                baseUrl
+            }
+            lastAttemptUrl = url
+            val connection = URL(url).openConnection() as HttpURLConnection
+            try {
+                connection.connectTimeout = 15000
+                connection.readTimeout = 30000
+                connection.setRequestProperty("Accept-Encoding", "identity")
+                val responseCode = connection.responseCode
+                if (responseCode == HttpURLConnection.HTTP_FORBIDDEN && resolver != null && attempt < MAX_SIGN_RETRY) {
+                    attempt++
+                    continue
+                }
+                check(responseCode == 200)
+                val digest = MessageDigest.getInstance("SHA-256")
+                var received = 0L
+                var percent = 0L
+                connection.inputStream.use { input ->
+                    temp.outputStream().use { output ->
+                        val buffer = ByteArray(65536)
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            received += n
+                            check(received <= bytes)
+                            digest.update(buffer, 0, n)
+                            output.write(buffer, 0, n)
+                            if (received * 100 / bytes > percent) {
+                                percent = received * 100 / bytes
+                                status.value = InstallState.Downloading(received, bytes)
+                            }
                         }
                     }
                 }
+                check(received == bytes && digest.digest().joinToString("") { "%02x".format(it) } == sha256)
+                currentCoroutineContext().ensureActive()
+                check(temp.renameTo(File(dir, name)))
+                return
+            } finally {
+                connection.disconnect()
+                temp.delete()
             }
-            check(received == bytes && digest.digest().joinToString("") { "%02x".format(it) } == sha256)
-            currentCoroutineContext().ensureActive()
-            check(temp.renameTo(File(dir, name)))
-        } finally {
-            connection.disconnect()
-            temp.delete()
         }
     }
 }

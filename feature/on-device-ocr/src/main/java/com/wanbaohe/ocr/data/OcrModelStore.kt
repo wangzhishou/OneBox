@@ -22,6 +22,7 @@ package com.wanbaohe.ocr.data
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
+import com.wanbaohe.network.r2.R2DownloadUrlResolver
 import com.wanbaohe.ocr.domain.PpOcrSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -39,6 +40,7 @@ import kotlin.coroutines.coroutineContext
 @Singleton
 class OcrModelStore @Inject constructor(
     private val storageRegistry: AppStorageRegistry,
+    private val r2DownloadUrlResolver: R2DownloadUrlResolver,
 ) {
     private val modelsParent: File
         get() = storageRegistry.dir(StorageDirectory.OCR_MODELS)
@@ -127,39 +129,60 @@ class OcrModelStore @Inject constructor(
         cacheZip: File,
         onProgress: (Float?) -> Unit,
     ) {
-        val connection = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            instanceFollowRedirects = true
-        }
-        try {
-            connection.connect()
-            check(connection.responseCode in HTTP_OK_RANGE) {
-                "download failed: ${connection.responseCode}"
+        val signingEnabled = r2DownloadUrlResolver.isEnabledFor(downloadUrl)
+        var attempt = 0
+        var lastAttemptUrl: String? = null
+        while (true) {
+            val url = if (signingEnabled) {
+                r2DownloadUrlResolver.resolve(
+                    originalUrl = downloadUrl,
+                    forceRefresh = attempt > 0,
+                    rejectedUrl = if (attempt > 0) lastAttemptUrl else null,
+                )
+            } else {
+                downloadUrl
             }
-            val total = connection.contentLengthLong.takeIf { it > 0L }
-            connection.inputStream.use { input ->
-                FileOutputStream(cacheZip).use { output ->
-                    val buffer = ByteArray(BUFFER_SIZE)
-                    var downloaded = 0L
-                    var lastEmit = 0L
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        output.write(buffer, 0, count)
-                        downloaded += count
-                        val now = System.currentTimeMillis()
-                        if (now - lastEmit >= PROGRESS_INTERVAL_MS) {
-                            lastEmit = now
-                            onProgress(total?.let { downloaded.toFloat() / it })
+            lastAttemptUrl = url
+            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                instanceFollowRedirects = true
+            }
+            try {
+                connection.connect()
+                val responseCode = connection.responseCode
+                if (responseCode == HttpURLConnection.HTTP_FORBIDDEN && signingEnabled && attempt < MAX_SIGN_RETRY) {
+                    attempt++
+                    continue
+                }
+                check(responseCode in HTTP_OK_RANGE) {
+                    "download failed: $responseCode"
+                }
+                val total = connection.contentLengthLong.takeIf { it > 0L }
+                connection.inputStream.use { input ->
+                    FileOutputStream(cacheZip).use { output ->
+                        val buffer = ByteArray(BUFFER_SIZE)
+                        var downloaded = 0L
+                        var lastEmit = 0L
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            output.write(buffer, 0, count)
+                            downloaded += count
+                            val now = System.currentTimeMillis()
+                            if (now - lastEmit >= PROGRESS_INTERVAL_MS) {
+                                lastEmit = now
+                                onProgress(total?.let { downloaded.toFloat() / it })
+                            }
                         }
                     }
                 }
+                onProgress(1f)
+                return
+            } finally {
+                connection.disconnect()
             }
-            onProgress(1f)
-        } finally {
-            connection.disconnect()
         }
     }
 
@@ -207,6 +230,7 @@ class OcrModelStore @Inject constructor(
         const val CONNECT_TIMEOUT_MS = 20_000
         const val READ_TIMEOUT_MS = 60_000
         const val PROGRESS_INTERVAL_MS = 80L
+        const val MAX_SIGN_RETRY = 1
         val HTTP_OK_RANGE = 200..299
     }
 }

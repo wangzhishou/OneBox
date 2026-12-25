@@ -134,6 +134,7 @@ tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(buildFairySto
 dependencies {
     implementation(projects.feature.common)
     implementation(projects.feature.boardgame)
+    implementation(projects.core.network)
     implementation(projects.core.tts)
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.serialization.json)
