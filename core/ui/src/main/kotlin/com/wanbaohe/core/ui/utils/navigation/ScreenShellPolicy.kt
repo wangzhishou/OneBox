@@ -39,6 +39,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         Screen.NoiseGeneration,
         is Screen.ColorTools,
         is Screen.PdfTools,
+        is Screen.Compare,
         Screen.Game2048,
         Screen.Minesweeper,
         Screen.Sudoku,

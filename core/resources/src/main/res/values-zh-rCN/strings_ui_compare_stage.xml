@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">放大镜</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">重置缩放</string>
+    <string name="ui_compare_stage_curtain_handle">对比分割线</string>
+    <string name="ui_compare_stage_before">原图</string>
+    <string name="ui_compare_stage_after">对比图</string>
+    <string name="ui_compare_stage_hold_for_b">按住查看 B</string>
+    <string name="ui_compare_stage_release_for_b">松开返回 A</string>
+    <string name="ui_compare_stage_toggle_ab">切换 A / B</string>
+    <string name="ui_compare_stage_showing_a">正在显示 A</string>
+    <string name="ui_compare_stage_showing_b">正在显示 B</string>
+    <string name="ui_compare_stage_tap_hold_hint">点按切换 · 按住查看 B</string>
+    <string name="ui_compare_stage_saves_percent">节省 %1$s</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">体积相同</string>
+    <string name="ui_compare_stage_sound_on">舞台音效已开启</string>
+    <string name="ui_compare_stage_sound_muted">舞台音效已静音</string>
+    <string name="ui_compare_stage_group_modes">对比模式</string>
+    <string name="ui_compare_stage_group_adjust">精细调节</string>
+    <string name="ui_compare_stage_exit_immersive">退出全屏</string>
+    <string name="ui_compare_stage_params_expand">展开调节项</string>
+    <string name="ui_compare_stage_params_collapse">收起调节项</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">แว่นขยาย</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">รีเซ็ตการซูม</string>
+    <string name="ui_compare_stage_curtain_handle">เส้นแบ่งเปรียบเทียบ</string>
+    <string name="ui_compare_stage_before">ก่อน</string>
+    <string name="ui_compare_stage_after">หลัง</string>
+    <string name="ui_compare_stage_hold_for_b">กดค้างเพื่อดู B</string>
+    <string name="ui_compare_stage_release_for_b">ปล่อยเพื่อกลับ A</string>
+    <string name="ui_compare_stage_toggle_ab">สลับ A / B</string>
+    <string name="ui_compare_stage_showing_a">กำลังแสดง A</string>
+    <string name="ui_compare_stage_showing_b">กำลังแสดง B</string>
+    <string name="ui_compare_stage_tap_hold_hint">แตะเพื่อสลับ · กดค้างเพื่อดู B</string>
+    <string name="ui_compare_stage_saves_percent">ประหยัด %1$s</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">ขนาดเท่ากัน</string>
+    <string name="ui_compare_stage_sound_on">เปิดเสียงเอฟเฟกต์</string>
+    <string name="ui_compare_stage_sound_muted">ปิดเสียงเอฟเฟกต์</string>
+    <string name="ui_compare_stage_group_modes">โหมด</string>
+    <string name="ui_compare_stage_group_adjust">ปรับแต่ง</string>
+    <string name="ui_compare_stage_exit_immersive">ออกจากเต็มหน้าจอ</string>
+    <string name="ui_compare_stage_params_expand">แสดงตัวปรับ</string>
+    <string name="ui_compare_stage_params_collapse">ซ่อนตัวปรับ</string>
+</resources>

@@ -24,11 +24,13 @@ package com.t8rin.imagetoolbox.feature.compare.presentation.screenLogic
 
 import android.graphics.Bitmap
 import android.graphics.Paint
+import android.graphics.Path
 import android.net.Uri
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
@@ -116,6 +118,27 @@ class CompareComponent @AssistedInject internal constructor(
 
     fun toggleTapImage() {
         _tapShowSecond.value = !_tapShowSecond.value
+    }
+
+    private val _holdShowSecond: MutableState<Boolean> = mutableStateOf(false)
+    val holdShowSecond: Boolean by _holdShowSecond
+
+    fun setHoldShowSecond(value: Boolean) {
+        if (_holdShowSecond.value != value) _holdShowSecond.value = value
+    }
+
+    private val _lensPosition: MutableState<Offset> = mutableStateOf(Offset(0.5f, 0.5f))
+    val lensPosition: Offset by _lensPosition
+
+    fun setLensPosition(value: Offset) {
+        _lensPosition.value = Offset(value.x.coerceIn(0.04f, 0.96f), value.y.coerceIn(0.04f, 0.96f))
+    }
+
+    private val _lensZoom: MutableState<Float> = mutableFloatStateOf(2f)
+    val lensZoom: Float by _lensZoom
+
+    fun setLensZoom(value: Float) {
+        _lensZoom.value = value
     }
 
     // Pending A/B slots for independent picking before both images are ready
@@ -243,6 +266,7 @@ class CompareComponent @AssistedInject internal constructor(
                     )
                 }
                 _rotation.value = (_rotation.value + 90f) % 360f
+                _lensPosition.value = Offset(0.5f, 0.5f)
                 _rawBitmapData.value = rotated
                 _isImageLoading.value = false
             }
@@ -320,6 +344,8 @@ class CompareComponent @AssistedInject internal constructor(
                         image = secondBmp
                     )
                 )
+                _lensPosition.value = Offset(0.5f, 0.5f)
+                _holdShowSecond.value = false
                 setCompareProgress(
                     if (compareType == CompareType.PixelByPixel) 4f
                     else 50f
@@ -343,8 +369,12 @@ class CompareComponent @AssistedInject internal constructor(
         size = 4000
     )
 
+    private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
+    val isSaving: Boolean by _isSaving
+
     private var savingJob: Job? by smartJob {
         _isImageLoading.update { false }
+        _isSaving.update { false }
     }
 
     fun shareBitmap(
@@ -353,6 +383,7 @@ class CompareComponent @AssistedInject internal constructor(
     ) {
         savingJob = componentScope.launch {
             _isImageLoading.value = true
+            _isSaving.value = true
             getResultImage()?.let {
                 shareProvider.shareImage(
                     image = it,
@@ -366,6 +397,7 @@ class CompareComponent @AssistedInject internal constructor(
                 )
             } ?: onComplete()
             _isImageLoading.value = false
+            _isSaving.value = false
         }
     }
 
@@ -376,6 +408,7 @@ class CompareComponent @AssistedInject internal constructor(
     ) {
         savingJob = componentScope.launch {
             _isImageLoading.value = true
+            _isSaving.value = true
             getResultImage()?.let { localBitmap ->
                 val info = ImageInfo(
                     imageFormat = imageFormat,
@@ -400,6 +433,7 @@ class CompareComponent @AssistedInject internal constructor(
                 )
             }
             _isImageLoading.value = false
+            _isSaving.value = false
         }
     }
 
@@ -475,7 +509,7 @@ class CompareComponent @AssistedInject internal constructor(
 
     private fun getTapImage(): Bitmap? {
         return bitmapData?.ifNotEmpty { before, after ->
-            if (_tapShowSecond.value) after.image else before.image
+            if (_tapShowSecond.value || _holdShowSecond.value) after.image else before.image
         }
     }
 
@@ -491,25 +525,73 @@ class CompareComponent @AssistedInject internal constructor(
                     (leftW + rightW) to targetH
                 }
                 CompareType.Tap -> {
-                    val chosen = if (_tapShowSecond.value) after.image else before.image
+                    val chosen = if (_tapShowSecond.value || _holdShowSecond.value) after.image else before.image
                     chosen.width to chosen.height
                 }
                 CompareType.Slide -> after.image.width to after.image.height
+                CompareType.Lens -> before.image.width to before.image.height
                 else -> before.image.width to before.image.height
             }
         }
     }
 
-    private suspend fun getResultImage(): Bitmap? = coroutineScope {
-        when (compareType) {
-            CompareType.PixelByPixel -> imageTransformer.transform(
-                image = bitmapData?.first?.image ?: return@coroutineScope null,
-                transformations = listOf(createPixelByPixelTransformation().asDomain())
+    private fun getLensImage(): Bitmap? {
+        return bitmapData?.ifNotEmpty { before, after ->
+            val out = before.image.copy(Bitmap.Config.ARGB_8888, true)
+            val canvas = android.graphics.Canvas(out)
+            val bw = out.width.toFloat()
+            val bh = out.height.toFloat()
+            val cx = bw * _lensPosition.value.x
+            val cy = bh * _lensPosition.value.y
+            val radius = minOf(bw, bh) * 0.2f
+            val path = Path().apply { addCircle(cx, cy, radius, Path.Direction.CW) }
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val dstRect = android.graphics.RectF(0f, 0f, bw, bh)
+            val magnify = _lensZoom.value
+            fun drawMagnified(src: Bitmap, clipLeftHalf: Boolean) {
+                canvas.save()
+                canvas.clipPath(path)
+                if (clipLeftHalf) canvas.clipRect(0f, 0f, cx, bh)
+                canvas.translate(cx, cy)
+                canvas.scale(magnify, magnify)
+                canvas.translate(-cx, -cy)
+                canvas.drawBitmap(src, null, dstRect, paint)
+                canvas.restore()
+            }
+            drawMagnified(after.image, false)
+            drawMagnified(before.image, true)
+            canvas.drawLine(
+                cx, cy - radius, cx, cy + radius,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    strokeWidth = (minOf(bw, bh) * 0.004f).coerceAtLeast(2f)
+                }
             )
-            CompareType.Slide -> getOverlappedImage()
-            CompareType.SideBySide -> getSideBySideImage()
-            CompareType.Transparency -> getTransparencyImage()
-            CompareType.Tap -> getTapImage()
+            canvas.drawCircle(
+                cx, cy, radius,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = (minOf(bw, bh) * 0.007f).coerceAtLeast(3f)
+                    color = android.graphics.Color.WHITE
+                }
+            )
+            out
+        }
+    }
+
+    private suspend fun getResultImage(): Bitmap? = withContext(defaultDispatcher) {
+        coroutineScope {
+            when (compareType) {
+                CompareType.PixelByPixel -> imageTransformer.transform(
+                    image = bitmapData?.first?.image ?: return@coroutineScope null,
+                    transformations = listOf(createPixelByPixelTransformation().asDomain())
+                )
+                CompareType.Slide -> getOverlappedImage()
+                CompareType.SideBySide -> getSideBySideImage()
+                CompareType.Transparency -> getTransparencyImage()
+                CompareType.Tap -> getTapImage()
+                CompareType.Lens -> getLensImage()
+            }
         }
     }
 
@@ -527,6 +609,7 @@ class CompareComponent @AssistedInject internal constructor(
                     CompareType.SideBySide -> getSideBySideImage()
                     CompareType.Transparency -> getTransparencyImage()
                     CompareType.Tap -> getTapImage()
+                    CompareType.Lens -> getLensImage()
                 }
             }
         }
@@ -540,7 +623,10 @@ class CompareComponent @AssistedInject internal constructor(
     fun cancelSaving() {
         savingJob?.cancel()
         savingJob = null
+        loadJob?.cancel()
         _isImageLoading.value = false
+        _isSaving.value = false
+        _holdShowSecond.value = false
     }
 
     fun setCompareType(value: CompareType) {
@@ -559,6 +645,7 @@ class CompareComponent @AssistedInject internal constructor(
     ) {
         savingJob = componentScope.launch {
             _isImageLoading.value = true
+            _isSaving.value = true
             getResultImage()?.let {
                 shareProvider.cacheImage(
                     image = it,
@@ -572,6 +659,7 @@ class CompareComponent @AssistedInject internal constructor(
                 onComplete(uri.toUri())
             }
             _isImageLoading.value = false
+            _isSaving.value = false
         }
     }
 

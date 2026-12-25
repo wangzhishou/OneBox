@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">돋보기</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">확대/축소 초기화</string>
+    <string name="ui_compare_stage_curtain_handle">비교 구분선</string>
+    <string name="ui_compare_stage_before">이전</string>
+    <string name="ui_compare_stage_after">이후</string>
+    <string name="ui_compare_stage_hold_for_b">길게 눌러 B 보기</string>
+    <string name="ui_compare_stage_release_for_b">놓으면 A로</string>
+    <string name="ui_compare_stage_toggle_ab">A / B 전환</string>
+    <string name="ui_compare_stage_showing_a">A 표시 중</string>
+    <string name="ui_compare_stage_showing_b">B 표시 중</string>
+    <string name="ui_compare_stage_tap_hold_hint">탭하여 전환 · 길게 눌러 B 보기</string>
+    <string name="ui_compare_stage_saves_percent">%1$s 절약</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">같은 크기</string>
+    <string name="ui_compare_stage_sound_on">스테이지 사운드 켜짐</string>
+    <string name="ui_compare_stage_sound_muted">스테이지 사운드 음소거</string>
+    <string name="ui_compare_stage_group_modes">모드</string>
+    <string name="ui_compare_stage_group_adjust">세부 조정</string>
+    <string name="ui_compare_stage_exit_immersive">전체 화면 종료</string>
+    <string name="ui_compare_stage_params_expand">조정 항목 표시</string>
+    <string name="ui_compare_stage_params_collapse">조정 항목 숨기기</string>
+</resources>

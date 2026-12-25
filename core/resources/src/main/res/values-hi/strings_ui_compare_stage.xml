@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_compare_stage_mode_lens">मैग्निफ़ायर</string>
+    <string name="ui_compare_stage_mode_ab">A/B</string>
+    <string name="ui_compare_stage_zoom_factor">%1$dx</string>
+    <string name="ui_compare_stage_zoom_level">%1$.1fx</string>
+    <string name="ui_compare_stage_reset_zoom">ज़ूम रीसेट करें</string>
+    <string name="ui_compare_stage_curtain_handle">तुलना विभाजक</string>
+    <string name="ui_compare_stage_before">पहले</string>
+    <string name="ui_compare_stage_after">बाद में</string>
+    <string name="ui_compare_stage_hold_for_b">B देखने के लिए दबाए रखें</string>
+    <string name="ui_compare_stage_release_for_b">A के लिए छोड़ें</string>
+    <string name="ui_compare_stage_toggle_ab">A / B बदलें</string>
+    <string name="ui_compare_stage_showing_a">A दिख रहा है</string>
+    <string name="ui_compare_stage_showing_b">B दिख रहा है</string>
+    <string name="ui_compare_stage_tap_hold_hint">टैप कर बदलें · B के लिए दबाए रखें</string>
+    <string name="ui_compare_stage_saves_percent">%1$s बचत</string>
+    <string name="ui_compare_stage_delta_plus">+%1$s</string>
+    <string name="ui_compare_stage_size_same">समान आकार</string>
+    <string name="ui_compare_stage_sound_on">स्टेज ध्वनि चालू</string>
+    <string name="ui_compare_stage_sound_muted">स्टेज ध्वनि म्यूट</string>
+    <string name="ui_compare_stage_group_modes">मोड</string>
+    <string name="ui_compare_stage_group_adjust">समायोजन</string>
+    <string name="ui_compare_stage_exit_immersive">पूर्ण स्क्रीन बंद करें</string>
+    <string name="ui_compare_stage_params_expand">समायोजन दिखाएँ</string>
+    <string name="ui_compare_stage_params_collapse">समायोजन छिपाएँ</string>
+</resources>
