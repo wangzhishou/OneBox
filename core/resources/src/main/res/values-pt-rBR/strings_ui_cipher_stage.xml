@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Como funciona</string>
+    <string name="ui_cipher_stage_all_algorithms">Todos os algoritmos</string>
+    <string name="ui_cipher_stage_common_algorithms">Cifras comuns</string>
+    <string name="ui_cipher_stage_search_algorithms">Buscar algoritmos</string>
+    <string name="ui_cipher_stage_show_password">Mostrar senha</string>
+    <string name="ui_cipher_stage_hide_password">Ocultar senha</string>
+    <string name="ui_cipher_stage_mute_sound">Silenciar efeitos sonoros</string>
+    <string name="ui_cipher_stage_unmute_sound">Ativar efeitos sonoros</string>
+    <string name="ui_cipher_stage_entropy">Entropia</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
+    <string name="ui_cipher_stage_original_bytes">Amostra original</string>
+    <string name="ui_cipher_stage_result_bytes">Amostra do resultado</string>
+    <string name="ui_cipher_stage_sample_cap">Máx. 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB expõe blocos repetidos</string>
+    <string name="ui_cipher_stage_legacy_hint">Cifra antiga, segurança menor</string>
+    <string name="ui_cipher_stage_stage_cd">Visualização da cifra. Arraste para inclinar e toque duas vezes para redefinir.</string>
+    <string name="ui_cipher_stage_default_mode">Modo padrão</string>
+</resources>

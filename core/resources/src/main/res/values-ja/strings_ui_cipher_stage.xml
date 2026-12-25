@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">仕組み</string>
+    <string name="ui_cipher_stage_all_algorithms">すべてのアルゴリズム</string>
+    <string name="ui_cipher_stage_common_algorithms">よく使う暗号</string>
+    <string name="ui_cipher_stage_search_algorithms">アルゴリズムを検索</string>
+    <string name="ui_cipher_stage_show_password">パスワードを表示</string>
+    <string name="ui_cipher_stage_hide_password">パスワードを非表示</string>
+    <string name="ui_cipher_stage_mute_sound">効果音をミュート</string>
+    <string name="ui_cipher_stage_unmute_sound">効果音をオン</string>
+    <string name="ui_cipher_stage_entropy">エントロピー</string>
+    <string name="ui_cipher_stage_bit_per_byte">ビット/バイト</string>
+    <string name="ui_cipher_stage_original_bytes">元ファイルのサンプル</string>
+    <string name="ui_cipher_stage_result_bytes">結果のサンプル</string>
+    <string name="ui_cipher_stage_sample_cap">最大4KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECBは同一ブロックの繰り返しが露出します</string>
+    <string name="ui_cipher_stage_legacy_hint">旧式の暗号です。安全性が低下します</string>
+    <string name="ui_cipher_stage_stage_cd">暗号の可視化。ドラッグで傾け、ダブルタップでリセットします。</string>
+    <string name="ui_cipher_stage_default_mode">既定のモード</string>
+</resources>

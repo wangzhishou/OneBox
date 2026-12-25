@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Cách hoạt động</string>
+    <string name="ui_cipher_stage_all_algorithms">Tất cả thuật toán</string>
+    <string name="ui_cipher_stage_common_algorithms">Mã phổ biến</string>
+    <string name="ui_cipher_stage_search_algorithms">Tìm thuật toán</string>
+    <string name="ui_cipher_stage_show_password">Hiện mật khẩu</string>
+    <string name="ui_cipher_stage_hide_password">Ẩn mật khẩu</string>
+    <string name="ui_cipher_stage_mute_sound">Tắt hiệu ứng âm thanh</string>
+    <string name="ui_cipher_stage_unmute_sound">Bật hiệu ứng âm thanh</string>
+    <string name="ui_cipher_stage_entropy">Entropy</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
+    <string name="ui_cipher_stage_original_bytes">Mẫu gốc</string>
+    <string name="ui_cipher_stage_result_bytes">Mẫu kết quả</string>
+    <string name="ui_cipher_stage_sample_cap">Tối đa 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB làm lộ các khối lặp lại</string>
+    <string name="ui_cipher_stage_legacy_hint">Thuật toán cũ, bảo mật yếu hơn</string>
+    <string name="ui_cipher_stage_stage_cd">Hình ảnh mã hóa. Kéo để nghiêng, chạm hai lần để đặt lại.</string>
+    <string name="ui_cipher_stage_default_mode">Chế độ mặc định</string>
+</resources>

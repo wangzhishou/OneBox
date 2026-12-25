@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">كيف يعمل</string>
+    <string name="ui_cipher_stage_all_algorithms">جميع الخوارزميات</string>
+    <string name="ui_cipher_stage_common_algorithms">خوارزميات شائعة</string>
+    <string name="ui_cipher_stage_search_algorithms">البحث في الخوارزميات</string>
+    <string name="ui_cipher_stage_show_password">إظهار كلمة المرور</string>
+    <string name="ui_cipher_stage_hide_password">إخفاء كلمة المرور</string>
+    <string name="ui_cipher_stage_mute_sound">كتم المؤثرات الصوتية</string>
+    <string name="ui_cipher_stage_unmute_sound">تشغيل المؤثرات الصوتية</string>
+    <string name="ui_cipher_stage_entropy">الإنتروبيا</string>
+    <string name="ui_cipher_stage_bit_per_byte">بت/بايت</string>
+    <string name="ui_cipher_stage_original_bytes">عينة الملف الأصلي</string>
+    <string name="ui_cipher_stage_result_bytes">عينة النتيجة</string>
+    <string name="ui_cipher_stage_sample_cap">حتى 4 كيلوبايت</string>
+    <string name="ui_cipher_stage_ecb_note">وضع ECB يكشف الكتل المتكررة</string>
+    <string name="ui_cipher_stage_legacy_hint">خوارزمية قديمة، حماية أضعف</string>
+    <string name="ui_cipher_stage_stage_cd">مرئيات التشفير. اسحب للإمالة، وانقر نقرًا مزدوجًا لإعادة الضبط.</string>
+    <string name="ui_cipher_stage_default_mode">الوضع الافتراضي</string>
+</resources>

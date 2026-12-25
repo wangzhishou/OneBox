@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">实现原理</string>
+    <string name="ui_cipher_stage_all_algorithms">全部算法</string>
+    <string name="ui_cipher_stage_common_algorithms">常用算法</string>
+    <string name="ui_cipher_stage_search_algorithms">搜索算法</string>
+    <string name="ui_cipher_stage_show_password">显示密码</string>
+    <string name="ui_cipher_stage_hide_password">隐藏密码</string>
+    <string name="ui_cipher_stage_mute_sound">关闭音效</string>
+    <string name="ui_cipher_stage_unmute_sound">开启音效</string>
+    <string name="ui_cipher_stage_entropy">香农熵</string>
+    <string name="ui_cipher_stage_bit_per_byte">比特/字节</string>
+    <string name="ui_cipher_stage_original_bytes">原文件抽样</string>
+    <string name="ui_cipher_stage_result_bytes">结果抽样</string>
+    <string name="ui_cipher_stage_sample_cap">最多 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB 会暴露重复分组</string>
+    <string name="ui_cipher_stage_legacy_hint">过时算法，安全性较弱</string>
+    <string name="ui_cipher_stage_stage_cd">加解密可视化。拖动可倾斜，双击复位。</string>
+    <string name="ui_cipher_stage_default_mode">默认模式</string>
+</resources>

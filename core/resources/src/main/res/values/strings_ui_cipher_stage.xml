@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">How it works</string>
+    <string name="ui_cipher_stage_all_algorithms">All algorithms</string>
+    <string name="ui_cipher_stage_common_algorithms">Common ciphers</string>
+    <string name="ui_cipher_stage_search_algorithms">Search algorithms</string>
+    <string name="ui_cipher_stage_show_password">Show password</string>
+    <string name="ui_cipher_stage_hide_password">Hide password</string>
+    <string name="ui_cipher_stage_mute_sound">Mute sound effects</string>
+    <string name="ui_cipher_stage_unmute_sound">Enable sound effects</string>
+    <string name="ui_cipher_stage_entropy">Entropy</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
+    <string name="ui_cipher_stage_original_bytes">Original sample</string>
+    <string name="ui_cipher_stage_result_bytes">Result sample</string>
+    <string name="ui_cipher_stage_sample_cap">4 KB max</string>
+    <string name="ui_cipher_stage_ecb_note">ECB reveals repeated blocks</string>
+    <string name="ui_cipher_stage_legacy_hint">Legacy cipher, weaker security</string>
+    <string name="ui_cipher_stage_stage_cd">Cipher visualization. Drag to tilt, double-tap to reset.</string>
+    <string name="ui_cipher_stage_default_mode">Default mode</string>
+</resources>

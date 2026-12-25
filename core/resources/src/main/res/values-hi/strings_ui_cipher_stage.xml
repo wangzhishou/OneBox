@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">यह कैसे काम करता है</string>
+    <string name="ui_cipher_stage_all_algorithms">सभी एल्गोरिदम</string>
+    <string name="ui_cipher_stage_common_algorithms">सामान्य सिफर</string>
+    <string name="ui_cipher_stage_search_algorithms">एल्गोरिदम खोजें</string>
+    <string name="ui_cipher_stage_show_password">पासवर्ड दिखाएं</string>
+    <string name="ui_cipher_stage_hide_password">पासवर्ड छिपाएं</string>
+    <string name="ui_cipher_stage_mute_sound">साउंड इफ़ेक्ट म्यूट करें</string>
+    <string name="ui_cipher_stage_unmute_sound">साउंड इफ़ेक्ट चालू करें</string>
+    <string name="ui_cipher_stage_entropy">एन्ट्रॉपी</string>
+    <string name="ui_cipher_stage_bit_per_byte">बिट/बाइट</string>
+    <string name="ui_cipher_stage_original_bytes">मूल नमूना</string>
+    <string name="ui_cipher_stage_result_bytes">परिणाम नमूना</string>
+    <string name="ui_cipher_stage_sample_cap">अधिकतम 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB दोहराए गए ब्लॉक दिखाता है</string>
+    <string name="ui_cipher_stage_legacy_hint">पुराना सिफर, कमज़ोर सुरक्षा</string>
+    <string name="ui_cipher_stage_stage_cd">सिफर विज़ुअलाइज़ेशन। झुकाने के लिए खींचें, रीसेट करने के लिए दोबारा टैप करें।</string>
+    <string name="ui_cipher_stage_default_mode">डिफ़ॉल्ट मोड</string>
+</resources>

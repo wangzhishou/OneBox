@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Jak to działa</string>
+    <string name="ui_cipher_stage_all_algorithms">Wszystkie algorytmy</string>
+    <string name="ui_cipher_stage_common_algorithms">Popularne szyfry</string>
+    <string name="ui_cipher_stage_search_algorithms">Szukaj algorytmów</string>
+    <string name="ui_cipher_stage_show_password">Pokaż hasło</string>
+    <string name="ui_cipher_stage_hide_password">Ukryj hasło</string>
+    <string name="ui_cipher_stage_mute_sound">Wycisz efekty dźwiękowe</string>
+    <string name="ui_cipher_stage_unmute_sound">Włącz efekty dźwiękowe</string>
+    <string name="ui_cipher_stage_entropy">Entropia</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/bajt</string>
+    <string name="ui_cipher_stage_original_bytes">Próbka oryginału</string>
+    <string name="ui_cipher_stage_result_bytes">Próbka wyniku</string>
+    <string name="ui_cipher_stage_sample_cap">Maks. 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB ujawnia powtarzające się bloki</string>
+    <string name="ui_cipher_stage_legacy_hint">Przestarzały szyfr, słabsze zabezpieczenie</string>
+    <string name="ui_cipher_stage_stage_cd">Wizualizacja szyfru. Przeciągnij, aby przechylić, dotknij dwukrotnie, aby zresetować.</string>
+    <string name="ui_cipher_stage_default_mode">Tryb domyślny</string>
+</resources>

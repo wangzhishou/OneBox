@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Paano gumagana</string>
+    <string name="ui_cipher_stage_all_algorithms">Lahat ng algorithm</string>
+    <string name="ui_cipher_stage_common_algorithms">Karaniwang cipher</string>
+    <string name="ui_cipher_stage_search_algorithms">Maghanap ng algorithm</string>
+    <string name="ui_cipher_stage_show_password">Ipakita ang password</string>
+    <string name="ui_cipher_stage_hide_password">Itago ang password</string>
+    <string name="ui_cipher_stage_mute_sound">I-mute ang mga sound effect</string>
+    <string name="ui_cipher_stage_unmute_sound">I-enable ang mga sound effect</string>
+    <string name="ui_cipher_stage_entropy">Entropy</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
+    <string name="ui_cipher_stage_original_bytes">Orihinal na sample</string>
+    <string name="ui_cipher_stage_result_bytes">Sample ng resulta</string>
+    <string name="ui_cipher_stage_sample_cap">Max 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">Ipinapakita ng ECB ang mga umuulit na block</string>
+    <string name="ui_cipher_stage_legacy_hint">Lumang cipher, mas mahinang proteksyon</string>
+    <string name="ui_cipher_stage_stage_cd">Visualization ng cipher. I-drag para i-tilt, i-double-tap para i-reset.</string>
+    <string name="ui_cipher_stage_default_mode">Default na mode</string>
+</resources>

@@ -31,3 +31,7 @@ plugins {
 }
 
 android.namespace = "com.t8rin.imagetoolbox.feature.cipher"
+
+dependencies {
+    implementation(projects.feature.common)
+}

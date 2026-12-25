@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">작동 방식</string>
+    <string name="ui_cipher_stage_all_algorithms">모든 알고리즘</string>
+    <string name="ui_cipher_stage_common_algorithms">일반적인 암호</string>
+    <string name="ui_cipher_stage_search_algorithms">알고리즘 검색</string>
+    <string name="ui_cipher_stage_show_password">비밀번호 표시</string>
+    <string name="ui_cipher_stage_hide_password">비밀번호 숨기기</string>
+    <string name="ui_cipher_stage_mute_sound">효과음 끄기</string>
+    <string name="ui_cipher_stage_unmute_sound">효과음 켜기</string>
+    <string name="ui_cipher_stage_entropy">엔트로피</string>
+    <string name="ui_cipher_stage_bit_per_byte">비트/바이트</string>
+    <string name="ui_cipher_stage_original_bytes">원본 샘플</string>
+    <string name="ui_cipher_stage_result_bytes">결과 샘플</string>
+    <string name="ui_cipher_stage_sample_cap">최대 4KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB는 반복 블록이 드러납니다</string>
+    <string name="ui_cipher_stage_legacy_hint">구형 알고리즘으로 보안이 약합니다</string>
+    <string name="ui_cipher_stage_stage_cd">암호 시각화. 드래그하여 기울이고 두 번 탭하여 초기화하세요.</string>
+    <string name="ui_cipher_stage_default_mode">기본 모드</string>
+</resources>

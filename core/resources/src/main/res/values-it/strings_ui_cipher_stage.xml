@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Come funziona</string>
+    <string name="ui_cipher_stage_all_algorithms">Tutti gli algoritmi</string>
+    <string name="ui_cipher_stage_common_algorithms">Cifrari comuni</string>
+    <string name="ui_cipher_stage_search_algorithms">Cerca algoritmi</string>
+    <string name="ui_cipher_stage_show_password">Mostra password</string>
+    <string name="ui_cipher_stage_hide_password">Nascondi password</string>
+    <string name="ui_cipher_stage_mute_sound">Disattiva effetti sonori</string>
+    <string name="ui_cipher_stage_unmute_sound">Attiva effetti sonori</string>
+    <string name="ui_cipher_stage_entropy">Entropia</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
+    <string name="ui_cipher_stage_original_bytes">Campione originale</string>
+    <string name="ui_cipher_stage_result_bytes">Campione del risultato</string>
+    <string name="ui_cipher_stage_sample_cap">Max 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB rivela i blocchi ripetuti</string>
+    <string name="ui_cipher_stage_legacy_hint">Cifrario datato, sicurezza ridotta</string>
+    <string name="ui_cipher_stage_stage_cd">Visualizzazione del cifrario. Trascina per inclinare, doppio tocco per ripristinare.</string>
+    <string name="ui_cipher_stage_default_mode">Modalità predefinita</string>
+</resources>

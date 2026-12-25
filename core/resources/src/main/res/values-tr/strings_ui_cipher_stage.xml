@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cipher_stage_about">Nasıl çalışır</string>
+    <string name="ui_cipher_stage_all_algorithms">Tüm algoritmalar</string>
+    <string name="ui_cipher_stage_common_algorithms">Yaygın şifreler</string>
+    <string name="ui_cipher_stage_search_algorithms">Algoritma ara</string>
+    <string name="ui_cipher_stage_show_password">Şifreyi göster</string>
+    <string name="ui_cipher_stage_hide_password">Şifreyi gizle</string>
+    <string name="ui_cipher_stage_mute_sound">Ses efektlerini sustur</string>
+    <string name="ui_cipher_stage_unmute_sound">Ses efektlerini aç</string>
+    <string name="ui_cipher_stage_entropy">Entropi</string>
+    <string name="ui_cipher_stage_bit_per_byte">bit/bayt</string>
+    <string name="ui_cipher_stage_original_bytes">Orijinal örnek</string>
+    <string name="ui_cipher_stage_result_bytes">Sonuç örneği</string>
+    <string name="ui_cipher_stage_sample_cap">En fazla 4 KB</string>
+    <string name="ui_cipher_stage_ecb_note">ECB tekrar eden blokları gösterir</string>
+    <string name="ui_cipher_stage_legacy_hint">Eski şifreleme, zayıf güvenlik</string>
+    <string name="ui_cipher_stage_stage_cd">Şifre görselleştirmesi. Eğmek için sürükleyin, sıfırlamak için çift dokunun.</string>
+    <string name="ui_cipher_stage_default_mode">Varsayılan mod</string>
+</resources>
