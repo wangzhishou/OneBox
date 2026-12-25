@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">خزنة الرمح</string>
     <string name="pinball_level_name_7">النواة الحلقية</string>
     <string name="pinball_level_name_8">القلعة المزدوجة</string>
+    <string name="pinball_view_mode_switch">وضع العرض: %1$s</string>
 </resources>

@@ -16,9 +16,9 @@ inline constexpr float kClassicEnlargedBallRadius = 17.5F;
 inline constexpr float kDenseBallRadius = 8.0F;
 inline constexpr float kDenseEnlargedBallRadius = 10.2F;
 inline constexpr float kEnlargeDurationSeconds = 12.0F;
-inline constexpr std::size_t kMaxClassicBalls = 48;
-inline constexpr std::size_t kMaxFirstLevelBalls = 72;
-inline constexpr std::size_t kMaxDenseBalls = 72;
+inline constexpr std::size_t kMaxClassicBalls = 56;
+inline constexpr std::size_t kMaxFirstLevelBalls = 96;
+inline constexpr std::size_t kMaxDenseBalls = 84;
 inline constexpr std::size_t kBallTrailPoints = 6;
 inline constexpr std::size_t kMaxDelayedAudioNotes = 24;
 
@@ -119,6 +119,12 @@ struct PinballState {
     bool awaitingInitialStart = true;
     bool soundMuted = false;
     bool fastForward = false;
+    bool fullBleed = true;
+    std::uint32_t viewMode = 1U; // 0=2D, 1=2.5D, 2=3D
+    float perspectiveAmount = 0.22F;
+    float reliefAmount = 0.65F;
+    float dynamicWorldMaxY = 1200.0F;
+    float dynamicPaddleY = 1152.0F;
     float visualTime = 0.0F;
     float worldAgeSeconds = 0.0F;
     float overlayDim = 0.0F;

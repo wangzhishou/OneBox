@@ -12,12 +12,10 @@ namespace onebox::android {
 /**
  * 解压弹球（Kinetic Prism Pinball）OpenGL ES 3.0 程序化光学渲染器（零位图依赖）
  *
- * 全屏 100% 透底（Premultiplied Alpha）呈现 OneBox 实时壁纸/玻璃底板：
- *   1. Stage Pass：极细蚀刻光学轨道边框 + 底部危险呼吸晕 + 焦散涟漪/炸弹双环/清关净化波（带严格 Early-Out）
- *   2. Fx Pass：砖阵/挡板/球体方向软阴影 + 弹球流体彗尾 + 激光折射瞄准线与靶心微环
- *   3. Brick & Paddle Pass：3D 斜切倒角琉璃釉瓷砖（含分裂棱晶、变大双环、炸弹暖核、裂纹装甲）+ 真 3D 胶囊玻璃挡板
- *   4. Orb Pass：实例化解析射线 PBR 琉璃球体 + 变大态 3D 陀螺仪折射环（真前后深度遮挡）
- *   5. Particle Pass：翻面闪光菱形玻璃碎屑 + 四角光学星芒火花
+ * 支持 2D / 2.5D / 3D 无缝平滑切换（共享精确可逆单应透视投影，触控零漂移）：
+ *   - 2D：纯正交极简平面琉璃，锐利通透
+ *   - 2.5D：微倾斜浮雕立体 + 砖块/挡板折射侧壁厚边 + 方向软影
+ *   - 3D：沉浸式斜角光学弹球台 + 深邃厚晶块挤出 + 透视台面微网格 + 悬空 PBR 球体
  */
 class GlPinball3DRenderer {
 public:
@@ -66,6 +64,7 @@ private:
     GLint stageResLoc_ = -1;
     GLint stageTransformLoc_ = -1; // originPxX, originPxY, pxPerUnit, worldWidth
     GLint stageBoundsYLoc_ = -1;   // worldMinY, worldMaxY, overlayDim, isDark
+    GLint stageViewLoc_ = -1;      // perspectiveAmount, reliefAmount, fullBleed, 0
     GLint stageShakeLoc_ = -1;
     GLint stageParams0Loc_ = -1;   // time, comboIntensity, dangerPulse, winProgress
     GLint stagePrimaryLoc_ = -1;
@@ -79,6 +78,8 @@ private:
     // Fx uniforms
     GLint fxResLoc_ = -1;
     GLint fxTransformLoc_ = -1;
+    GLint fxBoundsYLoc_ = -1;
+    GLint fxViewLoc_ = -1;
     GLint fxShakeLoc_ = -1;
     GLint fxTimeLoc_ = -1;
     GLint fxIsDarkLoc_ = -1;
@@ -86,6 +87,8 @@ private:
     // Brick & Paddle uniforms
     GLint brickResLoc_ = -1;
     GLint brickTransformLoc_ = -1;
+    GLint brickBoundsYLoc_ = -1;
+    GLint brickViewLoc_ = -1;
     GLint brickShakeLoc_ = -1;
     GLint brickTimeLoc_ = -1;
     GLint brickIsDarkLoc_ = -1;
@@ -97,6 +100,8 @@ private:
     // Orb uniforms
     GLint orbResLoc_ = -1;
     GLint orbTransformLoc_ = -1;
+    GLint orbBoundsYLoc_ = -1;
+    GLint orbViewLoc_ = -1;
     GLint orbShakeLoc_ = -1;
     GLint orbTimeLoc_ = -1;
     GLint orbIsDarkLoc_ = -1;
@@ -108,6 +113,8 @@ private:
     // Particle uniforms
     GLint partResLoc_ = -1;
     GLint partTransformLoc_ = -1;
+    GLint partBoundsYLoc_ = -1;
+    GLint partViewLoc_ = -1;
     GLint partShakeLoc_ = -1;
     GLint partTimeLoc_ = -1;
     GLint partIsDarkLoc_ = -1;

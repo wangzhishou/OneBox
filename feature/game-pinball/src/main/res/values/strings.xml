@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Trident Vault</string>
     <string name="pinball_level_name_7">Orbital Core</string>
     <string name="pinball_level_name_8">Twin Citadel</string>
+    <string name="pinball_view_mode_switch">View mode: %1$s</string>
 </resources>

@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Coffre Trident</string>
     <string name="pinball_level_name_7">Cœur Orbital</string>
     <string name="pinball_level_name_8">Citadelle Double</string>
+    <string name="pinball_view_mode_switch">Vue : %1$s</string>
 </resources>

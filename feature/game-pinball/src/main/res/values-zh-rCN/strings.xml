@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">三叉秘库</string>
     <string name="pinball_level_name_7">环形堡垒</string>
     <string name="pinball_level_name_8">双城终章</string>
+    <string name="pinball_view_mode_switch">视角模式：%1$s</string>
 </resources>

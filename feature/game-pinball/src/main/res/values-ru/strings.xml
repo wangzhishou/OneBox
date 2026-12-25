@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Трезубец</string>
     <string name="pinball_level_name_7">Кольцевое ядро</string>
     <string name="pinball_level_name_8">Двойная цитадель</string>
+    <string name="pinball_view_mode_switch">Режим вида: %1$s</string>
 </resources>

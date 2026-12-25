@@ -849,6 +849,9 @@ struct Pinball3DScene {
     float dangerPulse = 0.0F;
     float winProgress = 0.0F;
     float fastForward = 0.0F;
+    float perspectiveAmount = 0.22F; // 0=2D, 0.22=2.5D, 1.0=3D 透视倾斜
+    float reliefAmount = 0.65F;      // 0=2D 扁平琉璃, 0.65=2.5D 浮雕厚边, 1.0=3D 立体厚晶块
+    float fullBleed = 0.0F;          // 1.0=竖屏全出血贴边, 0.0=横屏左舞台精致留边
     bool transparentBackground = true;
 
     // 视口与逻辑弹台映射（与触摸坐标严格共享唯一变换）

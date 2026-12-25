@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Silid ng Tridente</string>
     <string name="pinball_level_name_7">Bilog na Kuta</string>
     <string name="pinball_level_name_8">Kambal na Kuta</string>
+    <string name="pinball_view_mode_switch">Mode ng view: %1$s</string>
 </resources>

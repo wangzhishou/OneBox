@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Dreizack-Tresor</string>
     <string name="pinball_level_name_7">Ringfestung</string>
     <string name="pinball_level_name_8">Zwillingszitadelle</string>
+    <string name="pinball_view_mode_switch">Ansicht: %1$s</string>
 </resources>

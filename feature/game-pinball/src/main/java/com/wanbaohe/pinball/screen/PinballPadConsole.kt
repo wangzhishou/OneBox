@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -62,6 +63,7 @@ import com.wanbaohe.pinball.R
 import com.wanbaohe.pinball.component.PINBALL_MAX_LEVEL
 import com.wanbaohe.pinball.component.PinballPhase
 import com.wanbaohe.pinball.component.PinballUiState
+import com.wanbaohe.pinball.component.PinballViewMode
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.ceil
 
@@ -82,6 +84,7 @@ internal fun PinballPadConsole(
     onResume: () -> Unit,
     onRestart: () -> Unit,
     onToggleFastForward: () -> Unit,
+    onSelectViewMode: (PinballViewMode) -> Unit,
     onSelectLevel: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -377,7 +380,54 @@ internal fun PinballPadConsole(
             }
         }
 
-        // 3. 主动作与快捷开关
+        // 3. 2D / 2.5D / 3D 视角切换条
+        GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            style = GlassStyle.Regular,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            borderWidth = 0.dp,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                PinballViewMode.entries.forEach { mode ->
+                    val selected = state.viewMode == mode
+                    GlassButton(
+                        onClick = { onSelectViewMode(mode) },
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            Color.Transparent
+                        },
+                        contentColor = if (selected) {
+                            palette.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        shape = CircleShape,
+                        borderWidth = 0.dp,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 38.dp),
+                    ) {
+                        Text(
+                            text = mode.label,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                fontFeatureSettings = "tnum",
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+
+        // 4. 主动作与快捷开关
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),

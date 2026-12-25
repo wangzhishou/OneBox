@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Brankas Trisula</string>
     <string name="pinball_level_name_7">Inti Cincin</string>
     <string name="pinball_level_name_8">Benteng Kembar</string>
+    <string name="pinball_view_mode_switch">Mode tampilan: %1$s</string>
 </resources>

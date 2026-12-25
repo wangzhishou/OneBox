@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Caveau Tridente</string>
     <string name="pinball_level_name_7">Nucleo Orbitale</string>
     <string name="pinball_level_name_8">Doppia Cittadella</string>
+    <string name="pinball_view_mode_switch">Vista: %1$s</string>
 </resources>

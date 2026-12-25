@@ -58,4 +58,5 @@
     <string name="pinball_level_name_6">Bóveda Tridente</string>
     <string name="pinball_level_name_7">Núcleo Orbital</string>
     <string name="pinball_level_name_8">Doble Ciudadela</string>
+    <string name="pinball_view_mode_switch">Vista: %1$s</string>
 </resources>

@@ -18,10 +18,12 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -61,6 +64,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -79,6 +85,7 @@ import com.wanbaohe.common.game.GameTonalPalette
 import com.wanbaohe.common.game.rememberGameTonalPalette
 import com.wanbaohe.common.game.transparentGameTopBarColors
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.engine.android.EngineSnapshot
@@ -87,6 +94,7 @@ import com.wanbaohe.pinball.R
 import com.wanbaohe.pinball.component.PinballComponent
 import com.wanbaohe.pinball.component.PinballPhase
 import com.wanbaohe.pinball.component.PinballThemeColors
+import com.wanbaohe.pinball.component.PinballViewMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -95,6 +103,7 @@ import kotlinx.coroutines.flow.map
 private data class PinballChromeState(
     val phase: PinballPhase = PinballPhase.Ready,
     val soundMuted: Boolean = false,
+    val viewMode: PinballViewMode = PinballViewMode.Mode25D,
     val justEarnedFullClearReward: Boolean = false,
 ) {
     val isLiveCanvasInteractive: Boolean
@@ -108,6 +117,7 @@ fun PinballScreen(component: PinballComponent) {
             PinballChromeState(
                 phase = it.phase,
                 soundMuted = it.soundMuted,
+                viewMode = it.viewMode,
                 justEarnedFullClearReward = it.justEarnedFullClearReward,
             )
         }.distinctUntilChanged()
@@ -226,6 +236,10 @@ fun PinballScreen(component: PinballComponent) {
                         if (isDown && chrome.phase == PinballPhase.Playing) component.toggleFastForward()
                         true
                     }
+                    Key.V -> {
+                        if (isDown) component.cycleViewMode()
+                        true
+                    }
                     else -> false
                 }
             },
@@ -234,9 +248,9 @@ fun PinballScreen(component: PinballComponent) {
         val density = LocalDensity.current
         val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
         val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
-        val topBarAllowancePx = with(density) { 64.dp.toPx() }
-        val readyDockAllowancePx = with(density) { 172.dp.toPx() }
-        val playThumbLanePx = with(density) { 104.dp.toPx() }
+        val topBarAllowancePx = with(density) { 58.dp.toPx() }
+        val readyDockAllowancePx = with(density) { 156.dp.toPx() }
+        val playBottomBreathPx = with(density) { 18.dp.toPx() }
         val padBreathPx = with(density) { 18.dp.toPx() }
 
         var stageWidthPx by remember { mutableStateOf(0f) }
@@ -256,16 +270,22 @@ fun PinballScreen(component: PinballComponent) {
                 val bottom = (padBreathPx / stageHeightPx).coerceIn(0.01f, 0.14f)
                 top to bottom
             } else {
-                val top = ((statusTopPx + topBarAllowancePx) / stageHeightPx).coerceIn(0.06f, 0.24f)
+                val top = ((statusTopPx + topBarAllowancePx) / stageHeightPx).coerceIn(0.05f, 0.22f)
                 val bottomPx = navBottomPx + if (chrome.phase == PinballPhase.Ready) {
                     readyDockAllowancePx
                 } else {
-                    playThumbLanePx
+                    playBottomBreathPx
                 }
-                val bottom = (bottomPx / stageHeightPx).coerceIn(0.06f, 0.30f)
+                val bottom = (bottomPx / stageHeightPx).coerceIn(0.02f, 0.28f)
                 top to bottom
             }
-            component.updateViewport(stageWidthPx, stageHeightPx, safeTop, safeBottom)
+            component.updateViewport(
+                widthPx = stageWidthPx,
+                heightPx = stageHeightPx,
+                safeTopNorm = safeTop,
+                safeBottomNorm = safeBottom,
+                fullBleed = !isWideLandscape,
+            )
         }
 
         BaseScreen(
@@ -312,9 +332,32 @@ fun PinballScreen(component: PinballComponent) {
             colors = transparentGameTopBarColors(),
             actions = {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (!isWideLandscape) {
+                        val viewSwitchDesc = stringResource(R.string.pinball_view_mode_switch, chrome.viewMode.label)
+                        GlassButton(
+                            onClick = component::cycleViewMode,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            contentColor = visualPalette.onPrimaryContainer,
+                            shape = CircleShape,
+                            borderWidth = 0.dp,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                            modifier = Modifier
+                                .heightIn(min = 36.dp)
+                                .semantics { contentDescription = viewSwitchDesc },
+                        ) {
+                            Text(
+                                text = chrome.viewMode.label,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                            )
+                        }
+                    }
+
                     GlassIconButton(
                         onClick = component::toggleSoundMuted,
                         modifier = Modifier.size(48.dp),
@@ -433,6 +476,7 @@ fun PinballScreen(component: PinballComponent) {
                             onResume = component::resume,
                             onRestart = component::restart,
                             onToggleFastForward = component::toggleFastForward,
+                            onSelectViewMode = component::setViewMode,
                             onSelectLevel = component::selectLevel,
                             modifier = Modifier.widthIn(min = 296.dp, max = 340.dp),
                         )

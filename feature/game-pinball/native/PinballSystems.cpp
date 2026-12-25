@@ -104,7 +104,10 @@ Vec2 rotated(const Vec2& value, float angle) {
 }
 
 float targetSpeedForLevel(std::uint32_t level, bool endgameBoost, bool fastForward) {
-    const float base = 560.0F + std::min(level, 10U) * 20.0F;
+    // 第 1 关更轻松从容（475），后续关卡温和递增
+    const float base = level <= 1U
+        ? 475.0F
+        : (505.0F + std::min(level - 2U, 8U) * 18.0F);
     const float endgameMult = endgameBoost ? 1.14F : 1.0F;
     const float ffMult = fastForward ? 1.75F : 1.0F;
     return base * endgameMult * ffMult;
@@ -267,15 +270,31 @@ PinballState* state(EngineContext& context) {
     return states.empty() ? nullptr : &states.front();
 }
 
+void updateDynamicBounds(PinballState& gameState) {
+    if (gameState.fullBleed) {
+        const float fW = std::max(1.0F, gameState.viewportWidth);
+        const float fH = std::max(1.0F, gameState.viewportHeight);
+        const float safeTopPx = std::clamp(gameState.safeTopNorm, 0.0F, 0.35F) * fH;
+        const float safeBottomPx = std::clamp(gameState.safeBottomNorm, 0.0F, 0.35F) * fH;
+        const float availH = std::max(1.0F, fH - safeTopPx - safeBottomPx);
+        const float pxPerUnitW = fW / kWorldWidth;
+        const float availWorldH = availH / std::max(pxPerUnitW, 0.001F);
+        gameState.dynamicWorldMaxY = std::clamp(kWorldMinY + availWorldH, 1170.0F, 1340.0F);
+    } else {
+        gameState.dynamicWorldMaxY = kWorldMaxY;
+    }
+    gameState.dynamicPaddleY = gameState.dynamicWorldMaxY - 46.0F;
+}
+
 PlayfieldProjection computeProjection(const PinballState& gameState) {
     const float fW = std::max(1.0F, gameState.viewportWidth);
     const float fH = std::max(1.0F, gameState.viewportHeight);
-    const float padX = std::min(fW * 0.022F, 24.0F);
+    const float padX = gameState.fullBleed ? 0.0F : std::min(fW * 0.022F, 24.0F);
     const float safeTopPx = std::clamp(gameState.safeTopNorm, 0.0F, 0.35F) * fH;
     const float safeBottomPx = std::clamp(gameState.safeBottomNorm, 0.0F, 0.35F) * fH;
     const float availW = std::max(1.0F, fW - padX * 2.0F);
     const float availH = std::max(1.0F, fH - safeTopPx - safeBottomPx);
-    const float worldSpanY = std::max(1.0F, kWorldMaxY - kWorldMinY);
+    const float worldSpanY = std::max(1.0F, gameState.dynamicWorldMaxY - kWorldMinY);
     const float pxPerUnit = std::min(availW / kWorldWidth, availH / worldSpanY);
     const float originPxX = (fW - kWorldWidth * pxPerUnit) * 0.5F;
     const float originPxY = safeTopPx + (availH - worldSpanY * pxPerUnit) * 0.5F - kWorldMinY * pxPerUnit;
@@ -284,10 +303,23 @@ PlayfieldProjection computeProjection(const PinballState& gameState) {
 
 Vec2 screenPxToWorld(const PinballState& gameState, float pxX, float pxY) {
     const PlayfieldProjection proj = computeProjection(gameState);
-    const float invScale = 1.0F / std::max(proj.pxPerUnit, 0.001F);
+    const float pxPerUnit = std::max(proj.pxPerUnit, 0.001F);
+    const float spanY = std::max(1.0F, gameState.dynamicWorldMaxY - kWorldMinY);
+    const float persp = std::clamp(gameState.perspectiveAmount, 0.0F, 1.0F);
+    const float k = persp * 0.36F;
+    const float scaleY = 1.0F + k * 0.22F;
+    const float baseCenterX = proj.originPxX + kWorldWidth * 0.5F * pxPerUnit;
+    const float baseBottomY = proj.originPxY + gameState.dynamicWorldMaxY * pxPerUnit;
+    const float hPx = spanY * pxPerUnit;
+
+    const float t = (baseBottomY - pxY) / std::max(hPx * scaleY, 1.0F);
+    const float denom = std::max(0.12F, 1.0F - k * t);
+    const float q = t / denom;
+    const float v = 1.0F - q;
+    const float W = std::max(0.35F, 1.0F + k * q);
     return {
-        (pxX - proj.originPxX) * invScale,
-        (pxY - proj.originPxY) * invScale,
+        kWorldWidth * 0.5F + (pxX - baseCenterX) * W / pxPerUnit,
+        kWorldMinY + v * spanY,
     };
 }
 
@@ -493,7 +525,7 @@ void resetBall(EngineContext& context) {
     const float ballRadius = defaultBallRadiusForLevel(gameState->level);
     const float restOffset = ballRadius + 16.0F;
     if (!registry.has<Ball>(gameState->ball)) {
-        gameState->ball = addBall(context, {360.0F, kPaddleY - restOffset}, {});
+        gameState->ball = addBall(context, {360.0F, gameState->dynamicPaddleY - restOffset}, {});
     }
     static thread_local std::vector<Entity> extraBalls;
     extraBalls.clear();
@@ -505,7 +537,7 @@ void resetBall(EngineContext& context) {
     const auto* paddle = registry.get<Transform>(gameState->paddle);
     const Vec2 restPos{
         paddle ? paddle->position.x : 360.0F,
-        paddle ? paddle->position.y - restOffset : (kPaddleY - restOffset),
+        paddle ? paddle->position.y - restOffset : (gameState->dynamicPaddleY - restOffset),
     };
     if (auto* transform = registry.get<Transform>(gameState->ball)) {
         transform->position = restPos;
@@ -533,6 +565,8 @@ void paddleControlSystem(EngineContext& context, float deltaSeconds) {
     const float clampedTarget = std::clamp(gameState->paddleTargetX, margin, kWorldWidth - margin);
     const float follow = 1.0F - std::exp(-56.0F * deltaSeconds);
     paddle->position.x += (clampedTarget - paddle->position.x) * follow;
+    // 竖屏 Ready -> Playing 时挡板平滑下沉贴近底边，留出最大操作与缓冲时间
+    paddle->position.y += (gameState->dynamicPaddleY - paddle->position.y) * std::min(1.0F, deltaSeconds * 14.0F);
     const float vx = deltaSeconds > 0.0001F ? (paddle->position.x - previousX) / deltaSeconds : 0.0F;
     if (paddleVelocity) {
         paddleVelocity->value = {vx, 0.0F};
@@ -774,8 +808,9 @@ void ballMotionSystem(EngineContext& context, float deltaSeconds) {
     }
 
     // 单球逼近底线时触发底部柔和警戒微光
-    const float targetDanger = (ballEntities.size() == 1U && lowestBallY > 960.0F)
-        ? std::clamp((lowestBallY - 960.0F) / 170.0F, 0.0F, 1.0F)
+    const float dangerStartY = gameState->dynamicPaddleY - 140.0F;
+    const float targetDanger = (ballEntities.size() == 1U && lowestBallY > dangerStartY)
+        ? std::clamp((lowestBallY - dangerStartY) / 170.0F, 0.0F, 1.0F)
         : 0.0F;
     gameState->dangerPulse += (targetDanger - gameState->dangerPulse) * std::min(1.0F, deltaSeconds * 10.0F);
 }
@@ -893,6 +928,12 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
     gameState->visualTime += deltaSeconds;
     gameState->worldAgeSeconds += deltaSeconds;
     gameState->overlayDim += (gameState->targetOverlayDim - gameState->overlayDim) * std::min(1.0F, deltaSeconds * 11.0F);
+    // 2D / 2.5D / 3D 视角丝滑弹簧过渡
+    const float targetPersp = gameState->viewMode == 0U ? 0.0F : (gameState->viewMode == 1U ? 0.22F : 1.0F);
+    const float targetRelief = gameState->viewMode == 0U ? 0.0F : (gameState->viewMode == 1U ? 0.65F : 1.0F);
+    const float viewLerp = std::min(1.0F, deltaSeconds * 9.0F);
+    gameState->perspectiveAmount += (targetPersp - gameState->perspectiveAmount) * viewLerp;
+    gameState->reliefAmount += (targetRelief - gameState->reliefAmount) * viewLerp;
     gameState->audioCooldown = std::max(0.0F, gameState->audioCooldown - deltaSeconds);
     gameState->wallAudioCooldown = std::max(0.0F, gameState->wallAudioCooldown - deltaSeconds);
     gameState->hapticCooldown = std::max(0.0F, gameState->hapticCooldown - deltaSeconds);
@@ -976,7 +1017,7 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
     lost.clear();
     for (const Entity entity : registry.pool<Ball>().entities()) {
         const auto* transform = registry.get<Transform>(entity);
-        if (transform && transform->position.y < kWorldMaxY + 46.0F) {
+        if (transform && transform->position.y < gameState->dynamicWorldMaxY + 46.0F) {
             survivors.push_back(entity);
         } else {
             lost.push_back(entity);
@@ -1108,10 +1149,13 @@ void renderSceneSystem(EngineContext& context, float) {
     scene->dangerPulse = gameState->dangerPulse;
     scene->winProgress = gameState->winProgress;
     scene->fastForward = gameState->fastForward ? 1.0F : 0.0F;
+    scene->perspectiveAmount = gameState->perspectiveAmount;
+    scene->reliefAmount = gameState->reliefAmount;
+    scene->fullBleed = gameState->fullBleed ? 1.0F : 0.0F;
     scene->transparentBackground = true;
 
     scene->worldMinY = kWorldMinY;
-    scene->worldMaxY = kWorldMaxY;
+    scene->worldMaxY = gameState->dynamicWorldMaxY;
     scene->worldWidth = kWorldWidth;
     scene->safeTopNorm = gameState->safeTopNorm;
     scene->safeBottomNorm = gameState->safeBottomNorm;

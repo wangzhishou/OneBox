@@ -44,6 +44,7 @@ class PinballComponent @AssistedInject internal constructor(
         PinballUiState(
             bestScore = mkv.decodeInt(KEY_BEST_SCORE, 0),
             soundMuted = mkv.decodeBool(KEY_SOUND_MUTED, false),
+            viewMode = PinballViewMode.fromCode(mkv.decodeInt(KEY_VIEW_MODE, PinballViewMode.Mode25D.code)),
             clearedLevelsMask = mkv.decodeInt(KEY_CLEARED_LEVELS_MASK, 0) and PINBALL_ALL_LEVELS_MASK,
             totalLevelClears = mkv.decodeInt(KEY_TOTAL_LEVEL_CLEARS, 0),
             fullClearCount = mkv.decodeInt(KEY_FULL_CLEAR_COUNT, 0),
@@ -56,6 +57,7 @@ class PinballComponent @AssistedInject internal constructor(
 
     init {
         dispatchMute(_uiState.value.soundMuted)
+        dispatchViewMode(_uiState.value.viewMode)
         componentContext.lifecycle.doOnStop {
             GamePointsManager.flushPending()
         }
@@ -72,18 +74,36 @@ class PinballComponent @AssistedInject internal constructor(
         }
     }
 
-    fun updateViewport(widthPx: Float, heightPx: Float, safeTopNorm: Float, safeBottomNorm: Float) {
+    fun updateViewport(
+        widthPx: Float,
+        heightPx: Float,
+        safeTopNorm: Float,
+        safeBottomNorm: Float,
+        fullBleed: Boolean,
+    ) {
         if (widthPx <= 0f || heightPx <= 0f) return
-        val key = "${widthPx.toInt()}x${heightPx.toInt()}:${(safeTopNorm * 1000).toInt()}:${(safeBottomNorm * 1000).toInt()}"
+        val key = "${widthPx.toInt()}x${heightPx.toInt()}:${(safeTopNorm * 1000).toInt()}:${(safeBottomNorm * 1000).toInt()}:$fullBleed"
         if (key == lastViewportKey) return
         lastViewportKey = key
-        val payload = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN).apply {
+        val payload = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN).apply {
             putFloat(widthPx)
             putFloat(heightPx)
             putFloat(safeTopNorm)
             putFloat(safeBottomNorm)
+            putFloat(if (fullBleed) 1f else 0f)
         }
         engineController.dispatch(GAME_COMMAND_VIEWPORT, payload.array())
+    }
+
+    fun setViewMode(mode: PinballViewMode) {
+        if (_uiState.value.viewMode == mode) return
+        mkv.encode(KEY_VIEW_MODE, mode.code)
+        _uiState.update { it.copy(viewMode = mode) }
+        dispatchViewMode(mode)
+    }
+
+    fun cycleViewMode() {
+        setViewMode(_uiState.value.viewMode.next())
     }
 
     fun updateOverlayDim(dimmed: Boolean) {
@@ -336,6 +356,13 @@ class PinballComponent @AssistedInject internal constructor(
         engineController.dispatch(GAME_COMMAND_MUTE, payload.array())
     }
 
+    private fun dispatchViewMode(mode: PinballViewMode) {
+        val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(mode.code)
+        }
+        engineController.dispatch(GAME_COMMAND_VIEW_MODE, payload.array())
+    }
+
     @AssistedFactory
     interface Factory {
         operator fun invoke(
@@ -350,6 +377,7 @@ class PinballComponent @AssistedInject internal constructor(
         const val MMKV_ID = "pinball"
         const val KEY_BEST_SCORE = "best_score"
         const val KEY_SOUND_MUTED = "sound_muted"
+        const val KEY_VIEW_MODE = "view_mode"
         const val KEY_CLEARED_LEVELS_MASK = "cleared_levels_mask"
         const val KEY_TOTAL_LEVEL_CLEARS = "total_level_clears"
         const val KEY_FULL_CLEAR_COUNT = "full_clear_count"
@@ -363,6 +391,7 @@ class PinballComponent @AssistedInject internal constructor(
         const val GAME_COMMAND_FAST_FORWARD = GAME_COMMAND_SURFACE_THEME + 1
         const val GAME_COMMAND_POINTER_PX = GAME_COMMAND_FAST_FORWARD + 1
         const val GAME_COMMAND_PADDLE_NUDGE = GAME_COMMAND_POINTER_PX + 1
+        const val GAME_COMMAND_VIEW_MODE = GAME_COMMAND_PADDLE_NUDGE + 1
         const val THEME_PAYLOAD_BYTES = 64
         const val SURFACE_THEME_BYTES = 8
         const val LEVEL_PAYLOAD_BYTES = 4

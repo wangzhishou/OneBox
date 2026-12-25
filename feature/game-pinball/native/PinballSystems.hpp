@@ -9,8 +9,8 @@ inline constexpr float kWorldWidth = 720.0F;
 inline constexpr float kWorldHeight = 1280.0F;
 inline constexpr float kPlayfieldTopY = 126.0F;
 inline constexpr float kWorldMinY = 108.0F;
-inline constexpr float kWorldMaxY = 1152.0F;
-inline constexpr float kPaddleY = 1104.0F;
+inline constexpr float kWorldMaxY = 1176.0F;
+inline constexpr float kPaddleY = 1130.0F;
 
 inline constexpr std::uint32_t kGameCommandLaunch = static_cast<std::uint32_t>(CommonCommand::GameSpecific);
 inline constexpr std::uint32_t kGameCommandTheme = kGameCommandLaunch + 1;
@@ -23,6 +23,7 @@ inline constexpr std::uint32_t kGameCommandSurfaceTheme = kGameCommandOverlayDim
 inline constexpr std::uint32_t kGameCommandFastForward = kGameCommandSurfaceTheme + 1;
 inline constexpr std::uint32_t kGameCommandPointerPx = kGameCommandFastForward + 1;
 inline constexpr std::uint32_t kGameCommandPaddleNudge = kGameCommandPointerPx + 1;
+inline constexpr std::uint32_t kGameCommandViewMode = kGameCommandPaddleNudge + 1;
 inline constexpr std::uint32_t kMaxSelectableLevel = 8;
 
 struct BrickVisual {
@@ -37,6 +38,7 @@ struct PlayfieldProjection {
 };
 
 PinballState* state(EngineContext& context);
+void updateDynamicBounds(PinballState& gameState);
 PlayfieldProjection computeProjection(const PinballState& gameState);
 Vec2 screenPxToWorld(const PinballState& gameState, float pxX, float pxY);
 BrickVisual resolveBrickVisual(const PinballPalette& palette, const Brick& brick, std::uint32_t level);

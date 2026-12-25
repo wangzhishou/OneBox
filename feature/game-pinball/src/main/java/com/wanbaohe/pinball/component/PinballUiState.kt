@@ -12,6 +12,23 @@ enum class PinballPhase {
     LevelComplete,
 }
 
+enum class PinballViewMode(val code: Int, val label: String) {
+    Mode2D(0, "2D"),
+    Mode25D(1, "2.5D"),
+    Mode3D(2, "3D"),
+    ;
+
+    fun next(): PinballViewMode = when (this) {
+        Mode2D -> Mode25D
+        Mode25D -> Mode3D
+        Mode3D -> Mode2D
+    }
+
+    companion object {
+        fun fromCode(code: Int): PinballViewMode = entries.firstOrNull { it.code == code } ?: Mode25D
+    }
+}
+
 data class PinballUiState(
     val score: Int = 0,
     val bestScore: Int = 0,
@@ -23,6 +40,7 @@ data class PinballUiState(
     val phase: PinballPhase = PinballPhase.Ready,
     val awaitingInitialStart: Boolean = true,
     val soundMuted: Boolean = false,
+    val viewMode: PinballViewMode = PinballViewMode.Mode25D,
     val fastForward: Boolean = false,
     val showFastForwardHint: Boolean = false,
     val comboProgress: Float = 0f,
