@@ -28,6 +28,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
@@ -49,6 +52,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.rememberFilename
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.t8rin.imagetoolbox.feature.pdf_tools.data.utils.canUseNewPdfFully
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.preview.screenLogic.PreviewPdfToolComponent
@@ -117,20 +121,28 @@ fun PdfPreviewScreen(component: PreviewPdfToolComponent) {
             component.setUri(component.uri)
         },
         noDataOverlay = {
-            // 授权引导覆盖层:面板是深色背景设计,页面浅色故垫深色容器
+            // 覆盖层仅位于 BaseScreen content 区域(顶栏下方),外层用主题 surface 容器色;
+            // FileAccessGuidance 文案固定为白色,仅局部垫深色圆角卡片保证可读
             if (accessController.isGuidanceVisible || accessController.isCheckingPersistedGrants) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black),
+                        .background(MaterialTheme.colorScheme.surface),
                     contentAlignment = Alignment.Center
                 ) {
                     if (accessController.isGuidanceVisible) {
-                        FileAccessGuidance(accessController)
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 24.dp)
+                                .clip(ShapeDefaults.extraLarge)
+                                .background(Color.Black)
+                        ) {
+                            FileAccessGuidance(accessController)
+                        }
                     } else {
                         // 静默检查已持久化授权期间只出 loading,不闪引导面板
                         CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }

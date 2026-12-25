@@ -20,16 +20,27 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.SystemClock
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
@@ -49,8 +60,7 @@ object PaperFlipSound {
     @Volatile
     private var voices: List<AudioTrack> = emptyList()
 
-    @Volatile
-    var enabled: Boolean = true
+    var soundEnabled: Boolean by mutableStateOf(true)
 
     fun acquire() {
         val scope = synchronized(lock) {
@@ -78,10 +88,10 @@ object PaperFlipSound {
     }
 
     fun play() {
-        if (!enabled) return
+        if (!soundEnabled) return
         val now = SystemClock.elapsedRealtime()
         val track = synchronized(lock) {
-            if (!enabled || now - lastPlayMs < MIN_INTERVAL_MS) return
+            if (!soundEnabled || now - lastPlayMs < MIN_INTERVAL_MS) return
             val pool = voices
             if (pool.isEmpty()) return
             lastPlayMs = now
@@ -89,14 +99,14 @@ object PaperFlipSound {
             voiceCursor = (voiceCursor + 1) % pool.size
             selected
         }
+        runAudioOp { track.setVolume(GAIN) }
         runAudioOp {
             if (track.playState != AudioTrack.PLAYSTATE_STOPPED) {
-                runAudioOp { track.stop() }
+                track.stop()
             }
-            track.setVolume(GAIN)
-            track.setPlaybackHeadPosition(0)
-            track.play()
         }
+        runAudioOp { track.setPlaybackHeadPosition(0) }
+        runAudioOp { track.play() }
     }
 
     private fun buildVoices(scope: CoroutineScope) {
@@ -121,6 +131,9 @@ object PaperFlipSound {
         val built = mutableListOf<AudioTrack>()
         for (i in 0 until VOICE_COUNT) {
             if (!scope.isActive) {
+                synchronized(lock) {
+                    if (workerScope === scope) workerScope = null
+                }
                 built.forEach(::releaseTrack)
                 return
             }
@@ -161,18 +174,16 @@ object PaperFlipSound {
         }
 
         val keep = synchronized(lock) {
-            if (scope.isActive && clients > 0 && workerScope === scope) {
+            if (built.isNotEmpty() && scope.isActive && clients > 0 && workerScope === scope) {
                 voices = built
                 true
             } else {
+                if (workerScope === scope) workerScope = null
                 false
             }
         }
         if (!keep) {
             built.forEach(::releaseTrack)
-            synchronized(lock) {
-                if (workerScope === scope) workerScope = null
-            }
         }
     }
 
@@ -236,8 +247,7 @@ object PaperFlipSound {
 
             val value = band * envelope * 2.2f + slideTap + settleTap
             out[i] = value
-            val abs = kotlin.math.abs(value)
-            if (abs > peak) peak = abs
+            peak = maxOf(peak, abs(value))
         }
 
         val pcm = ShortArray(count)
@@ -249,14 +259,31 @@ object PaperFlipSound {
 }
 
 @Composable
-fun PaperFlipSoundHost(enabled: Boolean? = null) {
+fun PaperFlipSoundHost() {
     DisposableEffect(Unit) {
         PaperFlipSound.acquire()
         onDispose { PaperFlipSound.release() }
     }
-    if (enabled != null) {
-        LaunchedEffect(enabled) {
-            PaperFlipSound.enabled = enabled
-        }
+}
+
+@Composable
+fun PaperFlipSoundToggleButton(modifier: Modifier = Modifier) {
+    val soundEnabled = PaperFlipSound.soundEnabled
+    GlassIconButton(
+        onClick = {
+            val next = !PaperFlipSound.soundEnabled
+            PaperFlipSound.soundEnabled = next
+            if (next) PaperFlipSound.play()
+        },
+        modifier = modifier,
+    ) {
+        Icon(
+            imageVector = if (soundEnabled) {
+                Icons.Outlined.LineVolumeUp
+            } else {
+                Icons.Outlined.LineVolumeOff
+            },
+            contentDescription = stringResource(R.string.ui_pdf_stage_paper_sound),
+        )
     }
 }

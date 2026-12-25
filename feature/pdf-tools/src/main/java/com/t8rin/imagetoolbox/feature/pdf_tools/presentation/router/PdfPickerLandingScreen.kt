@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,15 +89,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotate90
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapVert
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
 import com.wanbaohe.com.string.TimeFormatter
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -106,6 +104,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.pdftools.audio.PaperFlipSound
 import com.wanbaohe.pdftools.audio.PaperFlipSoundHost
+import com.wanbaohe.pdftools.audio.PaperFlipSoundToggleButton
 import com.wanbaohe.pdftools.ui.PaperStackHeroVisual
 import org.json.JSONObject
 
@@ -324,10 +323,7 @@ internal fun PdfPickerLandingScreen(
         )
     }
 
-    var soundEnabled by rememberSaveable { mutableStateOf(true) }
-    PaperFlipSoundHost(enabled = soundEnabled)
-
-    val soundDescription = stringResource(R.string.ui_pdf_stage_paper_sound)
+    PaperFlipSoundHost()
     val navBottom = with(LocalDensity.current) {
         WindowInsets.navigationBars.getBottom(this).toDp()
     }
@@ -337,22 +333,7 @@ internal fun PdfPickerLandingScreen(
         onGoBack = onGoBack,
         showNavigationBarsPadding = false,
         actions = {
-            GlassIconButton(
-                onClick = {
-                    soundEnabled = !soundEnabled
-                    PaperFlipSound.enabled = soundEnabled
-                    if (soundEnabled) PaperFlipSound.play()
-                }
-            ) {
-                Icon(
-                    imageVector = if (soundEnabled) {
-                        Icons.Outlined.LineVolumeUp
-                    } else {
-                        Icons.Outlined.LineVolumeOff
-                    },
-                    contentDescription = soundDescription,
-                )
-            }
+            PaperFlipSoundToggleButton()
         },
     ) {
         BoxWithConstraints(
@@ -480,109 +461,111 @@ private fun PaperImportHeroCard(
         label = "paperHeroFan",
     )
 
-    GlassSurface(
-        onClick = onPickPdf,
-        interactionSource = interactionSource,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        style = GlassStyle.Medium,
-        borderWidth = 0.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+    SoundEffectOnInteraction(enabled = false) {
+        GlassSurface(
+            onClick = onPickPdf,
+            interactionSource = interactionSource,
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            style = GlassStyle.Medium,
+            borderWidth = 0.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val compact = maxWidth < 380.dp
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp),
-                ) {
-                    PaperStackHeroVisual(
-                        modifier = Modifier.size(
-                            width = if (compact) 118.dp else 150.dp,
-                            height = if (compact) 102.dp else 126.dp,
-                        ),
-                        fanProgress = { fanProgress },
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            ) {
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val compact = maxWidth < 380.dp
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.preview_pdf),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                        PaperStackHeroVisual(
+                            modifier = Modifier.size(
+                                width = if (compact) 118.dp else 150.dp,
+                                height = if (compact) 102.dp else 126.dp,
+                            ),
+                            fanProgress = { fanProgress },
                         )
-                        Text(
-                            text = stringResource(R.string.preview_pdf_sub),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Row(
-                            modifier = Modifier
-                                .padding(top = 2.dp)
-                                .glassBackground(
-                                    style = GlassStyle.Thick,
-                                    shape = ShapeDefaults.circle,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    borderWidth = 0.dp,
-                                )
-                                .padding(horizontal = 11.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.LineFileOpen,
-                                contentDescription = null,
-                                modifier = Modifier.size(15.dp),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            Text(
+                                text = stringResource(R.string.preview_pdf),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = stringResource(R.string.pick_file),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                maxLines = 1,
+                                text = stringResource(R.string.preview_pdf_sub),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .glassBackground(
+                                        style = GlassStyle.Thick,
+                                        shape = ShapeDefaults.circle,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        borderWidth = 0.dp,
+                                    )
+                                    .padding(horizontal = 11.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineFileOpen,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                                Text(
+                                    text = stringResource(R.string.pick_file),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (recentPdfs.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.recent_pdfs),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        LazyRowItems(
+                            items = recentPdfs,
+                            key = { it.uri },
+                            contentType = { "recent_pdf_chip" },
+                        ) { entity ->
+                            RecentPdfChip(
+                                name = entity.displayName,
+                                onClick = { onRecentPdfClick(entity.uri.toUri()) }
                             )
                         }
                     }
                 }
             }
-
-            if (recentPdfs.isNotEmpty()) {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.recent_pdfs),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    LazyRowItems(
-                        items = recentPdfs,
-                        key = { it.uri },
-                        contentType = { "recent_pdf_chip" },
-                    ) { entity ->
-                        RecentPdfChip(
-                            name = entity.displayName,
-                            onClick = { onRecentPdfClick(entity.uri.toUri()) }
-                        )
-                    }
-                }
-            }
-        }
+    }
     }
 }
 

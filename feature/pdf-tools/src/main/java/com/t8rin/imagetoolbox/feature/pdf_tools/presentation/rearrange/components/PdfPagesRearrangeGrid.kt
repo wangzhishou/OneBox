@@ -38,11 +38,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -135,9 +132,6 @@ internal fun PdfPagesRearrangeGrid(
                     state = state,
                     key = page.toString() + page.hashCode(),
                 ) { isDragging ->
-                    var aspect by remember(page.request) {
-                        mutableFloatStateOf(DEFAULT_PDF_ASPECT_RATIO)
-                    }
                     GlassSurface(
                         style = if (isDragging) GlassStyle.Dense else GlassStyle.Regular,
                         color = if (isDragging) {
@@ -149,7 +143,7 @@ internal fun PdfPagesRearrangeGrid(
                         borderWidth = 0.dp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(aspect)
+                            .aspectRatio(DEFAULT_PDF_ASPECT_RATIO)
                             .graphicsLayer {
                                 alpha = if (isDragging) 0.9f else 1f
                                 scaleX = if (isDragging) 1.03f else 1f
@@ -172,13 +166,6 @@ internal fun PdfPagesRearrangeGrid(
                                 shape = ShapeDefaults.default,
                                 contentScale = ContentScale.Fit,
                                 showTransparencyChecker = false,
-                                onSuccess = { success ->
-                                    val image = success.result.image
-                                    if (image.height > 0) {
-                                        aspect = (image.width.toFloat() / image.height)
-                                            .coerceIn(0.4f, 2.5f)
-                                    }
-                                },
                             )
                             PdfPageNumberBadge(
                                 pageNumber = page.index + 1,

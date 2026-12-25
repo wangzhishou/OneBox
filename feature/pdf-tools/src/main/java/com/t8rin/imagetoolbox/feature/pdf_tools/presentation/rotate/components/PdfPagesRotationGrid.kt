@@ -43,9 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -135,7 +132,6 @@ internal fun PdfPagesRotationGrid(
                 key = { _, uri -> uri.toString() + uri.hashCode() },
                 contentType = { _, _ -> "pdf_rotation_page" },
             ) { index, uri ->
-                var aspect by remember(uri) { mutableFloatStateOf(DEFAULT_PDF_ASPECT_RATIO) }
                 val targetRotation = ((rotations.getOrNull(index) ?: 0) % 360 + 360) % 360
                 val animatedAngle by animateFloatAsState(
                     targetValue = rotations.getOrNull(index)?.toFloat() ?: 0f,
@@ -149,7 +145,7 @@ internal fun PdfPagesRotationGrid(
                     borderWidth = 0.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(aspect)
+                        .aspectRatio(DEFAULT_PDF_ASPECT_RATIO)
                         .hapticsClickable { onRotateAt(index) },
                 ) {
                     BoxWithConstraints(
@@ -160,11 +156,11 @@ internal fun PdfPagesRotationGrid(
                     ) {
                         val quarterTurn = targetRotation % 180 != 0
                         val fitWidth = if (quarterTurn) {
-                            minOf(maxHeight, maxWidth * aspect)
+                            minOf(maxHeight, maxWidth * DEFAULT_PDF_ASPECT_RATIO)
                         } else {
-                            minOf(maxWidth, maxHeight * aspect)
+                            minOf(maxWidth, maxHeight * DEFAULT_PDF_ASPECT_RATIO)
                         }
-                        val fitHeight = fitWidth / aspect
+                        val fitHeight = fitWidth / DEFAULT_PDF_ASPECT_RATIO
                         Picture(
                             model = uri,
                             modifier = Modifier
@@ -173,13 +169,6 @@ internal fun PdfPagesRotationGrid(
                                 .rotate(animatedAngle),
                             showTransparencyChecker = false,
                             contentScale = ContentScale.Fit,
-                            onSuccess = { success ->
-                                val image = success.result.image
-                                if (image.height > 0) {
-                                    aspect = (image.width.toFloat() / image.height)
-                                        .coerceIn(0.4f, 2.5f)
-                                }
-                            },
                         )
                         PdfPageNumberBadge(
                             pageNumber = index + 1,

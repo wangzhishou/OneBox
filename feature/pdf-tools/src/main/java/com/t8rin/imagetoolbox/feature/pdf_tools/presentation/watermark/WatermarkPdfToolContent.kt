@@ -85,6 +85,7 @@ fun WatermarkPdfToolContent(
         ),
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
+        showPaperSoundToggle = true,
         title = stringResource(R.string.watermark_pdf),
         canSave = params.text.isNotBlank(),
         imagePreview = {

@@ -39,9 +39,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -130,7 +128,6 @@ internal fun PdfPagesRemoveGrid(
                 contentType = { _, _ -> "pdf_remove_page" },
             ) { index, uri ->
                 val markedForRemoval = index in pagesToDelete
-                var aspect by remember(uri) { mutableFloatStateOf(DEFAULT_PDF_ASPECT_RATIO) }
                 GlassSurface(
                     style = if (markedForRemoval) GlassStyle.Thick else GlassStyle.Regular,
                     color = if (markedForRemoval) {
@@ -142,7 +139,7 @@ internal fun PdfPagesRemoveGrid(
                     borderWidth = 0.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(aspect)
+                        .aspectRatio(DEFAULT_PDF_ASPECT_RATIO)
                         .hapticsClickable { onClickPage(index) },
                 ) {
                     Box(
@@ -157,13 +154,6 @@ internal fun PdfPagesRemoveGrid(
                                 .clip(ShapeDefaults.default),
                             showTransparencyChecker = false,
                             contentScale = ContentScale.Fit,
-                            onSuccess = { success ->
-                                val image = success.result.image
-                                if (image.height > 0) {
-                                    aspect = (image.width.toFloat() / image.height)
-                                        .coerceIn(0.4f, 2.5f)
-                                }
-                            },
                         )
                         PdfPageNumberBadge(
                             pageNumber = index + 1,

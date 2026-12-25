@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -106,6 +107,7 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.text.TopAppBarTitle
 import com.wanbaohe.pdftools.audio.PaperFlipSoundHost
+import com.wanbaohe.pdftools.audio.PaperFlipSoundToggleButton
 
 private const val PDF_TAB_OPTIONS = "pdf_options"
 
@@ -132,7 +134,6 @@ internal fun BasePdfToolContent(
     secondaryButtonText: String = stringResource(R.string.pick_file),
     noDataText: String = stringResource(R.string.pick_file_to_start),
     onPrimaryButtonClick: (() -> Unit)? = null,
-    onPrimaryButtonLongClick: (() -> Unit)? = null,
     drawBottomShadow: Boolean = true,
     shareDialogTitle: String = "PDF",
     shareDialogIcon: ImageVector = Icons.Outlined.LinePdf,
@@ -140,6 +141,7 @@ internal fun BasePdfToolContent(
     controlsScrollable: Boolean = true,
     primaryButtonText: String = stringResource(R.string.save),
     primaryButtonIcon: ImageVector = Icons.Outlined.LineSave,
+    showPaperSoundToggle: Boolean = false,
 ) {
     PaperFlipSoundHost()
 
@@ -249,6 +251,7 @@ internal fun BasePdfToolContent(
             actions = {
                 if (canShowScreenData) {
                     topAppBarPersistentActions()
+                    if (showPaperSoundToggle) PaperFlipSoundToggleButton()
                     shareButton()
                     actions()
                 } else {
@@ -332,40 +335,98 @@ internal fun BasePdfToolContent(
                 }
             },
         ) {
-            BoxWithConstraints(
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                val isWideTwoPane = hasBottomPanelControls && maxWidth >= 840.dp
-                val isBottomChromeConsumingNav = immersiveModeState.isUiVisible && (
-                    !canShowScreenData || showWorkspaceChrome || (hasBottomPanelControls && !isWideTwoPane)
-                )
+            Box(modifier = Modifier.fillMaxSize()) {
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    val isWideTwoPane = hasBottomPanelControls && maxWidth >= 840.dp
+                    val isBottomChromeConsumingNav = immersiveModeState.isUiVisible && (
+                        !canShowScreenData || showWorkspaceChrome || (hasBottomPanelControls && !isWideTwoPane)
+                    )
 
-                when {
-                    !canShowScreenData -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            FileNotPickedWidget(
-                                text = noDataText,
-                                onPickFile = contentPicker::launch
-                            )
+                    when {
+                        !canShowScreenData -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                FileNotPickedWidget(
+                                    text = noDataText,
+                                    onPickFile = contentPicker::launch
+                                )
+                            }
                         }
-                    }
 
-                    isWideTwoPane -> {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .navigationBarsPadding(),
-                        ) {
+                        isWideTwoPane -> {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .navigationBarsPadding(),
+                            ) {
+                                PdfPreviewStage(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .then(if (!immersiveModeState.isUiVisible) Modifier.statusBarsPadding() else Modifier),
+                                    onStageBlankTap = { immersiveModeState.toggle() },
+                                    showFloatingBar = immersiveModeState.isUiVisible,
+                                    floatingBarExpanded = floatingBarExpanded,
+                                    onFloatingBarExpandedChange = { floatingBarExpanded = it },
+                                    expandDescription = secondaryButtonText,
+                                    collapseDescription = closeLabel,
+                                    secondaryButtonIcon = secondaryButtonIcon,
+                                    onPickFile = contentPicker::launch,
+                                    imagePreview = imagePreview,
+                                )
+                                GlassSurface(
+                                    modifier = Modifier
+                                        .width(336.dp)
+                                        .fillMaxHeight()
+                                        .then(if (!immersiveModeState.isUiVisible) Modifier.statusBarsPadding() else Modifier)
+                                        .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                                    shape = ShapeDefaults.large,
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    style = GlassStyle.Regular,
+                                    borderWidth = 0.dp,
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxWidth()
+                                                .verticalScroll(controlsScrollState),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            controls(this, listState)
+                                        }
+                                        primaryTrailingAction()
+                                    }
+                                }
+                            }
+                        }
+
+                        hasPreviewStage -> {
                             PdfPreviewStage(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                                onStageBlankTap = { immersiveModeState.toggle() },
+                                    .fillMaxSize()
+                                    .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier)
+                                    .then(if (!immersiveModeState.isUiVisible) Modifier.statusBarsPadding() else Modifier),
+                                onStageBlankTap = {
+                                    if (hasBottomPanelControls && activeBottomTab != null) {
+                                        activeBottomTab = null
+                                    } else {
+                                        immersiveModeState.toggle()
+                                    }
+                                },
                                 showFloatingBar = immersiveModeState.isUiVisible,
                                 floatingBarExpanded = floatingBarExpanded,
                                 onFloatingBarExpandedChange = { floatingBarExpanded = it },
@@ -375,96 +436,50 @@ internal fun BasePdfToolContent(
                                 onPickFile = contentPicker::launch,
                                 imagePreview = imagePreview,
                             )
-                            GlassSurface(
-                                modifier = Modifier
-                                    .width(360.dp)
-                                    .fillMaxHeight()
-                                    .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
-                                shape = ShapeDefaults.large,
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                style = GlassStyle.Regular,
-                                borderWidth = 0.dp,
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .verticalScroll(controlsScrollState)
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    controls(this, listState)
-                                    primaryTrailingAction()
-                                }
-                            }
                         }
-                    }
 
-                    hasPreviewStage -> {
-                        PdfPreviewStage(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier)
-                                .then(if (!immersiveModeState.isUiVisible) Modifier.statusBarsPadding() else Modifier),
-                            onStageBlankTap = {
-                                if (hasBottomPanelControls && activeBottomTab != null) {
-                                    activeBottomTab = null
-                                } else {
-                                    immersiveModeState.toggle()
-                                }
-                            },
-                            showFloatingBar = immersiveModeState.isUiVisible,
-                            floatingBarExpanded = floatingBarExpanded,
-                            onFloatingBarExpandedChange = { floatingBarExpanded = it },
-                            expandDescription = secondaryButtonText,
-                            collapseDescription = closeLabel,
-                            secondaryButtonIcon = secondaryButtonIcon,
-                            onPickFile = contentPicker::launch,
-                            imagePreview = imagePreview,
-                        )
-                    }
-
-                    else -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier)
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            if (controlsScrollable) {
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxWidth()
-                                        .widthIn(max = 680.dp)
-                                        .verticalScroll(controlsScrollState),
-                                    verticalArrangement = Arrangement.Center,
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    controls?.invoke(this, listState)
-                                }
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxWidth(),
-                                ) {
+                        else -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .then(if (!isBottomChromeConsumingNav) Modifier.navigationBarsPadding() else Modifier)
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                if (controlsScrollable) {
                                     Column(
-                                        modifier = Modifier.fillMaxSize(),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth()
+                                            .widthIn(max = 680.dp)
+                                            .verticalScroll(controlsScrollState),
+                                        verticalArrangement = Arrangement.Center,
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
                                         controls?.invoke(this, listState)
+                                    }
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth(),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxSize(),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            controls?.invoke(this, listState)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
+                    }
+
+                noDataOverlay?.invoke()
             }
         }
-
-        noDataOverlay?.invoke()
 
         ProcessImagesPreferenceSheet(
             uris = editSheetData,
@@ -526,21 +541,36 @@ private fun PdfPreviewStage(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    top = if (showFloatingBar) 48.dp else 4.dp,
-                    bottom = 4.dp,
-                    start = 4.dp,
-                    end = 4.dp,
-                )
+                .matchParentSize()
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onStageBlankTap,
                 ),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = if (showFloatingBar) 48.dp else 4.dp,
+                    bottom = 4.dp,
+                    start = 8.dp,
+                    end = 8.dp,
+                ),
             contentAlignment = Alignment.Center,
         ) {
-            imagePreview()
+            Box(
+                modifier = Modifier
+                    .wrapContentSize(Alignment.Center)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                imagePreview()
+            }
         }
 
         if (showFloatingBar) {

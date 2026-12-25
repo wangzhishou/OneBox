@@ -235,7 +235,6 @@ fun PdfToImagesScreen(component: ExtractPagesPdfToolComponent) {
             component.setUri(component.uri)
         },
         onPrimaryButtonClick = { showExportSheet = true },
-        onPrimaryButtonLongClick = { showExportSheet = true },
         shareDialogTitle = stringResource(R.string.image),
         shareDialogIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage
     )
