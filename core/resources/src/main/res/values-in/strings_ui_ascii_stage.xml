@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">Tinta tema</string>
+    <string name="ui_ascii_stage_mode_color">Warna asli</string>
+    <string name="ui_ascii_stage_reset_view">Atur ulang tampilan</string>
+    <string name="ui_ascii_stage_sound_on">Suara panggung aktif</string>
+    <string name="ui_ascii_stage_sound_off">Suara panggung dibisukan</string>
+    <string name="ui_ascii_stage_theme">Pengaturan tema</string>
+    <string name="ui_ascii_stage_immersive">Mode imersif</string>
+    <string name="ui_ascii_stage_change_image">Pilih gambar lain</string>
+    <string name="ui_ascii_stage_lens_hint">Tahan untuk lensa asli · Cubit untuk zoom</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">Set karakter</string>
+    <string name="ui_ascii_stage_tab_tone">Ton</string>
+    <string name="ui_ascii_stage_export_png">Ekspor PNG</string>
+    <string name="ui_ascii_stage_preset_classic">Klasik 10</string>
+    <string name="ui_ascii_stage_preset_minimal">Minimal 4</string>
+    <string name="ui_ascii_stage_preset_blocks">Blok piksel</string>
+    <string name="ui_ascii_stage_preset_extended">Diperluas</string>
+    <string name="ui_ascii_stage_preset_arrows">Panah</string>
+    <string name="ui_ascii_stage_preset_math">Matematika</string>
+    <string name="ui_ascii_stage_preset_digits">Angka</string>
+    <string name="ui_ascii_stage_preset_standard">Standar</string>
+    <string name="ui_ascii_stage_preset_custom">Kustom %1$d</string>
+    <string name="ui_ascii_stage_custom_label">Karakter kustom (terang → pekat)</string>
+    <string name="ui_ascii_stage_custom_apply">Terapkan</string>
+    <string name="ui_ascii_stage_custom_save">Simpan set karakter</string>
+    <string name="ui_ascii_stage_custom_too_short">Masukkan minimal 2 karakter</string>
+    <string name="ui_ascii_stage_contrast">Kontras</string>
+    <string name="ui_ascii_stage_color_mapping">Warna karakter</string>
+    <string name="ui_ascii_stage_export_background">Latar ekspor</string>
+    <string name="ui_ascii_stage_bg_transparent">Transparan</string>
+    <string name="ui_ascii_stage_bg_paper">Putih kertas</string>
+    <string name="ui_ascii_stage_bg_theme">Warna tema</string>
+    <string name="ui_ascii_stage_copy_done">Teks ASCII disalin</string>
+    <string name="ui_ascii_stage_empty_title">Ubah cahaya jadi karakter</string>
+    <string name="ui_ascii_stage_empty_subtitle">Pilih foto untuk menyusun karakter, atur kepadatan, dan periksa piksel dengan lensa</string>
+    <string name="ui_ascii_stage_render_failed">Gambar tidak dapat disiapkan</string>
+</resources>

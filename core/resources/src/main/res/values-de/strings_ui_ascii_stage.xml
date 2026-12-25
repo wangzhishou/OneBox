@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">Themenfarbe</string>
+    <string name="ui_ascii_stage_mode_color">Originalfarben</string>
+    <string name="ui_ascii_stage_reset_view">Ansicht zurücksetzen</string>
+    <string name="ui_ascii_stage_sound_on">Bühnenton an</string>
+    <string name="ui_ascii_stage_sound_off">Bühnenton stumm</string>
+    <string name="ui_ascii_stage_theme">Themen-Einstellungen</string>
+    <string name="ui_ascii_stage_immersive">Immersive Ansicht</string>
+    <string name="ui_ascii_stage_change_image">Anderes Bild wählen</string>
+    <string name="ui_ascii_stage_lens_hint">Halten für Original-Lupe · Ziehen zum Zoomen</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">Zeichensatz</string>
+    <string name="ui_ascii_stage_tab_tone">Tonwerte</string>
+    <string name="ui_ascii_stage_export_png">PNG exportieren</string>
+    <string name="ui_ascii_stage_preset_classic">Klassisch 10</string>
+    <string name="ui_ascii_stage_preset_minimal">Minimal 4</string>
+    <string name="ui_ascii_stage_preset_blocks">Blöcke</string>
+    <string name="ui_ascii_stage_preset_extended">Erweitert</string>
+    <string name="ui_ascii_stage_preset_arrows">Pfeile</string>
+    <string name="ui_ascii_stage_preset_math">Mathe</string>
+    <string name="ui_ascii_stage_preset_digits">Ziffern</string>
+    <string name="ui_ascii_stage_preset_standard">Standard</string>
+    <string name="ui_ascii_stage_preset_custom">Eigen %1$d</string>
+    <string name="ui_ascii_stage_custom_label">Eigene Zeichen (hell → dunkel)</string>
+    <string name="ui_ascii_stage_custom_apply">Anwenden</string>
+    <string name="ui_ascii_stage_custom_save">Zeichensatz speichern</string>
+    <string name="ui_ascii_stage_custom_too_short">Mindestens 2 Zeichen eingeben</string>
+    <string name="ui_ascii_stage_contrast">Kontrast</string>
+    <string name="ui_ascii_stage_color_mapping">Zeichenfarbe</string>
+    <string name="ui_ascii_stage_export_background">Export-Hintergrund</string>
+    <string name="ui_ascii_stage_bg_transparent">Transparent</string>
+    <string name="ui_ascii_stage_bg_paper">Papierweiß</string>
+    <string name="ui_ascii_stage_bg_theme">Themenfarbe</string>
+    <string name="ui_ascii_stage_copy_done">ASCII-Text kopiert</string>
+    <string name="ui_ascii_stage_empty_title">Licht wird zu Zeichen</string>
+    <string name="ui_ascii_stage_empty_subtitle">Wähle ein Foto für Zeichenbild, Dichte und Pixel-Lupe</string>
+    <string name="ui_ascii_stage_render_failed">Bild konnte nicht vorbereitet werden</string>
+</resources>

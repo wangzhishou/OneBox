@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">テーマのインク</string>
+    <string name="ui_ascii_stage_mode_color">原色マッピング</string>
+    <string name="ui_ascii_stage_reset_view">表示をリセット</string>
+    <string name="ui_ascii_stage_sound_on">ステージ効果音オン</string>
+    <string name="ui_ascii_stage_sound_off">ステージ効果音オフ</string>
+    <string name="ui_ascii_stage_theme">テーマ設定</string>
+    <string name="ui_ascii_stage_immersive">没入モード</string>
+    <string name="ui_ascii_stage_change_image">別の画像を選ぶ</string>
+    <string name="ui_ascii_stage_lens_hint">長押しで原画レンズ・ピンチでズーム</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">文字セット</string>
+    <string name="ui_ascii_stage_tab_tone">トーン</string>
+    <string name="ui_ascii_stage_export_png">PNGを書き出し</string>
+    <string name="ui_ascii_stage_preset_classic">クラシック 10</string>
+    <string name="ui_ascii_stage_preset_minimal">ミニマル 4</string>
+    <string name="ui_ascii_stage_preset_blocks">ブロック</string>
+    <string name="ui_ascii_stage_preset_extended">拡張</string>
+    <string name="ui_ascii_stage_preset_arrows">矢印</string>
+    <string name="ui_ascii_stage_preset_math">数学記号</string>
+    <string name="ui_ascii_stage_preset_digits">数字</string>
+    <string name="ui_ascii_stage_preset_standard">標準</string>
+    <string name="ui_ascii_stage_preset_custom">カスタム %1$d</string>
+    <string name="ui_ascii_stage_custom_label">カスタム文字（淡→濃）</string>
+    <string name="ui_ascii_stage_custom_apply">適用</string>
+    <string name="ui_ascii_stage_custom_save">文字セットを保存</string>
+    <string name="ui_ascii_stage_custom_too_short">空白以外の文字を2つ以上入力してください</string>
+    <string name="ui_ascii_stage_contrast">コントラスト</string>
+    <string name="ui_ascii_stage_color_mapping">文字の色</string>
+    <string name="ui_ascii_stage_export_background">書き出し背景</string>
+    <string name="ui_ascii_stage_bg_transparent">透明</string>
+    <string name="ui_ascii_stage_bg_paper">紙ホワイト</string>
+    <string name="ui_ascii_stage_bg_theme">テーマ色</string>
+    <string name="ui_ascii_stage_copy_done">ASCIIテキストをコピーしました</string>
+    <string name="ui_ascii_stage_empty_title">光を文字に変える</string>
+    <string name="ui_ascii_stage_empty_subtitle">写真を選んで文字アートに。密度調整とレンズ拡大も自在</string>
+    <string name="ui_ascii_stage_render_failed">画像を準備できませんでした</string>
+</resources>

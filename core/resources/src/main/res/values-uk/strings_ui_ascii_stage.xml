@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">Чорнило теми</string>
+    <string name="ui_ascii_stage_mode_color">Оригінальні кольори</string>
+    <string name="ui_ascii_stage_reset_view">Скинути вигляд</string>
+    <string name="ui_ascii_stage_sound_on">Звук сцени увімкнено</string>
+    <string name="ui_ascii_stage_sound_off">Звук сцени вимкнено</string>
+    <string name="ui_ascii_stage_theme">Налаштування теми</string>
+    <string name="ui_ascii_stage_immersive">Режим занурення</string>
+    <string name="ui_ascii_stage_change_image">Вибрати інше зображення</string>
+    <string name="ui_ascii_stage_lens_hint">Утримуйте для лінзи · Щипок для масштабу</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">Набір символів</string>
+    <string name="ui_ascii_stage_tab_tone">Тон</string>
+    <string name="ui_ascii_stage_export_png">Експорт PNG</string>
+    <string name="ui_ascii_stage_preset_classic">Класика 10</string>
+    <string name="ui_ascii_stage_preset_minimal">Мінімум 4</string>
+    <string name="ui_ascii_stage_preset_blocks">Блоки</string>
+    <string name="ui_ascii_stage_preset_extended">Розширений</string>
+    <string name="ui_ascii_stage_preset_arrows">Стрілки</string>
+    <string name="ui_ascii_stage_preset_math">Математика</string>
+    <string name="ui_ascii_stage_preset_digits">Цифри</string>
+    <string name="ui_ascii_stage_preset_standard">Стандарт</string>
+    <string name="ui_ascii_stage_preset_custom">Власний %1$d</string>
+    <string name="ui_ascii_stage_custom_label">Власні символи (світлий → щільний)</string>
+    <string name="ui_ascii_stage_custom_apply">Застосувати</string>
+    <string name="ui_ascii_stage_custom_save">Зберегти набір символів</string>
+    <string name="ui_ascii_stage_custom_too_short">Введіть щонайменше 2 символи</string>
+    <string name="ui_ascii_stage_contrast">Контраст</string>
+    <string name="ui_ascii_stage_color_mapping">Колір символів</string>
+    <string name="ui_ascii_stage_export_background">Тло експорту</string>
+    <string name="ui_ascii_stage_bg_transparent">Прозорий</string>
+    <string name="ui_ascii_stage_bg_paper">Паперовий білий</string>
+    <string name="ui_ascii_stage_bg_theme">Колір теми</string>
+    <string name="ui_ascii_stage_copy_done">ASCII-текст скопійовано</string>
+    <string name="ui_ascii_stage_empty_title">Перетворіть світло на символи</string>
+    <string name="ui_ascii_stage_empty_subtitle">Виберіть фото для ASCII-мистецтва, щільність та лінзу</string>
+    <string name="ui_ascii_stage_render_failed">Не вдалося підготувати зображення</string>
+</resources>

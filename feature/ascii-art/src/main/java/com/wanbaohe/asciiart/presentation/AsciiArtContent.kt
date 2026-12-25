@@ -27,77 +27,78 @@ package com.wanbaohe.asciiart.presentation
 
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.toBitmap
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
-import com.t8rin.imagetoolbox.core.data.utils.safeAspectRatio
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
-import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
+import com.wanbaohe.asciiart.presentation.audio.rememberAsciiStageSound
+import com.wanbaohe.asciiart.presentation.components.ASCII_TAB_STYLE
+import com.wanbaohe.asciiart.presentation.components.ASCII_TAB_TONE
 import com.wanbaohe.asciiart.presentation.components.AsciiArtControls
+import com.wanbaohe.asciiart.presentation.components.AsciiExportSheet
+import com.wanbaohe.asciiart.presentation.components.AsciiStageCanvas
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
-import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.shareText
-import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
-import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
-import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
-import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
-import com.wanbaohe.core.ui.widget.image.Picture
-import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
-import com.wanbaohe.core.ui.widget.sheets.ZoomModalSheet
-import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
-
-private const val TAB_PARAMS = "params"
+import kotlinx.coroutines.delay
 
 @Composable
 fun AsciiArtContent(
@@ -105,9 +106,23 @@ fun AsciiArtContent(
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    AutoContentBasedColors(component.uri)
+    val hasImage = component.uri != Uri.EMPTY
 
-    val imagePicker = rememberImagePicker(onSuccess = component::setUri)
+    var soundEnabled by rememberSaveable { mutableStateOf(true) }
+    val sound = rememberAsciiStageSound(soundEnabled)
+    val toggleSound: () -> Unit = {
+        val next = !soundEnabled
+        sound.setEnabled(next)
+        soundEnabled = next
+        if (next) sound.playTick()
+    }
+
+    val imagePicker = rememberImagePicker(
+        onSuccess = { uri: Uri ->
+            component.setUri(uri)
+            sound.playTick()
+        }
+    )
     val pickImage = imagePicker::pickImage
 
     AutoFilePicker(
@@ -116,55 +131,52 @@ fun AsciiArtContent(
     )
 
     val immersiveModeState = rememberImmersiveModeState()
-    var activeBottomTab by rememberSaveable { mutableStateOf<String?>(TAB_PARAMS) }
-    var floatingBarExpanded by rememberSaveable { mutableStateOf(true) }
+    var activeBottomTab by rememberSaveable { mutableStateOf<String?>(null) }
     var showMoreMenu by remember { mutableStateOf(false) }
-    var showZoomSheet by rememberSaveable { mutableStateOf(false) }
+    var showExportSheet by rememberSaveable { mutableStateOf(false) }
+    var showCopiedPill by remember { mutableStateOf(false) }
 
-    val hasImage = component.uri != Uri.EMPTY
-    val transformations by remember(
-        component.uri,
-        component.gradient,
-        component.fontSize,
-        component.isInvertImage,
-    ) {
-        derivedStateOf {
-            component.getAsciiTransformations()
+    LaunchedEffect(showCopiedPill) {
+        if (showCopiedPill) {
+            delay(1800L)
+            showCopiedPill = false
         }
     }
 
-    val collapsePanel: () -> Unit = {
-        keyboardController?.hide()
-        activeBottomTab = null
-    }
-
-    val onBack: () -> Unit = {
-        if (hasImage && activeBottomTab != null) {
-            collapsePanel()
-        } else {
-            component.onGoBack()
+    val copyAsciiText: () -> Unit = {
+        component.convertToAsciiString { text ->
+            Clipboard.copy(text)
+            showCopiedPill = true
+            sound.playSuccess()
         }
-    }
-
-    val keyboardBottomPadding = with(LocalDensity.current) {
-        WindowInsets.ime.getBottom(this).toDp()
     }
 
     val bottomTabs = listOf(
         GlassEditorTab(
-            id = TAB_PARAMS,
-            label = stringResource(CoreRes.string.params),
+            id = ASCII_TAB_STYLE,
+            label = stringResource(CoreRes.string.ui_ascii_stage_tab_style),
+            icon = CoreIcons.Outlined.LineText,
+        ),
+        GlassEditorTab(
+            id = ASCII_TAB_TONE,
+            label = stringResource(CoreRes.string.ui_ascii_stage_tab_tone),
             icon = CoreIcons.Outlined.LineTune,
         ),
     )
 
     BaseScreen(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = keyboardBottomPadding),
+        modifier = Modifier.fillMaxSize(),
         title = stringResource(CoreRes.string.ascii_art),
-        onGoBack = onBack,
+        onGoBack = {
+            if (hasImage && activeBottomTab != null) {
+                keyboardController?.hide()
+                activeBottomTab = null
+            } else {
+                component.onGoBack()
+            }
+        },
         showNavigationBarsPadding = false,
+        consumeImeInsets = true,
         isShowDefaultActions = false,
         immersiveModeState = immersiveModeState,
         actions = {
@@ -173,7 +185,7 @@ fun AsciiArtContent(
                     GlassIconButton(onClick = { showMoreMenu = true }) {
                         Icon(
                             imageVector = CoreIcons.Outlined.LineMore,
-                            contentDescription = stringResource(CoreRes.string.edit),
+                            contentDescription = stringResource(CoreRes.string.edit)
                         )
                     }
                     EnhancedDropdownMenu(
@@ -185,10 +197,13 @@ fun AsciiArtContent(
                             leadingIcon = {
                                 Icon(CoreIcons.Outlined.LineShare, contentDescription = null)
                             },
-                            enabled = !component.isImageLoading,
+                            enabled = component.sampleGrid != null,
                             onClick = {
                                 showMoreMenu = false
-                                component.convertToAsciiString { context.shareText(it) }
+                                component.convertToAsciiString { text ->
+                                    context.shareText(text)
+                                    sound.playTick()
+                                }
                             },
                         )
                         DropdownMenuItem(
@@ -196,10 +211,20 @@ fun AsciiArtContent(
                             leadingIcon = {
                                 Icon(CoreIcons.Outlined.LineCopy, contentDescription = null)
                             },
-                            enabled = !component.isImageLoading,
+                            enabled = component.sampleGrid != null,
                             onClick = {
                                 showMoreMenu = false
-                                component.convertToAsciiString(Clipboard::copy)
+                                copyAsciiText()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(CoreRes.string.ui_ascii_stage_change_image)) },
+                            leadingIcon = {
+                                Icon(CoreIcons.Outlined.LineImage, contentDescription = null)
+                            },
+                            onClick = {
+                                showMoreMenu = false
+                                pickImage()
                             },
                         )
                     }
@@ -208,157 +233,312 @@ fun AsciiArtContent(
         },
     ) {
         if (!hasImage) {
-            Box(
+            AsciiEmptyStage(
+                onPickImage = pickImage,
+                isLoading = component.isImageLoading,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(20.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (!component.isImageLoading) {
-                    ImageNotPickedWidget(onPickImage = pickImage)
-                }
-            }
+                    .navigationBarsPadding()
+            )
         } else {
             BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {
-                            if (activeBottomTab != null) {
-                                collapsePanel()
-                            } else {
-                                immersiveModeState.toggle()
-                            }
-                        },
-                    ),
-                contentAlignment = Alignment.Center,
             ) {
-                var aspectRatio by remember(component.uri) {
-                    mutableFloatStateOf(1f)
-                }
-                val maxW = (maxWidth - 32.dp).coerceAtLeast(1.dp)
-                val maxH = (maxHeight - 80.dp).coerceAtLeast(1.dp)
-                val fittedModifier = if (maxW / maxH > aspectRatio) {
-                    Modifier
-                        .size(width = maxH * aspectRatio, height = maxH)
-                } else {
-                    Modifier
-                        .size(width = maxW, height = maxW / aspectRatio)
-                }
-
-                Picture(
-                    model = component.uri,
-                    modifier = fittedModifier
-                        .flatGlassContainer(MaterialTheme.shapes.medium)
-                        .aspectRatio(aspectRatio),
-                    onSuccess = {
-                        aspectRatio = it.result.image.toBitmap().safeAspectRatio
-                    },
-                    isLoadingFromDifferentPlace = component.isImageLoading,
-                    shape = MaterialTheme.shapes.medium,
-                    contentScale = ContentScale.FillBounds,
-                    transformations = transformations,
-                )
-
-                if (component.isImageLoading) {
-                    EnhancedLoadingIndicator()
-                }
-
-                if (immersiveModeState.isUiVisible) {
-                    CollapsibleFloatingBar(
-                        expanded = floatingBarExpanded,
-                        onExpandedChange = { floatingBarExpanded = it },
-                        expandContentDescription = stringResource(CoreRes.string.edit),
-                        collapseContentDescription = stringResource(CoreRes.string.close),
-                        collapsedIcon = CoreIcons.Outlined.LineTune,
-                        collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 8.dp),
-                    ) {
-                        EnhancedIconButton(
-                            onClick = { showZoomSheet = true },
-                            modifier = Modifier.size(38.dp),
-                        ) {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineZoomIn,
-                                contentDescription = stringResource(CoreRes.string.zoom),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
+                val wide = this@BoxWithConstraints.maxWidth >= 640.dp && this@BoxWithConstraints.maxWidth > this@BoxWithConstraints.maxHeight
+                Column(modifier = Modifier.fillMaxSize()) {
+                    if (wide) {
+                        Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            AsciiStageCanvas(
+                                component = component,
+                                sound = sound,
+                                soundEnabled = soundEnabled,
+                                showHud = immersiveModeState.isUiVisible,
+                                isImmersive = immersiveModeState.isImmersive,
+                                onToggleSound = toggleSound,
+                                onPickImage = pickImage,
+                                onEmptyTap = {
+                                    if (immersiveModeState.isImmersive) {
+                                        immersiveModeState.exitImmersive()
+                                    } else {
+                                        immersiveModeState.enterImmersive()
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).fillMaxHeight()
                             )
+                            if (immersiveModeState.isUiVisible) {
+                                AsciiWideSidebar(
+                                    component = component,
+                                    sound = sound,
+                                    onCopy = copyAsciiText,
+                                    onExport = { showExportSheet = true },
+                                    onPickImage = pickImage,
+                                    modifier = Modifier
+                                        .width(if (this@BoxWithConstraints.maxWidth >= 960.dp) 340.dp else 300.dp)
+                                        .fillMaxHeight()
+                                )
+                            }
                         }
-                        EnhancedIconButton(
-                            onClick = pickImage,
-                            modifier = Modifier.size(38.dp),
-                        ) {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.AddPhotoAlt,
-                                contentDescription = stringResource(CoreRes.string.pick_image_alt),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
+                    } else {
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            AsciiStageCanvas(
+                                component = component,
+                                sound = sound,
+                                soundEnabled = soundEnabled,
+                                showHud = immersiveModeState.isUiVisible,
+                                isImmersive = immersiveModeState.isImmersive,
+                                onToggleSound = toggleSound,
+                                onPickImage = pickImage,
+                                onEmptyTap = {
+                                    if (immersiveModeState.isImmersive) {
+                                        immersiveModeState.exitImmersive()
+                                    } else if (activeBottomTab != null) {
+                                        activeBottomTab = null
+                                    } else {
+                                        immersiveModeState.enterImmersive()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = showCopiedPill && immersiveModeState.isUiVisible,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 62.dp)
+                            ) {
+                                GlassSurface(style = GlassStyle.Regular, shape = CircleShape, borderWidth = 0.dp) {
+                                    Text(
+                                        text = stringResource(CoreRes.string.ui_ascii_stage_copy_done),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                    )
+                                }
+                            }
+                        }
+                        AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
+                            GlassEditorBottomChrome(
+                                tabs = bottomTabs,
+                                activeTabId = activeBottomTab,
+                                onTabClick = { tabId ->
+                                    activeBottomTab = if (activeBottomTab == tabId) null else tabId
+                                },
+                                maxPanelHeight = 250.dp,
+                                navigationBarsPadding = true,
+                                trailingAction = {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        GlassIconButton(
+                                            onClick = copyAsciiText,
+                                            style = GlassStyle.Thin,
+                                            modifier = Modifier.size(38.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = CoreIcons.Outlined.LineCopy,
+                                                contentDescription = stringResource(CoreRes.string.copy),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        GlassButton(
+                                            onClick = { showExportSheet = true },
+                                            enabled = component.sampleGrid != null && !component.isSaving
+                                        ) {
+                                            Icon(
+                                                imageVector = CoreIcons.Outlined.LineSave,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(17.dp)
+                                            )
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(
+                                                text = stringResource(CoreRes.string.ui_ascii_stage_export_png),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                style = MaterialTheme.typography.labelLarge
+                                            )
+                                        }
+                                    }
+                                },
+                                panelContent = { tabId ->
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(max = 250.dp)
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        AsciiArtControls(
+                                            component = component,
+                                            sound = sound,
+                                            tab = tabId
+                                        )
+                                    }
+                                }
                             )
                         }
                     }
                 }
             }
+        }
+    }
 
-            AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
-                GlassEditorBottomChrome(
-                    tabs = bottomTabs,
-                    activeTabId = activeBottomTab,
-                    onTabClick = { tabId ->
-                        if (activeBottomTab == tabId) {
-                            collapsePanel()
-                        } else {
-                            activeBottomTab = tabId
-                        }
-                    },
-                    maxPanelHeight = 260.dp,
-                    trailingAction = {
-                        PrimaryButton(
-                            text = stringResource(CoreRes.string.copy),
-                            enable = hasImage && !component.isImageLoading,
-                            onClick = { component.convertToAsciiString(Clipboard::copy) },
-                            icon = {
-                                Icon(
-                                    imageVector = CoreIcons.Outlined.LineCopy,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.width(16.dp),
-                                )
-                            },
-                        )
-                    },
-                    panelContent = {
-                        val tabLabel = stringResource(CoreRes.string.params)
-                        EditorPagedPanel(
-                            tabs = remember(tabLabel) {
-                                listOf(EditorPanelTab(id = TAB_PARAMS, label = tabLabel))
-                            },
-                            userScrollEnabled = false,
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState()),
-                            ) {
-                                AsciiArtControls(component = component)
-                            }
-                        }
-                    },
+    AsciiExportSheet(
+        visible = showExportSheet,
+        component = component,
+        sound = sound,
+        onDismiss = { showExportSheet = false }
+    )
+}
+
+@Composable
+private fun AsciiWideSidebar(
+    component: AsciiArtComponent,
+    sound: com.wanbaohe.asciiart.presentation.audio.AsciiStageSound,
+    onCopy: () -> Unit,
+    onExport: () -> Unit,
+    onPickImage: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.navigationBarsPadding()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+        ) {
+            AsciiArtControls(component = component, sound = sound, tab = null)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GlassIconButton(onClick = onCopy, style = GlassStyle.Thin, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineCopy,
+                    contentDescription = stringResource(CoreRes.string.copy),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            GlassButton(
+                onClick = onExport,
+                enabled = component.sampleGrid != null && !component.isSaving,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineSave,
+                    contentDescription = null,
+                    modifier = Modifier.size(17.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(CoreRes.string.ui_ascii_stage_export_png),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+            GlassIconButton(onClick = onPickImage, style = GlassStyle.Thin, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineImage,
+                    contentDescription = stringResource(CoreRes.string.ui_ascii_stage_change_image),
+                    modifier = Modifier.size(19.dp)
                 )
             }
         }
     }
+}
 
-    ZoomModalSheet(
-        data = component.uri,
-        visible = showZoomSheet,
-        onDismiss = { showZoomSheet = false },
-        transformations = transformations,
-    )
+@Composable
+private fun AsciiEmptyStage(
+    onPickImage: () -> Unit,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val motifLines = remember {
+        val chars = " .:-=+*#%@"
+        (0 until 7).map { r ->
+            buildString {
+                for (c in 0 until 24) {
+                    val dx = (c - 11.5f) / 11.5f
+                    val dy = (r - 3f) / 3.4f
+                    val wave = 1f - (dx * dx + dy * dy * 1.4f).coerceIn(0f, 1f)
+                    val idx = (wave * (chars.length - 1)).toInt().coerceIn(0, chars.length - 1)
+                    append(chars[idx])
+                }
+            }
+        }
+    }
+    Box(
+        modifier = modifier.padding(horizontal = 28.dp, vertical = 20.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            GlassCard(
+                style = GlassStyle.Thin,
+                shape = MaterialTheme.shapes.extraLarge,
+                borderWidth = 0.5.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    motifLines.forEachIndexed { index, line ->
+                        val color = when (index % 3) {
+                            0 -> MaterialTheme.colorScheme.primary
+                            1 -> MaterialTheme.colorScheme.onSurface
+                            else -> MaterialTheme.colorScheme.tertiary
+                        }
+                        Text(
+                            text = line,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                            lineHeight = 14.sp,
+                            color = color,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+            Text(
+                text = stringResource(CoreRes.string.ui_ascii_stage_empty_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = stringResource(CoreRes.string.ui_ascii_stage_empty_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(300.dp)
+            )
+            GlassButton(
+                onClick = onPickImage,
+                enabled = !isLoading,
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineImage,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(CoreRes.string.pick_image))
+            }
+            if (isLoading) {
+                EnhancedLoadingIndicator(modifier = Modifier.size(36.dp))
+            }
+        }
+    }
 }

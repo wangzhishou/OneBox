@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_ascii_stage_mode_ink">Atrament motywu</string>
+    <string name="ui_ascii_stage_mode_color">Oryginalne kolory</string>
+    <string name="ui_ascii_stage_reset_view">Resetuj widok</string>
+    <string name="ui_ascii_stage_sound_on">Dźwięk sceny włączony</string>
+    <string name="ui_ascii_stage_sound_off">Dźwięk sceny wyciszony</string>
+    <string name="ui_ascii_stage_theme">Ustawienia motywu</string>
+    <string name="ui_ascii_stage_immersive">Tryb immersive</string>
+    <string name="ui_ascii_stage_change_image">Wybierz inny obraz</string>
+    <string name="ui_ascii_stage_lens_hint">Przytrzymaj dla soczewki · Szczypnij by przybliżyć</string>
+    <string name="ui_ascii_stage_grid_badge">%1$d × %2$d</string>
+    <string name="ui_ascii_stage_tab_style">Zestaw znaków</string>
+    <string name="ui_ascii_stage_tab_tone">Ton</string>
+    <string name="ui_ascii_stage_export_png">Eksportuj PNG</string>
+    <string name="ui_ascii_stage_preset_classic">Klasyczny 10</string>
+    <string name="ui_ascii_stage_preset_minimal">Minimalny 4</string>
+    <string name="ui_ascii_stage_preset_blocks">Bloki</string>
+    <string name="ui_ascii_stage_preset_extended">Rozszerzony</string>
+    <string name="ui_ascii_stage_preset_arrows">Strzałki</string>
+    <string name="ui_ascii_stage_preset_math">Matematyczne</string>
+    <string name="ui_ascii_stage_preset_digits">Cyfry</string>
+    <string name="ui_ascii_stage_preset_standard">Standardowy</string>
+    <string name="ui_ascii_stage_preset_custom">Własny %1$d</string>
+    <string name="ui_ascii_stage_custom_label">Własne znaki (jasny → ciemny)</string>
+    <string name="ui_ascii_stage_custom_apply">Zastosuj</string>
+    <string name="ui_ascii_stage_custom_save">Zapisz zestaw znaków</string>
+    <string name="ui_ascii_stage_custom_too_short">Wpisz co najmniej 2 znaki</string>
+    <string name="ui_ascii_stage_contrast">Kontrast</string>
+    <string name="ui_ascii_stage_color_mapping">Kolor znaków</string>
+    <string name="ui_ascii_stage_export_background">Tło eksportu</string>
+    <string name="ui_ascii_stage_bg_transparent">Przezroczyste</string>
+    <string name="ui_ascii_stage_bg_paper">Biel papierowa</string>
+    <string name="ui_ascii_stage_bg_theme">Kolor motywu</string>
+    <string name="ui_ascii_stage_copy_done">Skopiowano tekst ASCII</string>
+    <string name="ui_ascii_stage_empty_title">Zamień światło w znaki</string>
+    <string name="ui_ascii_stage_empty_subtitle">Wybierz zdjęcie, ustaw gęstość i sprawdź piksele przez soczewkę</string>
+    <string name="ui_ascii_stage_render_failed">Nie udało się przygotować obrazu</string>
+</resources>
