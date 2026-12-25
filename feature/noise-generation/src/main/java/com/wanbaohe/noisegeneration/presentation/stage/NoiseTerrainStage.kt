@@ -27,12 +27,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -46,12 +49,12 @@ import kotlinx.coroutines.isActive
 internal class NoiseStageCameraState {
     var yaw: Float = NoiseTerrainProtocol.DEFAULT_YAW
     var pitch: Float = NoiseTerrainProtocol.DEFAULT_PITCH
-    var distance: Float = NoiseTerrainProtocol.DEFAULT_DISTANCE
+    var zoom: Float = NoiseTerrainProtocol.DEFAULT_ZOOM
 
     fun reset() {
         yaw = NoiseTerrainProtocol.DEFAULT_YAW
         pitch = NoiseTerrainProtocol.DEFAULT_PITCH
-        distance = NoiseTerrainProtocol.DEFAULT_DISTANCE
+        zoom = NoiseTerrainProtocol.DEFAULT_ZOOM
     }
 }
 
@@ -63,6 +66,8 @@ internal fun NoiseTerrainStage(
     sound: NoiseStageSound,
     soundEnabled: Boolean,
     windEnabled: Boolean,
+    topSafePx: Float,
+    bottomSafePx: Float,
     onEngineUnavailable: () -> Unit,
     onStageTap: () -> Unit,
     modifier: Modifier = Modifier,
@@ -74,10 +79,17 @@ internal fun NoiseTerrainStage(
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnEngineUnavailable by rememberUpdatedState(onEngineUnavailable)
 
+    var stageWidthPx by remember { mutableIntStateOf(0) }
+    var stageHeightPx by remember { mutableIntStateOf(0) }
+
     if (controller == null) {
         LaunchedEffect(Unit) { currentOnEngineUnavailable() }
         return
     }
+
+    val currentTopSafe by rememberUpdatedState(topSafePx)
+    val currentBottomSafe by rememberUpdatedState(bottomSafePx)
+    val currentScheme by rememberUpdatedState(scheme)
 
     LaunchedEffect(controller) {
         runCatching {
@@ -85,13 +97,25 @@ internal fun NoiseTerrainStage(
                 controller,
                 cameraState.yaw,
                 cameraState.pitch,
-                cameraState.distance,
+                cameraState.zoom,
             )
         }
     }
 
     LaunchedEffect(controller, scheme) {
         runCatching { NoiseTerrainProtocol.sendTheme(controller, scheme) }
+    }
+
+    // 视口尺寸、自动旋转或沉浸态导致的安全区变化时同步 fit 参数；C++ 按包围球自动重算取景距离。
+    LaunchedEffect(controller, stageWidthPx, stageHeightPx, topSafePx, bottomSafePx) {
+        if (stageWidthPx > 0 && stageHeightPx > 0) {
+            val aspect = stageWidthPx.toFloat() / stageHeightPx.toFloat()
+            val topFrac = (topSafePx / stageHeightPx).coerceIn(0f, 0.38f)
+            val bottomFrac = (bottomSafePx / stageHeightPx).coerceIn(0f, 0.38f)
+            runCatching {
+                NoiseTerrainProtocol.sendViewport(controller, aspect, topFrac, bottomFrac)
+            }
+        }
     }
 
     val initialSampleDone = remember { booleanArrayOf(false) }
@@ -113,7 +137,7 @@ internal fun NoiseTerrainStage(
                     controller,
                     cameraState.yaw,
                     cameraState.pitch,
-                    cameraState.distance,
+                    cameraState.zoom,
                 )
             }
         }
@@ -131,11 +155,11 @@ internal fun NoiseTerrainStage(
 
     DisposableEffect(controller) {
         onDispose {
-            runCatching { sound.setWindEnabled(false, component.noiseParams.frequency) }
+            sound.setWindEnabled(false, component.noiseParams.frequency)
         }
     }
 
-    DisposableEffect(lifecycleOwner, controller, scheme) {
+    DisposableEffect(lifecycleOwner, controller) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
@@ -145,13 +169,21 @@ internal fun NoiseTerrainStage(
                 Lifecycle.Event.ON_RESUME -> {
                     runCatching {
                         controller.setPaused(false)
-                        NoiseTerrainProtocol.sendTheme(controller, scheme)
+                        NoiseTerrainProtocol.sendTheme(controller, currentScheme)
                         NoiseTerrainProtocol.sendCamera(
                             controller,
                             cameraState.yaw,
                             cameraState.pitch,
-                            cameraState.distance,
+                            cameraState.zoom,
                         )
+                        if (stageWidthPx > 0 && stageHeightPx > 0) {
+                            NoiseTerrainProtocol.sendViewport(
+                                controller,
+                                stageWidthPx.toFloat() / stageHeightPx.toFloat(),
+                                (currentTopSafe / stageHeightPx).coerceIn(0f, 0.38f),
+                                (currentBottomSafe / stageHeightPx).coerceIn(0f, 0.38f),
+                            )
+                        }
                     }
                     sound.setPaused(false)
                 }
@@ -171,7 +203,14 @@ internal fun NoiseTerrainStage(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .onSizeChanged { size ->
+                stageWidthPx = size.width
+                stageHeightPx = size.height
+            },
+    ) {
         GameSurface(
             controller = controller,
             modifier = Modifier.fillMaxSize(),
@@ -190,16 +229,16 @@ internal fun NoiseTerrainStage(
                             cameraState.yaw -= pan.x * 0.0068f
                             cameraState.pitch = (cameraState.pitch + pan.y * 0.0052f)
                                 .coerceIn(NoiseTerrainProtocol.MIN_PITCH, NoiseTerrainProtocol.MAX_PITCH)
-                            if (zoom != 1f) {
-                                cameraState.distance = (cameraState.distance / zoom)
-                                    .coerceIn(NoiseTerrainProtocol.MIN_DISTANCE, NoiseTerrainProtocol.MAX_DISTANCE)
+                            if (zoom != 1f && zoom.isFinite()) {
+                                cameraState.zoom = (cameraState.zoom / zoom)
+                                    .coerceIn(NoiseTerrainProtocol.MIN_ZOOM, NoiseTerrainProtocol.MAX_ZOOM)
                             }
                             runCatching {
                                 NoiseTerrainProtocol.sendCamera(
                                     controller,
                                     cameraState.yaw,
                                     cameraState.pitch,
-                                    cameraState.distance,
+                                    cameraState.zoom,
                                 )
                             }
                         }
@@ -214,7 +253,7 @@ internal fun NoiseTerrainStage(
                                     controller,
                                     cameraState.yaw,
                                     cameraState.pitch,
-                                    cameraState.distance,
+                                    cameraState.zoom,
                                 )
                             }
                         },

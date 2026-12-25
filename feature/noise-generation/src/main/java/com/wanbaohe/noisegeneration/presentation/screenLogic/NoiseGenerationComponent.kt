@@ -233,9 +233,9 @@ class NoiseGenerationComponent @AssistedInject internal constructor(
         params: NoiseParams,
     ): ByteArray? = withContext(defaultDispatcher) {
         try {
-            // FastNoise 按像素坐标采样：默认 0.01 在 128 网格上仅约 1 个起伏，
-            // 按小网格尺度映射到宏观山体频率（不改变导出纹理参数），并限幅防止高频混叠。
-            val terrainFrequency = (params.frequency * 3.5f).coerceIn(-0.12f, 0.12f)
+            // 参考纹理跨度固定 1000f：1000px 上周期数为 frequency*1000，映射到 N 格网格的像素频率即 frequency*(1000f/N)。
+            // N 个整数采样点在参考跨度上恰好覆盖 0..(N-1)*(1000/N)，中点约 496（贴近参考中心 500）。
+            val terrainFrequency = params.frequency * (1000f / gridSize.toFloat())
             val bitmap = noiseGenerator.generateNoise(
                 width = gridSize,
                 height = gridSize,
@@ -259,11 +259,12 @@ class NoiseGenerationComponent @AssistedInject internal constructor(
                     if (value > max) max = value
                 }
                 val span = max - min
+                // 温和归一化到 [14..241]，保留山顶/谷底余量，避免硬顶满量程拉爆对比度。
                 ByteArray(count) { index ->
                     val normalized = if (span >= 2) {
-                        ((luma[index] - min) * 255) / span
+                        14 + ((luma[index] - min) * 227) / span
                     } else {
-                        luma[index]
+                        luma[index].coerceIn(14, 241)
                     }
                     normalized.coerceIn(0, 255).toByte()
                 }

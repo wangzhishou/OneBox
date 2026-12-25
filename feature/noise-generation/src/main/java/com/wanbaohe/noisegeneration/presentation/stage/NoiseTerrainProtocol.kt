@@ -30,17 +30,18 @@ internal object NoiseTerrainProtocol {
     const val GAME_ID = "noise_terrain_stage"
     const val GRID_SIZE = 128
     const val DEFAULT_YAW = 0.58f
-    const val DEFAULT_PITCH = 0.66f
-    const val DEFAULT_DISTANCE = 8.4f
+    const val DEFAULT_PITCH = 0.62f
+    const val DEFAULT_ZOOM = 1.0f
 
     const val MIN_PITCH = 0.20f
     const val MAX_PITCH = 1.32f
-    const val MIN_DISTANCE = 4.2f
-    const val MAX_DISTANCE = 12.0f
+    const val MIN_ZOOM = 0.70f
+    const val MAX_ZOOM = 1.75f
 
     private const val CMD_UPLOAD_HEIGHTS = 256
     private const val CMD_SET_CAMERA = 257
     private const val CMD_SET_THEME = 258
+    private const val CMD_SET_VIEWPORT = 259
 
     fun sendHeights(controller: EngineController, heights: ByteArray) {
         if (heights.size != GRID_SIZE * GRID_SIZE) return
@@ -55,13 +56,29 @@ internal object NoiseTerrainProtocol {
         controller: EngineController,
         yaw: Float,
         pitch: Float,
-        distance: Float,
+        zoom: Float,
     ) {
+        if (!yaw.isFinite() || !pitch.isFinite() || !zoom.isFinite()) return
         val buf = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
         buf.putFloat(yaw)
         buf.putFloat(pitch.coerceIn(MIN_PITCH, MAX_PITCH))
-        buf.putFloat(distance.coerceIn(MIN_DISTANCE, MAX_DISTANCE))
+        buf.putFloat(zoom.coerceIn(MIN_ZOOM, MAX_ZOOM))
         controller.dispatchPayload(CMD_SET_CAMERA, buf.array())
+    }
+
+    fun sendViewport(
+        controller: EngineController,
+        aspect: Float,
+        safeTopFrac: Float,
+        safeBottomFrac: Float,
+    ) {
+        if (!aspect.isFinite() || aspect <= 0f) return
+        if (!safeTopFrac.isFinite() || !safeBottomFrac.isFinite()) return
+        val buf = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
+        buf.putFloat(aspect)
+        buf.putFloat(safeTopFrac.coerceIn(0f, 0.38f))
+        buf.putFloat(safeBottomFrac.coerceIn(0f, 0.38f))
+        controller.dispatchPayload(CMD_SET_VIEWPORT, buf.array())
     }
 
     fun sendTheme(controller: EngineController, scheme: ColorScheme) {

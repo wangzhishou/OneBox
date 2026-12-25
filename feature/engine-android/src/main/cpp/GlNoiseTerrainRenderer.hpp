@@ -17,6 +17,7 @@ private:
     struct TerrainUniforms {
         GLint viewProj = -1;
         GLint camPos = -1;
+        GLint camDist = -1;
         GLint isDark = -1;
         GLint primary = -1;
         GLint secondary = -1;
@@ -43,8 +44,8 @@ private:
     };
 
     bool ensureInitialized();
-    void uploadGeometry(const NoiseTerrain3DScene& scene);
-    void ensureMoteCapacity(std::size_t count);
+    void cleanupPrograms();
+    void uploadTerrainGeometry(const NoiseTerrain3DScene& scene);
 
     bool initialized_ = false;
     bool ready_ = false;
@@ -57,13 +58,13 @@ private:
     GLuint terrainVbo_ = 0;
     GLuint terrainIbo_ = 0;
     GLsizei terrainIndexCount_ = 0;
+    GLsizeiptr terrainVboBytes_ = 0;
     std::uint64_t uploadedGeometryRevision_ = 0;
 
     GLuint groundVao_ = 0;
 
     GLuint moteVao_ = 0;
     GLuint moteVbo_ = 0;
-    std::size_t moteCapacityFloats_ = 0;
 
     TerrainUniforms terrainU_{};
     GroundUniforms groundU_{};

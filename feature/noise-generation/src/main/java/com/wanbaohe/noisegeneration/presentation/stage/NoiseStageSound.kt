@@ -23,6 +23,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.SystemClock
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,6 +34,8 @@ import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
@@ -42,6 +45,9 @@ import kotlin.random.Random
  * - 4 个 MODE_STATIC AudioTrack 组成轮转拨弦池，各自预载一个柔和晶体泛音波形；
  * - 可选风声循环 buffer（带通棕/粉红噪声 + 首尾交叉淡化），默认关闭；
  * - 所有 AudioTrack 操作限定在同一个单线程执行器上，释放异步执行且不泄漏。
+ *
+ * 注意 AOSP 静态轨状态机：Builder.build() 后初始状态为 STATE_NO_STATIC_DATA(2)，
+ * 只有完整 write(pcm) 成功（ret > 0）后框架才把状态切为 STATE_INITIALIZED(1)。
  */
 internal class NoiseStageSound {
     private val closed = AtomicBoolean(false)
@@ -70,7 +76,7 @@ internal class NoiseStageSound {
             synthScope.cancel()
             post {
                 if (closed.get()) return@post
-                runCatching { initTracks(plucks, wind) }
+                initTracks(plucks, wind)
             }
         }
     }
@@ -84,13 +90,25 @@ internal class NoiseStageSound {
         post {
             if (closed.get() || !soundEnabled || paused) return@post
             val slot = (pitchIndex ?: voiceCursor).mod(4)
-            val voice = voices.getOrNull(slot) ?: return@post
-            runCatching {
-                if (voice.playState != AudioTrack.PLAYSTATE_STOPPED) voice.stop()
-                voice.setPlaybackHeadPosition(0)
-                voice.play()
+            val voice = voices.getOrNull(slot) ?: run {
+                Log.w(TAG, "playPluck: voice $slot is not ready")
+                return@post
             }
-            voiceCursor = (slot + 1) % 4
+            if (voice.state != AudioTrack.STATE_INITIALIZED) {
+                Log.w(TAG, "playPluck: voice $slot state=${voice.state}")
+                return@post
+            }
+            try {
+                if (voice.playState == AudioTrack.PLAYSTATE_PLAYING) voice.pause()
+                if (voice.playState != AudioTrack.PLAYSTATE_STOPPED) voice.stop()
+                if (voice.reloadStaticData() != AudioTrack.SUCCESS) {
+                    voice.setPlaybackHeadPosition(0)
+                }
+                voice.play()
+                voiceCursor = (slot + 1) % 4
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "playPluck failed on voice $slot", e)
+            }
         }
     }
 
@@ -130,7 +148,7 @@ internal class NoiseStageSound {
         runCatching {
             executor.execute {
                 pendingWindUpdate?.cancel(false)
-                voices.forEach { track -> releaseTrack(track) }
+                voices.forEach(::releaseTrack)
                 voices = arrayOfNulls(4)
                 releaseTrack(windTrack)
                 windTrack = null
@@ -140,45 +158,78 @@ internal class NoiseStageSound {
     }
 
     private fun initTracks(plucks: List<ShortArray>, wind: ShortArray) {
+        if (closed.get()) return
         plucks.forEachIndexed { index, pcm ->
-            createStaticTrack(pcm, isWind = false)?.let { voices[index] = it }
+            if (!closed.get()) {
+                voices[index] = createStaticTrack(pcm, isWind = false)
+            }
         }
-        windTrack = createStaticTrack(wind, isWind = true)?.apply {
-            runCatching { setLoopPoints(0, wind.size, -1) }
-            runCatching { @Suppress("DEPRECATION") setVolume(windVolume) }
+        if (!closed.get()) {
+            windTrack = createStaticTrack(wind, isWind = true)
+            if (windTrack == null) Log.w(TAG, "Wind AudioTrack unavailable; wind ambience disabled until retry")
         }
         updateWindLocked()
     }
 
-    private fun createStaticTrack(pcm: ShortArray, isWind: Boolean): AudioTrack? = runCatching {
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(
-                if (isWind) AudioAttributes.CONTENT_TYPE_MUSIC else AudioAttributes.CONTENT_TYPE_SONIFICATION
-            )
-            .build()
-        val format = AudioFormat.Builder()
-            .setSampleRate(SAMPLE_RATE)
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-            .build()
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(attributes)
-            .setAudioFormat(format)
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(pcm.size * 2)
-            .build()
-        if (track.state != AudioTrack.STATE_INITIALIZED) {
-            track.release()
+    private fun createStaticTrack(pcm: ShortArray, isWind: Boolean): AudioTrack? {
+        if (pcm.isEmpty()) return null
+        val expectedBytes = pcm.size * 2
+        var track: AudioTrack? = null
+        try {
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(
+                    if (isWind) AudioAttributes.CONTENT_TYPE_MUSIC else AudioAttributes.CONTENT_TYPE_SONIFICATION
+                )
+                .build()
+            val format = AudioFormat.Builder()
+                .setSampleRate(SAMPLE_RATE)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                .build()
+            // MODE_STATIC 的 bufferSizeInBytes 必须精确等于静态 PCM 总字节数（mono 16bit = 帧数×2）
+            track = AudioTrack.Builder()
+                .setAudioAttributes(attributes)
+                .setAudioFormat(format)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .setBufferSizeInBytes(expectedBytes)
+                .build()
+
+            // 新建静态轨允许 STATE_NO_STATIC_DATA(2)，尚未写入任何采样前绝不是 STATE_INITIALIZED(1)
+            if (track.state == AudioTrack.STATE_UNINITIALIZED) {
+                Log.w(TAG, "Static AudioTrack STATE_UNINITIALIZED, bytes=$expectedBytes, isWind=$isWind")
+                track.release()
+                return null
+            }
+
+            val written = track.write(pcm, 0, pcm.size)
+            if (written != pcm.size || track.state != AudioTrack.STATE_INITIALIZED) {
+                Log.w(TAG, "Static write mismatch: written=$written expected=${pcm.size}, state=${track.state}")
+                track.release()
+                return null
+            }
+
+            if (isWind) {
+                val loopResult = track.setLoopPoints(0, pcm.size, -1)
+                if (loopResult != AudioTrack.SUCCESS) {
+                    Log.w(TAG, "Wind setLoopPoints failed: $loopResult, frames=${pcm.size}")
+                    track.release()
+                    return null
+                }
+                setTrackVolume(track, windVolume)
+            }
+            return track
+        } catch (e: Throwable) {
+            Log.w(TAG, "createStaticTrack exception (isWind=$isWind, bytes=$expectedBytes)", e)
+            releaseTrack(track)
             return null
         }
-        track.write(pcm, 0, pcm.size)
-        track
-    }.getOrNull()
+    }
 
     private fun applyFrequencyLocked(frequency: Float, force: Boolean) {
-        val normalized = (kotlin.math.abs(frequency) / 0.5f).coerceIn(0f, 1f)
-        windVolume = 0.045f + normalized * 0.085f
+        if (!frequency.isFinite()) return
+        val normalized = (abs(frequency) / 0.5f).coerceIn(0f, 1f)
+        windVolume = 0.10f + normalized * 0.14f
         if (!windEnabled || !soundEnabled || paused) return
         val now = SystemClock.elapsedRealtime()
         val elapsed = now - lastWindVolumeUpdateMs
@@ -199,8 +250,13 @@ internal class NoiseStageSound {
     }
 
     @Suppress("DEPRECATION")
+    private fun setTrackVolume(track: AudioTrack, value: Float) {
+        runCatching { track.setVolume(value) }
+    }
+
     private fun setWindVolume(value: Float) {
-        runCatching { windTrack?.setVolume(value) }
+        val track = windTrack ?: return
+        if (track.state == AudioTrack.STATE_INITIALIZED) setTrackVolume(track, value)
     }
 
     private fun updateWindLocked() {
@@ -209,29 +265,37 @@ internal class NoiseStageSound {
             return
         }
         val track = windTrack ?: return
-        runCatching {
+        if (track.state != AudioTrack.STATE_INITIALIZED) return
+        try {
             if (track.playState != AudioTrack.PLAYSTATE_PLAYING) track.play()
+            setTrackVolume(track, windVolume)
+            lastWindVolumeUpdateMs = SystemClock.elapsedRealtime()
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Wind play failed", e)
         }
-        setWindVolume(windVolume)
-        lastWindVolumeUpdateMs = SystemClock.elapsedRealtime()
     }
 
     private fun stopWindLocked() {
         pendingWindUpdate?.cancel(false)
         pendingWindUpdate = null
+        val track = windTrack ?: return
         runCatching {
-            windTrack?.let { track ->
-                if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.pause()
+            if (track.state == AudioTrack.STATE_INITIALIZED
+                && track.playState != AudioTrack.PLAYSTATE_STOPPED
+            ) {
+                track.stop()
             }
         }
     }
 
     private fun releaseTrack(track: AudioTrack?) {
-        runCatching { track?.stop() }
-        runCatching { track?.release() }
+        if (track == null) return
+        runCatching { if (track.state == AudioTrack.STATE_INITIALIZED && track.playState != AudioTrack.PLAYSTATE_STOPPED) track.stop() }
+        runCatching { track.release() }
     }
 
     companion object {
+        private const val TAG = "NoiseStageSound"
         private const val SAMPLE_RATE = 44100
         private const val WIND_THROTTLE_MS = 240L
         private val PLUCK_FREQS = floatArrayOf(523.25f, 659.25f, 783.99f, 587.33f)
@@ -272,14 +336,12 @@ internal class NoiseStageSound {
                 brown = (brown + white * 0.025).coerceIn(-1.0, 1.0) * 0.996
             }
 
-            // 二阶带通（中心约 380Hz）+ 首尾 0.25s 交叉淡化，循环无爆音
-            val out = ShortArray(count)
             val omega = 2.0 * PI * 380.0 / SAMPLE_RATE
             val alpha = sin(omega) * 0.70710678
             val b0c = alpha
             val b2c = -alpha
             val a0 = 1.0 + alpha
-            val a1 = -2.0 * kotlin.math.cos(omega)
+            val a1 = -2.0 * cos(omega)
             val a2 = 1.0 - alpha
             var x1 = 0.0
             var x2 = 0.0
@@ -296,18 +358,27 @@ internal class NoiseStageSound {
                 filtered[i] = y0
             }
             val fadeSamples = (SAMPLE_RATE * 0.25).toInt()
-            val loopLen = count - fadeSamples
-            for (i in 0 until loopLen) {
+            val loopFrames = count - fadeSamples
+            val out = ShortArray(loopFrames)
+            var peak = 1e-6
+            val mixed = DoubleArray(loopFrames)
+            for (i in 0 until loopFrames) {
                 val blended = if (i < fadeSamples) {
                     val t = i.toDouble() / fadeSamples
-                    filtered[loopLen + i] * (1.0 - t) + filtered[i] * t
+                    filtered[loopFrames + i] * (1.0 - t) + filtered[i] * t
                 } else {
                     filtered[i]
                 }
-                val gain = 0.42 / 3.0
-                out[i] = (blended * gain * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+                mixed[i] = blended
+                if (kotlin.math.abs(blended) > peak) peak = kotlin.math.abs(blended)
             }
-            return out.copyOf(loopLen)
+            // 归一化后固定峰值幅度，配合 setVolume(0.10~0.24) 得到柔和可闻的环境风声
+            val scale = 0.32 / peak
+            for (i in 0 until loopFrames) {
+                val value = mixed[i] * scale
+                out[i] = (value * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+            }
+            return out
         }
     }
 }
