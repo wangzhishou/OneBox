@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_marquee_material_neon">네온</string>
+    <string name="ui_marquee_material_led">LED 매트릭스</string>
+    <string name="ui_marquee_material_editorial">에디토리얼</string>
+    <string name="ui_marquee_pure_mode">몰입형 간판</string>
+    <string name="ui_marquee_exit_pure">몰입형 모드 종료</string>
+    <string name="ui_marquee_pause">스크롤 일시정지</string>
+    <string name="ui_marquee_resume">스크롤 계속</string>
+    <string name="ui_marquee_mute">사운드 음소거</string>
+    <string name="ui_marquee_unmute">사운드 켜기</string>
+    <string name="ui_marquee_test_light">불빛 테스트</string>
+    <string name="ui_marquee_palette_label">무드 팔레트</string>
+    <string name="ui_marquee_palette_aurora">오로라</string>
+    <string name="ui_marquee_palette_sakura">벚꽃</string>
+    <string name="ui_marquee_palette_night">네온 나이트</string>
+    <string name="ui_marquee_custom_colors">사용자 색상</string>
+    <string name="ui_marquee_text_color_short">글자색</string>
+    <string name="ui_marquee_bg_color_short">배경색</string>
+    <string name="ui_marquee_gesture_hint">핀치 글자 크기 · 스와이프 속도 · 탭 일시정지</string>
+    <string name="ui_marquee_more_effects">효과 및 재생 모드</string>
+    <string name="ui_marquee_stage_desc">전광판 스테이지</string>
+    <string name="ui_marquee_mode_label">재생 모드</string>
+</resources>

@@ -22,12 +22,6 @@ package com.shifenmiao.marquee.screen
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -38,12 +32,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ScreenLockRotation
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -77,8 +68,16 @@ import com.wanbaohe.core.ui.widget.modifier.alertDialogBorder
 import com.wanbaohe.core.ui.widget.other.LockScreenOrientation
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineScreenRotation
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import kotlin.math.PI
+import kotlin.math.cos
 
 @Composable
 fun FullScreenSubtitles(
@@ -96,6 +95,7 @@ fun FullScreenSubtitles(
 
     // Fullscreen immersive + keep screen on
     ImmersiveFullscreenEffect(window = window, keepScreenOn = true)
+    MarqueeWindowBrightnessEffect(window = window, targetBrightness = 0.96f)
 
     // Default: lock landscape (preferred). If user unlocks, allow sensor-based rotation.
     if (marqueeSettingsState.lockLandscapeInFullscreen) {
@@ -161,43 +161,39 @@ fun FullScreenSubtitles(
         }
     }
 
-    // 文字闪烁动画
-    val infiniteTransition = rememberInfiniteTransition(label = "blink")
-    val blinkAlpha by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (marqueeSettingsState.marqueeBlinkEnabled) 0.3f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = (1000 / marqueeSettingsState.marqueeBlinkSpeed).toInt(),
-                easing = LinearEasing
-            ),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "blinkAlpha"
-    )
+    val blinkAlphaState = remember { mutableFloatStateOf(1f) }
+    val backgroundBlinkAlphaState = remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(
+        marqueeSettingsState.marqueeBlinkEnabled,
+        marqueeSettingsState.backgroundBlinkEnabled,
+        marqueeSettingsState.marqueeBlinkSpeed,
+    ) {
+        if (!marqueeSettingsState.marqueeBlinkEnabled && !marqueeSettingsState.backgroundBlinkEnabled) {
+            blinkAlphaState.floatValue = 1f
+            backgroundBlinkAlphaState.floatValue = 1f
+            return@LaunchedEffect
+        }
+        var startNanos = -1L
+        while (isActive) {
+            val now = withFrameNanos { it }
+            if (startNanos < 0L) startNanos = now
+            val phase = ((now - startNanos) / 1_000_000_000f) * marqueeSettingsState.marqueeBlinkSpeed * 2f * PI.toFloat()
+            blinkAlphaState.floatValue = if (marqueeSettingsState.marqueeBlinkEnabled) {
+                0.3f + 0.7f * (0.5f + 0.5f * cos(phase))
+            } else 1f
+            backgroundBlinkAlphaState.floatValue = if (marqueeSettingsState.backgroundBlinkEnabled) {
+                0.5f + 0.5f * (0.5f + 0.5f * cos(phase))
+            } else 1f
+        }
+    }
 
-    // 背景闪烁动画
-    val backgroundBlinkAlpha by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (marqueeSettingsState.backgroundBlinkEnabled) 0.5f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = (1000 / marqueeSettingsState.marqueeBlinkSpeed).toInt(),
-                easing = LinearEasing
-            ),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "backgroundBlinkAlpha"
-    )
-
-    // 计算背景色（带闪烁效果）
     val backgroundColor = remember(marqueeSettingsState.marqueeBackgroundColor) {
         Color(marqueeSettingsState.marqueeBackgroundColor)
     }
     val animatedBackgroundColor = backgroundColor.copy(
-        red = backgroundColor.red * backgroundBlinkAlpha,
-        green = backgroundColor.green * backgroundBlinkAlpha,
-        blue = backgroundColor.blue * backgroundBlinkAlpha
+        red = backgroundColor.red * backgroundBlinkAlphaState.floatValue,
+        green = backgroundColor.green * backgroundBlinkAlphaState.floatValue,
+        blue = backgroundColor.blue * backgroundBlinkAlphaState.floatValue,
     )
 
     Box(
@@ -268,7 +264,7 @@ fun FullScreenSubtitles(
         FullScreenMarqueeRenderer(
             marqueeSettings = marqueeSettingsState,
             fontSizeSp = sliderFontSizeValue,
-            blinkAlpha = blinkAlpha,
+            blinkAlpha = blinkAlphaState.floatValue,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -286,12 +282,13 @@ fun FullScreenSubtitles(
                 ) {
                     val isLocked = marqueeSettingsState.lockLandscapeInFullscreen
 
-                    FilledIconButton(
+                    GlassIconButton(
                         modifier = Modifier.size(44.dp),
-                        onClick = { toggleRotationLock() }
+                        onClick = { toggleRotationLock() },
+                        style = GlassStyle.Regular,
                     ) {
                         Icon(
-                            imageVector = if (isLocked) Icons.Rounded.ScreenLockRotation else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScreenRotation,
+                            imageVector = if (isLocked) Icons.Outlined.LineLock else Icons.Outlined.LineScreenRotation,
                             contentDescription = stringResource(
                                 if (isLocked) MarqueeR.string.marquee_fullscreen_landscape_locked
                                 else MarqueeR.string.marquee_fullscreen_follow_rotation
@@ -301,12 +298,10 @@ fun FullScreenSubtitles(
 
                     Spacer(modifier = Modifier.size(10.dp))
 
-                    // Small chip-like label to reduce confusion.
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.35f),
+                    GlassSurface(
+                        style = GlassStyle.Regular,
                         shape = ThemeCorners(999.dp),
-                        tonalElevation = 0.dp,
-                        shadowElevation = 0.dp,
+                        borderWidth = 0.dp,
                     ) {
                         Text(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -314,7 +309,7 @@ fun FullScreenSubtitles(
                                 if (isLocked) MarqueeR.string.marquee_fullscreen_landscape_locked_label
                                 else MarqueeR.string.marquee_fullscreen_follow_rotation
                             ),
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

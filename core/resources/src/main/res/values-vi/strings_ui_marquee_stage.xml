@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_marquee_material_neon">Neon</string>
+    <string name="ui_marquee_material_led">Ma trận LED</string>
+    <string name="ui_marquee_material_editorial">Biên tập</string>
+    <string name="ui_marquee_pure_mode">Chế độ thuần</string>
+    <string name="ui_marquee_exit_pure">Thoát chế độ thuần</string>
+    <string name="ui_marquee_pause">Tạm dừng chữ chạy</string>
+    <string name="ui_marquee_resume">Tiếp tục chữ chạy</string>
+    <string name="ui_marquee_mute">Tắt tiếng</string>
+    <string name="ui_marquee_unmute">Bật tiếng</string>
+    <string name="ui_marquee_test_light">Thử đèn</string>
+    <string name="ui_marquee_palette_label">Bảng màu cảm xúc</string>
+    <string name="ui_marquee_palette_aurora">Cực quang</string>
+    <string name="ui_marquee_palette_sakura">Hoa anh đào</string>
+    <string name="ui_marquee_palette_night">Đêm neon</string>
+    <string name="ui_marquee_custom_colors">Màu tùy chỉnh</string>
+    <string name="ui_marquee_text_color_short">Chữ</string>
+    <string name="ui_marquee_bg_color_short">Nền</string>
+    <string name="ui_marquee_gesture_hint">Chụm cỡ chữ · Vuốt tốc độ · Chạm tạm dừng</string>
+    <string name="ui_marquee_more_effects">Hiệu ứng &amp; chế độ phát</string>
+    <string name="ui_marquee_stage_desc">Sân khấu bảng đèn</string>
+    <string name="ui_marquee_mode_label">Chế độ phát</string>
+</resources>

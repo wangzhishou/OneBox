@@ -40,6 +40,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.ColorTools,
         is Screen.GradientMaker,
         is Screen.PdfTools,
+        is Screen.Marquee,
         Screen.Game2048,
         Screen.Minesweeper,
         Screen.Sudoku,
@@ -81,6 +82,7 @@ val Screen.locksPortraitOnCompact: Boolean
 val Screen.locksLandscapeOnCompact: Boolean
     get() = when (this) {
         Screen.NoiseGeneration -> true
+        is Screen.Marquee -> true
 
         else -> false
     }
