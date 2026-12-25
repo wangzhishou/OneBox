@@ -34,7 +34,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -147,6 +148,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.blessingwall.ui.BlessingStageProtocol
 import com.wanbaohe.engine.android.surface.GameSurface
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -256,9 +258,8 @@ private fun BlessingSanctuaryHome(
     val lastSpec = remember(uiState.lastSelectedType) {
         uiState.lastSelectedType?.let { BlessingThemeRegistry.specFor(it) }
     }
-    val gridState = rememberLazyGridState(
-        cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f),
-    )
+    val gridState = rememberLazyGridState()
+    val gridCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f) }
 
     BaseScreen(
         title = stringResource(R.string.blessing_wall_title),
@@ -274,6 +275,7 @@ private fun BlessingSanctuaryHome(
     ) {
         LazyVerticalGrid(
             state = gridState,
+            cacheWindow = gridCacheWindow,
             columns = GridCells.Adaptive(minSize = 152.dp),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -1143,11 +1145,11 @@ private fun BlessingPadSplitStage(
                         }
 
                         // 中部：2 列紧凑圣物切换廊
-                        val padGridState = rememberLazyGridState(
-                            cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f),
-                        )
+                        val padGridState = rememberLazyGridState()
+                        val padGridCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
                         LazyVerticalGrid(
                             state = padGridState,
+                            cacheWindow = padGridCacheWindow,
                             columns = GridCells.Fixed(2),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1274,6 +1276,7 @@ private fun BlessingInteractiveCanvas(
     modifier: Modifier = Modifier,
 ) {
     val type = spec.type
+    val is3DArtifact = remember(type) { BlessingStageProtocol.is3DArtifact(type) }
     val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) }
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -1379,38 +1382,72 @@ private fun BlessingInteractiveCanvas(
         Box(
             modifier = modifier
                 .onSizeChanged { stageSize = it }
-                .pointerInput(readOnly, type) {
-                    if (readOnly) return@pointerInput
+                .pointerInput(readOnly, type, is3DArtifact) {
+                    if (readOnly && !is3DArtifact) return@pointerInput
+                    val slopPx = viewConfiguration.touchSlop
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val w = stageSize.width.coerceAtLeast(1).toFloat()
                         val h = stageSize.height.coerceAtLeast(1).toFloat()
+                        val minDim = minOf(w, h).coerceAtLeast(1f)
                         val normX = (down.position.x / w).coerceIn(0.04f, 0.96f)
                         val normY = (down.position.y / h).coerceIn(0.08f, 0.92f)
 
                         var channeled = false
-                        val chargeJob = scope.launch {
-                            delay(240L)
-                            val startMs = android.os.SystemClock.uptimeMillis()
-                            val totalMs = 820L
-                            while (true) {
-                                val elapsed = android.os.SystemClock.uptimeMillis() - startMs
-                                val p = (elapsed.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)
-                                chargeProgress = p
-                                if (p >= 1f) {
-                                    channeled = true
-                                    fireBlessing(normX, normY, isChannel = true)
-                                    chargeProgress = 0f
-                                    break
+                        var dragged = false
+                        var totalDragX = 0f
+                        var totalDragY = 0f
+
+                        val chargeJob = if (!readOnly) {
+                            scope.launch {
+                                delay(240L)
+                                val startMs = android.os.SystemClock.uptimeMillis()
+                                val totalMs = 820L
+                                while (true) {
+                                    val elapsed = android.os.SystemClock.uptimeMillis() - startMs
+                                    val p = (elapsed.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)
+                                    chargeProgress = p
+                                    if (p >= 1f) {
+                                        channeled = true
+                                        fireBlessing(normX, normY, isChannel = true)
+                                        chargeProgress = 0f
+                                        break
+                                    }
+                                    delay(16L)
                                 }
-                                delay(16L)
+                            }
+                        } else {
+                            null
+                        }
+
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (change.changedToUpIgnoreConsumed()) {
+                                break
+                            }
+                            val delta = change.positionChange()
+                            if (delta.x != 0f || delta.y != 0f) {
+                                totalDragX += delta.x
+                                totalDragY += delta.y
+                                if (!dragged && (totalDragX * totalDragX + totalDragY * totalDragY) > slopPx * slopPx) {
+                                    dragged = true
+                                    chargeJob?.cancel()
+                                    chargeProgress = 0f
+                                }
+                                if (dragged && is3DArtifact) {
+                                    change.consume()
+                                    component.orbitStage(
+                                        deltaYawRad = (delta.x / minDim) * 4.4f,
+                                        deltaPitchRad = (delta.y / minDim) * 2.4f,
+                                    )
+                                }
                             }
                         }
 
-                        val up = waitForUpOrCancellation()
-                        chargeJob.cancel()
+                        chargeJob?.cancel()
                         chargeProgress = 0f
-                        if (up != null && !channeled) {
+                        if (!dragged && !channeled && !readOnly) {
                             fireBlessing(normX, normY, isChannel = false)
                         }
                     }
@@ -1456,8 +1493,8 @@ private fun BlessingInteractiveCanvas(
                 )
             }
 
-            // Layer 2b: 精修矢量圣物主体（与 GLES 舞台协同，跳过冗余扁平底晕）
-            if (renderer != null) {
+            // Layer 2b: 人物主题（观音/财神/天使/丘比特）走精修矢量主体；8 枚器物主题由 GLES 3.0 3D SDF 直接立体渲染
+            if (!is3DArtifact && renderer != null) {
                 CompositionLocalProvider(LocalBlessingUseGlBackdrop provides true) {
                     BlessingArtworkCanvas(
                         renderer = renderer,

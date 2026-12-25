@@ -13,9 +13,10 @@ namespace onebox::blessing {
 namespace {
 
 constexpr float kTwoPi = 6.28318530718F;
+constexpr float kDefaultPitchRad = 0.18F;
 
 enum class BlessingCommand : std::uint32_t {
-    // int32 archetype (0..3), float[3] accentRgb
+    // int32 archetype (0..3), float[3] accentRgb, optional int32 artifactId (-1..7)
     SetArchetype = 300,
     // float[13]: primary(3), secondary(3), tertiary(3), surface(3), isDark
     SetTheme = 301,
@@ -25,6 +26,8 @@ enum class BlessingCommand : std::uint32_t {
     TriggerRipple = 303,
     // float[2]: staticMode(0/1), paused(0/1)
     SetPlayback = 304,
+    // float[2]: deltaYawRad, deltaPitchRad (touch orbit drag)
+    OrbitDelta = 305,
 };
 
 struct Rgb {
@@ -80,6 +83,17 @@ struct BlessingState {
     int archetype = 0;
     int prevArchetype = 0;
     float archetypeBlend = 1.0F;
+
+    // 3D Artifact state (-1 = 2D figure theme, 0..7 = pure-code 3D SDF vessel)
+    int artifactId = -1;
+    float yawRad = 0.0F;
+    float yawVelocity = 0.0F;
+    float pitchRad = kDefaultPitchRad;
+    float pitchVelocity = 0.0F;
+    float orbitCooldown = 0.0F;
+    float tapElapsed = -1.0F;
+    float tapDuration = 0.65F;
+    float squash = 0.0F;
 
     float heroCenterX = 0.50F;
     float heroCenterY = 0.56F;
@@ -159,6 +173,14 @@ void spawnRipple(BlessingState& st, float nx, float ny, float strength) {
     st.nextRipple = (st.nextRipple + 1) % Blessing3DScene::kMaxRipples;
     st.pulseGlow = std::min(1.0F, st.pulseGlow + 0.55F * r.strength);
 
+    // Trigger 3D artifact tap timeline & tactile yaw nudge
+    st.tapElapsed = 0.0F;
+    st.tapDuration = (st.artifactId == 0) ? 0.38F : 0.72F;
+    if (st.artifactId >= 0) {
+        const float offCenter = (r.x - 0.5F);
+        st.yawVelocity += std::clamp(offCenter * 2.2F, -1.1F, 1.1F) * r.strength;
+    }
+
     for (auto& p : st.particles) {
         const float dx = p.x - r.x;
         const float dy = p.y - r.y;
@@ -177,6 +199,13 @@ void syncSceneData(const BlessingState& st, Blessing3DScene& scene) {
     scene.archetype = st.archetype;
     scene.prevArchetype = st.prevArchetype;
     scene.archetypeBlend = st.archetypeBlend;
+    scene.artifactId = st.artifactId;
+    scene.yawRad = st.yawRad;
+    scene.pitchRad = st.pitchRad;
+    scene.tapProgress = (st.tapElapsed >= 0.0F && st.tapDuration > 0.01F)
+        ? std::clamp(st.tapElapsed / st.tapDuration, 0.0F, 1.0F)
+        : 0.0F;
+    scene.squash = st.squash;
     scene.heroCenterX = st.heroCenterX;
     scene.heroCenterY = st.heroCenterY;
     scene.heroRadius = st.heroRadius;
@@ -268,6 +297,50 @@ public:
                 st.archetypeBlend = std::min(1.0F, st.archetypeBlend + stepDt * 2.4F);
             }
 
+            // 3D Artifact tap animation + spring squash + silky orbit physics
+            bool tapActive = false;
+            if (st.tapElapsed >= 0.0F) {
+                st.tapElapsed += stepDt;
+                if (st.tapElapsed >= st.tapDuration) {
+                    st.tapElapsed = -1.0F;
+                    st.squash = 0.0F;
+                } else {
+                    tapActive = true;
+                    const float p = st.tapElapsed / st.tapDuration;
+                    // Woodblock hits at p=0.22; other vessels bounce right on tap
+                    const float impactStart = (st.artifactId == 0) ? 0.20F : 0.02F;
+                    if (p > impactStart) {
+                        const float t = (p - impactStart) / (1.0F - impactStart);
+                        st.squash = -std::sin(t * 6.2831853F) * (1.0F - t) * (1.0F - t) * 0.11F;
+                    } else {
+                        st.squash = 0.0F;
+                    }
+                }
+            } else {
+                st.squash *= std::exp(-stepDt * 14.0F);
+            }
+
+            if (st.artifactId >= 0) {
+                if (st.orbitCooldown > 0.0F) {
+                    st.orbitCooldown = std::max(0.0F, st.orbitCooldown - stepDt);
+                }
+                st.yawRad += st.yawVelocity * stepDt;
+                st.yawVelocity *= std::exp(-stepDt * 4.2F);
+                // Gentle idle turntable sway when not dragging
+                if (st.orbitCooldown <= 0.0F && std::abs(st.yawVelocity) < 0.08F && !st.staticMode) {
+                    const float targetYaw = std::sin(st.time * 0.65F) * 0.18F;
+                    // Shortest angular pull back toward hero front pose
+                    float diff = std::fmod(targetYaw - st.yawRad + 3.14159265F, kTwoPi);
+                    if (diff < 0.0F) diff += kTwoPi;
+                    diff -= 3.14159265F;
+                    st.yawRad += diff * (1.0F - std::exp(-stepDt * 1.6F));
+                }
+                if (st.orbitCooldown <= 0.0F) {
+                    st.pitchRad += (kDefaultPitchRad - st.pitchRad) * (1.0F - std::exp(-stepDt * 2.8F));
+                }
+                st.pitchRad = std::clamp(st.pitchRad, -0.45F, 0.56F);
+            }
+
             st.primary = mixRgb(st.primary, st.targetPrimary, smoothTheme);
             st.secondary = mixRgb(st.secondary, st.targetSecondary, smoothTheme);
             st.tertiary = mixRgb(st.tertiary, st.targetTertiary, smoothTheme);
@@ -318,8 +391,10 @@ public:
                 }
             }
 
-            // 自适应帧率：静置缓漂 30fps 保续航，敲击/蓄力/切殿 60fps 丝滑响应
             const bool highMotion = hasActiveRipple
+                || tapActive
+                || st.orbitCooldown > 0.0F
+                || std::abs(st.yawVelocity) > 0.05F
                 || st.archetypeBlend < 0.99F
                 || st.chargeLevel > 0.01F
                 || st.pulseGlow > 0.02F;
@@ -383,6 +458,15 @@ public:
                 if (size < 16) return;
                 const int nextArch = std::clamp(readInt(0), 0, 3);
                 st.targetAccent = {readFloat(4), readFloat(8), readFloat(12)};
+                const int nextArtifact = (size >= 20) ? std::clamp(readInt(16), -1, 7) : -1;
+                if (nextArtifact != st.artifactId) {
+                    st.artifactId = nextArtifact;
+                    st.yawRad = -0.32F; // Gentle hero entrance sweep
+                    st.yawVelocity = 0.75F;
+                    st.pitchRad = kDefaultPitchRad;
+                    st.tapElapsed = -1.0F;
+                    st.squash = 0.0F;
+                }
                 if (nextArch != st.archetype) {
                     st.prevArchetype = st.archetype;
                     st.archetype = nextArch;
@@ -437,6 +521,18 @@ public:
                 if (size < 8) return;
                 st.staticMode = readFloat(0) > 0.5F;
                 st.paused = readFloat(4) > 0.5F;
+                st.staticFrameRendered = false;
+                context.idle = st.paused;
+                break;
+            }
+            case BlessingCommand::OrbitDelta: {
+                if (size < 8 || st.artifactId < 0) return;
+                const float dYaw = std::clamp(readFloat(0), -0.6F, 0.6F);
+                const float dPitch = std::clamp(readFloat(4), -0.4F, 0.4F);
+                st.yawRad += dYaw;
+                st.yawVelocity = dYaw * 16.0F;
+                st.pitchRad = std::clamp(st.pitchRad + dPitch, -0.45F, 0.56F);
+                st.orbitCooldown = 2.6F;
                 st.staticFrameRendered = false;
                 context.idle = st.paused;
                 break;

@@ -236,6 +236,10 @@ class BlessingWallComponent @AssistedInject internal constructor(
         stageController?.let { BlessingStageProtocol.triggerRipple(it, normX, normYFromBottom, strength) }
     }
 
+    fun orbitStage(deltaYawRad: Float, deltaPitchRad: Float) {
+        stageController?.let { BlessingStageProtocol.sendOrbitDelta(it, deltaYawRad, deltaPitchRad) }
+    }
+
     /** 分享专属祈福签，并记录活动日志。 */
     fun sharePosterBitmap(
         type: BlessingType,

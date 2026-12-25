@@ -145,11 +145,11 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
                     )
                 }
             } else {
-                val listState = rememberLazyListState(
-                    cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f),
-                )
+                val listState = rememberLazyListState()
+                val listCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f) }
                 LazyColumn(
                     state = listState,
+                    cacheWindow = listCacheWindow,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = horizontalPad,
@@ -218,11 +218,11 @@ private fun RecordJournalList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState(
-        cacheWindow = LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f),
-    )
+    val listState = rememberLazyListState()
+    val listCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f) }
     LazyColumn(
         state = listState,
+        cacheWindow = listCacheWindow,
         modifier = modifier,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
