@@ -46,9 +46,16 @@ import com.wanbaohe.poem.R
 import com.wanbaohe.poem.model.Poem
 import com.wanbaohe.poem.model.PoemDisplayMode
 import com.wanbaohe.poem.model.PoemMoodAnalyzer
+import com.wanbaohe.poem.model.PoemProsodyAnalyzer
+import com.wanbaohe.poem.model.PoemSealConfig
+import com.wanbaohe.poem.model.PoemSealInk
+import com.wanbaohe.poem.model.PoemSealShape
 import com.wanbaohe.poem.model.PoemStarterCatalog
 import com.wanbaohe.poem.model.PoemStudyTab
+import com.wanbaohe.poem.model.ProsodyTone
 import com.wanbaohe.poem.model.isPinyinAligned
+import com.wanbaohe.poem.screen.splitPoemSegments
+import com.wanbaohe.poem.service.PoemGameEngine
 import com.wanbaohe.poem.service.PoemInsightService
 import com.wanbaohe.poem.service.PoemOfflineState
 import com.wanbaohe.poem.service.PoemService
@@ -60,6 +67,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -76,6 +84,7 @@ class PoemComponent @AssistedInject internal constructor(
     @ApplicationContext private val appContext: Context,
     private val poemService: PoemService,
     private val insightService: PoemInsightService,
+    val gameEngine: PoemGameEngine,
     private val ttsService: TTSService,
     private val networkAudioPlayer: NetworkAudioPlayer,
     private val shareProvider: ImageShareProvider<Bitmap>,
@@ -93,6 +102,15 @@ class PoemComponent @AssistedInject internal constructor(
             staticBackdrop = prefs.decodeBool(KEY_STATIC_BACKDROP, false),
             customFontPath = prefs.decodeString(KEY_CUSTOM_FONT_PATH)?.takeIf { it.isNotBlank() },
             customFontName = prefs.decodeString(KEY_CUSTOM_FONT_NAME)?.takeIf { it.isNotBlank() },
+            prosodyGuqinEnabled = prefs.decodeBool(KEY_PROSODY_GUQIN, false),
+            sealConfig = PoemSealConfig(
+                customText = prefs.decodeString(KEY_SEAL_TEXT).orEmpty(),
+                shape = PoemSealShape.fromKey(prefs.decodeString(KEY_SEAL_SHAPE)),
+                ink = PoemSealInk.fromKey(prefs.decodeString(KEY_SEAL_INK)),
+                preferSolidWhenFavorited = prefs.decodeBool(KEY_SEAL_SOLID, true),
+            ),
+            bestFeihuaStreak = prefs.decodeInt(KEY_BEST_FEIHUA, 0),
+            bestMosaicStreak = prefs.decodeInt(KEY_BEST_MOSAIC, 0),
         )
     )
     val uiState = _uiState.asStateFlow()
@@ -115,6 +133,7 @@ class PoemComponent @AssistedInject internal constructor(
     init {
         lifecycle.doOnDestroy {
             stopRecite()
+            stopAutoStrum()
             engineController.close()
         }
 
@@ -175,6 +194,9 @@ class PoemComponent @AssistedInject internal constructor(
                     lastSyncedPoemId = poem.id
                     PoemStageProtocol.sendMood(engineController, nextMood, playChime = shouldChime)
                 }
+                if (poemChanged) {
+                    stopAutoStrum()
+                }
                 _uiState.update { state ->
                     state.copy(
                         poem = poem,
@@ -182,6 +204,7 @@ class PoemComponent @AssistedInject internal constructor(
                         isLoading = false,
                         revealedVeilKeys = if (poemChanged) emptySet() else state.revealedVeilKeys,
                         focusedLineIndex = if (poemChanged) null else state.focusedLineIndex,
+                        activeGuqinCharKey = if (poemChanged) null else state.activeGuqinCharKey,
                     )
                 }
                 maybeGeneratePinyin(poem)
@@ -315,6 +338,142 @@ class PoemComponent @AssistedInject internal constructor(
 
     fun setZenFullscreen(enabled: Boolean) {
         _uiState.update { it.copy(zenFullscreen = enabled) }
+    }
+
+    // ── 平仄格律 & 抚琴弹诗 ──────────────────────────────
+
+    private var autoStrumJob: Job? = null
+    private var clearHighlightJob: Job? = null
+
+    fun toggleProsodyGuqin() {
+        val next = !_uiState.value.prosodyGuqinEnabled
+        prefs.encode(KEY_PROSODY_GUQIN, next)
+        if (!next) stopAutoStrum()
+        _uiState.update { it.copy(prosodyGuqinEnabled = next, activeGuqinCharKey = null) }
+    }
+
+    fun pluckPoemChar(
+        charKey: String,
+        normX: Float,
+        normYFromBottom: Float,
+        pitchIndex: Int,
+        isPing: Boolean,
+        isRhyme: Boolean,
+    ) {
+        PoemStageProtocol.playGuqinNote(
+            controller = engineController,
+            normX = normX,
+            normYFromBottom = normYFromBottom,
+            pitchIndex = pitchIndex,
+            isPing = isPing,
+            isRhyme = isRhyme,
+        )
+        _uiState.update { it.copy(activeGuqinCharKey = charKey) }
+        clearHighlightJob?.cancel()
+        clearHighlightJob = componentScope.launch {
+            delay(520L)
+            _uiState.update { state ->
+                if (state.activeGuqinCharKey == charKey) state.copy(activeGuqinCharKey = null) else state
+            }
+        }
+    }
+
+    fun playGameGuqinNote(pitchIndex: Int, isPing: Boolean, isRhyme: Boolean) {
+        PoemStageProtocol.playGuqinNote(
+            controller = engineController,
+            normX = 0.25f + (pitchIndex % 6) * 0.10f,
+            normYFromBottom = 0.45f,
+            pitchIndex = pitchIndex,
+            isPing = isPing,
+            isRhyme = isRhyme,
+        )
+    }
+
+    fun toggleAutoStrum() {
+        if (_uiState.value.isAutoStrumming) {
+            stopAutoStrum()
+            return
+        }
+        val poem = _uiState.value.poem ?: return
+        val segments = splitPoemSegments(poem)
+        if (segments.isEmpty()) return
+        val prosodyGrid = PoemProsodyAnalyzer.analyze(
+            lineChars = segments.map { seg -> seg.cells.map { it.char } },
+            linePinyins = segments.map { it.pinyinTokens },
+        )
+        if (!_uiState.value.prosodyGuqinEnabled) {
+            prefs.encode(KEY_PROSODY_GUQIN, true)
+            _uiState.update { it.copy(prosodyGuqinEnabled = true) }
+        }
+        autoStrumJob?.cancel()
+        autoStrumJob = componentScope.launch {
+            _uiState.update { it.copy(isAutoStrumming = true) }
+            try {
+                segments.forEachIndexed { segIdx, seg ->
+                    val lineProsody = prosodyGrid.getOrNull(segIdx).orEmpty()
+                    seg.cells.indices.forEach { charIdx ->
+                        val p = lineProsody.getOrNull(charIdx) ?: return@forEach
+                        val key = "$segIdx:$charIdx"
+                        val normX = 0.24f + (charIdx.toFloat() / seg.cells.size.coerceAtLeast(1)) * 0.52f
+                        val normY = (0.72f - (segIdx.toFloat() / segments.size.coerceAtLeast(1)) * 0.36f).coerceIn(0.25f, 0.80f)
+                        PoemStageProtocol.playGuqinNote(
+                            controller = engineController,
+                            normX = normX,
+                            normYFromBottom = normY,
+                            pitchIndex = p.pitchIndex,
+                            isPing = p.tone == ProsodyTone.PING,
+                            isRhyme = p.isRhyme,
+                        )
+                        _uiState.update { it.copy(activeGuqinCharKey = key) }
+                        val stepMs = when {
+                            p.isRhyme -> 640L
+                            p.tone == ProsodyTone.PING -> 430L
+                            else -> 320L
+                        }
+                        delay(stepMs)
+                    }
+                    delay(260L)
+                }
+            } finally {
+                _uiState.update { it.copy(isAutoStrumming = false, activeGuqinCharKey = null) }
+            }
+        }
+    }
+
+    fun stopAutoStrum() {
+        autoStrumJob?.cancel()
+        autoStrumJob = null
+        _uiState.update { it.copy(isAutoStrumming = false, activeGuqinCharKey = null) }
+    }
+
+    // ── 私人闲章与游乐场记录 ──────────────────────────────
+
+    fun saveSealConfig(config: PoemSealConfig) {
+        prefs.encode(KEY_SEAL_TEXT, config.customText)
+        prefs.encode(KEY_SEAL_SHAPE, config.shape.storageKey)
+        prefs.encode(KEY_SEAL_INK, config.ink.storageKey)
+        prefs.encode(KEY_SEAL_SOLID, config.preferSolidWhenFavorited)
+        _uiState.update { it.copy(sealConfig = config) }
+        PoemStageProtocol.triggerSealStamp(engineController, 0.5f, 0.45f, true)
+    }
+
+    fun updateBestFeihuaStreak(streak: Int) {
+        if (streak <= _uiState.value.bestFeihuaStreak) return
+        prefs.encode(KEY_BEST_FEIHUA, streak)
+        _uiState.update { it.copy(bestFeihuaStreak = streak) }
+    }
+
+    fun updateBestMosaicStreak(streak: Int) {
+        if (streak <= _uiState.value.bestMosaicStreak) return
+        prefs.encode(KEY_BEST_MOSAIC, streak)
+        _uiState.update { it.copy(bestMosaicStreak = streak) }
+    }
+
+    fun openPoemById(id: Long) {
+        componentScope.launch(ioDispatcher) {
+            val resolved = poemService.getOrResolvePoem(id) ?: return@launch
+            selectPoem(resolved.id)
+        }
     }
 
     // ── 收藏落印（主页直接支持） ────────────────────────
@@ -719,6 +878,13 @@ class PoemComponent @AssistedInject internal constructor(
         private const val KEY_STATIC_BACKDROP = "poem_static_backdrop"
         private const val KEY_CUSTOM_FONT_PATH = "poem_custom_font_path"
         private const val KEY_CUSTOM_FONT_NAME = "poem_custom_font_name"
+        private const val KEY_PROSODY_GUQIN = "poem_prosody_guqin"
+        private const val KEY_SEAL_TEXT = "poem_seal_text"
+        private const val KEY_SEAL_SHAPE = "poem_seal_shape"
+        private const val KEY_SEAL_INK = "poem_seal_ink"
+        private const val KEY_SEAL_SOLID = "poem_seal_solid"
+        private const val KEY_BEST_FEIHUA = "poem_best_feihua"
+        private const val KEY_BEST_MOSAIC = "poem_best_mosaic"
     }
 
     @AssistedFactory

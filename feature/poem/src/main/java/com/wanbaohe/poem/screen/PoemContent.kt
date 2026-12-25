@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -88,9 +89,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavoriteFilled
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.wanbaohe.base.ui.StreamingMarkdownContent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
@@ -106,10 +109,16 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.text.ReasoningCollapseSection
 import com.wanbaohe.poem.R
 import com.wanbaohe.poem.component.PoemUiState
+import com.wanbaohe.poem.model.CharProsody
 import com.wanbaohe.poem.model.Poem
 import com.wanbaohe.poem.model.PoemDisplayMode
 import com.wanbaohe.poem.model.PoemMoodAnalyzer
+import com.wanbaohe.poem.model.PoemProsodyAnalyzer
+import com.wanbaohe.poem.model.PoemSealConfig
+import com.wanbaohe.poem.model.PoemSealInk
+import com.wanbaohe.poem.model.PoemSealShape
 import com.wanbaohe.poem.model.PoemStudyTab
+import com.wanbaohe.poem.model.ProsodyTone
 import com.wanbaohe.poem.model.dynastySealText
 import com.wanbaohe.poem.model.isPinyinAligned
 import com.wanbaohe.poem.model.parsePinyinLines
@@ -185,29 +194,45 @@ internal fun rememberPoemReadingFontFamily(customFontPath: String?): FontFamily 
     }
 }
 
-/** 朱砂印章语义色：衍生自当前主题 error + tertiary，深浅色自适应且不违和 */
+/** 印章语义色：支持朱砂/石青/墨玉三色，衍生自当前主题，深浅色自适应 */
 @Composable
-internal fun poemSealColor(): Color {
+internal fun poemSealColor(ink: PoemSealInk = PoemSealInk.CINNABAR): Color {
     val scheme = MaterialTheme.colorScheme
     val isDark = scheme.surface.luminance() < 0.5f
-    val base = lerp(scheme.error, scheme.tertiary, 0.28f)
-    return if (isDark) lerp(base, Color(0xFFE86A5A), 0.35f) else lerp(base, Color(0xFFB73A2E), 0.45f)
+    return when (ink) {
+        PoemSealInk.CINNABAR -> {
+            val base = lerp(scheme.error, scheme.tertiary, 0.28f)
+            if (isDark) lerp(base, Color(0xFFE86A5A), 0.35f) else lerp(base, Color(0xFFB73A2E), 0.45f)
+        }
+        PoemSealInk.MINERAL_BLUE -> {
+            val target = if (isDark) Color(0xFF6BA6D9) else Color(0xFF28587B)
+            lerp(scheme.primary, target, 0.42f)
+        }
+        PoemSealInk.INK_JADE -> {
+            val target = if (isDark) Color(0xFF7FA89A) else Color(0xFF3A5C52)
+            lerp(scheme.secondary, target, 0.42f)
+        }
+    }
 }
 
 /**
  * 动态程序化朱文/白文小印（纯矢量 Canvas 绘制，0 贴图体积）：
- * - 未收藏：朱文空心印（印框 + 朱红篆意字）
- * - 已收藏：白文实心朱砂印（实红印泥 + 素白字）带微弹性落印动画
+ * - 支持 1~4 字闲章（1 字方印 / 2 字竖排 / 3~4 字传统右起二乘二田格）
+ * - 支持方印/椭圆印形、朱砂/石青/墨玉印泥，单击收藏落印、长按开启私人闲章工坊
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun PoemCinnabarSeal(
     text: String,
     filled: Boolean,
     modifier: Modifier = Modifier,
+    sealConfig: PoemSealConfig = PoemSealConfig(),
     size: Dp = 24.dp,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    val sealRed = poemSealColor()
+    val sealTint = poemSealColor(sealConfig.ink)
+    val isSolid = filled && sealConfig.preferSolidWhenFavorited
     val scale by animateFloatAsState(
         targetValue = if (filled) 1.06f else 1f,
         animationSpec = spring(
@@ -217,14 +242,26 @@ internal fun PoemCinnabarSeal(
         label = "sealScale",
     )
     val bgColor by animateColorAsState(
-        targetValue = if (filled) sealRed else Color.Transparent,
+        targetValue = if (isSolid) sealTint else Color.Transparent,
         label = "sealBg",
     )
-    val inkColor = if (filled) Color(0xFFFDF8F4) else sealRed
-    val clickMod = if (onClick != null) {
+    val inkColor = if (isSolid) Color(0xFFFDF8F4) else sealTint
+    val chars = text.take(4)
+    val isGrid4 = chars.length >= 3
+    val sealW = if (isGrid4) size * 1.24f else size
+    val sealH = when {
+        isGrid4 -> size * 1.24f
+        chars.length == 2 -> size * 1.42f
+        else -> size
+    }
+    val clipShape = if (sealConfig.shape == PoemSealShape.OVAL) RoundedCornerShape(50) else RoundedCornerShape(4.dp)
+    val clickMod = if (onClick != null || onLongClick != null) {
         Modifier
-            .clip(RoundedCornerShape(4.dp))
-            .combinedClickable(onClick = onClick)
+            .clip(clipShape)
+            .combinedClickable(
+                onClick = { onClick?.invoke() },
+                onLongClick = onLongClick,
+            )
     } else {
         Modifier
     }
@@ -236,35 +273,64 @@ internal fun PoemCinnabarSeal(
                 scaleY = scale
             }
             .then(clickMod)
-            .size(width = size, height = if (text.length > 1) size * 1.38f else size),
+            .size(width = sealW, height = sealH),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val radius = 3.5.dp.toPx()
             val strokeW = 1.25.dp.toPx()
-            if (filled) {
-                drawRoundRect(
-                    color = bgColor,
-                    cornerRadius = CornerRadius(radius, radius),
-                )
+            if (sealConfig.shape == PoemSealShape.OVAL) {
+                if (isSolid) {
+                    drawOval(color = bgColor)
+                } else {
+                    drawOval(color = sealTint.copy(alpha = 0.85f), style = Stroke(width = strokeW))
+                }
             } else {
-                drawRoundRect(
-                    color = sealRed.copy(alpha = 0.85f),
-                    cornerRadius = CornerRadius(radius, radius),
-                    style = Stroke(width = strokeW),
-                )
+                if (isSolid) {
+                    drawRoundRect(
+                        color = bgColor,
+                        cornerRadius = CornerRadius(radius, radius),
+                    )
+                } else {
+                    drawRoundRect(
+                        color = sealTint.copy(alpha = 0.85f),
+                        cornerRadius = CornerRadius(radius, radius),
+                        style = Stroke(width = strokeW),
+                    )
+                }
             }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            text.take(2).forEach { ch ->
-                Text(
-                    text = ch.toString(),
-                    color = inkColor,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = if (text.length > 1) 10.sp else 12.sp,
-                    lineHeight = if (text.length > 1) 11.sp else 13.sp,
-                )
+        if (isGrid4) {
+            val topRight = chars.getOrNull(0)?.toString().orEmpty()
+            val botRight = chars.getOrNull(1)?.toString().orEmpty()
+            val topLeft = chars.getOrNull(2)?.toString().orEmpty()
+            val botLeft = chars.getOrNull(3)?.toString().orEmpty()
+            val cellSp = (size.value * 0.36f).coerceIn(8f, 15f).sp
+            val lineSp = (size.value * 0.42f).coerceIn(9f, 17f).sp
+            Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = topLeft, color = inkColor, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = cellSp, lineHeight = lineSp)
+                    Text(text = botLeft, color = inkColor, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = cellSp, lineHeight = lineSp)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = topRight, color = inkColor, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = cellSp, lineHeight = lineSp)
+                    Text(text = botRight, color = inkColor, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = cellSp, lineHeight = lineSp)
+                }
+            }
+        } else {
+            val charSp = (size.value * if (chars.length == 2) 0.42f else 0.50f).coerceIn(9f, 20f).sp
+            val lineSp = (size.value * if (chars.length == 2) 0.48f else 0.54f).coerceIn(10f, 22f).sp
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                chars.forEach { ch ->
+                    Text(
+                        text = ch.toString(),
+                        color = inkColor,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = charSp,
+                        lineHeight = lineSp,
+                    )
+                }
             }
         }
     }
@@ -284,6 +350,14 @@ internal fun PoemEditorialCanvas(
     revealedVeilKeys: Set<String>,
     focusedLineIndex: Int?,
     isWideStage: Boolean,
+    sealConfig: PoemSealConfig = PoemSealConfig(),
+    prosodyGuqinEnabled: Boolean = false,
+    activeGuqinCharKey: String? = null,
+    isAutoStrumming: Boolean = false,
+    onPluckChar: (charKey: String, normX: Float, normYFromBottom: Float, prosody: CharProsody) -> Unit = { _, _, _, _ -> },
+    onToggleAutoStrum: () -> Unit = {},
+    onOpenSealWorkshop: () -> Unit = {},
+    onOpenCalligraphyChar: (Int) -> Unit = {},
     onRevealVeil: (String) -> Unit,
     onRevealAllVeils: (Set<String>) -> Unit,
     onToggleFocusLine: (Int) -> Unit,
@@ -292,7 +366,19 @@ internal fun PoemEditorialCanvas(
 ) {
     val segments = remember(poem.id, poem.content, poem.pinyin) { splitPoemSegments(poem) }
     val titleParts = remember(poem.title) { poem.parseTitleParts() }
-    val sealText = remember(poem.dynasty) { poem.dynastySealText() }
+    val sealText = remember(poem.dynasty, sealConfig) {
+        sealConfig.resolveDisplayText(poem.dynastySealText())
+    }
+    val prosodyGrid = remember(poem.id, segments, prosodyGuqinEnabled) {
+        if (prosodyGuqinEnabled) {
+            PoemProsodyAnalyzer.analyze(
+                lineChars = segments.map { seg -> seg.cells.map { it.char } },
+                linePinyins = segments.map { it.pinyinTokens },
+            )
+        } else {
+            emptyList()
+        }
+    }
     val allVeilKeys = remember(poem.id, segments) {
         buildSet {
             segments.forEachIndexed { idx, _ ->
@@ -306,14 +392,19 @@ internal fun PoemEditorialCanvas(
             poem = poem,
             titleParts = titleParts,
             sealText = sealText,
+            sealConfig = sealConfig,
             segments = segments,
             fontFamily = fontFamily,
             memoryVeilEnabled = memoryVeilEnabled,
             revealedVeilKeys = revealedVeilKeys,
             focusedLineIndex = focusedLineIndex,
+            prosodyGuqinEnabled = prosodyGuqinEnabled,
+            isAutoStrumming = isAutoStrumming,
+            onToggleAutoStrum = onToggleAutoStrum,
             onRevealVeil = onRevealVeil,
             onToggleFocusLine = onToggleFocusLine,
             onToggleFavorite = onToggleFavorite,
+            onOpenSealWorkshop = onOpenSealWorkshop,
             modifier = modifier,
         )
         return
@@ -377,7 +468,7 @@ internal fun PoemEditorialCanvas(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 3. 作者 · 朝代 + 朱文/白文小印（点击印章亦可落印收藏）
+        // 3. 作者 · 朝代 + 私人闲章（单击收藏落印，长按定制印章）
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -395,8 +486,10 @@ internal fun PoemEditorialCanvas(
             PoemCinnabarSeal(
                 text = sealText,
                 filled = poem.isFavorite,
+                sealConfig = sealConfig,
                 size = 22.dp,
                 onClick = onToggleFavorite,
+                onLongClick = onOpenSealWorkshop,
             )
             if (poem.type.isNotBlank()) {
                 Text(
@@ -408,16 +501,41 @@ internal fun PoemEditorialCanvas(
             PoemInkHairline(width = 18.dp)
         }
 
-        Spacer(modifier = Modifier.height(if (isWideStage) 30.dp else 24.dp))
+        // 平仄抚琴状态与一键弹诗控制条（清赏含平仄图例，习字/长卷同样保留自动弹诗入口）
+        AnimatedVisibility(
+            visible = prosodyGuqinEnabled,
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            Row(
+                modifier = Modifier.padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (displayMode == PoemDisplayMode.EDITORIAL) {
+                    ProsodyLegendBadge()
+                }
+                GuqinAutoStrumPill(
+                    isAutoStrumming = isAutoStrumming,
+                    onToggleAutoStrum = onToggleAutoStrum,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(if (isWideStage) 28.dp else 22.dp))
 
         // 4. 诗句正文：清赏模式 vs 升级版米字格习字模式
         when (displayMode) {
             PoemDisplayMode.EDITORIAL -> PoemEditorialVerses(
                 segments = segments,
+                prosodyGrid = prosodyGrid,
+                prosodyGuqinEnabled = prosodyGuqinEnabled,
+                activeGuqinCharKey = activeGuqinCharKey,
                 fontFamily = fontFamily,
                 memoryVeilEnabled = memoryVeilEnabled,
                 revealedVeilKeys = revealedVeilKeys,
                 focusedLineIndex = focusedLineIndex,
+                onPluckChar = onPluckChar,
                 onRevealVeil = onRevealVeil,
                 onToggleFocusLine = onToggleFocusLine,
             )
@@ -428,6 +546,7 @@ internal fun PoemEditorialCanvas(
                 memoryVeilEnabled = memoryVeilEnabled,
                 revealedVeilKeys = revealedVeilKeys,
                 onRevealVeil = onRevealVeil,
+                onOpenCalligraphyChar = onOpenCalligraphyChar,
             )
 
             PoemDisplayMode.VERTICAL_SCROLL -> Unit
@@ -447,6 +566,104 @@ internal fun PoemEditorialCanvas(
                     text = stringResource(R.string.poem_veil_reveal_all),
                     style = MaterialTheme.typography.labelMedium,
                 )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun GuqinAutoStrumPill(
+    isAutoStrumming: Boolean,
+    onToggleAutoStrum: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    GlassSurface(
+        style = GlassStyle.Thin,
+        borderWidth = 0.dp,
+        color = if (isAutoStrumming) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+        shape = RoundedCornerShape(50),
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .combinedClickable(onClick = onToggleAutoStrum),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = if (isAutoStrumming) Icons.Outlined.LineStop else Icons.Outlined.LinePlay,
+                contentDescription = null,
+                tint = if (isAutoStrumming) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                modifier = Modifier.size(13.dp),
+            )
+            Text(
+                text = stringResource(
+                    if (isAutoStrumming) R.string.poem_guqin_strum_stop else R.string.poem_guqin_strum_play
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isAutoStrumming) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProsodyLegendBadge() {
+    val sealRed = poemSealColor()
+    val toneColor = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            ProsodyToneDot(tone = ProsodyTone.PING, isRhyme = false, sealColor = sealRed, baseColor = toneColor)
+            Text(text = stringResource(R.string.poem_prosody_ping), style = MaterialTheme.typography.labelSmall, color = toneColor)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            ProsodyToneDot(tone = ProsodyTone.ZE, isRhyme = false, sealColor = sealRed, baseColor = toneColor)
+            Text(text = stringResource(R.string.poem_prosody_ze), style = MaterialTheme.typography.labelSmall, color = toneColor)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            ProsodyToneDot(tone = ProsodyTone.PING, isRhyme = true, sealColor = sealRed, baseColor = toneColor)
+            Text(text = stringResource(R.string.poem_prosody_rhyme), style = MaterialTheme.typography.labelSmall, color = sealRed)
+        }
+    }
+}
+
+@Composable
+private fun ProsodyToneDot(
+    tone: ProsodyTone,
+    isRhyme: Boolean,
+    sealColor: Color,
+    baseColor: Color,
+) {
+    Canvas(modifier = Modifier.size(8.dp)) {
+        val r = size.minDimension * 0.36f
+        val tint = if (isRhyme) sealColor else baseColor
+        when {
+            isRhyme -> {
+                drawCircle(color = sealColor, radius = r, style = Stroke(width = 1.2.dp.toPx()))
+                drawCircle(color = sealColor, radius = r * 0.42f)
+            }
+            tone == ProsodyTone.PING -> {
+                drawCircle(color = tint.copy(alpha = 0.85f), radius = r, style = Stroke(width = 1.1.dp.toPx()))
+            }
+            else -> {
+                drawCircle(color = tint.copy(alpha = 0.85f), radius = r)
             }
         }
     }
@@ -476,15 +693,21 @@ private fun PoemInkHairline(width: Dp) {
 @Composable
 private fun PoemEditorialVerses(
     segments: List<VerseSegment>,
+    prosodyGrid: List<List<CharProsody>>,
+    prosodyGuqinEnabled: Boolean,
+    activeGuqinCharKey: String?,
     fontFamily: FontFamily,
     memoryVeilEnabled: Boolean,
     revealedVeilKeys: Set<String>,
     focusedLineIndex: Int?,
+    onPluckChar: (String, Float, Float, CharProsody) -> Unit,
     onRevealVeil: (String) -> Unit,
     onToggleFocusLine: (Int) -> Unit,
 ) {
     val context = LocalContext.current
     val copiedMsg = stringResource(R.string.poem_verse_copied)
+    val sealRed = poemSealColor()
+    val baseDotColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -501,6 +724,7 @@ private fun PoemEditorialVerses(
             val lineText = remember(segment) {
                 segment.cells.joinToString("") { it.char + it.trailing }
             }
+            val lineProsody = prosodyGrid.getOrNull(segIndex).orEmpty()
 
             if (isVeiled) {
                 GlassSurface(
@@ -520,6 +744,92 @@ private fun PoemEditorialVerses(
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                         letterSpacing = 4.sp,
                     )
+                }
+            } else if (prosodyGuqinEnabled && lineProsody.size == segment.cells.size) {
+                // 平仄抚琴模式：每字带平仄韵脚微标，点字即拨响 Oboe 五声音阶古琴泛音
+                val hasPinyin = segment.pinyinTokens.size == segment.cells.size
+                SoundEffectOnInteraction(enabled = false) {
+                    FlexBox(
+                        modifier = Modifier.alpha(lineAlpha),
+                        config = {
+                            wrap(FlexWrap.Wrap)
+                            justifyContent(FlexJustifyContent.Center)
+                            rowGap(8.dp)
+                        },
+                    ) {
+                        segment.cells.forEachIndexed { idx, cell ->
+                            val charProsody = lineProsody[idx]
+                            val charKey = "$segIndex:$idx"
+                            val isActive = activeGuqinCharKey == charKey
+                            val charScale by animateFloatAsState(
+                                targetValue = if (isActive) 1.18f else 1f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                                label = "guqinCharScale",
+                            )
+                            val charColor by animateColorAsState(
+                                targetValue = when {
+                                    isActive -> if (charProsody.isRhyme) sealRed else MaterialTheme.colorScheme.primary
+                                    else -> MaterialTheme.colorScheme.onSurface
+                                },
+                                label = "guqinCharColor",
+                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                modifier = Modifier
+                                    .graphicsLayer {
+                                        scaleX = charScale
+                                        scaleY = charScale
+                                    }
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .combinedClickable(
+                                        onClick = {
+                                            val nx = 0.24f + (idx.toFloat() / segment.cells.size.coerceAtLeast(1)) * 0.52f
+                                            val ny = (0.72f - (segIndex.toFloat() / segments.size.coerceAtLeast(1)) * 0.36f).coerceIn(0.25f, 0.80f)
+                                            onPluckChar(charKey, nx, ny, charProsody)
+                                        },
+                                        onLongClick = {
+                                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                            cm?.setPrimaryClip(ClipData.newPlainText("poem_verse", lineText))
+                                            AppToastHost.showToast(message = copiedMsg, icon = Icons.Outlined.LineCopy)
+                                        },
+                                    )
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                            ) {
+                                if (hasPinyin) {
+                                    Text(
+                                        text = segment.pinyinTokens[idx],
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                    )
+                                }
+                                Row(verticalAlignment = Alignment.Bottom) {
+                                    Text(
+                                        text = cell.char,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontFamily = fontFamily,
+                                        fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = charColor,
+                                    )
+                                    if (cell.trailing.isNotEmpty()) {
+                                        Text(
+                                            text = cell.trailing,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontFamily = fontFamily,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                ProsodyToneDot(
+                                    tone = charProsody.tone,
+                                    isRhyme = charProsody.isRhyme,
+                                    sealColor = sealRed,
+                                    baseColor = baseDotColor,
+                                )
+                            }
+                        }
+                    }
                 }
             } else {
                 val hasPinyin = segment.pinyinTokens.size == segment.cells.size
@@ -631,32 +941,52 @@ private fun PoemVerticalScrollCanvas(
     poem: Poem,
     titleParts: com.wanbaohe.poem.model.PoemTitleParts,
     sealText: String,
+    sealConfig: PoemSealConfig,
     segments: List<VerseSegment>,
     fontFamily: FontFamily,
     memoryVeilEnabled: Boolean,
     revealedVeilKeys: Set<String>,
     focusedLineIndex: Int?,
+    prosodyGuqinEnabled: Boolean,
+    isAutoStrumming: Boolean,
+    onToggleAutoStrum: () -> Unit,
     onRevealVeil: (String) -> Unit,
     onToggleFocusLine: (Int) -> Unit,
     onToggleFavorite: () -> Unit,
+    onOpenSealWorkshop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
     val reversedSegments = remember(segments) { segments.withIndex().toList().reversed() }
     val ruleColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(scrollState),
-        contentAlignment = Alignment.Center,
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        AnimatedVisibility(
+            visible = prosodyGuqinEnabled,
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            GuqinAutoStrumPill(
+                isAutoStrumming = isAutoStrumming,
+                onToggleAutoStrum = onToggleAutoStrum,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(scrollState),
+            contentAlignment = Alignment.Center,
+        ) {
         Row(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(22.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            // 左侧落款朱印（尾卷压印）
+            // 左侧落款朱印（尾卷压印，长按可定制私人闲章）
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -665,8 +995,10 @@ private fun PoemVerticalScrollCanvas(
                 PoemCinnabarSeal(
                     text = sealText,
                     filled = poem.isFavorite,
+                    sealConfig = sealConfig,
                     size = 24.dp,
                     onClick = onToggleFavorite,
+                    onLongClick = onOpenSealWorkshop,
                 )
                 if (poem.author.isNotBlank()) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -814,6 +1146,7 @@ private fun PoemVerticalScrollCanvas(
                 }
             }
         }
+        }
     }
 }
 
@@ -829,50 +1162,24 @@ private fun PoemCalligraphyGridVerses(
     memoryVeilEnabled: Boolean,
     revealedVeilKeys: Set<String>,
     onRevealVeil: (String) -> Unit,
+    onOpenCalligraphyChar: (Int) -> Unit,
 ) {
-    var inspectedChar by remember { mutableStateOf<Pair<String, String?>?>(null) }
     val sealAccent = poemSealColor()
+    var globalCharCursor = 0
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // 单字聚焦放大浮签
-        AnimatedVisibility(visible = inspectedChar != null, enter = fadeIn(), exit = fadeOut()) {
-            inspectedChar?.let { (ch, py) ->
-                GlassSurface(
-                    style = GlassStyle.Medium,
-                    borderWidth = 0.dp,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
-                        .combinedClickable(onClick = { inspectedChar = null })
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            text = ch,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontFamily = fontFamily,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        if (!py.isNullOrBlank()) {
-                            Text(
-                                text = py,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        Text(
+            text = stringResource(R.string.poem_calligraphy_tap_hint),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+        )
 
         segments.forEachIndexed { segIndex, segment ->
+            val segStartOffset = globalCharCursor
+            globalCharCursor += segment.cells.size
             val veilKey = "seg:$segIndex"
             val isVeiled = memoryVeilEnabled && segIndex % 2 == 1 && veilKey !in revealedVeilKeys
             if (isVeiled) {
@@ -902,6 +1209,7 @@ private fun PoemCalligraphyGridVerses(
                 ) {
                     segment.cells.forEachIndexed { cellIndex, cell ->
                         val py = segment.pinyinTokens.getOrNull(cellIndex)
+                        val flatIndex = segStartOffset + cellIndex
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -920,7 +1228,7 @@ private fun PoemCalligraphyGridVerses(
                                     text = cell.char,
                                     fontFamily = fontFamily,
                                     accentColor = sealAccent,
-                                    onClick = { inspectedChar = cell.char to py },
+                                    onClick = { onOpenCalligraphyChar(flatIndex) },
                                 )
                                 if (cell.trailing.isNotEmpty()) {
                                     Text(

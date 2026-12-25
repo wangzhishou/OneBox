@@ -31,6 +31,8 @@ enum class PoemCommand : std::uint32_t {
     UploadXuanTexture = 262,
     // int32 width, int32 height, uint8[w*h] R8
     UploadInkAtlas = 263,
+    // float[5]: normX, normY(from bottom), pitchIndex(0..5), isPing(0/1), isRhyme(0/1)
+    PlayGuqinNote = 264,
 };
 
 struct Rgb {
@@ -164,6 +166,22 @@ void playSealStampTone(EngineContext& ctx, const PoemState& st, bool favorited) 
         pushTone(ctx, 880.00F, 0.24F, 0.018F);
     } else {
         pushTone(ctx, 293.66F, 0.14F, 0.025F);
+    }
+}
+
+void playGuqinPluck(EngineContext& ctx, const PoemState& st, int pitchIndex, bool isPing, bool isRhyme) {
+    if (!st.audioEnabled) return;
+    const std::size_t idx = static_cast<std::size_t>(std::clamp(pitchIndex, 0, static_cast<int>(kPentatonicHz.size()) - 1));
+    const float baseFreq = kPentatonicHz[idx];
+    if (isPing) {
+        pushTone(ctx, baseFreq, 0.56F, 0.052F);
+        pushTone(ctx, baseFreq * 2.0F, 0.38F, 0.020F);
+    } else {
+        pushTone(ctx, baseFreq * 1.5F, 0.22F, 0.046F);
+        pushTone(ctx, baseFreq * 3.0F, 0.14F, 0.016F);
+    }
+    if (isRhyme) {
+        pushTone(ctx, baseFreq * 2.0F, 0.66F, 0.024F);
     }
 }
 
@@ -620,6 +638,20 @@ public:
                 scene.inkAtlasHeight = dims[1];
                 scene.inkAtlasPixels.assign(data + 8, data + 8 + expected);
                 scene.inkAtlasRevision += 1;
+                st.staticFrameRendered = false;
+                if (!st.paused) context.idle = false;
+                break;
+            }
+            case PoemCommand::PlayGuqinNote: {
+                if (size < 20) return;
+                float v[5]{};
+                std::memcpy(v, data, sizeof(v));
+                const int pitchIdx = static_cast<int>(std::round(v[2]));
+                const bool isPing = v[3] > 0.5F;
+                const bool isRhyme = v[4] > 0.5F;
+                const float rippleStrength = isRhyme ? -1.05F : (isPing ? 0.85F : 0.62F);
+                spawnRipple(st, v[0], v[1], rippleStrength);
+                playGuqinPluck(context, st, pitchIdx, isPing, isRhyme);
                 st.staticFrameRendered = false;
                 if (!st.paused) context.idle = false;
                 break;

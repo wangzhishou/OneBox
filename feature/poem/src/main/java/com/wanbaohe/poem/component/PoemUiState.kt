@@ -65,6 +65,18 @@ data class PoemUiState(
     /** 诗词专属阅读字体路径（来自全局可下载/自定义字体，空则用系统 Serif） */
     val customFontPath: String? = null,
     val customFontName: String? = null,
+    /** 平仄格律视图与抚琴弹诗模式 */
+    val prosodyGuqinEnabled: Boolean = false,
+    /** 抚琴弹奏中当前点亮的字键（"$segIndex:$charIndex"） */
+    val activeGuqinCharKey: String? = null,
+    /** 正在按平仄自动抚琴演奏全诗 */
+    val isAutoStrumming: Boolean = false,
+    /** 私人闲章配置（印文/形态/印泥色/白文朱文） */
+    val sealConfig: com.wanbaohe.poem.model.PoemSealConfig = com.wanbaohe.poem.model.PoemSealConfig(),
+    /** 飞花令历史最高连胜 */
+    val bestFeihuaStreak: Int = 0,
+    /** 点字成诗历史最高连胜 */
+    val bestMosaicStreak: Int = 0,
 
     // ── 品鉴面板 & Pad 书案状态 ────────────────────────
     val selectedStudyTab: PoemStudyTab = PoemStudyTab.INSIGHT,
