@@ -89,6 +89,12 @@ void NoiseTerrain3DPass::execute(const Registry& registry, RenderBackend& backen
     backend.drawNoiseTerrain3D(scenes.front());
 }
 
+void BrowserStage3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<BrowserStage3DScene>();
+    if (scenes.empty()) return;
+    backend.drawBrowserStage3D(scenes.front());
+}
+
 void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) {
     const auto& scenes = registry.pool<BoardGame3DScene>();
     if (scenes.empty()) return;

@@ -71,4 +71,46 @@
     <string name="webview_pdf_export_preparing">Przygotowywanie eksportu PDF…</string>
     <string name="webview_pdf_export_failed">Nie udało się wyeksportować PDF. Spróbuj ponownie.</string>
     <string name="webview_capture_not_ready">Strona jest nadal renderowana. Spróbuj ponownie za chwilę.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Dzień dobry</string>
+    <string name="browser_greeting_afternoon">Miłego popołudnia</string>
+    <string name="browser_greeting_evening">Dobry wieczór</string>
+    <string name="browser_greeting_night">Spokojna noc</string>
+    <string name="browser_view_all">Zobacz wszystko</string>
+    <string name="browser_snapshot_badge">Migawka</string>
+    <string name="browser_sidebar">Panel boczny</string>
+    <string name="browser_reader_mode">Czytnik</string>
+    <string name="browser_reader_unavailable">Nie znaleziono artykułu do odczytu na tej stronie</string>
+    <string name="browser_reader_typography">Typografia</string>
+    <string name="browser_reader_theme">Tło czytania</string>
+    <string name="browser_reader_theme_system">Motyw</string>
+    <string name="browser_reader_theme_paper">Papier</string>
+    <string name="browser_reader_theme_night">Noc</string>
+    <string name="browser_find_in_page">Znajdź na stronie</string>
+    <string name="browser_find_in_page_hint">Znajdź na stronie…</string>
+    <string name="browser_find_prev">Poprzednie</string>
+    <string name="browser_find_next">Następne</string>
+    <string name="browser_desktop_site">Komputer</string>
+    <string name="browser_force_dark_web">Inteligentny tryb ciemny stron</string>
+    <string name="browser_force_dark_web_short">Ciemne strony</string>
+    <string name="browser_force_dark_web_subtitle">Dostosowuje jasne strony do komfortowego czytania w nocy</string>
+    <string name="browser_auto_hide_bars">Ukrywaj paski podczas przewijania</string>
+    <string name="browser_auto_hide_bars_subtitle">Powiększa obszar czytania podczas przewijania w dół</string>
+    <string name="browser_sound_effects">Mikrodźwięki interfejsu</string>
+    <string name="browser_sound_effects_subtitle">Subtelne dźwięki dla kart i gestów</string>
+    <string name="browser_section_reading">Czytanie i czcionka</string>
+    <string name="browser_section_experience">Wrażenia</string>
+    <string name="browser_text_size_preview">Podgląd: czysta typografia ułatwia długie czytanie.</string>
+    <string name="browser_tabs_view_grid">Widok siatki</string>
+    <string name="browser_tabs_view_3d">Galeria 3D</string>
+    <string name="browser_tab_closed">Karta zamknięta</string>
+    <string name="browser_undo">Cofnij</string>
+    <string name="browser_close_all_confirm">Zamknąć wszystkie otwarte karty i wrócić na stronę startową?</string>
+    <string name="browser_filter_hint">Filtruj zakładki lub historię…</string>
+    <string name="browser_history_today">Dzisiaj</string>
+    <string name="browser_history_yesterday">Wczoraj</string>
+    <string name="browser_history_earlier">Wcześniej</string>
+    <string name="browser_visit_url">Otwórz adres</string>
+    <string name="browser_search_with_engine">Szukaj w %1$s</string>
 </resources>

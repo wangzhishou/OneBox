@@ -41,6 +41,7 @@ dependencies {
     implementation(projects.libs.diagram)
     implementation(projects.libs.markdown)
     implementation(projects.feature.common)
+    implementation(projects.feature.engineAndroid)
 
     /**
      * core module

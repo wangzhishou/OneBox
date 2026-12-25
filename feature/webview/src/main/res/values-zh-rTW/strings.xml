@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">正在準備 PDF 匯出…</string>
     <string name="webview_pdf_export_failed">PDF 匯出失敗，請重試</string>
     <string name="webview_capture_not_ready">網頁尚未完成算繪，請稍候再試</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">早安</string>
+    <string name="browser_greeting_afternoon">午安</string>
+    <string name="browser_greeting_evening">晚安</string>
+    <string name="browser_greeting_night">靜夜閱讀</string>
+    <string name="browser_view_all">全部</string>
+    <string name="browser_snapshot_badge">離線快照</string>
+    <string name="browser_sidebar">側邊欄</string>
+    <string name="browser_reader_mode">閱讀模式</string>
+    <string name="browser_reader_unavailable">此頁面未偵測到可擷取的正文</string>
+    <string name="browser_reader_typography">排版設定</string>
+    <string name="browser_reader_theme">閱讀底色</string>
+    <string name="browser_reader_theme_system">跟隨主題</string>
+    <string name="browser_reader_theme_paper">暖紙</string>
+    <string name="browser_reader_theme_night">曜黑</string>
+    <string name="browser_find_in_page">頁面內尋找</string>
+    <string name="browser_find_in_page_hint">在目前網頁中尋找…</string>
+    <string name="browser_find_prev">上一個結果</string>
+    <string name="browser_find_next">下一個結果</string>
+    <string name="browser_desktop_site">電腦版</string>
+    <string name="browser_force_dark_web">網頁智慧深色</string>
+    <string name="browser_force_dark_web_short">深色網頁</string>
+    <string name="browser_force_dark_web_subtitle">為淺色網頁自動套用柔和深色顯示</string>
+    <string name="browser_auto_hide_bars">捲動隱藏工具列</string>
+    <string name="browser_auto_hide_bars_subtitle">向下捲動時自動收合膠囊以擴大視野</string>
+    <string name="browser_sound_effects">介面微音效</string>
+    <string name="browser_sound_effects_subtitle">分頁切換與手勢提供輕柔光學回饋</string>
+    <string name="browser_section_reading">閱讀與字體</string>
+    <string name="browser_section_experience">沉浸體驗</string>
+    <string name="browser_text_size_preview">預覽：清晰的排版讓長文閱讀更輕鬆。</string>
+    <string name="browser_tabs_view_grid">格狀檢視</string>
+    <string name="browser_tabs_view_3d">3D 空間畫廊</string>
+    <string name="browser_tab_closed">已關閉分頁</string>
+    <string name="browser_undo">復原</string>
+    <string name="browser_close_all_confirm">確定要關閉所有已開啟的分頁並返回起始頁嗎？</string>
+    <string name="browser_filter_hint">篩選書籤或瀏覽紀錄…</string>
+    <string name="browser_history_today">今天</string>
+    <string name="browser_history_yesterday">昨天</string>
+    <string name="browser_history_earlier">更早</string>
+    <string name="browser_visit_url">直接前往網址</string>
+    <string name="browser_search_with_engine">使用 %1$s 搜尋</string>
 </resources>

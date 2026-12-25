@@ -142,6 +142,19 @@ data class UserAgentPreset(
 }
 
 @Serializable
+enum class ReaderTheme {
+    SYSTEM,
+    PAPER,
+    NIGHT,
+}
+
+@Serializable
+enum class TabViewMode {
+    DECK_3D,
+    GRID,
+}
+
+@Serializable
 data class BrowserSettings(
     val searchEngineName: String = SearchEngine.GOOGLE.name,
     val homeUrl: String = "",
@@ -151,7 +164,14 @@ data class BrowserSettings(
     val enableJavaScript: Boolean = true,
     val textSize: Int = 100,
     val userAgentPresetId: String = UserAgentPreset.DEFAULT.id,
-    val customUserAgent: String = ""
+    val customUserAgent: String = "",
+    val enableSoundEffects: Boolean = true,
+    val autoHideBarsOnScroll: Boolean = true,
+    val forceDarkWebContent: Boolean = false,
+    val desktopModeOnTablet: Boolean = true,
+    val readerTheme: ReaderTheme = ReaderTheme.PAPER,
+    val readerFontScale: Float = 1.05f,
+    val tabViewMode: TabViewMode = TabViewMode.DECK_3D,
 ) {
     val currentSearchEngine: SearchEngine get() = SearchEngine.byName(searchEngineName)
 
@@ -167,6 +187,8 @@ data class BrowserSettings(
 
     companion object {
         const val CUSTOM_PRESET_ID = "custom"
+        const val DESKTOP_FALLBACK_UA =
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15"
     }
 }
 
@@ -177,6 +199,27 @@ fun String.toFaviconUrl(): String {
     } catch (_: Exception) {
         ""
     }
+}
+
+fun String.extractDisplayHost(): String {
+    if (isBlank() || this == "about:blank") return ""
+    if (startsWith("onebox:snapshot/")) return ""
+    if (startsWith("file://") || startsWith("content://")) {
+        return substringAfterLast('/').ifBlank { this }
+    }
+    return try {
+        URL(this).host.removePrefix("www.")
+    } catch (_: Exception) {
+        this
+    }
+}
+
+fun String.isSecureHttps(): Boolean = startsWith("https://", ignoreCase = true)
+
+fun String.monogramChar(): String {
+    val host = extractDisplayHost().ifBlank { trim() }
+    val first = host.firstOrNull { it.isLetterOrDigit() } ?: return "W"
+    return first.uppercase()
 }
 
 fun normalizeUrl(input: String, searchEngine: SearchEngine = SearchEngine.GOOGLE): String {

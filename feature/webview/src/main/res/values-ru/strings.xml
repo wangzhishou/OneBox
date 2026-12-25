@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">Подготовка экспорта PDF…</string>
     <string name="webview_pdf_export_failed">Не удалось экспортировать PDF. Повторите попытку.</string>
     <string name="webview_capture_not_ready">Страница ещё отрисовывается. Попробуйте через несколько секунд.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Доброе утро</string>
+    <string name="browser_greeting_afternoon">Добрый день</string>
+    <string name="browser_greeting_evening">Добрый вечер</string>
+    <string name="browser_greeting_night">Тихая ночь</string>
+    <string name="browser_view_all">Все</string>
+    <string name="browser_snapshot_badge">Снимок</string>
+    <string name="browser_sidebar">Боковая панель</string>
+    <string name="browser_reader_mode">Чтение</string>
+    <string name="browser_reader_unavailable">На странице не найден текст для режима чтения</string>
+    <string name="browser_reader_typography">Типографика</string>
+    <string name="browser_reader_theme">Фон чтения</string>
+    <string name="browser_reader_theme_system">Тема</string>
+    <string name="browser_reader_theme_paper">Бумага</string>
+    <string name="browser_reader_theme_night">Ночь</string>
+    <string name="browser_find_in_page">Найти на странице</string>
+    <string name="browser_find_in_page_hint">Поиск на странице…</string>
+    <string name="browser_find_prev">Предыдущее совпадение</string>
+    <string name="browser_find_next">Следующее совпадение</string>
+    <string name="browser_desktop_site">ПК-версия</string>
+    <string name="browser_force_dark_web">Умная тёмная тема сайтов</string>
+    <string name="browser_force_dark_web_short">Тёмный веб</string>
+    <string name="browser_force_dark_web_subtitle">Мягкая адаптация светлых страниц для темноты</string>
+    <string name="browser_auto_hide_bars">Скрывать панели при прокрутке</string>
+    <string name="browser_auto_hide_bars_subtitle">Больше места для контента при чтении</string>
+    <string name="browser_sound_effects">Микрозвуки интерфейса</string>
+    <string name="browser_sound_effects_subtitle">Деликатный звуковой отклик на вкладки и жесты</string>
+    <string name="browser_section_reading">Чтение и шрифт</string>
+    <string name="browser_section_experience">Впечатления</string>
+    <string name="browser_text_size_preview">Пример: чистая типографика делает чтение лёгким.</string>
+    <string name="browser_tabs_view_grid">Сетка</string>
+    <string name="browser_tabs_view_3d">3D-галерея</string>
+    <string name="browser_tab_closed">Вкладка закрыта</string>
+    <string name="browser_undo">Отменить</string>
+    <string name="browser_close_all_confirm">Закрыть все открытые вкладки и вернуться на главную?</string>
+    <string name="browser_filter_hint">Фильтр закладок и истории…</string>
+    <string name="browser_history_today">Сегодня</string>
+    <string name="browser_history_yesterday">Вчера</string>
+    <string name="browser_history_earlier">Ранее</string>
+    <string name="browser_visit_url">Перейти по адресу</string>
+    <string name="browser_search_with_engine">Искать в %1$s</string>
 </resources>

@@ -105,4 +105,46 @@
     <string name="webview_pdf_export_preparing">正在准备 PDF 导出…</string>
     <string name="webview_pdf_export_failed">PDF 导出失败，请重试</string>
     <string name="webview_capture_not_ready">网页尚未完成渲染，请稍候再试</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">早安</string>
+    <string name="browser_greeting_afternoon">午后好</string>
+    <string name="browser_greeting_evening">晚上好</string>
+    <string name="browser_greeting_night">夜深静览</string>
+    <string name="browser_view_all">全部</string>
+    <string name="browser_snapshot_badge">离线快照</string>
+    <string name="browser_sidebar">侧边栏</string>
+    <string name="browser_reader_mode">阅读模式</string>
+    <string name="browser_reader_unavailable">当前页面未检测到可提取的正文</string>
+    <string name="browser_reader_typography">排版设置</string>
+    <string name="browser_reader_theme">阅读底色</string>
+    <string name="browser_reader_theme_system">跟随主题</string>
+    <string name="browser_reader_theme_paper">暖纸</string>
+    <string name="browser_reader_theme_night">曜黑</string>
+    <string name="browser_find_in_page">页内查找</string>
+    <string name="browser_find_in_page_hint">在当前网页中查找…</string>
+    <string name="browser_find_prev">上一个匹配</string>
+    <string name="browser_find_next">下一个匹配</string>
+    <string name="browser_desktop_site">桌面版</string>
+    <string name="browser_force_dark_web">网页智能暗黑</string>
+    <string name="browser_force_dark_web_short">暗黑网页</string>
+    <string name="browser_force_dark_web_subtitle">为亮色网页自动适配柔和深色观感</string>
+    <string name="browser_auto_hide_bars">滚动隐藏工具栏</string>
+    <string name="browser_auto_hide_bars_subtitle">向下浏览时自动收起顶底胶囊扩大视口</string>
+    <string name="browser_sound_effects">界面微音效</string>
+    <string name="browser_sound_effects_subtitle">标签切换与手势触发轻柔光学微声（播放媒体时自动静默）</string>
+    <string name="browser_section_reading">阅读与字号</string>
+    <string name="browser_section_experience">沉浸体验</string>
+    <string name="browser_text_size_preview">预览：克制的字距与行高，让长文阅读更从容。</string>
+    <string name="browser_tabs_view_grid">网格视图</string>
+    <string name="browser_tabs_view_3d">3D 空间画廊</string>
+    <string name="browser_tab_closed">已关闭标签页</string>
+    <string name="browser_undo">撤销</string>
+    <string name="browser_close_all_confirm">确定要关闭所有已打开的标签页并回到起始页吗？</string>
+    <string name="browser_filter_hint">筛选书签或历史记录…</string>
+    <string name="browser_history_today">今天</string>
+    <string name="browser_history_yesterday">昨天</string>
+    <string name="browser_history_earlier">更早</string>
+    <string name="browser_visit_url">直接访问网址</string>
+    <string name="browser_search_with_engine">使用 %1$s 搜索</string>
 </resources>

@@ -59,15 +59,8 @@ class MmkvBrowserRepository @Inject constructor() : BrowserRepository {
     }
 
     override fun loadHistory(): List<HistoryItem> {
-        val data = mmkv.decodeString(KEY_HISTORY)
-        val list = data?.let {
-            runCatching { json.decodeFromString<List<HistoryItem>>(it) }.getOrNull()
-        }
-        return if (list.isNullOrEmpty()) {
-            defaultHistory.also { saveHistory(it) }
-        } else {
-            list
-        }
+        val data = mmkv.decodeString(KEY_HISTORY) ?: return emptyList()
+        return runCatching { json.decodeFromString<List<HistoryItem>>(data) }.getOrNull() ?: emptyList()
     }
 
     override fun addHistory(item: HistoryItem, maxSize: Int) {
@@ -118,20 +111,5 @@ class MmkvBrowserRepository @Inject constructor() : BrowserRepository {
         private const val KEY_HISTORY = "browser_history"
         private const val KEY_SETTINGS = "browser_settings"
         private const val KEY_BOOKMARKS_MIGRATED = "bookmarks_migrated_to_room"
-
-        private val defaultHistory: List<HistoryItem>
-            get() {
-                val now = System.currentTimeMillis()
-                return listOf(
-                    HistoryItem("default_1", "https://www.baidu.com", "百度一下，你就知道", "https://www.baidu.com".toFaviconUrl(), now),
-                    HistoryItem("default_2", "https://www.bilibili.com", "哔哩哔哩", "https://www.bilibili.com".toFaviconUrl(), now - 1000),
-                    HistoryItem("default_3", "https://www.zhihu.com", "知乎", "https://www.zhihu.com".toFaviconUrl(), now - 2000),
-                    HistoryItem("default_4", "https://www.weibo.com", "微博", "https://www.weibo.com".toFaviconUrl(), now - 3000),
-                    HistoryItem("default_5", "https://www.jd.com", "京东", "https://www.jd.com".toFaviconUrl(), now - 4000),
-                    HistoryItem("default_6", "https://www.taobao.com", "淘宝", "https://www.taobao.com".toFaviconUrl(), now - 5000),
-                    HistoryItem("default_7", "https://news.qq.com", "腾讯新闻", "https://news.qq.com".toFaviconUrl(), now - 6000),
-                    HistoryItem("default_8", "https://www.163.com", "网易", "https://www.163.com".toFaviconUrl(), now - 7000),
-                )
-            }
     }
 }

@@ -1013,4 +1013,84 @@ struct TileStage3DScene {
     std::vector<std::uint8_t> atlasRgba;
 };
 
+struct BrowserStageRipple {
+    float x = 0.5F;
+    float y = 0.5F;
+    float age = -1.0F;
+    float strength = 0.0F;
+};
+
+struct BrowserTabCard3D {
+    float x = 0.0F;             // normalized stage X (-1..+1)
+    float y = 0.0F;             // normalized stage Y (-1..+1)
+    float z = 0.0F;             // depth offset (negative = further back)
+    float width = 0.62F;        // card width in world units
+    float height = 0.92F;       // card height in world units
+    float rotX = 0.0F;          // pitch radians
+    float rotY = 0.0F;          // yaw radians
+    float rotZ = 0.0F;          // roll radians
+    float scale = 1.0F;
+    float alpha = 1.0F;
+    float activeGlow = 0.0F;    // 0..1 active halo intensity
+    float thumbSlot = -1.0F;    // < 0 = frosted placeholder, 0..11 = cell in 4x3 atlas
+    std::array<float, 4> accentColor{0.36F, 0.52F, 0.88F, 1.0F};
+};
+
+struct BrowserStageMote {
+    float x = 0.0F;
+    float y = 0.0F;
+    float vx = 0.0F;
+    float vy = 0.0F;
+    float life = 0.0F;
+    float maxLife = 0.55F;
+    float size = 8.0F;
+    std::array<float, 4> color{0.55F, 0.72F, 1.0F, 1.0F};
+};
+
+struct BrowserStage3DScene {
+    static constexpr std::size_t kMaxRipples = 6;
+    static constexpr std::size_t kMaxCards = 16;
+    static constexpr std::size_t kMaxMotes = 64;
+
+    float time = 0.0F;
+    float mode = 0.0F;          // 0 = optical ambient home, 1 = 3D spatial tab deck
+    float isDarkTheme = 0.0F;
+    float isGlassTheme = 1.0F;
+    float privacyBlend = 0.0F;  // 0..1
+    float timeOfDay = 0.35F;    // 0=dawn, 0.33=day, 0.66=dusk, 1.0=night
+    float focusPulse = 0.0F;    // 0..1 optical focus convergence
+    float tiltX = 0.0F;
+    float tiltY = 0.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> primaryColor{0.34F, 0.50F, 0.84F, 1.0F};
+    std::array<float, 4> secondaryColor{0.46F, 0.54F, 0.72F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.76F, 0.48F, 0.56F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+    std::array<float, 4> onSurfaceColor{0.10F, 0.11F, 0.14F, 1.0F};
+
+    std::array<BrowserStageRipple, kMaxRipples> ripples{};
+    std::vector<BrowserTabCard3D> cards;
+    std::vector<BrowserStageMote> motes;
+
+    // Optional R8 micro-textures (zero-cost fallback when empty)
+    std::uint64_t grainRevision = 0;
+    int grainWidth = 0;
+    int grainHeight = 0;
+    std::vector<std::uint8_t> grainR8;
+
+    std::uint64_t causticRevision = 0;
+    int causticWidth = 0;
+    int causticHeight = 0;
+    std::vector<std::uint8_t> causticR8;
+
+    // Tab thumbnail RGBA atlas (4x3 grid of live WebView viewport snapshots)
+    std::uint64_t thumbAtlasRevision = 0;
+    int thumbAtlasWidth = 0;
+    int thumbAtlasHeight = 0;
+    int thumbAtlasCols = 4;
+    int thumbAtlasRows = 3;
+    std::vector<std::uint8_t> thumbAtlasRgba;
+};
+
 }  // namespace onebox

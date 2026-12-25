@@ -24,23 +24,31 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
-import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,14 +60,26 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.web.PersistentWebView
 import com.shifenmiao.base.utils.ActionUtils
+import com.shifenmiao.common.ui.LoadingOverlay
+import com.shifenmiao.theme.AppTheme
+import com.shifenmiao.theme.AppWidthMode
 import com.shifenmiao.webview.common.WebViewPool
 import com.shifenmiao.webview.common.WebViewSettings
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
@@ -67,7 +87,15 @@ import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
-import com.shifenmiao.common.ui.LoadingOverlay
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.web.PersistentWebView
+import com.wanbaohe.webview.browser.audio.BrowserSoundCue
+import com.wanbaohe.webview.browser.stage.BrowserOpticalStageSurface
+import com.wanbaohe.webview.browser.stage.BrowserStageProtocol
+import com.wanbaohe.webview.browser.ui.BrowserReaderOverlay
+import com.wanbaohe.webview.browser.ui.FindInPageFloatingBar
 import kotlinx.coroutines.delay
 
 /**
@@ -82,19 +110,37 @@ private const val BROWSER_ENTER_SETTLE_MILLIS = 500L
 @Composable
 fun BrowserScreen(
     component: BrowserComponent,
-    onGoBack: () -> Unit
+    onGoBack: () -> Unit,
 ) {
     val state by component.state.collectAsState()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-    val backgroundColor = androidx.compose.material3.MaterialTheme.colorScheme.background.toArgb()
+    val scheme = MaterialTheme.colorScheme
+    val backgroundColor = scheme.surface.toArgb()
+    val isDarkTheme = scheme.surface.luminance() < 0.5f
 
-    var addressText by remember { mutableStateOf(state.currentUrl) }
+    val widthMode = AppTheme.uiProfile.widthMode
+    val isWideLayout = widthMode == AppWidthMode.Medium || widthMode == AppWidthMode.Expanded
+
+    val addressState = rememberTextFieldState(initialText = state.currentUrl)
+    val addressFocusRequester = remember { FocusRequester() }
     var isSearchFocused by remember { mutableStateOf(false) }
-    var showMoreMenu by remember { mutableStateOf(false) }
+    var showMoreSheet by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
+    var barsCollapsed by remember { mutableStateOf(false) }
     // 进入动画落稳前不创建 WebView，见 [BROWSER_ENTER_SETTLE_MILLIS]。
     var isWebViewReady by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isDarkTheme) {
+        component.syncThemeDark(isDarkTheme)
+    }
+
+    // 非网页浏览态时恢复工具栏展开
+    LaunchedEffect(state.isHomePage, state.selectedPage, state.settings.autoHideBarsOnScroll) {
+        if (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home || !state.settings.autoHideBarsOnScroll) {
+            barsCollapsed = false
+        }
+    }
 
     val savePngLauncher = rememberFileCreator(
         mimeType = MimeType.StaticPng,
@@ -103,15 +149,18 @@ fun BrowserScreen(
             component.savePngFile(fileUri = uri) { result ->
                 isSaving = false
                 when (result) {
-                    is SaveResult.Success -> SaveSuccessNotifier.notify(result)
+                    is SaveResult.Success -> {
+                        component.playSound(BrowserSoundCue.SHUTTER)
+                        SaveSuccessNotifier.notify(result)
+                    }
                     is SaveResult.Error -> AppToastHost.showFailureToast(result.throwable)
                     SaveResult.Skipped -> {}
                 }
             }
-        }
+        },
     )
 
-    // 从收藏进来的那条本地 HTML 文件（分享/文件浏览器入口）：交给同一套 WebView 渲染
+    // 从收藏进来的本地 HTML 文件：交给同一套 WebView 渲染
     LaunchedEffect(component) {
         component.initialLocalUri?.let { uri ->
             component.loadLocalFile(uri, uri.lastPathSegment)
@@ -120,18 +169,31 @@ fun BrowserScreen(
 
     LaunchedEffect(Unit) {
         delay(BROWSER_ENTER_SETTLE_MILLIS)
-        // 再让出一帧，避免和动画最后一帧抢主线程
         withFrameNanos { }
         isWebViewReady = true
     }
 
-    if (!isSearchFocused && addressText != state.currentUrl) {
-        addressText = state.currentUrl
+    LaunchedEffect(state.currentUrl, isSearchFocused) {
+        if (!isSearchFocused && addressState.text.toString() != state.currentUrl) {
+            addressState.setTextAndPlaceCursorAtEnd(state.currentUrl)
+        }
+    }
+
+    val submitAddress: () -> Unit = {
+        val text = addressState.text.toString().trim()
+        if (text.isNotBlank()) {
+            component.playSound(BrowserSoundCue.TAP)
+            component.loadUrl(text)
+            focusManager.clearFocus()
+            isSearchFocused = false
+        }
     }
 
     /** 收藏查看器里顶栏返回 = 回到收藏列表；普通浏览才回退历史。 */
     val onTopBarBack: () -> Unit = {
         when {
+            state.isReaderModeActive -> component.toggleReaderMode()
+            state.findInPage.isActive -> component.toggleFindInPage()
             state.selectedPage != BrowserState.BrowserPage.Home -> {
                 component.selectPage(BrowserState.BrowserPage.Home)
             }
@@ -141,67 +203,209 @@ fun BrowserScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            BrowserTopBar(
-                addressText = addressText,
-                onAddressTextChange = { addressText = it },
-                onSubmit = {
-                    if (addressText.isNotBlank()) {
-                        component.loadUrl(addressText)
-                        focusManager.clearFocus()
-                        isSearchFocused = false
-                    }
-                },
-                isLoading = state.isLoading,
-                isSearchFocused = isSearchFocused,
-                onSearchFocusChange = { isSearchFocused = it },
-                faviconUrl = state.currentFaviconUrl,
-                onGoBack = onTopBarBack,
-                onReload = component::reload,
-                onStop = component::stopLoading,
-                modifier = Modifier.fillMaxWidth()
-            )
+    // 仅在起始页或子页（Tabs/Bookmarks/Settings）激活 OpenGL ES 3.0 舞台；
+    // 正常浏览网页时立即暂停释放 GPU，绝不与 Chromium 争抢合成带宽。
+    val isStageActive = (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home) &&
+        !state.isReaderModeActive
+    val stageMode = if (state.selectedPage == BrowserState.BrowserPage.Tabs &&
+        state.settings.tabViewMode == TabViewMode.DECK_3D
+    ) 1f else 0f
 
-            if (!isSearchFocused) {
-                if (state.isLoading && state.progress < 1f) {
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = { state.progress },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
-                        trackColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer
-                    )
-                } else {
-                    Spacer(modifier = Modifier.height(2.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            // Pad 外接键盘快捷键（Ctrl/Cmd + T/W/L/R/F, Alt + ←/→, Esc）
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                val mod = event.isCtrlPressed || event.isMetaPressed
+                when {
+                    mod && event.key == Key.T -> {
+                        component.addTab()
+                        true
+                    }
+                    mod && event.key == Key.W -> {
+                        state.activeTabId?.let { component.closeTab(it) }
+                        true
+                    }
+                    mod && event.key == Key.L -> {
+                        isSearchFocused = true
+                        try {
+                            addressFocusRequester.requestFocus()
+                        } catch (_: Throwable) {
+                        }
+                        true
+                    }
+                    mod && event.key == Key.R -> {
+                        if (!state.isHomePage) component.reload()
+                        true
+                    }
+                    mod && event.key == Key.F -> {
+                        if (!state.isHomePage) component.toggleFindInPage()
+                        true
+                    }
+                    event.isAltPressed && event.key == Key.DirectionLeft -> {
+                        if (state.canGoBack) component.goBack()
+                        true
+                    }
+                    event.isAltPressed && event.key == Key.DirectionRight -> {
+                        if (state.canGoForward) component.goForward()
+                        true
+                    }
+                    event.key == Key.Escape -> {
+                        when {
+                            isSearchFocused -> {
+                                focusManager.clearFocus()
+                                isSearchFocused = false
+                                true
+                            }
+                            state.findInPage.isActive -> {
+                                component.toggleFindInPage()
+                                true
+                            }
+                            state.isReaderModeActive -> {
+                                component.toggleReaderMode()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+                    else -> false
                 }
+            },
+    ) {
+        // 底层 OpenGL ES 3.0 光学舞台（起始页流光视差 + 3D 标签画廊）
+        BrowserOpticalStageSurface(
+            controller = component.stageController,
+            isActive = isStageActive,
+            mode = stageMode,
+            privacyMode = state.settings.enablePrivacyMode,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            if (isWideLayout) {
+                BrowserPadTopChrome(
+                    addressState = addressState,
+                    focusRequester = addressFocusRequester,
+                    state = state,
+                    isSearchFocused = isSearchFocused,
+                    onSearchFocusChange = { focused ->
+                        isSearchFocused = focused
+                        if (!focused) focusManager.clearFocus()
+                    },
+                    onSubmit = submitAddress,
+                    onExitBrowser = onGoBack,
+                    onToggleSidebar = component::togglePadSidebar,
+                    onGoBack = component::goBack,
+                    onGoForward = component::goForward,
+                    onReload = component::reload,
+                    onStop = component::stopLoading,
+                    onSelectTab = { tabId ->
+                        component.switchTab(tabId)
+                        component.selectPage(BrowserState.BrowserPage.Home)
+                    },
+                    onCloseTab = component::closeTab,
+                    onAddTab = { component.addTab() },
+                    onOpenTabGallery = {
+                        component.selectPage(
+                            if (state.selectedPage == BrowserState.BrowserPage.Tabs) {
+                                BrowserState.BrowserPage.Home
+                            } else {
+                                BrowserState.BrowserPage.Tabs
+                            }
+                        )
+                    },
+                    onToggleReader = component::toggleReaderMode,
+                    onToggleBookmark = component::toggleBookmark,
+                    onToggleSnapshot = component::toggleSnapshotView,
+                    onOpenMore = { showMoreSheet = true },
+                )
+            } else {
+                BrowserTopBar(
+                    addressState = addressState,
+                    focusRequester = addressFocusRequester,
+                    state = state,
+                    isSearchFocused = isSearchFocused,
+                    isCollapsed = barsCollapsed,
+                    onSearchFocusChange = { focused ->
+                        isSearchFocused = focused
+                        if (!focused) focusManager.clearFocus()
+                    },
+                    onSubmit = submitAddress,
+                    onGoBack = onTopBarBack,
+                    onReload = component::reload,
+                    onStop = component::stopLoading,
+                    onToggleReader = component::toggleReaderMode,
+                    onToggleSnapshot = component::toggleSnapshotView,
+                )
             }
 
-            Box(modifier = Modifier.weight(1f)) {
-                // WebView 常驻：不再放进 Crossfade 的分支里。
-                // 之前切到「标签页 / 书签 / 设置」时 Home 分支离开组合，WebView 被丢弃，
-                // 切回来工厂重跑 → 重新 new WebView + loadUrl → 整页重请求，
-                // 已渲染内容和前进/后退历史全部丢失（旧实例还只能等 GC）。
-                // 现在它始终在组合里，其它页面改成盖在它上面的不透明浮层。
-                BrowserWebViewContent(
-                    state = state,
-                    component = component,
-                    backgroundColor = backgroundColor,
-                    isWebViewReady = isWebViewReady,
-                    onAddressUpdate = { addressText = it }
-                )
-
-                if (isSearchFocused) {
-                    // 地址栏聚焦时同样用不透明底盖住，避免 WebView 内容透出来
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(androidx.compose.ui.graphics.Color(backgroundColor))
+            Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                // Pad 横屏可折叠左侧玻璃侧栏（书签 & 历史左查右看，不打断浏览）
+                if (isWideLayout) {
+                    AnimatedVisibility(
+                        visible = state.isPadSidebarOpen && state.selectedPage == BrowserState.BrowserPage.Home,
+                        enter = fadeIn() + expandHorizontally(),
+                        exit = fadeOut() + shrinkHorizontally(),
                     ) {
+                        GlassSurface(
+                            modifier = Modifier
+                                .width(296.dp)
+                                .fillMaxHeight(),
+                            shape = ThemeCorners(0.dp),
+                            style = GlassStyle.Regular,
+                            color = scheme.surfaceContainer,
+                            borderWidth = 0.dp,
+                        ) {
+                            BrowserBookmarksPage(
+                                component = component,
+                                isWideLayout = true,
+                                compactSidebar = true,
+                                onNavigateFinished = { },
+                            )
+                        }
+                    }
+                }
+
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    // WebView 常驻：不放进 Crossfade 分支里，切去标签页/书签/设置时保持渲染状态与历史不丢
+                    BrowserWebViewContent(
+                        state = state,
+                        component = component,
+                        backgroundColor = backgroundColor,
+                        isWebViewReady = isWebViewReady,
+                        isWideLayout = isWideLayout,
+                        onAddressUpdate = { url ->
+                            if (!isSearchFocused && addressState.text.toString() != url) {
+                                addressState.setTextAndPlaceCursorAtEnd(url)
+                            }
+                        },
+                        onScrollDirectionChanged = { scrollingDown ->
+                            if (!isWideLayout && state.settings.autoHideBarsOnScroll && !state.isHomePage) {
+                                barsCollapsed = scrollingDown
+                            }
+                        },
+                        onSearchActivate = {
+                            isSearchFocused = true
+                            try {
+                                addressFocusRequester.requestFocus()
+                            } catch (_: Throwable) {
+                            }
+                        },
+                    )
+
+                    if (isSearchFocused) {
                         SearchSuggestionPanel(
-                            query = addressText,
+                            query = addressState.text.toString(),
+                            currentSearchEngine = state.settings.currentSearchEngine,
                             history = state.history,
                             bookmarks = state.bookmarks,
+                            onSearchEngineSelect = { engine ->
+                                component.playSound(BrowserSoundCue.TAP)
+                                component.updateSettings(state.settings.copy(searchEngineName = engine.name))
+                            },
                             onItemClick = { url ->
+                                component.playSound(BrowserSoundCue.TAP)
                                 component.loadUrl(url)
                                 focusManager.clearFocus()
                                 isSearchFocused = false
@@ -210,123 +414,164 @@ fun BrowserScreen(
                                 focusManager.clearFocus()
                                 isSearchFocused = false
                             },
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
                         )
-                    }
-                } else {
-                    Crossfade(
-                        targetState = state.selectedPage,
-                        label = "browser_page_crossfade"
-                    ) { page ->
-                        if (page != BrowserState.BrowserPage.Home) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(androidx.compose.ui.graphics.Color(backgroundColor))
-                                    // 这些页面本身不一定铺满，空出来的地方要吞掉点击，
-                                    // 否则会穿透到底下常驻的 WebView 上。
-                                    .pointerInput(Unit) { detectTapGestures { } }
-                            ) {
-                                when (page) {
-                                    BrowserState.BrowserPage.Tabs -> BrowserTabsPage(component = component)
-                                    BrowserState.BrowserPage.Bookmarks -> BrowserBookmarksPage(component = component)
-                                    BrowserState.BrowserPage.Settings -> BrowserSettingsPage(component = component)
-                                    BrowserState.BrowserPage.Home -> Unit
+                    } else {
+                        Crossfade(
+                            targetState = state.selectedPage,
+                            label = "browser_page_crossfade",
+                        ) { page ->
+                            if (page != BrowserState.BrowserPage.Home) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        // 吞掉穿透点击，但不铺死板实底，让 OpenGL 光学舞台透出！
+                                        .pointerInput(Unit) { detectTapGestures { } },
+                                ) {
+                                    when (page) {
+                                        BrowserState.BrowserPage.Tabs -> BrowserTabsPage(
+                                            component = component,
+                                            isWideLayout = isWideLayout,
+                                        )
+                                        BrowserState.BrowserPage.Bookmarks -> BrowserBookmarksPage(
+                                            component = component,
+                                            isWideLayout = isWideLayout,
+                                        )
+                                        BrowserState.BrowserPage.Settings -> BrowserSettingsPage(
+                                            component = component,
+                                            isWideLayout = isWideLayout,
+                                        )
+                                        BrowserState.BrowserPage.Home -> Unit
+                                    }
                                 }
                             }
                         }
                     }
+
+                    // 页内查找悬浮胶囊
+                    FindInPageFloatingBar(
+                        state = state.findInPage,
+                        onQueryChange = component::updateFindQuery,
+                        onPrev = { component.findNextMatch(forward = false) },
+                        onNext = { component.findNextMatch(forward = true) },
+                        onClose = component::toggleFindInPage,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+
+                    // 手机端底部悬浮光学胶囊坞（Pad 横屏彻底取消底栏，把垂直视口 100% 归还网页）
+                    if (!isWideLayout && !isSearchFocused && !state.findInPage.isActive && !state.isReaderModeActive) {
+                        BrowserBottomBar(
+                            canGoBack = state.canGoBack,
+                            canGoForward = state.canGoForward,
+                            tabCount = state.tabs.size,
+                            selectedPage = state.selectedPage,
+                            isBookmarkViewer = state.isBookmarkViewer,
+                            isCollapsed = barsCollapsed,
+                            onGoBack = component::goBack,
+                            onGoForward = component::goForward,
+                            onHome = {
+                                if (state.selectedPage != BrowserState.BrowserPage.Home) {
+                                    component.selectPage(BrowserState.BrowserPage.Home)
+                                } else {
+                                    component.goHome()
+                                }
+                            },
+                            onEditBookmark = {
+                                if (component.onEditBookmark != null) {
+                                    component.requestEditBookmark()
+                                } else {
+                                    onGoBack()
+                                }
+                            },
+                            onTabs = {
+                                component.selectPage(
+                                    if (state.selectedPage == BrowserState.BrowserPage.Tabs) {
+                                        BrowserState.BrowserPage.Home
+                                    } else {
+                                        BrowserState.BrowserPage.Tabs
+                                    }
+                                )
+                            },
+                            onSwipeAdjacentTab = { delta ->
+                                component.switchAdjacentTab(delta)
+                            },
+                            onMoreClick = { showMoreSheet = true },
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
                 }
             }
+        }
 
-            BrowserBottomBar(
-                canGoBack = state.canGoBack,
-                canGoForward = state.canGoForward,
-                tabCount = state.tabs.size,
-                isBookmarked = state.isCurrentPageBookmarked,
-                selectedPage = state.selectedPage,
-                isBookmarkViewer = state.isBookmarkViewer,
-                onGoBack = component::goBack,
-                onGoForward = component::goForward,
-                onHome = { component.selectPage(BrowserState.BrowserPage.Home) },
-                onEditBookmark = {
-                    if (component.onEditBookmark != null) {
-                        component.requestEditBookmark()
-                    } else {
-                        onGoBack()
-                    }
-                },
-                onTabs = { component.selectPage(BrowserState.BrowserPage.Tabs) },
-                onAddBookmark = component::toggleBookmark,
-                onMoreClick = { showMoreMenu = true }
+        // 原生 Compose 纯净阅读模式浮层
+        val readerArticle = state.readerArticle
+        if (state.isReaderModeActive && readerArticle != null) {
+            BrowserReaderOverlay(
+                article = readerArticle,
+                readerTheme = state.settings.readerTheme,
+                fontScale = state.settings.readerFontScale,
+                onThemeChange = component::updateReaderTheme,
+                onFontScaleChange = component::updateReaderFontScale,
+                onClose = component::toggleReaderMode,
             )
         }
 
-        if (showMoreMenu) {
-            BrowserMoreMenu(
-                isBookmarked = state.isCurrentPageBookmarked,
-                isBookmarkViewer = state.isBookmarkViewer,
-                // 切换项只对「确实存了快照的收藏」有意义
-                isShowingSnapshot = state.isShowingSnapshot,
-                canToggleSnapshot = state.viewingBookmark?.hasSnapshot == true,
-                onBookmarkToggle = {
-                    component.toggleBookmark()
-                    showMoreMenu = false
-                },
-                onExportPng = {
-                    showMoreMenu = false
-                    savePngLauncher.make(component.getExportFileName() + ".png")
-                },
-                onExportPdf = {
-                    showMoreMenu = false
-                    component.exportPdf(context)
-                },
-                onToggleSnapshot = {
-                    showMoreMenu = false
-                    component.toggleSnapshotView()
-                },
-                onOpenExternal = {
-                    showMoreMenu = false
-                    state.currentUrl
-                        .takeIf { it.isNotBlank() && it != "about:blank" }
-                        ?.let { ActionUtils.openWebBrowser(context, it) }
-                },
-                onSharePage = {
-                    showMoreMenu = false
-                    component.sharePage()
-                },
-                onBookmarks = {
+        // 三层控制底栏面板
+        BrowserMoreSheet(
+            visible = showMoreSheet,
+            state = state,
+            onDismiss = { showMoreSheet = false },
+            onToggleReader = component::toggleReaderMode,
+            onToggleDarkWeb = component::toggleForceDarkWeb,
+            onToggleDesktop = component::toggleDesktopSite,
+            onTogglePrivacy = component::togglePrivacyMode,
+            onBookmarkToggle = component::toggleBookmark,
+            onFindInPage = component::toggleFindInPage,
+            onExportPng = { savePngLauncher.make(component.getExportFileName() + ".png") },
+            onExportPdf = {
+                component.playSound(BrowserSoundCue.SHUTTER)
+                component.exportPdf(context)
+            },
+            onToggleSnapshot = component::toggleSnapshotView,
+            onOpenExternal = {
+                state.currentUrl
+                    .takeIf { it.isNotBlank() && it != "about:blank" }
+                    ?.let { ActionUtils.openWebBrowser(context, it) }
+            },
+            onSharePage = {
+                component.playSound(BrowserSoundCue.SHUTTER)
+                component.sharePage()
+            },
+            onBookmarks = {
+                if (isWideLayout) {
+                    component.setPadSidebarOpen(true)
+                    component.selectPage(BrowserState.BrowserPage.Home)
+                } else {
                     component.selectPage(BrowserState.BrowserPage.Bookmarks)
-                    showMoreMenu = false
-                },
-                onSettings = {
-                    component.selectPage(BrowserState.BrowserPage.Settings)
-                    showMoreMenu = false
-                },
-                onDismiss = { showMoreMenu = false },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 8.dp, bottom = 64.dp),
-            )
-        }
+                }
+            },
+            onSettings = { component.selectPage(BrowserState.BrowserPage.Settings) },
+        )
 
         LoadingOverlay(
-            visible = isSaving,
+            visible = isSaving || state.isReaderLoading,
             onCancelLoading = { isSaving = false },
-            canCancel = true
+            canCancel = isSaving,
         )
     }
 
     BackHandler {
         when {
+            showMoreSheet -> showMoreSheet = false
             isSearchFocused -> {
                 focusManager.clearFocus()
                 isSearchFocused = false
             }
+            state.findInPage.isActive -> component.toggleFindInPage()
+            state.isReaderModeActive -> component.toggleReaderMode()
             state.selectedPage != BrowserState.BrowserPage.Home -> {
                 component.selectPage(BrowserState.BrowserPage.Home)
             }
-            // 收藏查看器：返回即退出查看（历史仍可用底栏前进/后退按钮回走）
             state.isBookmarkViewer -> onGoBack()
             state.canGoBack -> component.goBack()
             else -> onGoBack()
@@ -341,10 +586,13 @@ private fun BrowserWebViewContent(
     component: BrowserComponent,
     backgroundColor: Int,
     isWebViewReady: Boolean,
-    onAddressUpdate: (String) -> Unit
+    isWideLayout: Boolean,
+    onAddressUpdate: (String) -> Unit,
+    onScrollDirectionChanged: (scrollingDown: Boolean) -> Unit,
+    onSearchActivate: () -> Unit,
 ) {
     val urlToLoad = state.currentUrl
-    // 主页不提前建 WebView。一旦建过就留在组合里，切回主页也不能拆掉，否则历史和页面会丢。
+    val isWebLayerVisible = !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home
     var keepWebView by remember { mutableStateOf(false) }
     LaunchedEffect(isWebViewReady, state.isHomePage) {
         if (isWebViewReady && !state.isHomePage) {
@@ -353,22 +601,20 @@ private fun BrowserWebViewContent(
     }
 
     Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        // 有网址时先铺一层和页面同色的底，WebView 在首帧提交前保持不可见，
-        // 避免白底或页头先从顶部补出来。
-        if (!state.isHomePage) {
+        // 仅当正在浏览网页（而非起始页/子页）时铺防白屏底，起始页和标签页完全透出 OpenGL 光学舞台
+        if (isWebLayerVisible) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(backgroundColor))
+                    .background(Color(backgroundColor)),
             )
         }
+
         if (keepWebView) {
             PersistentWebView(
                 session = component.webContentSession,
                 viewFactory = { ctx -> WebViewPool.create(ctx, backgroundColor) },
                 configure = { view ->
-                    // 先藏起来，等主帧真正可画再露。创建当下就是 VISIBLE 的话，
-                    // 第一帧经常是一块白，会盖住已经就位的顶栏。
                     view.visibility = View.INVISIBLE
                     WebViewSettings.applyCommonSettings(view, view.context)
                     view.webViewClient = BrowserWebViewClient(component, onAddressUpdate)
@@ -377,12 +623,20 @@ private fun BrowserWebViewContent(
                             component.onProgressChanged(newProgress)
                         }
                     }
+                    view.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+                        val dy = scrollY - oldScrollY
+                        if (dy > 24 && scrollY > 120) {
+                            onScrollDirectionChanged(true)
+                        } else if (dy < -18 || scrollY <= 24) {
+                            onScrollDirectionChanged(false)
+                        }
+                    }
                 },
                 onViewReady = { view ->
                     val consumedPending = component.attachWebView(view)
                     if (!consumedPending && urlToLoad.isNotBlank() && view.url.isNullOrBlank()) {
                         view.loadUrl(urlToLoad)
-                    } else if (!view.url.isNullOrBlank() && view.url != "about:blank") {
+                    } else if (!view.url.isNullOrBlank() && view.url != "about:blank" && isWebLayerVisible) {
                         view.visibility = View.VISIBLE
                     }
                 },
@@ -391,20 +645,40 @@ private fun BrowserWebViewContent(
                 update = { view ->
                     val isBlank = state.currentUrl.isBlank() || state.currentUrl == "about:blank"
                     view.setBackgroundColor(
-                        if (isBlank) android.graphics.Color.TRANSPARENT else backgroundColor
+                        if (isBlank || !isWebLayerVisible) android.graphics.Color.TRANSPARENT else backgroundColor
                     )
-                    // 只在回到主页时藏起来。有内容时的显示时机交给 onPageCommitVisible，
-                    // 这里如果直接设 VISIBLE，会把「等首帧」这道闸冲掉。
-                    if (isBlank) {
+                    if (isBlank || !isWebLayerVisible) {
                         view.visibility = View.INVISIBLE
+                    } else if (!view.url.isNullOrBlank() && view.url != "about:blank" && !state.isLoading) {
+                        view.visibility = View.VISIBLE
                     }
-                }
+                },
             )
         }
 
-        if (state.isHomePage) {
+        if (state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home) {
             BrowserHomePage(
-                onSiteClick = { url -> component.loadUrl(url) }
+                state = state,
+                isWideLayout = isWideLayout,
+                onSearchActivate = onSearchActivate,
+                onCycleSearchEngine = {
+                    val engines = SearchEngine.all
+                    val curIdx = engines.indexOfFirst { it.name == state.settings.searchEngineName }.coerceAtLeast(0)
+                    val next = engines[(curIdx + 1) % engines.size]
+                    component.updateSettings(state.settings.copy(searchEngineName = next.name))
+                },
+                onSiteClick = { url -> component.loadUrl(url) },
+                onOpenBookmarks = {
+                    if (isWideLayout) {
+                        component.setPadSidebarOpen(true)
+                    } else {
+                        component.selectPage(BrowserState.BrowserPage.Bookmarks)
+                    }
+                },
+                onStageTapRipple = { nx, nyBottom ->
+                    BrowserStageProtocol.triggerRipple(component.stageController, nx, nyBottom, 0.9f)
+                },
+                onPlaySound = { cue -> component.playSound(cue) },
             )
         }
     }
@@ -412,7 +686,7 @@ private fun BrowserWebViewContent(
 
 private class BrowserWebViewClient(
     private val component: BrowserComponent,
-    private val onAddressUpdate: (String) -> Unit
+    private val onAddressUpdate: (String) -> Unit,
 ) : WebViewClient() {
 
     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
@@ -424,13 +698,13 @@ private class BrowserWebViewClient(
     override fun onPageCommitVisible(view: WebView?, url: String?) {
         super.onPageCommitVisible(view, url)
         reveal(view, url)
+        component.onPageCommitVisible(url)
     }
 
     override fun onPageFinished(view: WebView?, url: String?) {
         super.onPageFinished(view, url)
         reveal(view, url)
         component.onPageFinished(url, view?.title)
-        // 前进/后退可用性的真实变化点在这里，顺带上报，省掉每次重组都去问一遍 WebView
         if (view != null) {
             component.onNavigationStateChanged(view.canGoBack(), view.canGoForward())
         }
@@ -444,7 +718,6 @@ private class BrowserWebViewClient(
         }
     }
 
-    /** 主帧有像素了再显示。about:blank / 空地址是主页，继续藏着。 */
     private fun reveal(view: WebView?, url: String?) {
         if (url.isNullOrBlank() || url == "about:blank") return
         view?.visibility = View.VISIBLE
@@ -471,13 +744,6 @@ private class BrowserWebViewClient(
         }
     }
 
-    /**
-     * 渲染进程被系统回收（低内存等）。
-     *
-     * 不接管的话 App 会跟着一起退出。这里返回 true 并提示用户重新打开，
-     * 但没有做自动恢复：出事的 WebView 实例已经不可用，真正的恢复需要重建实例，
-     * 而实例由 Compose 的 PersistentWebView 持有，从 client 里换不掉。
-     */
     override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
         AppToastHost.showToast("页面渲染进程已终止，请返回后重新打开")
         return true

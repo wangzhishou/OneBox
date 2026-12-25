@@ -71,4 +71,46 @@
     <string name="webview_pdf_export_preparing">Preparazione dell’esportazione PDF…</string>
     <string name="webview_pdf_export_failed">Esportazione PDF non riuscita. Riprova.</string>
     <string name="webview_capture_not_ready">La pagina è ancora in fase di rendering. Riprova tra poco.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Buongiorno</string>
+    <string name="browser_greeting_afternoon">Buon pomeriggio</string>
+    <string name="browser_greeting_evening">Buonasera</string>
+    <string name="browser_greeting_night">Notte serena</string>
+    <string name="browser_view_all">Vedi tutto</string>
+    <string name="browser_snapshot_badge">Istantanea</string>
+    <string name="browser_sidebar">Barra laterale</string>
+    <string name="browser_reader_mode">Lettura</string>
+    <string name="browser_reader_unavailable">Nessun articolo leggibile trovato in questa pagina</string>
+    <string name="browser_reader_typography">Tipografia</string>
+    <string name="browser_reader_theme">Sfondo di lettura</string>
+    <string name="browser_reader_theme_system">Tema</string>
+    <string name="browser_reader_theme_paper">Carta</string>
+    <string name="browser_reader_theme_night">Notte</string>
+    <string name="browser_find_in_page">Trova nella pagina</string>
+    <string name="browser_find_in_page_hint">Trova nella pagina…</string>
+    <string name="browser_find_prev">Risultato precedente</string>
+    <string name="browser_find_next">Risultato successivo</string>
+    <string name="browser_desktop_site">Desktop</string>
+    <string name="browser_force_dark_web">Modalità scura web intelligente</string>
+    <string name="browser_force_dark_web_short">Web scuro</string>
+    <string name="browser_force_dark_web_subtitle">Adatta le pagine chiare per una lettura notturna confortevole</string>
+    <string name="browser_auto_hide_bars">Nascondi barre allo scorrimento</string>
+    <string name="browser_auto_hide_bars_subtitle">Espande la vista di lettura scorrendo verso il basso</string>
+    <string name="browser_sound_effects">Microsuoni interfaccia</string>
+    <string name="browser_sound_effects_subtitle">Feedback sonoro discreto per schede e gesti</string>
+    <string name="browser_section_reading">Lettura e carattere</string>
+    <string name="browser_section_experience">Esperienza</string>
+    <string name="browser_text_size_preview">Anteprima: una tipografia pulita rende la lettura piacevole.</string>
+    <string name="browser_tabs_view_grid">Vista griglia</string>
+    <string name="browser_tabs_view_3d">Galleria 3D</string>
+    <string name="browser_tab_closed">Scheda chiusa</string>
+    <string name="browser_undo">Annulla</string>
+    <string name="browser_close_all_confirm">Chiudere tutte le schede aperte e tornare alla pagina iniziale?</string>
+    <string name="browser_filter_hint">Filtra segnalibri o cronologia…</string>
+    <string name="browser_history_today">Oggi</string>
+    <string name="browser_history_yesterday">Ieri</string>
+    <string name="browser_history_earlier">Precedenti</string>
+    <string name="browser_visit_url">Visita indirizzo</string>
+    <string name="browser_search_with_engine">Cerca con %1$s</string>
 </resources>

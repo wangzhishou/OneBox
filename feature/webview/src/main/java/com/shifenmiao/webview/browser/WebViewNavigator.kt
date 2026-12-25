@@ -47,8 +47,12 @@ interface WebViewNavigator {
     fun canGoBack(): Boolean
     fun canGoForward(): Boolean
     suspend fun captureBitmap(): Bitmap?
+    suspend fun captureViewportThumbnail(): Bitmap?
     fun createPrintDocumentAdapter(jobName: String): PrintDocumentAdapter?
     fun evaluateJavascript(script: String, callback: (String?) -> Unit)
-    fun applySettings(settings: BrowserSettings)
+    fun applySettings(settings: BrowserSettings, desktopOverride: Boolean = false, isAppDark: Boolean = false)
+    fun findAllAsync(query: String, onResult: (activeOrdinal: Int, total: Int) -> Unit)
+    fun findNext(forward: Boolean)
+    fun clearFindMatches()
     fun clearCache()
 }

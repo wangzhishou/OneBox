@@ -71,4 +71,46 @@
     <string name="webview_pdf_export_preparing">Підготовка експорту PDF…</string>
     <string name="webview_pdf_export_failed">Не вдалося експортувати PDF. Спробуйте ще раз.</string>
     <string name="webview_capture_not_ready">Сторінка ще відображається. Спробуйте ще раз за хвилину.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Доброго ранку</string>
+    <string name="browser_greeting_afternoon">Доброго дня</string>
+    <string name="browser_greeting_evening">Доброго вечора</string>
+    <string name="browser_greeting_night">Тиха ніч</string>
+    <string name="browser_view_all">Усі</string>
+    <string name="browser_snapshot_badge">Знімок</string>
+    <string name="browser_sidebar">Бічна панель</string>
+    <string name="browser_reader_mode">Читання</string>
+    <string name="browser_reader_unavailable">На цій сторінці не знайдено тексту для читання</string>
+    <string name="browser_reader_typography">Типографіка</string>
+    <string name="browser_reader_theme">Фон читання</string>
+    <string name="browser_reader_theme_system">Тема</string>
+    <string name="browser_reader_theme_paper">Папір</string>
+    <string name="browser_reader_theme_night">Ніч</string>
+    <string name="browser_find_in_page">Знайти на сторінці</string>
+    <string name="browser_find_in_page_hint">Пошук на сторінці…</string>
+    <string name="browser_find_prev">Попередній збіг</string>
+    <string name="browser_find_next">Наступний збіг</string>
+    <string name="browser_desktop_site">ПК-версія</string>
+    <string name="browser_force_dark_web">Розумна темна тема сайтів</string>
+    <string name="browser_force_dark_web_short">Темний веб</string>
+    <string name="browser_force_dark_web_subtitle">Адаптує світлі сторінки для комфортного читання в темряві</string>
+    <string name="browser_auto_hide_bars">Ховати панелі під час прокручування</string>
+    <string name="browser_auto_hide_bars_subtitle">Розширює область читання під час прокручування вниз</string>
+    <string name="browser_sound_effects">Мікрозвуки інтерфейсу</string>
+    <string name="browser_sound_effects_subtitle">Делікатний звуковий відгук для вкладок і жестів</string>
+    <string name="browser_section_reading">Читання та шрифт</string>
+    <string name="browser_section_experience">Взаємодія</string>
+    <string name="browser_text_size_preview">Зразок: чиста типографіка робить читання приємним.</string>
+    <string name="browser_tabs_view_grid">Сітка</string>
+    <string name="browser_tabs_view_3d">3D-галерея</string>
+    <string name="browser_tab_closed">Вкладку закрито</string>
+    <string name="browser_undo">Скасувати</string>
+    <string name="browser_close_all_confirm">Закрити всі відкриті вкладки та повернутися на стартову?</string>
+    <string name="browser_filter_hint">Фільтр закладок або історії…</string>
+    <string name="browser_history_today">Сьогодні</string>
+    <string name="browser_history_yesterday">Учора</string>
+    <string name="browser_history_earlier">Раніше</string>
+    <string name="browser_visit_url">Перейти за адресою</string>
+    <string name="browser_search_with_engine">Шукати в %1$s</string>
 </resources>

@@ -28,14 +28,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,133 +49,266 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassSwitch
-import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
-import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewCompact
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
+import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import kotlin.math.roundToInt
 
 @Composable
-fun BrowserSettingsPage(component: BrowserComponent) {
+fun BrowserSettingsPage(
+    component: BrowserComponent,
+    isWideLayout: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val state by component.state.collectAsState()
     val settings = state.settings
+    val scheme = MaterialTheme.colorScheme
+    val pagePad = AppTheme.dimens.pageHorizontal
     val showClearCacheDialog = remember { mutableStateOf(false) }
-    var showSearchEngineDialog by remember { mutableStateOf(false) }
-    var showUserAgentDialog by remember { mutableStateOf(false) }
     var showCustomUaDialog by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
+    val customPreset = remember(settings.customUserAgent) {
+        UserAgentPreset(BrowserSettings.CUSTOM_PRESET_ID, "", settings.customUserAgent)
+    }
+    val allUaEntries = remember(customPreset) { UserAgentPreset.all + customPreset }
+    val selectedUaEntry = remember(settings.userAgentPresetId, allUaEntries) {
+        allUaEntries.find { it.id == settings.userAgentPresetId } ?: UserAgentPreset.DEFAULT
+    }
+
+    // navigationBarsPadding 放在 verticalScroll 外层（严格遵循 Inset 规范）
+    Box(
+        modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .then(if (isWideLayout) Modifier else Modifier.statusBarsPadding())
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Text(
-            text = stringResource(R.string.browser_settings),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        SettingsSectionTitle(stringResource(R.string.browser_section_general))
-
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = ThemeCorners(16.dp),
-            borderWidth = 0.5.dp
+        Column(
+            modifier = Modifier
+                .widthIn(max = 840.dp)
+                .fillMaxWidth()
+                .padding(horizontal = pagePad, vertical = 14.dp)
+                .padding(bottom = 84.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
+            Text(
+                text = stringResource(R.string.browser_settings),
+                style = MaterialTheme.typography.titleLarge,
+                color = scheme.onSurface,
+            )
+
+            // 搜索引擎（复用 DataSelector(wrapItems = true)）
+            DataSelector(
+                value = settings.currentSearchEngine,
+                onValueChange = { engine ->
+                    component.updateSettings(settings.copy(searchEngineName = engine.name))
+                },
+                entries = SearchEngine.all,
+                title = stringResource(R.string.browser_search_engine),
+                titleIcon = Icons.Outlined.LinePublic,
+                itemContentText = { it.name },
+                wrapItems = true,
+                initialExpanded = true,
+                canExpand = false,
+                selectedItemColor = scheme.primaryContainer,
+            )
+
+            // 浏览器标识 UA（复用 DataSelector(wrapItems = true)）
+            val customLabel = stringResource(R.string.browser_custom)
+            DataSelector(
+                value = selectedUaEntry,
+                onValueChange = { preset ->
+                    component.updateSettings(settings.copy(userAgentPresetId = preset.id))
+                    if (preset.id == BrowserSettings.CUSTOM_PRESET_ID) {
+                        showCustomUaDialog = true
+                    }
+                },
+                entries = allUaEntries,
+                title = stringResource(R.string.browser_user_agent),
+                titleIcon = Icons.Outlined.LineDevices,
+                itemContentText = { if (it.id == BrowserSettings.CUSTOM_PRESET_ID) customLabel else it.displayName },
+                itemEqualityDelegate = { a, b -> a.id == b.id },
+                wrapItems = true,
+                initialExpanded = false,
+                canExpand = true,
+                selectedItemColor = scheme.primaryContainer,
+            )
+
+            // 网页字体大小（修复原空实现，提供实时滑块与预览）
             Column {
-                SettingsItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePublic,
-                    title = stringResource(R.string.browser_search_engine),
-                    subtitle = settings.searchEngineName,
-                    onClick = { showSearchEngineDialog = true }
-                )
-                SettingsItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDevices,
-                    title = stringResource(R.string.browser_user_agent),
-                    subtitle = UserAgentPreset.byId(settings.userAgentPresetId).displayName,
-                    onClick = { showUserAgentDialog = true }
-                )
-                SettingsItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineText,
-                    title = stringResource(R.string.browser_text_size),
-                    subtitle = "${settings.textSize}%",
-                    onClick = { }
-                )
+                SettingsSectionTitle(stringResource(R.string.browser_section_reading))
+                GlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = ThemeCorners(20.dp),
+                    style = GlassStyle.Regular,
+                    color = scheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                IconBadge(Icons.Outlined.LineText)
+                                Text(
+                                    text = stringResource(R.string.browser_text_size),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = scheme.onSurface,
+                                )
+                            }
+                            Text(
+                                text = "${settings.textSize}%",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = scheme.onPrimaryContainer,
+                            )
+                        }
+                        GlassCustomSlider(
+                            value = settings.textSize.toFloat(),
+                            onValueChange = { v ->
+                                val stepped = ((v / 5f).roundToInt() * 5).coerceIn(75, 150)
+                                if (stepped != settings.textSize) {
+                                    component.updateSettings(settings.copy(textSize = stepped))
+                                }
+                            },
+                            valueRange = 75f..150f,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            text = stringResource(R.string.browser_text_size_preview),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = (14f * settings.textSize / 100f).sp,
+                            ),
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            // 体验与沉浸感开关组
+            Column {
+                SettingsSectionTitle(stringResource(R.string.browser_section_experience))
+                GlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = ThemeCorners(20.dp),
+                    style = GlassStyle.Regular,
+                    color = scheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                ) {
+                    Column {
+                        SettingsItemWithSwitch(
+                            icon = Icons.Outlined.LineDarkMode,
+                            title = stringResource(R.string.browser_force_dark_web),
+                            subtitle = stringResource(R.string.browser_force_dark_web_subtitle),
+                            checked = settings.forceDarkWebContent,
+                            onCheckedChange = { component.updateSettings(settings.copy(forceDarkWebContent = it)) },
+                        )
+                        SettingsItemWithSwitch(
+                            icon = Icons.Outlined.LineViewCompact,
+                            title = stringResource(R.string.browser_auto_hide_bars),
+                            subtitle = stringResource(R.string.browser_auto_hide_bars_subtitle),
+                            checked = settings.autoHideBarsOnScroll,
+                            onCheckedChange = { component.updateSettings(settings.copy(autoHideBarsOnScroll = it)) },
+                        )
+                        SettingsItemWithSwitch(
+                            icon = Icons.Outlined.LineVolumeUp,
+                            title = stringResource(R.string.browser_sound_effects),
+                            subtitle = stringResource(R.string.browser_sound_effects_subtitle),
+                            checked = settings.enableSoundEffects,
+                            onCheckedChange = { component.updateSettings(settings.copy(enableSoundEffects = it)) },
+                        )
+                    }
+                }
+            }
+
+            // 隐私与安全
+            Column {
+                SettingsSectionTitle(stringResource(R.string.browser_section_privacy))
+                GlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = ThemeCorners(20.dp),
+                    style = GlassStyle.Regular,
+                    color = scheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                ) {
+                    Column {
+                        SettingsItemWithSwitch(
+                            icon = Icons.Outlined.LineLock,
+                            title = stringResource(R.string.browser_privacy_mode),
+                            subtitle = stringResource(R.string.browser_privacy_mode_subtitle),
+                            checked = settings.enablePrivacyMode,
+                            onCheckedChange = { component.updateSettings(settings.copy(enablePrivacyMode = it)) },
+                        )
+                        SettingsItemWithSwitch(
+                            icon = Icons.Outlined.LineSecurity,
+                            title = stringResource(R.string.browser_clear_on_exit),
+                            subtitle = stringResource(R.string.browser_clear_on_exit_subtitle),
+                            checked = settings.clearCacheOnExit,
+                            onCheckedChange = { component.updateSettings(settings.copy(clearCacheOnExit = it)) },
+                        )
+                        SettingsItem(
+                            icon = Icons.Outlined.LineDeleteOutline,
+                            title = stringResource(R.string.browser_clear_browsing_data),
+                            subtitle = stringResource(R.string.browser_clear_browsing_data_subtitle),
+                            onClick = { showClearCacheDialog.value = true },
+                        )
+                    }
+                }
+            }
+
+            // 关于
+            Column {
+                SettingsSectionTitle(stringResource(R.string.browser_section_about))
+                GlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = ThemeCorners(20.dp),
+                    style = GlassStyle.Regular,
+                    color = scheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                ) {
+                    SettingsItem(
+                        icon = Icons.Outlined.LineInfo,
+                        title = stringResource(R.string.browser_about),
+                        subtitle = stringResource(R.string.browser_version, "2.0.0"),
+                        onClick = { },
+                    )
+                }
             }
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        SettingsSectionTitle(stringResource(R.string.browser_section_privacy))
-
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = ThemeCorners(16.dp),
-            borderWidth = 0.5.dp
-        ) {
-            Column {
-                SettingsItemWithSwitch(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock,
-                    title = stringResource(R.string.browser_privacy_mode),
-                    subtitle = stringResource(R.string.browser_privacy_mode_subtitle),
-                    checked = settings.enablePrivacyMode,
-                    onCheckedChange = { component.updateSettings(settings.copy(enablePrivacyMode = it)) }
-                )
-                SettingsItemWithSwitch(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSecurity,
-                    title = stringResource(R.string.browser_clear_on_exit),
-                    subtitle = stringResource(R.string.browser_clear_on_exit_subtitle),
-                    checked = settings.clearCacheOnExit,
-                    onCheckedChange = { component.updateSettings(settings.copy(clearCacheOnExit = it)) }
-                )
-                SettingsItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                    title = stringResource(R.string.browser_clear_browsing_data),
-                    subtitle = stringResource(R.string.browser_clear_browsing_data_subtitle),
-                    onClick = { showClearCacheDialog.value = true }
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        SettingsSectionTitle(stringResource(R.string.browser_section_about))
-
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            shape = ThemeCorners(16.dp),
-            borderWidth = 0.5.dp
-        ) {
-            Column {
-                SettingsItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInfo,
-                    title = stringResource(R.string.browser_about),
-                    subtitle = stringResource(R.string.browser_version, "1.0.0"),
-                    onClick = { }
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
     }
 
     ClearHistoryConfirmDialog(
@@ -189,202 +323,39 @@ fun BrowserSettingsPage(component: BrowserComponent) {
         dismissButtonText = stringResource(R.string.browser_cancel),
     )
 
-    if (showSearchEngineDialog) {
-        EnhancedAlertDialog(
-            visible = true,
-            onDismissRequest = { showSearchEngineDialog = false },
-            title = { Text(stringResource(R.string.browser_select_search_engine)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SearchEngine.all.forEach { engine ->
-                        val isSelected = engine.name == settings.searchEngineName
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                                .clickable {
-                                    component.updateSettings(settings.copy(searchEngineName = engine.name))
-                                    showSearchEngineDialog = false
-                                }
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = engine.name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePublic,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                Text(
-                    text = stringResource(R.string.browser_cancel),
-                    modifier = Modifier
-                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                        .clickable { showSearchEngineDialog = false }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            }
-        )
-    }
-
-    if (showUserAgentDialog) {
-        EnhancedAlertDialog(
-            visible = true,
-            onDismissRequest = { showUserAgentDialog = false },
-            title = { Text(stringResource(R.string.browser_ua_dialog_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    UserAgentPreset.all.forEach { preset ->
-                        val isSelected = preset.id == settings.userAgentPresetId &&
-                                preset.id != BrowserSettings.CUSTOM_PRESET_ID
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                                .clickable {
-                                    component.updateSettings(settings.copy(userAgentPresetId = preset.id))
-                                    if (preset.id != BrowserSettings.CUSTOM_PRESET_ID) {
-                                        showUserAgentDialog = false
-                                    } else {
-                                        showCustomUaDialog = true
-                                    }
-                                }
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = preset.displayName,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                )
-                                if (preset.userAgent.isNotEmpty()) {
-                                    Text(
-                                        text = preset.userAgent.take(60) + "…",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-                    val isCustomSelected = settings.userAgentPresetId == BrowserSettings.CUSTOM_PRESET_ID
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                            .clickable {
-                                component.updateSettings(settings.copy(userAgentPresetId = BrowserSettings.CUSTOM_PRESET_ID))
-                                showCustomUaDialog = true
-                            }
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.browser_custom),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (isCustomSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                            )
-                            if (isCustomSelected && settings.customUserAgent.isNotEmpty()) {
-                                Text(
-                                    text = settings.customUserAgent.take(60) + "…",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                        if (isCustomSelected) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                Text(
-                    text = stringResource(R.string.browser_cancel),
-                    modifier = Modifier
-                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                        .clickable { showUserAgentDialog = false }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            }
-        )
-    }
-
     if (showCustomUaDialog) {
-        var customUa by remember { mutableStateOf(settings.customUserAgent) }
+        val uaState = rememberTextFieldState(initialText = settings.customUserAgent)
         EnhancedAlertDialog(
             visible = true,
             onDismissRequest = { showCustomUaDialog = false },
             title = { Text(stringResource(R.string.browser_custom_ua)) },
             text = {
                 GlassOutlinedTextField(
-                    value = customUa,
-                    onValueChange = { customUa = it },
-                    singleLine = false,
-                    maxLines = 4,
+                    state = uaState,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.browser_custom_ua_hint)) }
+                    placeholder = { Text(stringResource(R.string.browser_custom_ua_hint)) },
                 )
             },
             confirmButton = {
-                Text(
-                    text = stringResource(R.string.browser_confirm),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier
-                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                        .clickable {
-                            component.updateSettings(
-                                settings.copy(
-                                    userAgentPresetId = BrowserSettings.CUSTOM_PRESET_ID,
-                                    customUserAgent = customUa
-                                )
+                GlassTonalButton(
+                    onClick = {
+                        component.updateSettings(
+                            settings.copy(
+                                userAgentPresetId = BrowserSettings.CUSTOM_PRESET_ID,
+                                customUserAgent = uaState.text.toString(),
                             )
-                            showCustomUaDialog = false
-                            showUserAgentDialog = false
-                        }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                )
+                        )
+                        showCustomUaDialog = false
+                    },
+                ) {
+                    Text(stringResource(R.string.browser_confirm))
+                }
             },
             dismissButton = {
-                Text(
-                    text = stringResource(R.string.browser_cancel),
-                    modifier = Modifier
-                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                        .clickable { showCustomUaDialog = false }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            }
+                GlassTonalButton(onClick = { showCustomUaDialog = false }) {
+                    Text(stringResource(R.string.browser_cancel))
+                }
+            },
         )
     }
 }
@@ -393,104 +364,104 @@ fun BrowserSettingsPage(component: BrowserComponent) {
 private fun SettingsSectionTitle(text: String) {
     OneBoxSectionHeader(
         title = text,
-        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
+        modifier = Modifier.padding(start = 6.dp, bottom = 8.dp),
     )
 }
 
 @Composable
-private fun SettingsItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String? = null,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun IconBadge(icon: ImageVector) {
+    val scheme = MaterialTheme.colorScheme
+    GlassSurface(
+        modifier = Modifier.size(38.dp),
+        shape = ThemeCorners(12.dp),
+        style = GlassStyle.Thin,
+        color = scheme.primaryContainer,
+        borderWidth = 0.dp,
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(ThemeCorners(50)),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                modifier = Modifier.size(20.dp),
+                tint = scheme.onPrimaryContainer,
             )
         }
+    }
+}
+
+@Composable
+private fun SettingsItem(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconBadge(icon)
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = scheme.onSurface,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = scheme.onSurfaceVariant,
                 )
             }
         }
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+            imageVector = Icons.Outlined.LineChevronRight,
             contentDescription = null,
-            modifier = Modifier.size(26.dp),
-            tint = MaterialTheme.colorScheme.outlineVariant
+            modifier = Modifier.size(22.dp),
+            tint = scheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
 private fun SettingsItemWithSwitch(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     title: String,
     subtitle: String? = null,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(ThemeCorners(50)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
+        IconBadge(icon)
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = scheme.onSurface,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = scheme.onSurfaceVariant,
                 )
             }
         }
+        Spacer(modifier = Modifier.width(8.dp))
         GlassSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
-

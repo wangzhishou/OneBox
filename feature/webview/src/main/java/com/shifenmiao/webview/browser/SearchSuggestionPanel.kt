@@ -20,50 +20,67 @@
 package com.shifenmiao.webview.browser
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
-import coil3.compose.SubcomposeAsyncImage
+import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
-import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
+import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.webview.browser.ui.SiteMonogramBadge
 
 @Composable
 fun SearchSuggestionPanel(
     query: String,
+    currentSearchEngine: SearchEngine,
     history: List<HistoryItem>,
     bookmarks: List<BookmarkItem>,
+    onSearchEngineSelect: (SearchEngine) -> Unit,
     onItemClick: (String) -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val pagePad = AppTheme.dimens.pageHorizontal
+
     val (historyItems, bookmarkItems) = remember(query, history, bookmarks) {
-        val q = query.lowercase()
+        val q = query.trim().lowercase()
         val historyMatches = if (q.isBlank()) {
             history.take(10)
         } else {
@@ -72,73 +89,186 @@ fun SearchSuggestionPanel(
             }.take(10)
         }
         val bookmarkMatches = if (q.isBlank()) {
-            emptyList()
+            bookmarks.take(4)
         } else {
             bookmarks.filter {
                 it.title.lowercase().contains(q) || it.url.lowercase().contains(q)
-            }.take(5)
+            }.take(6)
         }
         historyMatches to bookmarkMatches
+    }
+
+    val trimmedQuery = query.trim()
+    val looksLikeUrl = remember(trimmedQuery) {
+        trimmedQuery.isNotBlank() &&
+            (trimmedQuery.contains("://") || (trimmedQuery.contains(".") && !trimmedQuery.contains(" ")))
     }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .clickable { onDismiss() }
+            .imePadding()
+            .clickable(onClick = onDismiss),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        GlassCard(
+        GlassSurface(
             modifier = Modifier
-                .fillMaxWidth(),
-            shape = ThemeCorners(0.dp),
-            containerAlpha = 1.0f,
-            borderWidth = 0.dp
+                .widthIn(max = 720.dp)
+                .fillMaxWidth()
+                .padding(horizontal = pagePad, vertical = 10.dp),
+            shape = ThemeCorners(22.dp),
+            style = GlassStyle.Dense,
+            color = scheme.surfaceContainer,
+            borderWidth = 0.dp,
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                // 快捷搜索引擎切换行（直接原地切换，不必绕道设置）
+                item(key = "engine_switcher", contentType = "engine_switcher") {
+                    FlexBox(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 4.dp),
+                        config = {
+                            wrap(FlexWrap.Wrap)
+                            rowGap(8.dp)
+                            columnGap(8.dp)
+                        },
+                    ) {
+                        SearchEngine.all.forEach { engine ->
+                            val selected = engine.name == currentSearchEngine.name
+                            GlassFilterChip(
+                                selected = selected,
+                                onClick = { onSearchEngineSelect(engine) },
+                                label = {
+                                    Text(
+                                        text = engine.name,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+
+                // 直接搜索 / 直达网址首条动作
+                if (trimmedQuery.isNotBlank() && trimmedQuery != "about:blank") {
+                    item(key = "direct_action", contentType = "direct_action") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                .clip(ThemeCorners(14.dp))
+                                .clickable { onItemClick(trimmedQuery) }
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            GlassSurface(
+                                modifier = Modifier.size(36.dp),
+                                shape = ThemeCorners(12.dp),
+                                style = GlassStyle.Thick,
+                                color = scheme.primaryContainer,
+                                borderWidth = 0.dp,
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (looksLikeUrl) Icons.Outlined.LineTravelExplore else Icons.Outlined.LineSearch,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = scheme.onPrimaryContainer,
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = trimmedQuery,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = scheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = if (looksLikeUrl) {
+                                        stringResource(R.string.browser_visit_url)
+                                    } else {
+                                        stringResource(R.string.browser_search_with_engine, currentSearchEngine.name)
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
                 if (bookmarkItems.isNotEmpty()) {
-                    SectionLabel(stringResource(R.string.browser_bookmarks))
-                    bookmarkItems.forEach { item ->
-                        SuggestionItemRow(
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookmark,
-                            faviconUrl = item.favicon,
-                            title = item.title.ifEmpty { item.url },
-                            subtitle = item.url,
-                            onClick = { onItemClick(item.url) }
+                    item(key = "section_bookmarks", contentType = "section") {
+                        SectionLabel(
+                            icon = Icons.Outlined.LineBookmark,
+                            text = stringResource(R.string.browser_bookmarks),
                         )
                     }
-                    if (historyItems.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                    items(
+                        items = bookmarkItems,
+                        key = { "bm_${it.id}" },
+                        contentType = { "suggestion_row" },
+                    ) { item ->
+                        SuggestionItemRow(
+                            url = item.url,
+                            faviconUrl = item.favicon,
+                            title = item.title.ifEmpty { item.url },
+                            subtitle = item.url.extractDisplayHost().ifBlank { item.url },
+                            fullUrl = item.url,
+                            onClick = { onItemClick(item.url) },
+                        )
                     }
                 }
 
                 if (historyItems.isNotEmpty()) {
-                    SectionLabel(stringResource(if (query.isBlank()) R.string.browser_history_records else R.string.browser_history))
-                    historyItems.forEach { item ->
+                    item(key = "section_history", contentType = "section") {
+                        SectionLabel(
+                            icon = Icons.Outlined.LineHistory,
+                            text = stringResource(
+                                if (trimmedQuery.isBlank()) R.string.browser_history_records else R.string.browser_history
+                            ),
+                        )
+                    }
+                    items(
+                        items = historyItems,
+                        key = { "hi_${it.id}" },
+                        contentType = { "suggestion_row" },
+                    ) { item ->
                         SuggestionItemRow(
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
+                            url = item.url,
                             faviconUrl = item.favicon,
                             title = item.title.ifEmpty { item.url },
-                            subtitle = item.url,
-                            onClick = { onItemClick(item.url) }
+                            subtitle = item.url.extractDisplayHost().ifBlank { item.url },
+                            fullUrl = item.url,
+                            onClick = { onItemClick(item.url) },
                         )
                     }
                 }
 
-                if (bookmarkItems.isEmpty() && historyItems.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.browser_no_matches),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                if (bookmarkItems.isEmpty() && historyItems.isEmpty() && trimmedQuery.isBlank()) {
+                    item(key = "empty_hint", contentType = "empty") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 24.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.browser_no_matches),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -147,74 +277,85 @@ fun SearchSuggestionPanel(
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-    )
+private fun SectionLabel(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = scheme.onSurfaceVariant,
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable
 private fun SuggestionItemRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    url: String,
     faviconUrl: String,
     title: String,
     subtitle: String,
-    onClick: () -> Unit
+    fullUrl: String,
+    onClick: () -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 8.dp)
+            .clip(ThemeCorners(14.dp))
+            .clickable(onClick = onClick)
+            .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        SubcomposeAsyncImage(
-            model = faviconUrl.takeIf { it.isNotEmpty() },
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            loading = { FallbackSuggestionIcon(icon) },
-            error = { FallbackSuggestionIcon(icon) }
+        SiteMonogramBadge(
+            url = url,
+            faviconUrl = faviconUrl,
+            title = title,
+            containerSize = 36.dp,
+            iconSize = 18.dp,
+            cornerRadius = 11.dp,
+            style = GlassStyle.Thin,
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = scheme.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = scheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(
-            onClick = { Clipboard.copy(subtitle) },
-            modifier = Modifier.size(48.dp)
+        GlassIconButton(
+            onClick = { Clipboard.copy(fullUrl) },
+            modifier = Modifier.size(44.dp),
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
+                imageVector = Icons.Outlined.LineCopy,
                 contentDescription = stringResource(R.string.browser_copy_link),
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = scheme.onSurfaceVariant,
             )
         }
     }
-}
-
-@Composable
-private fun FallbackSuggestionIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        modifier = Modifier.size(20.dp),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }

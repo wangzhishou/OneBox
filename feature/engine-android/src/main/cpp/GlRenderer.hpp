@@ -16,6 +16,7 @@
 #include "GlSurvive3DRenderer.hpp"
 #include "GlPinball3DRenderer.hpp"
 #include "GlNoiseTerrainRenderer.hpp"
+#include "GlBrowserStageRenderer.hpp"
 #include "GlZodiacRenderer.hpp"
 #include "onebox/renderer/RenderGraph.hpp"
 
@@ -43,6 +44,7 @@ public:
     void drawSurvive3D(const Survive3DScene& scene) override;
     void drawPinball3D(const Pinball3DScene& scene) override;
     void drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) override;
+    void drawBrowserStage3D(const BrowserStage3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -137,6 +139,7 @@ private:
     GlSurvive3DRenderer survive3DRenderer_;
     GlPinball3DRenderer pinball3DRenderer_;
     GlNoiseTerrainRenderer noiseTerrainRenderer_;
+    GlBrowserStageRenderer browserStageRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

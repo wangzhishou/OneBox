@@ -92,4 +92,46 @@
     <string name="webview_pdf_export_preparing">جارٍ تجهيز تصدير PDF…</string>
     <string name="webview_pdf_export_failed">فشل تصدير PDF. يُرجى المحاولة مرة أخرى.</string>
     <string name="webview_capture_not_ready">لا تزال الصفحة قيد العرض. يُرجى المحاولة بعد قليل.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">صباح الخير</string>
+    <string name="browser_greeting_afternoon">طاب مساؤك</string>
+    <string name="browser_greeting_evening">مساء الخير</string>
+    <string name="browser_greeting_night">ليلة هادئة</string>
+    <string name="browser_view_all">عرض الكل</string>
+    <string name="browser_snapshot_badge">لقطة</string>
+    <string name="browser_sidebar">الشريط الجانبي</string>
+    <string name="browser_reader_mode">القراءة</string>
+    <string name="browser_reader_unavailable">لم يتم العثور على مقال قابل للقراءة في هذه الصفحة</string>
+    <string name="browser_reader_typography">الخط والتنسيق</string>
+    <string name="browser_reader_theme">خلفية القراءة</string>
+    <string name="browser_reader_theme_system">السمة</string>
+    <string name="browser_reader_theme_paper">ورقي</string>
+    <string name="browser_reader_theme_night">ليلي</string>
+    <string name="browser_find_in_page">البحث في الصفحة</string>
+    <string name="browser_find_in_page_hint">البحث في الصفحة…</string>
+    <string name="browser_find_prev">النتيجة السابقة</string>
+    <string name="browser_find_next">النتيجة التالية</string>
+    <string name="browser_desktop_site">سطح المكتب</string>
+    <string name="browser_force_dark_web">الوضع الداكن الذكي للمواقع</string>
+    <string name="browser_force_dark_web_short">ويب داكن</string>
+    <string name="browser_force_dark_web_subtitle">تكييف الصفحات الفاتحة لقراءة ليلية مريحة</string>
+    <string name="browser_auto_hide_bars">إخفاء الأشرطة عند التمرير</string>
+    <string name="browser_auto_hide_bars_subtitle">توسيع مساحة القراءة أثناء التمرير لأسفل</string>
+    <string name="browser_sound_effects">أصوات الواجهة اللطيفة</string>
+    <string name="browser_sound_effects_subtitle">استجابة صوتية هادئة للتبويبات والإيماءات</string>
+    <string name="browser_section_reading">القراءة والخط</string>
+    <string name="browser_section_experience">التجربة</string>
+    <string name="browser_text_size_preview">معاينة: تنسيق الخط الواضح يجعل القراءة الطويلة مريحة.</string>
+    <string name="browser_tabs_view_grid">عرض شبكي</string>
+    <string name="browser_tabs_view_3d">معرض ثلاثي الأبعاد</string>
+    <string name="browser_tab_closed">تم إغلاق التبويب</string>
+    <string name="browser_undo">تراجع</string>
+    <string name="browser_close_all_confirm">هل تريد إغلاق جميع التبويبات المفتوحة والعودة لصفحة البداية؟</string>
+    <string name="browser_filter_hint">تصفية الإشارات أو السجل…</string>
+    <string name="browser_history_today">اليوم</string>
+    <string name="browser_history_yesterday">أمس</string>
+    <string name="browser_history_earlier">سابقاً</string>
+    <string name="browser_visit_url">فتح العنوان</string>
+    <string name="browser_search_with_engine">البحث عبر %1$s</string>
 </resources>

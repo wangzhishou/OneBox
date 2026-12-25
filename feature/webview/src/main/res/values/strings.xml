@@ -105,4 +105,46 @@
     <string name="webview_pdf_export_preparing">Preparing PDF export…</string>
     <string name="webview_pdf_export_failed">PDF export failed. Please try again.</string>
     <string name="webview_capture_not_ready">Page is still rendering. Please try again in a moment.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Good morning</string>
+    <string name="browser_greeting_afternoon">Good afternoon</string>
+    <string name="browser_greeting_evening">Good evening</string>
+    <string name="browser_greeting_night">Quiet night</string>
+    <string name="browser_view_all">View all</string>
+    <string name="browser_snapshot_badge">Snapshot</string>
+    <string name="browser_sidebar">Sidebar</string>
+    <string name="browser_reader_mode">Reader</string>
+    <string name="browser_reader_unavailable">No readable article found on this page</string>
+    <string name="browser_reader_typography">Typography</string>
+    <string name="browser_reader_theme">Reading Canvas</string>
+    <string name="browser_reader_theme_system">Theme</string>
+    <string name="browser_reader_theme_paper">Paper</string>
+    <string name="browser_reader_theme_night">Night</string>
+    <string name="browser_find_in_page">Find in page</string>
+    <string name="browser_find_in_page_hint">Find in page…</string>
+    <string name="browser_find_prev">Previous match</string>
+    <string name="browser_find_next">Next match</string>
+    <string name="browser_desktop_site">Desktop</string>
+    <string name="browser_force_dark_web">Smart dark web pages</string>
+    <string name="browser_force_dark_web_short">Dark Web</string>
+    <string name="browser_force_dark_web_subtitle">Adapt light web pages for comfortable dark viewing</string>
+    <string name="browser_auto_hide_bars">Auto-hide toolbar on scroll</string>
+    <string name="browser_auto_hide_bars_subtitle">Expand reading viewport while scrolling down</string>
+    <string name="browser_sound_effects">Interface micro-sounds</string>
+    <string name="browser_sound_effects_subtitle">Subtle optical feedback for tabs and gestures</string>
+    <string name="browser_section_reading">Reading &amp; Typography</string>
+    <string name="browser_section_experience">Experience</string>
+    <string name="browser_text_size_preview">Preview: Clean typography keeps long reading effortless.</string>
+    <string name="browser_tabs_view_grid">Grid view</string>
+    <string name="browser_tabs_view_3d">3D spatial deck</string>
+    <string name="browser_tab_closed">Tab closed</string>
+    <string name="browser_undo">Undo</string>
+    <string name="browser_close_all_confirm">Close all open tabs and return to the start page?</string>
+    <string name="browser_filter_hint">Filter bookmarks or history…</string>
+    <string name="browser_history_today">Today</string>
+    <string name="browser_history_yesterday">Yesterday</string>
+    <string name="browser_history_earlier">Earlier</string>
+    <string name="browser_visit_url">Visit address</string>
+    <string name="browser_search_with_engine">Search with %1$s</string>
 </resources>

@@ -90,4 +90,46 @@
     <string name="webview_pdf_export_preparing">Đang chuẩn bị xuất PDF…</string>
     <string name="webview_pdf_export_failed">Xuất PDF thất bại. Vui lòng thử lại.</string>
     <string name="webview_capture_not_ready">Trang vẫn đang kết xuất. Vui lòng thử lại sau giây lát.</string>
+
+    <!-- Optical Reading Deck Browser -->
+    <string name="browser_greeting_morning">Chào buổi sáng</string>
+    <string name="browser_greeting_afternoon">Chào buổi chiều</string>
+    <string name="browser_greeting_evening">Chào buổi tối</string>
+    <string name="browser_greeting_night">Đêm yên tĩnh</string>
+    <string name="browser_view_all">Xem tất cả</string>
+    <string name="browser_snapshot_badge">Bản lưu</string>
+    <string name="browser_sidebar">Thanh bên</string>
+    <string name="browser_reader_mode">Chế độ đọc</string>
+    <string name="browser_reader_unavailable">Không tìm thấy nội dung bài viết trên trang này</string>
+    <string name="browser_reader_typography">Kiểu chữ</string>
+    <string name="browser_reader_theme">Nền đọc</string>
+    <string name="browser_reader_theme_system">Giao diện</string>
+    <string name="browser_reader_theme_paper">Giấy</string>
+    <string name="browser_reader_theme_night">Đêm</string>
+    <string name="browser_find_in_page">Tìm trong trang</string>
+    <string name="browser_find_in_page_hint">Tìm trong trang…</string>
+    <string name="browser_find_prev">Kết quả trước</string>
+    <string name="browser_find_next">Kết quả tiếp</string>
+    <string name="browser_desktop_site">Máy tính</string>
+    <string name="browser_force_dark_web">Chế độ tối web thông minh</string>
+    <string name="browser_force_dark_web_short">Web tối</string>
+    <string name="browser_force_dark_web_subtitle">Tự động làm dịu trang web sáng khi đọc ban đêm</string>
+    <string name="browser_auto_hide_bars">Tự ẩn thanh công cụ khi cuộn</string>
+    <string name="browser_auto_hide_bars_subtitle">Mở rộng khung đọc khi cuộn xuống</string>
+    <string name="browser_sound_effects">Vi âm thanh giao diện</string>
+    <string name="browser_sound_effects_subtitle">Âm thanh phản hồi tinh tế cho thẻ và cử chỉ</string>
+    <string name="browser_section_reading">Đọc &amp; Cỡ chữ</string>
+    <string name="browser_section_experience">Trải nghiệm</string>
+    <string name="browser_text_size_preview">Xem trước: Kiểu chữ thoáng giúp đọc bài dài nhẹ nhàng hơn.</string>
+    <string name="browser_tabs_view_grid">Dạng lưới</string>
+    <string name="browser_tabs_view_3d">Thư viện 3D</string>
+    <string name="browser_tab_closed">Đã đóng thẻ</string>
+    <string name="browser_undo">Hoàn tác</string>
+    <string name="browser_close_all_confirm">Đóng tất cả các thẻ đang mở và quay về trang chủ?</string>
+    <string name="browser_filter_hint">Lọc dấu trang hoặc lịch sử…</string>
+    <string name="browser_history_today">Hôm nay</string>
+    <string name="browser_history_yesterday">Hôm qua</string>
+    <string name="browser_history_earlier">Trước đó</string>
+    <string name="browser_visit_url">Truy cập địa chỉ</string>
+    <string name="browser_search_with_engine">Tìm bằng %1$s</string>
 </resources>

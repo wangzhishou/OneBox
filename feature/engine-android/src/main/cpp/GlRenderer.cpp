@@ -821,6 +821,7 @@ void GlRenderer::destroy() {
     survive3DRenderer_.destroy();
     pinball3DRenderer_.destroy();
     noiseTerrainRenderer_.destroy();
+    browserStageRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -1013,6 +1014,11 @@ void GlRenderer::drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) {
     ensureSceneDepth();
     if (scene.transparentBackground) transparentBackground_ = true;
     noiseTerrainRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+}
+
+void GlRenderer::drawBrowserStage3D(const BrowserStage3DScene& scene) {
+    if (scene.transparentBackground) transparentBackground_ = true;
+    browserStageRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {
