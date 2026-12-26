@@ -2838,4 +2838,12 @@
     <string name="mystery_box_earn_entry_title">Scatola Misteriosa</string>
     <string name="mystery_box_earn_entry_subtitle">Scopri strumenti casuali e vinci punti bonus</string>
     <string name="mystery_box_earn_entry_badge">Fino a +%1$d</string>
+    <string name="ai_workspace_select_title">Cartella di lavoro</string>
+    <string name="ai_workspace_section_default">Area di lavoro predefinita</string>
+    <string name="ai_workspace_section_recent">Cartelle recenti</string>
+    <string name="ai_workspace_status_writable">Scrivibile</string>
+    <string name="ai_workspace_status_read_only">Sola lettura</string>
+    <string name="ai_workspace_status_needs_permission">Accesso richiesto</string>
+    <string name="ai_workspace_open_file_browser">Apri gestore file</string>
+    <string name="ai_workspace_pick_and_authorize">Scegli e autorizza</string>
 </resources>

@@ -2267,4 +2267,5 @@
     <string name="scan_content_type_otp_auth">Chiave 2FA</string>
     <string name="scan_action_import_to_2fa">Importa nella cassaforte 2FA</string>
     <string name="scan_otp_secret_masked">Chiave 2FA rilevata (nascosta per sicurezza). Tocca sotto per importare nella cassaforte.</string>
+    <string name="rate_app_store_sub">Questa app è completamente gratuita: se ti è utile, lascia una valutazione sullo store 😄.</string>
 </resources>
