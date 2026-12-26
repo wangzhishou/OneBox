@@ -1820,9 +1820,9 @@
     <string name="ai_chat_message_content_missing">Вміст повідомлення відсутній</string>
     <string name="ai_execution_paused_friendly_summary">AI виконав кілька раундів викликів інструментів і може потребувати більше кроків для завершення завдання. Згенерований вміст збережено, ви можете продовжити або завершити.</string>
     <string name="ai_execution_action_continue_execution">Продовжити виконання</string>
-    <string name="home_tab_tools">Інструменти</string>
+    <string name="home_tab_tools">Додатки</string>
     <string name="home_tab_web_title">URL-адреса</string>
-    <string name="home_tab_app_title">Інструменти</string>
+    <string name="home_tab_app_title">Додатки</string>
     <string name="home_tab_app_description">Відкрити вкладку «Інструменти» на головній сторінці, щоб переглянути поширені інструменти та мінізастосунки</string>
     <string name="home_tab_agent_title">Агенти</string>
     <string name="home_tab_agent_description">Відкрити вкладку «Агенти» на головній сторінці, щоб переглянути доступних AI-агентів</string>
@@ -2815,7 +2815,7 @@
     <string name="home_recent_ribbon_title">Нещодавні</string>
     <string name="home_action_send_to_assistant">Запитати ШІ</string>
     <string name="home_send_to_assistant_prompt">Допоможи з «%1$s»: %2$s</string>
-    <string name="home_command_search_hint">Пошук інструментів, нотаток або запитання ШІ…</string>
+    <string name="home_command_search_hint">Пошук додатків, нотаток або запитання ШІ…</string>
     <string name="home_pad_toggle_assistant">Перемкнути панель ШІ</string>
     <string name="home_pad_collapse_assistant">Згорнути панель ШІ</string>
     <string name="home_switch_layout_density">Змінити щільність сітки</string>

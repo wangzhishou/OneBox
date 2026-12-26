@@ -1820,9 +1820,9 @@
     <string name="ai_chat_message_content_missing">ไม่พบเนื้อหาข้อความ</string>
     <string name="ai_execution_paused_friendly_summary">AI ได้เรียกใช้เครื่องมือหลายรอบแล้ว อาจต้องใช้ขั้นตอนเพิ่มเติมเพื่อทำงานให้เสร็จ เนื้อหาที่สร้างขึ้นถูกบันทึกไว้แล้ว คุณสามารถเลือกดำเนินการต่อหรือสิ้นสุด</string>
     <string name="ai_execution_action_continue_execution">ดำเนินการต่อ</string>
-    <string name="home_tab_tools">เครื่องมือ</string>
+    <string name="home_tab_tools">แอป</string>
     <string name="home_tab_web_title">URL</string>
-    <string name="home_tab_app_title">เครื่องมือ</string>
+    <string name="home_tab_app_title">แอป</string>
     <string name="home_tab_app_description">เปิดแท็บ「เครื่องมือ」ในหน้าแรก เพื่อเรียกดูเครื่องมือและมินิแอปที่ใช้บ่อย</string>
     <string name="home_tab_agent_title">เอเจนต์</string>
     <string name="home_tab_agent_description">เปิดแท็บ「เอเจนต์」ในหน้าแรก เพื่อเรียกดูเอเจนต์ AI ที่ใช้งานได้</string>
@@ -2770,7 +2770,7 @@
     <string name="home_recent_ribbon_title">ใช้ล่าสุด</string>
     <string name="home_action_send_to_assistant">ถาม AI</string>
     <string name="home_send_to_assistant_prompt">ช่วยแนะนำการใช้ \"%1$s\": %2$s</string>
-    <string name="home_command_search_hint">ค้นหาเครื่องมือ โน้ต หรือถาม AI…</string>
+    <string name="home_command_search_hint">ค้นหาแอป โน้ต หรือถาม AI…</string>
     <string name="home_pad_toggle_assistant">สลับแผงผู้ช่วย AI</string>
     <string name="home_pad_collapse_assistant">พับแผงผู้ช่วย AI</string>
     <string name="home_switch_layout_density">สลับความหนาแน่นเลย์เอาต์</string>

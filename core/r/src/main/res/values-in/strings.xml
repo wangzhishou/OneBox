@@ -1525,7 +1525,7 @@
     <string name="ai_chat_message_content_missing">Konten pesan tidak tersedia</string>
     <string name="ai_execution_paused_friendly_summary">AI telah menjalankan beberapa putaran panggilan alat dan mungkin memerlukan lebih banyak langkah untuk menyelesaikannya. Konten yang dihasilkan telah disimpan — Anda dapat melanjutkan atau berhenti.</string>
     <string name="ai_execution_action_continue_execution">Lanjutkan eksekusi</string>
-    <string name="home_tab_tools">Alat</string>
+    <string name="home_tab_tools">Aplikasi</string>
     <string name="home_tab_web_title">Situs Web</string>
     <string name="auth_code_title">Verifikasi Akses</string>
     <string name="auth_code_settings_title">Perlindungan Kata Sandi</string>
@@ -1639,7 +1639,7 @@
     <string name="demo_navigation_deeplink_example_home_web">Beranda · tab Web</string>
     <string name="home_tab_agent_title">Agen</string>
     <string name="home_tab_agent_description">Buka tab Agen di Beranda untuk menjelajahi agen AI yang tersedia.</string>
-    <string name="home_tab_app_title">Alat</string>
+    <string name="home_tab_app_title">Aplikasi</string>
     <string name="home_tab_app_description">Buka tab Alat di Beranda untuk menjelajahi alat umum dan aplikasi mini.</string>
     <string name="home_tab_prompt_title">Prompt</string>
     <string name="home_tab_prompt_description">Buka tab Prompt di Beranda untuk menjelajahi dan mengelola prompt AI.</string>
@@ -2868,7 +2868,7 @@
     <string name="home_recent_ribbon_title">Terbaru</string>
     <string name="home_action_send_to_assistant">Tanya AI</string>
     <string name="home_send_to_assistant_prompt">Bantu saya menggunakan \"%1$s\": %2$s</string>
-    <string name="home_command_search_hint">Cari alat, catatan, atau tanya AI…</string>
+    <string name="home_command_search_hint">Cari aplikasi, catatan, atau tanya AI…</string>
     <string name="home_pad_toggle_assistant">Alihkan panel Asisten AI</string>
     <string name="home_pad_collapse_assistant">Tutup panel Asisten AI</string>
     <string name="home_switch_layout_density">Ubah kepadatan tata letak</string>

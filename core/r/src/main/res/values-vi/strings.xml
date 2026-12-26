@@ -1700,9 +1700,9 @@
     <string name="ai_chat_message_content_missing">Thiếu nội dung tin nhắn</string>
     <string name="ai_execution_paused_friendly_summary">AI đã thực hiện nhiều lượt gọi công cụ, có thể cần thêm các bước để hoàn thành tác vụ. Nội dung đã tạo đã được lưu, bạn có thể chọn tiếp tục hoặc kết thúc.</string>
     <string name="ai_execution_action_continue_execution">Tiếp tục thực hiện</string>
-    <string name="home_tab_tools">Công cụ</string>
+    <string name="home_tab_tools">Ứng dụng</string>
     <string name="home_tab_web_title">URL</string>
-    <string name="home_tab_app_title">Công cụ</string>
+    <string name="home_tab_app_title">Ứng dụng</string>
     <string name="home_tab_app_description">Mở tab「Công cụ」ở trang chủ để duyệt các công cụ và tiện ích thường dùng</string>
     <string name="home_tab_agent_title">Tác nhân AI</string>
     <string name="home_tab_agent_description">Mở tab「Tác nhân AI」ở trang chủ để duyệt các tác nhân AI khả dụng</string>
@@ -2866,7 +2866,7 @@
     <string name="home_recent_ribbon_title">Gần đây</string>
     <string name="home_action_send_to_assistant">Hỏi AI</string>
     <string name="home_send_to_assistant_prompt">Giúp tôi sử dụng \"%1$s\": %2$s</string>
-    <string name="home_command_search_hint">Tìm công cụ, ghi chú hoặc hỏi AI…</string>
+    <string name="home_command_search_hint">Tìm ứng dụng, ghi chú hoặc hỏi AI…</string>
     <string name="home_pad_toggle_assistant">Bật/tắt bảng Trợ lý AI</string>
     <string name="home_pad_collapse_assistant">Thu gọn bảng Trợ lý AI</string>
     <string name="home_switch_layout_density">Đổi mật độ bố cục</string>

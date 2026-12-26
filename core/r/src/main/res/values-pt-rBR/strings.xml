@@ -1525,7 +1525,7 @@
     <string name="ai_chat_message_content_missing">Conteúdo da mensagem indisponível</string>
     <string name="ai_execution_paused_friendly_summary">A IA executou várias rodadas de chamadas de ferramentas e pode precisar de mais etapas para concluir. O conteúdo gerado foi salvo — você pode continuar ou parar.</string>
     <string name="ai_execution_action_continue_execution">Continuar execução</string>
-    <string name="home_tab_tools">Ferramentas</string>
+    <string name="home_tab_tools">Apps</string>
     <string name="home_tab_web_title">Sites</string>
     <string name="auth_code_title">Verificação de Acesso</string>
     <string name="auth_code_settings_title">Proteção por Senha</string>
@@ -1640,7 +1640,7 @@
     <string name="demo_navigation_deeplink_example_home_web">Início · aba Web</string>
     <string name="home_tab_agent_title">Agentes</string>
     <string name="home_tab_agent_description">Abra a aba Agentes no Início para navegar pelos agentes de IA disponíveis.</string>
-    <string name="home_tab_app_title">Ferramentas</string>
+    <string name="home_tab_app_title">Apps</string>
     <string name="home_tab_app_description">Abra a aba Ferramentas no Início para navegar por ferramentas comuns e mini apps.</string>
     <string name="home_tab_prompt_title">Prompts</string>
     <string name="home_tab_prompt_description">Abra a aba Prompts no Início para navegar e gerenciar prompts de IA.</string>
@@ -2879,7 +2879,7 @@
     <string name="home_recent_ribbon_title">Recentes</string>
     <string name="home_action_send_to_assistant">Perguntar à IA</string>
     <string name="home_send_to_assistant_prompt">Ajude-me com \"%1$s\": %2$s</string>
-    <string name="home_command_search_hint">Buscar ferramentas, notas ou perguntar à IA…</string>
+    <string name="home_command_search_hint">Buscar apps, notas ou perguntar à IA…</string>
     <string name="home_pad_toggle_assistant">Alternar painel de IA</string>
     <string name="home_pad_collapse_assistant">Recolher painel de IA</string>
     <string name="home_switch_layout_density">Alternar densidade do layout</string>

@@ -1525,7 +1525,7 @@
     <string name="ai_chat_message_content_missing">Mesaj içeriği kullanılamıyor</string>
     <string name="ai_execution_paused_friendly_summary">AI birden fazla araç çağrısı turu gerçekleştirdi ve bitirmek için daha fazla adıma ihtiyaç duyabilir. Oluşturulan içerik kaydedildi — devam edebilir veya durdurabilirsiniz.</string>
     <string name="ai_execution_action_continue_execution">Yürütmeye devam et</string>
-    <string name="home_tab_tools">Araçlar</string>
+    <string name="home_tab_tools">Uygulamalar</string>
     <string name="home_tab_web_title">Web Siteleri</string>
     <string name="auth_code_title">Erişim Doğrulaması</string>
     <string name="auth_code_settings_title">Parola Koruması</string>
@@ -1640,7 +1640,7 @@
     <string name="demo_navigation_deeplink_example_home_web">Ana sayfa · Web sekmesi</string>
     <string name="home_tab_agent_title">Ajanlar</string>
     <string name="home_tab_agent_description">Mevcut AI ajanlarını görmek için Ana sayfadaki Ajanlar sekmesini açın.</string>
-    <string name="home_tab_app_title">Araçlar</string>
+    <string name="home_tab_app_title">Uygulamalar</string>
     <string name="home_tab_app_description">Yaygın araçları ve mini uygulamaları görmek için Ana sayfadaki Araçlar sekmesini açın.</string>
     <string name="home_tab_prompt_title">Komutlar</string>
     <string name="home_tab_prompt_description">AI komutlarını görmek ve yönetmek için Ana sayfadaki Komutlar sekmesini açın.</string>
@@ -2879,7 +2879,7 @@
     <string name="home_recent_ribbon_title">Son Kullanılan</string>
     <string name="home_action_send_to_assistant">AI\'ye sor</string>
     <string name="home_send_to_assistant_prompt">\"%1$s\" konusunda bana yardımcı ol: %2$s</string>
-    <string name="home_command_search_hint">Araç, not ara veya AI’ye sor…</string>
+    <string name="home_command_search_hint">Uygulama, not ara veya AI’ye sor…</string>
     <string name="home_pad_toggle_assistant">AI Asistan panelini aç/kapat</string>
     <string name="home_pad_collapse_assistant">AI Asistan panelini daralt</string>
     <string name="home_switch_layout_density">Düzen yoğunluğunu değiştir</string>

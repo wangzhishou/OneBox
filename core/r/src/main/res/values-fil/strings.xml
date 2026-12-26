@@ -1525,7 +1525,7 @@
     <string name="ai_chat_message_content_missing">Hindi available ang nilalaman ng mensahe</string>
     <string name="ai_execution_paused_friendly_summary">Ang AI ay nagpatakbo ng maraming round ng tool calls at maaaring kailanganin ng karagdagang hakbang upang matapos. Ang nabuong nilalaman ay nai-save — maaari kang magpatuloy o huminto.</string>
     <string name="ai_execution_action_continue_execution">Ipagpatuloy ang pagpapatakbo</string>
-    <string name="home_tab_tools">Mga Tool</string>
+    <string name="home_tab_tools">Mga App</string>
     <string name="home_tab_web_title">Mga Website</string>
     <string name="auth_code_title">Pagpapatunay ng Access</string>
     <string name="auth_code_settings_title">Proteksyon ng Password</string>
@@ -1640,7 +1640,7 @@
     <string name="demo_navigation_deeplink_example_home_web">Home · Web tab</string>
     <string name="home_tab_agent_title">Agents</string>
     <string name="home_tab_agent_description">Buksan ang Agents tab sa Home upang mag-browse ng mga available na AI agents.</string>
-    <string name="home_tab_app_title">Mga Tool</string>
+    <string name="home_tab_app_title">Mga App</string>
     <string name="home_tab_app_description">Buksan ang Mga Tool tab sa Home upang mag-browse ng mga karaniwang tool at mini apps.</string>
     <string name="home_tab_prompt_title">Prompts</string>
     <string name="home_tab_prompt_description">Buksan ang Prompts tab sa Home upang mag-browse at pamahalaan ang mga AI prompts.</string>
@@ -2879,7 +2879,7 @@
     <string name="home_recent_ribbon_title">Kamakailan</string>
     <string name="home_action_send_to_assistant">Magtanong sa AI</string>
     <string name="home_send_to_assistant_prompt">Tulungan ako sa \"%1$s\": %2$s</string>
-    <string name="home_command_search_hint">Maghanap ng tool, tala, o magtanong sa AI…</string>
+    <string name="home_command_search_hint">Maghanap ng app, tala, o magtanong sa AI…</string>
     <string name="home_pad_toggle_assistant">I-toggle ang AI Assistant pane</string>
     <string name="home_pad_collapse_assistant">Itiklop ang AI Assistant pane</string>
     <string name="home_switch_layout_density">Palitan ang densidad ng layout</string>

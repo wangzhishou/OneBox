@@ -1820,9 +1820,9 @@
     <string name="ai_chat_message_content_missing">Contenuto del messaggio mancante</string>
     <string name="ai_execution_paused_friendly_summary">L\'AI ha eseguito più cicli di chiamate agli strumenti e potrebbe necessitare di ulteriori passaggi per completare l\'attività. Il contenuto generato è stato salvato: puoi scegliere se continuare o terminare.</string>
     <string name="ai_execution_action_continue_execution">Continua esecuzione</string>
-    <string name="home_tab_tools">Strumenti</string>
+    <string name="home_tab_tools">App</string>
     <string name="home_tab_web_title">Siti web</string>
-    <string name="home_tab_app_title">Strumenti</string>
+    <string name="home_tab_app_title">App</string>
     <string name="home_tab_app_description">Apri la scheda «Strumenti» della home per sfogliare strumenti e piccole app di uso comune</string>
     <string name="home_tab_agent_title">Agenti</string>
     <string name="home_tab_agent_description">Apri la scheda «Agenti» della home per sfogliare gli agenti AI disponibili</string>
@@ -2770,7 +2770,7 @@
     <string name="home_recent_ribbon_title">Recenti</string>
     <string name="home_action_send_to_assistant">Chiedi all\'IA</string>
     <string name="home_send_to_assistant_prompt">Aiutami con \"%1$s\": %2$s</string>
-    <string name="home_command_search_hint">Cerca strumenti, note o chiedi all’IA…</string>
+    <string name="home_command_search_hint">Cerca app, note o chiedi all’IA…</string>
     <string name="home_pad_toggle_assistant">Mostra o nascondi pannello IA</string>
     <string name="home_pad_collapse_assistant">Comprimi pannello IA</string>
     <string name="home_switch_layout_density">Cambia densità layout</string>

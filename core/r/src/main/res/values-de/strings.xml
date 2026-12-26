@@ -1525,7 +1525,7 @@
     <string name="ai_chat_message_content_missing">Nachrichteninhalt nicht verfügbar</string>
     <string name="ai_execution_paused_friendly_summary">Die KI hat mehrere Runden von Tool-Aufrufen ausgeführt und benötigt möglicherweise weitere Schritte, um abzuschließen. Der generierte Inhalt wurde gespeichert – Sie können fortfahren oder stoppen.</string>
     <string name="ai_execution_action_continue_execution">Ausführung fortsetzen</string>
-    <string name="home_tab_tools">Werkzeuge</string>
+    <string name="home_tab_tools">Apps</string>
     <string name="home_tab_web_title">Websites</string>
     <string name="auth_code_title">Zugriffsverifizierung</string>
     <string name="auth_code_settings_title">Passwortschutz</string>
@@ -1640,7 +1640,7 @@
     <string name="demo_navigation_deeplink_example_home_web">Home · Web-Tab</string>
     <string name="home_tab_agent_title">Agents</string>
     <string name="home_tab_agent_description">Öffnen Sie den Agents-Tab auf Home, um verfügbare KI-Agenten zu durchsuchen.</string>
-    <string name="home_tab_app_title">Werkzeuge</string>
+    <string name="home_tab_app_title">Apps</string>
     <string name="home_tab_app_description">Öffnen Sie den Tools-Tab auf Home, um gängige Tools und Mini-Apps zu durchsuchen.</string>
     <string name="home_tab_prompt_title">Prompts</string>
     <string name="home_tab_prompt_description">Öffnen Sie den Prompts-Tab auf Home, um KI-Prompts zu durchsuchen und zu verwalten.</string>
@@ -2879,7 +2879,7 @@
     <string name="home_recent_ribbon_title">Zuletzt</string>
     <string name="home_action_send_to_assistant">KI fragen</string>
     <string name="home_send_to_assistant_prompt">Hilf mir bei „%1$s“: %2$s</string>
-    <string name="home_command_search_hint">Tools, Notizen suchen oder KI fragen…</string>
+    <string name="home_command_search_hint">Apps, Notizen suchen oder KI fragen…</string>
     <string name="home_pad_toggle_assistant">KI-Seitenleiste umschalten</string>
     <string name="home_pad_collapse_assistant">KI-Seitenleiste einklappen</string>
     <string name="home_switch_layout_density">Layoutdichte wechseln</string>

@@ -1612,7 +1612,7 @@
     <string name="ai_chat_message_content_missing">محتوى الرسالة مفقود</string>
     <string name="ai_execution_paused_friendly_summary">نفّذ الذكاء الاصطناعي عدة جولات من استدعاءات الأدوات وقد يحتاج إلى خطوات إضافية لإكمال المهمة. تم حفظ المحتوى المُنشأ — يمكنك المتابعة أو الإيقاف.</string>
     <string name="ai_execution_action_continue_execution">متابعة التنفيذ</string>
-    <string name="home_tab_tools">الأدوات</string>
+    <string name="home_tab_tools">التطبيقات</string>
     <string name="home_tab_web_title">المواقع</string>
     <string name="auth_code_title">التحقق من الوصول</string>
     <string name="auth_code_settings_title">حماية كلمة المرور</string>
@@ -1733,7 +1733,7 @@
     <string name="demo_navigation_deeplink_example_home_web">الرئيسية · تبويب الويب</string>
     <string name="home_tab_agent_title">الوكلاء</string>
     <string name="home_tab_agent_description">افتح تبويب الوكلاء في الرئيسية لتصفّح وكلاء الذكاء الاصطناعي المتاحين.</string>
-    <string name="home_tab_app_title">الأدوات</string>
+    <string name="home_tab_app_title">التطبيقات</string>
     <string name="home_tab_app_description">افتح تبويب الأدوات في الرئيسية لتصفّح الأدوات الشائعة والتطبيقات المصغّرة.</string>
     <string name="home_tab_prompt_title">المُوجِّهات</string>
     <string name="home_tab_prompt_description">افتح تبويب المُوجِّهات في الرئيسية لتصفّح مُوجِّهات الذكاء الاصطناعي وإدارتها.</string>
@@ -2941,7 +2941,7 @@
     <string name="home_recent_ribbon_title">الأخيرة</string>
     <string name="home_action_send_to_assistant">اسأل المساعد</string>
     <string name="home_send_to_assistant_prompt">ساعدني في استخدام «%1$s»: %2$s</string>
-    <string name="home_command_search_hint">ابحث في الأدوات والملاحظات أو اسأل الذكاء الاصطناعي…</string>
+    <string name="home_command_search_hint">ابحث في التطبيقات والملاحظات أو اسأل الذكاء الاصطناعي…</string>
     <string name="home_pad_toggle_assistant">إظهار أو إخفاء لوحة المساعد</string>
     <string name="home_pad_collapse_assistant">طي لوحة المساعد</string>
     <string name="home_switch_layout_density">تبديل كثافة العرض</string>

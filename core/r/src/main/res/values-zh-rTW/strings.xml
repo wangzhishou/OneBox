@@ -1687,9 +1687,9 @@
     <string name="ai_chat_message_content_missing">訊息內容缺失</string>
     <string name="ai_execution_paused_friendly_summary">AI 已執行多輪工具呼叫，可能需要更多步驟來完成任務。已生成的內容已儲存，你可以選擇繼續或結束。</string>
     <string name="ai_execution_action_continue_execution">繼續執行</string>
-    <string name="home_tab_tools">工具</string>
+    <string name="home_tab_tools">應用</string>
     <string name="home_tab_web_title">網址</string>
-    <string name="home_tab_app_title">工具</string>
+    <string name="home_tab_app_title">應用</string>
     <string name="home_tab_app_description">開啟首頁「工具」Tab，瀏覽常用工具與小應用</string>
     <string name="home_tab_agent_title">智慧代理</string>
     <string name="home_tab_agent_description">開啟首頁「智慧代理」Tab，瀏覽可用的 AI 智慧代理</string>
@@ -2879,7 +2879,7 @@
     <string name="home_recent_ribbon_title">最近常用</string>
     <string name="home_action_send_to_assistant">問助手</string>
     <string name="home_send_to_assistant_prompt">請圍繞「%1$s」幫我進一步處理或提供使用建議：%2$s</string>
-    <string name="home_command_search_hint">搜尋工具、筆記或直接問 AI…</string>
+    <string name="home_command_search_hint">搜尋應用、筆記或直接問 AI…</string>
     <string name="home_pad_toggle_assistant">切換 AI 助手欄</string>
     <string name="home_pad_collapse_assistant">收起 AI 助手欄</string>
     <string name="home_switch_layout_density">切換版面密度</string>

@@ -1843,7 +1843,7 @@
     <string name="ai_execution_action_continue_execution">Continue execution</string>
 
     <!-- Home tabs (OnlineScreen) -->
-    <string name="home_tab_tools">Tools</string>
+    <string name="home_tab_tools">Apps</string>
     <string name="home_tab_web_title">Websites</string>
 
     <!-- Password protection global lock screen -->
@@ -2028,7 +2028,7 @@
     <!-- Home tabs (OnlineScreen) -->
     <string name="home_tab_agent_title">Agents</string>
     <string name="home_tab_agent_description">Open the Agents tab on Home to browse available AI agents.</string>
-    <string name="home_tab_app_title">Tools</string>
+    <string name="home_tab_app_title">Apps</string>
     <string name="home_tab_app_description">Open the Tools tab on Home to browse common tools and mini apps.</string>
     <string name="home_tab_prompt_title">Prompts</string>
     <string name="home_tab_prompt_description">Open the Prompts tab on Home to browse and manage AI prompts.</string>
@@ -3072,7 +3072,7 @@
     <string name="home_recent_ribbon_title">Recent</string>
     <string name="home_action_send_to_assistant">Ask AI</string>
     <string name="home_send_to_assistant_prompt">Help me use or explore \"%1$s\": %2$s</string>
-    <string name="home_command_search_hint">Search tools, notes, or ask AI…</string>
+    <string name="home_command_search_hint">Search apps, notes, or ask AI…</string>
     <string name="home_pad_toggle_assistant">Toggle AI Assistant pane</string>
     <string name="home_pad_collapse_assistant">Collapse AI Assistant pane</string>
     <string name="home_switch_layout_density">Switch layout density</string>

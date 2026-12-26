@@ -1820,9 +1820,9 @@
     <string name="ai_chat_message_content_missing">Brak treści wiadomości</string>
     <string name="ai_execution_paused_friendly_summary">AI wykonało wiele wywołań narzędzi i może potrzebować więcej kroków do ukończenia zadania. Wygenerowana treść została zapisana — możesz kontynuować lub zakończyć.</string>
     <string name="ai_execution_action_continue_execution">Kontynuuj</string>
-    <string name="home_tab_tools">Narzędzia</string>
+    <string name="home_tab_tools">Aplikacje</string>
     <string name="home_tab_web_title">Adresy URL</string>
-    <string name="home_tab_app_title">Narzędzia</string>
+    <string name="home_tab_app_title">Aplikacje</string>
     <string name="home_tab_app_description">Otwórz kartę „Narzędzia” na stronie głównej, aby przeglądać popularne narzędzia i mini-aplikacje</string>
     <string name="home_tab_agent_title">Agenci</string>
     <string name="home_tab_agent_description">Otwórz kartę „Agenci” na stronie głównej, aby przeglądać dostępnych agentów AI</string>
@@ -2815,7 +2815,7 @@
     <string name="home_recent_ribbon_title">Ostatnie</string>
     <string name="home_action_send_to_assistant">Zapytaj AI</string>
     <string name="home_send_to_assistant_prompt">Pomóż mi z „%1$s”: %2$s</string>
-    <string name="home_command_search_hint">Szukaj narzędzi, notatek lub zapytaj AI…</string>
+    <string name="home_command_search_hint">Szukaj aplikacji, notatek lub zapytaj AI…</string>
     <string name="home_pad_toggle_assistant">Przełącz panel AI</string>
     <string name="home_pad_collapse_assistant">Zwiń panel AI</string>
     <string name="home_switch_layout_density">Zmień gęstość układu</string>

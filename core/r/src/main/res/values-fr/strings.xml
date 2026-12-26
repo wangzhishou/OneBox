@@ -1700,9 +1700,9 @@
     <string name="ai_chat_message_content_missing">Contenu du message manquant</string>
     <string name="ai_execution_paused_friendly_summary">L\'IA a effectué plusieurs appels d\'outils et pourrait avoir besoin d\'étapes supplémentaires pour terminer la tâche. Le contenu généré a été enregistré, vous pouvez choisir de continuer ou d\'arrêter.</string>
     <string name="ai_execution_action_continue_execution">Continuer l\'exécution</string>
-    <string name="home_tab_tools">Outils</string>
+    <string name="home_tab_tools">Apps</string>
     <string name="home_tab_web_title">Sites</string>
-    <string name="home_tab_app_title">Outils</string>
+    <string name="home_tab_app_title">Apps</string>
     <string name="home_tab_app_description">Ouvrir l\'onglet « Outils » de l\'accueil pour parcourir les outils et mini-applications courants</string>
     <string name="home_tab_agent_title">Agents</string>
     <string name="home_tab_agent_description">Ouvrir l\'onglet « Agents » de l\'accueil pour parcourir les agents IA disponibles</string>
@@ -2879,7 +2879,7 @@
     <string name="home_recent_ribbon_title">Récents</string>
     <string name="home_action_send_to_assistant">Demander à l\'IA</string>
     <string name="home_send_to_assistant_prompt">Aide-moi avec « %1$s » : %2$s</string>
-    <string name="home_command_search_hint">Rechercher outils, notes ou demander à l’IA…</string>
+    <string name="home_command_search_hint">Rechercher apps, notes ou demander à l’IA…</string>
     <string name="home_pad_toggle_assistant">Basculer le panneau IA</string>
     <string name="home_pad_collapse_assistant">Replier le panneau IA</string>
     <string name="home_switch_layout_density">Changer la densité</string>

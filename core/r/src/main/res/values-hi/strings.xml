@@ -1525,7 +1525,7 @@
     <string name="ai_chat_message_content_missing">संदेश की सामग्री उपलब्ध नहीं है</string>
     <string name="ai_execution_paused_friendly_summary">AI ने टूल कॉल के कई दौर चलाए हैं और समाप्त करने के लिए और अधिक चरणों की आवश्यकता हो सकती है। उत्पन्न सामग्री सहेजी गई है — आप जारी रख सकते हैं या रोक सकते हैं।</string>
     <string name="ai_execution_action_continue_execution">निष्पादन जारी रखें</string>
-    <string name="home_tab_tools">टूल्स</string>
+    <string name="home_tab_tools">ऐप्स</string>
     <string name="home_tab_web_title">वेबसाइटें</string>
     <string name="auth_code_title">पहुंच सत्यापन</string>
     <string name="auth_code_settings_title">पासवर्ड सुरक्षा</string>
@@ -1640,7 +1640,7 @@
     <string name="demo_navigation_deeplink_example_home_web">होम · वेब टैब</string>
     <string name="home_tab_agent_title">एजेंट्स</string>
     <string name="home_tab_agent_description">उपलब्ध AI एजेंट्स देखने के लिए होम पर एजेंट्स टैब खोलें।</string>
-    <string name="home_tab_app_title">टूल्स</string>
+    <string name="home_tab_app_title">ऐप्स</string>
     <string name="home_tab_app_description">सामान्य टूल्स और मिनी ऐप्स देखने के लिए होम पर टूल्स टैब खोलें।</string>
     <string name="home_tab_prompt_title">प्रॉम्प्ट्स</string>
     <string name="home_tab_prompt_description">AI प्रॉम्प्ट्स देखने और प्रबंधित करने के लिए होम पर प्रॉम्प्ट्स टैब खोलें।</string>
@@ -2879,7 +2879,7 @@
     <string name="home_recent_ribbon_title">हाल ही में</string>
     <string name="home_action_send_to_assistant">AI से पूछें</string>
     <string name="home_send_to_assistant_prompt">\"%1$s\" के उपयोग में मेरी मदद करें: %2$s</string>
-    <string name="home_command_search_hint">टूल, नोट्स खोजें या AI से पूछें…</string>
+    <string name="home_command_search_hint">ऐप, नोट्स खोजें या AI से पूछें…</string>
     <string name="home_pad_toggle_assistant">AI सहायक पैनल टॉगल करें</string>
     <string name="home_pad_collapse_assistant">AI सहायक पैनल समेटें</string>
     <string name="home_switch_layout_density">लेआउट घनत्व बदलें</string>

@@ -1981,11 +1981,11 @@
     <string name="ai_execution_action_continue_execution">继续执行</string>
 
     <!-- Home tabs (OnlineScreen) -->
-    <string name="home_tab_tools">工具</string>
+    <string name="home_tab_tools">应用</string>
     <string name="home_tab_web_title">网址</string>
 
     <!-- Home tab navigation registry metadata -->
-    <string name="home_tab_app_title">工具</string>
+    <string name="home_tab_app_title">应用</string>
     <string name="home_tab_app_description">打开首页「工具」Tab，浏览常用工具与小应用</string>
     <string name="home_tab_agent_title">智能体</string>
     <string name="home_tab_agent_description">打开首页「智能体」Tab，浏览可用的 AI 智能体</string>
@@ -3036,7 +3036,7 @@
     <string name="home_recent_ribbon_title">最近常用</string>
     <string name="home_action_send_to_assistant">问助手</string>
     <string name="home_send_to_assistant_prompt">请围绕「%1$s」帮我进一步处理或提供使用建议：%2$s</string>
-    <string name="home_command_search_hint">搜索工具、笔记或直接问 AI…</string>
+    <string name="home_command_search_hint">搜索应用、笔记或直接问 AI…</string>
     <string name="home_pad_toggle_assistant">切换 AI 助手栏</string>
     <string name="home_pad_collapse_assistant">收起 AI 助手栏</string>
     <string name="home_switch_layout_density">切换布局密度</string>
