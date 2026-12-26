@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">Halaman Otomatis</string>
     <string name="marquee_auto_page_hint">Pisahkan konten dengan baris baru</string>
     <string name="marquee_page_interval">Interval Halaman</string>
-    <string name="marquee_clock_settings">Pengaturan Jam</string>
     <string name="marquee_show_seconds">Tampilkan Detik</string>
     <string name="marquee_show_date">Tampilkan Tanggal</string>
     <string name="marquee_show_date_hint">Tampilkan tanggal di atas waktu</string>
     <string name="marquee_24_hour">Format 24 Jam</string>
-    <string name="marquee_countdown_settings">Pengaturan Hitung Mundur</string>
     <string name="marquee_countdown_duration">Durasi Hitung Mundur</string>
     <string name="marquee_show_millis">Tampilkan Milidetik</string>
     <string name="marquee_show_millis_hint">Hitung mundur lebih presisi</string>

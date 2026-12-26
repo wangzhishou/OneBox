@@ -184,12 +184,10 @@
     <string name="marquee_auto_page">Défilement automatique</string>
     <string name="marquee_auto_page_hint">Afficher par segments avec des sauts de ligne</string>
     <string name="marquee_page_interval">Intervalle de défilement</string>
-    <string name="marquee_clock_settings">Paramètres de l\'horloge</string>
     <string name="marquee_show_seconds">Afficher les secondes</string>
     <string name="marquee_show_date">Afficher la date</string>
     <string name="marquee_show_date_hint">Afficher la date au-dessus de l\'heure</string>
     <string name="marquee_24_hour">Format 24 heures</string>
-    <string name="marquee_countdown_settings">Paramètres du compte à rebours</string>
     <string name="marquee_countdown_duration">Durée du compte à rebours</string>
     <string name="marquee_show_millis">Afficher les millisecondes</string>
     <string name="marquee_show_millis_hint">Affichage plus précis du compte à rebours</string>

@@ -33,6 +33,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -278,7 +279,6 @@ internal fun MarqueeLampStage(
     fallbackText: String,
     isPlaying: Boolean,
     active: Boolean,
-    trialPulseTick: Int,
     primaryColor: Color,
     stageContentDescription: String,
     modifier: Modifier = Modifier,
@@ -297,15 +297,21 @@ internal fun MarqueeLampStage(
     }
     val fontSizePx = with(density) { settings.marqueeTextSize.sp.toPx() }
     val letterSpacingPx = with(density) { settings.letterSpacing.sp.toPx() }
+    val isClassic = settings.presentationMode == MarqueePresentationMode.ClassicMarquee
 
     val layers by produceState<LampLayers?>(
         null,
+        isClassic,
         displayText,
         fontSizePx,
         letterSpacingPx,
         settings.marqueeBoldEnabled,
         material,
     ) {
+        if (!isClassic) {
+            value = null
+            return@produceState
+        }
         value = withContext(Dispatchers.Default) {
             runCatching {
                 buildLampLayers(displayText, fontSizePx, letterSpacingPx, settings.marqueeBoldEnabled, material)
@@ -315,13 +321,11 @@ internal fun MarqueeLampStage(
 
     val textColor = Color(settings.marqueeTextColor)
     val boardColor = Color(settings.marqueeBackgroundColor)
-    val isClassic = settings.presentationMode == MarqueePresentationMode.ClassicMarquee
-    val running = isPlaying && active && isClassic
+    val running = isPlaying && active
 
     val offsetPx = remember { mutableFloatStateOf(0f) }
     val blinkAlpha = remember { mutableFloatStateOf(1f) }
     val bgFlashAlpha = remember { mutableFloatStateOf(0f) }
-    val pulseAlpha = remember { mutableFloatStateOf(0f) }
 
     val currentVelocityValue by rememberUpdatedState(settings.marqueeTextVelocity)
     val currentBlinkEnabled by rememberUpdatedState(settings.marqueeBlinkEnabled)
@@ -331,15 +335,22 @@ internal fun MarqueeLampStage(
     val currentVelocityPx by rememberUpdatedState(velocityPxPerSec)
     val spacingPx = with(density) { settings.marqueeTextSpacing.dp.toPx() }
 
+    val currentOffsetScrolling by rememberUpdatedState(isPlaying && active && isClassic)
     LaunchedEffect(running) {
-        if (!running) return@LaunchedEffect
+        if (!running) {
+            blinkAlpha.floatValue = 1f
+            bgFlashAlpha.floatValue = 0f
+            return@LaunchedEffect
+        }
         var lastFrameNanos = 0L
         var blinkPhase = 0f
         while (isActive) {
             val now = withFrameNanos { it }
             if (lastFrameNanos != 0L) {
                 val dt = ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0f, 0.08f)
-                offsetPx.floatValue += currentVelocityPx * dt
+                if (currentOffsetScrolling) {
+                    offsetPx.floatValue += currentVelocityPx * dt
+                }
                 if (currentBlinkEnabled || currentBgBlinkEnabled) {
                     blinkPhase += dt * currentBlinkSpeed.coerceIn(0.2f, 10f) * 2f * PI.toFloat()
                     blinkAlpha.floatValue = if (currentBlinkEnabled) {
@@ -367,20 +378,6 @@ internal fun MarqueeLampStage(
 
     LaunchedEffect(settings.backgroundBlinkEnabled) {
         if (!settings.backgroundBlinkEnabled) bgFlashAlpha.floatValue = 0f
-    }
-
-    LaunchedEffect(trialPulseTick) {
-        if (trialPulseTick <= 0) return@LaunchedEffect
-        val start = withFrameNanos { it }
-        while (true) {
-            val now = withFrameNanos { it }
-            val progress = ((now - start) / 560_000_000f).coerceIn(0f, 1f)
-            pulseAlpha.floatValue = sin(progress * PI.toFloat()) * (1f - progress * 0.4f)
-            if (progress >= 1f) {
-                pulseAlpha.floatValue = 0f
-                break
-            }
-        }
     }
 
     val coreFilterNeon = remember(textColor) {
@@ -537,32 +534,146 @@ internal fun MarqueeLampStage(
                     )
                 }
 
-                val pulse = pulseAlpha.floatValue
-                if (pulse > 0.005f) {
-                    drawRect(
-                        brush = Brush.horizontalGradient(
-                            listOf(Color.Transparent, textColor, Color.Transparent),
-                        ),
-                        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 5.dp.toPx()),
-                        size = androidx.compose.ui.geometry.Size(size.width, 5.dp.toPx()),
-                        alpha = pulse,
-                    )
-                }
             }
         } else {
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                FullScreenMarqueeRenderer(
-                    marqueeSettings = settings,
-                    fontSizeSp = settings.marqueeTextSize.coerceIn(50f, 200f),
-                    blinkAlpha = 1f,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                val stageWidthPx = constraints.maxWidth
+                val stageHeightPx = constraints.maxHeight
+                val fittedFontSp = remember(
+                    settings.presentationMode,
+                    displayText,
+                    stageWidthPx,
+                    stageHeightPx,
+                    settings.marqueeTextSize,
+                    settings.clockShowSeconds,
+                    settings.countdownShowMillis,
+                    density.density,
+                    density.fontScale,
+                ) {
+                    fitStageFontSizeSp(
+                        mode = settings.presentationMode,
+                        text = displayText,
+                        stageWidthPx = stageWidthPx,
+                        stageHeightPx = stageHeightPx,
+                        preferredSizeSp = settings.marqueeTextSize,
+                        clockShowSeconds = settings.clockShowSeconds,
+                        countdownShowMillis = settings.countdownShowMillis,
+                        density = density.density,
+                        fontScale = density.fontScale,
+                    )
+                }
+
+                val stageTextColorArgb = when (material) {
+                    MarqueeLampMaterial.NEON -> lerp(textColor, Color.White, 0.58f)
+                    MarqueeLampMaterial.LED_MATRIX -> lerp(primaryColor, Color.White, 0.28f)
+                    MarqueeLampMaterial.EDITORIAL -> textColor
+                }.toArgb()
+
+                val rendererSettings = remember(settings, displayText, stageTextColorArgb) {
+                    settings.copy(
+                        marqueeText = displayText,
+                        marqueeTextColor = stageTextColorArgb,
+                        marqueeBlinkEnabled = false,
+                    )
+                }
+
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val flash = bgFlashAlpha.floatValue
+                    if (flash > 0.005f) {
+                        drawRect(color = primaryColor, alpha = flash)
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = if (settings.marqueeBlinkEnabled) blinkAlpha.floatValue else 1f
+                        },
+                ) {
+                    FullScreenMarqueeRenderer(
+                        marqueeSettings = rendererSettings,
+                        fontSizeSp = fittedFontSp,
+                        blinkAlpha = 1f,
+                        isPlaying = isPlaying && active,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
     }
+}
+
+private fun fitStageFontSizeSp(
+    mode: MarqueePresentationMode,
+    text: String,
+    stageWidthPx: Int,
+    stageHeightPx: Int,
+    preferredSizeSp: Float,
+    clockShowSeconds: Boolean,
+    countdownShowMillis: Boolean,
+    density: Float,
+    fontScale: Float,
+): Float {
+    if (stageWidthPx <= 0 || stageHeightPx <= 0 || density <= 0f || fontScale <= 0f) return 36f
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
+    val targetW: Float
+    val targetH: Float
+    val probe: String
+    when (mode) {
+        MarqueePresentationMode.OneCharPerScreen -> {
+            targetW = stageWidthPx * 0.72f
+            targetH = stageHeightPx * 0.76f
+            probe = if (text.isNotEmpty()) {
+                String(Character.toChars(text.codePointAt(0)))
+            } else {
+                "字"
+            }
+        }
+
+        MarqueePresentationMode.Clock -> {
+            targetW = stageWidthPx * 0.86f
+            targetH = stageHeightPx * 0.62f
+            probe = if (clockShowSeconds) "00:00:00" else "00:00"
+        }
+
+        MarqueePresentationMode.Countdown -> {
+            targetW = stageWidthPx * 0.86f
+            targetH = stageHeightPx * 0.62f
+            probe = if (countdownShowMillis) "00:00.00" else "00:00"
+        }
+
+        MarqueePresentationMode.Paged -> {
+            targetW = stageWidthPx * 0.88f
+            targetH = stageHeightPx * 0.42f
+            probe = "abcdefghij"
+        }
+
+        MarqueePresentationMode.Bouncing -> {
+            targetW = stageWidthPx * 0.78f
+            targetH = stageHeightPx * 0.48f
+            probe = text.take(6).ifBlank { "字" }
+        }
+
+        else -> {
+            targetW = stageWidthPx * 0.88f
+            targetH = stageHeightPx * 0.55f
+            probe = text.take(6).ifBlank { "字" }
+        }
+    }
+
+    paint.textSize = 100f
+    val measuredW = paint.measureText(probe).coerceAtLeast(1f)
+    val fm = paint.fontMetrics
+    val measuredH = (fm.bottom - fm.top).coerceAtLeast(1f)
+    val fittedPx = minOf(targetW / measuredW, targetH / measuredH) * 100f
+    val fittedSp = fittedPx / (density * fontScale)
+    return minOf(preferredSizeSp, fittedSp).coerceIn(14f, 200f)
 }
 
 private fun velocityUnitToPxPerSec(velocity: Float, density: Float): Float =

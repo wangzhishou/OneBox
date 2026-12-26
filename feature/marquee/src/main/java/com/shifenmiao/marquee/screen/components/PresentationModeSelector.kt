@@ -54,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R
 import com.shifenmiao.model.marquee.MarqueePresentationMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
@@ -235,9 +234,10 @@ private fun PresentationModeCard(
     ) {
         Column(
             modifier = Modifier
-                .padding(12.dp),
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             // 图标容器
             Box(
@@ -262,7 +262,7 @@ private fun PresentationModeCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // 标题
             Text(
@@ -279,7 +279,6 @@ private fun PresentationModeCard(
             Text(
                 text = modeInfo.description,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
                 color = contentColor.copy(alpha = 0.7f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

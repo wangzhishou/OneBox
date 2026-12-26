@@ -7,9 +7,6 @@
     <string name="ui_marquee_exit_pure">Wyjdź z trybu czystego</string>
     <string name="ui_marquee_pause">Wstrzymaj przewijanie</string>
     <string name="ui_marquee_resume">Wznów przewijanie</string>
-    <string name="ui_marquee_mute">Wycisz dźwięk</string>
-    <string name="ui_marquee_unmute">Włącz dźwięk</string>
-    <string name="ui_marquee_test_light">Próba światła</string>
     <string name="ui_marquee_palette_label">Paleta nastroju</string>
     <string name="ui_marquee_palette_aurora">Zorza</string>
     <string name="ui_marquee_palette_sakura">Sakura</string>
@@ -18,7 +15,6 @@
     <string name="ui_marquee_text_color_short">Tekst</string>
     <string name="ui_marquee_bg_color_short">Tło</string>
     <string name="ui_marquee_gesture_hint">Szcypnięcie rozmiar · Przesuń prędkość · Dotknij pauzę</string>
-    <string name="ui_marquee_more_effects">Efekty i tryby odtwarzania</string>
     <string name="ui_marquee_stage_desc">Scena wyświetlacza</string>
     <string name="ui_marquee_mode_label">Tryb odtwarzania</string>
 </resources>

@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">Awtomatikong Pahina</string>
     <string name="marquee_auto_page_hint">Hatiin ang nilalaman sa pamamagitan ng mga line break</string>
     <string name="marquee_page_interval">Agwat ng Pahina</string>
-    <string name="marquee_clock_settings">Mga Setting ng Orasan</string>
     <string name="marquee_show_seconds">Ipakita ang mga Segundo</string>
     <string name="marquee_show_date">Ipakita ang Petsa</string>
     <string name="marquee_show_date_hint">Ipakita ang petsa sa itaas ng oras</string>
     <string name="marquee_24_hour">24-Oras na Format</string>
-    <string name="marquee_countdown_settings">Mga Setting ng Countdown</string>
     <string name="marquee_countdown_duration">Tagal ng Countdown</string>
     <string name="marquee_show_millis">Ipakita ang mga Millisecond</string>
     <string name="marquee_show_millis_hint">Mas tumpak na countdown</string>

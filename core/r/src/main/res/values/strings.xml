@@ -208,12 +208,10 @@
     <string name="marquee_auto_page">Auto Page</string>
     <string name="marquee_auto_page_hint">Split content by line breaks</string>
     <string name="marquee_page_interval">Page Interval</string>
-    <string name="marquee_clock_settings">Clock Settings</string>
     <string name="marquee_show_seconds">Show Seconds</string>
     <string name="marquee_show_date">Show Date</string>
     <string name="marquee_show_date_hint">Show date above the time</string>
     <string name="marquee_24_hour">24-Hour Format</string>
-    <string name="marquee_countdown_settings">Countdown Settings</string>
     <string name="marquee_countdown_duration">Countdown Duration</string>
     <string name="marquee_show_millis">Show Milliseconds</string>
     <string name="marquee_show_millis_hint">More precise countdown</string>

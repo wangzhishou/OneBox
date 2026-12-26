@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">자동 페이지</string>
     <string name="marquee_auto_page_hint">줄 바꿈으로 내용 분할</string>
     <string name="marquee_page_interval">페이지 간격</string>
-    <string name="marquee_clock_settings">시계 설정</string>
     <string name="marquee_show_seconds">초 표시</string>
     <string name="marquee_show_date">날짜 표시</string>
     <string name="marquee_show_date_hint">시간 위에 날짜 표시</string>
     <string name="marquee_24_hour">24시간 형식</string>
-    <string name="marquee_countdown_settings">카운트다운 설정</string>
     <string name="marquee_countdown_duration">카운트다운 시간</string>
     <string name="marquee_show_millis">밀리초 표시</string>
     <string name="marquee_show_millis_hint">더 정밀한 카운트다운</string>

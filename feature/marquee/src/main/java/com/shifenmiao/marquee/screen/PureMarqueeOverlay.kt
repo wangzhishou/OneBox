@@ -81,7 +81,6 @@ internal fun PureMarqueeOverlay(
             fallbackText = fallbackText,
             isPlaying = isPlaying,
             active = foreground,
-            trialPulseTick = 0,
             primaryColor = primaryColor,
             stageContentDescription = stringResource(ResR.string.ui_marquee_stage_desc),
             modifier = Modifier.fillMaxSize(),

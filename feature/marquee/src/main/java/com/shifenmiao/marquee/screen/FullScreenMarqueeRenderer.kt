@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +78,7 @@ internal fun FullScreenMarqueeRenderer(
     fontSizeSp: Float,
     blinkAlpha: Float,
     modifier: Modifier = Modifier,
+    isPlaying: Boolean = true,
 ) {
     val text = marqueeSettings.marqueeText
 
@@ -143,6 +145,7 @@ internal fun FullScreenMarqueeRenderer(
                         fontSizeSp = fontSizeSp,
                         fontWeight = fontWeight,
                         charsPerSecond = marqueeSettings.typewriterCharsPerSecond,
+                        isPlaying = isPlaying,
                         letterSpacing = letterSpacingSp,
                     )
                 }
@@ -160,6 +163,7 @@ internal fun FullScreenMarqueeRenderer(
                         fontSizeSp = fontSizeSp,
                         fontWeight = fontWeight,
                         holdMillis = marqueeSettings.oneCharHoldMillis,
+                        isPlaying = isPlaying,
                         letterSpacing = letterSpacingSp,
                     )
                 }
@@ -178,6 +182,7 @@ internal fun FullScreenMarqueeRenderer(
                         fontWeight = fontWeight,
                         autoAdvance = marqueeSettings.pagedAutoAdvanceEnabled,
                         intervalMillis = marqueeSettings.pagedIntervalMillis,
+                        isPlaying = isPlaying,
                         letterSpacing = letterSpacingSp,
                     )
                 }
@@ -213,6 +218,7 @@ internal fun FullScreenMarqueeRenderer(
                         fontWeight = fontWeight,
                         initialSeconds = marqueeSettings.countdownSeconds,
                         showMillis = marqueeSettings.countdownShowMillis,
+                        isPlaying = isPlaying,
                         letterSpacing = letterSpacingSp,
                     )
                 }
@@ -229,6 +235,7 @@ internal fun FullScreenMarqueeRenderer(
                         fontSizeSp = fontSizeSp,
                         fontWeight = fontWeight,
                         speed = marqueeSettings.bouncingSpeed,
+                        isPlaying = isPlaying,
                         letterSpacing = letterSpacingSp,
                     )
                 }
@@ -243,9 +250,11 @@ private fun TypewriterFullScreenText(
     fontSizeSp: Float,
     fontWeight: FontWeight,
     charsPerSecond: Float,
+    isPlaying: Boolean,
     letterSpacing: TextUnit = TextUnit.Unspecified,
 ) {
     val cps = charsPerSecond.coerceIn(1f, 120f)
+    val playing by rememberUpdatedState(isPlaying)
 
     var index by remember(text, cps) { mutableIntStateOf(0) }
 
@@ -254,10 +263,13 @@ private fun TypewriterFullScreenText(
         if (text.isEmpty()) return@LaunchedEffect
         val delayMillis = (1000f / cps).toLong().coerceAtLeast(8L)
         while (true) {
+            if (!playing) {
+                delay(80)
+                continue
+            }
             if (index < text.length) {
                 index++
             } else {
-                // small pause, then loop
                 delay(450)
                 index = 0
             }
@@ -290,9 +302,11 @@ private fun OneCharPerScreenText(
     fontSizeSp: Float,
     fontWeight: FontWeight,
     holdMillis: Int,
+    isPlaying: Boolean,
     letterSpacing: TextUnit = TextUnit.Unspecified,
 ) {
     val hold = holdMillis.coerceIn(120, 5000)
+    val playing by rememberUpdatedState(isPlaying)
 
     // naive split: keep it safe for Chinese / emoji by iterating code points
     val codePoints = remember(text) {
@@ -313,7 +327,9 @@ private fun OneCharPerScreenText(
         if (codePoints.isEmpty()) return@LaunchedEffect
         while (true) {
             delay(hold.toLong())
-            idx = (idx + 1) % codePoints.size
+            if (playing) {
+                idx = (idx + 1) % codePoints.size
+            }
         }
     }
 
@@ -349,9 +365,11 @@ private fun PagedFullScreenText(
     fontWeight: FontWeight,
     autoAdvance: Boolean,
     intervalMillis: Int,
+    isPlaying: Boolean,
     letterSpacing: TextUnit = TextUnit.Unspecified,
 ) {
     val interval = intervalMillis.coerceIn(600, 30_000)
+    val playing by rememberUpdatedState(isPlaying)
 
     BoxWithConstraints(modifier = modifier) {
         val measurer = rememberTextMeasurer()
@@ -387,7 +405,9 @@ private fun PagedFullScreenText(
             if (!autoAdvance) return@LaunchedEffect
             while (true) {
                 delay(interval.toLong())
-                pageIndex = (pageIndex + 1) % pages.size
+                if (playing) {
+                    pageIndex = (pageIndex + 1) % pages.size
+                }
             }
         }
 
@@ -623,24 +643,21 @@ private fun CountdownFullScreenText(
     fontWeight: FontWeight,
     initialSeconds: Int,
     showMillis: Boolean,
+    isPlaying: Boolean,
     letterSpacing: TextUnit = TextUnit.Unspecified,
 ) {
     var remainingMs by remember(initialSeconds) { mutableLongStateOf(initialSeconds * 1000L) }
-    var isRunning by remember { mutableStateOf(true) }
+    val playing by rememberUpdatedState(isPlaying)
 
-    LaunchedEffect(initialSeconds, isRunning) {
-        if (!isRunning) return@LaunchedEffect
-        val startTime = System.currentTimeMillis()
-        val endTime = startTime + initialSeconds * 1000L
-
-        while (isRunning) {
-            val now = System.currentTimeMillis()
-            remainingMs = (endTime - now).coerceAtLeast(0L)
-            if (remainingMs <= 0) {
-                isRunning = false
-                break
-            }
+    LaunchedEffect(initialSeconds, showMillis) {
+        var lastTickMs = System.currentTimeMillis()
+        while (remainingMs > 0L) {
             delay(if (showMillis) 50L else 100L)
+            val now = System.currentTimeMillis()
+            if (playing) {
+                remainingMs = (remainingMs - (now - lastTickMs)).coerceAtLeast(0L)
+            }
+            lastTickMs = now
         }
     }
 
@@ -706,8 +723,10 @@ private fun BouncingFullScreenText(
     fontSizeSp: Float,
     fontWeight: FontWeight,
     speed: Float = 6f,
+    isPlaying: Boolean,
     letterSpacing: TextUnit = TextUnit.Unspecified,
 ) {
+    val playing by rememberUpdatedState(isPlaying)
     BoxWithConstraints(modifier = modifier) {
         val containerWidth = constraints.maxWidth.toFloat()
         val containerHeight = constraints.maxHeight.toFloat()
@@ -729,6 +748,7 @@ private fun BouncingFullScreenText(
         LaunchedEffect(Unit) {
             while (true) {
                 withFrameNanos { _ ->
+                    if (!playing) return@withFrameNanos
                     // 等待文字尺寸测量完成
                     if (textWidth <= 0 || textHeight <= 0) return@withFrameNanos
                     if (containerWidth <= 0 || containerHeight <= 0) return@withFrameNanos
@@ -784,8 +804,9 @@ private fun BouncingFullScreenText(
             fontSize = fontSizeSp.sp,
             fontWeight = fontWeight,
             textAlign = TextAlign.Center,
-            softWrap = false,
-            maxLines = 1,
+            softWrap = true,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
             letterSpacing = letterSpacing,
             style = TextStyle(
                 platformStyle = PlatformTextStyle(includeFontPadding = false),

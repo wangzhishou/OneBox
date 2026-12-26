@@ -194,12 +194,10 @@
     <string name="marquee_auto_page">Scorrimento automatico</string>
     <string name="marquee_auto_page_hint">Segmenta con interruzioni di riga</string>
     <string name="marquee_page_interval">Intervallo pagine</string>
-    <string name="marquee_clock_settings">Impostazioni orologio</string>
     <string name="marquee_show_seconds">Mostra secondi</string>
     <string name="marquee_show_date">Mostra data</string>
     <string name="marquee_show_date_hint">Mostra la data sopra l\'ora</string>
     <string name="marquee_24_hour">Formato 24 ore</string>
-    <string name="marquee_countdown_settings">Impostazioni conto alla rovescia</string>
     <string name="marquee_countdown_duration">Durata conto alla rovescia</string>
     <string name="marquee_show_millis">Mostra millisecondi</string>
     <string name="marquee_show_millis_hint">Visualizzazione più precisa del conto alla rovescia</string>

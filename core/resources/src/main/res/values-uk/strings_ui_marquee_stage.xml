@@ -7,9 +7,6 @@
     <string name="ui_marquee_exit_pure">Вийти з чистого режиму</string>
     <string name="ui_marquee_pause">Призупинити рядок</string>
     <string name="ui_marquee_resume">Продовжити прокручування</string>
-    <string name="ui_marquee_mute">Вимкнути звук</string>
-    <string name="ui_marquee_unmute">Увімкнути звук</string>
-    <string name="ui_marquee_test_light">Проба світла</string>
     <string name="ui_marquee_palette_label">Палітра настрою</string>
     <string name="ui_marquee_palette_aurora">Аврора</string>
     <string name="ui_marquee_palette_sakura">Сакура</string>
@@ -18,7 +15,6 @@
     <string name="ui_marquee_text_color_short">Текст</string>
     <string name="ui_marquee_bg_color_short">Фон</string>
     <string name="ui_marquee_gesture_hint">Щипок — розмір · Свайп — швидкість · Дотик — пауза</string>
-    <string name="ui_marquee_more_effects">Ефекти та режими</string>
     <string name="ui_marquee_stage_desc">Сцена біжучого рядка</string>
     <string name="ui_marquee_mode_label">Режим відтворення</string>
 </resources>

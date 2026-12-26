@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">自動ページ</string>
     <string name="marquee_auto_page_hint">改行でコンテンツを分割</string>
     <string name="marquee_page_interval">ページ間隔</string>
-    <string name="marquee_clock_settings">時計設定</string>
     <string name="marquee_show_seconds">秒を表示</string>
     <string name="marquee_show_date">日付を表示</string>
     <string name="marquee_show_date_hint">時刻の上に日付を表示</string>
     <string name="marquee_24_hour">24時間形式</string>
-    <string name="marquee_countdown_settings">カウントダウン設定</string>
     <string name="marquee_countdown_duration">カウントダウン時間</string>
     <string name="marquee_show_millis">ミリ秒を表示</string>
     <string name="marquee_show_millis_hint">より正確なカウントダウン</string>

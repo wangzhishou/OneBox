@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">Automatische Seite</string>
     <string name="marquee_auto_page_hint">Inhalt nach Zeilenumbrüchen aufteilen</string>
     <string name="marquee_page_interval">Seitenintervall</string>
-    <string name="marquee_clock_settings">Uhr-Einstellungen</string>
     <string name="marquee_show_seconds">Sekunden anzeigen</string>
     <string name="marquee_show_date">Datum anzeigen</string>
     <string name="marquee_show_date_hint">Datum über der Uhrzeit anzeigen</string>
     <string name="marquee_24_hour">24-Stunden-Format</string>
-    <string name="marquee_countdown_settings">Countdown-Einstellungen</string>
     <string name="marquee_countdown_duration">Countdown-Dauer</string>
     <string name="marquee_show_millis">Millisekunden anzeigen</string>
     <string name="marquee_show_millis_hint">Präziserer Countdown</string>

@@ -194,12 +194,10 @@
     <string name="marquee_auto_page">Automatyczne przewijanie</string>
     <string name="marquee_auto_page_hint">Wyświetlaj segmenty oddzielone znakiem nowej linii</string>
     <string name="marquee_page_interval">Interwał przewijania</string>
-    <string name="marquee_clock_settings">Ustawienia zegara</string>
     <string name="marquee_show_seconds">Pokaż sekundy</string>
     <string name="marquee_show_date">Pokaż datę</string>
     <string name="marquee_show_date_hint">Pokaż datę nad godziną</string>
     <string name="marquee_24_hour">Format 24-godzinny</string>
-    <string name="marquee_countdown_settings">Ustawienia odliczania</string>
     <string name="marquee_countdown_duration">Czas odliczania</string>
     <string name="marquee_show_millis">Pokaż milisekundy</string>
     <string name="marquee_show_millis_hint">Dokładniejsze wyświetlanie odliczania</string>

@@ -194,12 +194,10 @@
     <string name="marquee_auto_page">Автопрокручування</string>
     <string name="marquee_auto_page_hint">Розділяти рядками</string>
     <string name="marquee_page_interval">Інтервал прокручування</string>
-    <string name="marquee_clock_settings">Налаштування годинника</string>
     <string name="marquee_show_seconds">Показувати секунди</string>
     <string name="marquee_show_date">Показувати дату</string>
     <string name="marquee_show_date_hint">Показувати дату над часом</string>
     <string name="marquee_24_hour">24-годинний формат</string>
-    <string name="marquee_countdown_settings">Налаштування таймера</string>
     <string name="marquee_countdown_duration">Тривалість таймера</string>
     <string name="marquee_show_millis">Показувати мілісекунди</string>
     <string name="marquee_show_millis_hint">Точніше відображення таймера</string>

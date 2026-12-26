@@ -7,9 +7,6 @@
     <string name="ui_marquee_exit_pure">ออกจากโหมดบริสุทธิ์</string>
     <string name="ui_marquee_pause">หยุดเลื่อนข้อความ</string>
     <string name="ui_marquee_resume">เลื่อนข้อความต่อ</string>
-    <string name="ui_marquee_mute">ปิดเสียง</string>
-    <string name="ui_marquee_unmute">เปิดเสียง</string>
-    <string name="ui_marquee_test_light">ทดลองไฟ</string>
     <string name="ui_marquee_palette_label">ชุดสีบรรยากาศ</string>
     <string name="ui_marquee_palette_aurora">แสงเหนือ</string>
     <string name="ui_marquee_palette_sakura">ซากุระ</string>
@@ -18,7 +15,6 @@
     <string name="ui_marquee_text_color_short">ข้อความ</string>
     <string name="ui_marquee_bg_color_short">พื้นหลัง</string>
     <string name="ui_marquee_gesture_hint">หยิกปรับขนาด · ปัดปรับความเร็ว · แตะหยุดชั่วคราว</string>
-    <string name="ui_marquee_more_effects">เอฟเฟกต์และโหมดเล่น</string>
     <string name="ui_marquee_stage_desc">เวทีป้ายไฟ</string>
     <string name="ui_marquee_mode_label">โหมดเล่น</string>
 </resources>

@@ -194,12 +194,10 @@
     <string name="marquee_auto_page">เลื่อนหน้าอัตโนมัติ</string>
     <string name="marquee_auto_page_hint">แบ่งแสดงผลด้วยตัวขึ้นบรรทัดใหม่</string>
     <string name="marquee_page_interval">ช่วงเวลาการเลื่อนหน้า</string>
-    <string name="marquee_clock_settings">ตั้งค่านาฬิกา</string>
     <string name="marquee_show_seconds">แสดงวินาที</string>
     <string name="marquee_show_date">แสดงวันที่</string>
     <string name="marquee_show_date_hint">แสดงวันที่เหนือเวลา</string>
     <string name="marquee_24_hour">รูปแบบ 24 ชั่วโมง</string>
-    <string name="marquee_countdown_settings">ตั้งค่าการนับถอยหลัง</string>
     <string name="marquee_countdown_duration">ระยะเวลานับถอยหลัง</string>
     <string name="marquee_show_millis">แสดงมิลลิวินาที</string>
     <string name="marquee_show_millis_hint">การแสดงผลนับถอยหลังที่แม่นยำขึ้น</string>

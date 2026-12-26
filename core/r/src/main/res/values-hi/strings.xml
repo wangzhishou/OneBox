@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">ऑटो पेज</string>
     <string name="marquee_auto_page_hint">सामग्री को लाइन ब्रेक से विभाजित करें</string>
     <string name="marquee_page_interval">पेज अंतराल</string>
-    <string name="marquee_clock_settings">घड़ी सेटिंग्स</string>
     <string name="marquee_show_seconds">सेकंड दिखाएं</string>
     <string name="marquee_show_date">तारीख दिखाएं</string>
     <string name="marquee_show_date_hint">समय के ऊपर तारीख दिखाएं</string>
     <string name="marquee_24_hour">24-घंटे प्रारूप</string>
-    <string name="marquee_countdown_settings">काउंटडाउन सेटिंग्स</string>
     <string name="marquee_countdown_duration">काउंटडाउन अवधि</string>
     <string name="marquee_show_millis">मिलीसेकंड दिखाएं</string>
     <string name="marquee_show_millis_hint">अधिक सटीक काउंटडाउन</string>

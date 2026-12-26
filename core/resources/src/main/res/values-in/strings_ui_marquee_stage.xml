@@ -7,9 +7,6 @@
     <string name="ui_marquee_exit_pure">Keluar mode murni</string>
     <string name="ui_marquee_pause">Jeda teks berjalan</string>
     <string name="ui_marquee_resume">Lanjutkan teks berjalan</string>
-    <string name="ui_marquee_mute">Bisukan suara</string>
-    <string name="ui_marquee_unmute">Aktifkan suara</string>
-    <string name="ui_marquee_test_light">Uji cahaya</string>
     <string name="ui_marquee_palette_label">Palet suasana</string>
     <string name="ui_marquee_palette_aurora">Aurora</string>
     <string name="ui_marquee_palette_sakura">Sakura</string>
@@ -18,7 +15,6 @@
     <string name="ui_marquee_text_color_short">Teks</string>
     <string name="ui_marquee_bg_color_short">Latar</string>
     <string name="ui_marquee_gesture_hint">Cubitan ukuran · Geser kecepatan · Ketuk jeda</string>
-    <string name="ui_marquee_more_effects">Efek &amp; mode pemutaran</string>
     <string name="ui_marquee_stage_desc">Panggung papan lampu</string>
     <string name="ui_marquee_mode_label">Mode pemutaran</string>
 </resources>

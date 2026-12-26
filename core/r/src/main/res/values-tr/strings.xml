@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">Otomatik Sayfa</string>
     <string name="marquee_auto_page_hint">İçeriği satır sonlarına göre böl</string>
     <string name="marquee_page_interval">Sayfa Aralığı</string>
-    <string name="marquee_clock_settings">Saat Ayarları</string>
     <string name="marquee_show_seconds">Saniyeleri Göster</string>
     <string name="marquee_show_date">Tarihi Göster</string>
     <string name="marquee_show_date_hint">Tarihi saatin üstünde göster</string>
     <string name="marquee_24_hour">24 Saat Formatı</string>
-    <string name="marquee_countdown_settings">Geri Sayım Ayarları</string>
     <string name="marquee_countdown_duration">Geri Sayım Süresi</string>
     <string name="marquee_show_millis">Milisaniyeleri Göster</string>
     <string name="marquee_show_millis_hint">Daha hassas geri sayım</string>

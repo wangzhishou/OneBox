@@ -7,9 +7,6 @@
     <string name="ui_marquee_exit_pure">Sair do modo puro</string>
     <string name="ui_marquee_pause">Pausar letreiro</string>
     <string name="ui_marquee_resume">Continuar letreiro</string>
-    <string name="ui_marquee_mute">Silenciar som</string>
-    <string name="ui_marquee_unmute">Ativar som</string>
-    <string name="ui_marquee_test_light">Teste de luz</string>
     <string name="ui_marquee_palette_label">Paleta de clima</string>
     <string name="ui_marquee_palette_aurora">Aurora</string>
     <string name="ui_marquee_palette_sakura">Sakura</string>
@@ -18,7 +15,6 @@
     <string name="ui_marquee_text_color_short">Texto</string>
     <string name="ui_marquee_bg_color_short">Fundo</string>
     <string name="ui_marquee_gesture_hint">Pinça tamanho · Deslize velocidade · Toque pausa</string>
-    <string name="ui_marquee_more_effects">Efeitos e modos de reprodução</string>
     <string name="ui_marquee_stage_desc">Palco do letreiro</string>
     <string name="ui_marquee_mode_label">Modo de reprodução</string>
 </resources>

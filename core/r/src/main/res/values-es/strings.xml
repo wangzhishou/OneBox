@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">Página automática</string>
     <string name="marquee_auto_page_hint">Dividir contenido por saltos de línea</string>
     <string name="marquee_page_interval">Intervalo de página</string>
-    <string name="marquee_clock_settings">Configuración del reloj</string>
     <string name="marquee_show_seconds">Mostrar segundos</string>
     <string name="marquee_show_date">Mostrar fecha</string>
     <string name="marquee_show_date_hint">Mostrar fecha sobre la hora</string>
     <string name="marquee_24_hour">Formato de 24 horas</string>
-    <string name="marquee_countdown_settings">Configuración de cuenta regresiva</string>
     <string name="marquee_countdown_duration">Duración de la cuenta regresiva</string>
     <string name="marquee_show_millis">Mostrar milisegundos</string>
     <string name="marquee_show_millis_hint">Cuenta regresiva más precisa</string>

@@ -162,12 +162,10 @@
     <string name="marquee_auto_page">تدوير تلقائي للصفحات</string>
     <string name="marquee_auto_page_hint">تقسيم المحتوى حسب فواصل الأسطر</string>
     <string name="marquee_page_interval">فاصل الصفحات</string>
-    <string name="marquee_clock_settings">إعدادات الساعة</string>
     <string name="marquee_show_seconds">إظهار الثواني</string>
     <string name="marquee_show_date">إظهار التاريخ</string>
     <string name="marquee_show_date_hint">إظهار التاريخ أعلى الوقت</string>
     <string name="marquee_24_hour">نظام 24 ساعة</string>
-    <string name="marquee_countdown_settings">إعدادات العدّ التنازلي</string>
     <string name="marquee_countdown_duration">مدة العدّ التنازلي</string>
     <string name="marquee_show_millis">إظهار أجزاء الثانية</string>
     <string name="marquee_show_millis_hint">عدّ تنازلي أكثر دقة</string>

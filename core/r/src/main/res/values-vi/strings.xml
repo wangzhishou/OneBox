@@ -184,12 +184,10 @@
     <string name="marquee_auto_page">Tự động lật trang</string>
     <string name="marquee_auto_page_hint">Phân đoạn bằng ký tự xuống dòng</string>
     <string name="marquee_page_interval">Khoảng lật trang</string>
-    <string name="marquee_clock_settings">Cài đặt đồng hồ</string>
     <string name="marquee_show_seconds">Hiển thị giây</string>
     <string name="marquee_show_date">Hiển thị ngày</string>
     <string name="marquee_show_date_hint">Hiển thị ngày phía trên thời gian</string>
     <string name="marquee_24_hour">Định dạng 24 giờ</string>
-    <string name="marquee_countdown_settings">Cài đặt đếm ngược</string>
     <string name="marquee_countdown_duration">Thời lượng đếm ngược</string>
     <string name="marquee_show_millis">Hiển thị mili giây</string>
     <string name="marquee_show_millis_hint">Hiển thị đếm ngược chính xác hơn</string>

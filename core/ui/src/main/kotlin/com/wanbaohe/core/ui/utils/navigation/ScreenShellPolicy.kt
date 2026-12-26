@@ -96,7 +96,6 @@ val Screen.locksPortraitOnCompact: Boolean
 val Screen.locksLandscapeOnCompact: Boolean
     get() = when (this) {
         Screen.NoiseGeneration -> true
-        is Screen.Marquee -> true
 
         else -> false
     }

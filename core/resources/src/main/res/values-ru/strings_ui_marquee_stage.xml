@@ -7,9 +7,6 @@
     <string name="ui_marquee_exit_pure">Выйти из чистого режима</string>
     <string name="ui_marquee_pause">Пауза бегущей строки</string>
     <string name="ui_marquee_resume">Продолжить прокрутку</string>
-    <string name="ui_marquee_mute">Выключить звук</string>
-    <string name="ui_marquee_unmute">Включить звук</string>
-    <string name="ui_marquee_test_light">Проба света</string>
     <string name="ui_marquee_palette_label">Палитра настроения</string>
     <string name="ui_marquee_palette_aurora">Аврора</string>
     <string name="ui_marquee_palette_sakura">Сакура</string>
@@ -18,7 +15,6 @@
     <string name="ui_marquee_text_color_short">Текст</string>
     <string name="ui_marquee_bg_color_short">Фон</string>
     <string name="ui_marquee_gesture_hint">Щипок — размер · Свайп — скорость · Касание — пауза</string>
-    <string name="ui_marquee_more_effects">Эффекты и режимы</string>
     <string name="ui_marquee_stage_desc">Сцена бегущей строки</string>
     <string name="ui_marquee_mode_label">Режим воспроизведения</string>
 </resources>

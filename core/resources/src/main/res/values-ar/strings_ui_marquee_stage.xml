@@ -7,9 +7,6 @@
     <string name="ui_marquee_exit_pure">الخروج من الوضع النقي</string>
     <string name="ui_marquee_pause">إيقاف التمرير مؤقتًا</string>
     <string name="ui_marquee_resume">استئناف التمرير</string>
-    <string name="ui_marquee_mute">كتم الصوت</string>
-    <string name="ui_marquee_unmute">تشغيل الصوت</string>
-    <string name="ui_marquee_test_light">تجربة الإضاءة</string>
     <string name="ui_marquee_palette_label">لوحة الألوان</string>
     <string name="ui_marquee_palette_aurora">الشفق</string>
     <string name="ui_marquee_palette_sakura">الكرز</string>
@@ -18,7 +15,6 @@
     <string name="ui_marquee_text_color_short">النص</string>
     <string name="ui_marquee_bg_color_short">الخلفية</string>
     <string name="ui_marquee_gesture_hint">القرص للحجم · السحب للسرعة · النقر للإيقاف</string>
-    <string name="ui_marquee_more_effects">المؤثرات وأوضاع التشغيل</string>
     <string name="ui_marquee_stage_desc">منصة اللوحة المضيئة</string>
     <string name="ui_marquee_mode_label">وضع التشغيل</string>
 </resources>

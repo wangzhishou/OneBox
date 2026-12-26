@@ -156,12 +156,10 @@
     <string name="marquee_auto_page">Автостраница</string>
     <string name="marquee_auto_page_hint">Разделять содержимое по переносам строк</string>
     <string name="marquee_page_interval">Интервал страниц</string>
-    <string name="marquee_clock_settings">Настройки часов</string>
     <string name="marquee_show_seconds">Показывать секунды</string>
     <string name="marquee_show_date">Показывать дату</string>
     <string name="marquee_show_date_hint">Показывать дату над временем</string>
     <string name="marquee_24_hour">24-часовой формат</string>
-    <string name="marquee_countdown_settings">Настройки обратного отсчета</string>
     <string name="marquee_countdown_duration">Длительность обратного отсчета</string>
     <string name="marquee_show_millis">Показывать миллисекунды</string>
     <string name="marquee_show_millis_hint">Более точный обратный отсчет</string>

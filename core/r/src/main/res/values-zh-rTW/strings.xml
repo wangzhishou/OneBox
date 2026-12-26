@@ -184,12 +184,10 @@
     <string name="marquee_auto_page">自動翻頁</string>
     <string name="marquee_auto_page_hint">用換行符分段展示</string>
     <string name="marquee_page_interval">翻頁間隔</string>
-    <string name="marquee_clock_settings">時鐘設定</string>
     <string name="marquee_show_seconds">顯示秒</string>
     <string name="marquee_show_date">顯示日期</string>
     <string name="marquee_show_date_hint">在時間上方顯示日期</string>
     <string name="marquee_24_hour">24小時制</string>
-    <string name="marquee_countdown_settings">倒數計時設定</string>
     <string name="marquee_countdown_duration">倒數計時時長</string>
     <string name="marquee_show_millis">顯示毫秒</string>
     <string name="marquee_show_millis_hint">更精確的倒數計時顯示</string>
