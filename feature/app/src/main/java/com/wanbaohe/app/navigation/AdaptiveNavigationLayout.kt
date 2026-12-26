@@ -116,8 +116,10 @@ import com.wanbaohe.app.components.AppBottomNavigationBar
 import com.wanbaohe.app.components.NavigationRailBar
 import com.wanbaohe.app.components.RailNavigationItem
 import com.wanbaohe.app.ui.MainBackHandler
+import com.shifenmiao.core.constants.Constants.DRAWER_WIDTH
 import kotlinx.coroutines.launch
 import java.util.Date
+import kotlin.math.abs
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 // 横屏助手栏宽度: 收敛至 32%（340..420dp），不再把 Pad 首页主网格挤成狭长 2 列
@@ -242,10 +244,23 @@ private fun DrawerNavigationContainer(
         }
     }
 
+    val density = LocalDensity.current
+    val closedAnchorOffset = remember(density) { -with(density) { DRAWER_WIDTH.toPx() } }
+    // settledValue 在抽屉未停稳打开就被划回时不会变化，必须结合实际位移判断抽屉真正关到位
+    val isDrawerClosedAtAnchor by remember(drawerState, closedAnchorOffset) {
+        derivedStateOf {
+            val offset = drawerState.currentOffset
+            drawerState.targetValue == DrawerValue.Closed &&
+                !offset.isNaN() &&
+                abs(offset - closedAnchorOffset) <= 0.5f
+        }
+    }
+
     DrawerStateEffects(
         drawerState = drawerState,
         appComponent = appComponent,
-        showDrawer = uiState.showDrawer
+        showDrawer = uiState.showDrawer,
+        isDrawerClosedAtAnchor = isDrawerClosedAtAnchor
     )
 
     LocalLayoutDirection.ProvidesValue(LayoutDirection.Rtl) {
@@ -258,7 +273,7 @@ private fun DrawerNavigationContainer(
                     contentLayoutDirection = contentLayoutDirection,
                 )
             },
-            gesturesEnabled = uiState.showDrawer,
+            gesturesEnabled = uiState.showDrawer || !isDrawerClosedAtAnchor,
             scrimColor = if (isOverlayGlassAvailable()) {
                 MaterialTheme.colorScheme.scrim.copy(alpha = OverlayScrimAlpha)
             } else {
@@ -283,19 +298,20 @@ private fun DrawerNavigationContainer(
 private fun DrawerStateEffects(
     drawerState: DrawerState,
     appComponent: AppComponent,
-    showDrawer: Boolean
+    showDrawer: Boolean,
+    isDrawerClosedAtAnchor: Boolean
 ) {
     LaunchedEffect(showDrawer) {
         if (showDrawer) {
             appComponent.toggleRobotVisibility(false)
-            drawerState.open()
-        } else {
+            if (drawerState.targetValue != DrawerValue.Open) drawerState.open()
+        } else if (drawerState.targetValue != DrawerValue.Closed) {
             drawerState.close()
         }
     }
 
-    LaunchedEffect(drawerState.currentValue) {
-        if (drawerState.isClosed && showDrawer) {
+    LaunchedEffect(isDrawerClosedAtAnchor) {
+        if (isDrawerClosedAtAnchor && appComponent.uiState.value.showDrawer) {
             appComponent.hideDrawer()
         }
     }
