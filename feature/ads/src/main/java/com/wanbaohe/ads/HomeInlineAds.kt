@@ -65,13 +65,6 @@ private const val ROLLOUT_PREFS_NAME = "inline_ad_rollout"
 private const val ROLLOUT_BUCKET_KEY = "bucket_v1"
 private val rolloutBucketMemoryCache = AtomicReference<Int?>(null)
 
-/** Columns 瀑布流里混排后的槽位模型：业务数据或广告槽位。 */
-sealed interface InlineFeedEntry {
-    data class Item(val dataIndex: Int) : InlineFeedEntry
-
-    data class Ad(val ordinal: Int) : InlineFeedEntry
-}
-
 fun HomeFeedAdsConfig.effectiveStartIndex(): Int =
     (startIndex ?: INLINE_AD_DEFAULT_START_INDEX).coerceAtLeast(3)
 
@@ -83,46 +76,6 @@ fun HomeFeedAdsConfig.effectiveMaxAds(): Int =
 
 fun HomeFeedAdsConfig.effectiveRolloutPercent(): Int =
     (rolloutPercent ?: 0).coerceIn(0, 100)
-
-/**
- * 底部优先的广告插入边界（升序，元素为「第几条正常数据之后插入」，取值 [minLead, itemCount]）：
- * - maxAds=1 时边界恒为 itemCount，即紧贴主列表末尾的最后一条正常数据之后；
- * - 每多一条广告（maxAds=2、3…），依次往上按 interval 间隔往前放；
- * - 列表过短（边界小于 startIndex）时少放或不放，保证广告不往前挤。
- *
- * 注意：Paging 3 流式列表应在 endOfPaginationReached 为 true 后再调用，避免分页追加时位置漂移。
- */
-private fun HomeFeedAdsConfig.adBoundaries(itemCount: Int): IntArray {
-    if (itemCount <= 0) return IntArray(0)
-    val maxAds = effectiveMaxAds()
-    if (maxAds <= 0) return IntArray(0)
-    val minLead = effectiveStartIndex()
-    val interval = effectiveInterval()
-    val pickedFromBottom = ArrayList<Int>(maxAds)
-    for (k in 0 until maxAds) {
-        val rawBoundary = itemCount - k * interval
-        if (rawBoundary < minLead || rawBoundary > itemCount) break
-        pickedFromBottom.add(rawBoundary)
-    }
-    return pickedFromBottom.sorted().toIntArray()
-}
-
-/** Columns（LazyVerticalStaggeredGrid）使用的底部优先混排槽位列表，末尾广告排在所有正常数据之后。 */
-fun HomeFeedAdsConfig.buildInlineFeedEntries(itemCount: Int): List<InlineFeedEntry> {
-    if (itemCount <= 0) return emptyList()
-    val boundaries = adBoundaries(itemCount)
-    if (boundaries.isEmpty()) return List(itemCount) { InlineFeedEntry.Item(it) }
-    val result = ArrayList<InlineFeedEntry>(itemCount + boundaries.size)
-    var adIndex = 0
-    for (dataIndex in 0..itemCount) {
-        while (adIndex < boundaries.size && boundaries[adIndex] <= dataIndex) {
-            result.add(InlineFeedEntry.Ad(adIndex))
-            adIndex++
-        }
-        if (dataIndex < itemCount) result.add(InlineFeedEntry.Item(dataIndex))
-    }
-    return result
-}
 
 /**
  * 分组网格/胶囊的候选广告槽位选择（从底部往上按间隔挑，返回候选数组中被选中的下标升序）：
@@ -148,10 +101,6 @@ fun selectBottomAdSlotIndices(candidateOffsets: IntArray, config: HomeFeedAdsCon
     }
     return picked.sorted().toIntArray()
 }
-
-/** Columns 模式下广告的形态：默认卡片，远程可切单列 Banner。 */
-fun HomeFeedAdsConfig.columnsFormat(): InlineAdFormat =
-    if (columnsUseBanner == true) InlineAdFormat.BANNER else InlineAdFormat.CARD
 
 private fun HomeFeedAdsConfig.isListTypeAllowed(listType: ListItemType): Boolean {
     val listTypes = listTypes
@@ -222,14 +171,13 @@ class InlineAdsGate internal constructor(
 )
 
 /**
- * 统一广告门控入口（胶囊/网格与瀑布流共用）：
+ * 首页分组 Banner 广告统一门控入口（胶囊/网格/多列统一使用 Banner）：
  * 广告关闭、灰度为 0、未过隐私协议或已是 VIP 时，提前短路返回 enabled=false，
  * 不实例化控制器、不读分桶 SharedPreferences、不订阅额外状态；仅全量放量(rollout=100)不读分桶。
  */
 @Composable
 fun rememberInlineAdsGate(
     listType: ListItemType,
-    formatSelector: (HomeFeedAdsConfig?) -> InlineAdFormat,
 ): InlineAdsGate {
     val context = LocalContext.current.applicationContext
     val activity = LocalComponentActivity.current
@@ -239,7 +187,7 @@ fun rememberInlineAdsGate(
     }
     val canRequestAds by remember(adsConsent) { adsConsent.canRequestAdsFlow }
         .collectAsState(initial = adsConsent.canRequestAds())
-    val format = formatSelector(config)
+    val format = InlineAdFormat.BANNER
     val loginState = LocalLoginState.current
     val hasMembership = hasAdFreeMembership(loginState.vipLevel, loginState.totalRechargeAmount)
     val needsInlineAdsForUser = config?.vipFree == false || !hasMembership

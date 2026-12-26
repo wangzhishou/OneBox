@@ -750,9 +750,6 @@
     <string name="placeholder_empty_title">Chưa có nội dung</string>
     <string name="placeholder_empty_action">Nhấn vào đây để tạo</string>
     <string name="home_empty_title">Chưa có %1$s</string>
-    <string name="home_filter_empty_title">Danh mục này hiện chưa có %1$s</string>
-    <string name="home_filter_empty_description">Thử danh mục khác hoặc xóa bộ lọc hiện tại để xem toàn bộ nội dung</string>
-    <string name="home_clear_filter">Xóa bộ lọc</string>
     <string name="home_create_manual">Tạo thủ công</string>
     <string name="home_create_with_ai">Tạo bằng AI</string>
     <string name="my_content_empty">Bạn chưa có nội dung nào được tạo cục bộ</string>
@@ -1705,8 +1702,6 @@
     <string name="ai_execution_action_continue_execution">Tiếp tục thực hiện</string>
     <string name="home_tab_tools">Công cụ</string>
     <string name="home_tab_web_title">URL</string>
-    <string name="home_chip_all">Tất cả</string>
-    <string name="home_chip_close">Thu gọn bộ lọc</string>
     <string name="home_tab_app_title">Công cụ</string>
     <string name="home_tab_app_description">Mở tab「Công cụ」ở trang chủ để duyệt các công cụ và tiện ích thường dùng</string>
     <string name="home_tab_agent_title">Tác nhân AI</string>
@@ -2112,7 +2107,6 @@
     <string name="file_viewer_search_next">Kết quả tiếp theo</string>
     <string name="file_viewer_search_previous">Kết quả trước</string>
     <string name="file_viewer_title">Xem trước tệp</string>
-    <string name="home_category_filter">Lọc theo danh mục</string>
     <string name="ai_content_report_action">Báo cáo nội dung AI</string>
     <string name="ai_content_report_title">Báo cáo nội dung do AI tạo</string>
     <string name="ai_content_report_description">Đầu ra của AI hoặc câu lệnh liên quan, mô hình, ID nội dung và lý do báo cáo sẽ được gửi đến nhà phát triển để kiểm duyệt. Vui lòng không nhập mật khẩu hoặc thông tin nhạy cảm khác vào phần mô tả thêm.</string>

@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">Mío</string>
     <string name="record_tab_title">Notas</string>
     <string name="home_empty_title">Aún no hay contenido</string>
-    <string name="home_filter_empty_title">No hay contenido en esta categoría</string>
-    <string name="home_filter_empty_description">Prueba otra categoría o borra el filtro actual.</string>
-    <string name="home_clear_filter">Borrar filtro</string>
     <string name="home_create_manual">Crear manualmente</string>
     <string name="home_create_with_ai">Crear con IA</string>
     <string name="my_content_local_created">Creado localmente</string>
@@ -1531,8 +1528,6 @@
     <string name="ai_execution_action_continue_execution">Continuar ejecución</string>
     <string name="home_tab_tools">Herramientas</string>
     <string name="home_tab_web_title">Sitios web</string>
-    <string name="home_chip_all">Todo</string>
-    <string name="home_chip_close">Ocultar filtros</string>
     <string name="auth_code_title">Verificación de acceso</string>
     <string name="auth_code_settings_title">Protección con contraseña</string>
     <string name="auth_code_settings_subtitle">Verifica tu identidad antes de operaciones sensibles</string>
@@ -2126,7 +2121,6 @@
     <string name="file_viewer_search_next">Siguiente coincidencia</string>
     <string name="file_viewer_search_previous">Coincidencia anterior</string>
     <string name="file_viewer_title">Vista previa del archivo</string>
-    <string name="home_category_filter">Filtrar por categoría</string>
     <string name="ai_content_report_action">Denunciar contenido de IA</string>
     <string name="ai_content_report_title">Denunciar contenido generado por IA</string>
     <string name="ai_content_report_description">La salida de la IA o el prompt relacionado, el modelo, el ID del contenido y el motivo de la denuncia se enviarán al desarrollador para su moderación. No incluyas contraseñas ni otros datos sensibles en los detalles adicionales.</string>

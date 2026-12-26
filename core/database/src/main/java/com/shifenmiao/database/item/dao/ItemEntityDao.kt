@@ -797,24 +797,7 @@ interface ItemEntityDao {
     )
     fun getItemsByCategoryIdFlow(): Flow<List<ItemWithCategoriesAndStats>>
 
-    @Transaction
-    @Query(
-        """
-        SELECT DISTINCT item.* FROM item
-        INNER JOIN item_category ON item.id = item_category.item_id
-        LEFT JOIN item_user_state s ON s.item_id = item.id
-        WHERE item.list_type = :listType
-          AND (:categoryId IS NULL OR item_category.category_id = :categoryId)
-        ORDER BY COALESCE(s.is_pinned, 0) DESC, COALESCE(s.pinned_at, 0) DESC,
-                 item.recommend DESC, item.updated_at DESC, item.id ASC
-    """
-    )
-    fun pagingSourceByListTypeAndOptionalCategory(
-        listType: Int,
-        categoryId: Int?,
-    ): PagingSource<Int, ItemWithCategoriesAndStats>
-
-    // 紧凑首页需要完整的分类边界。只观察列表字段和用户态，点击统计变化不重建分组。
+    // 首页分组需要完整的分类边界。只观察列表字段和用户态，点击统计变化不重建分组。
     @Transaction
     @Query(
         """
@@ -827,29 +810,6 @@ interface ItemEntityDao {
         """
     )
     fun observeHomeCatalog(listType: Int): Flow<List<ItemWithCategories>>
-
-    /**
-     * chip 分类列表：在指定 listType 下，被 item 引用过的分类。
-     * 替代旧版 category.listType 直接过滤；走 JOIN 推导。
-     */
-    @Transaction
-    @Query(
-        """
-        SELECT DISTINCT c.* FROM category c
-        INNER JOIN item_category ic ON ic.category_id = c.id
-        INNER JOIN item i ON i.id = ic.item_id
-        WHERE i.list_type = :listType
-        ORDER BY CASE WHEN c.sort_order > 0 THEN 0 ELSE 1 END ASC, c.sort_order ASC, c.updated_at DESC, c.id ASC
-    """
-    )
-    fun observeCategoriesUsedByListType(listType: Int): Flow<List<Category>>
-
-    /**
-     * 兜底：listType 下没有任何 item 时也要有分类可显示，
-     * 优先按 sort_order 升序，未配置（0）时回退更新时间倒序。
-     */
-    @Query("SELECT * FROM category ORDER BY CASE WHEN sort_order > 0 THEN 0 ELSE 1 END ASC, sort_order ASC, updated_at DESC, id ASC")
-    fun observeAllCategoriesForChips(): Flow<List<Category>>
 
     @Transaction
     @Query(
@@ -1120,7 +1080,7 @@ interface ItemEntityDao {
 
     /**
      * 按 list_type 与时间窗口响应式获取正式条目（日常页聚合笔记用）：
-     * - 与 [pagingSourceByListTypeAndOptionalCategory] 口径一致，INNER JOIN item_category 并排除 [Source.PREVIEW]；
+     * - INNER JOIN item_category，并排除传入的 [Source.PREVIEW] 等来源；
      * - 按 [startMillis, endMillis] 窗口查询，无固定条数截断。
      */
     @Transaction

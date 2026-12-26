@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">내 것</string>
     <string name="record_tab_title">노트</string>
     <string name="home_empty_title">아직 %1$s 없음</string>
-    <string name="home_filter_empty_title">이 카테고리에는 %1$s 없음</string>
-    <string name="home_filter_empty_description">다른 카테고리를 선택하거나 현재 필터를 해제해 보세요.</string>
-    <string name="home_clear_filter">필터 해제</string>
     <string name="home_create_manual">직접 만들기</string>
     <string name="home_create_with_ai">AI로 만들기</string>
     <string name="my_content_local_created">로컬에서 생성됨</string>
@@ -1530,8 +1527,6 @@
     <string name="ai_execution_action_continue_execution">계속 실행</string>
     <string name="home_tab_tools">도구</string>
     <string name="home_tab_web_title">웹사이트</string>
-    <string name="home_chip_all">전체</string>
-    <string name="home_chip_close">필터 숨기기</string>
     <string name="auth_code_title">접근 검증</string>
     <string name="auth_code_settings_title">비밀번호 보호</string>
     <string name="auth_code_settings_subtitle">민감한 작업 전에 본인 확인</string>
@@ -2114,7 +2109,6 @@
     <string name="file_viewer_search_next">다음 일치 항목</string>
     <string name="file_viewer_search_previous">이전 일치 항목</string>
     <string name="file_viewer_title">파일 미리보기</string>
-    <string name="home_category_filter">분류 필터</string>
     <string name="ai_content_report_action">AI 콘텐츠 신고</string>
     <string name="ai_content_report_title">AI 생성 콘텐츠 신고</string>
     <string name="ai_content_report_description">AI 출력 또는 관련 프롬프트, 모델, 콘텐츠 ID, 신고 사유가 콘텐츠 검토를 위해 개발자에게 전송됩니다. 추가 설명에 비밀번호 등 민감한 정보를 입력하지 마세요.</string>

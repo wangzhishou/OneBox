@@ -19,11 +19,6 @@
 
 package com.shifenmiao.online.component
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import androidx.paging.filter
 import androidx.room.withTransaction
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.slot.ChildSlot
@@ -38,7 +33,6 @@ import kotlinx.serialization.Serializable
 import com.shifenmiao.common.sync.ItemSyncManager
 import com.shifenmiao.common.sync.SyncState
 import com.shifenmiao.common.utils.BaseUtils
-import com.shifenmiao.core.constants.Constants
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.database.activity.ActivityLogRecorder
 import com.shifenmiao.database.item.entity.ItemEntity
@@ -46,7 +40,6 @@ import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.Source
 import com.shifenmiao.network.api.ApiService
-import com.shifenmiao.online.screen.ChipFilter
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
@@ -61,7 +54,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 class ItemListComponent @AssistedInject internal constructor(
@@ -86,7 +78,7 @@ class ItemListComponent @AssistedInject internal constructor(
 ) {
 
     /**
-     * 暴露 [ApiService] 给 UI 层, 便于在 PagingDataItemScreen 内直接调用
+     * 暴露 [ApiService] 给 UI 层, 便于在 HomeCatalogScreen 内直接调用
      * 评论等不属于主 Component 业务范围的接口, 避免每个新接口都走一遍 Hilt 注入.
      */
     val publicApiService: ApiService get() = apiService
@@ -170,8 +162,6 @@ class ItemListComponent @AssistedInject internal constructor(
     private val _myArticleItems = MutableStateFlow<List<ItemWithCategoriesAndStats>>(emptyList())
     val myArticleItems: StateFlow<List<ItemWithCategoriesAndStats>> = _myArticleItems.asStateFlow()
 
-    private val pageFlowCache = mutableMapOf<PageKey, Flow<PagingData<ItemWithCategoriesAndStats>>>()
-    private val chipsFlowCache = mutableMapOf<Int, Flow<List<ChipFilter>>>()
     private val recentFlowCache = mutableMapOf<Int, Flow<List<ItemWithCategoriesAndStats>>>()
 
     private val myCreatedItemsObserved = AtomicBoolean(false)
@@ -193,67 +183,11 @@ class ItemListComponent @AssistedInject internal constructor(
 
     suspend fun resolveResource(item: ItemEntity) = homeCatalog.resolveResource(item)
 
-    fun getItemsFlow(
-        listType: ListItemType,
-        chipCategoryId: Int?,
-    ): Flow<PagingData<ItemWithCategoriesAndStats>> {
-        val key = PageKey(listType.id, chipCategoryId)
-        return pageFlowCache.getOrPut(key) {
-            buildItemsFlow(listType, chipCategoryId)
-        }
-    }
+    fun refreshStateFlow(listType: ListItemType): StateFlow<SyncState> =
+        itemSyncManager.syncStateFlow(listType, null)
 
-    /**
-     * 视口还停在列表头部时为 true。
-     * 同步写入会让 Room Paging 以当前卡片为锚重载，并把锚点放进新窗口中间，
-     * 最新的条目就排到视口上方。头部跟随期间刷新从列表开头取，见 [HeadFollowPagingSource]。
-     */
-    private val followsHeadFlags = ConcurrentHashMap<PageKey, AtomicBoolean>()
-
-    private fun followsHeadFlag(listType: Int, chipCategoryId: Int?): AtomicBoolean =
-        followsHeadFlags.computeIfAbsent(PageKey(listType, chipCategoryId)) { AtomicBoolean(true) }
-
-    fun followsHead(listType: ListItemType, chipCategoryId: Int?): Boolean =
-        followsHeadFlag(listType.id, chipCategoryId).get()
-
-    fun setFollowsHead(listType: ListItemType, chipCategoryId: Int?, follows: Boolean) {
-        followsHeadFlag(listType.id, chipCategoryId).set(follows)
-    }
-
-    private fun buildItemsFlow(
-        listType: ListItemType,
-        chipCategoryId: Int?,
-    ): Flow<PagingData<ItemWithCategoriesAndStats>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = Constants.PAGE_SIZE,
-                enablePlaceholders = false,
-                initialLoadSize = 40,
-            ),
-            pagingSourceFactory = {
-                HeadFollowPagingSource(
-                    delegate = appDatabase.itemEntityDao()
-                        .pagingSourceByListTypeAndOptionalCategory(listType.id, chipCategoryId),
-                    refreshFromHead = { followsHeadFlag(listType.id, chipCategoryId).get() },
-                )
-            },
-        ).flow
-            .map { paging ->
-                paging.filter { row ->
-                    BaseUtils.isShowByIdString(row.item.miniProgramId) &&
-                        !BaseUtils.isHiddenId(row.item.id)
-                }
-            }
-            .cachedIn(componentScope)
-    }
-
-    fun refreshStateFlow(
-        listType: ListItemType,
-        chipCategoryDocumentId: String?,
-    ): StateFlow<SyncState> = itemSyncManager.syncStateFlow(listType, chipCategoryDocumentId)
-
-    fun refreshData(listType: ListItemType, chipCategoryDocumentId: String?) {
-        itemSyncManager.sync(listType, chipCategoryDocumentId)
+    fun refreshData(listType: ListItemType) {
+        itemSyncManager.sync(listType, null)
     }
 
     /**
@@ -262,16 +196,6 @@ class ItemListComponent @AssistedInject internal constructor(
     fun syncOnPageEnter(listType: ListItemType) {
         itemSyncManager.syncOnPageEnter(listType)
     }
-
-    /**
-     * chip 分类列表：先取 listType 下被 item 引用过的分类；为空时回退到全部分类。
-     */
-    fun observeChips(listType: ListItemType): Flow<List<ChipFilter>> =
-        chipsFlowCache.getOrPut(listType.id) {
-            appDatabase.itemEntityDao()
-                .observeCategoriesUsedByListType(listType.id)
-                .map { rows -> rows.map { ChipFilter(categoryId = it.id, name = it.name, documentId = it.documentId) } }
-        }
 
     /**
      * 首页「最近常用星轨」数据源：在 SQL 层按 [listType] 过滤并限制返回量，
@@ -360,6 +284,4 @@ class ItemListComponent @AssistedInject internal constructor(
             onGoBack: () -> Unit,
         ): ItemListComponent
     }
-
-    private data class PageKey(val listType: Int, val chipCategoryId: Int?)
 }

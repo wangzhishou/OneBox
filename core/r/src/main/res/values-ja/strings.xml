@@ -663,9 +663,6 @@
     <string name="favorite_mine_title">マイ</string>
     <string name="record_tab_title">ノート</string>
     <string name="home_empty_title">%1$sはまだありません</string>
-    <string name="home_filter_empty_title">このカテゴリに%1$sはありません</string>
-    <string name="home_filter_empty_description">別のカテゴリを選ぶか、現在のフィルターを解除してください。</string>
-    <string name="home_clear_filter">フィルターを解除</string>
     <string name="home_create_manual">手動で作成</string>
     <string name="home_create_with_ai">AIで作成</string>
     <string name="my_content_local_created">ローカルで作成</string>
@@ -1531,8 +1528,6 @@
     <string name="ai_execution_action_continue_execution">実行を続行</string>
     <string name="home_tab_tools">ツール</string>
     <string name="home_tab_web_title">ウェブサイト</string>
-    <string name="home_chip_all">すべて</string>
-    <string name="home_chip_close">フィルターを非表示</string>
     <string name="auth_code_title">アクセス認証</string>
     <string name="auth_code_settings_title">パスワード保護</string>
     <string name="auth_code_settings_subtitle">重要な操作の前に本人確認を行います</string>
@@ -2118,7 +2113,6 @@
     <string name="file_viewer_search_next">次の一致</string>
     <string name="file_viewer_search_previous">前の一致</string>
     <string name="file_viewer_title">ファイルプレビュー</string>
-    <string name="home_category_filter">カテゴリで絞り込み</string>
     <string name="ai_content_report_action">AIコンテンツを報告</string>
     <string name="ai_content_report_title">AI生成コンテンツを報告</string>
     <string name="ai_content_report_description">AIの出力または関連するプロンプト、モデル、コンテンツID、報告理由がコンテンツ審査のために開発者に送信されます。追加の詳細には、パスワードなどの機密情報を入力しないでください。</string>

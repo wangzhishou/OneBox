@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">Моё</string>
     <string name="record_tab_title">Заметки</string>
     <string name="home_empty_title">Пока нет: %1$s</string>
-    <string name="home_filter_empty_title">В этой категории нет: %1$s</string>
-    <string name="home_filter_empty_description">Выберите другую категорию или сбросьте текущий фильтр.</string>
-    <string name="home_clear_filter">Сбросить фильтр</string>
     <string name="home_create_manual">Создать вручную</string>
     <string name="home_create_with_ai">Создать с ИИ</string>
     <string name="my_content_local_created">Создано локально</string>
@@ -1530,8 +1527,6 @@
     <string name="ai_execution_action_continue_execution">Продолжить выполнение</string>
     <string name="home_tab_tools">Инструменты</string>
     <string name="home_tab_web_title">Веб-сайты</string>
-    <string name="home_chip_all">Все</string>
-    <string name="home_chip_close">Скрыть фильтры</string>
     <string name="auth_code_title">Проверка доступа</string>
     <string name="auth_code_settings_title">Защита паролем</string>
     <string name="auth_code_settings_subtitle">Подтвердите свою личность перед чувствительными операциями</string>
@@ -2159,7 +2154,6 @@
     <string name="file_viewer_search_next">Следующее совпадение</string>
     <string name="file_viewer_search_previous">Предыдущее совпадение</string>
     <string name="file_viewer_title">Предпросмотр файла</string>
-    <string name="home_category_filter">Фильтр по категориям</string>
     <string name="ai_content_report_action">Пожаловаться на контент ИИ</string>
     <string name="ai_content_report_title">Пожаловаться на контент, созданный ИИ</string>
     <string name="ai_content_report_description">Ответ ИИ или связанный с ним запрос, модель, ID контента и причина жалобы будут отправлены разработчику для проверки. Не указывайте пароли и другие конфиденциальные данные в дополнительных сведениях.</string>

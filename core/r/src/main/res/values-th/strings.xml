@@ -778,9 +778,6 @@
     <string name="placeholder_empty_title">ยังไม่มีเนื้อหา</string>
     <string name="placeholder_empty_action">แตะที่นี่เพื่อสร้าง</string>
     <string name="home_empty_title">ยังไม่มี%1$s</string>
-    <string name="home_filter_empty_title">ไม่มี%1$sในหมวดนี้</string>
-    <string name="home_filter_empty_description">ลองหมวดอื่น หรือล้างตัวกรองเพื่อดูทั้งหมด</string>
-    <string name="home_clear_filter">ล้างตัวกรอง</string>
     <string name="home_create_manual">สร้างใหม่</string>
     <string name="home_create_with_ai">สร้างด้วย AI</string>
     <string name="my_content_empty">คุณยังไม่มีเนื้อหาที่สร้างในเครื่อง</string>
@@ -1825,9 +1822,6 @@
     <string name="ai_execution_action_continue_execution">ดำเนินการต่อ</string>
     <string name="home_tab_tools">เครื่องมือ</string>
     <string name="home_tab_web_title">URL</string>
-    <string name="home_chip_all">ทั้งหมด</string>
-    <string name="home_chip_close">ย่อตัวกรอง</string>
-    <string name="home_category_filter">กรองตามหมวดหมู่</string>
     <string name="home_tab_app_title">เครื่องมือ</string>
     <string name="home_tab_app_description">เปิดแท็บ「เครื่องมือ」ในหน้าแรก เพื่อเรียกดูเครื่องมือและมินิแอปที่ใช้บ่อย</string>
     <string name="home_tab_agent_title">เอเจนต์</string>

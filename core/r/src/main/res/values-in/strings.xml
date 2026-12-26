@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">Milik Saya</string>
     <string name="record_tab_title">Catatan</string>
     <string name="home_empty_title">Belum ada %1$s</string>
-    <string name="home_filter_empty_title">Tidak ada %1$s dalam kategori ini</string>
-    <string name="home_filter_empty_description">Coba kategori lain atau hapus filter saat ini.</string>
-    <string name="home_clear_filter">Hapus filter</string>
     <string name="home_create_manual">Buat manual</string>
     <string name="home_create_with_ai">Buat dengan AI</string>
     <string name="my_content_local_created">Dibuat secara lokal</string>
@@ -1530,8 +1527,6 @@
     <string name="ai_execution_action_continue_execution">Lanjutkan eksekusi</string>
     <string name="home_tab_tools">Alat</string>
     <string name="home_tab_web_title">Situs Web</string>
-    <string name="home_chip_all">Semua</string>
-    <string name="home_chip_close">Sembunyikan filter</string>
     <string name="auth_code_title">Verifikasi Akses</string>
     <string name="auth_code_settings_title">Perlindungan Kata Sandi</string>
     <string name="auth_code_settings_subtitle">Verifikasi identitas Anda sebelum operasi sensitif</string>
@@ -2114,7 +2109,6 @@
     <string name="file_viewer_search_next">Kecocokan berikutnya</string>
     <string name="file_viewer_search_previous">Kecocokan sebelumnya</string>
     <string name="file_viewer_title">Pratinjau file</string>
-    <string name="home_category_filter">Filter kategori</string>
     <string name="ai_content_report_action">Laporkan konten AI</string>
     <string name="ai_content_report_title">Laporkan konten yang dibuat AI</string>
     <string name="ai_content_report_description">Output AI atau prompt terkait, model, ID konten, dan alasan laporan akan dikirim ke pengembang untuk moderasi. Jangan masukkan kata sandi atau informasi sensitif lainnya di detail tambahan.</string>

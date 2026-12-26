@@ -750,9 +750,6 @@
     <string name="placeholder_empty_title">Aucun contenu</string>
     <string name="placeholder_empty_action">Appuyez ici pour créer</string>
     <string name="home_empty_title">Pas encore de %1$s</string>
-    <string name="home_filter_empty_title">Aucun %1$s dans cette catégorie</string>
-    <string name="home_filter_empty_description">Essayez une autre catégorie ou effacez le filtre actuel pour tout afficher</string>
-    <string name="home_clear_filter">Effacer le filtre</string>
     <string name="home_create_manual">Création manuelle</string>
     <string name="home_create_with_ai">Création par IA</string>
     <string name="my_content_empty">Vous n\'avez encore rien créé localement</string>
@@ -1705,8 +1702,6 @@
     <string name="ai_execution_action_continue_execution">Continuer l\'exécution</string>
     <string name="home_tab_tools">Outils</string>
     <string name="home_tab_web_title">Sites</string>
-    <string name="home_chip_all">Tout</string>
-    <string name="home_chip_close">Réduire les filtres</string>
     <string name="home_tab_app_title">Outils</string>
     <string name="home_tab_app_description">Ouvrir l\'onglet « Outils » de l\'accueil pour parcourir les outils et mini-applications courants</string>
     <string name="home_tab_agent_title">Agents</string>
@@ -2125,7 +2120,6 @@
     <string name="file_viewer_search_next">Correspondance suivante</string>
     <string name="file_viewer_search_previous">Correspondance précédente</string>
     <string name="file_viewer_title">Aperçu du fichier</string>
-    <string name="home_category_filter">Filtrer par catégorie</string>
     <string name="ai_content_report_action">Signaler un contenu IA</string>
     <string name="ai_content_report_title">Signaler un contenu généré par IA</string>
     <string name="ai_content_report_description">La sortie de l\'IA ou le prompt associé, le modèle, l\'ID du contenu et le motif du signalement seront envoyés au développeur pour modération. N\'indiquez pas de mots de passe ni d\'autres informations sensibles dans les détails supplémentaires.</string>

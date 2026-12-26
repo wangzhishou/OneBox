@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">Akin</string>
     <string name="record_tab_title">Mga Tala</string>
     <string name="home_empty_title">Wala pang %1$s</string>
-    <string name="home_filter_empty_title">Walang %1$s sa kategoryang ito</string>
-    <string name="home_filter_empty_description">Subukan ang ibang kategorya o alisin ang kasalukuyang filter.</string>
-    <string name="home_clear_filter">Alisin ang filter</string>
     <string name="home_create_manual">Manu-manong gumawa</string>
     <string name="home_create_with_ai">Gumawa gamit ang AI</string>
     <string name="my_content_local_created">Ginawa nang lokal</string>
@@ -1530,8 +1527,6 @@
     <string name="ai_execution_action_continue_execution">Ipagpatuloy ang pagpapatakbo</string>
     <string name="home_tab_tools">Mga Tool</string>
     <string name="home_tab_web_title">Mga Website</string>
-    <string name="home_chip_all">Lahat</string>
-    <string name="home_chip_close">Itago ang mga filter</string>
     <string name="auth_code_title">Pagpapatunay ng Access</string>
     <string name="auth_code_settings_title">Proteksyon ng Password</string>
     <string name="auth_code_settings_subtitle">I-verify ang iyong pagkakakilanlan bago ang sensitibong operasyon</string>
@@ -2125,7 +2120,6 @@
     <string name="file_viewer_search_next">Susunod na tugma</string>
     <string name="file_viewer_search_previous">Nakaraang tugma</string>
     <string name="file_viewer_title">Preview ng file</string>
-    <string name="home_category_filter">Salain ayon sa kategorya</string>
     <string name="ai_content_report_action">I-ulat ang AI content</string>
     <string name="ai_content_report_title">I-ulat ang content na gawa ng AI</string>
     <string name="ai_content_report_description">Ang output ng AI o ang kaugnay na prompt, model, content ID, at dahilan ng pag-ulat ay ipapadala sa developer para sa moderation. Huwag maglagay ng password o iba pang sensitibong impormasyon sa karagdagang detalye.</string>

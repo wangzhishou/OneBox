@@ -848,9 +848,6 @@
     <string name="placeholder_empty_title">暂无内容</string>
     <string name="placeholder_empty_action">点击此处创建</string>
     <string name="home_empty_title">还没有%1$s</string>
-    <string name="home_filter_empty_title">此分类下暂无%1$s</string>
-    <string name="home_filter_empty_description">试试其他分类，或清除当前筛选查看全部内容</string>
-    <string name="home_clear_filter">清除筛选</string>
     <string name="home_create_manual">新建</string>
     <string name="home_create_with_ai">AI 创建</string>
     <string name="my_content_empty">你还没有本地创建的内容</string>
@@ -1986,9 +1983,6 @@
     <!-- Home tabs (OnlineScreen) -->
     <string name="home_tab_tools">工具</string>
     <string name="home_tab_web_title">网址</string>
-    <string name="home_chip_all">全部</string>
-    <string name="home_chip_close">收起筛选</string>
-    <string name="home_category_filter">分类筛选</string>
 
     <!-- Home tab navigation registry metadata -->
     <string name="home_tab_app_title">工具</string>

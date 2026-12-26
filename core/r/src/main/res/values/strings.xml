@@ -808,9 +808,6 @@
     <string name="placeholder_empty_title">No content yet</string>
     <string name="placeholder_empty_action">Tap here to create</string>
     <string name="home_empty_title">No %1$s yet</string>
-    <string name="home_filter_empty_title">No %1$s in this category</string>
-    <string name="home_filter_empty_description">Try another category or clear the current filter.</string>
-    <string name="home_clear_filter">Clear filter</string>
     <string name="home_create_manual">New</string>
     <string name="home_create_with_ai">Create with AI</string>
     <string name="my_content_empty">You haven’t created any local content yet</string>
@@ -1848,9 +1845,6 @@
     <!-- Home tabs (OnlineScreen) -->
     <string name="home_tab_tools">Tools</string>
     <string name="home_tab_web_title">Websites</string>
-    <string name="home_chip_all">All</string>
-    <string name="home_chip_close">Hide filters</string>
-    <string name="home_category_filter">Category filter</string>
 
     <!-- Password protection global lock screen -->
     <string name="auth_code_title">Access Verification</string>

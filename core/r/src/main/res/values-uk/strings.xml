@@ -778,9 +778,6 @@
     <string name="placeholder_empty_title">Немає вмісту</string>
     <string name="placeholder_empty_action">Натисніть, щоб створити</string>
     <string name="home_empty_title">Ще немає %1$s</string>
-    <string name="home_filter_empty_title">У цій категорії немає %1$s</string>
-    <string name="home_filter_empty_description">Спробуйте іншу категорію або скиньте фільтр, щоб побачити все</string>
-    <string name="home_clear_filter">Скинути фільтр</string>
     <string name="home_create_manual">Створити</string>
     <string name="home_create_with_ai">Створити з AI</string>
     <string name="my_content_empty">Ви ще не створили локального вмісту</string>
@@ -1825,9 +1822,6 @@
     <string name="ai_execution_action_continue_execution">Продовжити виконання</string>
     <string name="home_tab_tools">Інструменти</string>
     <string name="home_tab_web_title">URL-адреса</string>
-    <string name="home_chip_all">Усі</string>
-    <string name="home_chip_close">Згорнути фільтри</string>
-    <string name="home_category_filter">Фільтр за категоріями</string>
     <string name="home_tab_app_title">Інструменти</string>
     <string name="home_tab_app_description">Відкрити вкладку «Інструменти» на головній сторінці, щоб переглянути поширені інструменти та мінізастосунки</string>
     <string name="home_tab_agent_title">Агенти</string>

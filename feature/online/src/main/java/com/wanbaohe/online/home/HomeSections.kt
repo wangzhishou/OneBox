@@ -33,29 +33,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.ads.InlineAdFormat
-import com.wanbaohe.ads.InlineAdRequest
-import com.wanbaohe.ads.rememberInlineAdsGate
-import com.wanbaohe.ads.selectBottomAdSlotIndices
 import com.shifenmiao.common.components.CompactItemGroup
 import com.shifenmiao.common.components.CompactSetting
 import com.shifenmiao.core.R
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.shifenmiao.model.ListItemType
-import com.shifenmiao.common.components.compactGridColumns
 import com.shifenmiao.online.ui.CatalogItemBatch
 import com.shifenmiao.online.ui.itemGridContentPadding
+import com.shifenmiao.online.ui.itemGridSpec
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
@@ -67,6 +63,10 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
+import com.wanbaohe.ads.InlineAdFormat
+import com.wanbaohe.ads.InlineAdRequest
+import com.wanbaohe.ads.rememberInlineAdsGate
+import com.wanbaohe.ads.selectBottomAdSlotIndices
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
@@ -117,7 +117,10 @@ internal fun rememberHomeActions(
     }
 }
 
-// 分组含跨行标题和动态增减的内容。使用规则网格，避免瀑布流按列保留过期索引。
+/**
+ * 首页统一分组容器：胶囊、图标网格、多列卡片共用同一个 [LazyVerticalGrid]、同一份收起状态与 Banner 广告位。
+ * 切换展示形态时非胶囊项保持稳定 key，由 [Modifier.animateItem] 完成位移与淡入淡出过渡。
+ */
 @Composable
 internal fun HomeSectionGrid(
     listType: ListItemType,
@@ -125,12 +128,12 @@ internal fun HomeSectionGrid(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
     recentItems: List<ItemWithCategoriesAndStats> = emptyList(),
-    content: @Composable (Int, ItemWithCategoriesAndStats) -> Unit,
+    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
 ) {
     val state = rememberLazyGridState()
     val hasRecent = recentItems.isNotEmpty()
-    var recentPinned by remember(style, listType.id) { mutableStateOf(false) }
-    LaunchedEffect(hasRecent, style, listType.id) {
+    var recentPinned by remember(listType.id) { mutableStateOf(false) }
+    LaunchedEffect(hasRecent, listType.id) {
         if (hasRecent && !recentPinned) {
             state.scrollToItem(0)
             recentPinned = true
@@ -152,15 +155,13 @@ internal fun HomeSectionGrid(
     }
 
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
-    val adGate = rememberInlineAdsGate(
-        listType = listType,
-        formatSelector = { InlineAdFormat.BANNER },
-    )
+    val adGate = rememberInlineAdsGate(listType = listType)
     val adConfig = adGate.config
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val gap = AppTheme.dimens.contentGap
+        val gridSpec = itemGridSpec(style, maxWidth)
+        val columns = gridSpec.columnCount
         val width = (maxWidth - AppTheme.dimens.pageHorizontal * 2).coerceAtLeast(0.dp)
-        val columns = if (style == ItemListStyle.Capsule) 1 else compactGridColumns(width, gap)
         // 候选槽位 = 各展开分组之后 + 主列表最底部（快捷操作分组之后）；maxAds=1 落在最底部，
         // 多条广告从底部往上按 interval 间隔取位，不拆组内任何批次或网格行。
         val adSlotKeys = remember(sections, collapsed, adGate.enabled, adConfig) {
@@ -224,7 +225,7 @@ internal fun HomeSectionGrid(
             verticalArrangement = Arrangement.spacedBy(gap),
             contentPadding = itemGridContentPadding(),
         ) {
-            if (recentItems.isNotEmpty()) {
+            if (hasRecent) {
                 val recentKey = "home_recent"
                 val recentExpanded = recentKey !in collapsed
                 item(
@@ -241,24 +242,38 @@ internal fun HomeSectionGrid(
                     )
                 }
                 if (recentExpanded) {
-                    if (style == ItemListStyle.Capsule) {
-                        item(
+                    when (style) {
+                        ItemListStyle.Capsule -> item(
                             key = "home_recent_capsule_${listType.id}",
                             contentType = "home_recent_capsule",
                             span = { GridItemSpan(maxLineSpan) },
                         ) {
-                            CompactItemGroup(count = recentItems.size) { index, _ ->
-                                content(index, recentItems[index])
+                            Box(modifier = catalogItemAnimation()) {
+                                CompactItemGroup(count = recentItems.size) { index, _ ->
+                                    content(index, recentItems[index], Modifier)
+                                }
                             }
                         }
-                    } else {
-                        items(
+                        ItemListStyle.Columns -> item(
+                            key = "home_recent_columns_${listType.id}",
+                            contentType = "home_recent_columns",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            Box(modifier = catalogItemAnimation()) {
+                                HomeRecentColumnsRow(
+                                    items = recentItems,
+                                    cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
+                                    content = content,
+                                )
+                            }
+                        }
+                        ItemListStyle.Grid -> items(
                             count = recentItems.size,
                             key = { "home_recent_item_${recentItems[it].item.id}" },
-                            contentType = { style },
+                            contentType = { "home_recent_grid_item" },
                         ) { index ->
                             Box(modifier = catalogItemAnimation()) {
-                                content(index, recentItems[index])
+                                content(index, recentItems[index], Modifier.fillMaxWidth())
                             }
                         }
                     }
@@ -347,7 +362,7 @@ private fun LazyGridScope.homeSections(
     adSlotKeys: Set<String>,
     adContent: (@Composable (String) -> Unit)?,
     onToggle: (String) -> Unit,
-    content: @Composable (Int, ItemWithCategoriesAndStats) -> Unit,
+    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
 ) {
     for (group in sections) {
         val key = group.key
@@ -366,7 +381,7 @@ private fun LazyGridScope.homeSections(
             items(
                 count = (count + batch - 1) / batch,
                 key = { "${group.key}_item_${group.items[it * batch].value.item.id}" },
-                contentType = { style },
+                contentType = { if (batch == 1) "catalog_card" else "capsule_batch" },
             ) { groupIndex ->
                 Box(modifier = catalogItemAnimation()) {
                     CatalogItemBatch(
@@ -376,7 +391,11 @@ private fun LazyGridScope.homeSections(
                         { "${group.key}_item_${group.items[it].value.item.id}" },
                     ) { index ->
                         val entry = group.items[index]
-                        content(entry.index, entry.value)
+                        content(
+                            entry.index,
+                            entry.value,
+                            if (batch == 1) Modifier.fillMaxWidth() else Modifier,
+                        )
                     }
                 }
             }
@@ -411,15 +430,17 @@ private fun LazyGridScope.homeSections(
                     contentType = "home_actions_capsule",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    CompactItemGroup(count = actions.size) { index, mod ->
-                        val action = actions[index]
-                        CompactSetting(
-                            title = stringResource(action.title),
-                            icon = action.icon(),
-                            themeIndex = index,
-                            modifier = mod,
-                            onClick = action.onClick,
-                        )
+                    Box(modifier = catalogItemAnimation()) {
+                        CompactItemGroup(count = actions.size) { index, mod ->
+                            val action = actions[index]
+                            CompactSetting(
+                                title = stringResource(action.title),
+                                icon = action.icon(),
+                                themeIndex = index,
+                                modifier = mod,
+                                onClick = action.onClick,
+                            )
+                        }
                     }
                 }
             } else {

@@ -778,9 +778,6 @@
     <string name="placeholder_empty_title">Brak zawartości</string>
     <string name="placeholder_empty_action">Dotknij tutaj, aby utworzyć</string>
     <string name="home_empty_title">Nie masz jeszcze: %1$s</string>
-    <string name="home_filter_empty_title">W tej kategorii brak: %1$s</string>
-    <string name="home_filter_empty_description">Wypróbuj inną kategorię lub wyczyść filtr, aby zobaczyć wszystko</string>
-    <string name="home_clear_filter">Wyczyść filtr</string>
     <string name="home_create_manual">Nowy</string>
     <string name="home_create_with_ai">Utworzone przez AI</string>
     <string name="my_content_empty">Nie masz jeszcze treści utworzonych lokalnie</string>
@@ -1825,9 +1822,6 @@
     <string name="ai_execution_action_continue_execution">Kontynuuj</string>
     <string name="home_tab_tools">Narzędzia</string>
     <string name="home_tab_web_title">Adresy URL</string>
-    <string name="home_chip_all">Wszystkie</string>
-    <string name="home_chip_close">Zwiń filtry</string>
-    <string name="home_category_filter">Filtruj według kategorii</string>
     <string name="home_tab_app_title">Narzędzia</string>
     <string name="home_tab_app_description">Otwórz kartę „Narzędzia” na stronie głównej, aby przeglądać popularne narzędzia i mini-aplikacje</string>
     <string name="home_tab_agent_title">Agenci</string>

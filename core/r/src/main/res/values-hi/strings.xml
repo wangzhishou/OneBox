@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">मेरा</string>
     <string name="record_tab_title">नोट्स</string>
     <string name="home_empty_title">अभी कोई %1$s नहीं है</string>
-    <string name="home_filter_empty_title">इस श्रेणी में कोई %1$s नहीं है</string>
-    <string name="home_filter_empty_description">दूसरी श्रेणी चुनें या मौजूदा फ़िल्टर हटाएँ।</string>
-    <string name="home_clear_filter">फ़िल्टर हटाएँ</string>
     <string name="home_create_manual">मैन्युअल रूप से बनाएँ</string>
     <string name="home_create_with_ai">AI से बनाएँ</string>
     <string name="my_content_local_created">स्थानीय रूप से बनाया गया</string>
@@ -1530,8 +1527,6 @@
     <string name="ai_execution_action_continue_execution">निष्पादन जारी रखें</string>
     <string name="home_tab_tools">टूल्स</string>
     <string name="home_tab_web_title">वेबसाइटें</string>
-    <string name="home_chip_all">सभी</string>
-    <string name="home_chip_close">फ़िल्टर छिपाएं</string>
     <string name="auth_code_title">पहुंच सत्यापन</string>
     <string name="auth_code_settings_title">पासवर्ड सुरक्षा</string>
     <string name="auth_code_settings_subtitle">संवेदनशील कार्यों से पहले अपनी पहचान सत्यापित करें</string>
@@ -2125,7 +2120,6 @@
     <string name="file_viewer_search_next">अगला मिलान</string>
     <string name="file_viewer_search_previous">पिछला मिलान</string>
     <string name="file_viewer_title">फ़ाइल पूर्वावलोकन</string>
-    <string name="home_category_filter">श्रेणी फ़िल्टर</string>
     <string name="ai_content_report_action">AI सामग्री की रिपोर्ट करें</string>
     <string name="ai_content_report_title">AI से बनी सामग्री की रिपोर्ट करें</string>
     <string name="ai_content_report_description">AI का आउटपुट या उससे जुड़ा प्रॉम्प्ट, मॉडल, सामग्री ID और रिपोर्ट का कारण समीक्षा के लिए डेवलपर को भेजा जाएगा। अतिरिक्त विवरण में पासवर्ड या अन्य संवेदनशील जानकारी न लिखें।</string>

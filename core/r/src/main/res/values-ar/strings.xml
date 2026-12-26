@@ -712,9 +712,6 @@
     <string name="placeholder_empty_title">لا يوجد محتوى بعد</string>
     <string name="placeholder_empty_action">اضغط هنا للإنشاء</string>
     <string name="home_empty_title">لا يوجد %1$s بعد</string>
-    <string name="home_filter_empty_title">لا يوجد %1$s في هذه الفئة</string>
-    <string name="home_filter_empty_description">جرّب فئة أخرى أو امسح المرشّح الحالي.</string>
-    <string name="home_clear_filter">مسح المرشّح</string>
     <string name="home_create_manual">الإنشاء يدويًا</string>
     <string name="home_create_with_ai">الإنشاء بالذكاء الاصطناعي</string>
     <string name="my_content_empty">لم تنشئ أي محتوى محلي بعد</string>
@@ -1617,8 +1614,6 @@
     <string name="ai_execution_action_continue_execution">متابعة التنفيذ</string>
     <string name="home_tab_tools">الأدوات</string>
     <string name="home_tab_web_title">المواقع</string>
-    <string name="home_chip_all">الكل</string>
-    <string name="home_chip_close">إخفاء المرشّحات</string>
     <string name="auth_code_title">التحقق من الوصول</string>
     <string name="auth_code_settings_title">حماية كلمة المرور</string>
     <string name="auth_code_settings_subtitle">تحقّق من هويتك قبل العمليات الحساسة</string>
@@ -2187,7 +2182,6 @@
     <string name="file_viewer_search_next">التطابق التالي</string>
     <string name="file_viewer_search_previous">التطابق السابق</string>
     <string name="file_viewer_title">معاينة الملف</string>
-    <string name="home_category_filter">تصفية الفئات</string>
     <string name="ai_content_report_action">الإبلاغ عن محتوى AI</string>
     <string name="ai_content_report_title">الإبلاغ عن محتوى أنشأه AI</string>
     <string name="ai_content_report_description">سيتم إرسال مخرجات AI أو الموجّه النصي المرتبط بها، والنموذج، ومعرّف المحتوى، وسبب الإبلاغ إلى المطوّر لمراجعة المحتوى. يُرجى عدم إدخال كلمات المرور أو أي معلومات حساسة أخرى في التفاصيل الإضافية.</string>

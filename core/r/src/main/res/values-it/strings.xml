@@ -778,9 +778,6 @@
     <string name="placeholder_empty_title">Nessun contenuto</string>
     <string name="placeholder_empty_action">Tocca qui per creare</string>
     <string name="home_empty_title">Nessun %1$s</string>
-    <string name="home_filter_empty_title">Nessun %1$s in questa categoria</string>
-    <string name="home_filter_empty_description">Prova un\'altra categoria o rimuovi i filtri per vedere tutto</string>
-    <string name="home_clear_filter">Rimuovi filtri</string>
     <string name="home_create_manual">Nuovo</string>
     <string name="home_create_with_ai">Creato con AI</string>
     <string name="my_content_empty">Non hai ancora contenuti creati localmente</string>
@@ -1825,9 +1822,6 @@
     <string name="ai_execution_action_continue_execution">Continua esecuzione</string>
     <string name="home_tab_tools">Strumenti</string>
     <string name="home_tab_web_title">Siti web</string>
-    <string name="home_chip_all">Tutti</string>
-    <string name="home_chip_close">Nascondi filtri</string>
-    <string name="home_category_filter">Filtro per categoria</string>
     <string name="home_tab_app_title">Strumenti</string>
     <string name="home_tab_app_description">Apri la scheda «Strumenti» della home per sfogliare strumenti e piccole app di uso comune</string>
     <string name="home_tab_agent_title">Agenti</string>

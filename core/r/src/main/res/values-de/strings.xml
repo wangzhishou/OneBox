@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">Meine</string>
     <string name="record_tab_title">Notizen</string>
     <string name="home_empty_title">Noch keine %1$s</string>
-    <string name="home_filter_empty_title">Keine %1$s in dieser Kategorie</string>
-    <string name="home_filter_empty_description">Probiere eine andere Kategorie aus oder lösche den aktuellen Filter.</string>
-    <string name="home_clear_filter">Filter löschen</string>
     <string name="home_create_manual">Manuell erstellen</string>
     <string name="home_create_with_ai">Mit KI erstellen</string>
     <string name="my_content_local_created">Lokal erstellt</string>
@@ -1530,8 +1527,6 @@
     <string name="ai_execution_action_continue_execution">Ausführung fortsetzen</string>
     <string name="home_tab_tools">Werkzeuge</string>
     <string name="home_tab_web_title">Websites</string>
-    <string name="home_chip_all">Alle</string>
-    <string name="home_chip_close">Filter ausblenden</string>
     <string name="auth_code_title">Zugriffsverifizierung</string>
     <string name="auth_code_settings_title">Passwortschutz</string>
     <string name="auth_code_settings_subtitle">Identität vor sensiblen Vorgängen verifizieren</string>
@@ -2125,7 +2120,6 @@
     <string name="file_viewer_search_next">Nächster Treffer</string>
     <string name="file_viewer_search_previous">Vorheriger Treffer</string>
     <string name="file_viewer_title">Dateivorschau</string>
-    <string name="home_category_filter">Kategoriefilter</string>
     <string name="ai_content_report_action">KI-Inhalt melden</string>
     <string name="ai_content_report_title">KI-generierten Inhalt melden</string>
     <string name="ai_content_report_description">Die KI-Ausgabe oder der zugehörige Prompt, das Modell, die Inhalts-ID und der Meldegrund werden zur Moderation an den Entwickler gesendet. Bitte keine Passwörter oder andere sensible Daten in den zusätzlichen Angaben angeben.</string>

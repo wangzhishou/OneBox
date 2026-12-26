@@ -662,9 +662,6 @@
     <string name="favorite_mine_title">Benim</string>
     <string name="record_tab_title">Notlar</string>
     <string name="home_empty_title">Henüz %1$s yok</string>
-    <string name="home_filter_empty_title">Bu kategoride %1$s yok</string>
-    <string name="home_filter_empty_description">Başka bir kategori deneyin veya mevcut filtreyi temizleyin.</string>
-    <string name="home_clear_filter">Filtreyi temizle</string>
     <string name="home_create_manual">Elle oluştur</string>
     <string name="home_create_with_ai">AI ile oluştur</string>
     <string name="my_content_local_created">Yerel olarak oluşturuldu</string>
@@ -1530,8 +1527,6 @@
     <string name="ai_execution_action_continue_execution">Yürütmeye devam et</string>
     <string name="home_tab_tools">Araçlar</string>
     <string name="home_tab_web_title">Web Siteleri</string>
-    <string name="home_chip_all">Tümü</string>
-    <string name="home_chip_close">Filtreleri gizle</string>
     <string name="auth_code_title">Erişim Doğrulaması</string>
     <string name="auth_code_settings_title">Parola Koruması</string>
     <string name="auth_code_settings_subtitle">Hassas işlemlerden önce kimliğinizi doğrulayın</string>
@@ -2125,7 +2120,6 @@
     <string name="file_viewer_search_next">Sonraki eşleşme</string>
     <string name="file_viewer_search_previous">Önceki eşleşme</string>
     <string name="file_viewer_title">Dosya önizleme</string>
-    <string name="home_category_filter">Kategori filtresi</string>
     <string name="ai_content_report_action">AI içeriğini şikayet et</string>
     <string name="ai_content_report_title">AI tarafından oluşturulan içeriği şikayet et</string>
     <string name="ai_content_report_description">AI çıktısı veya ilgili istem, model, içerik kimliği ve şikayet nedeniniz incelenmek üzere geliştiriciye gönderilir. Ek açıklamaya parola veya benzeri hassas bilgiler yazmayın.</string>

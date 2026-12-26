@@ -739,9 +739,6 @@
     <string name="placeholder_empty_title">暫無內容</string>
     <string name="placeholder_empty_action">點擊此處建立</string>
     <string name="home_empty_title">還沒有%1$s</string>
-    <string name="home_filter_empty_title">此分類下暫無%1$s</string>
-    <string name="home_filter_empty_description">試試其他分類，或清除目前篩選查看全部內容</string>
-    <string name="home_clear_filter">清除篩選</string>
     <string name="home_create_manual">新建</string>
     <string name="home_create_with_ai">AI 建立</string>
     <string name="my_content_empty">你還沒有本地建立的內容</string>
@@ -1692,8 +1689,6 @@
     <string name="ai_execution_action_continue_execution">繼續執行</string>
     <string name="home_tab_tools">工具</string>
     <string name="home_tab_web_title">網址</string>
-    <string name="home_chip_all">全部</string>
-    <string name="home_chip_close">收合篩選</string>
     <string name="home_tab_app_title">工具</string>
     <string name="home_tab_app_description">開啟首頁「工具」Tab，瀏覽常用工具與小應用</string>
     <string name="home_tab_agent_title">智慧代理</string>
@@ -2117,7 +2112,6 @@
     <string name="file_viewer_search_next">下一個符合項目</string>
     <string name="file_viewer_search_previous">上一個符合項目</string>
     <string name="file_viewer_title">檔案預覽</string>
-    <string name="home_category_filter">分類篩選</string>
     <string name="ai_content_report_action">檢舉 AI 內容</string>
     <string name="ai_content_report_title">檢舉 AI 生成內容</string>
     <string name="ai_content_report_description">AI 輸出或相關提示詞、模型、內容 ID 與檢舉原因會傳送給開發者進行內容審查。請勿在補充說明中填寫密碼等敏感資訊。</string>

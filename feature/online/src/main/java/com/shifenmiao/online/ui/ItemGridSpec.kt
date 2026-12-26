@@ -37,6 +37,7 @@ import com.shifenmiao.theme.AppTheme
 data class ItemGridSpec(
     val cells: StaggeredGridCells,
     val columnWidth: Dp,
+    val columnCount: Int,
 )
 
 @Composable
@@ -82,6 +83,7 @@ private fun fixedItemGridSpec(
 ) = ItemGridSpec(
     cells = StaggeredGridCells.Fixed(columnCount),
     columnWidth = itemGridColumnWidth(columnCount, contentWidth, contentGap),
+    columnCount = columnCount,
 )
 
 private fun adaptiveItemGridSpec(
@@ -95,6 +97,7 @@ private fun adaptiveItemGridSpec(
     return ItemGridSpec(
         cells = StaggeredGridCells.Adaptive(minSize),
         columnWidth = itemGridColumnWidth(columnCount, contentWidth, contentGap),
+        columnCount = columnCount,
     )
 }
 

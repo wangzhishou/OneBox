@@ -19,18 +19,13 @@
 
 package com.shifenmiao.online.screen
 
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.shifenmiao.common.components.comments.CommentsHost
@@ -70,14 +65,6 @@ fun HomeContent(
         }
     }
 
-    val showFilters = LocalSettingsState.current.itemListStyle == ItemListStyle.Columns
-    var expandedFilterTabs by rememberSaveable { mutableStateOf(emptyList<Int>()) }
-
-    fun setFilterExpanded(page: Int, expanded: Boolean) {
-        if (expanded == (page in expandedFilterTabs)) return
-        expandedFilterTabs = if (expanded) expandedFilterTabs + page else expandedFilterTabs - page
-    }
-
     LaunchedEffect(Unit) {
         StartupTrace.markOnce("home_content_composed", "HomeContent.composed")
     }
@@ -86,13 +73,6 @@ fun HomeContent(
         pagerState = pagerState,
         tabs = homeTabs,
         coroutineScope = coroutineScope,
-        onToggleCategoryFilter = if (showFilters) {
-            {
-                val page = pagerState.currentPage
-                setFilterExpanded(page, page !in expandedFilterTabs)
-            }
-        } else null,
-        filterExpanded = pagerState.currentPage in expandedFilterTabs,
     )
 
     HorizontalPager(
@@ -107,23 +87,19 @@ fun HomeContent(
                 if (dailyTabContent != null) {
                     dailyTabContent()
                 } else {
-                    PagingDataItemScreen(
+                    HomeCatalogScreen(
                         modifier = Modifier.fillMaxSize(),
                         itemListComponent = itemListComponent,
                         listType = ListItemType.NOTE,
                         onAiCreate = onAiCreate,
-                        chipsExpanded = showFilters && index in expandedFilterTabs,
-                        onChipsExpandedChange = { expanded -> setFilterExpanded(index, expanded) },
                     )
                 }
             }
-            is HomeTabKind.ListByType -> PagingDataItemScreen(
+            is HomeTabKind.ListByType -> HomeCatalogScreen(
                 modifier = Modifier.fillMaxSize(),
                 itemListComponent = itemListComponent,
                 listType = kind.listType,
                 onAiCreate = onAiCreate,
-                chipsExpanded = showFilters && index in expandedFilterTabs,
-                onChipsExpandedChange = { expanded -> setFilterExpanded(index, expanded) },
             )
             is HomeTabKind.Blog -> PlaygroundScreen(
                 playgroundComponent = playgroundComponent,
