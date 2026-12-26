@@ -2922,4 +2922,29 @@
     <string name="hub_recent_empty_filtered">Keine Einträge in dieser Kategorie</string>
     <string name="hub_recent_empty_filtered_sub">Wechsle die Kategorie oder lösche die Suche.</string>
     <string name="hub_favorites_scope_other">Sonstiges</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Überraschungsbox</string>
+    <string name="mystery_box_subtitle">Entdecke versteckte Tools · Teste sie für Bonuspunkte</string>
+    <string name="mystery_box_action_open">Zum Öffnen tippen</string>
+    <string name="mystery_box_action_opening">Wird geöffnet…</string>
+    <string name="mystery_box_action_try">Jetzt testen</string>
+    <string name="mystery_box_action_try_and_claim">Testen &amp; +%1$d Pkt.</string>
+    <string name="mystery_box_action_try_again">Weitere öffnen</string>
+    <string name="mystery_box_action_claiming">Wird gutgeschrieben…</string>
+    <string name="mystery_box_stage_hint">Tippen zum Öffnen · Ziehen zum Drehen</string>
+    <string name="mystery_box_quota_badge">Belohnungen %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Tageslimit erreicht · Weiter entdecken</string>
+    <string name="mystery_box_guest_hint">Anmelden, um beim Testen Punkte zu sammeln</string>
+    <string name="mystery_box_reward_tag">Glücksbonus +%1$d Pkt.</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d Punkte erhalten</string>
+    <string name="mystery_box_discovered_title">Entdeckt</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d gefunden</string>
+    <string name="mystery_box_discovered_empty">Noch keine Box geöffnet. Tippe auf die Box.</string>
+    <string name="mystery_box_sound_on">Ton stummschalten</string>
+    <string name="mystery_box_sound_off">Ton aktivieren</string>
+    <string name="mystery_box_cooldown_hint">In %1$d Sek. wieder verfügbar</string>
+    <string name="mystery_box_verify_needed">E-Mail oder Telefon verifizieren, um Punkte zu erhalten</string>
+    <string name="mystery_box_earn_entry_title">Überraschungsbox</string>
+    <string name="mystery_box_earn_entry_subtitle">Zufällige Tools testen &amp; Bonuspunkte gewinnen</string>
+    <string name="mystery_box_earn_entry_badge">Bis +%1$d</string>
 </resources>

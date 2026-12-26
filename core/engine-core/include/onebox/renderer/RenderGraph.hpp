@@ -40,6 +40,7 @@ public:
     virtual void drawNoiseTerrain3D(const NoiseTerrain3DScene& scene) { (void)scene; }
     virtual void drawBrowserStage3D(const BrowserStage3DScene& scene) { (void)scene; }
     virtual void drawBlessing3D(const Blessing3DScene& scene) { (void)scene; }
+    virtual void drawMysteryBox3D(const MysteryBox3DScene& scene) { (void)scene; }
     virtual void drawSdfBatch(const std::vector<SdfInstance>& instances) = 0;
     virtual void drawParticles(const std::vector<SdfInstance>& instances) = 0;
     virtual void postProcess(bool bloomEnabled) = 0;
@@ -132,6 +133,11 @@ public:
 };
 
 class Blessing3DPass final : public RenderPass {
+public:
+    void execute(const Registry& registry, RenderBackend& backend) override;
+};
+
+class MysteryBox3DPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
 };

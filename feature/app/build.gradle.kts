@@ -160,6 +160,7 @@ dependencies {
     implementation(projects.feature.visualAutomation)
     implementation(projects.feature.passwordVault)
     implementation(projects.feature.blessingWall)
+    implementation(projects.feature.mysteryBox)
     implementation(projects.feature.poem)
     implementation(projects.feature.aiAssistant)
     implementation(projects.feature.translator)

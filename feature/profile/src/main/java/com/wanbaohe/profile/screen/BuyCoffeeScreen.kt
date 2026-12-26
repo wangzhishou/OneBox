@@ -104,6 +104,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMysteryBox
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinball
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnakeGame
@@ -150,6 +151,7 @@ fun BuyCoffeeScreen(
     onNavigateToXiangqi: () -> Unit = {},
     onNavigateToChess: () -> Unit = {},
     onNavigateToGomoku: () -> Unit = {},
+    onNavigateToMysteryBox: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
 ) {
     BuyCoffeeContainer(
@@ -164,6 +166,7 @@ fun BuyCoffeeScreen(
         onNavigateToXiangqi = onNavigateToXiangqi,
         onNavigateToChess = onNavigateToChess,
         onNavigateToGomoku = onNavigateToGomoku,
+        onNavigateToMysteryBox = onNavigateToMysteryBox,
         onNavigateToAddEngine = onNavigateToAddEngine,
     )
     BackHandler {
@@ -184,6 +187,7 @@ fun BuyCoffeeContainer(
     onNavigateToXiangqi: () -> Unit = {},
     onNavigateToChess: () -> Unit = {},
     onNavigateToGomoku: () -> Unit = {},
+    onNavigateToMysteryBox: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
 ) {
     BaseScreen(
@@ -203,6 +207,7 @@ fun BuyCoffeeContainer(
             onNavigateToXiangqi = onNavigateToXiangqi,
             onNavigateToChess = onNavigateToChess,
             onNavigateToGomoku = onNavigateToGomoku,
+            onNavigateToMysteryBox = onNavigateToMysteryBox,
             onNavigateToAddEngine = onNavigateToAddEngine,
         )
     }
@@ -233,6 +238,7 @@ fun ColumnScope.BuyCoffeeBody(
     onNavigateToXiangqi: () -> Unit = {},
     onNavigateToChess: () -> Unit = {},
     onNavigateToGomoku: () -> Unit = {},
+    onNavigateToMysteryBox: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
     topContent: @Composable LazyItemScope.() -> Unit = {
         AppTextInfo()
@@ -268,9 +274,14 @@ fun ColumnScope.BuyCoffeeBody(
     val survive30sWinPoints = remoteConfig.survive30sWinPoints ?: DEFAULT_SURVIVE30S_WIN_POINTS
     val adWatchRewardPoints = remoteConfig.adWatchRewardPoints ?: DEFAULT_AD_WATCH_REWARD_POINTS
     val boardGameWinRewardPoints = remoteConfig.boardGameWinRewardPoints ?: DEFAULT_BOARD_GAME_WIN_REWARD_POINTS
+    val mysteryBoxConfig = remoteConfig.mysteryBox
+    val showMysteryBoxEntry = (mysteryBoxConfig?.enabled != false) && (mysteryBoxConfig?.entryVisibleInEarnCenter != false)
+    val mysteryBoxMaxPoints = mysteryBoxConfig?.maxPoints ?: DEFAULT_MYSTERY_BOX_MAX_POINTS
     val freeEntries = remember(
         payComponent.rewardedAdEnabled,
         showByokEntry,
+        showMysteryBoxEntry,
+        mysteryBoxMaxPoints,
         survive30sWinPoints,
         adWatchRewardPoints,
         boardGameWinRewardPoints,
@@ -280,10 +291,24 @@ fun ColumnScope.BuyCoffeeBody(
         onNavigateToXiangqi,
         onNavigateToChess,
         onNavigateToGomoku,
+        onNavigateToMysteryBox,
         onNavigateToAdWatch,
         onNavigateToAddEngine,
     ) {
         buildList {
+            if (showMysteryBoxEntry) {
+                add(
+                    FreePathEntry(
+                        key = "mystery_box",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMysteryBox,
+                        titleRes = R.string.mystery_box_earn_entry_title,
+                        subtitleRes = R.string.mystery_box_earn_entry_subtitle,
+                        rewardTagRes = R.string.mystery_box_earn_entry_badge,
+                        rewardAmount = mysteryBoxMaxPoints,
+                        onClick = onNavigateToMysteryBox,
+                    )
+                )
+            }
             if (showByokEntry) {
                 add(
                     FreePathEntry(
@@ -1136,6 +1161,7 @@ private const val DEFAULT_SURVIVE30S_WIN_POINTS = 100
 private const val DEFAULT_AD_WATCH_REWARD_POINTS = 15
 private const val DEFAULT_BOARD_GAME_WIN_REWARD_POINTS = 100
 private const val DEFAULT_INVITE_REWARD_POINTS = 500
+private const val DEFAULT_MYSTERY_BOX_MAX_POINTS = 30
 
 @Composable
 fun PaymentMethodSelector(

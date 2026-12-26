@@ -2684,6 +2684,17 @@ sealed class Screen(
         subtitle = com.shifenmiao.core.R.string.recent_activity_description,
     )
 
+    /**
+     * 奇匣盲盒：3D 开启体验，随机发现应用内工具并在体验后获取惊喜积分。
+     */
+    @Serializable
+    @SerialName("MysteryBox")
+    data object MysteryBox : Screen(
+        id = 1148,
+        title = com.shifenmiao.core.R.string.mystery_box_title,
+        subtitle = com.shifenmiao.core.R.string.mystery_box_subtitle,
+    )
+
     companion object : ScreenConstants by ScreenConstantsImpl {
         /** 深链携带内置模板 id 的参数名，占位在 core:ui 供所有 feature 与导航注册表可见。 */
         const val PARAM_PRESET_ID = "presetId"

@@ -1142,4 +1142,47 @@ struct Blessing3DScene {
     std::array<BlessingParticle3D, kMaxParticles> particles{};
 };
 
+// ── 功能盲盒 3D 纯代码 SDF 奇匣舞台场景（Mystery Box Stage）──
+struct MysteryBoxParticle3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float depth = 0.5F;
+    float size = 0.016F;
+    float rotation = 0.0F;
+    float alpha = 0.5F;
+    float kind = 0.0F;     // 0=bokeh mote, 1=diamond prism, 2=four-point star
+    float tintMix = 0.0F;
+};
+
+struct MysteryBox3DScene {
+    static constexpr std::size_t kMaxParticles = 56;
+    static constexpr std::size_t kMaxRipples = 4;
+
+    float time = 0.0F;
+    float yawRad = 0.0F;
+    float pitchRad = 0.24F;
+    float lidOpen = 0.0F;        // 0..1 盒盖沿后铰链掀开进度（支持微弹性过冲）
+    float chargeLevel = 0.0F;    // 0..1 长按蓄力聚光进度
+    float squash = 0.0F;         // 轻叩/启匣弹性形变
+    float pulseGlow = 0.0F;      // 0..1 触点/开匣光晕脉冲
+    float rewardGlow = 0.0F;     // 0..1 命中积分彩蛋时的暖金星芒强度
+    float heroCenterX = 0.50F;
+    float heroCenterY = 0.54F;
+    float heroRadius = 0.28F;
+    float isDarkTheme = 0.0F;
+    float staticMode = 0.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> primaryColor{0.34F, 0.48F, 0.72F, 1.0F};
+    std::array<float, 4> secondaryColor{0.48F, 0.54F, 0.68F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.84F, 0.62F, 0.34F, 1.0F};
+    std::array<float, 4> surfaceColor{0.96F, 0.96F, 0.98F, 1.0F};
+    std::array<float, 4> accentColor{0.86F, 0.66F, 0.32F, 1.0F};
+
+    // (normX, normY from bottom, ageSec < 0 inactive, strength)
+    std::array<std::array<float, 4>, kMaxRipples> ripples{};
+    std::uint32_t particleCount = 0;
+    std::array<MysteryBoxParticle3D, kMaxParticles> particles{};
+};
+
 }  // namespace onebox

@@ -42,6 +42,7 @@ import com.wanbaohe.noisemeter.component.NoiseMeterComponent
 import com.wanbaohe.ocr.component.OnDeviceOcrComponent
 import com.wanbaohe.blessingwall.component.BlessingRecordComponent
 import com.wanbaohe.blessingwall.component.BlessingWallComponent
+import com.wanbaohe.mysterybox.component.MysteryBoxComponent
 import com.wanbaohe.poem.component.PoemComponent
 import com.wanbaohe.poem.component.PoemSearchComponent
 import com.wanbaohe.productranking.presentation.screenLogic.ProductRankingComponent
@@ -171,6 +172,7 @@ class LifeNavigationFactories @Inject constructor(
     val a2uiComponentFactory: A2uiWorkbenchComponent.Factory,
     val blessingWallComponentFactory: BlessingWallComponent.Factory,
     val blessingRecordComponentFactory: BlessingRecordComponent.Factory,
+    val mysteryBoxComponentFactory: MysteryBoxComponent.Factory,
     val poemComponentFactory: PoemComponent.Factory,
     val poemSearchComponentFactory: PoemSearchComponent.Factory,
     val aiAssistantHubComponentFactory: AIAssistantHubComponent.Factory,

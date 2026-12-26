@@ -2922,4 +2922,29 @@
     <string name="hub_recent_empty_filtered">Walang aktibidad sa kategoryang ito</string>
     <string name="hub_recent_empty_filtered_sub">Palitan ang kategorya o burahin ang paghahanap.</string>
     <string name="hub_favorites_scope_other">Iba pa</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Mystery Box</string>
+    <string name="mystery_box_subtitle">Buksan ang mga nakatagong tool · Subukan para manalo ng points</string>
+    <string name="mystery_box_action_open">I-tap para Buksan</string>
+    <string name="mystery_box_action_opening">Binubuksan…</string>
+    <string name="mystery_box_action_try">Subukan Ngayon</string>
+    <string name="mystery_box_action_try_and_claim">Subukan at Kunin +%1$d pts</string>
+    <string name="mystery_box_action_try_again">Magbukas Pa</string>
+    <string name="mystery_box_action_claiming">Kinukuha…</string>
+    <string name="mystery_box_stage_hint">I-tap para buksan · I-drag para ikotin</string>
+    <string name="mystery_box_quota_badge">Gantimpala %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Ubos na ang rewards ngayong araw · Mag-explore pa</string>
+    <string name="mystery_box_guest_hint">Mag-sign in para makakuha ng points</string>
+    <string name="mystery_box_reward_tag">Lucky Drop +%1$d pts</string>
+    <string name="mystery_box_reward_claimed_toast">Naidagdag ang +%1$d pts</string>
+    <string name="mystery_box_discovered_title">Natuklasan</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d nakita</string>
+    <string name="mystery_box_discovered_empty">Wala pang nabubuksang kahon. I-tap para magsimula.</string>
+    <string name="mystery_box_sound_on">I-mute ang Tunog</string>
+    <string name="mystery_box_sound_off">Buksan ang Tunog</string>
+    <string name="mystery_box_cooldown_hint">Magagamit ulit sa loob ng %1$ds</string>
+    <string name="mystery_box_verify_needed">I-verify ang email o telepono para makuha ang points</string>
+    <string name="mystery_box_earn_entry_title">Mystery Box</string>
+    <string name="mystery_box_earn_entry_subtitle">Subukan ang random na tool at manalo ng points</string>
+    <string name="mystery_box_earn_entry_badge">Hanggang +%1$d</string>
 </resources>

@@ -101,6 +101,12 @@ void Blessing3DPass::execute(const Registry& registry, RenderBackend& backend) {
     backend.drawBlessing3D(scenes.front());
 }
 
+void MysteryBox3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<MysteryBox3DScene>();
+    if (scenes.empty()) return;
+    backend.drawMysteryBox3D(scenes.front());
+}
+
 void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) {
     const auto& scenes = registry.pool<BoardGame3DScene>();
     if (scenes.empty()) return;

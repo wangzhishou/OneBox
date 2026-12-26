@@ -53,6 +53,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAsciiArt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioCoverExtractor
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBase64Tools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlessingWall
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMysteryBox
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlog
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
@@ -752,6 +753,7 @@ object IconRegistry {
         "CreateAIChatPrompt" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ChatPlus },
         "PasswordVault" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePasswordVault },
         "BlessingWall" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall },
+        "MysteryBox" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMysteryBox },
         "Poem" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePoem },
         // ── 经期记录 ──
         "Period" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWoman },

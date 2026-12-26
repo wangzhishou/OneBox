@@ -2813,4 +2813,29 @@
     <string name="hub_recent_empty_filtered">ไม่มีกิจกรรมในหมวดหมู่นี้</string>
     <string name="hub_recent_empty_filtered_sub">เปลี่ยนหมวดหมู่หรือล้างคำค้นเพื่อดูทั้งหมด</string>
     <string name="hub_favorites_scope_other">อื่นๆ</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">กล่องสุ่มปริศนา</string>
+    <string name="mystery_box_subtitle">เปิดค้นหาเครื่องมือซ่อนอยู่ · ลองใช้เพื่อลุ้นรับแต้ม</string>
+    <string name="mystery_box_action_open">แตะเพื่อเปิด</string>
+    <string name="mystery_box_action_opening">กำลังเปิด…</string>
+    <string name="mystery_box_action_try">ลองใช้งานเลย</string>
+    <string name="mystery_box_action_try_and_claim">ลองใช้และรับ +%1$d แต้ม</string>
+    <string name="mystery_box_action_try_again">เปิดอีกกล่อง</string>
+    <string name="mystery_box_action_claiming">กำลังรับแต้ม…</string>
+    <string name="mystery_box_stage_hint">แตะเพื่อเปิด · ลากเพื่อหมุนดู</string>
+    <string name="mystery_box_quota_badge">รางวัลวันนี้ %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">รับรางวัลครบโควตาวันนี้แล้ว · สำรวจต่อได้</string>
+    <string name="mystery_box_guest_hint">เข้าสู่ระบบเพื่อรับแต้มเมื่อลองใช้เครื่องมือ</string>
+    <string name="mystery_box_reward_tag">โบนัสนำโชค +%1$d แต้ม</string>
+    <string name="mystery_box_reward_claimed_toast">ได้รับ +%1$d แต้มแล้ว</string>
+    <string name="mystery_box_discovered_title">ค้นพบแล้ว</string>
+    <string name="mystery_box_discovered_count">พบแล้ว %1$d/%2$d</string>
+    <string name="mystery_box_discovered_empty">ยังไม่ได้เปิดกล่อง แตะที่กล่องเพื่อเริ่มต้น</string>
+    <string name="mystery_box_sound_on">ปิดเสียง</string>
+    <string name="mystery_box_sound_off">เปิดเสียง</string>
+    <string name="mystery_box_cooldown_hint">รับได้อีกครั้งใน %1$d วินาที</string>
+    <string name="mystery_box_verify_needed">ยืนยันอีเมลหรือเบอร์โทรเพื่อรับแต้ม</string>
+    <string name="mystery_box_earn_entry_title">กล่องสุ่มปริศนา</string>
+    <string name="mystery_box_earn_entry_subtitle">สุ่มลองเครื่องมือและลุ้นรับแต้มโบนัส</string>
+    <string name="mystery_box_earn_entry_badge">สูงสุด +%1$d</string>
 </resources>

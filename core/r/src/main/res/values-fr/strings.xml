@@ -2922,4 +2922,29 @@
     <string name="hub_recent_empty_filtered">Aucune activité dans cette catégorie</string>
     <string name="hub_recent_empty_filtered_sub">Changez de catégorie ou effacez la recherche.</string>
     <string name="hub_favorites_scope_other">Autres</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Boîte Mystère</string>
+    <string name="mystery_box_subtitle">Découvrez un outil caché · Essayez-le pour gagner des points</string>
+    <string name="mystery_box_action_open">Toucher pour ouvrir</string>
+    <string name="mystery_box_action_opening">Ouverture…</string>
+    <string name="mystery_box_action_try">Essayer</string>
+    <string name="mystery_box_action_try_and_claim">Essayer et gagner +%1$d pts</string>
+    <string name="mystery_box_action_try_again">Ouvrir une autre</string>
+    <string name="mystery_box_action_claiming">Attribution…</string>
+    <string name="mystery_box_stage_hint">Toucher pour ouvrir · Glisser pour pivoter</string>
+    <string name="mystery_box_quota_badge">Récompenses %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Récompenses du jour épuisées · Continuez à explorer</string>
+    <string name="mystery_box_guest_hint">Connectez-vous pour gagner des points</string>
+    <string name="mystery_box_reward_tag">Bonus chance +%1$d pts</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d pts ajoutés</string>
+    <string name="mystery_box_discovered_title">Découverts</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d trouvés</string>
+    <string name="mystery_box_discovered_empty">Aucune boîte ouverte. Touchez la boîte pour commencer.</string>
+    <string name="mystery_box_sound_on">Couper le son</string>
+    <string name="mystery_box_sound_off">Activer le son</string>
+    <string name="mystery_box_cooldown_hint">Disponible dans %1$d s</string>
+    <string name="mystery_box_verify_needed">Vérifiez votre e-mail ou téléphone pour recevoir les points</string>
+    <string name="mystery_box_earn_entry_title">Boîte Mystère</string>
+    <string name="mystery_box_earn_entry_subtitle">Essayez des outils au hasard et gagnez des points</string>
+    <string name="mystery_box_earn_entry_badge">Jusqu’à +%1$d</string>
 </resources>

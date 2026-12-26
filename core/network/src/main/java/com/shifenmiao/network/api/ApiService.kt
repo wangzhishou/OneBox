@@ -63,6 +63,11 @@ import com.shifenmiao.model.pay.wechat.WechatPrepayRequest
 import com.shifenmiao.model.pay.wechat.WechatPrepayResponse
 import com.shifenmiao.model.points.ConsumePoints
 import com.shifenmiao.model.points.RewardPoints
+import com.wanbaohe.core.model.points.MysteryBoxClaimRequest
+import com.wanbaohe.core.model.points.MysteryBoxClaimResponse
+import com.wanbaohe.core.model.points.MysteryBoxDrawRequest
+import com.wanbaohe.core.model.points.MysteryBoxDrawResponse
+import com.wanbaohe.core.model.points.MysteryBoxStatusResponse
 import com.wanbaohe.core.model.points.StartGameSessionRequest
 import com.wanbaohe.core.model.points.StartGameSessionResponse
 import com.shifenmiao.model.remote.FontCatalogEnvelope
@@ -402,6 +407,15 @@ interface ApiService {
 
     @POST("user/reward-points")
     suspend fun rewardPoints(@Body rewardPoints: RewardPoints): Response<Login>
+
+    @GET("user/mystery-box/status")
+    suspend fun getMysteryBoxStatus(): Response<MysteryBoxStatusResponse>
+
+    @POST("user/mystery-box/draw")
+    suspend fun drawMysteryBox(@Body request: MysteryBoxDrawRequest): Response<MysteryBoxDrawResponse>
+
+    @POST("user/mystery-box/claim")
+    suspend fun claimMysteryBox(@Body request: MysteryBoxClaimRequest): Response<MysteryBoxClaimResponse>
 
 
     @POST("alipay/alipay-return")

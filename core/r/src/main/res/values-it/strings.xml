@@ -2813,4 +2813,29 @@
     <string name="hub_recent_empty_filtered">Nessuna attività in questa categoria</string>
     <string name="hub_recent_empty_filtered_sub">Cambia categoria o cancella la ricerca.</string>
     <string name="hub_favorites_scope_other">Altro</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Scatola Misteriosa</string>
+    <string name="mystery_box_subtitle">Scopri strumenti nascosti · Provali per vincere punti</string>
+    <string name="mystery_box_action_open">Tocca per aprire</string>
+    <string name="mystery_box_action_opening">Apertura…</string>
+    <string name="mystery_box_action_try">Prova ora</string>
+    <string name="mystery_box_action_try_and_claim">Prova e ottieni +%1$d pt</string>
+    <string name="mystery_box_action_try_again">Apri un’altra</string>
+    <string name="mystery_box_action_claiming">Riscatto…</string>
+    <string name="mystery_box_stage_hint">Tocca per aprire · Trascina per ruotare</string>
+    <string name="mystery_box_quota_badge">Premi %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Premi giornalieri esauriti · Continua a esplorare</string>
+    <string name="mystery_box_guest_hint">Accedi per guadagnare punti provando gli strumenti</string>
+    <string name="mystery_box_reward_tag">Bonus fortuna +%1$d pt</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d pt aggiunti</string>
+    <string name="mystery_box_discovered_title">Scoperti</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d trovati</string>
+    <string name="mystery_box_discovered_empty">Nessuna scatola aperta. Tocca la scatola per iniziare.</string>
+    <string name="mystery_box_sound_on">Disattiva audio</string>
+    <string name="mystery_box_sound_off">Attiva audio</string>
+    <string name="mystery_box_cooldown_hint">Disponibile tra %1$ds</string>
+    <string name="mystery_box_verify_needed">Verifica e-mail o telefono per riscattare i punti</string>
+    <string name="mystery_box_earn_entry_title">Scatola Misteriosa</string>
+    <string name="mystery_box_earn_entry_subtitle">Scopri strumenti casuali e vinci punti bonus</string>
+    <string name="mystery_box_earn_entry_badge">Fino a +%1$d</string>
 </resources>

@@ -24,6 +24,7 @@ add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/poem/native" "${CMAKE_BINARY_DI
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/noise-generation/native" "${CMAKE_BINARY_DIR}/noise-generation")
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/webview/native" "${CMAKE_BINARY_DIR}/webview-stage")
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/blessing-wall/native" "${CMAKE_BINARY_DIR}/blessing-wall")
+add_subdirectory("${ONEBOX_PROJECT_ROOT}/feature/mystery-box/native" "${CMAKE_BINARY_DIR}/mystery-box")
 get_property(ONEBOX_GAME_PLUGIN_TARGETS GLOBAL PROPERTY ONEBOX_GAME_PLUGIN_TARGETS)
 
 find_package(oboe REQUIRED CONFIG)
@@ -45,6 +46,7 @@ add_library(onebox_engine SHARED
         GlNoiseTerrainRenderer.cpp
         GlBrowserStageRenderer.cpp
         GlBlessingRenderer.cpp
+        GlMysteryBoxRenderer.cpp
         GlMathPlotRenderer.cpp
         GlStarfieldRenderer.cpp
         GlZodiacRenderer.cpp

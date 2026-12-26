@@ -57,6 +57,7 @@ val Screen.landscapeShellMode: LandscapeShellMode
         is Screen.ChessRouter,
         is Screen.BlessingWall,
         Screen.BlessingWallRecord,
+        Screen.MysteryBox,
         Screen.MathVisualizer,
         is Screen.Poem,
         is Screen.PoemSearch,
