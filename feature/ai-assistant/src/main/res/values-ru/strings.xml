@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ai_assistant_hub_title">Центр ИИ-помощника</string>
+    <string name="ai_assistant_tab_whisper">ИИ-шепот</string>
+    <string name="ai_assistant_tab_settings">Настройки</string>
+    <string name="ai_assistant_robot_section_title">Плавающий помощник</string>
+    <string name="ai_assistant_robot_section_desc">Управление отображением плавающего ИИ-помощника и жестом встряхивания для вызова.</string>
+    <string name="ai_assistant_show_robot_title">Показывать плавающего ИИ-помощника</string>
+    <string name="ai_assistant_show_robot_desc">Отображать интерактивного плавающего ИИ-помощника на главном экране и других страницах.</string>
+    <string name="ai_assistant_shake_wake_title">Вызывать помощника встряхиванием</string>
+    <string name="ai_assistant_shake_wake_desc">Легко встряхните телефон, чтобы быстро открыть ИИ-чат.</string>
+    <string name="ai_assistant_toggle_section_title">Настройки диалога</string>
+    <string name="ai_assistant_toggle_section_desc">Управление автоматическими действиями и параметрами ИИ-диалога.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Автосоздание заголовков истории</string>
+    <string name="ai_assistant_title_summary_toggle_desc">После сохранения первого вопроса и ответа ИИ автоматически создаёт краткий заголовок беседы. Если отключено, сохраняется заголовок по умолчанию или по первому сообщению.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Разворачивать рассуждения по умолчанию</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">Разворачивать ли блок с ходом рассуждений в ответах ИИ по умолчанию.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">Разворачивать промпты по умолчанию</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Разворачивать ли содержимое промптов в чате по умолчанию.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Разворачивать карточки инструментов по умолчанию</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">Разворачивать ли карточки результатов вызова инструментов в ответах ИИ по умолчанию.</string>
+    <string name="ai_assistant_agent_section_title">Выполнение Agent</string>
+    <string name="ai_assistant_agent_section_desc">Ограничивает максимальное число последовательных итераций в одном автоматическом запуске Agent. После достижения лимита можно продолжить вручную на странице чата.</string>
+    <string name="ai_assistant_max_iterations_title">Макс. число итераций</string>
+    <string name="ai_assistant_max_iterations_desc">Максимальное число итераций в одном автоматическом запуске Agent. Допустимый диапазон: %1$d–%2$d.</string>
+    <string name="ai_assistant_max_iterations_decrement">Уменьшить число итераций</string>
+    <string name="ai_assistant_max_iterations_increment">Увеличить число итераций</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Умное сжатие контекста</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Когда контекст Agent приближается к лимиту модели, ранние сообщения сжимаются ИИ в краткую сводку вместо удаления. При отключении ранние сообщения просто обрезаются.</string>
+</resources>

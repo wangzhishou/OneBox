@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ai_assistant_hub_title">مركز المساعد الذكي</string>
+    <string name="ai_assistant_tab_whisper">همس الذكاء الاصطناعي</string>
+    <string name="ai_assistant_tab_settings">الإعدادات</string>
+    <string name="ai_assistant_robot_section_title">المساعد العائم</string>
+    <string name="ai_assistant_robot_section_desc">التحكم في ظهور المساعد الذكي العائم وإيماءة الهز لتنبيهه.</string>
+    <string name="ai_assistant_show_robot_title">إظهار المساعد الذكي العائم</string>
+    <string name="ai_assistant_show_robot_desc">عرض المساعد الذكي العائم التفاعلي على الشاشة الرئيسية وعبر الصفحات.</string>
+    <string name="ai_assistant_shake_wake_title">الهز لتنبيه المساعد الذكي</string>
+    <string name="ai_assistant_shake_wake_desc">هزّ هاتفك برفق لاستدعاء محادثة الذكاء الاصطناعي بسرعة.</string>
+    <string name="ai_assistant_toggle_section_title">تفضيلات المحادثة</string>
+    <string name="ai_assistant_toggle_section_desc">التحكم في السلوكيات التلقائية وتفضيلات ميزات محادثة الذكاء الاصطناعي.</string>
+    <string name="ai_assistant_title_summary_toggle_title">إنشاء عناوين السجل تلقائيًا</string>
+    <string name="ai_assistant_title_summary_toggle_desc">بعد حفظ أول سؤال وجواب، ينشئ الذكاء الاصطناعي عنوانًا مختصرًا تلقائيًا للمحادثة. عند الإيقاف، يُحتفظ بالعنوان الافتراضي أو عنوان الرسالة الأولى.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">توسيع التفكير افتراضيًا</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">ما إذا كان عرض محتوى التفكير في ردود الذكاء الاصطناعي موسّعًا افتراضيًا.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">توسيع الموجهات افتراضيًا</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">ما إذا كان عرض محتوى الموجهات في المحادثة موسّعًا افتراضيًا.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">توسيع بطاقات الأدوات افتراضيًا</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">ما إذا كانت بطاقات نتائج استدعاء الأدوات في ردود الذكاء الاصطناعي موسّعة افتراضيًا.</string>
+    <string name="ai_assistant_agent_section_title">تنفيذ الوكيل</string>
+    <string name="ai_assistant_agent_section_desc">يتحكم في الحد الأقصى لعدد التكرارات المتتالية في تشغيل تلقائي واحد للوكيل. بعد بلوغ الحد، يمكنك المتابعة يدويًا من صفحة المحادثة.</string>
+    <string name="ai_assistant_max_iterations_title">أقصى عدد للتكرارات</string>
+    <string name="ai_assistant_max_iterations_desc">أقصى عدد للتكرارات في تشغيل تلقائي واحد للوكيل. النطاق القابل للضبط هو %1$d–%2$d تكرارًا.</string>
+    <string name="ai_assistant_max_iterations_decrement">تقليل أقصى عدد للتكرارات</string>
+    <string name="ai_assistant_max_iterations_increment">زيادة أقصى عدد للتكرارات</string>
+    <string name="ai_assistant_context_compaction_toggle_title">ضغط السياق الذكي</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">عند اقتراب سياق الوكيل من حد النموذج، يُلخّص الذكاء الاصطناعي المحادثات المبكرة ويحتفظ بها كملخص بدلًا من حذفها. عند الإيقاف، تُقتطع الرسائل المبكرة مباشرةً.</string>
+</resources>

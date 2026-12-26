@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ai_assistant_hub_title">Central do Assistente de IA</string>
+    <string name="ai_assistant_tab_whisper">Sussurro de IA</string>
+    <string name="ai_assistant_tab_settings">Configurações</string>
+    <string name="ai_assistant_robot_section_title">Assistente flutuante</string>
+    <string name="ai_assistant_robot_section_desc">Controle a exibição do assistente de IA flutuante e o gesto de agitar para acordar.</string>
+    <string name="ai_assistant_show_robot_title">Mostrar assistente de IA flutuante</string>
+    <string name="ai_assistant_show_robot_desc">Exibir o assistente de IA flutuante interativo na tela inicial e entre páginas.</string>
+    <string name="ai_assistant_shake_wake_title">Agitar para acordar o assistente de IA</string>
+    <string name="ai_assistant_shake_wake_desc">Agite levemente o celular para abrir rapidamente o chat com a IA.</string>
+    <string name="ai_assistant_toggle_section_title">Preferências de conversa</string>
+    <string name="ai_assistant_toggle_section_desc">Controle comportamentos automáticos e preferências da experiência de conversa com a IA.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Gerar títulos do histórico automaticamente</string>
+    <string name="ai_assistant_title_summary_toggle_desc">Após salvar a primeira pergunta e resposta, a IA gera automaticamente um título resumido para a conversa. Quando desativado, o título padrão ou o da primeira mensagem é mantido.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Expandir raciocínio por padrão</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">Se o conteúdo de raciocínio nas respostas da IA é exibido expandido por padrão.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">Expandir prompts por padrão</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Se o conteúdo dos prompts no chat é exibido expandido por padrão.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Expandir cartões de ferramentas por padrão</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">Se os cartões de resultados de chamadas de ferramentas nas respostas da IA são exibidos expandidos por padrão.</string>
+    <string name="ai_assistant_agent_section_title">Execução do Agent</string>
+    <string name="ai_assistant_agent_section_desc">Controla o número máximo de iterações consecutivas em uma execução automática do Agent. Ao atingir o limite, você ainda pode continuar manualmente na página de chat.</string>
+    <string name="ai_assistant_max_iterations_title">Máximo de iterações consecutivas</string>
+    <string name="ai_assistant_max_iterations_desc">Número máximo de iterações em uma execução automática do Agent. Faixa configurável: %1$d–%2$d iterações.</string>
+    <string name="ai_assistant_max_iterations_decrement">Diminuir máximo de iterações</string>
+    <string name="ai_assistant_max_iterations_increment">Aumentar máximo de iterações</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Compactação inteligente de contexto</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Quando o contexto do Agent se aproxima do limite do modelo, as mensagens antigas são resumidas pela IA e mantidas como um resumo em vez de descartadas. Quando desativado, as mensagens antigas são truncadas diretamente.</string>
+</resources>
