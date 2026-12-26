@@ -1,6 +1,6 @@
 package com.wanbaohe.mysterybox.component
 
-import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.core.R
@@ -139,8 +139,23 @@ class MysteryBoxComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(showDiscoveredSheet = visible) }
     }
 
-    fun syncTheme(scheme: ColorScheme) {
-        stageController?.let { MysteryBoxStageProtocol.sendTheme(it, scheme) }
+    fun syncTheme(
+        primary: Color,
+        secondary: Color,
+        tertiary: Color,
+        surface: Color,
+        isDark: Boolean,
+    ) {
+        stageController?.let {
+            MysteryBoxStageProtocol.sendTheme(
+                controller = it,
+                primary = primary,
+                secondary = secondary,
+                tertiary = tertiary,
+                surface = surface,
+                isDark = isDark,
+            )
+        }
     }
 
     fun syncStageState(

@@ -61,9 +61,9 @@ void main() {
         }
     }
 
-    float darkBoost = mix(0.85, 1.15, uIsDark);
-    float alpha = clamp((halo + ring + rippleAcc) * darkBoost, 0.0, 0.68);
-    vec3 col = clamp(mix(haloTint, vec3(1.0), 0.18 * (ring + rippleAcc)), 0.0, 1.0);
+    float darkBoost = mix(0.72, 1.08, uIsDark);
+    float alpha = clamp((halo + ring + rippleAcc) * darkBoost, 0.0, 0.56);
+    vec3 col = clamp(mix(haloTint, vec3(1.0), 0.22 * (ring + rippleAcc)), 0.0, 1.0);
     fragColor = vec4(col * alpha, alpha);
 }
 )";
@@ -181,13 +181,15 @@ vec3 calcNormal(vec3 p) {
 
 void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
-    vec2 uv = (vUv - uHeroCenter) * vec2(aspect, 1.0);
+    // Normalize by shorter viewport axis so the 3D casket never clips on narrow portrait phones
+    float minDim = min(uResolution.x, uResolution.y);
+    vec2 uv = (vUv - uHeroCenter) * (uResolution / max(minDim, 1.0));
 
-    // Camera framing: slightly larger on narrow portrait, balanced on wide Pad
-    float scaleFactor = aspect > 1.15 ? 2.55 : 2.35;
+    // Framed to ~52-58% of viewport short edge with headroom for open lid & floating crystal
+    float scaleFactor = aspect > 1.15 ? 1.82 : 1.68;
     vec2 p2 = uv * scaleFactor;
 
-    vec3 ro = vec3(0.0, 0.35, 2.55);
+    vec3 ro = vec3(0.0, 0.34, 2.75);
     vec3 rd = normalize(vec3(p2, -2.15));
 
     // Apply user drag / turntable orbit rotation to ray
@@ -223,8 +225,8 @@ void main() {
         if (tp > 0.0 && tp < 6.0) {
             vec3 sp = ro + rd * tp;
             float sd = length(sp.xz * vec2(1.0, 1.0));
-            float sh = exp(-(sd * sd) / 0.32) * (uIsDark > 0.5 ? 0.42 : 0.22);
-            vec3 shCol = uIsDark > 0.5 ? vec3(0.01, 0.02, 0.04) : mix(uPrimary * 0.22, vec3(0.08, 0.10, 0.16), 0.72);
+            float sh = exp(-(sd * sd) / 0.30) * (uIsDark > 0.5 ? 0.34 : 0.18);
+            vec3 shCol = uIsDark > 0.5 ? mix(uSurface * 0.18, vec3(0.01, 0.02, 0.04), 0.78) : mix(uPrimary * 0.26, vec3(0.08, 0.10, 0.16), 0.65);
             outColor = vec4(shCol * sh, sh);
         }
     }
@@ -245,25 +247,25 @@ void main() {
 
         // Theme-harmonized satin mineral ceramic & brushed accent palette
         vec3 bodyBase = uIsDark > 0.5
-            ? mix(uSurface * 1.35 + vec3(0.08), uPrimary, 0.28)
-            : mix(vec3(0.95, 0.96, 0.98), uPrimary, 0.16);
-        vec3 accentBase = mix(uPrimary, uTertiary, 0.42 + 0.52 * uReward);
-        vec3 crystalBase = mix(uPrimary * 1.25 + vec3(0.18), uTertiary * 1.30 + vec3(0.22), 0.40 + 0.55 * uReward);
+            ? mix(uSurface * 1.25 + vec3(0.06), mix(uSecondary, uPrimary, 0.35), 0.36)
+            : mix(uSurface * 0.94, uSecondary, 0.44);
+        vec3 accentBase = mix(uPrimary, uTertiary, 0.38 + 0.56 * uReward);
+        vec3 crystalBase = mix(uPrimary * 1.22 + vec3(0.18), uTertiary * 1.28 + vec3(0.22), 0.40 + 0.55 * uReward);
 
         vec3 albedo = bodyBase;
-        float specPow = 42.0;
-        float specInt = 0.36;
+        float specPow = 46.0;
+        float specInt = 0.32;
         vec3 emissive = vec3(0.0);
 
         if (matId > 1.5 && matId < 2.5) {
             albedo = accentBase;
             specPow = 76.0;
-            specInt = 0.65;
+            specInt = 0.62;
             emissive = accentBase * (0.12 + 0.35 * uCharge + 0.25 * uPulse + 0.22 * uReward);
         } else if (matId >= 2.5) {
             albedo = crystalBase;
             specPow = 96.0;
-            specInt = 0.90;
+            specInt = 0.88;
             emissive = crystalBase * (0.48 + 0.35 * uReward + 0.25 * uPulse);
         } else {
             // Subtle warm inner glow on casket interior when lid opens
@@ -276,14 +278,14 @@ void main() {
 
         float hemi = N.y * 0.5 + 0.5;
         vec3 amb = mix(
-            uIsDark > 0.5 ? vec3(0.14, 0.16, 0.22) : vec3(0.46, 0.48, 0.54),
-            uIsDark > 0.5 ? vec3(0.34, 0.38, 0.46) : vec3(0.72, 0.75, 0.80),
+            uIsDark > 0.5 ? vec3(0.14, 0.16, 0.22) : vec3(0.42, 0.44, 0.50),
+            uIsDark > 0.5 ? vec3(0.34, 0.38, 0.46) : vec3(0.64, 0.67, 0.72),
             hemi
         );
 
-        vec3 lit = albedo * (amb * 0.66 + vec3(1.0, 0.985, 0.96) * keyDiff * 0.62 + vec3(0.86, 0.92, 1.0) * fillDiff * 0.24)
+        vec3 lit = albedo * (amb * 0.58 + vec3(1.0, 0.985, 0.96) * keyDiff * 0.46 + vec3(0.86, 0.92, 1.0) * fillDiff * 0.20)
             + vec3(1.0, 0.99, 0.97) * spec
-            + mix(uPrimary, uTertiary, 0.45 + 0.45 * uReward) * (fresnel * (0.34 + 0.25 * uCharge) + rimDiff * 0.14)
+            + mix(uPrimary, uTertiary, 0.45 + 0.45 * uReward) * (fresnel * (0.30 + 0.25 * uCharge) + rimDiff * 0.12)
             + emissive;
 
         vec3 rgb = clamp(lit, 0.0, 1.0);

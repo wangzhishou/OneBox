@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -35,6 +34,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -49,8 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -68,13 +68,16 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMysteryBox
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
-import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.base.ui.icon.IconRegistry
+import com.wanbaohe.common.game.GameTonalPalette
+import com.wanbaohe.common.game.rememberGameTonalPalette
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -84,10 +87,10 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassRegular
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
+import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.engine.android.surface.GameSurface
 import com.wanbaohe.mysterybox.component.MysteryBoxComponent
 import com.wanbaohe.mysterybox.component.MysteryBoxDiscoveredItem
@@ -105,6 +108,23 @@ fun MysteryBoxScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
+    val tonalPalette = rememberGameTonalPalette()
+    val settingsState = LocalSettingsState.current
+    val isGlassEnabled = settingsState.isGlassAlphaEnabled
+    val isDarkTheme = colorScheme.surface.luminance() < 0.5f
+
+    val topBarIconColors = IconButtonDefaults.iconButtonColors(
+        containerColor = colorScheme.primaryContainer,
+        contentColor = if (isGlassEnabled) {
+            colorScheme.onPrimaryContainer
+        } else {
+            colorScheme.onSurface
+        },
+    )
+    val mutedTopBarIconColors = IconButtonDefaults.iconButtonColors(
+        containerColor = colorScheme.surfaceContainer,
+        contentColor = colorScheme.onSurfaceVariant,
+    )
 
     LaunchedEffect(loginState.isLogin) {
         component.onLoginStateChanged()
@@ -141,8 +161,14 @@ fun MysteryBoxScreen(
         }
     }
 
-    LaunchedEffect(colorScheme) {
-        component.syncTheme(colorScheme)
+    LaunchedEffect(colorScheme, tonalPalette, isDarkTheme) {
+        component.syncTheme(
+            primary = colorScheme.primary,
+            secondary = tonalPalette.secondaryContainer,
+            tertiary = colorScheme.tertiary,
+            surface = colorScheme.surfaceContainerHigh,
+            isDark = isDarkTheme,
+        )
     }
 
     val targetCharge = when (state.phase) {
@@ -184,9 +210,10 @@ fun MysteryBoxScreen(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isSplitLayout = maxWidth >= 720.dp || (maxWidth > maxHeight * 1.10f && maxWidth >= 600.dp)
-        val heroCenterX = 0.50f
-        val heroCenterYFromBottom = if (isSplitLayout) 0.52f else 0.56f
-        val heroRadius = if (isSplitLayout) 0.34f else 0.31f
+        // Full-screen 3D composition: hero sits prominently in open viewport, left-balanced on Pad
+        val heroCenterX = if (isSplitLayout) 0.33f else 0.50f
+        val heroCenterYFromBottom = if (isSplitLayout) 0.50f else 0.57f
+        val heroRadius = if (isSplitLayout) 0.36f else 0.34f
 
         LaunchedEffect(heroCenterX, heroCenterYFromBottom, heroRadius, chargeLevel, lidOpen, rewardGlow) {
             component.syncStageState(
@@ -199,73 +226,92 @@ fun MysteryBoxScreen(
             )
         }
 
-        val ambientBg = Brush.verticalGradient(
-            colors = listOf(
-                colorScheme.surfaceContainerLowest,
-                colorScheme.surface,
-                colorScheme.surfaceContainerLow,
-            )
-        )
-
         BaseScreen(
             title = stringResource(id = R.string.mystery_box_title),
             onGoBack = component.onGoBack,
             supportGlassEffect = true,
             showNavigationBarsPadding = false,
             isBackHandler = false,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent,
-                navigationIconContentColor = colorScheme.onSurface,
-                titleContentColor = colorScheme.onSurface,
-                actionIconContentColor = colorScheme.onSurface,
-            ),
-            actions = {
-                if (!isSplitLayout) {
-                    GlassIconButton(
-                        onClick = { component.setDiscoveredSheetVisible(true) },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineHistory,
-                            contentDescription = stringResource(id = R.string.mystery_box_discovered_title),
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                }
+            navigationIcon = {
                 GlassIconButton(
-                    onClick = component::toggleSound,
+                    onClick = component.onGoBack,
+                    modifier = Modifier.size(48.dp),
+                    colors = topBarIconColors,
+                    showBackground = isGlassEnabled,
+                    glassBorderWidth = 0.dp,
                 ) {
                     Icon(
-                        imageVector = if (state.soundEnabled) {
-                            Icons.Outlined.LineVolumeUp
-                        } else {
-                            Icons.Outlined.LineVolumeOff
-                        },
-                        contentDescription = stringResource(
-                            id = if (state.soundEnabled) R.string.mystery_box_sound_on else R.string.mystery_box_sound_off
-                        ),
-                        modifier = Modifier.size(20.dp),
+                        imageVector = Icons.Outlined.LineChevronLeft,
+                        contentDescription = stringResource(id = R.string.back_button),
                     )
                 }
             },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+                navigationIconContentColor = colorScheme.onSurfaceVariant,
+                titleContentColor = colorScheme.onSurface,
+                actionIconContentColor = colorScheme.onSurfaceVariant,
+            ),
+            actions = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (!isSplitLayout) {
+                        GlassIconButton(
+                            onClick = { component.setDiscoveredSheetVisible(true) },
+                            modifier = Modifier.size(48.dp),
+                            colors = topBarIconColors,
+                            showBackground = isGlassEnabled,
+                            glassBorderWidth = 0.dp,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineHistory,
+                                contentDescription = stringResource(id = R.string.mystery_box_discovered_title),
+                            )
+                        }
+                    }
+                    GlassIconButton(
+                        onClick = component::toggleSound,
+                        modifier = Modifier.size(48.dp),
+                        colors = if (state.soundEnabled) topBarIconColors else mutedTopBarIconColors,
+                        showBackground = isGlassEnabled,
+                        glassBorderWidth = 0.dp,
+                    ) {
+                        Icon(
+                            imageVector = if (state.soundEnabled) {
+                                Icons.Outlined.LineVolumeUp
+                            } else {
+                                Icons.Outlined.LineVolumeOff
+                            },
+                            contentDescription = stringResource(
+                                id = if (state.soundEnabled) R.string.mystery_box_sound_on else R.string.mystery_box_sound_off
+                            ),
+                        )
+                    }
+                }
+            },
+            // Edge-to-edge transparent 3D canvas sitting directly over the app's active theme background
             background = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(ambientBg)
+                GameSurface(
+                    controller = stageController,
+                    translucent = true,
+                    handleTouchInView = false,
+                    hapticsStrength = settingsState.hapticsStrength,
+                    onSnapshot = {},
+                    modifier = Modifier.fillMaxSize(),
                 )
             },
         ) {
             if (isSplitLayout) {
-                LandscapeSplitContent(
+                LandscapeSplitOverlay(
                     state = state,
-                    stageController = stageController,
+                    palette = tonalPalette,
                     onStageTap = component::onStageTap,
                     onOrbit = component::orbitStage,
                     onOpenBox = component::openMysteryBox,
                     onExperience = component::experienceCurrentTool,
-                    onReset = component::resetToClosed,
                     onOpenDiscovered = component::openDiscoveredTool,
                     onRequestLogin = {
                         ActionUtils.showLogin(source = "mystery_box") {
@@ -274,14 +320,13 @@ fun MysteryBoxScreen(
                     },
                 )
             } else {
-                PortraitStageContent(
+                PortraitStageOverlay(
                     state = state,
-                    stageController = stageController,
+                    palette = tonalPalette,
                     onStageTap = component::onStageTap,
                     onOrbit = component::orbitStage,
                     onOpenBox = component::openMysteryBox,
                     onExperience = component::experienceCurrentTool,
-                    onReset = component::resetToClosed,
                     onRequestLogin = {
                         ActionUtils.showLogin(source = "mystery_box") {
                             component.refreshStatus()
@@ -301,6 +346,7 @@ fun MysteryBoxScreen(
             ) {
                 DiscoveredCatalogContent(
                     state = state,
+                    palette = tonalPalette,
                     onOpenDiscovered = component::openDiscoveredTool,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -314,162 +360,160 @@ fun MysteryBoxScreen(
 }
 
 @Composable
-private fun PortraitStageContent(
+private fun PortraitStageOverlay(
     state: MysteryBoxUiState,
-    stageController: com.wanbaohe.engine.android.EngineController,
+    palette: GameTonalPalette,
     onStageTap: (Float, Float) -> Unit,
     onOrbit: (Float, Float) -> Unit,
     onOpenBox: () -> Unit,
     onExperience: () -> Unit,
-    onReset: () -> Unit,
     onRequestLogin: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .navigationBarsPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        StatusPillRow(
-            state = state,
-            onRequestLogin = onRequestLogin,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 4.dp),
+    Box(modifier = Modifier.fillMaxSize()) {
+        StageGestureLayer(
+            onStageTap = onStageTap,
+            onOrbit = onOrbit,
+            modifier = Modifier.fillMaxSize(),
         )
 
-        Box(
+        Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center,
+                .fillMaxSize()
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            MysteryBox3DStage(
-                stageController = stageController,
-                onStageTap = onStageTap,
-                onOrbit = onOrbit,
-                modifier = Modifier.fillMaxSize(),
+            StatusPillRow(
+                state = state,
+                palette = palette,
+                onRequestLogin = onRequestLogin,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 4.dp),
             )
+
+            Spacer(modifier = Modifier.weight(1f))
+
             if (state.phase == MysteryBoxPhase.IDLE) {
                 Text(
                     text = stringResource(id = R.string.mystery_box_stage_hint),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
-        }
 
-        BottomDockCard(
-            state = state,
-            onOpenBox = onOpenBox,
-            onExperience = onExperience,
-            onReset = onReset,
+            BottomDockCard(
+                state = state,
+                palette = palette,
+                onOpenBox = onOpenBox,
+                onExperience = onExperience,
+                modifier = Modifier
+                    .widthIn(max = 520.dp)
+                    .fillMaxWidth()
+                    .padding(
+                        start = AppTheme.dimens.pageHorizontal,
+                        end = AppTheme.dimens.pageHorizontal,
+                        bottom = AppTheme.dimens.paddingNormal,
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun LandscapeSplitOverlay(
+    state: MysteryBoxUiState,
+    palette: GameTonalPalette,
+    onStageTap: (Float, Float) -> Unit,
+    onOrbit: (Float, Float) -> Unit,
+    onOpenBox: () -> Unit,
+    onExperience: () -> Unit,
+    onOpenDiscovered: (MysteryBoxDiscoveredItem) -> Unit,
+    onRequestLogin: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        StageGestureLayer(
+            onStageTap = onStageTap,
+            onOrbit = onOrbit,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        Row(
             modifier = Modifier
-                .widthIn(max = 520.dp)
-                .fillMaxWidth()
+                .fillMaxSize()
+                .navigationBarsPadding()
                 .padding(
                     start = AppTheme.dimens.pageHorizontal,
                     end = AppTheme.dimens.pageHorizontal,
                     bottom = AppTheme.dimens.paddingNormal,
                 ),
-        )
-    }
-}
-
-@Composable
-private fun LandscapeSplitContent(
-    state: MysteryBoxUiState,
-    stageController: com.wanbaohe.engine.android.EngineController,
-    onStageTap: (Float, Float) -> Unit,
-    onOrbit: (Float, Float) -> Unit,
-    onOpenBox: () -> Unit,
-    onExperience: () -> Unit,
-    onReset: () -> Unit,
-    onOpenDiscovered: (MysteryBoxDiscoveredItem) -> Unit,
-    onRequestLogin: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .navigationBarsPadding()
-            .padding(
-                start = AppTheme.dimens.pageHorizontal,
-                end = AppTheme.dimens.pageHorizontal,
-                bottom = AppTheme.dimens.paddingNormal,
-            ),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            MysteryBox3DStage(
-                stageController = stageController,
-                onStageTap = onStageTap,
-                onOrbit = onOrbit,
-                modifier = Modifier.fillMaxSize(),
-            )
-            StatusPillRow(
-                state = state,
-                onRequestLogin = onRequestLogin,
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = 4.dp),
-            )
-            if (state.phase == MysteryBoxPhase.IDLE) {
-                Text(
-                    text = stringResource(id = R.string.mystery_box_stage_hint),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 12.dp),
-                )
-            }
-        }
-
-        GlassSurface(
-            style = GlassStyle.Regular,
-            shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier
-                .width(340.dp)
-                .fillMaxHeight(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .weight(1f)
+                    .fillMaxHeight(),
             ) {
-                BottomDockCard(
+                StatusPillRow(
                     state = state,
-                    onOpenBox = onOpenBox,
-                    onExperience = onExperience,
-                    onReset = onReset,
-                    embedded = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                DiscoveredCatalogContent(
-                    state = state,
-                    onOpenDiscovered = onOpenDiscovered,
+                    palette = palette,
+                    onRequestLogin = onRequestLogin,
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
+                        .align(Alignment.TopStart)
+                        .padding(top = 4.dp),
                 )
+                if (state.phase == MysteryBoxPhase.IDLE) {
+                    Text(
+                        text = stringResource(id = R.string.mystery_box_stage_hint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 12.dp),
+                    )
+                }
+            }
+
+            GlassSurface(
+                style = GlassStyle.Regular,
+                shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
+                modifier = Modifier
+                    .width(340.dp)
+                    .fillMaxHeight(),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    BottomDockCard(
+                        state = state,
+                        palette = palette,
+                        onOpenBox = onOpenBox,
+                        onExperience = onExperience,
+                        embedded = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    DiscoveredCatalogContent(
+                        state = state,
+                        palette = palette,
+                        onOpenDiscovered = onOpenDiscovered,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun MysteryBox3DStage(
-    stageController: com.wanbaohe.engine.android.EngineController,
+private fun StageGestureLayer(
     onStageTap: (Float, Float) -> Unit,
     onOrbit: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
@@ -497,16 +541,7 @@ private fun MysteryBox3DStage(
                         onStageTap(normX, normYFromBottom)
                     }
                 },
-        ) {
-            GameSurface(
-                controller = stageController,
-                translucent = true,
-                handleTouchInView = false,
-                hapticsStrength = 0,
-                onSnapshot = {},
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        )
     }
 }
 
@@ -514,20 +549,19 @@ private fun MysteryBox3DStage(
 @Composable
 private fun StatusPillRow(
     state: MysteryBoxUiState,
+    palette: GameTonalPalette,
     onRequestLogin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!state.isLoggedIn) {
-            val guestContainer = TonalCardPaletteDefaults.tonedContainer(colorScheme.tertiaryContainer)
             GlassBadge(
-                containerColor = guestContainer,
-                contentColor = tintedGlassContentColor(guestContainer),
+                containerColor = palette.tertiaryContainer,
+                contentColor = palette.onTertiaryContainer,
                 style = GlassStyle.Regular,
                 borderWidth = 0.dp,
                 modifier = Modifier
@@ -541,11 +575,9 @@ private fun StatusPillRow(
                 )
             }
         } else {
-            val quotaContainer = if (state.remainingCount > 0) {
-                TonalCardPaletteDefaults.tonedContainer(colorScheme.primaryContainer)
-            } else {
-                colorScheme.surfaceContainerHigh
-            }
+            val isAvailable = state.remainingCount > 0 && state.cooldownRemainingSec <= 0
+            val quotaContainer = if (isAvailable) palette.primaryContainer else palette.neutralContainer
+            val quotaContent = if (isAvailable) palette.onPrimaryContainer else palette.onNeutralContainer
             val quotaText = when {
                 state.cooldownRemainingSec > 0 ->
                     stringResource(id = R.string.mystery_box_cooldown_hint, state.cooldownRemainingSec)
@@ -556,7 +588,7 @@ private fun StatusPillRow(
             }
             GlassBadge(
                 containerColor = quotaContainer,
-                contentColor = tintedGlassContentColor(quotaContainer),
+                contentColor = quotaContent,
                 style = GlassStyle.Regular,
                 borderWidth = 0.dp,
             ) {
@@ -570,8 +602,8 @@ private fun StatusPillRow(
 
         if (state.catalogSize > 0) {
             GlassBadge(
-                containerColor = colorScheme.surfaceContainerHigh,
-                contentColor = colorScheme.onSurfaceVariant,
+                containerColor = palette.neutralContainer,
+                contentColor = palette.onNeutralContainer,
                 style = GlassStyle.Thin,
                 borderWidth = 0.dp,
             ) {
@@ -593,9 +625,9 @@ private fun StatusPillRow(
 @Composable
 private fun BottomDockCard(
     state: MysteryBoxUiState,
+    palette: GameTonalPalette,
     onOpenBox: () -> Unit,
     onExperience: () -> Unit,
-    onReset: () -> Unit,
     modifier: Modifier = Modifier,
     embedded: Boolean = false,
 ) {
@@ -623,10 +655,10 @@ private fun BottomDockCard(
                 phase == MysteryBoxPhase.REVEALED && reveal != null -> {
                     RevealedToolPanel(
                         reveal = reveal,
+                        palette = palette,
                         isClaiming = state.isClaiming,
                         onExperience = onExperience,
                         onTryAgain = onOpenBox,
-                        onReset = onReset,
                     )
                 }
                 else -> {
@@ -695,17 +727,16 @@ private fun ClosedPromptPanel(
 @Composable
 private fun RevealedToolPanel(
     reveal: MysteryBoxReveal,
+    palette: GameTonalPalette,
     isClaiming: Boolean,
     onExperience: () -> Unit,
     onTryAgain: () -> Unit,
-    onReset: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val tool = reveal.tool
     val toolIcon = remember(tool.iconKey) {
         IconRegistry.resolve(tool.iconKey) ?: Icons.Outlined.LineMysteryBox
     }
-    val rewardAccent = TonalCardPaletteDefaults.tonedContainer(colorScheme.tertiaryContainer)
     val showRewardBadge = reveal.hasReward && !reveal.claimed && reveal.rewardPoints > 0
 
     Column(
@@ -719,8 +750,8 @@ private fun RevealedToolPanel(
         ) {
             OneBoxLeadingIconBadge(
                 icon = toolIcon,
-                containerColor = TonalCardPaletteDefaults.tonedContainer(colorScheme.primaryContainer),
-                iconTint = tintedGlassContentColor(colorScheme.primaryContainer),
+                containerColor = palette.primaryContainer,
+                iconTint = palette.onPrimaryContainer,
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -740,8 +771,8 @@ private fun RevealedToolPanel(
                     )
                     if (showRewardBadge) {
                         GlassBadge(
-                            containerColor = rewardAccent,
-                            contentColor = tintedGlassContentColor(rewardAccent),
+                            containerColor = palette.tertiaryContainer,
+                            contentColor = palette.onTertiaryContainer,
                             style = GlassStyle.Regular,
                             borderWidth = 0.dp,
                         ) {
@@ -826,6 +857,7 @@ private fun RevealedToolPanel(
 @Composable
 private fun DiscoveredCatalogContent(
     state: MysteryBoxUiState,
+    palette: GameTonalPalette,
     onOpenDiscovered: (MysteryBoxDiscoveredItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -900,8 +932,8 @@ private fun DiscoveredCatalogContent(
                     ) {
                         OneBoxLeadingIconBadge(
                             icon = itemIcon,
-                            containerColor = colorScheme.surfaceContainerHighest,
-                            iconTint = colorScheme.primary,
+                            containerColor = palette.primaryContainer,
+                            iconTint = palette.onPrimaryContainer,
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(

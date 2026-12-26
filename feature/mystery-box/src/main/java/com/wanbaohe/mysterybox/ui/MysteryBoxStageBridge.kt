@@ -1,8 +1,6 @@
 package com.wanbaohe.mysterybox.ui
 
-import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import com.wanbaohe.engine.android.EngineController
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -20,18 +18,24 @@ internal object MysteryBoxStageProtocol {
     private const val CMD_ORBIT_DELTA = 305
     private const val CMD_TRIGGER_OPEN_BURST = 306
 
-    fun sendTheme(controller: EngineController, scheme: ColorScheme) {
-        val isDark = scheme.surface.luminance() < 0.5f
+    fun sendTheme(
+        controller: EngineController,
+        primary: Color,
+        secondary: Color,
+        tertiary: Color,
+        surface: Color,
+        isDark: Boolean,
+    ) {
         val buf = ByteBuffer.allocate(52).order(ByteOrder.LITTLE_ENDIAN)
         fun putRgb(c: Color) {
             buf.putFloat(c.red)
             buf.putFloat(c.green)
             buf.putFloat(c.blue)
         }
-        putRgb(scheme.primary)
-        putRgb(scheme.secondary)
-        putRgb(scheme.tertiary)
-        putRgb(scheme.surface)
+        putRgb(primary)
+        putRgb(secondary)
+        putRgb(tertiary)
+        putRgb(surface)
         buf.putFloat(if (isDark) 1f else 0f)
         controller.dispatchPayload(CMD_SET_THEME, buf.array())
     }
