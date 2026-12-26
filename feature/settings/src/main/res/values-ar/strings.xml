@@ -497,4 +497,11 @@
     <string name="vibration_strength_off">إيقاف</string>
     <string name="vibration_strength_light">خفيف</string>
     <string name="vibration_strength_strong">قوي</string>
+    <string name="ai_engine_protocol_badge_openai">متوافق</string>
+    <string name="ai_engine_protocol_badge_responses">Responses</string>
+    <string name="ai_engine_protocol_badge_anthropic">Anthropic</string>
+    <string name="ai_engine_protocol_badge_proxy">وكيل</string>
+    <string name="ai_engine_protocol_badge_local">محلي</string>
+    <string name="ai_engine_protocol_badge_jev">Jev</string>
+    <string name="ai_engine_protocol_badge_pikafish">Pikafish</string>
 </resources>

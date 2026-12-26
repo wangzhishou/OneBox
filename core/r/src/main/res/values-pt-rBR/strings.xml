@@ -2947,4 +2947,16 @@
     <string name="mystery_box_earn_entry_title">Caixa Misteriosa</string>
     <string name="mystery_box_earn_entry_subtitle">Teste ferramentas aleatórias e ganhe pontos</string>
     <string name="mystery_box_earn_entry_badge">Até +%1$d</string>
+    <string name="ai_model_tier_rapid">Rápido</string>
+    <string name="ai_model_tier_flagship">Topo de linha</string>
+    <string name="pinball_screen_title">Pinball relaxante</string>
+    <string name="pinball_screen_description">Quebre a parede de blocos, divida a bola e descubra poderes temáticos.</string>
+    <string name="ai_workspace_select_title">Pasta de trabalho</string>
+    <string name="ai_workspace_section_default">Espaço de trabalho padrão</string>
+    <string name="ai_workspace_section_recent">Pastas recentes</string>
+    <string name="ai_workspace_status_writable">Gravável</string>
+    <string name="ai_workspace_status_read_only">Somente leitura</string>
+    <string name="ai_workspace_status_needs_permission">Precisa de acesso</string>
+    <string name="ai_workspace_open_file_browser">Abrir gerenciador de arquivos</string>
+    <string name="ai_workspace_pick_and_authorize">Escolher e autorizar</string>
 </resources>

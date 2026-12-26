@@ -2981,4 +2981,16 @@
     <string name="mystery_box_earn_entry_title">Шкатулка сюрпризов</string>
     <string name="mystery_box_earn_entry_subtitle">Открывайте инструменты и получайте баллы</string>
     <string name="mystery_box_earn_entry_badge">До +%1$d</string>
+    <string name="ai_model_tier_rapid">Быстрая</string>
+    <string name="ai_model_tier_flagship">Флагманская</string>
+    <string name="pinball_screen_title">Расслабляющий пинбол</string>
+    <string name="pinball_screen_description">Разбивайте стены из блоков, делите шар и открывайте тематические бонусы.</string>
+    <string name="ai_workspace_select_title">Папка рабочего пространства</string>
+    <string name="ai_workspace_section_default">Рабочая папка по умолчанию</string>
+    <string name="ai_workspace_section_recent">Недавние папки</string>
+    <string name="ai_workspace_status_writable">Доступна запись</string>
+    <string name="ai_workspace_status_read_only">Только чтение</string>
+    <string name="ai_workspace_status_needs_permission">Требуется доступ</string>
+    <string name="ai_workspace_open_file_browser">Открыть проводник</string>
+    <string name="ai_workspace_pick_and_authorize">Выбрать и разрешить</string>
 </resources>

@@ -196,4 +196,5 @@
     <string name="agent_tool_household_open_link">فتح مدير المستلزمات</string>
     <string name="agent_tool_household_edit_link">عرض المستلزم</string>
     <string name="agent_tool_household_unknown_error">خطأ غير معروف</string>
+    <string name="household_item_actions">إجراءات العنصر</string>
 </resources>

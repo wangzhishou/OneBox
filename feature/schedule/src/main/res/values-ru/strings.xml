@@ -150,4 +150,5 @@
     <string name="schedule_notification_channel_desc">Напоминания о задачах в расписании</string>
     <string name="schedule_notification_timed">Пора</string>
     <string name="schedule_notification_all_day">Срок сегодня</string>
+    <string name="schedule_loading">Загрузка расписания…</string>
 </resources>

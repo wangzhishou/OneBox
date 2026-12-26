@@ -2284,4 +2284,17 @@
     <string name="scan_content_type_otp_auth">مفتاح مصادقة 2FA</string>
     <string name="scan_action_import_to_2fa">استيراد إلى خزنة 2FA</string>
     <string name="scan_otp_secret_masked">تم اكتشاف مفتاح 2FA (مخفي لحمايتك). اضغط أدناه للاستيراد إلى خزنة كلمات المرور.</string>
+    <string name="filter_more">المزيد</string>
+    <string name="rate_app_store_sub">هذا التطبيق مجاني بالكامل — إن وجدته مفيدًا، يرجى تقييمه في المتجر 😄.</string>
+    <string name="clear_recent_colors">مسح الألوان الأخيرة</string>
+    <string name="color_transparent">شفاف</string>
+    <string name="watermark_use_heading">نمط العلامة المائية</string>
+    <string name="watermark_use_photo">بيانات التصوير</string>
+    <string name="watermark_use_free">تحرير حر</string>
+    <string name="watermark_use_label">ملاحظة الاستخدام</string>
+    <string name="watermark_file_time_notice">لا يتضمن هذا الإطار وقت التقاط، لذا يُستخدم وقت تعديل الملف بدلًا منه وليس وقت الالتقاط.</string>
+    <string name="watermark_filter_target">تطبيق فلتر على الصورة</string>
+    <string name="watermark_filter_unsupported">لا يمكن تطبيق هذا الفلتر على الصورة</string>
+    <string name="watermark_restore_preset_title">استعادة هذا الإعداد المسبق؟</string>
+    <string name="watermark_restore_preset_sub">العودة إلى التخطيط الأولي للإعداد المسبق. يمكنك التراجع عن هذا الإجراء.</string>
 </resources>

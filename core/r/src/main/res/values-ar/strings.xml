@@ -3009,4 +3009,16 @@
     <string name="mystery_box_earn_entry_title">الصندوق الغامض</string>
     <string name="mystery_box_earn_entry_subtitle">استكشف أدوات عشوائية واربح نقاطاً إضافية</string>
     <string name="mystery_box_earn_entry_badge">حتى +%1$d</string>
+    <string name="ai_model_tier_rapid">السريع</string>
+    <string name="ai_model_tier_flagship">الرائد</string>
+    <string name="pinball_screen_title">بينبول مريح</string>
+    <string name="pinball_screen_description">اكسر جدار المكعبات، وقسّم الكرة، واكتشف قدرات مواضيعية.</string>
+    <string name="ai_workspace_select_title">مجلد مساحة العمل</string>
+    <string name="ai_workspace_section_default">مساحة العمل الافتراضية</string>
+    <string name="ai_workspace_section_recent">المجلدات الأخيرة</string>
+    <string name="ai_workspace_status_writable">قابل للكتابة</string>
+    <string name="ai_workspace_status_read_only">للقراءة فقط</string>
+    <string name="ai_workspace_status_needs_permission">يحتاج إلى إذن</string>
+    <string name="ai_workspace_open_file_browser">فتح متصفح الملفات</string>
+    <string name="ai_workspace_pick_and_authorize">اختيار ومنح الإذن</string>
 </resources>

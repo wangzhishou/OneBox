@@ -62,4 +62,5 @@
     <string name="note_ai_undo_apply">Desfazer</string>
     <string name="note_menu_copy_all">Copiar todo o conteúdo</string>
     <string name="note_menu_settings">Configurações</string>
+    <string name="prompt_save_confirm_title">Salvar prompt</string>
 </resources>

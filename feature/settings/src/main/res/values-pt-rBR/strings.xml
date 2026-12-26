@@ -499,4 +499,11 @@
     <string name="vibration_strength_off">Desligado</string>
     <string name="vibration_strength_light">Leve</string>
     <string name="vibration_strength_strong">Forte</string>
+    <string name="ai_engine_protocol_badge_openai">Compatível</string>
+    <string name="ai_engine_protocol_badge_responses">Responses</string>
+    <string name="ai_engine_protocol_badge_anthropic">Anthropic</string>
+    <string name="ai_engine_protocol_badge_proxy">Proxy</string>
+    <string name="ai_engine_protocol_badge_local">Local</string>
+    <string name="ai_engine_protocol_badge_jev">Jev</string>
+    <string name="ai_engine_protocol_badge_pikafish">Pikafish</string>
 </resources>
