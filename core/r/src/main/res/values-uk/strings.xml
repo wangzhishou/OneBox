@@ -383,7 +383,7 @@
     <string name="crash_report_issue">Зворотний зв\'язок</string>
     <string name="buy_coffee">Підтримати автора</string>
     <string name="buy_coffee_description">Подякувати автору, бали</string>
-    <string name="donate_description">Функції, що надаються «%s», максимально безкоштовні. Подяка розробнику дає бали та заохочує інновації. Бали використовуються для компенсації обчислень і витрат на сервер.</string>
+    <string name="donate_description">Більшість функцій OneBox безкоштовні. Підтримка розробника дає вам бали, які допомагають покрити витрати на обчислення ШІ та сервер, а також заохочують інновації.</string>
     <string name="buy_coffee_title">Подякувати та отримати бали</string>
     <string name="donate_mode">Спосіб оплати:</string>
     <string name="donate_recommend">Рекомендована оплата</string>
