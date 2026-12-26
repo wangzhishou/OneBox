@@ -40,7 +40,7 @@ data class InlineAdRequest(
     val unitId: String,
     val widthDp: Float,
     val heightDp: Float,
-    /** 是否在广告卡片下方展示「成为会员，免除广告」小字入口（仅广告实际展示时出现）。 */
+    /** 是否在广告卡片下方展示「任意打赏，永久免广告」小字入口（仅广告实际展示时出现）。 */
     val showVipPromo: Boolean = false,
 )
 
