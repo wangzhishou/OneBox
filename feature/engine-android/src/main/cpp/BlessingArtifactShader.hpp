@@ -4,13 +4,13 @@ namespace onebox::android {
 
 /**
  * 祈福墙 8 枚纯代码 3D SDF 博物馆器物雕塑片元着色器（按 ARTIFACT_ID 0..7 特化懒编译，零贴图字节）：
- *   0 = 沉香木鱼 + 织锦蒲团 + 挥敲木槌
- *   1 = 宋韵汝窑青瓷三足莲瓣香炉 + 三柱燃香
+ *   0 = 金线莲纹木鱼 + 挥敲木槌
+ *   1 = 铜釉三足莲瓣香炉 + 三柱燃香
  *   2 = 德化白瓷招财猫 + 可摆动招财爪 + 暖金大判
  *   3 = 象牙白瓷镶金法蒂玛之手 + 深蓝琉璃守护眼
  *   4 = 翡翠琉璃四叶草 + 细金叶脉 + 中心晨露珍珠
- *   5 = 古金捕梦网 + 紫水晶月石核心 + 3D 摇曳羽饰
- *   6 = 羊脂白玉镶金许愿骨 + 悬浮四角金星徽
+ *   5 = 古金捕梦网 + 紫水晶月石核心 + 四羽与菱晶坠
+ *   6 = 羊脂白玉镶金许愿骨 + 嵌饰四角星徽
  *   7 = 精铸暖金马蹄铁 + 翡翠四叶徽饰
  *
  * 性能与画质要点：
@@ -46,19 +46,23 @@ uniform vec4 uAccent;
 // 材质 ID
 const float MAT_SANDALWOOD   = 1.0;
 const float MAT_GOLD         = 2.0;
-const float MAT_CELADON      = 3.0;
+const float MAT_BRONZE      = 3.0;
 const float MAT_PORCELAIN    = 4.0;
 const float MAT_JADE         = 5.0;
 const float MAT_CRIMSON      = 6.0;
-const float MAT_SAFFRON      = 7.0;
+const float MAT_ROSE         = 7.0;
 const float MAT_EMBER        = 8.0;
 const float MAT_SAPPHIRE     = 9.0;
 const float MAT_AMETHYST     = 10.0;
 const float MAT_PEARL        = 11.0;
-const float MAT_INK          = 12.0;
-const float MAT_TERRACOTTA   = 13.0;
+const float MAT_IRIS         = 12.0;
+const float MAT_STEM         = 13.0;
 const float MAT_FEATHER      = 14.0;
 const float MAT_ASH          = 15.0;
+const float MAT_HANDLE       = 16.0;
+const float MAT_PAW          = 17.0;
+const float MAT_BELL         = 18.0;
+const float MAT_COIN         = 19.0;
 
 // ─── 3D SDF 基础原语 ──────────────────────────────────────────────────────────
 
@@ -79,11 +83,6 @@ float smax(float a, float b, float k) {
 
 vec2 opU(vec2 a, vec2 b) {
     return a.x < b.x ? a : b;
-}
-
-vec2 opSmoothU(vec2 a, vec2 b, float k) {
-    float d = smin(a.x, b.x, k);
-    return vec2(d, a.x < b.x ? a.y : b.y);
 }
 
 float sdSphere(vec3 p, float r) {
@@ -157,72 +156,92 @@ float sdOctahedron(vec3 p, float s) {
 
 // ─── 8 枚 3D 祈福器物 SDF 定义 ────────────────────────────────────────────────
 
+uniform vec4 uPrimary;
+uniform vec4 uSecondary;
+uniform vec4 uTertiary;
+
+#if ARTIFACT_ID == 0
+const vec3 fishCenter = vec3(-0.075, 0.038, 0.0);
+const vec3 pivot = vec3(0.691, 0.380, 0.065);
+mat2 malletFrame;
+
+// A flared, curved slot tangent to the round sound hole, in the wood's local frame.
+float soundHole(vec2 q) {
+    q -= vec2(0.084, -0.014);
+    float x = max(-q.x, 0.0);
+    float slot = max(q.x, abs(q.y - x * (0.13 + 0.12 * x)) - 0.017 - 0.043 * x);
+    return smin(slot, length(q) - 0.092, 0.041);
+}
+
+vec2 mapWoodenFish(vec3 p) {
+    vec3 q = p - fishCenter;
+    float shell = sdEllipsoid(q, vec3(0.507, 0.441, 0.475));
+    // The carved loop is part of the same block. Leave a rounded bridge at its roots.
+    vec3 loop = q - vec3(0.515, -0.008, 0.0);
+    float grip = sdTorusXY(loop, vec2(0.173, 0.064));
+    shell = smin(shell, grip, 0.066);
+    shell = smax(shell, -(q.y + 0.381), 0.055);
+    float chamber = sdEllipsoid(q, vec3(0.420, 0.350, 0.390));
+    float opening = soundHole(q.xy);
+    shell = smax(shell, -smin(chamber, opening, 0.028), 0.028);
+    // A central baffle keeps bright wallpaper out of the sound hole.
+    float baffle = sdEllipsoid(q - vec3(0.045, 0.0, 0.0), vec3(0.288, 0.354, 0.064));
+    vec2 res = vec2(min(shell, baffle), MAT_SANDALWOOD);
+
+    // Turned handle, brass collar and padded striker. The local X axis points to the grip.
+    vec3 h = p - pivot;
+    h.xy = malletFrame * h.xy;
+    float shaft = sdCapsule(h, vec3(-0.672, 0.0, 0.0), vec3(0.0), 0.028);
+    float gripEnd = sdCapsule(h, vec3(-0.216, 0.0, 0.0), vec3(0.0), 0.042);
+    res = opU(res, vec2(smin(shaft, gripEnd, 0.015), MAT_HANDLE));
+    float collar = sdCylinderY((h + vec3(0.575, 0.0, 0.0)).yxz, 0.030, 0.043) - 0.006;
+    res = opU(res, vec2(collar, MAT_GOLD));
+    float head = sdSphere(h + vec3(0.720, 0.0, 0.0), 0.112);
+    return opU(res, vec2(head, MAT_PORCELAIN));
+}
+#elif ARTIFACT_ID == 2
+float wave;
+float bellOffset;
+#elif ARTIFACT_ID == 3
+float swing;
+#elif ARTIFACT_ID == 4
+vec3 cloverFrame(vec3 p) {
+    p.y -= 0.05;
+    p.xy = abs(rot2(sin(uTime * 1.4) * 0.032) * p.xy);
+    p.xy = vec2(min(p.x, p.y), max(p.x, p.y));
+    p.z -= p.y * (0.08 + sin(uTap * 3.14159) * 0.15) + 0.6 * p.x * p.x;
+    return p;
+}
+#elif ARTIFACT_ID == 5
+float strandIndex(vec3 q) {
+    // Account for the common swing before folding so the tips stay in their sector.
+    float swing = sin(uTap * 12.566) * (1.0 - uTap) * 0.086;
+    return clamp(floor((q.x - (q.y + 0.34) * swing) / 0.177 + 0.5), -2.0, 2.0);
+}
+
+vec3 featherFrame(vec3 q, float i) {
+    q.x -= i * 0.177;
+    q.y += sqrt(0.422 * 0.422 - i * i * 0.177 * 0.177);
+    float impulse = sin(uTap * 12.566) * (1.0 - uTap);
+    q.xy = rot2(sin(uTime * 1.9 + i * 0.9) * 0.032 + impulse * 0.086) * q.xy;
+    q.x -= i * 0.005 * sin(8.0 * q.y);
+    return q;
+}
+#endif
+
 vec2 mapArtifact(vec3 p) {
 #if ARTIFACT_ID == 0
-    // ── 0: 沉香木鱼 + 织锦蒲团 + 动态挥敲木槌 ──
-    // 蒲团（底层，稳固托住木鱼）
-    vec3 cp = p - vec3(0.0, -0.48, 0.0);
-    float seam = sin(atan(cp.z, cp.x) * 8.0) * 0.008 * smoothstep(0.15, 0.55, length(cp.xz));
-    float cushion = sdEllipsoid(cp, vec3(0.68, 0.16, 0.64)) + seam;
-    float cushionRim = sdTorus(cp - vec3(0.0, 0.02, 0.0), vec2(0.56, 0.055));
-    cushion = smin(cushion, cushionRim, 0.08);
-    vec2 res = vec2(cushion, MAT_SAFFRON);
-
-    // 木鱼本体（受击微压回弹）
-    vec3 fp = p - vec3(-0.04, 0.02, 0.0);
-    float body = sdEllipsoid(fp, vec3(0.56, 0.45, 0.48));
-    // 顶部轻微弧形脊线 + 底部坐平
-    float crown = sdEllipsoid(fp - vec3(0.0, 0.12, 0.0), vec3(0.45, 0.34, 0.42));
-    body = smin(body, crown, 0.12);
-    float flatBottom = -(fp.y + 0.36);
-    body = smax(body, flatBottom, 0.06);
-
-    // 鱼口镂空槽与两端圆孔（真实 3D 雕刻内腔）
-    vec3 slitP = fp - vec3(-0.06, -0.04, 0.0);
-    slitP.xy = rot2(-0.18) * slitP.xy;
-    float slit = sdRoundBox(slitP - vec3(-0.14, 0.0, 0.0), vec3(0.42, 0.032, 0.52), 0.015);
-    float cavityHole = sdCylinderY((slitP - vec3(0.18, 0.0, 0.0)).xzy, 0.55, 0.085);
-    float hollow = smin(slit, cavityHole, 0.03);
-    float innerDark = max(body + 0.015, hollow);
-    float woodShell = smax(body, -hollow, 0.022);
-
-    // 浅雕环纹装饰
-    float ridge = abs(sdEllipsoid(fp - vec3(0.0, 0.02, 0.0), vec3(0.565, 0.455, 0.485))) - 0.006;
-    float bandMask = abs(fp.y - 0.14) - 0.014;
-    woodShell -= 0.005 * (1.0 - smoothstep(0.0, 0.018, abs(bandMask)));
-
-    res = opU(res, vec2(woodShell, MAT_SANDALWOOD));
-    res = opU(res, vec2(max(body + 0.06, -hollow + 0.04), MAT_INK));
-
-    // 动态 3D 木鱼槌（待机悬浮，敲击瞬间急速挥落击打木鱼顶）
-    float strike = 0.0;
-    if (uTap > 0.001) {
-        if (uTap < 0.24) {
-            strike = sin((uTap / 0.24) * 1.5708);
-        } else {
-            float rt = clamp((uTap - 0.24) / 0.76, 0.0, 1.0);
-            strike = (1.0 - rt) * (1.0 - rt);
-        }
-    }
-    vec3 pivot = vec3(0.76, 0.12, 0.18);
-    vec3 hp = p - pivot;
-    float swingAngle = -0.36 + strike * 0.52 + sin(uTime * 1.8) * 0.03;
-    hp.xy = rot2(swingAngle) * hp.xy;
-    float handle = sdRoundCone(hp, vec3(0.02, -0.02, 0.0), vec3(-0.56, 0.34, -0.10), 0.026, 0.034);
-    float head = sdSphere(hp - vec3(-0.58, 0.35, -0.10), 0.115);
-    res = opU(res, vec2(handle, MAT_SANDALWOOD));
-    res = opU(res, vec2(head, MAT_PORCELAIN));
-    return res;
+    return mapWoodenFish(p);
 
 #elif ARTIFACT_ID == 1
-    // ── 1: 宋代汝窑青瓷三足莲瓣香炉 + 三柱燃香 ──
+    // ── 1: 古铜釉三足莲瓣香炉 + 三柱燃香 ──
     vec3 bp = p - vec3(0.0, -0.22, 0.0);
     // 炉腹（饱满古雅微扁球体）+ 顶部微收炉口 + 雕金口沿
     float belly = sdEllipsoid(bp, vec3(0.50, 0.30, 0.50));
     float neck = sdCylinderY(bp - vec3(0.0, 0.20, 0.0), 0.09, 0.38);
     float body = smin(belly, neck, 0.09);
     // 莲瓣微浮雕（10 瓣对称）
-    float petalAng = atan(bp.z, bp.x);
+    float petalAng = atan(bp.z, abs(bp.x) + 0.00001);
     float petalRelief = 0.014 * pow(0.5 + 0.5 * cos(petalAng * 10.0), 2.0)
         * smoothstep(-0.24, 0.02, bp.y) * (1.0 - smoothstep(0.08, 0.22, bp.y));
     body -= petalRelief;
@@ -236,8 +255,8 @@ vec2 mapArtifact(vec3 p) {
     for (int i = ZERO; i < 3; ++i) {
         float a = float(i) * 2.0943951 + 0.5235988;
         vec3 dirXZ = vec3(cos(a), 0.0, sin(a));
-        vec3 legTop = dirXZ * 0.26 + vec3(0.0, -0.20, 0.0);
-        vec3 legBot = dirXZ * 0.34 + vec3(0.0, -0.44, 0.0);
+        vec3 legTop = dirXZ * 0.28 + vec3(0.0, -0.20, 0.0);
+        vec3 legBot = dirXZ * 0.371 + vec3(0.0, -0.394, 0.0);
         legs = min(legs, sdRoundCone(bp, legTop, legBot, 0.075, 0.048));
     }
     vessel = smin(vessel, legs, 0.05);
@@ -248,7 +267,7 @@ vec2 mapArtifact(vec3 p) {
     ear = max(ear, -(ep.x - 0.36));
     vessel = smin(vessel, ear, 0.035);
 
-    vec2 res = vec2(vessel, MAT_CELADON);
+    vec2 res = vec2(vessel, MAT_BRONZE);
 
     // 口沿细金圈
     float rim = sdTorus(bp - vec3(0.0, 0.275, 0.0), vec2(0.39, 0.030));
@@ -263,9 +282,9 @@ vec2 mapArtifact(vec3 p) {
     float embers = 1e5;
     for (int i = ZERO; i < 3; ++i) {
         float ox = (float(i) - 1.0) * 0.125;
-        float topY = (i == 1) ? 0.86 : 0.80;
+        float topY = 0.825;
         vec3 basePos = vec3(ox, 0.22, 0.0);
-        vec3 tipPos = vec3(ox * 1.15, topY, 0.0);
+        vec3 tipPos = vec3(ox, topY, 0.0);
         sticks = min(sticks, sdCapsule(bp, basePos, tipPos, 0.017));
         embers = min(embers, sdSphere(bp - tipPos, 0.025 + uPulse * 0.008));
     }
@@ -274,256 +293,180 @@ vec2 mapArtifact(vec3 p) {
     return res;
 
 #elif ARTIFACT_ID == 2
-    // ── 2: 德化白瓷招财猫雕塑 + 可摆动招财爪 + 暖金大判 ──
-    vec3 cp = p - vec3(0.0, -0.05, 0.0);
-    // 圆润坐姿身体 + 饱满猫头
-    float torso = sdEllipsoid(cp - vec3(0.0, -0.24, 0.0), vec3(0.42, 0.38, 0.38));
-    float head = sdEllipsoid(cp - vec3(0.0, 0.28, 0.02), vec3(0.41, 0.34, 0.36));
-    float cat = smin(torso, head, 0.12);
+    // Calico beckoning cat. The lifted paw is on the viewer's left as in the thumbnail.
+    vec3 cp = p + vec3(0.0, 0.018, 0.0);
+    vec3 sym = vec3(abs(cp.x), cp.y, cp.z);
+    float torso = sdEllipsoid(cp - vec3(0.0, -0.238, 0.0), vec3(0.406, 0.386, 0.334));
+    float head = sdEllipsoid(cp - vec3(0.0, 0.297, 0.024), vec3(0.436, 0.312, 0.35));
+    vec3 ear = sym - vec3(0.255, 0.486, 0.0);
+    float outer = sdRoundCone(ear, vec3(0.0), vec3(0.079, 0.209, -0.018), 0.125, 0.040);
+    float cat = smin(smin(torso, head, 0.075), outer, 0.04);
+    cat = smin(cat, sdEllipsoid(sym - vec3(0.23, -0.537, 0.155), vec3(0.146, 0.106, 0.192)), 0.037);
+    cat = smax(cat, -cp.y - 0.617, 0.024);
+    vec2 res = vec2(cat, MAT_PORCELAIN);
+    float inner = sdRoundCone(ear, vec3(0.012, 0.044, 0.064), vec3(0.073, 0.177, 0.026), 0.068, 0.022);
+    res = opU(res, vec2(inner, MAT_ROSE));
 
-    // 对称尖猫耳（内凹耳廓）
-    vec3 earP = vec3(abs(cp.x), cp.y, cp.z);
-    float outerEar = sdRoundCone(earP, vec3(0.24, 0.50, 0.0), vec3(0.32, 0.72, -0.02), 0.11, 0.032);
-    float innerScoop = sdRoundCone(earP, vec3(0.24, 0.52, 0.08), vec3(0.30, 0.67, 0.06), 0.065, 0.018);
-    cat = smin(cat, outerEar, 0.05);
-    cat = smax(cat, -innerScoop, 0.018);
+    vec3 paw = cp - vec3(-0.315, -0.19, 0.112);
+    paw.yz = rot2(wave) * paw.yz;
+    float arm = sdCapsule(paw, vec3(0.0), vec3(-0.116, 0.43, 0.093), 0.084);
+    float pad = sdEllipsoid(paw - vec3(-0.124, 0.444, 0.098), vec3(0.111, 0.10, 0.101));
+    res = opU(res, vec2(smin(arm, pad, 0.042), MAT_PAW));
 
-    // 底部坐平
-    cat = smax(cat, -(cp.y + 0.58), 0.05);
-
-    // 左侧小短手怀抱大判
-    float leftArm = sdCapsule(cp, vec3(-0.34, -0.10, 0.14), vec3(-0.18, -0.22, 0.34), 0.095);
-    cat = smin(cat, leftArm, 0.05);
-
-    // 右侧可动态挥摆的招财爪！
-    float waveDeg = sin(uTime * 2.4) * 0.14 +
-        (uTap > 0.001 ? sin(uTap * 12.566) * 0.42 * (1.0 - uTap * 0.25) : 0.0);
-    vec3 sh = cp - vec3(0.34, -0.04, 0.10);
-    sh.yz = rot2(waveDeg) * sh.yz;
-    float rightArm = sdCapsule(sh, vec3(0.0, 0.0, 0.0), vec3(0.08, 0.34, 0.14), 0.092);
-    cat = smin(cat, rightArm, 0.05);
-
-    // 三花色釉分色（左耳橘棕 + 右耳深咖）
-    float catMat = MAT_PORCELAIN;
-    if (cp.y > 0.42 && cp.x < -0.10) catMat = MAT_TERRACOTTA;
-    else if (cp.y > 0.42 && cp.x > 0.10) catMat = MAT_INK;
-    vec2 res = vec2(cat, catMat);
-
-    // 朱红丝绒项圈
-    float collar = sdTorus(cp - vec3(0.0, -0.01, 0.02), vec2(0.315, 0.048));
+    float collar = sdTorus(cp - vec3(0.0, 0.034, 0.018), vec2(0.31, 0.036));
     res = opU(res, vec2(collar, MAT_CRIMSON));
-
-    // 金铃铛（随点击轻晃）
-    float bellSwing = sin(uTime * 3.0) * 0.04 + (uTap > 0.001 ? -sin(uTap * 15.7) * 0.12 * (1.0 - uTap) : 0.0);
-    float bell = sdSphere(cp - vec3(bellSwing, -0.09, 0.35), 0.072);
-    res = opU(res, vec2(bell, MAT_GOLD));
-
-    // 怀抱暖金大判金币
-    vec3 coinP = cp - vec3(-0.08, -0.28, 0.37);
-    coinP.xz = rot2(-0.18) * coinP.xz;
-    float coin = sdEllipsoid(coinP, vec3(0.18, 0.23, 0.045));
-    res = opU(res, vec2(coin, MAT_GOLD));
-
-    // 精致笑眼与鼻尖点缀（微凸黑瓷釉）
-    vec3 eyeP = vec3(abs(cp.x) - 0.15, cp.y - 0.31, cp.z - 0.33);
-    float eyes = sdEllipsoid(eyeP, vec3(0.048, 0.022, 0.025));
-    float nose = sdSphere(cp - vec3(0.0, 0.25, 0.37), 0.024);
-    res = opU(res, vec2(eyes, MAT_INK));
-    res = opU(res, vec2(nose, MAT_CRIMSON));
-    return res;
+    float bell = sdSphere(cp - vec3(bellOffset, -0.012, 0.368), 0.064);
+    res = opU(res, vec2(bell, MAT_BELL));
+    vec3 coin = cp - vec3(0.056, -0.307, 0.35);
+    coin.xy = rot2(-0.23) * coin.xy;
+    float plate = sdCylinderY(vec3(coin.x, coin.z, coin.y * 0.79), 0.023, 0.167) - 0.013;
+    res = opU(res, vec2(plate, MAT_COIN));
+    float hand = sdCapsule(cp, vec3(0.303, -0.132, 0.168), vec3(0.233, -0.161, 0.368), 0.091);
+    return opU(res, vec2(hand, MAT_PAW));
 
 #elif ARTIFACT_ID == 3
-    // ── 3: 象牙白瓷镶金法蒂玛之手 + 深蓝琉璃守护眼 ──
-    vec3 hp = p - vec3(0.0, -0.02, 0.0);
-    // 对称五指玉掌
-    float palm = sdEllipsoid(hp - vec3(0.0, -0.08, 0.0), vec3(0.37, 0.33, 0.105));
-    float midFinger = sdCapsule(hp, vec3(0.0, 0.12, 0.0), vec3(0.0, 0.62, 0.0), 0.082);
-    vec3 sym = vec3(abs(hp.x), hp.y, hp.z);
-    float sideFinger = sdCapsule(sym, vec3(0.165, 0.08, 0.0), vec3(0.185, 0.49, 0.0), 0.075);
-    float thumb = sdCapsule(sym, vec3(0.28, -0.10, 0.0), vec3(0.49, 0.12, 0.0), 0.068);
-    float hand = smin(palm, midFinger, 0.06);
-    hand = smin(hand, sideFinger, 0.055);
-    hand = smin(hand, thumb, 0.06);
-    // 厚度柔化压扁保持温润瓷牌感
-    hand = smax(hand, abs(hp.z) - 0.095, 0.03);
-    vec2 res = vec2(hand, MAT_PORCELAIN);
+    // The five lobes share a single domed enamel face and a continuous metal bezel.
+    vec2 q = vec2(abs(p.x), p.y - 0.015);
+    float hand = length((q - vec2(0.0, 0.045)) * vec2(0.88, 1.0)) - 0.345;
+    hand = smin(hand, length(q - vec2(0.0, clamp(q.y, 0.14, 0.563))) - 0.109, 0.026);
+    hand = smin(hand, length(q - vec2(0.213, clamp(q.y, 0.13, 0.478))) - 0.098, 0.024);
+    float t = clamp(dot(q - vec2(0.255, -0.066), vec2(2.05, 3.76)), 0.0, 1.0);
+    float thumb = length(q - vec2(0.255, -0.066) - t * vec2(0.112, 0.205)) - 0.108;
+    hand = smin(hand, thumb, 0.042);
+    float slab = smax(hand, abs(p.z) - 0.073 + 0.095 * dot(q, q), 0.044);
+    vec2 res = vec2(slab, hand > -0.026 ? MAT_GOLD : MAT_PORCELAIN);
 
-    // 金色立体外框包边（沿正面与背面微凸金圈）
-    float rimSlice = abs(hp.z) - 0.032;
-    float goldRim = max(abs(hand) - 0.015, rimSlice);
-    res = opU(res, vec2(goldRim, MAT_GOLD));
+    vec3 eye = vec3(q.x, p.y - 0.046, abs(p.z) - 0.066);
+    float almond = length(vec2(eye.x, abs(eye.y) + 0.202)) - 0.292;
+    float lens = smax(almond, abs(eye.z) - 0.018, 0.014);
+    res = opU(res, vec2(lens, almond > -0.018 ? MAT_SAPPHIRE : MAT_PEARL));
+    float iris = sdEllipsoid(eye, vec3(0.085, 0.081, 0.056));
+    res = opU(res, vec2(iris, MAT_IRIS));
 
-    // 掌心深蓝琉璃守护之眼（金框 + 琉璃虹膜 + 深海瞳孔）
-    vec3 ep = hp - vec3(0.0, -0.05, 0.085);
-    float eyeGoldFrame = sdTorusXY(vec3(ep.x * 0.78, ep.y * 1.15, ep.z), vec2(0.135, 0.022));
-    float iris = sdEllipsoid(ep - vec3(0.0, 0.0, 0.015), vec3(0.115, 0.088, 0.038));
-    float pupil = sdSphere(ep - vec3(0.0, 0.0, 0.044), 0.042);
-    res = opU(res, vec2(eyeGoldFrame, MAT_GOLD));
-    res = opU(res, vec2(iris, MAT_SAPPHIRE));
-    res = opU(res, vec2(pupil, MAT_INK));
-
-    // 底部三枚随风轻摆的金珠流苏坠
-    float swing = sin(uTime * 2.2) * 0.05 + (uTap > 0.001 ? sin(uTap * 12.56) * 0.14 * (1.0 - uTap) : 0.0);
-    for (int i = ZERO; i < 3; ++i) {
-        float ox = (float(i) - 1.0) * 0.22;
-        float len = (i == 1) ? 0.25 : 0.19;
-        vec3 tp = hp - vec3(ox, -0.38, 0.0);
-        tp.xy = rot2(swing * (1.0 + float(i) * 0.18)) * tp.xy;
-        float cord = sdCapsule(tp, vec3(0.0, 0.0, 0.0), vec3(0.0, -len, 0.0), 0.012);
-        float bead = sdSphere(tp - vec3(0.0, -len - 0.035, 0.0), (i == 1) ? 0.058 : 0.042);
-        res = opU(res, vec2(cord, MAT_GOLD));
-        res = opU(res, vec2(bead, (i == 1) ? MAT_SAPPHIRE : MAT_GOLD));
+    if (p.y < -0.08 + res.x) {
+        float idx = clamp(floor(q.x / 0.177 + 0.5), 0.0, 2.0);
+        vec3 drop = p - vec3(sign(p.x) * idx * 0.177, -0.275 + idx * idx * 0.056, 0.0);
+        drop.xy = rot2(swing + 0.043 * sin(2.0 * uTime + idx)) * drop.xy;
+        float len = 0.332 - 0.023 * idx;
+        float thread = length(vec3(drop.x, drop.y - clamp(drop.y, -len, 0.0), drop.z)) - 0.008;
+        float beadIdx = clamp(floor(-drop.y / 0.074 + 0.5), 1.0, 3.0);
+        float bead = length(drop + vec3(0.0, beadIdx * 0.074, 0.0)) - 0.027;
+        float gem = beadIdx == 1.0 ? MAT_ROSE : (beadIdx == 2.0 ? MAT_SAPPHIRE : MAT_JADE);
+        res = opU(res, vec2(thread, MAT_GOLD));
+        res = opU(res, vec2(bead, gem));
+        drop.y += len;
+        if (idx == 0.0) {
+            float pendant = sdCylinderY(drop.xzy, 0.020, 0.075) - 0.008;
+            res = opU(res, vec2(pendant, length(drop.xy) > 0.069 ? MAT_GOLD : MAT_ROSE));
+        } else {
+            res = opU(res, vec2(sdOctahedron(drop * vec3(1.0, 0.63, 1.0), 0.041), MAT_GOLD));
+        }
     }
     return res;
 
 #elif ARTIFACT_ID == 4
-    // ── 4: 翡翠琉璃四叶草 + 细金叶脉 + 中心晨露珍珠 ──
-    vec3 cp = p - vec3(0.0, 0.06, 0.0);
-    float bloom = (uTap > 0.001) ? sin(uTap * 3.14159) * 0.18 : 0.0;
-    float leaves = 1e5;
-    float veins = 1e5;
-    for (int i = ZERO; i < 4; ++i) {
-        float ang = float(i) * 1.5707963 + 0.785398 + sin(uTime * 1.4) * 0.03;
-        vec3 lp = cp;
-        lp.xy = rot2(ang) * lp.xy;
-        // 每片叶在 Z 方向轻微上翘成 3D 花杯弧度
-        lp.yz = rot2(-0.18 - bloom * 0.5) * lp.yz;
-        // 双瓣心形翡翠叶
-        vec3 lobe1 = lp - vec3(-0.115, 0.34, 0.0);
-        vec3 lobe2 = lp - vec3(0.115, 0.34, 0.0);
-        float d1 = sdEllipsoid(lobe1, vec3(0.19, 0.22, 0.075));
-        float d2 = sdEllipsoid(lobe2, vec3(0.19, 0.22, 0.075));
-        float baseCone = sdRoundCone(lp, vec3(0.0, 0.04, 0.0), vec3(0.0, 0.28, 0.0), 0.055, 0.16);
-        float leaf = smin(smin(d1, d2, 0.09), baseCone, 0.08);
-        // 压薄边缘增强翡翠透光质感
-        leaf = smax(leaf, abs(lp.z) - 0.068, 0.028);
-        leaves = min(leaves, leaf);
-
-        // 细金叶脉
-        float vein = sdCapsule(lp, vec3(0.0, 0.06, 0.055), vec3(0.0, 0.34, 0.055), 0.013);
-        veins = min(veins, vein);
-    }
-
-    // 优雅弧形叶柄
-    float stem = sdRoundCone(cp, vec3(0.0, -0.02, -0.04), vec3(-0.10, -0.64, -0.09), 0.036, 0.024);
-    leaves = smin(leaves, stem, 0.04);
-
-    vec2 res = vec2(leaves, MAT_JADE);
-    res = opU(res, vec2(veins, MAT_GOLD));
-
-    // 中心古金托圈 + 晶莹晨露玉珠
-    float bezel = sdTorusXY(cp - vec3(0.0, 0.0, 0.04), vec2(0.105, 0.024));
-    float pearl = sdSphere(cp - vec3(0.0, 0.0, 0.07), 0.092 + bloom * 0.02);
-    res = opU(res, vec2(bezel, MAT_GOLD));
-    res = opU(res, vec2(pearl, MAT_PEARL));
-    return res;
+    // Fold four heart-shaped leaves into one sector. Both faces carry the same veins.
+    vec3 leaf = cloverFrame(p);
+    float lobe = length(leaf.xy - vec2(0.119, 0.393)) - 0.155;
+    float base = length(leaf.xy - vec2(0.0, clamp(leaf.y, 0.022, 0.317))) - 0.055 - 0.47 * leaf.y;
+    float outline = smin(lobe, max(base, leaf.y - 0.403), 0.058);
+    float leafZ = abs(leaf.z) - 0.05 + 0.48 * leaf.x * leaf.x;
+    float blade = smax(outline, leafZ, 0.042);
+    vec2 res = vec2(blade, outline > -0.014 ? MAT_GOLD : MAT_JADE);
+    vec3 stem = p - vec3(0.0, 0.05, -0.085);
+    stem.x += stem.y * (0.51 * stem.y + 0.11);
+    float stalk = sdCapsule(stem, vec3(0.0), vec3(0.0, -0.709, 0.0), 0.024);
+    res = opU(res, vec2(stalk * 0.85, MAT_STEM));
+    vec3 center = p - vec3(0.0, 0.05, 0.047);
+    res = opU(res, vec2(sdTorusXY(center, vec2(0.096, 0.015)), MAT_GOLD));
+    return opU(res, vec2(sdSphere(center, 0.094), MAT_PEARL));
 
 #elif ARTIFACT_ID == 5
-    // ── 5: 古金捕梦网 + 紫水晶月石核心 + 3D 摇曳羽饰 ──
-    vec3 dp = p - vec3(0.0, 0.20, 0.0);
-    // 主古金圆环
-    float hoop = sdTorusXY(dp, vec2(0.46, 0.038));
-    // 8 根精致细金曼陀罗星网辐条 + 内环
-    float web = sdTorusXY(dp, vec2(0.24, 0.011));
-    for (int i = ZERO; i < 4; ++i) {
-        vec3 wp = dp;
-        wp.xy = rot2(float(i) * 0.785398) * wp.xy;
-        web = min(web, sdCapsule(wp, vec3(-0.44, 0.0, 0.0), vec3(0.44, 0.0, 0.0), 0.009));
+    vec3 q = p - vec3(0.0, 0.196, 0.0);
+    vec2 res = vec2(sdTorusXY(q, vec2(0.422, 0.027)), MAT_AMETHYST);
+    float golden = sdTorusXY(q, vec2(0.393, 0.010));
+    golden = min(golden, sdCapsule(q, vec3(0.0, 0.428, 0.0), vec3(0.0, 0.597, 0.0), 0.008));
+    res = opU(res, vec2(sdSphere(q - vec3(0.0, 0.532, 0.0), 0.031), MAT_ROSE));
+    if (q.y > -0.44 - res.x) {
+        // Mirror eight curved sections of the woven web into a single octant.
+        vec2 w = abs(q.xy);
+        w = vec2(max(w.x,w.y), min(w.x,w.y));
+        if (w.y > 0.414214 * w.x) w = vec2(w.x + w.y, w.x - w.y) * 0.707107;
+        float arc = length(w - vec2(0.515, 0.0)) - 0.215;
+        float inner = length(w - vec2(0.311, 0.129)) - 0.148;
+        float web = length(vec2(min(abs(arc),abs(inner)), q.z)) - 0.006;
+        web = max(web, length(q.xy) - 0.406);
+        golden = min(golden, web);
+        float knot = length(vec3(w - vec2(0.30, 0.0), q.z)) - 0.021;
+        res = opU(res, vec2(knot, MAT_SAPPHIRE));
+        vec3 moon = q - vec3(0.346, -0.112, 0.036);
+        float crescent = max(length(moon.xy) - 0.090, 0.083 - length(moon.xy - vec2(0.038, 0.025)));
+        golden = min(golden, smax(crescent, abs(moon.z) - 0.017, 0.014));
+        res = opU(res, vec2(sdSphere(q, 0.107), MAT_AMETHYST));
+        golden = min(golden, sdTorusXY(q, vec2(0.113, 0.012)));
+        golden = min(golden, sdCapsule(q, vec3(0.0, -0.3, 0.0), vec3(0.0, 0.3, 0.0), 0.006));
     }
-    vec2 res = vec2(min(hoop, web), MAT_GOLD);
-
-    // 中心悬浮切面紫水晶月石核心
-    vec3 mp = dp;
-    mp.xz = rot2(uTime * 0.8 + uTap * 3.14159) * mp.xz;
-    float crystal = sdOctahedron(mp * vec3(1.1, 0.85, 1.1), 0.135);
-    res = opU(res, vec2(crystal, MAT_AMETHYST));
-
-    // 3 根 3D 雕塑羽毛垂饰（独立相位摇曳）
-    float tapSwing = (uTap > 0.001) ? sin(uTap * 12.566) * 0.24 * (1.0 - uTap * 0.25) : 0.0;
-    for (int i = ZERO; i < 3; ++i) {
-        float fx = (float(i) - 1.0) * 0.30;
-        float fy = (i == 1) ? -0.46 : -0.35;
-        float flen = (i == 1) ? 0.42 : 0.32;
-        vec3 fp = dp - vec3(fx, fy, 0.0);
-        float sway = sin(uTime * 2.0 + float(i) * 1.2) * 0.08 + tapSwing * (1.0 + float(i) * 0.15);
-        fp.xy = rot2(sway) * fp.xy;
-        float cord = sdCapsule(fp, vec3(0.0, 0.0, 0.0), vec3(0.0, -0.14, 0.0), 0.009);
-        float bead = sdSphere(fp - vec3(0.0, -0.11, 0.0), 0.032);
-        vec3 featherCenter = fp - vec3(0.0, -0.14 - flen * 0.52, 0.0);
-        float feather = sdEllipsoid(featherCenter, vec3(0.072, flen * 0.52, 0.022));
+    res = opU(res, vec2(golden, MAT_GOLD));
+    if (q.y < -0.14 + res.x) {
+        // Fold to the closest strand before evaluating the bead and feather.
+        float i = strandIndex(q);
+        vec3 f = featherFrame(q, i);
+        float len = i == 1.0 ? 0.386 : 0.182;
+        float cord = length(vec3(f.x, f.y - clamp(f.y, -len, 0.0), f.z)) - 0.008;
         res = opU(res, vec2(cord, MAT_GOLD));
-        res = opU(res, vec2(bead, MAT_AMETHYST));
-        res = opU(res, vec2(feather, MAT_FEATHER));
+        res = opU(res, vec2(length(f + vec3(0.0, len * 0.32, 0.0)) - 0.028, MAT_ROSE));
+        res = opU(res, vec2(length(f + vec3(0.0, len * 0.69, 0.0)) - 0.023, MAT_SAPPHIRE));
+        if (i == 1.0) {
+            f.y += len + 0.044;
+            res = opU(res, vec2(sdOctahedron(f * vec3(1.0, 0.61, 1.0), 0.041), MAT_AMETHYST));
+        } else {
+            float h = i == 0.0 ? 0.214 : 0.184;
+            f.y += h + 0.157;
+            float vane = length(vec2(abs(f.x) + 0.24, f.y)) - length(vec2(0.24, h));
+            float feather = smax(vane, abs(f.z) - 0.027 + 0.30 * abs(f.x), 0.025);
+            res = opU(res, vec2(feather, MAT_FEATHER));
+        }
     }
     return res;
 
 #elif ARTIFACT_ID == 6
-    // ── 6: 羊脂白玉镶金许愿骨 + 悬浮四角金星徽 ──
-    vec3 wp = p - vec3(0.0, -0.02, 0.0);
-    float flex = (uTap > 0.001) ? sin(uTap * 9.4247) * (1.0 - uTap) * 0.065 : 0.0;
-    vec3 sym = vec3(abs(wp.x), wp.y, wp.z);
-
-    // 顶部玉冠节点 + 对称双弯玉臂 + 底部圆润玉节
-    float crown = sdEllipsoid(wp - vec3(0.0, 0.48, 0.0), vec3(0.11, 0.15, 0.10));
-    float upperArm = sdRoundCone(sym, vec3(0.02, 0.40, 0.0), vec3(0.24 + flex, 0.06, 0.0), 0.078, 0.064);
-    float lowerArm = sdRoundCone(sym, vec3(0.24 + flex, 0.06, 0.0), vec3(0.34 + flex * 1.4, -0.44, 0.0), 0.064, 0.058);
-    float knob = sdSphere(sym - vec3(0.35 + flex * 1.4, -0.48, 0.0), 0.095);
-    float bone = smin(crown, upperArm, 0.07);
-    bone = smin(bone, lowerArm, 0.09);
-    bone = smin(bone, knob, 0.045);
-    vec2 res = vec2(bone, MAT_PORCELAIN);
-
-    // 古金腰箍环（两端与顶冠处）
-    float collarTop = sdTorus(wp - vec3(0.0, 0.35, 0.0), vec2(0.092, 0.022));
-    float collarTip = sdTorus(sym - vec3(0.32 + flex * 1.2, -0.35, 0.0), vec2(0.068, 0.018));
-    res = opU(res, vec2(min(collarTop, collarTip), MAT_GOLD));
-
-    // 叉口中央悬浮旋转的 3D 四角金星徽
-    vec3 sp = wp - vec3(0.0, 0.04 + sin(uTime * 2.1) * 0.02, 0.0);
-    sp.xz = rot2(uTime * 1.1 + uTap * 3.14159) * sp.xz;
-    float starV = sdOctahedron(sp * vec3(1.8, 0.72, 1.8), 0.13);
-    float starH = sdOctahedron(sp * vec3(0.72, 1.8, 1.8), 0.13);
-    float star = smin(starV, starH, 0.02);
-    res = opU(res, vec2(star, MAT_GOLD));
-    return res;
-
+    // A swept, tapered ivory fork with rounded tips and a star set into its crown.
+    float down = clamp(0.361 - p.y, 0.0, 0.87);
+    float spread = 0.409 + 0.064 * sin(uTap * 9.425) * (1.0 - uTap);
+    float x = down * (2.24 - 1.24 * down) * spread;
+    vec3 arm = vec3(abs(p.x) - x, p.y - 0.361 + down, p.z);
+    float radius = 0.091 - 0.028 * sin(down * 3.61) + 0.013 * smoothstep(0.78, 0.86, down);
+    float fork = length(arm) - radius;
+    float crown = sdCapsule(p, vec3(0.0, 0.31, 0.0), vec3(0.0, 0.53, 0.0), 0.114);
+    float bone = smin(fork, crown, 0.083);
+    float cuff = abs(down - 0.747);
+    vec2 res = vec2(bone * 0.82, cuff < 0.022 || abs(p.z) < 0.019 ? MAT_GOLD : MAT_PEARL);
+    vec3 setting = p - vec3(0.0, 0.332, 0.104);
+    res = opU(res, vec2(sdTorusXY(setting, vec2(0.121, 0.014)), MAT_GOLD));
+    res = opU(res, vec2(sdEllipsoid(setting, vec3(0.117, 0.117, 0.036)), MAT_PORCELAIN));
+    vec2 star = abs(setting.xy);
+    float rays = max(0.094 - length(star - 0.094), max(star.x, star.y) - 0.094);
+    float crest = smax(rays, abs(setting.z - 0.035) - 0.013, 0.012);
+    return opU(res, vec2(crest, MAT_GOLD));
 #else
-    // ── 7: 精铸暖金马蹄铁 + 翡翠四叶徽饰 ──
-    vec3 hp = p - vec3(0.0, 0.02, 0.0);
-    // 开口向上的厚实 U 型 3D 金弧（起点留出顶部开口）
-    vec3 arcP = vec3(hp.x, -hp.y, hp.z);
-    // sc = (sin(halfAngle), cos(halfAngle))，取 138° 形成经典开口向上马蹄铁
-    float uArc = sdCappedTorusXY(arcP, vec2(0.6691, -0.7431), 0.46, 0.098);
-    // 略压扁正面呈优雅锻造倒角
-    uArc = smax(uArc, abs(hp.z) - 0.082, 0.025);
-
-    // 顶部两端加厚蹄掌
-    vec3 sym = vec3(abs(hp.x), hp.y, hp.z);
-    vec3 tipP = sym - vec3(0.32, 0.35, 0.0);
-    tipP.xy = rot2(-0.55) * tipP.xy;
-    float heel = sdRoundBox(tipP, vec3(0.115, 0.055, 0.072), 0.026);
-    float shoe = smin(uArc, heel, 0.025);
-
-    // 两侧对称铆钉凹孔（6 枚真实 3D 雕刻钉孔）
-    float holes = 1e5;
-    for (int i = ZERO; i < 3; ++i) {
-        float deg = -0.32 + float(i) * 0.32;
-        vec3 hPos = vec3(cos(deg) * 0.46, sin(deg) * 0.46, 0.0);
-        holes = min(holes, sdCylinderY((sym - hPos).xzy, 0.15, 0.026));
-    }
-    shoe = smax(shoe, -holes, 0.010);
+    // Forged U section, rounded heels, a recessed nail channel and three clover studs.
+    vec3 q = vec3(abs(p.x), p.y - 0.067, p.z);
+    float arc = sdCappedTorusXY(vec3(q.x, -q.y, q.z), vec2(0.6691, -0.7431), 0.476, 0.119);
+    float shoe = smax(arc, abs(q.z) - 0.079, 0.048);
+    vec3 end = q - vec3(0.319, 0.354, 0.0);
+    end.xy = rot2(0.56) * end.xy;
+    shoe = smax(shoe, min(end.y, q.y - 0.164), 0.015);
+    shoe = smin(shoe, sdRoundBox(end, vec3(0.112, 0.034, 0.069), 0.026), 0.018);
+    vec3 drill = q;
+    if (q.y > 0.09) drill.xy = rot2(0.39) * q.xy;
+    float hole = length(drill.xy - vec2(0.474, 0.0)) - 0.034;
+    shoe = smax(shoe, -hole, 0.014);
     vec2 res = vec2(shoe, MAT_GOLD);
-
-    // 底部翡翠幸运四叶徽饰
-    vec3 clp = hp - vec3(0.0, -0.46, 0.075);
-    float miniClover = 1e5;
-    for (int i = ZERO; i < 4; ++i) {
-        vec3 q = clp;
-        q.xy = rot2(float(i) * 1.5707963 + 0.785398) * q.xy;
-        miniClover = smin(miniClover, sdEllipsoid(q - vec3(0.0, 0.068, 0.0), vec3(0.048, 0.062, 0.028)), 0.018);
-    }
-    res = opU(res, vec2(miniClover, MAT_JADE));
-    return res;
+    vec3 stud = q - (q.x > 0.236 ? vec3(0.433, -0.197, 0.083) : vec3(0.0, -0.477, 0.083));
+    vec3 leaf = vec3(abs(stud.xy) - vec2(0.037), stud.z);
+    float clover = sdEllipsoid(leaf, vec3(0.044, 0.044, 0.033));
+    res = opU(res, vec2(clover, MAT_JADE));
+    return opU(res, vec2(sdSphere(stud - vec3(0.0, 0.0, 0.027), 0.016), MAT_GOLD));
 #endif
 }
 
@@ -560,162 +503,316 @@ float calcSoftShadow(vec3 ro, vec3 rd) {
     return clamp(res, 0.18, 1.0);
 }
 
-vec3 shadeArtifact(vec3 p, vec3 N, vec3 V, float matId, float ao, float shadow) {
-    vec3 keyDir = normalize(vec3(-0.52, 0.78, 0.65));
-    vec3 fillDir = normalize(vec3(0.68, 0.25, 0.45));
-    vec3 rimDir = normalize(vec3(0.10, 0.55, -0.82));
-
-    float ndl = max(dot(N, keyDir), 0.0);
-    float fill = max(dot(N, fillDir), 0.0);
-    float ndv = max(dot(N, V), 0.0);
-    float fresnel = pow(1.0 - ndv, 3.2);
-
-    vec3 H = normalize(keyDir + V);
-    float specRaw = max(dot(N, H), 0.0);
-    vec3 H2 = normalize(fillDir + V);
-    float specFill = max(dot(N, H2), 0.0);
-
-    vec3 albedo = vec3(0.85);
-    float metallic = 0.0;
-    float rough = 0.35;
-    float sss = 0.0;
-    vec3 emissive = vec3(0.0);
-
-    if (matId == MAT_SANDALWOOD) {
-        // 温润老山檀/花梨木 3D 流动木纹
-        float grain = 0.5 + 0.5 * sin(p.y * 28.0 + sin(p.x * 9.0 + p.z * 7.0) * 1.4);
-        albedo = mix(vec3(0.30, 0.14, 0.06), vec3(0.54, 0.29, 0.12), grain * 0.72);
-        rough = 0.30;
-        sss = 0.14;
-    } else if (matId == MAT_GOLD) {
-        albedo = vec3(0.95, 0.75, 0.30);
-        metallic = 0.88;
-        rough = 0.18;
-    } else if (matId == MAT_CELADON) {
-        // 宋代汝窑天青玉釉
-        albedo = mix(vec3(0.46, 0.66, 0.61), vec3(0.36, 0.54, 0.52), clamp(-p.y * 0.8 + 0.4, 0.0, 1.0));
-        rough = 0.14;
-        sss = 0.22;
-    } else if (matId == MAT_PORCELAIN) {
-        albedo = vec3(0.97, 0.94, 0.88);
-        rough = 0.18;
-        sss = 0.22;
-    } else if (matId == MAT_JADE) {
-        albedo = vec3(0.28, 0.70, 0.45);
-        rough = 0.15;
-        sss = 0.55;
-    } else if (matId == MAT_CRIMSON) {
-        albedo = vec3(0.80, 0.16, 0.15);
-        rough = 0.28;
-        sss = 0.16;
-    } else if (matId == MAT_SAFFRON) {
-        float weave = 0.92 + 0.08 * sin(p.x * 46.0) * sin(p.z * 46.0);
-        albedo = vec3(0.86, 0.58, 0.14) * weave;
-        rough = 0.58;
-    } else if (matId == MAT_EMBER) {
-        albedo = vec3(0.86, 0.14, 0.05);
-        emissive = vec3(1.10, 0.32, 0.06) * (1.1 + uPulse * 1.4 + sin(uTime * 5.0) * 0.18);
-        rough = 0.48;
-    } else if (matId == MAT_SAPPHIRE) {
-        albedo = vec3(0.14, 0.48, 0.82);
-        rough = 0.08;
-        sss = 0.45;
-        emissive = vec3(0.16, 0.52, 0.92) * (0.25 + uPulse * 0.55);
-    } else if (matId == MAT_AMETHYST) {
-        albedo = vec3(0.68, 0.48, 0.92);
-        rough = 0.10;
-        sss = 0.55;
-        emissive = vec3(0.70, 0.52, 0.98) * (0.28 + uPulse * 0.60);
-    } else if (matId == MAT_PEARL) {
-        albedo = mix(vec3(0.98, 0.96, 0.93), vec3(0.86, 0.96, 0.92), fresnel * 0.55);
-        rough = 0.09;
-        sss = 0.30;
-    } else if (matId == MAT_INK) {
-        albedo = vec3(0.17, 0.11, 0.08);
-        rough = 0.26;
-    } else if (matId == MAT_TERRACOTTA) {
-        albedo = vec3(0.88, 0.52, 0.22);
-        rough = 0.22;
-        sss = 0.15;
-    } else if (matId == MAT_FEATHER) {
-        albedo = mix(vec3(0.80, 0.68, 0.94), vec3(0.96, 0.72, 0.80), clamp(-p.y * 1.4, 0.0, 1.0));
-        rough = 0.32;
-        sss = 0.28;
-    } else if (matId == MAT_ASH) {
-        albedo = vec3(0.92, 0.87, 0.79);
-        rough = 0.78;
-    }
-
-    vec3 keyCol = mix(vec3(1.00, 0.97, 0.92), vec3(1.00, 0.92, 0.78), uIsDark);
-    vec3 fillCol = mix(vec3(0.82, 0.88, 0.98), vec3(0.55, 0.64, 0.86), uIsDark);
-    vec3 rimCol = mix(vec3(1.00, 0.90, 0.70), uAccent.rgb * 1.35 + vec3(0.18), uIsDark);
-
-    // 漫反射 + 饱和阴影（避免发灰发脏）
-    vec3 shadowTint = albedo * mix(vec3(0.56, 0.52, 0.62), vec3(0.32, 0.28, 0.38), uIsDark);
-    vec3 diffuse = mix(shadowTint, albedo * keyCol * 1.12, ndl * shadow)
-        + albedo * fillCol * fill * 0.28;
-
-    // 玉瓷/琉璃次表面透光
-    float wrap = max(0.0, (dot(N, keyDir) + 0.5) / 1.5);
-    diffuse += albedo * keyCol * wrap * (1.0 - ndl * 0.5) * sss * 0.52;
-
-    // 金属/釉面双高光
-    float shininess = mix(96.0, 14.0, rough);
-    float specPower = pow(max(specRaw, 1e-4), shininess) * mix(0.95, 0.14, rough) * shadow;
-    float specBroad = pow(max(specRaw, 1e-4), 12.0) * mix(0.32, 0.05, rough);
-    float specSecondary = pow(max(specFill, 1e-4), shininess * 0.5) * 0.20;
-    vec3 specCol = mix(vec3(1.0), albedo * 1.15, metallic);
-
-    // 金属反射环境渐变
-    vec3 R = reflect(-V, N);
-    float envGrad = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 envCol = mix(vec3(0.45, 0.38, 0.34), vec3(1.00, 0.96, 0.88), envGrad);
-    vec3 baseLit = mix(diffuse, albedo * envCol * (0.65 + 0.55 * ndl * shadow), metallic * 0.72);
-
-    vec3 col = baseLit * ao
-        + specCol * keyCol * (specPower + specBroad)
-        + specCol * fillCol * specSecondary
-        + rimCol * fresnel * (0.34 + 0.30 * uIsDark + uPulse * 0.28 + uCharge * 0.35) * ao
-        + emissive
-        + uAccent.rgb * (uPulse * 0.14 + uCharge * 0.16);
-
-    // 柔和 Filmic 色调映射，保留高光细节
-    col = col / (col + vec3(0.22)) * 1.18;
-    return clamp(col, 0.0, 1.0);
+// Keep the hue of the active scheme while matching value across light and dark palettes.
+vec3 dye(vec3 c, float value) {
+    float luma = dot(c, vec3(0.213, 0.715, 0.072));
+    return clamp(vec3(value) + (c - luma) * 1.25, 0.04, 1.0);
 }
 
+// Five pointed petals, mirrored on both faces of the resonator.
+float lotusInlay(vec2 p) {
+    p.x = abs(p.x);
+    float core = length(vec2(p.x + 0.048, p.y - 0.058)) - 0.066;
+    vec2 leaf = rot2(-0.69) * (p - vec2(0.023, 0.012));
+    float inner = length(vec2(abs(leaf.x) + 0.052, leaf.y - 0.043)) - 0.066;
+    leaf = rot2(-1.28) * (p - vec2(0.018, 0.0));
+    float outer = length(vec2(abs(leaf.x) + 0.055, leaf.y - 0.043)) - 0.069;
+    return min(abs(core) - 0.0036, min(inner, outer));
+}
+
+vec3 shadeArtifact(vec3 p, vec3 N, vec3 V, float matId, float ao, float shadow) {
+    vec3 key = normalize(vec3(-0.52, 0.78, 0.65));
+    vec3 R = reflect(-V, N);
+    float facing = clamp(dot(N, V), 0.0, 1.0);
+    float edge = pow(1.0 - facing, 3.0);
+    float direct = smoothstep(-0.28, 1.0, dot(N, key)) * shadow;
+    float fill = max(dot(N, normalize(vec3(0.85, 0.32, 0.38))), 0.0);
+    vec3 bounce = mix(vec3(0.72), dye(uSecondary.rgb, 0.72), 0.38);
+    vec3 light = mix(vec3(1.0, 0.91, 0.78), dye(uTertiary.rgb, 0.92), 0.38);
+    vec3 rim = mix(vec3(0.86), dye(uPrimary.rgb, 0.86), 0.72);
+    vec3 gold = mix(vec3(0.986, 0.644, 0.176), dye(uTertiary.rgb, 0.76), 0.24);
+
+    // In dark schemes, reflect more of the theme in the polished edges.
+    gold = mix(gold, dye(uPrimary.rgb, 0.74), 0.18 * uIsDark);
+    float metal = matId == MAT_GOLD ? 1.0 : 0.0;
+    float gloss = 0.0;
+    float visibility = 1.0;
+    vec3 base;
+#if ARTIFACT_ID == 0
+    if (matId == MAT_SANDALWOOD || matId == MAT_HANDLE) {
+        vec3 q = p - fishCenter;
+        if (matId == MAT_HANDLE) {
+            q = p - pivot;
+            q.xy = malletFrame * q.xy;
+            float trim = min(abs(q.x + 0.217), abs(q.x + 0.022));
+            metal = 1.0 - smoothstep(0.005, 0.009, trim);
+        } else {
+            // Recess darkens with depth, so the lip catches light but the cavity stays deep.
+            float depth = length(q / vec3(0.507, 0.441, 0.475));
+            visibility = mix(0.15, 1.0, smoothstep(0.79, 1.0, depth));
+            float line = abs(soundHole(q.xy) - 0.046);
+            float flower = lotusInlay(q.xy - vec2(0.045, 0.153));
+            float inlay = min(line - 0.004, flower);
+            metal = (1.0 - smoothstep(-0.002, 0.002, inlay)) * smoothstep(0.19, 0.27, abs(q.z));
+        }
+        // Growth rings cut through the volume. The grain follows the piece as it turns.
+        float ring = length(q.yz + vec2(0.53, -0.14)) + 0.060 * q.x;
+        ring += 0.014 * sin(8.0 * q.x + 5.0 * q.z) + 0.005 * sin(q.x * 19.0 - 11.0 * q.y);
+        float phase = 102.0 * ring + 1.75 * sin(24.0 * ring + 3.0 * q.x);
+        float grain = 0.5 + 0.5 * sin(phase);
+        float pore = 0.5 + 0.5 * sin(phase * 3.7 + 1.5 * sin(31.0 * q.x));
+        float stain = 0.94 + 0.065 * sin(phase * 0.23) - 0.155 * grain * grain * grain + 0.046 * pore;
+        base = mix(vec3(0.68, 0.343, 0.098), dye(uTertiary.rgb, 0.39), 0.24);
+        vec3 lacquer = mix(vec3(0.39, 0.135, 0.048), dye(uPrimary.rgb, 0.24), 0.36);
+        base = mix(base, lacquer, uIsDark) * stain;
+        gloss = 0.66 + 0.16 * grain + 0.22 * uIsDark;
+    } else {
+        // The felt has a neutral, diffuse bounce even with a saturated secondary colour.
+        bounce = mix(vec3(0.77, 0.73, 0.71), bounce, 0.35);
+        base = mix(vec3(0.96, 0.85, 0.72), bounce, 0.18);
+        gloss = 0.13;
+    }
+
+#else
+    // Local pigments preserve the identity of each object. The current theme supplies
+    // the glaze, reflected light and colour of the metal and stone settings.
+    vec3 enamel = dye(uPrimary.rgb, 0.56);
+    vec3 tint = dye(uTertiary.rgb, 0.62);
+    vec3 cream = mix(vec3(0.96, 0.887, 0.75), rim, 0.22 + 0.14 * uIsDark);
+    vec3 ink = vec3(0.13, 0.065, 0.05);
+    vec3 rose = mix(vec3(0.93, 0.35, 0.36), tint, 0.24);
+    vec3 jade = mix(vec3(0.24, 0.65, 0.32), enamel, 0.19 + 0.13 * uIsDark);
+    vec3 sapphire = mix(vec3(0.046, 0.31, 0.595), enamel, 0.25);
+    vec3 lilac = mix(vec3(0.62, 0.423, 0.84), tint, 0.36);
+    base = cream;
+    gloss = 0.45;
+    if (matId == MAT_PEARL) {
+        base = mix(cream, vec3(0.975, 0.97, 0.96), 0.56);
+        gloss = 0.76;
+    } else if (matId == MAT_JADE || matId == MAT_STEM) {
+        base = jade * (matId == MAT_STEM ? 0.68 : 1.0);
+        gloss = 0.63;
+    } else if (matId == MAT_AMETHYST) {
+        base = lilac;
+        gloss = 0.98;
+    } else if (matId == MAT_ROSE) {
+        base = rose;
+    } else if (matId == MAT_SAPPHIRE) {
+        base = sapphire;
+        gloss = 0.91;
+    } else if (matId == MAT_CRIMSON) {
+        base = mix(vec3(0.79, 0.065, 0.036), tint, 0.125);
+        gloss = 0.23;
+    }
+#if ARTIFACT_ID == 1
+    if (matId == MAT_BRONZE) {
+        base = mix(vec3(0.50, 0.238, 0.081), dye(uSecondary.rgb, 0.33), 0.23 + 0.19 * uIsDark);
+        float line = min(abs(p.y + 0.387), abs(p.y + 0.414));
+        float lotus = lotusInlay((p.xy + vec2(0.0, 0.296)) / 1.76);
+        metal = max(1.0 - smoothstep(0.004, 0.009, line),
+                    (1.0 - smoothstep(-0.002, 0.002, lotus)) * smoothstep(0.28, 0.37, abs(p.z)));
+        gloss = 0.65;
+    } else if (matId == MAT_SANDALWOOD) {
+        base = mix(vec3(0.665, 0.325, 0.084), tint, 0.15);
+        metal = 1.0 - smoothstep(0.009, 0.014, abs(p.y - 0.098));
+        gloss = 0.14;
+    } else if (matId == MAT_EMBER) {
+        return mix(vec3(1.0, 0.27, 0.035), vec3(1.0, 0.88, 0.21), facing * facing + 0.07 * sin(6.0 * uTime));
+    } else if (matId == MAT_ASH) {
+        base = mix(vec3(0.76, 0.65, 0.52), bounce, 0.33);
+        gloss = 0.0;
+    }
+#elif ARTIFACT_ID == 2
+    vec3 cp = p + vec3(0.0, 0.018, 0.0);
+    vec2 q = vec2(abs(cp.x), cp.y);
+    vec3 orange = mix(vec3(0.98, 0.484, 0.089), tint, 0.15);
+    vec3 cocoa = mix(vec3(0.27, 0.114, 0.043), ink, 0.23);
+    if (matId == MAT_PORCELAIN) {
+        float calico = length(q - vec2(0.322, 0.661)) - 0.255;
+        calico = min(calico, length(q - vec2(0.398, -0.298)) - 0.133);
+        base = mix(cream, cp.x < 0.0 ? orange : cocoa, 1.0 - smoothstep(-0.004, 0.004, calico));
+        if (cp.z > 0.13 && cp.y > 0.1) {
+            vec2 eye = q - vec2(0.144, 0.31);
+            float blush = length((eye + vec2(-0.076, 0.071)) * vec2(0.58, 1.0));
+            base = mix(base, rose, 0.52 * (1.0 - smoothstep(0.012, 0.059, blush)));
+            float eyeLine = abs(eye.y - 0.019 + 5.4 * eye.x * eye.x);
+            float face = max(eyeLine - 0.014, abs(eye.x) - 0.063);
+            vec2 smile = q - vec2(0.047, 0.253);
+            face = min(face, max(abs(length(smile) - 0.049) - 0.008, smile.y + 0.009));
+            vec2 whisker = q - vec2(0.307, 0.265);
+            float wh = abs(whisker.y - clamp(floor(whisker.y / 0.048 + 0.5), -1.0, 1.0)
+                            * (0.048 + whisker.x * 0.165));
+            face = min(face, max(wh - 0.005, abs(whisker.x) - 0.079));
+            base = mix(base, ink, 1.0 - smoothstep(-0.0025, 0.0025, face));
+            float nose = length((q - vec2(0.0, 0.255)) * vec2(0.72, 1.0));
+            base = mix(base, rose, 1.0 - smoothstep(0.016, 0.022, nose));
+            gloss *= smoothstep(0.0, 0.012, face);
+        }
+    }
+    if (matId == MAT_PAW || (matId == MAT_PORCELAIN && cp.y < -0.47 && cp.z > 0.25)) {
+        vec2 pad = q - vec2(0.23, -0.558);
+        if (matId == MAT_PAW) {
+            if (cp.x < 0.0) {
+                vec3 moving = cp - vec3(-0.315, -0.19, 0.112);
+                moving.yz = rot2(wave) * moving.yz;
+                pad = moving.xy + vec2(0.124, -0.448);
+            } else {
+                pad = rot2(-0.69) * (cp.xy - vec2(0.231, -0.174));
+            }
+        }
+        pad.x = abs(pad.x) - 0.022;
+        float toe = max(abs(abs(pad.x) - 0.022) - 0.006, abs(pad.y) - 0.034);
+        base = mix(base, rose, 1.0 - smoothstep(-0.002, 0.002, toe));
+    }
+    if (matId == MAT_BELL || matId == MAT_COIN) {
+        vec2 coin = rot2(-0.23) * (cp.xy - vec2(0.056, -0.307));
+        float engraving = min(abs(length(coin * vec2(1.0, 0.79)) - 0.145) - 0.004,
+                              abs(abs(coin.x) + abs(coin.y) - 0.073) - 0.008);
+        engraving = min(engraving, max(abs(abs(coin.y) - 0.116) - 0.005, abs(coin.x) - 0.052));
+        if (matId == MAT_BELL) {
+            vec2 bell = cp.xy - vec2(bellOffset, -0.012);
+            engraving = min(abs(bell.y - 0.009) - 0.004, length(bell + vec2(0.0, 0.021)) - 0.012);
+        }
+        metal = 1.0;
+        gold *= mix(0.33, 1.0, smoothstep(-0.002, 0.002, engraving));
+    }
+#elif ARTIFACT_ID == 3
+    if (matId == MAT_IRIS) {
+        vec2 iris = p.xy - vec2(0.0, 0.046);
+        base = mix(ink, sapphire, smoothstep(0.035, 0.042, length(iris)));
+        base += 0.74 * (1.0 - smoothstep(0.010, 0.015, length(iris - vec2(-0.025, 0.029))));
+        gloss = 0.9;
+    } else if (matId == MAT_PORCELAIN) {
+        vec2 q = vec2(abs(p.x), p.y);
+        float petal = length(vec2(q.x, (q.y - 0.043) * 1.46));
+        float angle = atan(max(q.x, 0.00001), q.y - 0.043);
+        float rays = 0.204 + 0.047 * pow(abs(cos(angle * 4.0)), 4.0);
+        metal = (1.0 - smoothstep(rays, rays + 0.006, petal)) * smoothstep(0.172, 0.182, petal);
+        vec2 flower = q - (q.x > 0.312 ? vec2(0.37, 0.157) : q.x > 0.11 ? vec2(0.213, 0.462) : vec2(0.0, 0.543));
+        float size = 0.047 + 0.009 * cos(atan(flower.x, flower.y) * 5.0);
+        vec3 paint = q.x > 0.11 && q.x < 0.312 ? sapphire : rose;
+        base = mix(base, paint, 1.0 - smoothstep(size - 0.004, size, length(flower)));
+        if (length(flower) < 0.016) metal = 1.0;
+        if (q.x + abs(q.y - 0.377) * 0.63 < 0.039) base = sapphire;
+    } else if (matId == MAT_ROSE && p.y < -0.48) {
+        vec2 q = rot2(swing + 0.043 * sin(2.0 * uTime)) * (p.xy + vec2(0.0, 0.275));
+        q.y += 0.332;
+        if (length(q) < 0.037 + 0.009 * cos(atan(q.x, q.y) * 5.0)) base = cream;
+    }
+#elif ARTIFACT_ID == 4
+    if (matId == MAT_JADE) {
+        vec2 q = cloverFrame(p).xy;
+        float midrib = max(q.x - 0.005, q.y - 0.436);
+        float veins = max(abs(abs(q.y - q.x * 0.98 - 0.228) - 0.061) - 0.005, q.x - 0.112);
+        metal = (1.0 - smoothstep(-0.002, 0.003, min(midrib, veins))) * 0.86;
+        base *= 0.85 + 0.39 * q.y;
+        base += vec3(0.075, 0.13, 0.033) * smoothstep(0.04, 0.18, q.x);
+    }
+#elif ARTIFACT_ID == 5
+    if (matId == MAT_FEATHER) {
+        float i = strandIndex(p - vec3(0.0, 0.196, 0.0));
+        vec3 q = featherFrame(p - vec3(0.0, 0.196, 0.0), i);
+        float ribs = 0.5 + 0.5 * sin((q.y - abs(q.x) * 1.55) * 164.0);
+        base = mix(lilac, rose, abs(i) == 1.0 ? 0.74 : smoothstep(0.26, 0.74, -q.y) * 0.62);
+        base *= 0.95 + 0.085 * ribs;
+        metal = 0.74 * (1.0 - smoothstep(0.002, 0.006, abs(q.x)));
+        gloss = 0.32;
+    }
+#elif ARTIFACT_ID == 7
+    if (matId == MAT_GOLD) {
+        vec2 q = vec2(abs(p.x), p.y - 0.067);
+        float channel = abs(abs(length(q) - 0.476) - 0.071);
+        if (q.y < 0.248) gold *= mix(0.48, 1.0, smoothstep(0.002, 0.009, channel));
+    }
+#endif
+#endif
+
+    // Broad softbox reflection over a satin finish, with a narrow secondary strip on the brass.
+    float spec = max(dot(N, normalize(key + V)), 0.0);
+    float strip = pow(max(dot(R, normalize(vec3(0.85, 0.36, -0.38))), 0.0), 18.0);
+    vec3 diffuse = base * (bounce * mix(0.44, 0.33, uIsDark) + light * direct * 0.94 + bounce * fill * 0.32);
+    vec3 sheen = light * shadow * (0.21 * pow(spec, 14.0) + 0.36 * pow(spec, mix(80.0, 170.0, uIsDark)));
+    sheen += rim * (0.26 * strip + edge * 0.30);
+    vec3 brass = gold * (0.91 + 0.26 * R.y + 0.18 * direct) + light * (strip + 0.34 * pow(spec, 38.0));
+#if ARTIFACT_ID == 2
+    if (matId == MAT_COIN) brass *= 1.34;
+    if (matId == MAT_PORCELAIN || matId == MAT_PAW) diffuse += cream * 0.070 * (1.0 - direct);
+#endif
+    // Dark and bright reflected bands keep broad metal faces distinct from satin.
+    brass *= 0.77 + 0.19 * smoothstep(-0.18, 0.05, R.y) + 0.16 * smoothstep(0.34, 0.49, R.y);
+    vec3 col = mix(diffuse + gloss * sheen, brass, metal);
+    col += rim * edge * (0.18 + 0.24 * uIsDark + uCharge * 0.24);
+    col += mix(gold, uAccent.rgb, 0.38) * (0.08 + 0.27 * metal) * (uPulse + uCharge);
+    return clamp(col * ao * visibility, 0.0, 1.0);
+}
 void main() {
     float aspect = uResolution.x / max(1.0, uResolution.y);
     // 将 3D 舞台居中锚定于 heroCenter，确保手机与 Pad 布局完全一致
     vec2 pScreen = (vUv - uHeroCenter) * 2.0;
     pScreen.x *= aspect;
 
-    // 透视相机（略微高位俯拍，展现博物馆展台器物感）
-    float camDist = 2.85;
-    vec3 roW = vec3(0.0, 0.16, camDist);
-    vec3 target = vec3(0.0, -0.02, 0.0);
+    // All cameras fit the same clear circle inside the overlay and allow a full orbit.
+    const float bound = 0.94;
+    float elevation = 0.29;
+    float targetY = 0.0;
+    float lensScale = 0.232;
+    float floorY = -0.68;
+    float shadowWidth = 0.45;
+#if ARTIFACT_ID == 0
+    elevation = 1.04;
+    targetY = 0.175;
+    lensScale = 0.249;
+    floorY = -0.354;
+    float strike = smoothstep(0.0, 0.22, uTap) * (1.0 - smoothstep(0.22, 0.88, uTap));
+    malletFrame = rot2(mix(-0.518 + sin(uTime * 1.8) * 0.014, -0.279, strike));
+#elif ARTIFACT_ID == 1
+    elevation = 0.88;
+    floorY = -0.66;
+    lensScale = 0.246;
+#elif ARTIFACT_ID == 2
+    wave = sin(uTime * 2.4) * 0.12 + sin(uTap * 12.566) * 0.36 * (1.0 - uTap);
+    bellOffset = sin(uTime * 3.0) * 0.018 - sin(uTap * 15.7) * 0.066 * (1.0 - uTap);
+    targetY = 0.035;
+    lensScale = 0.258;
+    floorY = -0.636;
+#elif ARTIFACT_ID == 3
+    swing = sin(uTap * 12.566) * 0.18 * (1.0 - uTap);
+    shadowWidth = 0.0;
+#elif ARTIFACT_ID == 4
+    lensScale = 0.217;
+    shadowWidth = 0.24;
+#elif ARTIFACT_ID == 5
+    lensScale = 0.251;
+    shadowWidth = 0.0;
+#elif ARTIFACT_ID == 6
+    lensScale = 0.207;
+    floorY = -0.645;
+#else
+    lensScale = 0.204;
+    floorY = -0.556;
+    targetY = -0.023;
+#endif
+    vec3 roW = vec3(0.0, elevation, 3.65);
+    vec3 target = vec3(0.0, targetY, 0.0);
+    float tanHalfFov = lensScale / min(aspect, 0.54);
     vec3 fw = normalize(target - roW);
     vec3 rt = normalize(cross(fw, vec3(0.0, 1.0, 0.0)));
     vec3 up = cross(rt, fw);
-    float tanHalfFov = 0.44;
     vec3 rdW = normalize(fw + pScreen.x * tanHalfFov * rt + pScreen.y * tanHalfFov * up);
     float pixelScale = (2.0 * tanHalfFov) / max(1.0, uResolution.y);
 
-    // 1. 地面柔和接触阴影（虚拟展台 y = -0.68）
-    float floorY = -0.68;
     float shadowAlpha = 0.0;
-    if (rdW.y < -0.01) {
-        float tFloor = (floorY - roW.y) / rdW.y;
-        if (tFloor > 0.0 && tFloor < 9.0) {
-            vec3 fp = roW + rdW * tFloor;
-            float r2 = dot(fp.xz * vec2(1.15, 1.35), fp.xz * vec2(1.15, 1.35));
-            shadowAlpha = exp(-r2 * 4.5) * mix(0.18, 0.34, uIsDark);
-        }
+    if (shadowWidth > 0.0) {
+        vec2 ground = pScreen * tanHalfFov * 3.75 - vec2(0.0, floorY - targetY);
+        ground /= vec2(max(0.01, shadowWidth), 0.093);
+        shadowAlpha = exp(-dot(ground, ground) * 1.35) * mix(0.27, 0.48, uIsDark);
     }
 
-    // 2. 世界 → 器物局部空间（含悬浮呼吸、弹性压扁与 360° 拖转）
-    float breathY = sin(uTime * 2.0) * 0.022 + uCharge * 0.035;
-    float scale = 1.0 + uCharge * 0.045;
+    float breathY = 0.0;
+#if ARTIFACT_ID >= 3 && ARTIFACT_ID <= 6
+    breathY = sin(uTime * 1.8) * 0.014 + uCharge * 0.012;
+#endif
+    float scale = 1.0 + uCharge * 0.018;
     vec3 stretch = vec3(1.0 - uSquash * 0.55, 1.0 + uSquash, 1.0 - uSquash * 0.55);
 
     mat2 invPitch = rot2(-uPitch);
@@ -731,12 +828,28 @@ void main() {
     rd = normalize(rd / stretch);
 
     // 球体快速早退（未命中器物包围球时直接只输出柔和接触阴影或 discard）
+    vec3 sCol = mix(vec3(0.28, 0.24, 0.22), vec3(0.02, 0.02, 0.04), uIsDark);
+#if ARTIFACT_ID == 1
+    // Three very light plumes in object space so they follow the glowing tips on orbit.
+    for (int i = ZERO; i < 3; ++i) {
+        vec3 tip = vec3((float(i) - 1.0) * 0.125, 0.605, 0.0);
+        vec3 v = ro + rd * dot(tip - ro, rd) - tip;
+        float h = v.y;
+        if (h > 0.0 && h < 0.275) {
+            float width = 0.008 + h * 0.071;
+            float curl = h * 0.114 * sin(h * 26.0 - 2.0 * uTime + float(i));
+            float dist = length(v.xz - vec2(curl, 0.0)) / width;
+            float plume = 0.38 * exp(-dist * dist) * (1.0 - smoothstep(0.03, 0.275, h));
+            shadowAlpha = max(shadowAlpha, plume);
+            sCol = dye(uSecondary.rgb, mix(0.40, 0.83, uIsDark));
+        }
+    }
+#endif
     float b = dot(ro, rd);
-    float c = dot(ro, ro) - 1.18 * 1.18;
+    float c = dot(ro, ro) - bound * bound;
     float disc = b * b - c;
     if (disc < 0.0) {
         if (shadowAlpha > 0.005) {
-            vec3 sCol = mix(vec3(0.28, 0.24, 0.22), vec3(0.02, 0.02, 0.04), uIsDark);
             fragColor = vec4(sCol * shadowAlpha, shadowAlpha);
             return;
         }
@@ -779,7 +892,6 @@ void main() {
         coverage = escaped ? (1.0 - smoothstep(0.30, 1.35, nearest)) : (1.0 - smoothstep(3.5, 7.5, nearest));
         if (coverage < 0.02) {
             if (shadowAlpha > 0.005) {
-                vec3 sCol = mix(vec3(0.28, 0.24, 0.22), vec3(0.02, 0.02, 0.04), uIsDark);
                 fragColor = vec4(sCol * shadowAlpha, shadowAlpha);
                 return;
             }
@@ -811,7 +923,6 @@ void main() {
     vec3 shaded = shadeArtifact(localPos, N, -rdW, hit.y, ao, vis);
 
     // 与地面接触阴影做 Premultiplied Alpha 融合
-    vec3 sCol = mix(vec3(0.28, 0.24, 0.22), vec3(0.02, 0.02, 0.04), uIsDark);
     vec3 outRgb = shaded * coverage + sCol * shadowAlpha * (1.0 - coverage);
     float outA = coverage + shadowAlpha * (1.0 - coverage);
     fragColor = vec4(min(outRgb, vec3(outA)), clamp(outA, 0.0, 1.0));

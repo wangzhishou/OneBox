@@ -178,9 +178,8 @@ internal fun BlessingImmersiveForeground(
 
         // 1. 极细祈愿周期呼吸弧 & 长按蓄力祈愿环
         val center = Offset(size.width * 0.5f, size.height * 0.44f)
-        val baseRadius = min(size.width, size.height) * 0.34f
         if (ritualProgress > 0.001f || chargeProgress > 0.01f) {
-            val arcRadius = baseRadius * (1f - chargeProgress * 0.14f)
+            val arcRadius = min(size.width, size.height * 0.54f) * 0.475f
             val topLeft = Offset(center.x - arcRadius, center.y - arcRadius)
             val arcSize = Size(arcRadius * 2f, arcRadius * 2f)
 

@@ -31,12 +31,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/**
- * 精简 SVG + 柔焦圣物光龛衬底驱动的「观音」：
- * - 解决白衣在浅色模式下融进背景的问题：在观音身后铺设温润低饱和暖金光龛圆晕与极细佛光双环，
- *   配合 GLES 3.0 体积圣光束，无论浅深色都通透端庄；
- * - 点击时柔和上浮并从杨柳枝洒出晶莹甘露光珠。
- */
+/** 缩略图沿用 SVG 原色，详情页以浮雕明暗区分浅色衣饰和背景。 */
 object GuanyinArtworkRenderer : BlessingArtworkRenderer {
     override val type: BlessingType = BlessingType.GUANYIN
 
@@ -49,6 +44,7 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
     ) {
         val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_guanyin)
+        val relief = rememberSvgRelief(svgDoc, colorScheme)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -58,19 +54,14 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 0.98f, size.height * 0.64f)
+                val s = size.figureSize(useGlBackdrop)
                 val cx = size.width * 0.50f
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
                 val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val shapes = svgDoc?.buildCachedShapes(
-                    targetLeft = targetLeft,
-                    targetTop = targetTop,
-                    targetWidth = s,
-                    targetHeight = s,
-                ).orEmpty()
+                val drawFigure = cachedFigure(svgDoc, relief, targetLeft, targetTop, s)
 
                 val haloCenter = Offset(cx, targetTop + s * 0.44f)
                 val basePivot = Offset(cx, targetTop + s * 0.82f)
@@ -92,14 +83,12 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
                     val floatY = sin(idle) * s * 0.007f - tapEnv * s * 0.013f
                     val gentleScale = 1f + tapEnv * 0.032f
 
-                    // 1. 专属温润光龛背板（确保浅色模式下白衣边缘清晰端庄，不融底、无方形裁切）
-                    drawCircle(
-                        brush = robeBackplate,
-                        radius = s * 0.48f,
-                        center = haloCenter,
-                    )
-
                     if (!useGlBackdrop) {
+                        drawCircle(
+                            brush = robeBackplate,
+                            radius = s * 0.48f,
+                            center = haloCenter,
+                        )
                         drawCircle(
                             color = goldSoft.copy(alpha = (if (isDark) 0.20f else 0.24f) + tapEnv * 0.16f),
                             radius = s * (0.355f + 0.004f * sin(idle)),
@@ -118,9 +107,7 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
                     // 2. SVG 细腻观音主体
                     translate(top = floatY) {
                         scale(scale = gentleScale, pivot = basePivot) {
-                            shapes.forEach { shape ->
-                                drawPath(path = shape.path, color = shape.fillColor)
-                            }
+                            drawFigure()
                         }
                     }
 

@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -59,6 +58,7 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
     ) {
         val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_cupid)
+        val relief = rememberSvgRelief(svgDoc, colorScheme)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -68,19 +68,14 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 0.98f, size.height * 0.64f)
+                val s = size.figureSize(useGlBackdrop)
                 val cx = size.width * 0.50f
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
                 val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val shapes = svgDoc?.buildCachedShapes(
-                    targetLeft = targetLeft,
-                    targetTop = targetTop,
-                    targetWidth = s,
-                    targetHeight = s,
-                ).orEmpty()
+                val drawFigure = cachedFigure(svgDoc, relief, targetLeft, targetTop, s)
 
                 val centerPivot = Offset(cx, cy)
                 val bowTipOrigin = Offset(targetLeft + s * 0.82f, targetTop + s * 0.44f)
@@ -139,9 +134,7 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
                     translate(left = -pullFactor * s * 0.025f, top = floatY) {
                         rotate(degrees = tiltDeg, pivot = centerPivot) {
                             scale(scale = cupidScale, pivot = centerPivot) {
-                                shapes.forEach { shape ->
-                                    drawPath(path = shape.path, color = shape.fillColor)
-                                }
+                                drawFigure()
                             }
                         }
                     }

@@ -84,7 +84,7 @@ void main() {
 }
 )";
 
-// ── Pass 1: Premultiplied-Alpha 2.5D Sanctuary Atmosphere, Halo Alcove, Volumetric Rays, Curl Smoke & Ripples ──
+// ── Pass 1: Premultiplied-Alpha 2.5D Theme Glow & Touch Ripples ──
 constexpr const char* kBlessingBackdropFrag = R"(#version 300 es
 precision highp float;
 
@@ -92,21 +92,14 @@ in vec2 vUv;
 out vec4 fragColor;
 
 uniform vec2 uResolution;
-uniform float uTime;
-uniform int uArchetype;
-uniform int uPrevArchetype;
-uniform float uBlend;
 uniform vec2 uHeroCenter;
 uniform float uHeroRadius;
 uniform float uCharge;
 uniform float uPulse;
-uniform float uRitual;
 uniform float uIsDark;
 
 uniform vec4 uPrimary;
-uniform vec4 uSecondary;
 uniform vec4 uTertiary;
-uniform vec4 uSurface;
 uniform vec4 uAccent;
 uniform vec4 uRipples[4];
 
@@ -122,144 +115,17 @@ vec3 clampLuma(vec3 c, float targetL) {
     return mix(clamp(scaled, 0.0, 1.0), vec3(targetL), over * 0.55);
 }
 
-float hash12(vec2 p) {
-    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-    p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash12(i);
-    float b = hash12(i + vec2(1.0, 0.0));
-    float c = hash12(i + vec2(0.0, 1.0));
-    float d = hash12(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-float fbm3(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-    for (int i = 0; i < 3; ++i) {
-        v += a * vnoise(p);
-        p = rot * p * 2.03 + vec2(11.3, 27.1);
-        a *= 0.5;
-    }
-    return v / 0.875;
-}
-
-// Profile: (rayStrength, smokeStrength, starryStrength, haloTightness)
-vec4 archProfile(int a) {
-    if (a == 1) return vec4(1.00, 0.10, 0.12, 1.00); // SacredHalo
-    if (a == 2) return vec4(0.32, 1.00, 0.06, 0.90); // IncenseFlow
-    if (a == 3) return vec4(0.28, 0.00, 1.00, 0.95); // StarryVeil
-    return vec4(0.45, 0.16, 0.08, 1.05);             // ZenWood
-}
-
 void main() {
     float aspect = uResolution.x / max(1.0, uResolution.y);
     vec2 uv = vUv;
-    float blend = smoothstep(0.0, 1.0, uBlend);
-    vec4 prof = mix(archProfile(uPrevArchetype), archProfile(uArchetype), blend);
-
-    float rayStrength = prof.x;
-    float smokeStrength = prof.y;
-    float starryStrength = prof.z;
-    float haloTight = prof.w;
-
     vec2 delta = vec2((uv.x - uHeroCenter.x) * aspect, uv.y - uHeroCenter.y);
-    float dist = length(delta);
-    float angle = atan(delta.y, delta.x);
-    float breath = 0.5 + 0.5 * sin(uTime * 1.15);
-
-    // Harmonized palette strictly anchored to active MaterialTheme + theme accent
-    vec3 warmTone = mix(uAccent.rgb, uTertiary.rgb, 0.35);
-    vec3 coolTone = mix(uPrimary.rgb, uSecondary.rgb, 0.45);
-    vec3 haloCol = clampLuma(mix(warmTone, coolTone, starryStrength * 0.42), mix(0.66, 0.56, uIsDark));
-    vec3 rayCol  = clampLuma(mix(warmTone, vec3(1.0, 0.92, 0.72), 0.38), mix(0.76, 0.74, uIsDark));
-    vec3 rippleCol = clampLuma(mix(uAccent.rgb, uPrimary.rgb, 0.25), mix(0.56, 0.78, uIsDark));
-
-    vec3 accColor = vec3(0.0);
-    float accAlpha = 0.0;
-
-    // 1. Soft Sanctuary Halo Alcove behind the artwork:
-    // Gives white/cream artworks (Guanyin, Angel, Wishbone) clean figure-ground depth in Light mode
-    // without ever drawing a hard circle or clipped square box.
-    float haloR = uHeroRadius * (1.28 + 0.05 * breath + uPulse * 0.16 - uCharge * 0.18) * haloTight;
-    float coreAlcove = exp(-(dist * dist) / max(0.004, haloR * haloR * 0.52));
-    float outerAura = exp(-(dist * dist) / max(0.01, haloR * haloR * 2.15));
-    float alcoveAlpha = coreAlcove * mix(0.24, 0.34, uIsDark) + outerAura * mix(0.11, 0.16, uIsDark);
-    alcoveAlpha *= (1.0 + uPulse * 0.32 + uCharge * 0.38);
-
-    // In light mode, add a delicate warm-parchment / celadon contrast cushion inside the alcove
-    vec3 alcoveRgb = mix(
-        mix(haloCol, clampLuma(mix(uPrimary.rgb, warmTone, 0.55), 0.58), 0.40),
-        haloCol,
-        uIsDark
-    );
-    accColor += alcoveRgb * alcoveAlpha;
-    accAlpha += alcoveAlpha;
-
-    // 2. Subtle silk / Xuan-paper procedural micro-grain (gentle vignette, fades at edges)
-    float grain = (fbm3(uv * vec2(aspect * 5.2, 5.2) + vec2(0.0, -uTime * 0.03)) - 0.5);
-    float grainAlpha = abs(grain) * mix(0.055, 0.045, uIsDark) * (0.45 + outerAura * 0.55);
-    vec3 grainCol = grain > 0.0 ? rayCol : coolTone;
-    accColor += grainCol * grainAlpha;
-    accAlpha += grainAlpha * 0.45;
-
-    // 3. Volumetric Silk God Rays (smooth multi-frequency angular shafts, zero harsh lines)
-    if (rayStrength > 0.01) {
-        float rot = uTime * 0.09;
-        float shaft1 = pow(0.5 + 0.5 * cos(angle * 7.0 + rot), 3.0);
-        float shaft2 = pow(0.5 + 0.5 * cos(angle * 11.0 - rot * 0.72 + 1.3), 4.0);
-        float radialMask = smoothstep(haloR * 0.18, haloR * 0.75, dist)
-                         * (1.0 - smoothstep(haloR * 0.85, haloR * 2.45, dist));
-        float rays = (shaft1 * 0.62 + shaft2 * 0.38) * radialMask * rayStrength;
-        float rayAlpha = rays * (mix(0.13, 0.22, uIsDark) + uPulse * 0.16 + uCharge * 0.20);
-        accColor += rayCol * rayAlpha;
-        accAlpha += rayAlpha;
-    }
-
-    // 4. 2.5D Curl-Noise Fragrant Incense Smoke Ribbons (IncenseFlow & subtle ZenWood)
-    if (smokeStrength > 0.01) {
-        vec2 smokeUv = vec2((uv.x - uHeroCenter.x) * aspect, uv.y - (uHeroCenter.y - 0.06));
-        float verticalMask = smoothstep(-0.04, 0.12, smokeUv.y) * (1.0 - smoothstep(0.32, 0.64, smokeUv.y));
-        float rise = uTime * (0.28 + uPulse * 0.15);
-        float curl1 = fbm3(vec2(smokeUv.x * 4.5, smokeUv.y * 3.6 - rise)) - 0.5;
-        float curl2 = fbm3(vec2(smokeUv.x * 7.2 + curl1 * 1.4, smokeUv.y * 5.0 - rise * 1.25)) - 0.5;
-        float band1 = exp(-pow((smokeUv.x + curl1 * 0.14) / (0.042 + smokeUv.y * 0.16), 2.0));
-        float band2 = exp(-pow((smokeUv.x - 0.05 + curl2 * 0.12) / (0.035 + smokeUv.y * 0.14), 2.0)) * 0.72;
-        float band3 = exp(-pow((smokeUv.x + 0.05 - curl2 * 0.11) / (0.035 + smokeUv.y * 0.14), 2.0)) * 0.72;
-        float smoke = (band1 + band2 + band3) * verticalMask * smokeStrength;
-        float smokeAlpha = clamp(smoke * mix(0.17, 0.30, uIsDark) * (1.0 + uPulse * 0.32), 0.0, 0.38);
-        vec3 smokeCol = clampLuma(mix(uSurface.rgb, warmTone, 0.48), mix(0.76, 0.86, uIsDark));
-        accColor += smokeCol * smokeAlpha;
-        accAlpha += smokeAlpha;
-    }
-
-    // 5. Starry Veil soft nebula wave (for Western star-charm sanctuary themes)
-    if (starryStrength > 0.01) {
-        float neb = fbm3(vec2(uv.x * aspect * 2.4 + uTime * 0.04, uv.y * 2.4 - uTime * 0.03));
-        float nebBand = smoothstep(0.42, 0.82, neb) * (1.0 - smoothstep(haloR * 0.25, haloR * 2.5, dist) * 0.35);
-        float nebAlpha = nebBand * starryStrength * mix(0.11, 0.19, uIsDark);
-        vec3 nebCol = clampLuma(mix(coolTone, uTertiary.rgb, neb), mix(0.68, 0.56, uIsDark));
-        accColor += nebCol * nebAlpha;
-        accAlpha += nebAlpha;
-    }
-
-    // 6. Delicate Ritual Sanctuary Ring (subtle golden aura ring + hold-to-channel converging light)
-    float baseRingR = uHeroRadius * (1.08 - uCharge * 0.24);
-    float ringDist = abs(dist - baseRingR);
-    float ringWidth = mix(0.006, 0.014, uCharge);
-    float ringGlow = exp(-(ringDist * ringDist) / (ringWidth * ringWidth * 2.2));
-    float ringAlpha = ringGlow * (0.06 + uRitual * 0.07 + uPulse * 0.14 + uCharge * 0.36);
-    accColor += rayCol * ringAlpha;
-    accAlpha += ringAlpha;
-
-    // 7. 4-Slot Touch-Point Fluid Ripples (expands directly from user's fingertip!)
+    // A single low-opacity pool of reflected light. Leave the theme visible at the edges.
+    float radius = uHeroRadius * min(aspect, 0.54) * (1.0 + 0.12 * uPulse);
+    float falloff = exp(-dot(delta, delta) / max(0.00001, radius * radius));
+    float accAlpha = falloff * (mix(0.10, 0.14, uIsDark) + 0.09 * uCharge);
+    vec3 accColor = mix(uPrimary.rgb, uTertiary.rgb, 0.42) * accAlpha;
+    vec3 rippleCol = clampLuma(mix(uAccent.rgb, uPrimary.rgb, 0.75), mix(0.56, 0.78, uIsDark));
+    // 4-Slot Touch-Point Fluid Ripples (expands directly from user's fingertip!)
     for (int i = 0; i < 4; ++i) {
         vec4 rip = uRipples[i];
         if (rip.z < 0.0) continue;
@@ -270,8 +136,8 @@ void main() {
         float radius2 = max(0.0, radius1 - 0.085);
         float env = (1.0 - t) * (1.0 - t) * smoothstep(0.0, 0.06, t);
         float w = 0.014 + t * 0.026;
-        float r1 = exp(-pow((d - radius1) / w, 2.0));
-        float r2 = exp(-pow((d - radius2) / (w * 1.15), 2.0)) * 0.52;
+        float r1 = exp(-pow(abs(d - radius1) / w, 2.0));
+        float r2 = exp(-pow(abs(d - radius2) / (w * 1.15), 2.0)) * 0.52;
         float ripAlpha = (r1 + r2) * env * mix(0.32, 0.44, uIsDark) * clamp(rip.w, 0.5, 1.8);
         accColor += rippleCol * ripAlpha;
         accAlpha += ripAlpha;
@@ -348,12 +214,12 @@ void main() {
     if (vKind < 0.5) {
         // 0: Soft glowing bokeh / golden dust mote
         float blur = mix(0.45, 0.16, vDepth);
-        mask = smoothstep(1.0, blur, r) * (0.65 + 0.35 * exp(-r * r * 5.0));
+        mask = (1.0 - smoothstep(blur, 1.0, r)) * (0.65 + 0.35 * exp(-r * r * 5.0));
     } else if (vKind < 1.5) {
         // 1: Delicate tapered lotus petal SDF
         vec2 q = vec2(p.x * 1.55, p.y);
         float petal = length(q - vec2(0.0, 0.12 * (1.0 - abs(p.x))));
-        mask = smoothstep(0.92, 0.32, petal) * smoothstep(-0.95, -0.15, p.y);
+        mask = (1.0 - smoothstep(0.32, 0.92, petal)) * smoothstep(-0.95, -0.15, p.y);
     } else if (vKind < 2.5) {
         // 2: Soft four-point starlight sparkle
         float ax = abs(p.x);
@@ -398,20 +264,13 @@ bool GlBlessingRenderer::ensureInitialized() {
     glGenVertexArrays(1, &emptyVao_);
 
     bdResolutionLoc_ = glGetUniformLocation(backdropProgram_, "uResolution");
-    bdTimeLoc_ = glGetUniformLocation(backdropProgram_, "uTime");
-    bdArchetypeLoc_ = glGetUniformLocation(backdropProgram_, "uArchetype");
-    bdPrevArchetypeLoc_ = glGetUniformLocation(backdropProgram_, "uPrevArchetype");
-    bdBlendLoc_ = glGetUniformLocation(backdropProgram_, "uBlend");
     bdHeroCenterLoc_ = glGetUniformLocation(backdropProgram_, "uHeroCenter");
     bdHeroRadiusLoc_ = glGetUniformLocation(backdropProgram_, "uHeroRadius");
     bdChargeLoc_ = glGetUniformLocation(backdropProgram_, "uCharge");
     bdPulseLoc_ = glGetUniformLocation(backdropProgram_, "uPulse");
-    bdRitualLoc_ = glGetUniformLocation(backdropProgram_, "uRitual");
     bdIsDarkLoc_ = glGetUniformLocation(backdropProgram_, "uIsDark");
     bdPrimaryLoc_ = glGetUniformLocation(backdropProgram_, "uPrimary");
-    bdSecondaryLoc_ = glGetUniformLocation(backdropProgram_, "uSecondary");
     bdTertiaryLoc_ = glGetUniformLocation(backdropProgram_, "uTertiary");
-    bdSurfaceLoc_ = glGetUniformLocation(backdropProgram_, "uSurface");
     bdAccentLoc_ = glGetUniformLocation(backdropProgram_, "uAccent");
     bdRipplesLoc_ = glGetUniformLocation(backdropProgram_, "uRipples");
 
@@ -420,8 +279,6 @@ bool GlBlessingRenderer::ensureInitialized() {
     ptPrimaryLoc_ = glGetUniformLocation(particleProgram_, "uPrimary");
     ptTertiaryLoc_ = glGetUniformLocation(particleProgram_, "uTertiary");
     ptAccentLoc_ = glGetUniformLocation(particleProgram_, "uAccent");
-    ptHeroCenterLoc_ = glGetUniformLocation(particleProgram_, "uHeroCenter");
-    ptHeroRadiusLoc_ = glGetUniformLocation(particleProgram_, "uHeroRadius");
     ptDataALoc_ = glGetUniformLocation(particleProgram_, "uDataA");
     ptDataBLoc_ = glGetUniformLocation(particleProgram_, "uDataB");
 
@@ -473,6 +330,9 @@ GlBlessingRenderer::ArtifactProgram* GlBlessingRenderer::ensureArtifactProgram(i
     slot.isDarkLoc = glGetUniformLocation(slot.program, "uIsDark");
     slot.heroCenterLoc = glGetUniformLocation(slot.program, "uHeroCenter");
     slot.zeroLoc = glGetUniformLocation(slot.program, "uZero");
+    slot.primaryLoc = glGetUniformLocation(slot.program, "uPrimary");
+    slot.secondaryLoc = glGetUniformLocation(slot.program, "uSecondary");
+    slot.tertiaryLoc = glGetUniformLocation(slot.program, "uTertiary");
     slot.accentLoc = glGetUniformLocation(slot.program, "uAccent");
     return &slot;
 }
@@ -502,20 +362,13 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
     // Pass 1: Sanctuary backdrop & halo alcove (Premultiplied Alpha)
     glUseProgram(backdropProgram_);
     glUniform2f(bdResolutionLoc_, static_cast<float>(renderW), static_cast<float>(renderH));
-    glUniform1f(bdTimeLoc_, scene.time);
-    glUniform1i(bdArchetypeLoc_, scene.archetype);
-    glUniform1i(bdPrevArchetypeLoc_, scene.prevArchetype);
-    glUniform1f(bdBlendLoc_, scene.archetypeBlend);
     glUniform2f(bdHeroCenterLoc_, scene.heroCenterX, scene.heroCenterY);
     glUniform1f(bdHeroRadiusLoc_, scene.heroRadius);
     glUniform1f(bdChargeLoc_, scene.chargeLevel);
     glUniform1f(bdPulseLoc_, scene.pulseGlow);
-    glUniform1f(bdRitualLoc_, scene.ritualProgress);
     glUniform1f(bdIsDarkLoc_, scene.isDarkTheme);
     glUniform4fv(bdPrimaryLoc_, 1, scene.primaryColor.data());
-    glUniform4fv(bdSecondaryLoc_, 1, scene.secondaryColor.data());
     glUniform4fv(bdTertiaryLoc_, 1, scene.tertiaryColor.data());
-    glUniform4fv(bdSurfaceLoc_, 1, scene.surfaceColor.data());
     glUniform4fv(bdAccentLoc_, 1, scene.accentColor.data());
 
     std::array<float, Blessing3DScene::kMaxRipples * 4> rippleData{};
@@ -547,6 +400,9 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
             glUniform1f(art->isDarkLoc, scene.isDarkTheme);
             glUniform2f(art->heroCenterLoc, scene.heroCenterX, scene.heroCenterY);
             glUniform1i(art->zeroLoc, 0);
+            glUniform4fv(art->primaryLoc, 1, scene.primaryColor.data());
+            glUniform4fv(art->secondaryLoc, 1, scene.secondaryColor.data());
+            glUniform4fv(art->tertiaryLoc, 1, scene.tertiaryColor.data());
             glUniform4fv(art->accentLoc, 1, scene.accentColor.data());
             glDrawArrays(GL_TRIANGLES, 0, 3);
         }
@@ -565,23 +421,27 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
         glUniform4fv(ptPrimaryLoc_, 1, scene.primaryColor.data());
         glUniform4fv(ptTertiaryLoc_, 1, scene.tertiaryColor.data());
         glUniform4fv(ptAccentLoc_, 1, scene.accentColor.data());
-        glUniform2f(ptHeroCenterLoc_, scene.heroCenterX, scene.heroCenterY);
-        glUniform1f(ptHeroRadiusLoc_, scene.heroRadius);
 
         std::array<float, Blessing3DScene::kMaxParticles * 4> dataA{};
         std::array<float, Blessing3DScene::kMaxParticles * 4> dataB{};
+        const float aspect = static_cast<float>(renderW) / static_cast<float>(renderH);
+        const float focus = std::min(aspect, 0.54F);
         for (GLsizei i = 0; i < count; ++i) {
             const auto& p = scene.particles[static_cast<std::size_t>(i)];
             const auto idx = static_cast<std::size_t>(i) * 4;
             dataA[idx + 0] = p.x;
             dataA[idx + 1] = p.y;
             dataA[idx + 2] = p.depth;
-            dataA[idx + 3] = p.size;
+            dataA[idx + 3] = p.size * 0.5F * focus;
 
             dataB[idx + 0] = p.rotation;
             dataB[idx + 1] = p.alpha;
             dataB[idx + 2] = p.kind;
             dataB[idx + 3] = p.tintMix;
+            // Fine dust beyond the silhouette, leaving the grain and inlay unobstructed.
+            const float dx = (p.x - scene.heroCenterX) * aspect / focus;
+            const float dy = (p.y - scene.heroCenterY) / focus;
+            dataB[idx + 1] *= std::clamp((dx * dx + dy * dy - 0.18F) * 9.0F, 0.0F, 1.0F);
         }
         glUniform4fv(ptDataALoc_, count, dataA.data());
         glUniform4fv(ptDataBLoc_, count, dataB.data());

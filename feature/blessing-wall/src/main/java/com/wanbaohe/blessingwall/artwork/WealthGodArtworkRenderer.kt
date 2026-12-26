@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -60,6 +59,7 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
     ) {
         val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_wealth_god)
+        val relief = rememberSvgRelief(svgDoc, colorScheme)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -69,19 +69,14 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
 
         Box(
             modifier = modifier.drawWithCache {
-                val s = min(size.width * 0.98f, size.height * 0.64f)
+                val s = size.figureSize(useGlBackdrop)
                 val cx = size.width * 0.50f
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
                 val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val shapes = svgDoc?.buildCachedShapes(
-                    targetLeft = targetLeft,
-                    targetTop = targetTop,
-                    targetWidth = s,
-                    targetHeight = s,
-                ).orEmpty()
+                val drawFigure = cachedFigure(svgDoc, relief, targetLeft, targetTop, s)
 
                 val basePivot = Offset(cx, targetTop + s * 0.88f)
                 val ingotCenter = Offset(cx, targetTop + s * 0.65f)
@@ -107,7 +102,7 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                         if (tap > 0f) sin(tap * PI * 3.0).toFloat() * 4.8f * (1f - tap * 0.25f) else 0f
                     val floatY = sin(idle) * s * 0.008f - tapEnv * s * 0.020f
 
-                    // 1. 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛，接入 GLES 时体积佛光由 GPU 承担
+                    // 1. 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛
                     if (!useGlBackdrop) {
                         drawSanctuaryAlcove(
                             center = Offset(cx, cy),
@@ -139,9 +134,7 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                     translate(top = floatY) {
                         rotate(degrees = swayDeg, pivot = basePivot) {
                             scale(scaleX = scaleX, scaleY = scaleY, pivot = basePivot) {
-                                shapes.forEach { shape ->
-                                    drawPath(path = shape.path, color = shape.fillColor)
-                                }
+                                drawFigure()
 
                                 // 5. 点击时在元宝位置亮起暖金光晕与闪烁星芒
                                 if (tapEnv > 0.05f) {

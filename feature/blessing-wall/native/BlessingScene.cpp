@@ -201,7 +201,8 @@ void syncSceneData(const BlessingState& st, Blessing3DScene& scene) {
     scene.archetypeBlend = st.archetypeBlend;
     scene.artifactId = st.artifactId;
     scene.yawRad = st.yawRad;
-    scene.pitchRad = st.pitchRad;
+    // Each camera defines its own resting elevation. Only pass the drag offset.
+    scene.pitchRad = st.pitchRad - kDefaultPitchRad;
     scene.tapProgress = (st.tapElapsed >= 0.0F && st.tapDuration > 0.01F)
         ? std::clamp(st.tapElapsed / st.tapDuration, 0.0F, 1.0F)
         : 0.0F;

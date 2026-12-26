@@ -92,6 +92,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
@@ -1466,18 +1467,30 @@ private fun BlessingInteractiveCanvas(
             )
 
             // Layer 2a: 底层半透明大号等宽计数水印
+            // 横屏舞台的进度环下方只剩约 30% 高度，计数和留白随可用高度收缩。
+            val stageHeight = if (stageSize.height > 0) {
+                with(LocalDensity.current) { stageSize.height.toDp() }
+            } else null
             AnimatedVisibility(
                 visible = count > 0,
                 enter = fadeIn(animationSpec = tween(260)),
                 exit = fadeOut(animationSpec = tween(180)),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 84.dp, start = 16.dp, end = 16.dp),
+                    .padding(
+                        bottom = stageHeight?.let { minOf(84.dp, it * 0.10f) } ?: 84.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                    ),
             ) {
                 Text(
                     text = count.toString(),
                     color = palette.content.copy(alpha = 0.085f),
-                    fontSize = detailWatermarkFontSize(count),
+                    fontSize = detailWatermarkFontSize(count).let { preferred ->
+                        if (stageHeight == null) preferred else with(LocalDensity.current) {
+                            minOf(preferred.toDp(), stageHeight * 0.14f).toSp()
+                        }
+                    },
                     fontWeight = FontWeight.Black,
                     maxLines = 1,
                     softWrap = false,

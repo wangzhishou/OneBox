@@ -45,7 +45,7 @@ import kotlin.math.sin
 
 /**
  * 原生 Canvas 自绘「木鱼」原型：
- * - 造型：明黄蒲团（带柔和弧线缝纹）+ 栗棕色圆润木鱼（温润渐变、弧形木纹、鱼口镂空）+ 右上角木鱼锤。
+ * - 造型：栗棕色圆润木鱼（温润渐变、弧形木纹、鱼口镂空）+ 右上角木鱼锤。
  * - 交互：待机轻柔微浮；敲击时木鱼锤快速下挥击中、木鱼弹性压扁回弹（Squash & Stretch）、击中点扩散金色音波光环。
  */
 object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
@@ -70,7 +70,7 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
             modifier = modifier.drawWithCache {
                 val s = min(size.width * 0.98f, size.height * 0.62f)
                 val cx = size.width * 0.47f
-                val cy = size.height * 0.44f
+                val cy = size.height * 0.51f
                 val isDark = colorScheme.surface.luminance() < 0.5f
 
                 val shadowColor = if (isDark) {
@@ -78,13 +78,6 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                 } else {
                     Color(0xFF8C6239).copy(alpha = 0.18f)
                 }
-                val cushionBrush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFFFFCA4F), Color(0xFFF3A728), Color(0xFFDF8E1B)),
-                    startY = cy + s * 0.08f,
-                    endY = cy + s * 0.27f,
-                )
-                val cushionStitchColor = Color(0xFFD07C14).copy(alpha = 0.52f)
-
                 val bodyPath = buildWoodenFishBodyPath(s)
                 val slitPath = buildWoodenFishSlitPath(s)
                 val bodyBrush = Brush.radialGradient(
@@ -113,10 +106,8 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                 )
 
                 val grainStroke = Stroke(width = (s * 0.006f).coerceAtLeast(1.2f), cap = StrokeCap.Round)
-                val stitchStroke = Stroke(width = (s * 0.008f).coerceAtLeast(1.5f), cap = StrokeCap.Round)
                 val ringStroke = Stroke(width = (s * 0.010f).coerceAtLeast(2f))
                 val grainPaths = buildWoodGrainPaths(s)
-                val cushionSeams = buildCushionSeamPaths(s)
 
                 onDrawBehind {
                     val idle = sampler.idlePhase
@@ -156,25 +147,14 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
 
                     // 1. 底部柔和投影
                     val shadowW = s * (0.58f + impactWave * 0.04f)
-                    val shadowH = s * 0.075f
+                    val shadowH = s * 0.048f
                     drawOval(
                         color = shadowColor,
-                        topLeft = Offset(cx - shadowW * 0.5f, cy + s * 0.215f - shadowH * 0.5f),
+                        topLeft = Offset(cx - shadowW * 0.5f, cy + s * 0.192f - shadowH * 0.5f),
                         size = Size(shadowW, shadowH),
                     )
 
-                    // 2. 金黄色圆润蒲团
-                    drawCushion(
-                        cx = cx,
-                        cy = cy + s * 0.165f + impactWave * s * 0.008f,
-                        s = s,
-                        brush = cushionBrush,
-                        stitchColor = cushionStitchColor,
-                        stitchStroke = stitchStroke,
-                        seamPaths = cushionSeams,
-                    )
-
-                    // 3. 敲击扩散的金色音波光环（位于木鱼后方偏上）
+                    // 2. 敲击扩散的金色音波光环（位于木鱼后方偏上）
                     if (tap > 0.20f) {
                         val ringBase = ((tap - 0.20f) / 0.80f).coerceIn(0f, 1f)
                         val strikeOrigin = Offset(cx + s * 0.04f, cy - s * 0.12f)
@@ -192,7 +172,7 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                         }
                     }
 
-                    // 4. 木鱼本体（围绕底部中心做压扁回弹）
+                    // 3. 木鱼本体（围绕底部中心做压扁回弹）
                     val fishPivot = Offset(cx, cy + s * 0.13f)
                     translate(top = idleBobY) {
                         scale(scaleX = squashX, scaleY = squashY, pivot = fishPivot) {
@@ -234,7 +214,7 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                         }
                     }
 
-                    // 5. 木鱼锤（绕右下握柄枢纽挥击）
+                    // 4. 木鱼锤（绕右下握柄枢纽挥击）
                     val hammerPivot = Offset(cx + s * 0.36f, cy - s * 0.06f)
                     val idleHoverDeg = sin(idle * 1.2f) * 2.5f
                     val hammerDeg = 22f + idleHoverDeg - hammerStrike * 36f
@@ -255,48 +235,6 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
             },
         )
     }
-}
-
-private fun DrawScope.drawCushion(
-    cx: Float,
-    cy: Float,
-    s: Float,
-    brush: Brush,
-    stitchColor: Color,
-    stitchStroke: Stroke,
-    seamPaths: List<Path>,
-) {
-    val w = s * 0.56f
-    val h = s * 0.165f
-    drawOval(
-        brush = brush,
-        topLeft = Offset(cx - w * 0.5f, cy - h * 0.5f),
-        size = Size(w, h),
-    )
-    translate(left = cx, top = cy) {
-        seamPaths.forEach { seam ->
-            drawPath(seam, color = stitchColor, style = stitchStroke)
-        }
-    }
-}
-
-private fun buildCushionSeamPaths(s: Float): List<Path> {
-    val w = s * 0.56f
-    val h = s * 0.165f
-    return listOf(
-        Path().apply {
-            moveTo(-w * 0.45f, h * 0.05f)
-            quadraticTo(0f, h * 0.38f, w * 0.45f, h * 0.05f)
-        },
-        Path().apply {
-            moveTo(-w * 0.17f, -h * 0.32f)
-            quadraticTo(-w * 0.21f, h * 0.10f, -w * 0.16f, h * 0.46f)
-        },
-        Path().apply {
-            moveTo(w * 0.18f, -h * 0.32f)
-            quadraticTo(w * 0.22f, h * 0.10f, w * 0.17f, h * 0.46f)
-        },
-    )
 }
 
 private fun DrawScope.drawWoodenFishHammer(
