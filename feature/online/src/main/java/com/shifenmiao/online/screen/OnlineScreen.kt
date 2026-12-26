@@ -35,6 +35,8 @@ import com.shifenmiao.online.component.ItemListComponent
 import com.shifenmiao.online.component.PlaygroundComponent
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 
+import kotlinx.coroutines.launch
+
 @Composable
 fun HomeContent(
     itemListComponent: ItemListComponent,
@@ -42,6 +44,8 @@ fun HomeContent(
     onAiCreate: () -> Unit = {},
     initialTab: HomeTabKey? = null,
     dailyTabContent: (@Composable () -> Unit)? = null,
+    favoritesTabContent: (@Composable (isActive: Boolean, onExploreTools: () -> Unit) -> Unit)? = null,
+    recentTabContent: (@Composable (isActive: Boolean) -> Unit)? = null,
     selectTabRequest: Pair<Int, HomeTabKey>? = null,
     onActiveTabSupportsDensityChange: (Boolean) -> Unit = {},
 ) {
@@ -53,8 +57,10 @@ fun HomeContent(
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(pagerState.currentPage) {
-        val page = pagerState.currentPage
-        onActiveTabSupportsDensityChange(homeTabs.getOrNull(page)?.kind is HomeTabKind.ListByType)
+        val kind = homeTabs.getOrNull(pagerState.currentPage)?.kind
+        onActiveTabSupportsDensityChange(
+            kind is HomeTabKind.ListByType || kind is HomeTabKind.Favorites
+        )
     }
 
     LaunchedEffect(selectTabRequest) {
@@ -79,10 +85,19 @@ fun HomeContent(
         verticalAlignment = androidx.compose.ui.Alignment.Top,
         modifier = Modifier.fillMaxSize(),
         state = pagerState,
-        // 默认 Pager 会预合成相邻页面；这里只合成当前可见的 6 个分类之一。
+        // 默认 Pager 会预合成相邻页面；这里只合成当前可见的 8 个分类之一。
         beyondViewportPageCount = 0,
     ) { index ->
+        val isPageActive = pagerState.currentPage == index
         when (val kind = homeTabs[index].kind) {
+            HomeTabKind.Favorites -> {
+                favoritesTabContent?.invoke(isPageActive) {
+                    val toolsIdx = homeTabs.indexOfFirst { it.key == HomeTabKey.APP }
+                    if (toolsIdx >= 0) {
+                        coroutineScope.launch { pagerState.animateScrollToPage(toolsIdx) }
+                    }
+                }
+            }
             HomeTabKind.Text -> {
                 if (dailyTabContent != null) {
                     dailyTabContent()
@@ -94,6 +109,9 @@ fun HomeContent(
                         onAiCreate = onAiCreate,
                     )
                 }
+            }
+            HomeTabKind.Recent -> {
+                recentTabContent?.invoke(isPageActive)
             }
             is HomeTabKind.ListByType -> HomeCatalogScreen(
                 modifier = Modifier.fillMaxSize(),

@@ -26,9 +26,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexJustifyContent
-import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +43,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,10 +91,11 @@ import java.util.Locale
 fun BrowserHomePage(
     state: BrowserState,
     isWideLayout: Boolean,
+    isTabHost: Boolean = false,
     onSearchActivate: () -> Unit,
     onCycleSearchEngine: () -> Unit,
     onSiteClick: (String) -> Unit,
-    onOpenBookmarks: () -> Unit,
+    onOpenBookmarks: (initialSegment: Int) -> Unit,
     onStageTapRipple: (normX: Float, normYFromBottom: Float) -> Unit,
     onPlaySound: (BrowserSoundCue) -> Unit,
     modifier: Modifier = Modifier,
@@ -98,11 +106,32 @@ fun BrowserHomePage(
     val scheme = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val pagePad = AppTheme.dimens.pageHorizontal
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    val timeLabel = remember(locale) {
+    var clockTick by remember { mutableIntStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                clockTick += 1
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    // 对齐到下一分钟边界自动走字，停留起始页时 HH:mm 与问候语始终保持实时
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            val delayMs = (60_000L - (now % 60_000L)) + 50L
+            delay(delayMs)
+            clockTick += 1
+        }
+    }
+
+    val timeLabel = remember(locale, clockTick) {
         SimpleDateFormat("HH:mm", locale).format(Date())
     }
-    val greetingRes = remember {
+    val greetingRes = remember(clockTick) {
         when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
             in 5..11 -> R.string.browser_greeting_morning
             in 12..17 -> R.string.browser_greeting_afternoon
@@ -125,7 +154,8 @@ fun BrowserHomePage(
                         onStageTapRipple(nx, nyBottom)
                     }
                 }
-                .then(if (isWideLayout) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
+                // 顶栏已消费 statusBars；Tab 宿主态下浏览器容器全出血，由本页为悬浮底栏预留底部安全区
+                .then(if (isWideLayout) Modifier else Modifier.navigationBarsPadding())
                 .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.TopCenter,
         ) {
@@ -135,15 +165,27 @@ fun BrowserHomePage(
                     .fillMaxWidth()
                     .padding(horizontal = pagePad)
                     .padding(
-                        top = if (isWideLayout) 44.dp else 64.dp,
-                        bottom = if (isWideLayout) 48.dp else 112.dp,
+                        top = when {
+                            isWideLayout -> 36.dp
+                            isTabHost -> 32.dp
+                            else -> 44.dp
+                        },
+                        bottom = when {
+                            isWideLayout -> 40.dp
+                            isTabHost -> AppTheme.dimens.navigationHeight + 24.dp
+                            else -> 112.dp
+                        },
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // 克制的时间与氛围抬头
+                // 克制的等宽时间刻度与氛围抬头（tnum 杜绝数字抖动）
                 Text(
                     text = timeLabel,
-                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Light),
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontWeight = FontWeight.Light,
+                        fontFeatureSettings = "tnum",
+                        letterSpacing = (-0.5).sp,
+                    ),
                     color = scheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -156,7 +198,7 @@ fun BrowserHomePage(
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
-                    if (state.settings.enablePrivacyMode) {
+                    if (state.settings.enablePrivacyMode && !isTabHost) {
                         GlassSurface(
                             shape = ThemeCorners(50),
                             style = GlassStyle.Medium,
@@ -250,35 +292,36 @@ fun BrowserHomePage(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // 常用网站无框浮岛矩阵（脱离笨重大卡片嵌套，直接呼吸在光学舞台之上）
+                // 常用网站无框浮岛矩阵（等权分块排布，彻底避免 FlexBox 像素取整导致的 7+1 落单）
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val cols = when {
-                        maxWidth >= 640.dp -> 8
-                        maxWidth >= 460.dp -> 5
-                        else -> 4
-                    }
-                    val itemWidth = (maxWidth - 12.dp * (cols - 1)) / cols
-                    FlexBox(
+                    val cols = if (maxWidth >= 640.dp) 8 else 4
+                    val gap = 12.dp
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        config = {
-                            wrap(FlexWrap.Wrap)
-                            justifyContent(FlexJustifyContent.Start)
-                            columnGap(12.dp)
-                            rowGap(18.dp)
-                        },
+                        verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
-                        presetSites.forEachIndexed { idx, site ->
-                            QuickDialTile(
-                                site = site,
-                                modifier = Modifier.width(itemWidth.coerceIn(68.dp, 96.dp)),
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onPlaySound(BrowserSoundCue.TAP)
-                                    val nx = ((idx % cols) + 0.5f) / cols.toFloat()
-                                    onStageTapRipple(nx, 0.42f)
-                                    onSiteClick(site.url)
-                                },
-                            )
+                        presetSites.chunked(cols).forEachIndexed { rowIdx, rowSites ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(gap),
+                            ) {
+                                rowSites.forEachIndexed { colIdx, site ->
+                                    QuickDialTile(
+                                        site = site,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onPlaySound(BrowserSoundCue.TAP)
+                                            val nx = (colIdx + 0.5f) / cols.toFloat()
+                                            onStageTapRipple(nx, 0.42f - rowIdx * 0.08f)
+                                            onSiteClick(site.url)
+                                        },
+                                    )
+                                }
+                                repeat(cols - rowSites.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
                 }
@@ -297,9 +340,9 @@ fun BrowserHomePage(
                             onPlaySound(BrowserSoundCue.TAP)
                             onSiteClick(url)
                         },
-                        onOpenAll = {
+                        onOpenAll = { segment ->
                             onPlaySound(BrowserSoundCue.TAP)
-                            onOpenBookmarks()
+                            onOpenBookmarks(segment)
                         },
                     )
                 }
@@ -347,10 +390,14 @@ private fun RecentShortcutsStrip(
     bookmarks: List<BookmarkItem>,
     history: List<HistoryItem>,
     onOpenUrl: (String) -> Unit,
-    onOpenAll: () -> Unit,
+    onOpenAll: (initialSegment: Int) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val useBookmarks = bookmarks.isNotEmpty()
+    val hasBoth = bookmarks.isNotEmpty() && history.isNotEmpty()
+    var selectedTab by remember(bookmarks.isNotEmpty(), history.isNotEmpty()) {
+        mutableIntStateOf(if (bookmarks.isNotEmpty()) 0 else 1)
+    }
+    val showingBookmarks = if (hasBoth) selectedTab == 0 else bookmarks.isNotEmpty()
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -360,23 +407,43 @@ private fun RecentShortcutsStrip(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = if (useBookmarks) Icons.Outlined.LineBookmark else Icons.Outlined.LineHistory,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = scheme.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(
-                        if (useBookmarks) R.string.browser_bookmarks else R.string.browser_history_records
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = scheme.onSurfaceVariant,
-                )
+            if (hasBoth) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    StripSegmentPill(
+                        label = stringResource(R.string.browser_bookmarks),
+                        icon = Icons.Outlined.LineBookmark,
+                        selected = showingBookmarks,
+                        onClick = { selectedTab = 0 },
+                    )
+                    StripSegmentPill(
+                        label = stringResource(R.string.browser_history),
+                        icon = Icons.Outlined.LineHistory,
+                        selected = !showingBookmarks,
+                        onClick = { selectedTab = 1 },
+                    )
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = if (showingBookmarks) Icons.Outlined.LineBookmark else Icons.Outlined.LineHistory,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = scheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(
+                            if (showingBookmarks) R.string.browser_bookmarks else R.string.browser_history_records
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
             }
             Text(
                 text = stringResource(R.string.browser_view_all),
@@ -384,7 +451,7 @@ private fun RecentShortcutsStrip(
                 color = scheme.onPrimaryContainer,
                 modifier = Modifier
                     .clip(ThemeCorners(10.dp))
-                    .clickable(onClick = onOpenAll)
+                    .clickable { onOpenAll(if (showingBookmarks) 0 else 1) }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
@@ -395,7 +462,7 @@ private fun RecentShortcutsStrip(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (useBookmarks) {
+            if (showingBookmarks) {
                 bookmarks.forEach { item ->
                     RecentPillCard(
                         url = item.url,
@@ -414,6 +481,44 @@ private fun RecentShortcutsStrip(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun StripSegmentPill(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    GlassSurface(
+        modifier = Modifier
+            .clip(ThemeCorners(50))
+            .clickable(onClick = onClick),
+        shape = ThemeCorners(50),
+        style = if (selected) GlassStyle.Medium else GlassStyle.Thin,
+        color = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                tint = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                maxLines = 1,
+            )
         }
     }
 }

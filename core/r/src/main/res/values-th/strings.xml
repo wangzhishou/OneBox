@@ -2779,4 +2779,38 @@
     <string name="home_greeting_afternoon">ยามบ่ายแสนสงบ โฟกัสกับสิ่งสำคัญ</string>
     <string name="home_greeting_evening">ยามเย็นอบอุ่น ทบทวนเรื่องราววันนี้</string>
     <string name="home_greeting_night">ค่ำคืนเงียบสงบ AI พร้อมอยู่เคียงข้างเสมอ</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">รายการโปรดของฉัน</string>
+    <string name="my_favorites_description">เครื่องมือ เอเจนต์ พรอมต์ และเว็บไซต์ที่บันทึกไว้</string>
+    <string name="recent_activity_title">กิจกรรมล่าสุด</string>
+    <string name="recent_activity_description">เปิดต่ออย่างรวดเร็วและไทม์ไลน์กิจกรรม</string>
+    <string name="hub_favorites_scope_created">ที่ฉันสร้าง</string>
+    <string name="hub_favorites_sort_recent">ล่าสุด</string>
+    <string name="hub_favorites_sort_usage">ใช้บ่อย</string>
+    <string name="hub_favorites_pinned_section">ปักหมุด</string>
+    <string name="hub_favorites_collection_section">คอลเลกชัน</string>
+    <string name="hub_favorites_removed_toast">นำ "%1$s" ออกแล้ว</string>
+    <string name="hub_action_undo">เลิกทำ</string>
+    <string name="hub_favorites_search_hint">ค้นหารายการโปรด…</string>
+    <string name="hub_favorites_empty_title">ยังไม่มีรายการโปรด</string>
+    <string name="hub_favorites_empty_subtitle">บันทึกรายการโปรดสำหรับเครื่องมือ เอเจนต์ พรอมต์ และเว็บไซต์ที่ใช้บ่อย</string>
+    <string name="hub_favorites_empty_created">ยังไม่มีรายการที่สร้าง</string>
+    <string name="hub_favorites_empty_created_sub">พรอมต์ เอเจนต์ บันทึก และบุ๊กมาร์กที่คุณสร้างจะแสดงที่นี่</string>
+    <string name="hub_favorites_empty_search">ไม่พบรายการโปรดที่ตรงกัน</string>
+    <string name="hub_favorites_empty_search_sub">ลองใช้คำค้นอื่นหรือเปลี่ยนหมวดหมู่</string>
+    <string name="hub_favorites_explore_action">ดูเครื่องมือ</string>
+    <string name="hub_recent_quick_resume_title">เปิดล่าสุด</string>
+    <string name="hub_recent_timeline_title">ไทม์ไลน์กิจกรรม</string>
+    <string name="hub_recent_filter_domain">หมวดหมู่</string>
+    <string name="hub_recent_group_ai">AI และแชท</string>
+    <string name="hub_recent_group_creation">สร้างสรรค์และเอกสาร</string>
+    <string name="hub_recent_group_notes">บันทึกและโฟกัส</string>
+    <string name="hub_recent_group_life">ชีวิตประจำวัน</string>
+    <string name="hub_recent_group_play">เกมกระดาน</string>
+    <string name="hub_recent_search_hint">ค้นหากิจกรรมล่าสุด…</string>
+    <string name="hub_recent_empty_subtitle">ประวัติการแก้ไข แชท บันทึก และการส่งออกของคุณจะรวมอยู่ที่นี่</string>
+    <string name="hub_recent_empty_filtered">ไม่มีกิจกรรมในหมวดหมู่นี้</string>
+    <string name="hub_recent_empty_filtered_sub">เปลี่ยนหมวดหมู่หรือล้างคำค้นเพื่อดูทั้งหมด</string>
+    <string name="hub_favorites_scope_other">อื่นๆ</string>
 </resources>

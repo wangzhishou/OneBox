@@ -2824,4 +2824,38 @@
     <string name="home_greeting_afternoon">Спокійний полудень, тримайте фокус</string>
     <string name="home_greeting_evening">Ніжний вечір, підсумуйте день</string>
     <string name="home_greeting_night">Тиха ніч, ШІ завжди поруч</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">Моє обране</string>
+    <string name="my_favorites_description">Збережені інструменти, агенти, промпти та сайти</string>
+    <string name="recent_activity_title">Нещодавнє</string>
+    <string name="recent_activity_description">Швидке повернення та стрічка подій</string>
+    <string name="hub_favorites_scope_created">Створені</string>
+    <string name="hub_favorites_sort_recent">Недавні</string>
+    <string name="hub_favorites_sort_usage">Часті</string>
+    <string name="hub_favorites_pinned_section">Закріплено</string>
+    <string name="hub_favorites_collection_section">Колекція</string>
+    <string name="hub_favorites_removed_toast">Прибрано «%1$s»</string>
+    <string name="hub_action_undo">Скасувати</string>
+    <string name="hub_favorites_search_hint">Пошук в обраному…</string>
+    <string name="hub_favorites_empty_title">В обраному ще порожньо</string>
+    <string name="hub_favorites_empty_subtitle">Додавайте улюблені інструменти, агентів, промпти та сайти для миттєвого доступу.</string>
+    <string name="hub_favorites_empty_created">Ще нічого не створено</string>
+    <string name="hub_favorites_empty_created_sub">Створені вами промпти, агенти, нотатки та закладки з\'являться тут.</string>
+    <string name="hub_favorites_empty_search">Нічого не знайдено</string>
+    <string name="hub_favorites_empty_search_sub">Спробуйте інший запит або категорію.</string>
+    <string name="hub_favorites_explore_action">До інструментів</string>
+    <string name="hub_recent_quick_resume_title">Нещодавно відкриті</string>
+    <string name="hub_recent_timeline_title">Стрічка активності</string>
+    <string name="hub_recent_filter_domain">Категорія</string>
+    <string name="hub_recent_group_ai">ШІ та чат</string>
+    <string name="hub_recent_group_creation">Творчість і доки</string>
+    <string name="hub_recent_group_notes">Нотатки й фокус</string>
+    <string name="hub_recent_group_life">Повсякденне</string>
+    <string name="hub_recent_group_play">Ігри</string>
+    <string name="hub_recent_search_hint">Пошук за активністю…</string>
+    <string name="hub_recent_empty_subtitle">Ваші правки, чати, нотатки та експорти сформують тут впорядковану стрічку.</string>
+    <string name="hub_recent_empty_filtered">У цій категорії немає записів</string>
+    <string name="hub_recent_empty_filtered_sub">Оберіть іншу категорію або очистіть пошук.</string>
+    <string name="hub_favorites_scope_other">Інше</string>
 </resources>

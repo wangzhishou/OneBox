@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">पहले</string>
     <string name="browser_visit_url">पते पर जाएँ</string>
     <string name="browser_search_with_engine">%1$s से खोजें</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">इस पृष्ठ के बारे में AI से पूछें</string>
+    <string name="browser_ask_ai_prompt_prefix">कृपया इस वेब पेज का सारांश दें और इसे समझाएं:</string>
 </resources>

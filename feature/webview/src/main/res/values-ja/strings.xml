@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">以前</string>
     <string name="browser_visit_url">URLを開く</string>
     <string name="browser_search_with_engine">%1$s で検索</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">このページについてAIに質問</string>
+    <string name="browser_ask_ai_prompt_prefix">このウェブページの内容を要約して解説してください：</string>
 </resources>

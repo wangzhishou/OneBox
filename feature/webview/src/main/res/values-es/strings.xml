@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">Anteriores</string>
     <string name="browser_visit_url">Ir a la dirección</string>
     <string name="browser_search_with_engine">Buscar con %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Preguntar a la IA sobre esta página</string>
+    <string name="browser_ask_ai_prompt_prefix">Resume y explica esta página web:</string>
 </resources>

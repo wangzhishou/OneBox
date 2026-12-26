@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -94,12 +95,14 @@ fun BrowserBookmarksPage(
     component: BrowserComponent,
     isWideLayout: Boolean = false,
     compactSidebar: Boolean = false,
+    initialSegment: Int = 0,
+    isTabHost: Boolean = false,
     onNavigateFinished: () -> Unit = { component.selectPage(BrowserState.BrowserPage.Home) },
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsState()
     val scheme = MaterialTheme.colorScheme
-    var selectedSegment by remember { mutableIntStateOf(0) }
+    var selectedSegment by remember(initialSegment) { mutableIntStateOf(initialSegment.coerceIn(0, 1)) }
     var showFolderManager by remember { mutableStateOf(false) }
     val showClearHistoryDialog = remember { mutableStateOf(false) }
     val filterState = rememberTextFieldState()
@@ -109,14 +112,22 @@ fun BrowserBookmarksPage(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .then(if (compactSidebar || isWideLayout) Modifier else Modifier.statusBarsPadding()),
+            .then(if (isTabHost && !isWideLayout && !compactSidebar) Modifier.navigationBarsPadding() else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
             modifier = Modifier
                 .widthIn(max = if (compactSidebar) 360.dp else 760.dp)
                 .fillMaxSize()
-                .padding(horizontal = pagePad, vertical = 12.dp),
+                .padding(horizontal = pagePad)
+                .padding(
+                    top = 12.dp,
+                    bottom = if (isTabHost && !isWideLayout && !compactSidebar) {
+                        AppTheme.dimens.navigationHeight + 12.dp
+                    } else {
+                        12.dp
+                    },
+                ),
         ) {
             if (!compactSidebar) {
                 Row(

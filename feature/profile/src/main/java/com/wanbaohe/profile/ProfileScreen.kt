@@ -28,15 +28,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -76,7 +77,9 @@ import com.wanbaohe.base.ui.ConfirmDialog
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.components.Avatar
 import com.shifenmiao.common.logic.AppComponent
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMedal
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNotifications
 import com.shifenmiao.common.ui.BaseScreen
@@ -96,10 +99,13 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.notification.di.NotificationEntryPoint
@@ -107,14 +113,24 @@ import com.wanbaohe.profile.components.InvitationCodeAction
 import com.wanbaohe.profile.components.ProfileActionLabel
 import com.wanbaohe.profile.model.ProfileSetting
 import com.wanbaohe.profile.screen.vipLevelList
+import com.wanbaohe.profile.service.ProfileAssetStatsService
 import com.wanbaohe.profile.settingItem.ProfileGroup
 import com.wanbaohe.profile.settingItem.ProfileSettingItem
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.launch
 import java.io.File
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineProfile
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface ProfileAssetStatsEntryPoint {
+    fun assetStatsService(): ProfileAssetStatsService
+}
 
 @Composable
 fun ProfileScreen(
@@ -229,9 +245,12 @@ fun ProfileContent(
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing))
         }
 
-        // 2. Stats cards
+        // 2. Stats & Personal Assets Bento (adapts to Columns / Grid / Capsule)
         item(key = "stats_row", contentType = "stats") {
-            ProfileStatsRow(onNavigate = onNavigate)
+            ProfileStatsRow(
+                listStyle = listStyle,
+                onNavigate = onNavigate,
+            )
         }
 
         // 3. Setting groups with section headers
@@ -472,12 +491,37 @@ private fun MessageCenterAction(compact: Boolean = false) {
     }
 }
 
+private data class ProfileAssetEntry(
+    val id: String,
+    val value: String,
+    val label: String,
+    val icon: ImageVector,
+    val themeIndex: Int,
+    val hint: String? = null,
+    val onClick: () -> Unit,
+)
+
 @Composable
 private fun ProfileStatsRow(
-    onNavigate: (Screen) -> Unit
+    listStyle: ItemListStyle,
+    onNavigate: (Screen) -> Unit,
 ) {
+    val context = LocalComponentActivity.current
     val loginState = LocalLoginState.current
     val settingsState = LocalSettingsState.current
+
+    val assetStatsService = remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            ProfileAssetStatsEntryPoint::class.java,
+        ).assetStatsService()
+    }
+    val favoritedCount by remember(assetStatsService) {
+        assetStatsService.observeVisibleFavoritedCount()
+    }.collectAsState(initial = 0)
+    val recentCount by remember(assetStatsService) {
+        assetStatsService.observeRecentActivityCount()
+    }.collectAsState(initial = 0)
 
     // Resolve the folder URI for navigation — 转为 file:// URI 避免 SAF 权限过期
     val folderUri: Uri? = remember(settingsState.saveFolderUri) {
@@ -506,43 +550,200 @@ private fun ProfileStatsRow(
         }
     }
 
-    val pointsPalette = TonalCardPaletteDefaults.forIndex(0)
-    val filesPalette = TonalCardPaletteDefaults.forIndex(1)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap)
-    ) {
-        GlassCard(
+    val assets = listOf(
+        ProfileAssetEntry(
+            id = "points",
+            value = StringUtils.formatNumber(loginState.points),
+            label = stringResource(R.string.profile_stats_points),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal,
+            themeIndex = 0,
+            hint = stringResource(R.string.profile_stats_points_earn_hint),
             onClick = { onNavigate(Screen.BuyCoffee()) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            style = TonalCardPaletteDefaults.containerStyle,
-            colors = tintedGlassCardColors(pointsPalette.containerColor)
-        ) {
-            ProfileStatSummary(
-                value = StringUtils.formatNumber(loginState.points),
-                label = stringResource(R.string.profile_stats_points),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal,
-                iconTint = pointsPalette.iconContentColor,
-                hint = stringResource(R.string.profile_stats_points_earn_hint),
-            )
+        ),
+        ProfileAssetEntry(
+            id = "files",
+            value = StringUtils.formatNumber(fileCount),
+            label = stringResource(R.string.profile_stats_files),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
+            themeIndex = 1,
+            onClick = { onNavigate(Screen.FileBrowser(folderUri)) },
+        ),
+        ProfileAssetEntry(
+            id = "favorites",
+            value = StringUtils.formatNumber(favoritedCount),
+            label = stringResource(R.string.my_favorites_title),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
+            themeIndex = 2,
+            onClick = { onNavigate(Screen.Favorites()) },
+        ),
+        ProfileAssetEntry(
+            id = "recent",
+            value = StringUtils.formatNumber(recentCount),
+            label = stringResource(R.string.recent_activity_title),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
+            themeIndex = 3,
+            onClick = { onNavigate(Screen.RecentActivity()) },
+        ),
+    )
+
+    // 随全局展示风格（多列 / 网格 / 胶囊）丝滑变形，与下方设置分组保持完全一致的排版秩序
+    when (listStyle) {
+        ItemListStyle.Columns -> {
+            val gap = AppTheme.dimens.contentGap
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val wideRow = maxWidth >= 680.dp
+                if (wideRow) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                    ) {
+                        assets.forEach { asset ->
+                            ProfileBentoAssetCard(
+                                entry = asset,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(gap),
+                    ) {
+                        assets.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(gap),
+                            ) {
+                                pair.forEach { asset ->
+                                    ProfileBentoAssetCard(
+                                        entry = asset,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
-        GlassCard(
-            onClick = { onNavigate(Screen.FileBrowser(folderUri)) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            style = TonalCardPaletteDefaults.containerStyle,
-            colors = tintedGlassCardColors(filesPalette.containerColor)
-        ) {
-            ProfileStatSummary(
-                value = StringUtils.formatNumber(fileCount),
-                label = stringResource(R.string.profile_stats_files),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
-                iconTint = filesPalette.iconContentColor,
-            )
+        ItemListStyle.Grid -> {
+            CompactItemGroup(count = assets.size) { index, cell ->
+                val asset = assets[index]
+                val palette = TonalCardPaletteDefaults.forIndex(asset.themeIndex)
+                Column(
+                    modifier = cell
+                        .clip(MaterialTheme.shapes.large)
+                        .glassBackground(
+                            shape = MaterialTheme.shapes.large,
+                            style = GlassStyle.Thin,
+                            color = palette.containerColor,
+                            borderWidth = 0.dp,
+                        )
+                        .clickable(onClick = asset.onClick)
+                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) {
+                        OneBoxThemedIconBadge(
+                            icon = asset.icon,
+                            themeIndex = asset.themeIndex,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = asset.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.titleColor,
+                        textAlign = TextAlign.Center,
+                        minLines = 2,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = asset.value,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        color = palette.supportingContentColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
+
+        ItemListStyle.Capsule -> {
+            CompactItemGroup(count = assets.size) { index, cell ->
+                val asset = assets[index]
+                val palette = TonalCardPaletteDefaults.forIndex(asset.themeIndex)
+                Row(
+                    modifier = cell
+                        .heightIn(min = 48.dp)
+                        .clip(OneBoxDesignSystem.pillShape)
+                        .glassBackground(
+                            shape = OneBoxDesignSystem.pillShape,
+                            style = GlassStyle.Regular,
+                            color = palette.containerColor,
+                            borderWidth = 0.dp,
+                        )
+                        .clickable(onClick = asset.onClick)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = asset.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = palette.iconContentColor,
+                    )
+                    Text(
+                        text = asset.label,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.titleColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = asset.value,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        color = palette.iconContentColor,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .glassBackground(
+                                shape = ThemeCorners(50),
+                                style = GlassStyle.Medium,
+                                color = palette.iconContainerColor,
+                                borderWidth = 0.dp,
+                            )
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileBentoAssetCard(
+    entry: ProfileAssetEntry,
+    modifier: Modifier = Modifier,
+) {
+    val palette = TonalCardPaletteDefaults.forIndex(entry.themeIndex)
+    GlassCard(
+        onClick = entry.onClick,
+        modifier = modifier.heightIn(min = 104.dp),
+        style = TonalCardPaletteDefaults.containerStyle,
+        colors = tintedGlassCardColors(palette.containerColor),
+    ) {
+        ProfileStatSummary(
+            value = entry.value,
+            label = entry.label,
+            icon = entry.icon,
+            iconTint = palette.iconContentColor,
+            hint = entry.hint,
+        )
     }
 }
 
@@ -580,26 +781,33 @@ private fun ProfileStatSummary(
         Spacer(Modifier.height(8.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.headlineMediumEmphasized.copy(
+                fontFeatureSettings = "tnum",
+            ),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
             Text(
-                text = label.uppercase(java.util.Locale.getDefault()),
-                modifier = Modifier.alignByBaseline(),
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
+                text = label,
+                modifier = if (hint != null) Modifier.weight(1f, fill = false) else Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             if (hint != null) {
                 Text(
                     text = hint,
-                    modifier = Modifier.weight(1f).alignByBaseline(),
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

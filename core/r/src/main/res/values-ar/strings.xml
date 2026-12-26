@@ -2950,4 +2950,38 @@
     <string name="home_greeting_afternoon">ظهيرة هادئة، حافظ على تركيزك</string>
     <string name="home_greeting_evening">مساء لطيف لمراجعة إنجازات اليوم</string>
     <string name="home_greeting_night">ليل ساكن، المساعد الذكي معك دائماً</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">مفضلاتي</string>
+    <string name="my_favorites_description">الأدوات والوكلاء والأوامر والمواقع المحفوظة</string>
+    <string name="recent_activity_title">النشاط الأخير</string>
+    <string name="recent_activity_description">الاستئناف السريع والخط الزمني للنشاط</string>
+    <string name="hub_favorites_scope_created">من إنشائي</string>
+    <string name="hub_favorites_sort_recent">الأحدث</string>
+    <string name="hub_favorites_sort_usage">الأكثر استخداماً</string>
+    <string name="hub_favorites_pinned_section">المثبتة</string>
+    <string name="hub_favorites_collection_section">المجموعة</string>
+    <string name="hub_favorites_removed_toast">تمت إزالة "%1$s"</string>
+    <string name="hub_action_undo">تراجع</string>
+    <string name="hub_favorites_search_hint">تصفية المفضلة…</string>
+    <string name="hub_favorites_empty_title">لا توجد عناصر محفوظة بعد</string>
+    <string name="hub_favorites_empty_subtitle">احفظ أدواتك ووكلاءك وأوامرك ومواقعك المفضلة للوصول الفوري.</string>
+    <string name="hub_favorites_empty_created">لم تنشئ أي عناصر بعد</string>
+    <string name="hub_favorites_empty_created_sub">ستظهر أوامرك ووكلاؤك وملاحظاتك وإشاراتك المرجعية هنا.</string>
+    <string name="hub_favorites_empty_search">لا توجد مفضلات مطابقة</string>
+    <string name="hub_favorites_empty_search_sub">جرّب كلمة مفتاحية أخرى أو بدّل الفئة.</string>
+    <string name="hub_favorites_explore_action">استكشف الأدوات</string>
+    <string name="hub_recent_quick_resume_title">فُتحت مؤخراً</string>
+    <string name="hub_recent_timeline_title">الخط الزمني</string>
+    <string name="hub_recent_filter_domain">الفئة</string>
+    <string name="hub_recent_group_ai">الذكاء والدردشة</string>
+    <string name="hub_recent_group_creation">الإبداع والمستندات</string>
+    <string name="hub_recent_group_notes">الملاحظات والتركيز</string>
+    <string name="hub_recent_group_life">الحياة اليومية</string>
+    <string name="hub_recent_group_play">الألعاب</string>
+    <string name="hub_recent_search_hint">ابحث في النشاط الأخير…</string>
+    <string name="hub_recent_empty_subtitle">ستشكّل تعديلاتك ومحادثاتك وملاحظاتك وتصديراتك خطاً زمنياً هادئاً هنا.</string>
+    <string name="hub_recent_empty_filtered">لا يوجد نشاط في هذه الفئة</string>
+    <string name="hub_recent_empty_filtered_sub">بدّل الفئة أو امسح البحث لعرض جميع السجلات.</string>
+    <string name="hub_favorites_scope_other">أخرى</string>
 </resources>

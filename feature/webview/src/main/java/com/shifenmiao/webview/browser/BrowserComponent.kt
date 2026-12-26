@@ -27,6 +27,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.getOrCreate
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
+import com.arkivanov.essenty.lifecycle.doOnStop
 import com.shifenmiao.base.utils.ImageUtils
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.database.data_draft.DataDraftHelper
@@ -72,6 +73,7 @@ import java.util.UUID
 class BrowserComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
+    @Assisted val hostMode: BrowserHostMode = BrowserHostMode.STANDALONE,
     @Assisted val initialUrl: String = "",
     @Assisted val bookmarkItemId: Int = 0,
     @Assisted val initialLocalUri: Uri? = null,
@@ -110,7 +112,7 @@ class BrowserComponent @AssistedInject internal constructor(
 
     private val _state = MutableStateFlow(
         BrowserState(
-            tabs = repository.loadTabs(),
+            tabs = if (hostMode == BrowserHostMode.TAB) repository.loadTabs() else emptyList(),
             history = repository.loadHistory(),
             settings = repository.loadSettings(),
         )
@@ -134,10 +136,14 @@ class BrowserComponent @AssistedInject internal constructor(
         observeBookmarkChanges()
         automationService.attach(this)
         soundEngine.setEnabled(_state.value.settings.enableSoundEffects)
-        // 生命周期 STARTED = 页面重新可见：从编辑页返回时按最新数据重载收藏
+        // 生命周期 STARTED = 页面重新可见：同步最新历史/设置；从编辑页返回时按最新数据重载收藏
         componentContext.lifecycle.doOnStart {
             soundEngine.setActive(true)
+            syncSharedBrowserPrefs()
             onResumed()
+        }
+        componentContext.lifecycle.doOnStop {
+            soundEngine.setActive(false)
         }
         componentContext.lifecycle.doOnDestroy {
             automationService.detach()
@@ -148,6 +154,77 @@ class BrowserComponent @AssistedInject internal constructor(
             soundEngine.release()
             stageController.close()
         }
+    }
+
+    /** 跨 TAB / STANDALONE 双宿实例保持历史与设置同步，避免一处修改另一处滞后。 */
+    private fun syncSharedBrowserPrefs() {
+        val latestSettings = repository.loadSettings()
+        val latestHistory = repository.loadHistory()
+        soundEngine.setEnabled(latestSettings.enableSoundEffects)
+        _state.update { s ->
+            if (s.settings == latestSettings && s.history == latestHistory) s
+            else s.copy(settings = latestSettings, history = latestHistory)
+        }
+        applyNavigatorSettings()
+    }
+
+    /**
+     * 为 Pad 横屏右侧 AI 助手提取当前网页上下文并拼装带明确指令的提示词。
+     * - 阅读模式已提取过正文时直接复用；
+     * - 普通浏览态自动通过 WebView JS 抓取主正文摘录（最多 1,200 字），确保 AI 能读到真实内容而非空标题+链接。
+     */
+    fun extractPageContextForAi(
+        instructionPrefix: String,
+        onReady: (String?) -> Unit,
+    ) {
+        val s = _state.value
+        if (s.isHomePage) {
+            onReady(null)
+            return
+        }
+        val title = s.currentTitle.ifBlank { s.currentUrl.extractDisplayHost() }
+        val url = s.currentUrl
+        val cachedSnippet = s.readerArticle?.blocks
+            ?.mapNotNull { block -> block.text.trim().takeIf { it.isNotEmpty() } }
+            ?.take(8)
+            ?.joinToString("\n")
+            ?.take(1200)
+            ?.takeIf { it.isNotBlank() }
+
+        fun assemble(snippet: String?): String = buildString {
+            append(instructionPrefix.trim())
+            append("\n")
+            append(title)
+            if (url.isNotBlank() && !url.startsWith(SNAPSHOT_URL_PREFIX)) {
+                append("\n")
+                append(url)
+            }
+            if (!snippet.isNullOrBlank()) {
+                append("\n\n")
+                append(snippet)
+            }
+        }
+
+        if (cachedSnippet != null) {
+            onReady(assemble(cachedSnippet))
+            return
+        }
+
+        navigator.evaluateJavascript(PAGE_EXCERPT_SCRIPT) { raw ->
+            val extracted = decodeJsStringLiteral(raw)
+                ?.replace(Regex("\\s+"), " ")
+                ?.trim()
+                ?.take(1200)
+                ?.takeIf { it.isNotBlank() }
+            onReady(assemble(extracted))
+        }
+    }
+
+    private fun decodeJsStringLiteral(raw: String?): String? {
+        if (raw.isNullOrBlank() || raw == "null" || raw == "undefined") return null
+        return runCatching {
+            org.json.JSONTokener(raw).nextValue()?.toString()
+        }.getOrNull() ?: raw.trim('"')
     }
 
     /**
@@ -1000,7 +1077,10 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     private fun persistTabs() {
-        repository.saveTabs(_state.value.tabs)
+        // 仅常驻浏览器 Tab 持久化多标签会话；独立推入（外部链接/书签快照）隔离为内存会话，避免覆写常驻标签。
+        if (hostMode == BrowserHostMode.TAB) {
+            repository.saveTabs(_state.value.tabs)
+        }
     }
 
     private fun uuid(): String = UUID.randomUUID().toString()
@@ -1042,6 +1122,7 @@ class BrowserComponent @AssistedInject internal constructor(
         operator fun invoke(
             componentContext: ComponentContext,
             onGoBack: () -> Unit,
+            hostMode: BrowserHostMode = BrowserHostMode.STANDALONE,
             initialUrl: String = "",
             bookmarkItemId: Int = 0,
             initialLocalUri: Uri? = null,
@@ -1053,6 +1134,9 @@ class BrowserComponent @AssistedInject internal constructor(
     companion object {
         /** 无 url 的纯快照收藏展示用的伪地址（仅用于列表/标签标题，不参与网络请求）。 */
         const val SNAPSHOT_URL_PREFIX = "onebox:snapshot/"
+
+        private const val PAGE_EXCERPT_SCRIPT =
+            "(function(){try{var el=document.querySelector('article,main,[role=\"main\"]')||document.body;return el&&el.innerText?el.innerText.slice(0,1800):'';}catch(e){return '';}})()"
 
         fun isWebUrl(url: String): Boolean =
             url.startsWith("http://") || url.startsWith("https://")

@@ -115,6 +115,7 @@ import kotlin.math.roundToInt
 fun BrowserTabsPage(
     component: BrowserComponent,
     isWideLayout: Boolean,
+    isTabHost: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsState()
@@ -135,9 +136,7 @@ fun BrowserTabsPage(
 
     SoundEffectOnInteraction(enabled = false) {
         Box(
-            modifier = modifier
-                .fillMaxSize()
-                .then(if (isWideLayout) Modifier else Modifier.statusBarsPadding()),
+            modifier = modifier.fillMaxSize(),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // 顶栏：标题 + 右对齐 FlexBox 操作组
@@ -251,6 +250,7 @@ fun BrowserTabsPage(
                             thumbnailRevision = state.thumbnailRevision,
                             component = component,
                             isWideLayout = isWideLayout,
+                            isTabHost = isTabHost,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -265,7 +265,11 @@ fun BrowserTabsPage(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(horizontal = pagePad, vertical = 16.dp),
+                    .padding(
+                        start = pagePad,
+                        end = pagePad,
+                        bottom = if (isTabHost && !isWideLayout) AppTheme.dimens.navigationHeight + 16.dp else 16.dp,
+                    ),
             ) {
                 val closed = state.lastClosedTab
                 if (closed != null) {
@@ -591,6 +595,7 @@ private fun TabThumbnailGrid(
     thumbnailRevision: Long,
     component: BrowserComponent,
     isWideLayout: Boolean,
+    isTabHost: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val pagePad = AppTheme.dimens.pageHorizontal
@@ -608,7 +613,11 @@ private fun TabThumbnailGrid(
             start = pagePad,
             end = pagePad,
             top = 4.dp,
-            bottom = 96.dp,
+            bottom = when {
+                isWideLayout -> 24.dp
+                isTabHost -> AppTheme.dimens.navigationHeight + 36.dp
+                else -> 96.dp
+            },
         ),
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),

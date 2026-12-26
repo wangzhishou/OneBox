@@ -147,4 +147,8 @@
     <string name="browser_history_earlier">更早</string>
     <string name="browser_visit_url">直接访问网址</string>
     <string name="browser_search_with_engine">使用 %1$s 搜索</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">问 AI 解读此页</string>
+    <string name="browser_ask_ai_prompt_prefix">请总结并解读以下网页内容：</string>
 </resources>

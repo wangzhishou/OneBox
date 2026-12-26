@@ -132,4 +132,8 @@
     <string name="browser_history_earlier">Trước đó</string>
     <string name="browser_visit_url">Truy cập địa chỉ</string>
     <string name="browser_search_with_engine">Tìm bằng %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Hỏi AI về trang này</string>
+    <string name="browser_ask_ai_prompt_prefix">Hãy tóm tắt và giải thích trang web này:</string>
 </resources>

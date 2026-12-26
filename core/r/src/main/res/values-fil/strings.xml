@@ -2888,4 +2888,38 @@
     <string name="home_greeting_afternoon">Payapang hapon, panatilihin ang pokus</string>
     <string name="home_greeting_evening">Banayad na gabi, balikan ang araw na ito</string>
     <string name="home_greeting_night">Payapang gabi, laging nariyan ang AI</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">Mga Paborito Ko</string>
+    <string name="my_favorites_description">Mga naka-save na tool, agent, prompt, at website</string>
+    <string name="recent_activity_title">Kamakailang Aktibidad</string>
+    <string name="recent_activity_description">Mabilis na pagbabalik at timeline ng aktibidad</string>
+    <string name="hub_favorites_scope_created">Ginawa Ko</string>
+    <string name="hub_favorites_sort_recent">Kamakailan</string>
+    <string name="hub_favorites_sort_usage">Madalas</string>
+    <string name="hub_favorites_pinned_section">Naka-pin</string>
+    <string name="hub_favorites_collection_section">Koleksyon</string>
+    <string name="hub_favorites_removed_toast">Inalis ang "%1$s"</string>
+    <string name="hub_action_undo">I-undo</string>
+    <string name="hub_favorites_search_hint">Hanapin sa paborito…</string>
+    <string name="hub_favorites_empty_title">Wala pang naka-save</string>
+    <string name="hub_favorites_empty_subtitle">I-save ang paborito mong tool, agent, prompt, at website para mabilis buksan.</string>
+    <string name="hub_favorites_empty_created">Wala pang nagagawa</string>
+    <string name="hub_favorites_empty_created_sub">Lalabas dito ang sarili mong prompt, agent, tala, at bookmark.</string>
+    <string name="hub_favorites_empty_search">Walang tugmang paborito</string>
+    <string name="hub_favorites_empty_search_sub">Subukan ang ibang salita o palitan ang kategorya.</string>
+    <string name="hub_favorites_explore_action">Tingnan ang Mga Tool</string>
+    <string name="hub_recent_quick_resume_title">Kamakailang Binuksan</string>
+    <string name="hub_recent_timeline_title">Timeline ng Aktibidad</string>
+    <string name="hub_recent_filter_domain">Kategorya</string>
+    <string name="hub_recent_group_ai">AI at Chat</string>
+    <string name="hub_recent_group_creation">Likha at Docs</string>
+    <string name="hub_recent_group_notes">Tala at Pokus</string>
+    <string name="hub_recent_group_life">Araw-araw</string>
+    <string name="hub_recent_group_play">Mga Laro</string>
+    <string name="hub_recent_search_hint">Hanapin sa aktibidad…</string>
+    <string name="hub_recent_empty_subtitle">Dito malalagay ang timeline ng iyong edit, chat, tala, at export.</string>
+    <string name="hub_recent_empty_filtered">Walang aktibidad sa kategoryang ito</string>
+    <string name="hub_recent_empty_filtered_sub">Palitan ang kategorya o burahin ang paghahanap.</string>
+    <string name="hub_favorites_scope_other">Iba pa</string>
 </resources>

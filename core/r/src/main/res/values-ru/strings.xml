@@ -2922,4 +2922,38 @@
     <string name="home_greeting_afternoon">Спокойный день, сохраняйте фокус</string>
     <string name="home_greeting_evening">Мягкий вечер, подведите итоги дня</string>
     <string name="home_greeting_night">Тихая ночь, ИИ всегда рядом</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">Избранное</string>
+    <string name="my_favorites_description">Сохранённые инструменты, агенты, промпты и сайты</string>
+    <string name="recent_activity_title">Недавнее</string>
+    <string name="recent_activity_description">Быстрый возврат и лента действий</string>
+    <string name="hub_favorites_scope_created">Созданные</string>
+    <string name="hub_favorites_sort_recent">Недавние</string>
+    <string name="hub_favorites_sort_usage">Частые</string>
+    <string name="hub_favorites_pinned_section">Закреплено</string>
+    <string name="hub_favorites_collection_section">Коллекция</string>
+    <string name="hub_favorites_removed_toast">Удалено «%1$s»</string>
+    <string name="hub_action_undo">Отменить</string>
+    <string name="hub_favorites_search_hint">Поиск в избранном…</string>
+    <string name="hub_favorites_empty_title">Избранное пока пусто</string>
+    <string name="hub_favorites_empty_subtitle">Добавляйте любимые инструменты, агентов, промпты и сайты для быстрого доступа.</string>
+    <string name="hub_favorites_empty_created">Пока ничего не создано</string>
+    <string name="hub_favorites_empty_created_sub">Созданные вами промпты, агенты, заметки и закладки появятся здесь.</string>
+    <string name="hub_favorites_empty_search">Ничего не найдено</string>
+    <string name="hub_favorites_empty_search_sub">Попробуйте другой запрос или категорию.</string>
+    <string name="hub_favorites_explore_action">К инструментам</string>
+    <string name="hub_recent_quick_resume_title">Недавно открытые</string>
+    <string name="hub_recent_timeline_title">Лента активности</string>
+    <string name="hub_recent_filter_domain">Категория</string>
+    <string name="hub_recent_group_ai">ИИ и чат</string>
+    <string name="hub_recent_group_creation">Творчество и доки</string>
+    <string name="hub_recent_group_notes">Заметки и фокус</string>
+    <string name="hub_recent_group_life">Повседневное</string>
+    <string name="hub_recent_group_play">Игры</string>
+    <string name="hub_recent_search_hint">Поиск по активности…</string>
+    <string name="hub_recent_empty_subtitle">Здесь будут собраны ваши правки, чаты, заметки и экспорты.</string>
+    <string name="hub_recent_empty_filtered">В этой категории нет записей</string>
+    <string name="hub_recent_empty_filtered_sub">Выберите другую категорию или очистите поиск.</string>
+    <string name="hub_favorites_scope_other">Другое</string>
 </resources>

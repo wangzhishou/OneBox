@@ -62,6 +62,7 @@ import com.shifenmiao.online.component.NoteItemComponent
 import com.shifenmiao.search.logic.SearchComponent
 import com.shifenmiao.webview.WebViewComponent
 import com.shifenmiao.webview.browser.BrowserComponent
+import com.shifenmiao.webview.browser.BrowserHostMode
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -152,8 +153,6 @@ import com.wanbaohe.altitude.component.AltitudeComponent
 import com.wanbaohe.noisemeter.component.NoiseMeterComponent
 import com.wanbaohe.ocr.component.OnDeviceOcrComponent
 import com.wanbaohe.translator.component.TranslatorComponent
-import com.wanbaohe.app.component.ActivityLogComponent
-import com.wanbaohe.app.component.FavoriteComponent
 import com.wanbaohe.blog.logic.BlogComponent
 import com.wanbaohe.blog.logic.CreateFeedbackComponent
 import com.wanbaohe.bookkeeping.router.screenLogic.BookkeepingRouterComponent
@@ -240,6 +239,9 @@ class ChildProvider @Inject constructor(
             is Screen.Settings -> Screen.Profile()
 
             Screen.Main, Screen.App -> Screen.NewApp()
+
+            // Online：旧「发现」Tab 已下线，由一级「浏览器」Tab 接替
+            is Screen.Online -> Screen.BrowserTab
 
             // Filter：独立滤镜制作页已整合进图片创作（MarkupLayers），直达滤镜 Tab
             is Screen.Filter -> Screen.MarkupLayers(
@@ -744,18 +746,41 @@ class ChildProvider @Inject constructor(
                 dailyHubComponentProvider = {
                     homeFactories.dailyHubFactoryHolder.get().factory(componentContext)
                 },
+                favoritesHubComponentProvider = {
+                    homeFactories.favoritesHubFactoryHolder.get().factory(componentContext)
+                },
+                recentHubComponentProvider = {
+                    homeFactories.recentHubFactoryHolder.get().factory(componentContext)
+                },
                 initialTab = config.initialTab,
             )
         }
 
-        is Screen.Online -> NavigationChild.Online(
-            activityLogComponent = homeFactories.activityLogComponentFactory(
-                componentContext = componentContext
+        Screen.BrowserTab -> NavigationChild.WebBrowser(
+            lifeFactories.get().browserComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
+                hostMode = BrowserHostMode.TAB,
+                onEditBookmark = { _, draftId ->
+                    navigateTo(Screen.CreateHtml(draftId = draftId))
+                },
+            )
+        )
+
+        is Screen.Favorites -> NavigationChild.Favorites(
+            component = homeFactories.favoritesHubFactoryHolder.get().factory(
+                componentContext = componentContext,
+                initialScopeSlug = config.initialScope,
             ),
-            favoriteComponent = homeFactories.favoriteComponentFactory(
-                componentContext = componentContext
+            onGoBack = ::navigateBack,
+        )
+
+        is Screen.RecentActivity -> NavigationChild.RecentActivity(
+            component = homeFactories.recentHubFactoryHolder.get().factory(
+                componentContext = componentContext,
+                initialGroupSlug = config.initialGroup,
             ),
-            appComponent = appComponent
+            onGoBack = ::navigateBack,
         )
 
         is Screen.Profile -> NavigationChild.Profile(
@@ -1763,6 +1788,7 @@ class ChildProvider @Inject constructor(
             lifeFactories.get().browserComponentFactory(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack,
+                hostMode = BrowserHostMode.STANDALONE,
                 initialUrl = config.url,
                 bookmarkItemId = config.bookmarkItemId,
                 initialLocalUri = config.localUri,

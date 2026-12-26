@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">이전</string>
     <string name="browser_visit_url">주소로 이동</string>
     <string name="browser_search_with_engine">%1$s에서 검색</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">이 페이지에 대해 AI에게 묻기</string>
+    <string name="browser_ask_ai_prompt_prefix">이 웹페이지의 내용을 요약하고 설명해 주세요:</string>
 </resources>

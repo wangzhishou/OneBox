@@ -235,7 +235,10 @@ fun BrowserBottomBar(
 fun BrowserMoreSheet(
     visible: Boolean,
     state: BrowserState,
+    isTabHost: Boolean = false,
     onDismiss: () -> Unit,
+    onGoForward: () -> Unit = {},
+    onGoHome: () -> Unit = {},
     onToggleReader: () -> Unit,
     onToggleDarkWeb: () -> Unit,
     onToggleDesktop: () -> Unit,
@@ -322,6 +325,26 @@ fun BrowserMoreSheet(
                     borderWidth = 0.dp,
                 ) {
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                        if (isTabHost) {
+                            if (state.canGoForward) {
+                                SheetActionRow(
+                                    icon = Icons.Outlined.LineArrowForwardIos,
+                                    label = stringResource(R.string.browser_forward),
+                                    onClick = {
+                                        onDismiss()
+                                        onGoForward()
+                                    },
+                                )
+                            }
+                            SheetActionRow(
+                                icon = Icons.Outlined.LineLocHome,
+                                label = stringResource(R.string.browser_home),
+                                onClick = {
+                                    onDismiss()
+                                    onGoHome()
+                                },
+                            )
+                        }
                         if (state.isBookmarkViewer && state.viewingBookmark?.hasSnapshot == true) {
                             SheetActionRow(
                                 icon = Icons.Outlined.LineTravelExplore,

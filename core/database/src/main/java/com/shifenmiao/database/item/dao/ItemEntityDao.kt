@@ -1035,14 +1035,14 @@ interface ItemEntityDao {
     )
     fun getRecommendedItems(): Flow<List<ItemWithCategoriesAndStats>>
 
-    /** 收藏：join item_user_state 取 is_favorited=1 */
+    /** 收藏：join item_user_state 取 is_favorited=1（置顶优先） */
     @Transaction
     @Query(
         """
-        SELECT * FROM item
+        SELECT item.* FROM item
         INNER JOIN item_user_state s ON s.item_id = item.id
         WHERE s.is_favorited = 1
-        ORDER BY s.updated_at DESC, item.id ASC
+        ORDER BY COALESCE(s.is_pinned, 0) DESC, COALESCE(s.pinned_at, 0) DESC, s.updated_at DESC, item.id ASC
     """
     )
     fun getFavoritedItems(): Flow<List<ItemWithCategoriesAndStats>>

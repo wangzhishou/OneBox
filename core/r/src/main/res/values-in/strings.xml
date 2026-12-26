@@ -2877,4 +2877,38 @@
     <string name="home_greeting_afternoon">Sore yang tenang, jaga fokus Anda</string>
     <string name="home_greeting_evening">Senja lembut, refleksikan hari ini</string>
     <string name="home_greeting_night">Malam hening, AI selalu siap menemani</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">Favorit Saya</string>
+    <string name="my_favorites_description">Alat, agen, prompt, dan situs tersimpan</string>
+    <string name="recent_activity_title">Aktivitas Terbaru</string>
+    <string name="recent_activity_description">Lanjut cepat dan linimasa aktivitas</string>
+    <string name="hub_favorites_scope_created">Buatan Saya</string>
+    <string name="hub_favorites_sort_recent">Terbaru</string>
+    <string name="hub_favorites_sort_usage">Sering Dipakai</string>
+    <string name="hub_favorites_pinned_section">Disematkan</string>
+    <string name="hub_favorites_collection_section">Koleksi</string>
+    <string name="hub_favorites_removed_toast">"%1$s" dihapus dari favorit</string>
+    <string name="hub_action_undo">Urungkan</string>
+    <string name="hub_favorites_search_hint">Cari favorit…</string>
+    <string name="hub_favorites_empty_title">Belum ada favorit</string>
+    <string name="hub_favorites_empty_subtitle">Simpan alat, agen, prompt, dan situs favorit untuk akses instan.</string>
+    <string name="hub_favorites_empty_created">Belum ada yang dibuat</string>
+    <string name="hub_favorites_empty_created_sub">Prompt, agen, catatan, dan markah buatan Anda akan muncul di sini.</string>
+    <string name="hub_favorites_empty_search">Tidak ada favorit yang cocok</string>
+    <string name="hub_favorites_empty_search_sub">Coba kata kunci lain atau ganti kategori.</string>
+    <string name="hub_favorites_explore_action">Jelajahi Alat</string>
+    <string name="hub_recent_quick_resume_title">Baru Dibuka</string>
+    <string name="hub_recent_timeline_title">Linimasa Aktivitas</string>
+    <string name="hub_recent_filter_domain">Kategori</string>
+    <string name="hub_recent_group_ai">AI &amp; Obrolan</string>
+    <string name="hub_recent_group_creation">Kreasi &amp; Dokumen</string>
+    <string name="hub_recent_group_notes">Catatan &amp; Fokus</string>
+    <string name="hub_recent_group_life">Keseharian</string>
+    <string name="hub_recent_group_play">Permainan</string>
+    <string name="hub_recent_search_hint">Cari aktivitas terbaru…</string>
+    <string name="hub_recent_empty_subtitle">Suntingan, obrolan, catatan, dan ekspor Anda akan tersusun rapi di sini.</string>
+    <string name="hub_recent_empty_filtered">Tidak ada aktivitas di kategori ini</string>
+    <string name="hub_recent_empty_filtered_sub">Ganti kategori atau hapus pencarian untuk melihat semua catatan.</string>
+    <string name="hub_favorites_scope_other">Lainnya</string>
 </resources>

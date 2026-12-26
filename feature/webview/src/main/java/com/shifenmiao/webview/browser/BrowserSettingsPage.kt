@@ -84,6 +84,7 @@ import kotlin.math.roundToInt
 fun BrowserSettingsPage(
     component: BrowserComponent,
     isWideLayout: Boolean = false,
+    isTabHost: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsState()
@@ -101,11 +102,10 @@ fun BrowserSettingsPage(
         allUaEntries.find { it.id == settings.userAgentPresetId } ?: UserAgentPreset.DEFAULT
     }
 
-    // navigationBarsPadding 放在 verticalScroll 外层（严格遵循 Inset 规范）
+    // navigationBarsPadding 放在 verticalScroll 外层（Tab 宿主态为悬浮底栏预留底部滚动留白）
     Box(
         modifier = modifier
             .fillMaxSize()
-            .then(if (isWideLayout) Modifier else Modifier.statusBarsPadding())
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState()),
         contentAlignment = Alignment.TopCenter,
@@ -115,7 +115,13 @@ fun BrowserSettingsPage(
                 .widthIn(max = 840.dp)
                 .fillMaxWidth()
                 .padding(horizontal = pagePad, vertical = 14.dp)
-                .padding(bottom = 84.dp),
+                .padding(
+                    bottom = when {
+                        isWideLayout -> 28.dp
+                        isTabHost -> AppTheme.dimens.navigationHeight + 24.dp
+                        else -> 84.dp
+                    }
+                ),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Text(

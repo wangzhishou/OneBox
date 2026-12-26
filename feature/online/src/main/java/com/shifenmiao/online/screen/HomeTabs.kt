@@ -33,7 +33,9 @@ import kotlinx.coroutines.CoroutineScope
 import com.shifenmiao.core.R as CoreR
 
 sealed interface HomeTabKind {
+    data object Favorites : HomeTabKind
     data object Text : HomeTabKind
+    data object Recent : HomeTabKind
     data class ListByType(val listType: ListItemType) : HomeTabKind
     data class Blog(val blogType: Int) : HomeTabKind
 }
@@ -46,9 +48,19 @@ data class HomeTab(
 
 internal val homeTabs: List<HomeTab> = listOf(
     HomeTab(
+        key = HomeTabKey.FAVORITE,
+        titleRes = CoreR.string.favorite,
+        kind = HomeTabKind.Favorites,
+    ),
+    HomeTab(
         key = HomeTabKey.TEXT,
         titleRes = CoreR.string.daily_tab_title,
         kind = HomeTabKind.Text,
+    ),
+    HomeTab(
+        key = HomeTabKey.RECENT,
+        titleRes = CoreR.string.recent_visits,
+        kind = HomeTabKind.Recent,
     ),
     HomeTab(
         key = HomeTabKey.APP,

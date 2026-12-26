@@ -113,4 +113,8 @@
     <string name="browser_history_earlier">ก่อนหน้านี้</string>
     <string name="browser_visit_url">ไปยังที่อยู่</string>
     <string name="browser_search_with_engine">ค้นหาด้วย %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">ถาม AI เกี่ยวกับหน้านี้</string>
+    <string name="browser_ask_ai_prompt_prefix">โปรดสรุปและอธิบายหน้าเว็บนี้:</string>
 </resources>

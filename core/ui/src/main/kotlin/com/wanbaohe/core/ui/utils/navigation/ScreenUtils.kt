@@ -132,6 +132,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGrid4x4
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNoiseGeneration
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOcrDocument
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOnline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePasswordVault
@@ -430,6 +431,9 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.DailyWhisper -> "DailyWhisper"
     is Screen.ClearSpace -> "ClearSpace"
     is Screen.WebBrowser -> "WebBrowser"
+    is Screen.BrowserTab -> "BrowserTab"
+    is Screen.Favorites -> "Favorites"
+    is Screen.RecentActivity -> "RecentActivity"
     is Screen.CloudStorage -> "CloudStorage"
     is Screen.XiangqiRouter -> "XiangqiRouter"
     is Screen.GomokuRouter -> "GomokuRouter"
@@ -568,7 +572,10 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.Survive30s -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSurvive30s
     is Screen.Pinball -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePinball
     is Screen.Snake -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSnakeGame
-    is Screen.WebBrowser -> com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language
+    is Screen.WebBrowser -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTravelExplore
+    is Screen.BrowserTab -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTravelExplore
+    is Screen.Favorites -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite
+    is Screen.RecentActivity -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
     is Screen.CodeEditor -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCodeEditor
     is Screen.AIFeatureSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.RobotHappy
     is Screen.LocalModelManagement -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage
@@ -675,7 +682,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
      */
     override val tabEntries by lazy {
         listOf(
-            NewApp(), AITabChatScreen(), Online(), Profile()
+            NewApp(), AITabChatScreen(), Screen.BrowserTab, Profile()
         )
     }
 

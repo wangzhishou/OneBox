@@ -291,7 +291,7 @@ private fun OnboardingStartEntrySetting() {
         listOf(
             Screen.NewApp(),
             Screen.AITabChatScreen(),
-            Screen.Online(),
+            Screen.BrowserTab,
         )
     }
     val selectedScreenId by AppSharedStorage.startEntryScreenId.collectAsState()

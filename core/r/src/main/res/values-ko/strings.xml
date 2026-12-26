@@ -2877,4 +2877,38 @@
     <string name="home_greeting_afternoon">따스한 오후, 차분히 집중해 보세요</string>
     <string name="home_greeting_evening">포근한 저녁, 오늘의 기록을 돌아봐요</string>
     <string name="home_greeting_night">깊은 밤, AI가 언제든 함께합니다</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">내 즐겨찾기</string>
+    <string name="my_favorites_description">저장한 도구, 에이전트, 프롬프트 및 웹사이트</string>
+    <string name="recent_activity_title">최근 활동</string>
+    <string name="recent_activity_description">빠른 재개 및 활동 타임라인</string>
+    <string name="hub_favorites_scope_created">내 항목</string>
+    <string name="hub_favorites_sort_recent">최신순</string>
+    <string name="hub_favorites_sort_usage">자주 사용</string>
+    <string name="hub_favorites_pinned_section">고정됨</string>
+    <string name="hub_favorites_collection_section">컬렉션</string>
+    <string name="hub_favorites_removed_toast">"%1$s" 즐겨찾기 해제됨</string>
+    <string name="hub_action_undo">실행 취소</string>
+    <string name="hub_favorites_search_hint">즐겨찾기 검색…</string>
+    <string name="hub_favorites_empty_title">아직 저장된 항목이 없습니다</string>
+    <string name="hub_favorites_empty_subtitle">자주 쓰는 도구, 에이전트, 프롬프트, 웹사이트를 즐겨찾기해 보세요.</string>
+    <string name="hub_favorites_empty_created">직접 만든 항목이 없습니다</string>
+    <string name="hub_favorites_empty_created_sub">직접 만든 프롬프트, 에이전트, 메모와 북마크가 여기에 표시됩니다.</string>
+    <string name="hub_favorites_empty_search">일치하는 즐겨찾기가 없습니다</string>
+    <string name="hub_favorites_empty_search_sub">다른 검색어를 입력하거나 분류를 변경해 보세요.</string>
+    <string name="hub_favorites_explore_action">도구 둘러보기</string>
+    <string name="hub_recent_quick_resume_title">방금 사용한 항목</string>
+    <string name="hub_recent_timeline_title">활동 타임라인</string>
+    <string name="hub_recent_filter_domain">분류</string>
+    <string name="hub_recent_group_ai">AI · 대화</string>
+    <string name="hub_recent_group_creation">제작 · 문서</string>
+    <string name="hub_recent_group_notes">메모 · 집중</string>
+    <string name="hub_recent_group_life">일상 · 기록</string>
+    <string name="hub_recent_group_play">보드 · 놀이</string>
+    <string name="hub_recent_search_hint">최근 활동 검색…</string>
+    <string name="hub_recent_empty_subtitle">편집, 대화, 메모, 내보내기 기록이 차분한 타임라인으로 쌓입니다.</string>
+    <string name="hub_recent_empty_filtered">이 분류에 활동 기록이 없습니다</string>
+    <string name="hub_recent_empty_filtered_sub">다른 분류를 선택하거나 검색어를 지워 보세요.</string>
+    <string name="hub_favorites_scope_other">기타</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.shifenmiao.database.activity.entity.ActivityLogEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ActivityLogDao {
@@ -47,6 +48,52 @@ interface ActivityLogDao {
      */
     @Query("SELECT * FROM activity_log WHERE category = :category ORDER BY created_at DESC")
     fun pagingSourceByCategory(category: String): PagingSource<Int, ActivityLogEntity>
+
+    /**
+     * 按多分类聚合分页查询（用于「最近」页的 6 大自然视角筛选）。
+     */
+    @Query("SELECT * FROM activity_log WHERE category IN (:categories) ORDER BY created_at DESC")
+    fun pagingSourceByCategories(categories: List<String>): PagingSource<Int, ActivityLogEntity>
+
+    /**
+     * 按关键词模糊检索分页查询（标题 / 摘要 / 来源模块）。
+     */
+    @Query(
+        """
+        SELECT * FROM activity_log
+        WHERE title LIKE '%' || :query || '%'
+           OR description LIKE '%' || :query || '%'
+           OR app_title LIKE '%' || :query || '%'
+        ORDER BY created_at DESC
+        """
+    )
+    fun pagingSourceByQuery(query: String): PagingSource<Int, ActivityLogEntity>
+
+    /**
+     * 按多分类 + 关键词联合筛选分页查询。
+     */
+    @Query(
+        """
+        SELECT * FROM activity_log
+        WHERE category IN (:categories)
+          AND (
+            title LIKE '%' || :query || '%'
+            OR description LIKE '%' || :query || '%'
+            OR app_title LIKE '%' || :query || '%'
+          )
+        ORDER BY created_at DESC
+        """
+    )
+    fun pagingSourceByCategoriesAndQuery(
+        categories: List<String>,
+        query: String,
+    ): PagingSource<Int, ActivityLogEntity>
+
+    /**
+     * 响应式总条数（供个人中心 Bento 资产卡实时展示）。
+     */
+    @Query("SELECT COUNT(*) FROM activity_log")
+    fun observeCount(): Flow<Int>
 
     /**
      * 按 ID 查询单条。

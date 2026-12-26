@@ -20,7 +20,9 @@
 package com.shifenmiao.model
 
 enum class HomeTabKey(val slug: String) {
+    FAVORITE("favorite"),
     TEXT("text"),
+    RECENT("recent"),
     APP("app"),
     AGENT("agent"),
     PROMPT("prompt"),
@@ -31,8 +33,12 @@ enum class HomeTabKey(val slug: String) {
         fun fromSlug(slug: String?): HomeTabKey? {
             if (slug.isNullOrBlank()) return null
             val normalized = slug.trim().lowercase()
-            if (normalized == "daily" || normalized == "today") return TEXT
-            return entries.firstOrNull { it.slug == normalized }
+            return when (normalized) {
+                "daily", "today" -> TEXT
+                "favorites", "fav", "collection" -> FAVORITE
+                "history", "activity", "activity_log", "recent_visits" -> RECENT
+                else -> entries.firstOrNull { it.slug == normalized }
+            }
         }
     }
 }

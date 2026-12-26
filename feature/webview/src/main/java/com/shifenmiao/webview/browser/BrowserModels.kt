@@ -154,6 +154,16 @@ enum class TabViewMode {
     GRID,
 }
 
+/**
+ * 浏览器承载形态：
+ * - [TAB]：一级底栏/导航轨常驻浏览器 Tab（持久化多标签会话、零双重底栏、无退出返回箭头）；
+ * - [STANDALONE]：从工具/书签/AI/深链独立推入（独立内存会话不覆写常驻多标签，带完整独立底栏与返回）。
+ */
+enum class BrowserHostMode {
+    TAB,
+    STANDALONE,
+}
+
 @Serializable
 data class BrowserSettings(
     val searchEngineName: String = SearchEngine.GOOGLE.name,

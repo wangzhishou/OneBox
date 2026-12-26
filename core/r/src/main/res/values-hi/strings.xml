@@ -2888,4 +2888,38 @@
     <string name="home_greeting_afternoon">शांत दोपहर, अपने लक्ष्य पर ध्यान दें</string>
     <string name="home_greeting_evening">सौम्य शाम, आज की उपलब्धियाँ देखें</string>
     <string name="home_greeting_night">शांत रात, AI हमेशा आपके साथ है</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">मेरे पसंदीदा</string>
+    <string name="my_favorites_description">सहेजे गए टूल, एजेंट, प्रॉम्प्ट और वेबसाइटें</string>
+    <string name="recent_activity_title">हाल की गतिविधि</string>
+    <string name="recent_activity_description">त्वरित पुनः प्रारंभ और गतिविधि टाइमलाइन</string>
+    <string name="hub_favorites_scope_created">मेरे बनाए</string>
+    <string name="hub_favorites_sort_recent">हाल के</string>
+    <string name="hub_favorites_sort_usage">अधिक उपयोग</string>
+    <string name="hub_favorites_pinned_section">पिन किए गए</string>
+    <string name="hub_favorites_collection_section">संग्रह</string>
+    <string name="hub_favorites_removed_toast">"%1$s" हटाया गया</string>
+    <string name="hub_action_undo">पूर्ववत करें</string>
+    <string name="hub_favorites_search_hint">पसंदीदा खोजें…</string>
+    <string name="hub_favorites_empty_title">अभी कुछ सहेजा नहीं गया</string>
+    <string name="hub_favorites_empty_subtitle">त्वरित पहुँच के लिए अपने पसंदीदा टूल, एजेंट, प्रॉम्प्ट और वेबसाइटें सहेजें।</string>
+    <string name="hub_favorites_empty_created">अभी कुछ बनाया नहीं गया</string>
+    <string name="hub_favorites_empty_created_sub">आपके बनाए प्रॉम्प्ट, एजेंट, नोट्स और बुकमार्क यहाँ दिखेंगे।</string>
+    <string name="hub_favorites_empty_search">कोई मिलता-जुलता पसंदीदा नहीं</string>
+    <string name="hub_favorites_empty_search_sub">कोई अन्य कीवर्ड आज़माएँ या श्रेणी बदलें।</string>
+    <string name="hub_favorites_explore_action">टूल देखें</string>
+    <string name="hub_recent_quick_resume_title">हाल ही में खोले गए</string>
+    <string name="hub_recent_timeline_title">गतिविधि टाइमलाइन</string>
+    <string name="hub_recent_filter_domain">श्रेणी</string>
+    <string name="hub_recent_group_ai">AI और चैट</string>
+    <string name="hub_recent_group_creation">रचना और दस्तावेज़</string>
+    <string name="hub_recent_group_notes">नोट्स और फोकस</string>
+    <string name="hub_recent_group_life">दैनिक जीवन</string>
+    <string name="hub_recent_group_play">खेल और बोर्ड</string>
+    <string name="hub_recent_search_hint">हाल की गतिविधि खोजें…</string>
+    <string name="hub_recent_empty_subtitle">आपके संपादन, चैट, नोट्स और निर्यात यहाँ व्यवस्थित टाइमलाइन में दिखेंगे।</string>
+    <string name="hub_recent_empty_filtered">इस श्रेणी में कोई गतिविधि नहीं</string>
+    <string name="hub_recent_empty_filtered_sub">सभी रिकॉर्ड देखने के लिए श्रेणी बदलें या खोज साफ़ करें।</string>
+    <string name="hub_favorites_scope_other">अन्य</string>
 </resources>

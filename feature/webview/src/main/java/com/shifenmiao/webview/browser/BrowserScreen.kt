@@ -50,10 +50,13 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -84,6 +87,8 @@ import com.shifenmiao.webview.common.WebViewPool
 import com.shifenmiao.webview.common.WebViewSettings
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
+import com.wanbaohe.core.ui.atelier.LocalBrowserImmersiveChrome
+import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantSend
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
@@ -121,15 +126,20 @@ fun BrowserScreen(
 
     val widthMode = AppTheme.uiProfile.widthMode
     val isWideLayout = widthMode == AppWidthMode.Medium || widthMode == AppWidthMode.Expanded
+    val isTabHost = component.hostMode == BrowserHostMode.TAB
+    val onImmersiveChromeChange = LocalBrowserImmersiveChrome.current
+    val onSendToAssistant = LocalLandscapeAssistantSend.current
 
     val addressState = rememberTextFieldState(initialText = state.currentUrl)
     val addressFocusRequester = remember { FocusRequester() }
     var isSearchFocused by remember { mutableStateOf(false) }
     var showMoreSheet by remember { mutableStateOf(false) }
+    var bookmarksInitialSegment by remember { mutableIntStateOf(0) }
     var isSaving by remember { mutableStateOf(false) }
     var barsCollapsed by remember { mutableStateOf(false) }
-    // 进入动画落稳前不创建 WebView，见 [BROWSER_ENTER_SETTLE_MILLIS]。
-    var isWebViewReady by remember { mutableStateOf(false) }
+    val askAiPromptPrefix = stringResource(com.shifenmiao.webview.R.string.browser_ask_ai_prompt_prefix)
+    // 独立推入态等待 500ms scale 动画落稳再挂 WebView；顶层 Tab 切换无缩放动画，立即可用零延迟。
+    var isWebViewReady by remember(isTabHost) { mutableStateOf(isTabHost) }
 
     LaunchedEffect(isDarkTheme) {
         component.syncThemeDark(isDarkTheme)
@@ -140,6 +150,21 @@ fun BrowserScreen(
         if (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home || !state.settings.autoHideBarsOnScroll) {
             barsCollapsed = false
         }
+    }
+
+    // 一级 Tab 沉浸阅读联动：网页下滑收起顶栏时同步收起 App 悬浮底栏，切回起始页/子页/聚焦/离场立即恢复
+    val hideAppBottomBar = isTabHost && !isWideLayout &&
+        !state.isHomePage &&
+        state.selectedPage == BrowserState.BrowserPage.Home &&
+        !isSearchFocused &&
+        !state.findInPage.isActive &&
+        !state.isReaderModeActive &&
+        barsCollapsed
+    LaunchedEffect(hideAppBottomBar, onImmersiveChromeChange) {
+        onImmersiveChromeChange?.invoke(hideAppBottomBar)
+    }
+    DisposableEffect(onImmersiveChromeChange) {
+        onDispose { onImmersiveChromeChange?.invoke(false) }
     }
 
     val savePngLauncher = rememberFileCreator(
@@ -167,10 +192,12 @@ fun BrowserScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        delay(BROWSER_ENTER_SETTLE_MILLIS)
-        withFrameNanos { }
-        isWebViewReady = true
+    LaunchedEffect(isTabHost) {
+        if (!isTabHost) {
+            delay(BROWSER_ENTER_SETTLE_MILLIS)
+            withFrameNanos { }
+            isWebViewReady = true
+        }
     }
 
     LaunchedEffect(state.currentUrl, isSearchFocused) {
@@ -189,7 +216,7 @@ fun BrowserScreen(
         }
     }
 
-    /** 收藏查看器里顶栏返回 = 回到收藏列表；普通浏览才回退历史。 */
+    /** 收藏查看器里顶栏返回 = 回到收藏列表；Tab 宿主到头退回起始页；独立推入退回上页。 */
     val onTopBarBack: () -> Unit = {
         when {
             state.isReaderModeActive -> component.toggleReaderMode()
@@ -199,17 +226,17 @@ fun BrowserScreen(
             }
             state.isBookmarkViewer -> onGoBack()
             state.canGoBack -> component.goBack()
+            isTabHost && !state.isHomePage -> component.goHome()
             else -> onGoBack()
         }
     }
 
-    // 仅在起始页或子页（Tabs/Bookmarks/Settings）激活 OpenGL ES 3.0 舞台；
-    // 正常浏览网页时立即暂停释放 GPU，绝不与 Chromium 争抢合成带宽。
-    val isStageActive = (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home) &&
+    // 仅在 3D 标签画廊激活 OpenGL ES 3.0 舞台；起始页/书签/设置/网格标签保持 100% 透明，
+    // 让 App 主题渐变与自定义壁纸完整透出，同时实现 0% 常驻 GL GPU 占用。
+    val isStageActive = state.selectedPage == BrowserState.BrowserPage.Tabs &&
+        state.settings.tabViewMode == TabViewMode.DECK_3D &&
         !state.isReaderModeActive
-    val stageMode = if (state.selectedPage == BrowserState.BrowserPage.Tabs &&
-        state.settings.tabViewMode == TabViewMode.DECK_3D
-    ) 1f else 0f
+    val stageMode = if (isStageActive) 1f else 0f
 
     Box(
         modifier = Modifier
@@ -289,6 +316,7 @@ fun BrowserScreen(
                     focusRequester = addressFocusRequester,
                     state = state,
                     isSearchFocused = isSearchFocused,
+                    isTabHost = isTabHost,
                     onSearchFocusChange = { focused ->
                         isSearchFocused = focused
                         if (!focused) focusManager.clearFocus()
@@ -319,6 +347,13 @@ fun BrowserScreen(
                     onToggleBookmark = component::toggleBookmark,
                     onToggleSnapshot = component::toggleSnapshotView,
                     onOpenMore = { showMoreSheet = true },
+                    onAskAi = onSendToAssistant?.let { send ->
+                        {
+                            component.extractPageContextForAi(askAiPromptPrefix) { prompt ->
+                                prompt?.let(send)
+                            }
+                        }
+                    },
                 )
             } else {
                 BrowserTopBar(
@@ -327,16 +362,35 @@ fun BrowserScreen(
                     state = state,
                     isSearchFocused = isSearchFocused,
                     isCollapsed = barsCollapsed,
+                    isTabHost = isTabHost,
                     onSearchFocusChange = { focused ->
                         isSearchFocused = focused
                         if (!focused) focusManager.clearFocus()
                     },
                     onSubmit = submitAddress,
                     onGoBack = onTopBarBack,
+                    onHome = component::goHome,
                     onReload = component::reload,
                     onStop = component::stopLoading,
                     onToggleReader = component::toggleReaderMode,
                     onToggleSnapshot = component::toggleSnapshotView,
+                    onOpenTabs = {
+                        component.selectPage(
+                            if (state.selectedPage == BrowserState.BrowserPage.Tabs) {
+                                BrowserState.BrowserPage.Home
+                            } else {
+                                BrowserState.BrowserPage.Tabs
+                            }
+                        )
+                    },
+                    onOpenBookmarks = {
+                        bookmarksInitialSegment = 0
+                        component.selectPage(BrowserState.BrowserPage.Bookmarks)
+                    },
+                    onOpenMore = { showMoreSheet = true },
+                    onSwipeAdjacentTab = { delta ->
+                        component.switchAdjacentTab(delta)
+                    },
                 )
             }
 
@@ -361,6 +415,7 @@ fun BrowserScreen(
                                 component = component,
                                 isWideLayout = true,
                                 compactSidebar = true,
+                                initialSegment = bookmarksInitialSegment,
                                 onNavigateFinished = { },
                             )
                         }
@@ -375,6 +430,7 @@ fun BrowserScreen(
                         backgroundColor = backgroundColor,
                         isWebViewReady = isWebViewReady,
                         isWideLayout = isWideLayout,
+                        isTabHost = isTabHost,
                         onAddressUpdate = { url ->
                             if (!isSearchFocused && addressState.text.toString() != url) {
                                 addressState.setTextAndPlaceCursorAtEnd(url)
@@ -390,6 +446,14 @@ fun BrowserScreen(
                             try {
                                 addressFocusRequester.requestFocus()
                             } catch (_: Throwable) {
+                            }
+                        },
+                        onOpenBookmarks = { segment ->
+                            bookmarksInitialSegment = segment
+                            if (isWideLayout) {
+                                component.setPadSidebarOpen(true)
+                            } else {
+                                component.selectPage(BrowserState.BrowserPage.Bookmarks)
                             }
                         },
                     )
@@ -432,14 +496,18 @@ fun BrowserScreen(
                                         BrowserState.BrowserPage.Tabs -> BrowserTabsPage(
                                             component = component,
                                             isWideLayout = isWideLayout,
+                                            isTabHost = isTabHost,
                                         )
                                         BrowserState.BrowserPage.Bookmarks -> BrowserBookmarksPage(
                                             component = component,
                                             isWideLayout = isWideLayout,
+                                            initialSegment = bookmarksInitialSegment,
+                                            isTabHost = isTabHost,
                                         )
                                         BrowserState.BrowserPage.Settings -> BrowserSettingsPage(
                                             component = component,
                                             isWideLayout = isWideLayout,
+                                            isTabHost = isTabHost,
                                         )
                                         BrowserState.BrowserPage.Home -> Unit
                                     }
@@ -458,8 +526,8 @@ fun BrowserScreen(
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
 
-                    // 手机端底部悬浮光学胶囊坞（Pad 横屏彻底取消底栏，把垂直视口 100% 归还网页）
-                    if (!isWideLayout && !isSearchFocused && !state.findInPage.isActive && !state.isReaderModeActive) {
+                    // 手机独立推入态底部悬浮光学胶囊坞（Tab 模式零双重底栏，Pad 横屏彻底取消底栏）
+                    if (!isTabHost && !isWideLayout && !isSearchFocused && !state.findInPage.isActive && !state.isReaderModeActive) {
                         BrowserBottomBar(
                             canGoBack = state.canGoBack,
                             canGoForward = state.canGoForward,
@@ -520,7 +588,10 @@ fun BrowserScreen(
         BrowserMoreSheet(
             visible = showMoreSheet,
             state = state,
+            isTabHost = isTabHost,
             onDismiss = { showMoreSheet = false },
+            onGoForward = component::goForward,
+            onGoHome = component::goHome,
             onToggleReader = component::toggleReaderMode,
             onToggleDarkWeb = component::toggleForceDarkWeb,
             onToggleDesktop = component::toggleDesktopSite,
@@ -543,6 +614,7 @@ fun BrowserScreen(
                 component.sharePage()
             },
             onBookmarks = {
+                bookmarksInitialSegment = 0
                 if (isWideLayout) {
                     component.setPadSidebarOpen(true)
                     component.selectPage(BrowserState.BrowserPage.Home)
@@ -560,7 +632,17 @@ fun BrowserScreen(
         )
     }
 
-    BackHandler {
+    // 一级 Tab 宿主处于起始页空态时放行给 MainBackHandler，避免吞掉返回退出/栈底行为
+    val hasInternalBackConsumer = showMoreSheet ||
+        isSearchFocused ||
+        state.findInPage.isActive ||
+        state.isReaderModeActive ||
+        state.selectedPage != BrowserState.BrowserPage.Home ||
+        state.canGoBack ||
+        (isTabHost && !state.isHomePage) ||
+        !isTabHost
+
+    BackHandler(enabled = hasInternalBackConsumer) {
         when {
             showMoreSheet -> showMoreSheet = false
             isSearchFocused -> {
@@ -574,6 +656,7 @@ fun BrowserScreen(
             }
             state.isBookmarkViewer -> onGoBack()
             state.canGoBack -> component.goBack()
+            isTabHost && !state.isHomePage -> component.goHome()
             else -> onGoBack()
         }
     }
@@ -587,9 +670,11 @@ private fun BrowserWebViewContent(
     backgroundColor: Int,
     isWebViewReady: Boolean,
     isWideLayout: Boolean,
+    isTabHost: Boolean = false,
     onAddressUpdate: (String) -> Unit,
     onScrollDirectionChanged: (scrollingDown: Boolean) -> Unit,
     onSearchActivate: () -> Unit,
+    onOpenBookmarks: (initialSegment: Int) -> Unit,
 ) {
     val urlToLoad = state.currentUrl
     val isWebLayerVisible = !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home
@@ -660,6 +745,7 @@ private fun BrowserWebViewContent(
             BrowserHomePage(
                 state = state,
                 isWideLayout = isWideLayout,
+                isTabHost = isTabHost,
                 onSearchActivate = onSearchActivate,
                 onCycleSearchEngine = {
                     val engines = SearchEngine.all
@@ -668,13 +754,7 @@ private fun BrowserWebViewContent(
                     component.updateSettings(state.settings.copy(searchEngineName = next.name))
                 },
                 onSiteClick = { url -> component.loadUrl(url) },
-                onOpenBookmarks = {
-                    if (isWideLayout) {
-                        component.setPadSidebarOpen(true)
-                    } else {
-                        component.selectPage(BrowserState.BrowserPage.Bookmarks)
-                    }
-                },
+                onOpenBookmarks = onOpenBookmarks,
                 onStageTapRipple = { nx, nyBottom ->
                     BrowserStageProtocol.triggerRipple(component.stageController, nx, nyBottom, 0.9f)
                 },

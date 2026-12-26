@@ -2887,4 +2887,38 @@
     <string name="home_greeting_afternoon">穏やかな午後、じっくり取り組もう</string>
     <string name="home_greeting_evening">やさしい夕暮れ、今日の記録を振り返ろう</string>
     <string name="home_greeting_night">静かな夜、いつでもAIがそばに</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">お気に入り</string>
+    <string name="my_favorites_description">保存したツール、エージェント、プロンプト、Webサイト</string>
+    <string name="recent_activity_title">最近のアクティビティ</string>
+    <string name="recent_activity_description">よく使うツールの再開と操作タイムライン</string>
+    <string name="hub_favorites_scope_created">作成済み</string>
+    <string name="hub_favorites_sort_recent">新着順</string>
+    <string name="hub_favorites_sort_usage">よく使う順</string>
+    <string name="hub_favorites_pinned_section">ピン留め</string>
+    <string name="hub_favorites_collection_section">コレクション</string>
+    <string name="hub_favorites_removed_toast">「%1$s」をお気に入りから削除しました</string>
+    <string name="hub_action_undo">元に戻す</string>
+    <string name="hub_favorites_search_hint">お気に入りを検索…</string>
+    <string name="hub_favorites_empty_title">お気に入りはまだありません</string>
+    <string name="hub_favorites_empty_subtitle">よく使うツール、プロンプト、Webサイトをお気に入りに登録しましょう。</string>
+    <string name="hub_favorites_empty_created">作成した項目はまだありません</string>
+    <string name="hub_favorites_empty_created_sub">作成したプロンプト、エージェント、メモ、ブックマークがここに表示されます。</string>
+    <string name="hub_favorites_empty_search">一致するお気に入りがありません</string>
+    <string name="hub_favorites_empty_search_sub">別のキーワードやカテゴリをお試しください。</string>
+    <string name="hub_favorites_explore_action">ツールを見る</string>
+    <string name="hub_recent_quick_resume_title">最近開いた項目</string>
+    <string name="hub_recent_timeline_title">タイムライン</string>
+    <string name="hub_recent_filter_domain">カテゴリ</string>
+    <string name="hub_recent_group_ai">AI・チャット</string>
+    <string name="hub_recent_group_creation">制作・ドキュメント</string>
+    <string name="hub_recent_group_notes">メモ・効率</string>
+    <string name="hub_recent_group_life">暮らし・記録</string>
+    <string name="hub_recent_group_play">ボード・遊び</string>
+    <string name="hub_recent_search_hint">最近の履歴を検索…</string>
+    <string name="hub_recent_empty_subtitle">編集、チャット、メモ、書き出しの記録がここに並びます。</string>
+    <string name="hub_recent_empty_filtered">このカテゴリの履歴はありません</string>
+    <string name="hub_recent_empty_filtered_sub">カテゴリを切り替えるか検索をクリアしてください。</string>
+    <string name="hub_favorites_scope_other">その他</string>
 </resources>

@@ -3081,4 +3081,38 @@
     <string name="home_greeting_afternoon">Warm afternoon light, keep your focus</string>
     <string name="home_greeting_evening">Gentle evening, reflect on today</string>
     <string name="home_greeting_night">Serene night, AI is always here with you</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">My Favorites</string>
+    <string name="my_favorites_description">Saved tools, agents, prompts, and websites</string>
+    <string name="recent_activity_title">Recent Activity</string>
+    <string name="recent_activity_description">Quick resume and activity timeline</string>
+    <string name="hub_favorites_scope_created">Created</string>
+    <string name="hub_favorites_sort_recent">Recent</string>
+    <string name="hub_favorites_sort_usage">Frequent</string>
+    <string name="hub_favorites_pinned_section">Pinned</string>
+    <string name="hub_favorites_collection_section">Collection</string>
+    <string name="hub_favorites_removed_toast">Removed "%1$s"</string>
+    <string name="hub_action_undo">Undo</string>
+    <string name="hub_favorites_search_hint">Filter favorites…</string>
+    <string name="hub_favorites_empty_title">Nothing saved yet</string>
+    <string name="hub_favorites_empty_subtitle">Star your favorite tools, agents, prompts, and websites for instant access.</string>
+    <string name="hub_favorites_empty_created">Nothing created yet</string>
+    <string name="hub_favorites_empty_created_sub">Your custom prompts, agents, notes, and bookmarks will appear here.</string>
+    <string name="hub_favorites_empty_search">No matching favorites</string>
+    <string name="hub_favorites_empty_search_sub">Try a different keyword or switch category.</string>
+    <string name="hub_favorites_explore_action">Explore Tools</string>
+    <string name="hub_recent_quick_resume_title">Quick Resume</string>
+    <string name="hub_recent_timeline_title">Activity Timeline</string>
+    <string name="hub_recent_filter_domain">Category</string>
+    <string name="hub_recent_group_ai">AI &amp; Chat</string>
+    <string name="hub_recent_group_creation">Creation &amp; Docs</string>
+    <string name="hub_recent_group_notes">Notes &amp; Focus</string>
+    <string name="hub_recent_group_life">Daily &amp; Life</string>
+    <string name="hub_recent_group_play">Board &amp; Play</string>
+    <string name="hub_recent_search_hint">Search recent activity…</string>
+    <string name="hub_recent_empty_subtitle">Your edits, chats, notes, and exports will form a quiet timeline here.</string>
+    <string name="hub_recent_empty_filtered">No activity in this category</string>
+    <string name="hub_recent_empty_filtered_sub">Switch category or clear your search to view all records.</string>
+    <string name="hub_favorites_scope_other">Other</string>
 </resources>

@@ -147,4 +147,8 @@
     <string name="browser_history_earlier">Earlier</string>
     <string name="browser_visit_url">Visit address</string>
     <string name="browser_search_with_engine">Search with %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Ask AI about this page</string>
+    <string name="browser_ask_ai_prompt_prefix">Please summarize and explain this web page:</string>
 </resources>

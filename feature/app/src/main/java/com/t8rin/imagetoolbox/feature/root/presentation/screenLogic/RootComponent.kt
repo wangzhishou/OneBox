@@ -39,6 +39,7 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.items
+import com.arkivanov.decompose.router.stack.navigate
 import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.router.stack.pushNew
 import com.arkivanov.decompose.router.stack.pushToFront
@@ -234,7 +235,15 @@ class RootComponent @AssistedInject internal constructor(
                     )
                 }
             }
-        )
+        ).also { stackValue ->
+            // 若从旧版本状态恢复出 Screen.Online，直接将栈内配置规范化为 Screen.BrowserTab，
+            // 避免底栏状态异常或与正常 BrowserTab 并存两份 TAB 实例互相覆盖持久化标签。
+            if (stackValue.value.items.any { it.configuration is Screen.Online }) {
+                navController.navigate { stack ->
+                    stack.map { if (it is Screen.Online) Screen.BrowserTab else it }.distinct()
+                }
+            }
+        }
     }
 
     init {
@@ -313,15 +322,16 @@ class RootComponent @AssistedInject internal constructor(
     }
 
     fun navigateTo(screen: Screen) {
+        val target = if (screen is Screen.Online) Screen.BrowserTab else screen
         componentScope.launch {
             hideSelectDialog()
-            screen.simpleName.makeLog("Navigator")
-            analyticsManager.logEvent("item_click", mapOf("item_name" to screen.simpleName))
-            val containsScreen = childStack.value.items.any { it.configuration == screen }
+            target.simpleName.makeLog("Navigator")
+            analyticsManager.logEvent("item_click", mapOf("item_name" to target.simpleName))
+            val containsScreen = childStack.value.items.any { it.configuration == target }
             if (containsScreen) {
-                navController.pushToFront(screen)
+                navController.pushToFront(target)
             } else {
-                navController.pushNew(screen)
+                navController.pushNew(target)
             }
         }
     }

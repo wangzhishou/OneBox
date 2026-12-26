@@ -161,9 +161,15 @@ void main() {
         color += vec3(grain * mix(0.020, 0.028, uIsDark));
     }
 
-    // Translucent alpha lets custom wallpaper breathe when glass is enabled; full opaque richness when flat
-    float alpha = mix(1.0, mix(0.78, 0.86, uMode), uIsGlass);
-    fragColor = vec4(clamp(color, 0.0, 1.0), alpha);
+    // Keep GL backdrop fully transparent in glass mode so the user's OneBox theme/wallpaper shines through;
+    // render only delicate specular focus/ripple highlights and a soft vignette behind 3D tab cards.
+    if (uIsGlass > 0.5) {
+        vec3 auraCol = mix(col1, specTint, 0.55);
+        float auraAlpha = clamp((rippleGlow + focusRing) * 0.55 + vig * 0.35, 0.0, 0.32);
+        fragColor = vec4(clamp(auraCol, 0.0, 1.0), auraAlpha);
+    } else {
+        fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+    }
 }
 )";
 
@@ -561,6 +567,8 @@ void GlBrowserStageRenderer::draw(const BrowserStage3DScene& scene, GLuint scene
 
     glBindFramebuffer(GL_FRAMEBUFFER, sceneFramebuffer);
     glViewport(0, 0, width, height);
+    glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+    glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

@@ -45,7 +45,7 @@ object Navigation {
         get() = listOf(
             Screen.NewApp(),
             Screen.AITabChatScreen(),
-            Screen.Online(),
+            Screen.BrowserTab,
             Screen.Profile(),
         )
 
@@ -53,7 +53,7 @@ object Navigation {
         get() = listOf(
             Screen.Search(),
             Screen.NewApp(),
-            Screen.Online(),
+            Screen.BrowserTab,
             Screen.Profile(),
         )
 
@@ -61,6 +61,8 @@ object Navigation {
         val destinationId = when (currentScreen) {
             // 旧提示词路由仍保留在导航栈，但实际承载的是首页的提示词 Tab。
             is Screen.Prompt, is Screen.EditPrompt -> homeScreenId
+            // 旧「发现」路由已下线，兼容映射到一级「浏览器」Tab。
+            is Screen.Online -> Screen.BrowserTab.id
             null -> return 0
             else -> currentScreen.id
         }
@@ -95,7 +97,10 @@ object Navigation {
      */
     fun startEntryCandidateGroups(): List<Pair<Int, List<Screen>>> {
         val mainEntries = portraitTopLevelEntries
-        val mainIds = mainEntries.mapTo(HashSet()) { it.id }
+        val mainIds = mainEntries.mapTo(HashSet()) { it.id }.apply {
+            // BrowserTab 已位于主入口组，工具组里排除独立推入版 WebBrowser 避免「浏览器」出现两次
+            add(Screen.WebBrowser().id)
+        }
         val toolGroups = Screen.typedEntries
             .groupBy { it.title }
             .map { (title, groups) ->
@@ -107,8 +112,12 @@ object Navigation {
 
     /**
      * 按持久化的 Screen.id 解析启动页,找不到/未设置时回退首页。
+     * 旧版设为「发现」(id=1002) 的用户平滑迁移到一级「浏览器」Tab。
      */
     fun resolveStartEntry(preferredScreenId: Int?): Screen {
+        if (preferredScreenId == Screen.Online().id) {
+            return Screen.BrowserTab
+        }
         return preferredScreenId
             ?.let { screenId -> startEntryCandidates().firstOrNull { it.id == screenId } }
             ?: Screen.NewApp()

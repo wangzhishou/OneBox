@@ -113,4 +113,8 @@
     <string name="browser_history_earlier">Раніше</string>
     <string name="browser_visit_url">Перейти за адресою</string>
     <string name="browser_search_with_engine">Шукати в %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Запитати ШІ про цю сторінку</string>
+    <string name="browser_ask_ai_prompt_prefix">Будь ласка, підсумуйте та поясніть цю вебсторінку:</string>
 </resources>

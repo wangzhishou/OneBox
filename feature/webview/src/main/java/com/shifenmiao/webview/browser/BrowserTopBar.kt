@@ -25,6 +25,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,12 +45,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.selectAll
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,15 +63,20 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
@@ -76,12 +87,14 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilterFrames
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTab
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -101,13 +114,19 @@ fun BrowserTopBar(
     state: BrowserState,
     isSearchFocused: Boolean,
     isCollapsed: Boolean,
+    isTabHost: Boolean = false,
     onSearchFocusChange: (Boolean) -> Unit,
     onSubmit: () -> Unit,
     onGoBack: () -> Unit,
+    onHome: () -> Unit = {},
     onReload: () -> Unit,
     onStop: () -> Unit,
     onToggleReader: () -> Unit,
     onToggleSnapshot: () -> Unit,
+    onOpenTabs: () -> Unit = {},
+    onOpenBookmarks: () -> Unit = {},
+    onOpenMore: () -> Unit = {},
+    onSwipeAdjacentTab: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -119,9 +138,10 @@ fun BrowserTopBar(
         }
     }
 
-    // 起始页/子页非聚焦时只展示克制左上返回钮，让 OpenGL 舞台充分呼吸
+    // 起始页/子页非聚焦时呈极简通透眉栏，让 OpenGL 光学舞台充分呼吸
     val showMinimalChromeOnly = !isSearchFocused &&
         (state.selectedPage != BrowserState.BrowserPage.Home || state.isHomePage)
+    val isTabStartPage = isTabHost && state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home
 
     SoundEffectOnInteraction(enabled = false) {
         AnimatedVisibility(
@@ -135,31 +155,99 @@ fun BrowserTopBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(
+                            horizontal = AppTheme.dimens.pageHorizontal,
+                            vertical = 6.dp,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    GlassIconButton(
-                        onClick = onGoBack,
-                        modifier = Modifier.size(44.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineChevronLeft,
-                            contentDescription = stringResource(R.string.browser_back),
-                            modifier = Modifier.size(22.dp),
-                        )
+                    if (isTabStartPage) {
+                        // 一级 Tab 起始页：取消退出箭头，左置克制环境微标，右置标签/书签/更多轻操作组
+                        if (state.settings.enablePrivacyMode) {
+                            GlassSurface(
+                                shape = ThemeCorners(50),
+                                style = GlassStyle.Medium,
+                                color = scheme.tertiaryContainer,
+                                borderWidth = 0.dp,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineShield,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = scheme.onTertiaryContainer,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.browser_privacy_mode),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = scheme.onTertiaryContainer,
+                                    )
+                                }
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            BrowserTabCountIconButton(
+                                tabCount = state.tabs.size,
+                                selected = false,
+                                onClick = onOpenTabs,
+                            )
+                            GlassIconButton(
+                                onClick = onOpenBookmarks,
+                                modifier = Modifier.size(42.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineBookmark,
+                                    contentDescription = stringResource(R.string.browser_bookmarks_history),
+                                    modifier = Modifier.size(20.dp),
+                                    tint = scheme.onSurfaceVariant,
+                                )
+                            }
+                            GlassIconButton(
+                                onClick = onOpenMore,
+                                modifier = Modifier.size(42.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineMore,
+                                    contentDescription = stringResource(R.string.browser_more),
+                                    modifier = Modifier.size(20.dp),
+                                    tint = scheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    } else {
+                        GlassIconButton(
+                            onClick = onGoBack,
+                            modifier = Modifier.size(44.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineChevronLeft,
+                                contentDescription = stringResource(R.string.browser_back),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        if (!state.isHomePage && state.selectedPage != BrowserState.BrowserPage.Home) {
+                            Text(
+                                text = displayHost,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = scheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.size(44.dp))
                     }
-                    if (!state.isHomePage && state.selectedPage != BrowserState.BrowserPage.Home) {
-                        Text(
-                            text = displayHost,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = scheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                        )
-                    }
-                    Spacer(modifier = Modifier.size(44.dp))
                 }
             } else {
                 Column(
@@ -174,13 +262,20 @@ fun BrowserTopBar(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         if (!isSearchFocused) {
+                            val showHomeInLeftSlot = isTabHost && !state.canGoBack && !state.isHomePage
                             GlassIconButton(
-                                onClick = onGoBack,
+                                onClick = if (showHomeInLeftSlot) onHome else onGoBack,
                                 modifier = Modifier.size(42.dp),
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.LineChevronLeft,
-                                    contentDescription = stringResource(R.string.browser_back),
+                                    imageVector = if (showHomeInLeftSlot) {
+                                        Icons.Outlined.LineLocHome
+                                    } else {
+                                        Icons.Outlined.LineChevronLeft
+                                    },
+                                    contentDescription = stringResource(
+                                        if (showHomeInLeftSlot) R.string.browser_home else R.string.browser_back
+                                    ),
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
@@ -192,9 +287,14 @@ fun BrowserTopBar(
                             displayHost = displayHost,
                             state = state,
                             isSearchFocused = isSearchFocused,
+                            showInlineReload = isTabHost && !isSearchFocused && !state.isHomePage,
+                            enableSwipeTabGesture = isTabHost && !isSearchFocused && state.tabs.size > 1,
                             onSearchFocusChange = onSearchFocusChange,
                             onSubmit = onSubmit,
+                            onReload = onReload,
+                            onStop = onStop,
                             onToggleSnapshot = onToggleSnapshot,
+                            onSwipeAdjacentTab = onSwipeAdjacentTab,
                             modifier = Modifier.weight(1f),
                         )
 
@@ -208,6 +308,37 @@ fun BrowserTopBar(
                                     .clickable { onSearchFocusChange(false) }
                                     .padding(horizontal = 10.dp, vertical = 10.dp),
                             )
+                        } else if (isTabHost) {
+                            // 浏览器 Tab 网页浏览态：零双重底栏，顶栏右侧承接阅读/标签画廊/更多
+                            if (!state.isHomePage) {
+                                GlassIconButton(
+                                    onClick = onToggleReader,
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineBook,
+                                        contentDescription = stringResource(R.string.browser_reader_mode),
+                                        modifier = Modifier.size(19.dp),
+                                        tint = if (state.isReaderModeActive) scheme.primary else scheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            BrowserTabCountIconButton(
+                                tabCount = state.tabs.size,
+                                selected = state.selectedPage == BrowserState.BrowserPage.Tabs,
+                                onClick = onOpenTabs,
+                                buttonSize = 40.dp,
+                            )
+                            GlassIconButton(
+                                onClick = onOpenMore,
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineMore,
+                                    contentDescription = stringResource(R.string.browser_more),
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                         } else {
                             if (!state.isHomePage) {
                                 GlassIconButton(
@@ -242,6 +373,43 @@ fun BrowserTopBar(
     }
 }
 
+@Composable
+private fun BrowserTabCountIconButton(
+    tabCount: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    buttonSize: androidx.compose.ui.unit.Dp = 42.dp,
+) {
+    val scheme = MaterialTheme.colorScheme
+    GlassIconButton(
+        onClick = onClick,
+        modifier = Modifier.size(buttonSize),
+    ) {
+        BadgedBox(
+            badge = {
+                if (tabCount > 0) {
+                    Badge(
+                        containerColor = scheme.primaryContainer,
+                        contentColor = scheme.onPrimaryContainer,
+                    ) {
+                        Text(
+                            text = tabCount.coerceAtMost(99).toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+            },
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineTab,
+                contentDescription = stringResource(R.string.browser_tabs),
+                modifier = Modifier.size(20.dp),
+                tint = if (selected) scheme.primary else scheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /**
  * Pad 横屏一体化桌面级工作顶栏：
  * - 第一行：紧凑玻璃标签条（左侧返回 + 侧栏开关，中间可滚动胶囊标签，右侧新建 + 3D 展台入口）；
@@ -253,6 +421,7 @@ fun BrowserPadTopChrome(
     focusRequester: FocusRequester,
     state: BrowserState,
     isSearchFocused: Boolean,
+    isTabHost: Boolean = false,
     onSearchFocusChange: (Boolean) -> Unit,
     onSubmit: () -> Unit,
     onExitBrowser: () -> Unit,
@@ -269,6 +438,7 @@ fun BrowserPadTopChrome(
     onToggleBookmark: () -> Unit,
     onToggleSnapshot: () -> Unit,
     onOpenMore: () -> Unit,
+    onAskAi: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -284,7 +454,7 @@ fun BrowserPadTopChrome(
         GlassSurface(
             modifier = modifier.fillMaxWidth(),
             shape = ThemeCorners(0.dp),
-            style = GlassStyle.Regular,
+            style = if (isTabHost) GlassStyle.Thin else GlassStyle.Regular,
             color = scheme.surfaceContainer,
             borderWidth = 0.dp,
         ) {
@@ -301,15 +471,17 @@ fun BrowserPadTopChrome(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    GlassIconButton(
-                        onClick = onExitBrowser,
-                        modifier = Modifier.size(38.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineChevronLeft,
-                            contentDescription = stringResource(R.string.browser_back),
-                            modifier = Modifier.size(20.dp),
-                        )
+                    if (!isTabHost) {
+                        GlassIconButton(
+                            onClick = onExitBrowser,
+                            modifier = Modifier.size(38.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineChevronLeft,
+                                contentDescription = stringResource(R.string.browser_back),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                     GlassIconButton(
                         onClick = onToggleSidebar,
@@ -471,6 +643,19 @@ fun BrowserPadTopChrome(
                         )
                     }
 
+                    if (onAskAi != null && !state.isHomePage) {
+                        GlassIconButton(
+                            onClick = onAskAi,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineAiChat,
+                                contentDescription = stringResource(R.string.browser_ask_ai_page),
+                                modifier = Modifier.size(19.dp),
+                                tint = scheme.primary,
+                            )
+                        }
+                    }
                     GlassIconButton(
                         onClick = onToggleReader,
                         enabled = !state.isHomePage,
@@ -520,13 +705,20 @@ private fun OpticalAddressCapsule(
     displayHost: String,
     state: BrowserState,
     isSearchFocused: Boolean,
+    showInlineReload: Boolean = false,
+    enableSwipeTabGesture: Boolean = false,
     onSearchFocusChange: (Boolean) -> Unit,
     onSubmit: () -> Unit,
+    onReload: () -> Unit = {},
+    onStop: () -> Unit = {},
     onToggleSnapshot: () -> Unit,
+    onSwipeAdjacentTab: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val haptic = LocalHapticFeedback.current
     val isSecure = remember(state.currentUrl) { state.currentUrl.isSecureHttps() }
+    var swipeAccumX by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(isSearchFocused) {
         if (isSearchFocused) {
@@ -539,7 +731,35 @@ private fun OpticalAddressCapsule(
     }
 
     GlassSurface(
-        modifier = modifier.height(44.dp),
+        modifier = modifier
+            .height(44.dp)
+            .then(
+                if (enableSwipeTabGesture) {
+                    Modifier.pointerInput(state.tabs.size) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                when {
+                                    swipeAccumX > 64f -> {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSwipeAdjacentTab(-1)
+                                    }
+                                    swipeAccumX < -64f -> {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSwipeAdjacentTab(1)
+                                    }
+                                }
+                                swipeAccumX = 0f
+                            },
+                            onDragCancel = { swipeAccumX = 0f },
+                        ) { change, dragAmount ->
+                            change.consume()
+                            swipeAccumX += dragAmount
+                        }
+                    }
+                } else {
+                    Modifier
+                }
+            ),
         shape = ThemeCorners(22.dp),
         style = if (isSearchFocused) GlassStyle.Dense else GlassStyle.Medium,
         color = if (state.settings.enablePrivacyMode) scheme.tertiaryContainer else scheme.surfaceContainer,
@@ -656,6 +876,20 @@ private fun OpticalAddressCapsule(
                             imageVector = Icons.Outlined.LineClear,
                             contentDescription = stringResource(R.string.browser_clear),
                             modifier = Modifier.size(17.dp),
+                        )
+                    }
+                } else if (showInlineReload) {
+                    GlassIconButton(
+                        onClick = if (state.isLoading) onStop else onReload,
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (state.isLoading) Icons.Outlined.LineStop else Icons.Outlined.LineRestartAlt,
+                            contentDescription = stringResource(
+                                if (state.isLoading) R.string.browser_stop else R.string.browser_refresh
+                            ),
+                            modifier = Modifier.size(17.dp),
+                            tint = scheme.onSurfaceVariant,
                         )
                     }
                 }

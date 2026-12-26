@@ -2888,4 +2888,38 @@
     <string name="home_greeting_afternoon">Doux après-midi, gardez le cap</string>
     <string name="home_greeting_evening">Soirée douce, faites le point sur la journée</string>
     <string name="home_greeting_night">Nuit sereine, l’IA reste à vos côtés</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">Mes favoris</string>
+    <string name="my_favorites_description">Outils, agents, prompts et sites enregistrés</string>
+    <string name="recent_activity_title">Activité récente</string>
+    <string name="recent_activity_description">Reprise rapide et fil d\'activité</string>
+    <string name="hub_favorites_scope_created">Créés</string>
+    <string name="hub_favorites_sort_recent">Récents</string>
+    <string name="hub_favorites_sort_usage">Fréquents</string>
+    <string name="hub_favorites_pinned_section">Épinglés</string>
+    <string name="hub_favorites_collection_section">Collection</string>
+    <string name="hub_favorites_removed_toast">« %1$s » retiré</string>
+    <string name="hub_action_undo">Annuler</string>
+    <string name="hub_favorites_search_hint">Filtrer les favoris…</string>
+    <string name="hub_favorites_empty_title">Aucun favori pour l\'instant</string>
+    <string name="hub_favorites_empty_subtitle">Ajoutez vos outils, agents, prompts et sites favoris pour y accéder en un geste.</string>
+    <string name="hub_favorites_empty_created">Aucune création</string>
+    <string name="hub_favorites_empty_created_sub">Vos prompts, agents, notes et favoris personnalisés apparaîtront ici.</string>
+    <string name="hub_favorites_empty_search">Aucun favori correspondant</string>
+    <string name="hub_favorites_empty_search_sub">Essayez un autre mot-clé ou changez de catégorie.</string>
+    <string name="hub_favorites_explore_action">Explorer les outils</string>
+    <string name="hub_recent_quick_resume_title">Ouverts récemment</string>
+    <string name="hub_recent_timeline_title">Chronologie</string>
+    <string name="hub_recent_filter_domain">Catégorie</string>
+    <string name="hub_recent_group_ai">IA &amp; Chat</string>
+    <string name="hub_recent_group_creation">Création &amp; Docs</string>
+    <string name="hub_recent_group_notes">Notes et focus</string>
+    <string name="hub_recent_group_life">Quotidien</string>
+    <string name="hub_recent_group_play">Jeux</string>
+    <string name="hub_recent_search_hint">Rechercher dans l\'activité…</string>
+    <string name="hub_recent_empty_subtitle">Vos éditions, discussions, notes et exports formeront ici un fil clair.</string>
+    <string name="hub_recent_empty_filtered">Aucune activité dans cette catégorie</string>
+    <string name="hub_recent_empty_filtered_sub">Changez de catégorie ou effacez la recherche.</string>
+    <string name="hub_favorites_scope_other">Autres</string>
 </resources>

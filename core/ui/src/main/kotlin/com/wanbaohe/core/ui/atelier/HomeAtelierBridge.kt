@@ -33,3 +33,9 @@ val LocalLandscapeAssistantToggle = staticCompositionLocalOf<(() -> Unit)?> { nu
 
 /** Pad 横屏右侧 AI 助手栏当前是否处于展开态。 */
 val LocalLandscapeAssistantExpanded = compositionLocalOf { false }
+
+/**
+ * 浏览器一级 Tab 沉浸滚动联动：网页向下滚动时通知主壳层平滑收起 App 悬浮底栏，
+ * 上滑、回到起始页或切离 Tab 时立即恢复，实现「零双重底栏 + 全屏网页阅读」。
+ */
+val LocalBrowserImmersiveChrome = staticCompositionLocalOf<((Boolean) -> Unit)?> { null }

@@ -111,6 +111,11 @@ object AppNavigationRegistry {
         val descriptionRes: Int
         val extraAliases: List<String>
         when (tab) {
+            HomeTabKey.FAVORITE -> {
+                titleRes = com.shifenmiao.core.R.string.favorite
+                descriptionRes = com.shifenmiao.core.R.string.my_favorites_description
+                extraAliases = listOf("home_favorite", "home_favorites", "首页收藏")
+            }
             HomeTabKey.TEXT -> {
                 titleRes = com.shifenmiao.core.R.string.daily_tab_title
                 descriptionRes = com.shifenmiao.core.R.string.daily_tab_description
@@ -118,6 +123,11 @@ object AppNavigationRegistry {
                     "daily", "today", "日常", "今日",
                     "note", "notes", "record", "记录", "笔记", "本地创作",
                 )
+            }
+            HomeTabKey.RECENT -> {
+                titleRes = com.shifenmiao.core.R.string.recent_visits
+                descriptionRes = com.shifenmiao.core.R.string.recent_activity_description
+                extraAliases = listOf("home_recent", "首页最近")
             }
             HomeTabKey.APP -> {
                 titleRes = com.shifenmiao.core.R.string.home_tab_app_title
@@ -690,8 +700,38 @@ object AppNavigationRegistry {
                 aliases = listOf("profile", "my", "mine", "我的", "个人中心")
             ),
             staticScreen(
-                screen = Screen.Online(),
-                aliases = listOf("online", "activity_log", "favorites", "发现", "活动记录", "收藏")
+                screen = Screen.BrowserTab,
+                aliases = listOf("browser_tab", "online", "发现", "浏览器", "网页浏览")
+            ),
+            AppNavigationTarget(
+                routeKey = "favorites",
+                canonicalName = "screen.favorites",
+                targetType = AppNavigationTargetType.SCREEN,
+                title = resolveText(com.shifenmiao.core.R.string.my_favorites_title, "我的收藏"),
+                description = resolveText(com.shifenmiao.core.R.string.my_favorites_description, "收藏的工具、智能体、提示词与网址"),
+                aliases = listOf("favorites", "favorite", "fav", "my_favorites", "收藏", "我的收藏"),
+                deeplink = buildStructuredDeeplink(
+                    targetType = AppNavigationTargetType.SCREEN,
+                    routeKey = "favorites",
+                ),
+                screenBuilder = { params ->
+                    Screen.Favorites(initialScope = params["scope"].orEmpty())
+                },
+            ),
+            AppNavigationTarget(
+                routeKey = "recent_activity",
+                canonicalName = "screen.recent_activity",
+                targetType = AppNavigationTargetType.SCREEN,
+                title = resolveText(com.shifenmiao.core.R.string.recent_activity_title, "最近访问"),
+                description = resolveText(com.shifenmiao.core.R.string.recent_activity_description, "常用工具接力与操作足迹时间线"),
+                aliases = listOf("recent_activity", "recent", "recent_visits", "activity_log", "history", "最近", "最近访问", "操作记录", "活动记录"),
+                deeplink = buildStructuredDeeplink(
+                    targetType = AppNavigationTargetType.SCREEN,
+                    routeKey = "recent_activity",
+                ),
+                screenBuilder = { params ->
+                    Screen.RecentActivity(initialGroup = params["group"] ?: params["category"].orEmpty())
+                },
             ),
             staticScreen(
                 screen = Screen.Search(),
@@ -1775,11 +1815,13 @@ object AppNavigationRegistry {
     fun resolve(identifier: String): AppNavigationTarget? {
         val normalized = identifier.trim()
         if (normalized.isBlank()) return null
+        // 先全表精确匹配 routeKey / canonicalName / deeplink，避免高优先级别名抢占标准路由（如 web_browser）
         return allTargets.firstOrNull { target ->
             normalized.equals(target.routeKey, ignoreCase = true) ||
                 normalized.equals(target.canonicalName, ignoreCase = true) ||
-                normalized.equals(target.deeplink, ignoreCase = true) ||
-                target.aliases.any { it.equals(normalized, ignoreCase = true) }
+                normalized.equals(target.deeplink, ignoreCase = true)
+        } ?: allTargets.firstOrNull { target ->
+            target.aliases.any { it.equals(normalized, ignoreCase = true) }
         }
     }
 

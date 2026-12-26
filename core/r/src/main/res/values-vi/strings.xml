@@ -2875,4 +2875,38 @@
     <string name="home_greeting_afternoon">Buổi chiều dịu nhẹ, giữ vững tập trung</string>
     <string name="home_greeting_evening">Chiều muộn nhẹ nhàng, nhìn lại hôm nay</string>
     <string name="home_greeting_night">Đêm tĩnh lặng, AI luôn đồng hành cùng bạn</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">Mục yêu thích</string>
+    <string name="my_favorites_description">Công cụ, tác tử, prompt và trang web đã lưu</string>
+    <string name="recent_activity_title">Hoạt động gần đây</string>
+    <string name="recent_activity_description">Mở lại nhanh và dòng thời gian hoạt động</string>
+    <string name="hub_favorites_scope_created">Đã tạo</string>
+    <string name="hub_favorites_sort_recent">Gần đây</string>
+    <string name="hub_favorites_sort_usage">Dùng nhiều</string>
+    <string name="hub_favorites_pinned_section">Đã ghim</string>
+    <string name="hub_favorites_collection_section">Bộ sưu tập</string>
+    <string name="hub_favorites_removed_toast">Đã bỏ thích "%1$s"</string>
+    <string name="hub_action_undo">Hoàn tác</string>
+    <string name="hub_favorites_search_hint">Lọc mục yêu thích…</string>
+    <string name="hub_favorites_empty_title">Chưa có mục yêu thích</string>
+    <string name="hub_favorites_empty_subtitle">Lưu các công cụ, tác tử, prompt và trang web yêu thích để mở ngay.</string>
+    <string name="hub_favorites_empty_created">Chưa có mục nào do bạn tạo</string>
+    <string name="hub_favorites_empty_created_sub">Các prompt, tác tử, ghi chú và dấu trang bạn tạo sẽ xuất hiện tại đây.</string>
+    <string name="hub_favorites_empty_search">Không tìm thấy mục yêu thích phù hợp</string>
+    <string name="hub_favorites_empty_search_sub">Thử từ khóa khác hoặc chuyển danh mục.</string>
+    <string name="hub_favorites_explore_action">Khám phá công cụ</string>
+    <string name="hub_recent_quick_resume_title">Mở gần đây</string>
+    <string name="hub_recent_timeline_title">Dòng thời gian</string>
+    <string name="hub_recent_filter_domain">Danh mục</string>
+    <string name="hub_recent_group_ai">AI &amp; Trò chuyện</string>
+    <string name="hub_recent_group_creation">Sáng tạo &amp; Tài liệu</string>
+    <string name="hub_recent_group_notes">Ghi chú &amp; Tập trung</string>
+    <string name="hub_recent_group_life">Đời sống</string>
+    <string name="hub_recent_group_play">Trò chơi</string>
+    <string name="hub_recent_search_hint">Tìm hoạt động gần đây…</string>
+    <string name="hub_recent_empty_subtitle">Các chỉnh sửa, trò chuyện, ghi chú và tệp xuất của bạn sẽ hiện gọn tại đây.</string>
+    <string name="hub_recent_empty_filtered">Không có hoạt động trong danh mục này</string>
+    <string name="hub_recent_empty_filtered_sub">Đổi danh mục hoặc xóa từ khóa tìm kiếm để xem tất cả.</string>
+    <string name="hub_favorites_scope_other">Khác</string>
 </resources>

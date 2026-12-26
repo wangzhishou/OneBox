@@ -79,10 +79,50 @@ class ActivityLogRepository @Inject constructor(
         pageSize: Int = 20
     ): Flow<PagingData<ActivityLogEntry>> {
         return Pager(
-            config = PagingConfig(pageSize = pageSize, prefetchDistance = 2),
+            config = PagingConfig(
+                pageSize = pageSize,
+                prefetchDistance = 2,
+                enablePlaceholders = false,
+            ),
             pagingSourceFactory = { dao.pagingSourceByCategory(category.name) }
         ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
     }
+
+    /**
+     * 分页观察聚合分类 + 关键词联合筛选日志（全部关闭占位避免回填跳动）。
+     */
+    fun observePagedFiltered(
+        categories: List<ActivityCategory>? = null,
+        query: String = "",
+        pageSize: Int = 20,
+    ): Flow<PagingData<ActivityLogEntry>> {
+        val trimmedQuery = query.trim()
+        val categoryNames = categories?.map { it.name }?.takeIf { it.isNotEmpty() }
+        return Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                prefetchDistance = 2,
+                enablePlaceholders = false,
+            ),
+            pagingSourceFactory = {
+                when {
+                    categoryNames != null && trimmedQuery.isNotEmpty() ->
+                        dao.pagingSourceByCategoriesAndQuery(categoryNames, trimmedQuery)
+                    categoryNames != null ->
+                        dao.pagingSourceByCategories(categoryNames)
+                    trimmedQuery.isNotEmpty() ->
+                        dao.pagingSourceByQuery(trimmedQuery)
+                    else ->
+                        dao.pagingSource()
+                }
+            }
+        ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
+    }
+
+    /**
+     * 响应式观察足迹总数。
+     */
+    fun observeCount(): Flow<Int> = dao.observeCount()
 
     // ── 删除 ─────────────────────────────────────────
 

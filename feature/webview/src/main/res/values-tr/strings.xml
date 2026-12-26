@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">Daha önce</string>
     <string name="browser_visit_url">Adrese git</string>
     <string name="browser_search_with_engine">%1$s ile ara</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Bu sayfa hakkında YZ\'ye sor</string>
+    <string name="browser_ask_ai_prompt_prefix">Lütfen bu web sayfasını özetle ve açıkla:</string>
 </resources>

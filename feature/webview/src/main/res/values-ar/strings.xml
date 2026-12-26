@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">سابقاً</string>
     <string name="browser_visit_url">فتح العنوان</string>
     <string name="browser_search_with_engine">البحث عبر %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">اسأل الذكاء الاصطناعي عن هذه الصفحة</string>
+    <string name="browser_ask_ai_prompt_prefix">يرجى تلخيص هذه الصفحة وشرحها:</string>
 </resources>

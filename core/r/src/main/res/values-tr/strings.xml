@@ -2888,4 +2888,38 @@
     <string name="home_greeting_afternoon">Sakin öğleden sonra, odağını koru</string>
     <string name="home_greeting_evening">Yumuşak akşam, günü değerlendir</string>
     <string name="home_greeting_night">Dingin gece, AI her an yanında</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">Favorilerim</string>
+    <string name="my_favorites_description">Kaydedilen araçlar, ajanlar, istemler ve siteler</string>
+    <string name="recent_activity_title">Son Etkinlikler</string>
+    <string name="recent_activity_description">Hızlı devam ve etkinlik zaman çizelgesi</string>
+    <string name="hub_favorites_scope_created">Oluşturulan</string>
+    <string name="hub_favorites_sort_recent">En yeni</string>
+    <string name="hub_favorites_sort_usage">Sık kullanılan</string>
+    <string name="hub_favorites_pinned_section">Sabitlenenler</string>
+    <string name="hub_favorites_collection_section">Koleksiyon</string>
+    <string name="hub_favorites_removed_toast">"%1$s" kaldırıldı</string>
+    <string name="hub_action_undo">Geri al</string>
+    <string name="hub_favorites_search_hint">Favorilerde ara…</string>
+    <string name="hub_favorites_empty_title">Henüz favori yok</string>
+    <string name="hub_favorites_empty_subtitle">Sık kullandığınız araç, ajan, istem ve web sitelerini favorilere ekleyin.</string>
+    <string name="hub_favorites_empty_created">Henüz oluşturulan öğe yok</string>
+    <string name="hub_favorites_empty_created_sub">Özel istemleriniz, ajanlarınız, notlarınız ve yer imleriniz burada yer alır.</string>
+    <string name="hub_favorites_empty_search">Eşleşen favori bulunamadı</string>
+    <string name="hub_favorites_empty_search_sub">Farklı bir anahtar kelime veya kategori deneyin.</string>
+    <string name="hub_favorites_explore_action">Araçları keşfet</string>
+    <string name="hub_recent_quick_resume_title">Son açılanlar</string>
+    <string name="hub_recent_timeline_title">Etkinlik akışı</string>
+    <string name="hub_recent_filter_domain">Kategori</string>
+    <string name="hub_recent_group_ai">YZ ve Sohbet</string>
+    <string name="hub_recent_group_creation">Üretim ve Belge</string>
+    <string name="hub_recent_group_notes">Not ve Odak</string>
+    <string name="hub_recent_group_life">Günlük Yaşam</string>
+    <string name="hub_recent_group_play">Oyunlar</string>
+    <string name="hub_recent_search_hint">Son etkinliklerde ara…</string>
+    <string name="hub_recent_empty_subtitle">Düzenleme, sohbet, not ve dışa aktarmalarınız burada sıralanır.</string>
+    <string name="hub_recent_empty_filtered">Bu kategoride etkinlik yok</string>
+    <string name="hub_recent_empty_filtered_sub">Tüm kayıtlar için kategori değiştirin veya aramayı temizleyin.</string>
+    <string name="hub_favorites_scope_other">Diğer</string>
 </resources>

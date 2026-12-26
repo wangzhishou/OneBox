@@ -60,6 +60,11 @@ import com.wanbaohe.app.atelier.LocalTodayWhisperLine
 import com.wanbaohe.app.atelier.UnifiedCommandBar
 import com.wanbaohe.app.daily.component.DailyHubComponent
 import com.wanbaohe.app.daily.ui.DailyTabScreen
+import com.wanbaohe.app.hub.HubHostMode
+import com.wanbaohe.app.hub.favorites.FavoritesHubComponent
+import com.wanbaohe.app.hub.favorites.FavoritesHubContent
+import com.wanbaohe.app.hub.recent.RecentHubComponent
+import com.wanbaohe.app.hub.recent.RecentHubContent
 import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -73,6 +78,8 @@ fun NewAppScreen(
     itemListComponent: ItemListComponent,
     playgroundComponent: PlaygroundComponent,
     dailyHubComponentProvider: () -> DailyHubComponent,
+    favoritesHubComponentProvider: () -> FavoritesHubComponent,
+    recentHubComponentProvider: () -> RecentHubComponent,
     initialTab: HomeTabKey? = null,
 ) {
     val isPortrait by isShellPortraitOrientationAsState()
@@ -253,6 +260,27 @@ fun NewAppScreen(
                     dailyHubComponentProvider()
                 }
                 DailyTabScreen(component = dailyComponent)
+            },
+            favoritesTabContent = { isActive, onExploreTools ->
+                val favoritesComponent = remember(favoritesHubComponentProvider) {
+                    favoritesHubComponentProvider()
+                }
+                FavoritesHubContent(
+                    component = favoritesComponent,
+                    hostMode = HubHostMode.HOME_TAB,
+                    isActive = isActive,
+                    onExploreTools = onExploreTools,
+                )
+            },
+            recentTabContent = { isActive ->
+                val recentComponent = remember(recentHubComponentProvider) {
+                    recentHubComponentProvider()
+                }
+                RecentHubContent(
+                    component = recentComponent,
+                    hostMode = HubHostMode.HOME_TAB,
+                    isActive = isActive,
+                )
             },
         )
     }

@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">更早</string>
     <string name="browser_visit_url">直接前往網址</string>
     <string name="browser_search_with_engine">使用 %1$s 搜尋</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">問 AI 解讀此頁</string>
+    <string name="browser_ask_ai_prompt_prefix">請總結並解讀以下網頁內容：</string>
 </resources>

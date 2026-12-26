@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">Mas maaga</string>
     <string name="browser_visit_url">Buksan ang address</string>
     <string name="browser_search_with_engine">Maghanap gamit ang %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Tanungin ang AI tungkol sa pahinang ito</string>
+    <string name="browser_ask_ai_prompt_prefix">Pakibuod at ipaliwanag ang webpage na ito:</string>
 </resources>

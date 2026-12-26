@@ -134,4 +134,8 @@
     <string name="browser_history_earlier">Sebelumnya</string>
     <string name="browser_visit_url">Buka alamat</string>
     <string name="browser_search_with_engine">Cari dengan %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Tanya AI tentang halaman ini</string>
+    <string name="browser_ask_ai_prompt_prefix">Ringkas dan jelaskan halaman web ini:</string>
 </resources>

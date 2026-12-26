@@ -2645,6 +2645,45 @@ sealed class Screen(
         description = "清理缓存与本地数据，释放存储空间",
     )
 
+    /**
+     * 顶层常驻「浏览器」Tab 路由：
+     * - 与独立推入的 [WebBrowser] 隔离，避免外部链接/书签快照覆写常驻多标签会话；
+     * - 横屏保持 [LandscapeShellMode.Standard]（保留左侧导航轨 + 右侧可折叠 AI 助手栏）。
+     */
+    @Serializable
+    @SerialName("BrowserTab")
+    data object BrowserTab : Screen(
+        id = 1145,
+        title = com.shifenmiao.core.R.string.web_browser_title,
+        subtitle = com.shifenmiao.core.R.string.web_browser_description,
+    )
+
+    /**
+     * 「我的收藏」独立可扩展 Screen（与首页「收藏」Tab 共用同一套 Hub 组件与数据域）。
+     */
+    @Serializable
+    @SerialName("Favorites")
+    data class Favorites(
+        val initialScope: String = "",
+    ) : Screen(
+        id = 1146,
+        title = com.shifenmiao.core.R.string.my_favorites_title,
+        subtitle = com.shifenmiao.core.R.string.my_favorites_description,
+    )
+
+    /**
+     * 「最近访问」独立可扩展 Screen（与首页「最近」Tab 共用同一套高频接力 + 时光足迹轴组件）。
+     */
+    @Serializable
+    @SerialName("RecentActivity")
+    data class RecentActivity(
+        val initialGroup: String = "",
+    ) : Screen(
+        id = 1147,
+        title = com.shifenmiao.core.R.string.recent_activity_title,
+        subtitle = com.shifenmiao.core.R.string.recent_activity_description,
+    )
+
     companion object : ScreenConstants by ScreenConstantsImpl {
         /** 深链携带内置模板 id 的参数名，占位在 core:ui 供所有 feature 与导航注册表可见。 */
         const val PARAM_PRESET_ID = "presetId"

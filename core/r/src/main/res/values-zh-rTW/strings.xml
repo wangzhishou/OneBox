@@ -2888,4 +2888,38 @@
     <string name="home_greeting_afternoon">午後正好，從容推進今日計畫</string>
     <string name="home_greeting_evening">暮色溫柔，回顧今日收穫</string>
     <string name="home_greeting_night">夜深靜謐，隨時喚起 AI 陪伴</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="my_favorites_title">我的收藏</string>
+    <string name="my_favorites_description">收藏的工具、智能體、提示詞與網址</string>
+    <string name="recent_activity_title">最近存取</string>
+    <string name="recent_activity_description">常用工具接力與操作足跡時間軸</string>
+    <string name="hub_favorites_scope_created">我建立的</string>
+    <string name="hub_favorites_sort_recent">最近收藏</string>
+    <string name="hub_favorites_sort_usage">最常使用</string>
+    <string name="hub_favorites_pinned_section">置頂珍藏</string>
+    <string name="hub_favorites_collection_section">全部收藏</string>
+    <string name="hub_favorites_removed_toast">已取消收藏「%1$s」</string>
+    <string name="hub_action_undo">復原</string>
+    <string name="hub_favorites_search_hint">搜尋我的收藏…</string>
+    <string name="hub_favorites_empty_title">還沒有收藏的內容</string>
+    <string name="hub_favorites_empty_subtitle">收藏常用工具、智能體、提示詞與網址，隨時一鍵直達。</string>
+    <string name="hub_favorites_empty_created">暫無我建立的內容</string>
+    <string name="hub_favorites_empty_created_sub">你建立的提示詞、智能體、筆記與書籤將歸檔於此。</string>
+    <string name="hub_favorites_empty_search">找不到相關收藏</string>
+    <string name="hub_favorites_empty_search_sub">換個關鍵字或切換分類試試。</string>
+    <string name="hub_favorites_explore_action">去工具箱看看</string>
+    <string name="hub_recent_quick_resume_title">剛剛開啟</string>
+    <string name="hub_recent_timeline_title">時光足跡</string>
+    <string name="hub_recent_filter_domain">領域篩選</string>
+    <string name="hub_recent_group_ai">AI 問答</string>
+    <string name="hub_recent_group_creation">創作與文件</string>
+    <string name="hub_recent_group_notes">筆記與效率</string>
+    <string name="hub_recent_group_life">生活與日常</string>
+    <string name="hub_recent_group_play">棋牌與趣味</string>
+    <string name="hub_recent_search_hint">搜尋時光足跡…</string>
+    <string name="hub_recent_empty_subtitle">你的創作、對話、筆記與匯出紀錄將在此安靜成軸。</string>
+    <string name="hub_recent_empty_filtered">此領域暫無足跡</string>
+    <string name="hub_recent_empty_filtered_sub">切換其他領域或清除搜尋以檢視全部紀錄。</string>
+    <string name="hub_favorites_scope_other">其他</string>
 </resources>

@@ -132,4 +132,8 @@
     <string name="browser_history_earlier">Plus tôt</string>
     <string name="browser_visit_url">Ouvrir l’adresse</string>
     <string name="browser_search_with_engine">Rechercher avec %1$s</string>
+
+    <!-- Browser Tab & Favorites/Recent Hub -->
+    <string name="browser_ask_ai_page">Interroger l\'IA sur cette page</string>
+    <string name="browser_ask_ai_prompt_prefix">Veuillez résumer et expliquer cette page web :</string>
 </resources>
