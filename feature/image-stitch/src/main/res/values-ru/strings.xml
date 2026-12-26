@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="stitch_start_title">Выберите режим склейки</string>
+    <string name="stitch_start_subtitle">Сначала выберите компоновку, затем фотографии для склейки</string>
+    <string name="stitch_start_pick_photos">Выбрать фото</string>
+    <string name="stitch_preset_dedup">Длинный скриншот</string>
+    <string name="stitch_preset_dedup_desc">Автоматически находить и удалять перекрывающиеся области между скриншотами</string>
+    <string name="stitch_preset_vertical">Вертикальная склейка</string>
+    <string name="stitch_preset_vertical_desc">Сложить фото сверху вниз в одно длинное изображение</string>
+    <string name="stitch_preset_horizontal">Горизонтальная склейка</string>
+    <string name="stitch_preset_horizontal_desc">Разместить фото рядом для панорам или сравнения</string>
+    <string name="stitch_preset_grid">Сетка-коллаж</string>
+    <string name="stitch_preset_grid_desc">Аккуратно расположить фото по строкам и столбцам</string>
+    <string name="stitch_tab_layout">Компоновка</string>
+    <string name="stitch_tab_style">Стиль</string>
+    <string name="stitch_tab_images">Изображения (%1$d)</string>
+    <string name="stitch_auto_dedup">Автоудаление перекрытий</string>
+    <string name="stitch_auto_dedup_sub">Сопоставлять перекрывающиеся области и автоматически обрезать строку состояния</string>
+    <string name="stitch_dedup_banner">Обнаружены скриншоты одинаковой ширины</string>
+    <string name="stitch_dedup_banner_action">Удалить повторы</string>
+    <string name="stitch_seam_title">Настройка шва %1$d</string>
+    <string name="stitch_seam_reset">Сбросить швы</string>
+    <string name="stitch_need_more_images">Добавьте ещё хотя бы одно изображение для склейки и экспорта</string>
+    <string name="stitch_export_scale">Масштаб экспорта</string>
+</resources>

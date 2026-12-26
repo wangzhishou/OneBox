@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="stitch_start_title">Escolha um modo de emenda</string>
+    <string name="stitch_start_subtitle">Escolha primeiro o layout e depois selecione as fotos para emendar</string>
+    <string name="stitch_start_pick_photos">Selecionar fotos</string>
+    <string name="stitch_preset_dedup">Captura longa</string>
+    <string name="stitch_preset_dedup_desc">Detecte e remova automaticamente áreas sobrepostas entre capturas de tela</string>
+    <string name="stitch_preset_vertical">Emenda vertical</string>
+    <string name="stitch_preset_vertical_desc">Empilhe fotos de cima para baixo em uma imagem longa contínua</string>
+    <string name="stitch_preset_horizontal">Emenda horizontal</string>
+    <string name="stitch_preset_horizontal_desc">Posicione fotos lado a lado para panoramas ou comparações</string>
+    <string name="stitch_preset_grid">Colagem em grade</string>
+    <string name="stitch_preset_grid_desc">Organize várias fotos em linhas e colunas ordenadas</string>
+    <string name="stitch_tab_layout">Layout</string>
+    <string name="stitch_tab_style">Estilo</string>
+    <string name="stitch_tab_images">Imagens (%1$d)</string>
+    <string name="stitch_auto_dedup">Remover sobreposição automaticamente</string>
+    <string name="stitch_auto_dedup_sub">Combine regiões sobrepostas e corte barras de status repetidas automaticamente</string>
+    <string name="stitch_dedup_banner">Capturas consecutivas da mesma largura detectadas</string>
+    <string name="stitch_dedup_banner_action">Remover duplicações</string>
+    <string name="stitch_seam_title">Ajuste da emenda %1$d</string>
+    <string name="stitch_seam_reset">Redefinir emendas</string>
+    <string name="stitch_need_more_images">Adicione pelo menos mais uma imagem para concluir a emenda e exportar</string>
+    <string name="stitch_export_scale">Escala de saída</string>
+</resources>

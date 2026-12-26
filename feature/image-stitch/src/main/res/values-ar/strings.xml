@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="stitch_start_title">اختر وضع الدمج</string>
+    <string name="stitch_start_subtitle">اختر التخطيط أولًا، ثم اختر صورك لدمجها</string>
+    <string name="stitch_start_pick_photos">اختيار الصور</string>
+    <string name="stitch_preset_dedup">لقطة شاشة طويلة</string>
+    <string name="stitch_preset_dedup_desc">اكتشاف المناطق المتداخلة بين لقطات الشاشة وإزالتها تلقائيًا</string>
+    <string name="stitch_preset_vertical">دمج عمودي</string>
+    <string name="stitch_preset_vertical_desc">ترتيب الصور من الأعلى إلى الأسفل في صورة طويلة متصلة</string>
+    <string name="stitch_preset_horizontal">دمج أفقي</string>
+    <string name="stitch_preset_horizontal_desc">وضع الصور جنبًا إلى جنب للصور البانورامية أو المقارنات</string>
+    <string name="stitch_preset_grid">شبكة صور</string>
+    <string name="stitch_preset_grid_desc">ترتيب صور متعددة في صفوف وأعمدة مرتبة</string>
+    <string name="stitch_tab_layout">التخطيط</string>
+    <string name="stitch_tab_style">النمط</string>
+    <string name="stitch_tab_images">الصور (%1$d)</string>
+    <string name="stitch_auto_dedup">إزالة التداخل تلقائيًا</string>
+    <string name="stitch_auto_dedup_sub">مطابقة المناطق المتداخلة وقص شريط الحالة المكرر تلقائيًا</string>
+    <string name="stitch_dedup_banner">تم اكتشاف لقطات شاشة متتالية بنفس العرض</string>
+    <string name="stitch_dedup_banner_action">إزالة التكرار</string>
+    <string name="stitch_seam_title">ضبط الوصلة %1$d</string>
+    <string name="stitch_seam_reset">إعادة ضبط الوصلات</string>
+    <string name="stitch_need_more_images">أضف صورة واحدة على الأقل لإكمال الدمج والتصدير</string>
+    <string name="stitch_export_scale">مقياس الإخراج</string>
+</resources>
