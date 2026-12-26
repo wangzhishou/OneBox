@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -108,6 +109,7 @@ fun SearchSuggestionPanel(
         modifier = modifier
             .fillMaxSize()
             .imePadding()
+            .focusProperties { canFocus = false }
             .clickable(onClick = onDismiss),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -163,6 +165,7 @@ fun SearchSuggestionPanel(
                                 .fillMaxWidth()
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                                 .clip(ThemeCorners(14.dp))
+                                .focusProperties { canFocus = false }
                                 .clickable { onItemClick(trimmedQuery) }
                                 .padding(horizontal = 12.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -316,6 +319,7 @@ private fun SuggestionItemRow(
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
             .clip(ThemeCorners(14.dp))
+            .focusProperties { canFocus = false }
             .clickable(onClick = onClick)
             .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -78,6 +78,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ui.LoadingOverlay
@@ -120,6 +121,7 @@ fun BrowserScreen(
     val state by component.state.collectAsState()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val scheme = MaterialTheme.colorScheme
     val backgroundColor = scheme.surface.toArgb()
     val isDarkTheme = scheme.surface.luminance() < 0.5f
@@ -206,13 +208,18 @@ fun BrowserScreen(
         }
     }
 
+    val dismissSearch: () -> Unit = {
+        isSearchFocused = false
+        keyboardController?.hide()
+        focusManager.clearFocus()
+    }
+
     val submitAddress: () -> Unit = {
         val text = addressState.text.toString().trim()
         if (text.isNotBlank()) {
             component.playSound(BrowserSoundCue.TAP)
             component.loadUrl(text)
-            focusManager.clearFocus()
-            isSearchFocused = false
+            dismissSearch()
         }
     }
 
@@ -281,8 +288,7 @@ fun BrowserScreen(
                     event.key == Key.Escape -> {
                         when {
                             isSearchFocused -> {
-                                focusManager.clearFocus()
-                                isSearchFocused = false
+                                dismissSearch()
                                 true
                             }
                             state.findInPage.isActive -> {
@@ -319,7 +325,6 @@ fun BrowserScreen(
                     isTabHost = isTabHost,
                     onSearchFocusChange = { focused ->
                         isSearchFocused = focused
-                        if (!focused) focusManager.clearFocus()
                     },
                     onSubmit = submitAddress,
                     onExitBrowser = onGoBack,
@@ -365,8 +370,8 @@ fun BrowserScreen(
                     isTabHost = isTabHost,
                     onSearchFocusChange = { focused ->
                         isSearchFocused = focused
-                        if (!focused) focusManager.clearFocus()
                     },
+                    onCancelSearch = dismissSearch,
                     onSubmit = submitAddress,
                     onGoBack = onTopBarBack,
                     onHome = component::goHome,
@@ -471,13 +476,9 @@ fun BrowserScreen(
                             onItemClick = { url ->
                                 component.playSound(BrowserSoundCue.TAP)
                                 component.loadUrl(url)
-                                focusManager.clearFocus()
-                                isSearchFocused = false
+                                dismissSearch()
                             },
-                            onDismiss = {
-                                focusManager.clearFocus()
-                                isSearchFocused = false
-                            },
+                            onDismiss = dismissSearch,
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else {
@@ -645,10 +646,7 @@ fun BrowserScreen(
     BackHandler(enabled = hasInternalBackConsumer) {
         when {
             showMoreSheet -> showMoreSheet = false
-            isSearchFocused -> {
-                focusManager.clearFocus()
-                isSearchFocused = false
-            }
+            isSearchFocused -> dismissSearch()
             state.findInPage.isActive -> component.toggleFindInPage()
             state.isReaderModeActive -> component.toggleReaderMode()
             state.selectedPage != BrowserState.BrowserPage.Home -> {

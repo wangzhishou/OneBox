@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -116,6 +117,7 @@ fun BrowserTopBar(
     isCollapsed: Boolean,
     isTabHost: Boolean = false,
     onSearchFocusChange: (Boolean) -> Unit,
+    onCancelSearch: () -> Unit = { onSearchFocusChange(false) },
     onSubmit: () -> Unit,
     onGoBack: () -> Unit,
     onHome: () -> Unit = {},
@@ -305,7 +307,7 @@ fun BrowserTopBar(
                                 color = scheme.onPrimaryContainer,
                                 modifier = Modifier
                                     .clip(ThemeCorners(14.dp))
-                                    .clickable { onSearchFocusChange(false) }
+                                    .clickable { onCancelSearch() }
                                     .padding(horizontal = 10.dp, vertical = 10.dp),
                             )
                         } else if (isTabHost) {
@@ -823,17 +825,36 @@ private fun OpticalAddressCapsule(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (!isSearchFocused && displayHost.isNotBlank()) {
-                        // 浏览态：展示克制主域名（点击聚焦立即切入完整 URL 编辑）
+                    val showHostText = !isSearchFocused && displayHost.isNotBlank()
+                    if (addressState.text.isEmpty() && !showHostText) {
                         Text(
-                            text = displayHost,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = scheme.onSurface,
+                            text = stringResource(R.string.browser_search_or_url),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = scheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    // BasicTextField 常驻组合，避免聚焦态切换时销毁持有焦点的 FocusTargetNode
+                    // 触发 Compose 焦点系统与 WebView AndroidView 互操作的竞态崩溃。
+                    BasicTextField(
+                        state = addressState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
+                        cursorBrush = SolidColor(scheme.primary),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                        onKeyboardAction = { onSubmit() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(if (showHostText) 0f else 1f)
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { onSearchFocusChange(it.isFocused) },
+                    )
+                    if (showHostText) {
+                        // 浏览态：主域名覆盖层（置于输入框上层吞掉点击，点击立即切入完整 URL 编辑）
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .matchParentSize()
                                 .clickable {
                                     onSearchFocusChange(true)
                                     try {
@@ -841,29 +862,17 @@ private fun OpticalAddressCapsule(
                                     } catch (_: Throwable) {
                                     }
                                 },
-                        )
-                    } else {
-                        if (addressState.text.isEmpty()) {
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
                             Text(
-                                text = stringResource(R.string.browser_search_or_url),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = scheme.onSurfaceVariant,
+                                text = displayHost,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Medium,
+                                color = scheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        BasicTextField(
-                            state = addressState,
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
-                            cursorBrush = SolidColor(scheme.primary),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                            onKeyboardAction = { onSubmit() },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester)
-                                .onFocusChanged { onSearchFocusChange(it.isFocused) },
-                        )
                     }
                 }
 
