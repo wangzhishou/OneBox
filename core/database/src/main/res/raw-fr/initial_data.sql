@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (144 rows)
+-- table: item (145 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,6219,0,1,'Gestion des objets','Enregistrez l’emplacement des objets dans la maison, avec leur date de péremption et des notes.','','1059','','','LocLocker','item manager loc locker organize collection library',1,0,1,1,1,1797905815680,1792527724004,1789002553079,'a2jn3jd2e2t6bxqsr292bfd2',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,6164,0,1,'Cartes image-texte','Générer de superbes cartes texte-image à partir de citations','','1097','','','TextCard','text card quote share typography',1,0,1,1,1,1797905815685,1792527794090,1787871875065,'ai2vybkgf2ymhpx9e08hdsh1',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,6019,0,1,'Appareil photo avec filigrane','Générer en bas de l''image des informations de filigrane, semblables à celles des photos Xiaomi Leica, personnalisables.','','1037','','','CameraWatermark','watermark camera photo stamp timestamp',1,0,0,0,1,1797905815615,1792044236308,1725665744251,'ao3htgc4aanxehr8kki5yt4d',NULL);
@@ -149,6 +149,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (142,8249,0,1,'Outils vidéo','Compresser, découper, pivoter et extraire l\''audio localement','','1131','','','Movie','video tools compress trim rotate extract audio',0,0,0,1,0,1797905815690,1797730003018,1797730003039,'cop6xs2bs4qu8zirf8r9y6gq',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (143,8628,0,1,'Visualiseur de fonctions','Courbes et surfaces mathématiques 2D et 3D','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797905815693,1797901700776,1797872827227,'ra3pgpqbjfarsb753ot4rwie',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (144,8752,0,1,'Piano','Synthétiseur polyphonique avec accords, réverbération et glissando','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082005459,1798082005459,1798082005493,'lmresrp1dk1sk4c3zt8jkza8',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (145,8793,0,1,'Boîte Mystère','Découvrez un outil caché · Essayez-le pour gagner des points','','1148','','','MysteryBox','mystery box blind box surprise box unbox lucky draw points Boîte Mystère',0,0,0,1,0,1798281240149,1798281240149,1798281240180,'cpv9ycwyq3g5gqsxfo82l36w',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'Utile au quotidien','arfof76zmn0mnedzgfw6lz5q',0,0,1797905813946,0);
@@ -231,7 +232,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,6268,'x1tpa42njxhu40ux5ob6ysww',0,'API GLM de Zhipu','URL',NULL,'https://z.ai/manage-apikey/apikey-list',NULL,38,1797905815703,1797905815703);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,6208,'xdb44pm57k6lbif1fxoa0gx1',0,'Générateur de prompts','URL',NULL,'http://www.wanbaohe.com',NULL,23,1797905815709,1797905815709);
 
--- table: item_category (220 rows)
+-- table: item_category (221 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (12,1,1797905815627);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (18,1,1797905815631);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (19,1,1797905815634);
@@ -452,6 +453,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (114,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (115,11,1797905815711);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (124,11,1797905815719);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (144,3,1798082005493);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (145,3,1798281240180);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (117,1,1797905815714);

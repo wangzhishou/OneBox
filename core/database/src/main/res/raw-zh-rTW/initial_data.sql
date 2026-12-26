@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (140 rows)
+-- table: item (141 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,3738,0,1,'圖片調整大小與轉換','','','1','','','ResizeAndConvert','image resizing and conversion resize convert scale format compress change size tasveer photo',0,0,0,0,0,1797906104601,1790296058515,1727058512969,'ht5heayvynbsa6efevz1ygq6',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,3737,0,1,'縮放圖片','修改單張圖片的規格','','0','','','SingleEdit','scale image single edit resize enlarge shrink size tasveer',0,0,0,0,0,1797906104631,1790296098306,1727057813712,'ynn1eyrszlhl7s2roo65b9z9',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,3739,0,1,'二維碼生成','掃描二維碼並取得其內容，或貼上字串以產生新的二維碼','','27','','','ScanQrCode','qr code generation scan barcode generator qr code scan code',0,0,0,0,0,1797906104613,1790296071531,1727065476883,'n4rixr5hossaay2kpvyhidam',NULL);
@@ -145,6 +145,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (149,8223,0,1,'影片處理','本機壓縮、裁剪旋轉與音訊擷取','','1131','','','Movie','video tools compress trim rotate extract audio',0,0,0,1,0,1797906104662,1797729995523,1797729995546,'cop6xs2bs4qu8zirf8r9y6gq',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (150,8615,0,1,'函數視覺化','全螢幕 2D/3D 數學曲線與曲面互動引擎','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797906104668,1797901700776,1797872815322,'ra3pgpqbjfarsb753ot4rwie',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (151,8742,0,1,'電子琴','多複音合成、即時和弦辨識與多指滑奏','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082003098,1798082003098,1798082003132,'lmresrp1dk1sk4c3zt8jkza8',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (152,8783,0,1,'奇匣盲盒','開匣探索寶藏工具 · 體驗即有機會贏積分','','1148','','','MysteryBox','mystery box blind box surprise box unbox lucky draw points 奇匣盲盒 盲盒 奇匣 开盒 惊喜 积分',0,0,0,1,0,1798281237200,1798281237200,1798281237236,'cpv9ycwyq3g5gqsxfo82l36w',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (11,'生活實用','arfof76zmn0mnedzgfw6lz5q',0,0,1797906103140,0);
@@ -225,7 +226,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,5700,'vd3kydsx3fuxugyre76438x3',0,'Grok API','URL',NULL,'https://console.x.ai/team/default/api-keys',NULL,42,1797906104676,1797906104676);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,5728,'rajlnsy18zr8ysfqucy9z28m',0,'小米 MiMo API','URL',NULL,'https://platform.xiaomimimo.com/token-plan',NULL,42,1797906104677,1797906104677);
 
--- table: item_category (216 rows)
+-- table: item_category (217 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (110,11,1797906104591);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (87,11,1797906104595);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (51,11,1797906104596);
@@ -442,6 +443,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (135,2
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (136,21,1797906104677);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (123,21,1797906104678);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (151,13,1798082003132);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (152,13,1798281237236);
 
 -- table: item_agent_link (11 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (75,20,1797906104693);

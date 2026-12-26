@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (144 rows)
+-- table: item (145 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,713,0,1,'Explorador de arquivos','Explorador de arquivos, conveniente para navegar e visualizar arquivos dentro do projeto, com o diretório de trabalho padrão do aplicativo.','','1033','','','FileBrowser','file browser manager folder explorer storage documents',0,0,0,0,0,1797905520474,1792090707595,1724979364598,'rarq1cg9c4df9lxx6rwl0s8j',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,715,0,1,'Transferência de arquivos','Transferência de arquivos e bate-papo entre computador e celular na rede local.','https://ittools.shifenmiao.com/svg-placeholder-generator','1030','','','FileTransfer','file transfer share send lan wifi ftp airdrop nearby',1,0,0,0,0,1797905520452,1790296074343,1724979556475,'of4uph9bu8pcyi77kck3n42o',1);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,718,0,1,'Bate-papo com IA','Dois personagens de IA interpretando papéis, conversando/debatendo automaticamente entre si.','','1046','','','AiChatScreen','ai face-off ai face off chat screen debate battle roleplay two models',1,0,0,0,1,1797905520442,1790296066373,1770017398091,'kxm4swhhuhdb5bmw06aa06va',1);
@@ -149,6 +149,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (153,8227,0,1,'Ferramentas de vídeo','Comprima, corte, gire e extraia áudio localmente','','1131','','','Movie','video tools compress trim rotate extract audio',0,0,0,1,0,1797905520495,1797729996637,1797729996657,'cop6xs2bs4qu8zirf8r9y6gq',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (154,8617,0,1,'Visualizador de Funções','Curvas e superfícies matemáticas 2D e 3D','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797905520499,1797901700776,1797872818262,'ra3pgpqbjfarsb753ot4rwie',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (155,8766,0,1,'Piano','Sintetizador polifônico com acordes, reverberação e glissando','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082008666,1798082008666,1798082008691,'lmresrp1dk1sk4c3zt8jkza8',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (156,8807,0,1,'Caixa Misteriosa','Descubra ferramentas ocultas · Experimente para ganhar pontos','','1148','','','MysteryBox','mystery box blind box surprise box unbox lucky draw points Caixa Misteriosa',0,0,0,1,0,1798281244281,1798281244281,1798281244303,'cpv9ycwyq3g5gqsxfo82l36w',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'Criação e geração','c08zag2vssli40cmc8o0gdnn',0,0,1797905518992,0);
@@ -233,7 +234,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,5704,'vd3kydsx3fuxugyre76438x3',0,'API Grok','URL',NULL,'https://console.x.ai/team/default/api-keys',NULL,42,1797905520507,1797905520507);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,5732,'rajlnsy18zr8ysfqucy9z28m',0,'API Xiaomi MiMo','URL',NULL,'https://platform.xiaomimimo.com/token-plan',NULL,42,1797905520507,1797905520507);
 
--- table: item_category (220 rows)
+-- table: item_category (221 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (6,1,1797905520417);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (25,1,1797905520433);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (46,1,1797905520440);
@@ -454,6 +455,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (139,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (140,11,1797905520508);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (127,11,1797905520508);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (155,4,1798082008691);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (156,4,1798281244303);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (75,2,1797905520523);

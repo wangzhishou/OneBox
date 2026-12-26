@@ -4,7 +4,7 @@
 -- Do NOT introduce UNISTR or other Oracle-only syntax; this
 -- file is consumed by SQLite.
 
--- table: item (139 rows)
+-- table: item (140 rows)
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (1,7953,0,1,'การจัดการสิ่งของ','บันทึกว่าวางสิ่งของไว้ที่ไหนในบ้าน พร้อมวันหมดอายุและหมายเหตุ','','1059','','','LocLocker','item manager loc locker organize collection library',1,0,1,1,1,1797905987663,1796589447450,1792527722798,'a2jn3jd2e2t6bxqsr292bfd2',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (2,7960,0,1,'การ์ดภาพและข้อความ','สร้างการ์ดภาพและข้อความที่สวยงามจากข้อความคำคม','','1097','','','TextCard','text card quote share typography',1,0,1,1,1,1797905987667,1796589447450,1792527793977,'ai2vybkgf2ymhpx9e08hdsh1',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (3,7252,0,1,'กล้องลายน้ำ','สร้างข้อมูลลายน้ำของภาพที่ด้านล่างของภาพ คล้ายกับภาพถ่าย Xiaomi Leica สามารถปรับแต่งได้','','1037','','','CameraWatermark','watermark camera photo stamp timestamp',1,0,0,0,1,1797905987669,1796589447450,1725665744251,'ao3htgc4aanxehr8kki5yt4d',NULL);
@@ -144,6 +144,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (138,8732,0,1,'12 นักษัตร 3 มิติ','โมเดล 12 นักษัตร 3 มิติพื้นหลังโปร่งใส วงแหวนกานจือ ตรวจปีเกิดตามหลี่ชุน ผังสมพงษ์-ชง 3 มิติ จับคู่ดวง และไกด์ AI สด','','1142','','','ChineseZodiac','chinese zodiac shengxiao 3d ganzhi wuxing sanhe liuhe 十二生肖 生肖 属相 干支 纳音五行 立春 合盘 配对',0,0,0,0,1,1797905987751,1797903024992,1797873933201,'f9kouo6n5q0jrtqc4f72ud2b',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (139,8631,0,1,'แสดงภาพฟังก์ชัน','กราฟเส้นโค้งและพื้นผิวคณิตศาสตร์ 2D และ 3D','','1139','','','MathVisualizer','function visualizer function graph math graph 2d 3d curves surfaces plot equation mathematics 函数可视化 函数图像 数学 曲线 曲面',0,0,0,0,0,1797905987749,1797901700776,1797872830177,'ra3pgpqbjfarsb753ot4rwie',NULL);
 INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (140,8770,0,1,'เปียโน','ซินธิไซเซอร์โพลีโฟนิกพร้อมคอร์ด รีเวิร์บ และกลิสซันโด','','1144','','','MusicNote','piano electronic keyboard music synthesizer keys 电子琴 钢琴 键盘 音乐',0,0,0,1,0,1798082009572,1798082009572,1798082009595,'lmresrp1dk1sk4c3zt8jkza8',NULL);
+INSERT INTO "item" ("id","remote_id","source","list_type","title","description","url","mini_program_id","placeholder","icon_path","icon_name","keywords","recommend","vip_level","is_highlighted","is_online","is_ai","created_at","updated_at","published_at","document_id","comment_count") VALUES (141,8811,0,1,'กล่องสุ่มปริศนา','เปิดค้นหาเครื่องมือซ่อนอยู่ · ลองใช้เพื่อลุ้นรับแต้ม','','1148','','','MysteryBox','mystery box blind box surprise box unbox lucky draw points กล่องสุ่มปริศนา',0,0,0,1,0,1798281245427,1798281245427,1798281245449,'cpv9ycwyq3g5gqsxfo82l36w',NULL);
 
 -- table: category (11 rows)
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'ประโยชน์ใช้สอยในชีวิต','arfof76zmn0mnedzgfw6lz5q',0,0,1797905986056,0);
@@ -225,7 +226,7 @@ INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind",
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (18,7932,'x1tpa42njxhu40ux5ob6ysww',0,'API ของ Zhipu GLM','URL',NULL,'https://z.ai/manage-apikey/apikey-list',NULL,38,1797905987759,1797905987759);
 INSERT INTO "item_data" ("id","remote_id","document_id","source","title","kind","data","url","extra","size_bytes","created_at","updated_at") VALUES (19,7785,'xdb44pm57k6lbif1fxoa0gx1',0,'เครื่องมือสร้างคำสั่ง Prompt','URL',NULL,'http://www.wanbaohe.com',NULL,23,1797905987769,1797905987769);
 
--- table: item_category (216 rows)
+-- table: item_category (217 rows)
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (1,1,1797905987666);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (8,1,1797905987675);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (12,1,1797905987677);
@@ -442,6 +443,7 @@ INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (119,1
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (120,11,1797905987771);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (129,11,1797905987776);
 INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (140,3,1798082009595);
+INSERT INTO "item_category" ("item_id","category_id","created_at") VALUES (141,3,1798281245449);
 
 -- table: item_agent_link (13 rows)
 INSERT INTO "item_agent_link" ("item_id","agent_id","created_at") VALUES (122,1,1797905987773);
