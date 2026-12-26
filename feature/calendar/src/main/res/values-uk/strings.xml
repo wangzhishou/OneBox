@@ -284,7 +284,7 @@
     <string name="month_day_format">%1$d місяць %2$d день</string>
     <string name="full_solar_date_format">%1$d рік %2$d місяць %3$d день %4$s</string>
     <string name="zodiac_chip">Зодіак %1$s</string>
-    <string name="constellation_chip">%1$s座</string>
+    <string name="constellation_chip">%1$s</string>
     <string name="upcoming_festivals_title">Сонячні терміни та свята на наступні 30 днів</string>
     <string name="intl_festival_label">Міжнародні свята</string>
     <string name="legal_holiday_label">Державні свята</string>

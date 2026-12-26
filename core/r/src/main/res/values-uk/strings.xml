@@ -2367,7 +2367,7 @@
     <string name="video_tools_tab_audio">Аудіо</string>
     <string name="video_tools_export">Експорт</string>
     <string name="video_tools_more">Більше</string>
-    <string name="video_tools_ok">确定</string>
+    <string name="video_tools_ok">ОК</string>
     <string name="video_tools_play">Відтворити</string>
     <string name="video_tools_reset">Скинути</string>
     <string name="video_tools_retry">Повторити</string>
@@ -2587,9 +2587,9 @@
     <string name="text_studio_subtitle">Форматування JSON/YAML, розбір JWT/часових міток/URL, regex, пакет і diff</string>
     <string name="text_studio_tab_format">Формат</string>
     <string name="text_studio_tab_parse">Розбір</string>
-    <string name="text_studio_tab_regex">正则</string>
+    <string name="text_studio_tab_regex">Regex</string>
     <string name="text_studio_tab_batch">Пакет</string>
-    <string name="text_studio_tab_diff">对比</string>
+    <string name="text_studio_tab_diff">Diff</string>
     <string name="text_studio_copied">Скопійовано</string>
     <string name="text_studio_paste">Вставити</string>
     <string name="text_studio_paste_and_parse">Вставити й розібрати</string>
@@ -2654,7 +2654,7 @@
     <string name="text_studio_stat_words">Слова</string>
     <string name="text_studio_stat_lines">Рядки</string>
     <string name="text_studio_stat_bytes">Байти UTF-8</string>
-    <string name="text_studio_stat_cjk">中日韩字</string>
+    <string name="text_studio_stat_cjk">CJK</string>
     <string name="text_studio_stat_tokens">Токени</string>
     <string name="text_studio_dedupe">Без дублікатів</string>
     <string name="text_studio_trim_lines">Обрізати краї</string>
