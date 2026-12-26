@@ -112,7 +112,7 @@ fun BrowserBookmarksPage(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .then(if (isTabHost && !isWideLayout && !compactSidebar) Modifier.navigationBarsPadding() else Modifier),
+            .then(if (!isTabHost && !isWideLayout && !compactSidebar) Modifier.navigationBarsPadding() else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -123,7 +123,7 @@ fun BrowserBookmarksPage(
                 .padding(
                     top = 12.dp,
                     bottom = if (isTabHost && !isWideLayout && !compactSidebar) {
-                        AppTheme.dimens.navigationHeight + 12.dp
+                        24.dp
                     } else {
                         12.dp
                     },

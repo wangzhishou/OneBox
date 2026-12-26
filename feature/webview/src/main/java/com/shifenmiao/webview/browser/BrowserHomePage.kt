@@ -154,8 +154,8 @@ fun BrowserHomePage(
                         onStageTapRipple(nx, nyBottom)
                     }
                 }
-                // 顶栏已消费 statusBars；Tab 宿主态下浏览器容器全出血，由本页为悬浮底栏预留底部安全区
-                .then(if (isWideLayout) Modifier else Modifier.navigationBarsPadding())
+                // 顶栏已消费 statusBars；容器已避让底栏与导航栏，独立推入态补系统导航栏安全区
+                .then(if (isWideLayout || isTabHost) Modifier else Modifier.navigationBarsPadding())
                 .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.TopCenter,
         ) {
@@ -172,7 +172,7 @@ fun BrowserHomePage(
                         },
                         bottom = when {
                             isWideLayout -> 40.dp
-                            isTabHost -> AppTheme.dimens.navigationHeight + 24.dp
+                            isTabHost -> 24.dp
                             else -> 112.dp
                         },
                     ),

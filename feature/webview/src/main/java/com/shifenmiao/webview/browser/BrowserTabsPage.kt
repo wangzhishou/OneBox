@@ -268,7 +268,7 @@ fun BrowserTabsPage(
                     .padding(
                         start = pagePad,
                         end = pagePad,
-                        bottom = if (isTabHost && !isWideLayout) AppTheme.dimens.navigationHeight + 16.dp else 16.dp,
+                        bottom = 16.dp,
                     ),
             ) {
                 val closed = state.lastClosedTab
@@ -615,7 +615,7 @@ private fun TabThumbnailGrid(
             top = 4.dp,
             bottom = when {
                 isWideLayout -> 24.dp
-                isTabHost -> AppTheme.dimens.navigationHeight + 36.dp
+                isTabHost -> 24.dp
                 else -> 96.dp
             },
         ),

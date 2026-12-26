@@ -102,7 +102,7 @@ fun BrowserSettingsPage(
         allUaEntries.find { it.id == settings.userAgentPresetId } ?: UserAgentPreset.DEFAULT
     }
 
-    // navigationBarsPadding 放在 verticalScroll 外层（Tab 宿主态为悬浮底栏预留底部滚动留白）
+    // navigationBarsPadding 放在 verticalScroll 外层（Tab 宿主态容器已避让底栏与导航栏）
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -118,7 +118,7 @@ fun BrowserSettingsPage(
                 .padding(
                     bottom = when {
                         isWideLayout -> 28.dp
-                        isTabHost -> AppTheme.dimens.navigationHeight + 24.dp
+                        isTabHost -> 24.dp
                         else -> 84.dp
                     }
                 ),

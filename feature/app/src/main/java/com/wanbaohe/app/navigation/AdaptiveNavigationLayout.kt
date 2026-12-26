@@ -92,7 +92,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.tencent.mmkv.MMKV
-import com.wanbaohe.core.ui.atelier.LocalBrowserImmersiveChrome
 import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantExpanded
 import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantSend
 import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantToggle
@@ -503,50 +502,25 @@ private fun BottomNavigationLayout(
     addMenuExpanded: Boolean,
     onAddMenuExpandedChange: (Boolean) -> Unit,
 ) {
-    val currentScreen = childStack.active.configuration
-    var browserImmersiveChrome by remember { mutableStateOf(false) }
-    LaunchedEffect(currentScreen) {
-        if (currentScreen !is Screen.BrowserTab) {
-            browserImmersiveChrome = false
-        }
-    }
-    val onBrowserImmersiveChromeChange = remember {
-        { hidden: Boolean -> browserImmersiveChrome = hidden }
-    }
-
-    val showBottomBar = navigationState.isShowBottomBar && !isKeyboardOpen && !browserImmersiveChrome
+    val showBottomBar = navigationState.isShowBottomBar && !isKeyboardOpen
     val systemBarsBottom = if (showBottomBar) {
         WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
     } else {
         0.dp
     }
-    // 浏览器 Tab 走全出血容器（底栏悬浮覆盖并随滚动独立动画收起/浮现），避免每帧改变 padding 挤压 WebView 引发抖动；
-    // 其余顶层 Tab 保持静态内容避让边距，彻底杜绝弹簧过冲负值。
-    val contentBottomPadding = if (showBottomBar && currentScreen !is Screen.BrowserTab) {
-        navigationState.bottomBarHeight + systemBarsBottom
-    } else {
-        0.dp
-    }
-    val overlayBottomPadding = if (showBottomBar) {
-        navigationState.bottomBarHeight + systemBarsBottom
-    } else {
-        0.dp
-    }
+    val contentBottomPadding =
+        if (showBottomBar) navigationState.bottomBarHeight + systemBarsBottom else 0.dp
 
-    CompositionLocalProvider(
-        LocalBrowserImmersiveChrome provides onBrowserImmersiveChromeChange,
-    ) {
-        NavigationContent(
-            appComponent = appComponent,
-            childStack = childStack,
-            currentScreen = currentScreen,
-            rootComponent = rootComponent,
-            modifier = Modifier
-                .fillMaxSize()
-                .behindCreatePanel(addMenuExpanded)
-                .padding(bottom = contentBottomPadding)
-        )
-    }
+    NavigationContent(
+        appComponent = appComponent,
+        childStack = childStack,
+        currentScreen = childStack.active.configuration,
+        rootComponent = rootComponent,
+        modifier = Modifier
+            .fillMaxSize()
+            .behindCreatePanel(addMenuExpanded)
+            .padding(bottom = contentBottomPadding)
+    )
     Box(
         contentAlignment = Alignment.BottomCenter,
         modifier = Modifier.fillMaxSize()
@@ -554,7 +528,7 @@ private fun BottomNavigationLayout(
         QuickCreateFloatingPanel(
             expanded = addMenuExpanded,
             onDismiss = { onAddMenuExpandedChange(false) },
-            bottomBarHeight = overlayBottomPadding,
+            bottomBarHeight = contentBottomPadding,
             rootComponent = rootComponent,
             onNavigateToAiApp = appComponent::showAIChat,
         )

@@ -50,7 +50,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -88,7 +87,6 @@ import com.shifenmiao.webview.common.WebViewPool
 import com.shifenmiao.webview.common.WebViewSettings
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
-import com.wanbaohe.core.ui.atelier.LocalBrowserImmersiveChrome
 import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantSend
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -129,7 +127,6 @@ fun BrowserScreen(
     val widthMode = AppTheme.uiProfile.widthMode
     val isWideLayout = widthMode == AppWidthMode.Medium || widthMode == AppWidthMode.Expanded
     val isTabHost = component.hostMode == BrowserHostMode.TAB
-    val onImmersiveChromeChange = LocalBrowserImmersiveChrome.current
     val onSendToAssistant = LocalLandscapeAssistantSend.current
 
     val addressState = rememberTextFieldState(initialText = state.currentUrl)
@@ -152,21 +149,6 @@ fun BrowserScreen(
         if (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home || !state.settings.autoHideBarsOnScroll) {
             barsCollapsed = false
         }
-    }
-
-    // 一级 Tab 沉浸阅读联动：网页下滑收起顶栏时同步收起 App 悬浮底栏，切回起始页/子页/聚焦/离场立即恢复
-    val hideAppBottomBar = isTabHost && !isWideLayout &&
-        !state.isHomePage &&
-        state.selectedPage == BrowserState.BrowserPage.Home &&
-        !isSearchFocused &&
-        !state.findInPage.isActive &&
-        !state.isReaderModeActive &&
-        barsCollapsed
-    LaunchedEffect(hideAppBottomBar, onImmersiveChromeChange) {
-        onImmersiveChromeChange?.invoke(hideAppBottomBar)
-    }
-    DisposableEffect(onImmersiveChromeChange) {
-        onDispose { onImmersiveChromeChange?.invoke(false) }
     }
 
     val savePngLauncher = rememberFileCreator(
