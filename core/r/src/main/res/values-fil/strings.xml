@@ -336,7 +336,7 @@
     <string name="crash_report_issue">Iulat ang Problema</string>
     <string name="buy_coffee">Suportahan ang Developer</string>
     <string name="buy_coffee_description">Mag-donate ng mga puntos sa developer</string>
-    <string name="donate_description">Karamihan sa mga tampok sa OneBox ay libre. Ang pagsuporta sa developer ay nagbibigay sa iyo ng mga puntos, na tumutulong sa pagbabayad para sa AI compute at mga gastos sa server habang hinihikayat ang inobasyon.</string>
+    <string name="donate_description">Karamihan sa mga tampok sa %s ay libre. Ang pagsuporta sa developer ay nagbibigay sa iyo ng mga puntos, na tumutulong sa pagbabayad para sa AI compute at mga gastos sa server habang hinihikayat ang inobasyon.</string>
     <string name="buy_coffee_title">Mag-donate at Kumita ng mga Puntos</string>
     <string name="donate_mode">Paraan ng Pagbabayad:</string>
     <string name="donate_recommend">Inirerekomenda</string>

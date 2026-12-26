@@ -373,7 +373,7 @@
     <string name="crash_report_issue">Phản hồi vấn đề</string>
     <string name="buy_coffee">Ủng hộ tác giả</string>
     <string name="buy_coffee_description">Thưởng tác giả, điểm</string>
-    <string name="donate_description">Hầu hết tính năng của「%s」đều miễn phí. Ủng hộ nhà phát triển để nhận điểm, khuyến khích đổi mới. Điểm được dùng để bù đắp chi phí tính toán và máy chủ.</string>
+    <string name="donate_description">Hầu hết tính năng của %s đều miễn phí. Ủng hộ nhà phát triển để nhận điểm, giúp bù đắp chi phí tính toán AI và máy chủ, đồng thời khuyến khích đổi mới.</string>
     <string name="buy_coffee_title">Thưởng và nhận điểm</string>
     <string name="donate_mode">Phương thức thanh toán:</string>
     <string name="donate_recommend">Đề xuất thanh toán</string>

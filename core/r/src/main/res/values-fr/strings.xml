@@ -373,7 +373,7 @@
     <string name="crash_report_issue">Retour d\'information</string>
     <string name="buy_coffee">Soutenir l\'auteur</string>
     <string name="buy_coffee_description">Récompenser l\'auteur, points</string>
-    <string name="donate_description">Les services fournis par « %s » sont aussi gratuits que possible ; récompenser le développeur permet d\'obtenir des points et encourage l\'innovation. Les points servent à compenser la consommation de calcul et de serveur.</string>
+    <string name="donate_description">La plupart des fonctionnalités de %s sont gratuites. Soutenir le développeur vous rapporte des points, qui aident à couvrir les coûts de calcul IA et de serveur tout en encourageant l\'innovation.</string>
     <string name="buy_coffee_title">Récompenser et obtenir des points</string>
     <string name="donate_mode">Mode de paiement :</string>
     <string name="donate_recommend">Paiement recommandé</string>

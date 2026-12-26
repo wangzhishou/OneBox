@@ -346,7 +346,7 @@
     <string name="crash_report_issue">الإبلاغ عن مشكلة</string>
     <string name="buy_coffee">ادعم المطوّر</string>
     <string name="buy_coffee_description">تبرّع بالنقاط للمطوّر</string>
-    <string name="donate_description">معظم ميزات OneBox مجانية. دعمك للمطوّر يمنحك نقاطًا، تساعد في تغطية تكاليف تشغيل الذكاء الاصطناعي والخوادم وتشجّع على الابتكار.</string>
+    <string name="donate_description">معظم ميزات %s مجانية. دعمك للمطوّر يمنحك نقاطًا، تساعد في تغطية تكاليف تشغيل الذكاء الاصطناعي والخوادم وتشجّع على الابتكار.</string>
     <string name="buy_coffee_title">تبرّع واكسب نقاطًا</string>
     <string name="donate_mode">طريقة الدفع:</string>
     <string name="donate_recommend">موصى به</string>

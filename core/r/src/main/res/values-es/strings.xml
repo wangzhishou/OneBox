@@ -336,7 +336,7 @@
     <string name="crash_report_issue">Informar de un Problema</string>
     <string name="buy_coffee">Apoya al desarrollador</string>
     <string name="buy_coffee_description">Dona puntos al desarrollador</string>
-    <string name="donate_description">La mayoría de las funciones de OneBox son gratuitas. Apoyar al desarrollador te otorga puntos, que ayudan a cubrir los costos de IA y servidores, fomentando la innovación.</string>
+    <string name="donate_description">La mayoría de las funciones de %s son gratuitas. Apoyar al desarrollador te otorga puntos, que ayudan a cubrir los costos de IA y servidores, fomentando la innovación.</string>
     <string name="buy_coffee_title">Donar y ganar puntos</string>
     <string name="donate_mode">Método de pago:</string>
     <string name="donate_recommend">Recomendado</string>

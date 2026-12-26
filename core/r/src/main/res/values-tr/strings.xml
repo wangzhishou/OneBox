@@ -336,7 +336,7 @@
     <string name="crash_report_issue">Sorun Bildir</string>
     <string name="buy_coffee">Geliştiriciyi Destekle</string>
     <string name="buy_coffee_description">Geliştiriciye puan bağışla</string>
-    <string name="donate_description">OneBox\'taki çoğu özellik ücretsizdir. Geliştiriciyi desteklemek size puan kazandırır; bu puanlar yapay zeka hesaplama ve sunucu maliyetlerini karşılamaya yardımcı olurken yeniliği teşvik eder.</string>
+    <string name="donate_description">%s içindeki çoğu özellik ücretsizdir. Geliştiriciyi desteklemek size puan kazandırır; bu puanlar yapay zeka hesaplama ve sunucu maliyetlerini karşılamaya yardımcı olurken yeniliği teşvik eder.</string>
     <string name="buy_coffee_title">Bağış Yap ve Puan Kazan</string>
     <string name="donate_mode">Ödeme Yöntemi:</string>
     <string name="donate_recommend">Önerilen</string>

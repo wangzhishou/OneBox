@@ -424,7 +424,7 @@
     <string name="crash_report_issue">Report Issue</string>
     <string name="buy_coffee">Support the Developer</string>
     <string name="buy_coffee_description">Donate points to the developer</string>
-    <string name="donate_description">Most features in OneBox are free. Supporting the developer earns you points, which help cover AI compute and server costs while encouraging innovation.</string>
+    <string name="donate_description">Most features in %s are free. Supporting the developer earns you points, which help cover AI compute and server costs while encouraging innovation.</string>
     <string name="buy_coffee_title">Donate &amp; Earn Points</string>
     <string name="donate_mode">Payment Method:</string>
     <string name="donate_recommend">Recommended</string>

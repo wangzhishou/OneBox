@@ -383,7 +383,7 @@
     <string name="crash_report_issue">Feedback</string>
     <string name="buy_coffee">Supporta l\'autore</string>
     <string name="buy_coffee_description">Dona all\'autore, punti</string>
-    <string name="donate_description">La maggior parte delle funzioni di OneBox è gratuita. Sostenere lo sviluppatore ti fa ottenere punti, che aiutano a coprire i costi di calcolo AI e dei server e incoraggiano l\'innovazione.</string>
+    <string name="donate_description">La maggior parte delle funzioni di %s è gratuita. Sostenere lo sviluppatore ti fa ottenere punti, che aiutano a coprire i costi di calcolo AI e dei server e incoraggiano l\'innovazione.</string>
     <string name="buy_coffee_title">Dona e ottieni punti</string>
     <string name="donate_mode">Metodo di pagamento:</string>
     <string name="donate_recommend">Pagamento consigliato</string>

@@ -451,7 +451,7 @@
     <string name="crash_report_issue">问题反馈</string>
     <string name="buy_coffee">支持作者</string>
     <string name="buy_coffee_description">打赏作者，积分</string>
-    <string name="donate_description">「%s」提供的功能服务尽可能免费，赞赏开发者可获积分，鼓励创新。积分用于抵扣算力和服务器消耗。</string>
+    <string name="donate_description">「%s」提供的大部分功能免费，赞赏开发者可获积分，帮助抵扣算力和服务器成本，并鼓励创新。</string>
     <string name="buy_coffee_title">打赏并获得积分</string>
     <string name="donate_mode">支付方式：</string>
     <string name="donate_recommend">推荐支付</string>

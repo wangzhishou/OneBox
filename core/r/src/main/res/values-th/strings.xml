@@ -383,7 +383,7 @@
     <string name="crash_report_issue">ข้อเสนอแนะ</string>
     <string name="buy_coffee">สนับสนุนผู้พัฒนา</string>
     <string name="buy_coffee_description">สนับสนุนผู้พัฒนา คะแนน</string>
-    <string name="donate_description">บริการที่ \"%s\" มอบให้ฟรีมากที่สุด การสนับสนุนผู้พัฒนาจะได้รับคะแนนเพื่อส่งเสริมนวัตกรรม คะแนนใช้หักลบการใช้พลังประมวลผลและเซิร์ฟเวอร์</string>
+    <string name="donate_description">ฟีเจอร์ส่วนใหญ่ของ %s ฟรี การสนับสนุนผู้พัฒนาจะได้รับคะแนน ซึ่งช่วยชดเชยค่าใช้จ่ายด้านการประมวลผล AI และเซิร์ฟเวอร์ พร้อมส่งเสริมนวัตกรรม</string>
     <string name="buy_coffee_title">สนับสนุนและรับคะแนน</string>
     <string name="donate_mode">วิธีชำระเงิน：</string>
     <string name="donate_recommend">แนะนำการชำระเงิน</string>

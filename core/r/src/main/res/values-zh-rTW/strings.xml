@@ -372,7 +372,7 @@
     <string name="crash_report_issue">問題回饋</string>
     <string name="buy_coffee">支持作者</string>
     <string name="buy_coffee_description">打賞作者，積分</string>
-    <string name="donate_description">「%s」提供的功能服務盡可能免費，讚賞開發者可獲積分，鼓勵創新。積分用於折抵算力和伺服器消耗。</string>
+    <string name="donate_description">「%s」提供的大部分功能免費，讚賞開發者可獲積分，幫助折抵算力和伺服器成本，並鼓勵創新。</string>
     <string name="buy_coffee_title">打賞並獲得積分</string>
     <string name="donate_mode">付款方式：</string>
     <string name="donate_recommend">推薦付款</string>

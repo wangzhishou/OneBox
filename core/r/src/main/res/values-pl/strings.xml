@@ -383,7 +383,7 @@
     <string name="crash_report_issue">Opinia</string>
     <string name="buy_coffee">Wesprzyj autora</string>
     <string name="buy_coffee_description">Wsparcie autora, punkty</string>
-    <string name="donate_description">Usługi oferowane przez „%s” są w miarę możliwości bezpłatne. Doceniając twórcę, możesz otrzymać punkty, wspierając innowacje. Punkty służą do pokrycia kosztów mocy obliczeniowej i serwera.</string>
+    <string name="donate_description">Większość funkcji %s jest bezpłatna. Wsparcie twórcy przynosi Ci punkty, które pomagają pokryć koszty obliczeń AI i serwera oraz wspierają innowacje.</string>
     <string name="buy_coffee_title">Wesprzyj i zdobądź punkty</string>
     <string name="donate_mode">Metoda płatności:</string>
     <string name="donate_recommend">Zalecana płatność</string>
