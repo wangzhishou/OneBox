@@ -462,6 +462,12 @@ data class RemoteConfig(
      * 必须追加在 Parcelable 末尾。详见 [R2DownloadConfig]。
      */
     val r2Download: R2DownloadConfig? = null,
+
+    /**
+     * 奇匣盲盒远程开关与限额配置；默认 null 使用客户端内置默认值。
+     * 必须追加在 Parcelable 末尾。详见 [MysteryBoxRemoteConfig]。
+     */
+    val mysteryBox: MysteryBoxRemoteConfig? = null,
 ) : Parcelable {
 
     /**
@@ -557,6 +563,7 @@ data class RemoteConfig(
         poemDbUrl = mergeField(net.poemDbUrl, poemDbUrl) { !it.isNullOrBlank() },
         poemDbSha256 = mergeField(net.poemDbSha256, poemDbSha256) { !it.isNullOrBlank() },
         r2Download = mergeField(net.r2Download, r2Download),
+        mysteryBox = mergeField(net.mysteryBox, mysteryBox),
     )
 
     /**
@@ -641,7 +648,8 @@ data class RemoteConfig(
                 homeFeedAds == other.homeFeedAds &&
                 poemDbUrl == other.poemDbUrl &&
                 poemDbSha256 == other.poemDbSha256 &&
-                r2Download == other.r2Download
+                r2Download == other.r2Download &&
+                mysteryBox == other.mysteryBox
     }
 
     override fun hashCode(): Int {
@@ -712,10 +720,24 @@ data class RemoteConfig(
             homeFeedAds,
             poemDbUrl,
             poemDbSha256,
-            r2Download
+            r2Download,
+            mysteryBox
         )
     }
 }
+
+/**
+ * 奇匣盲盒远程配置（控制总开关、入口展示与每日可领奖上限展示）。
+ * 实际发奖额度与风控以后端 runtimeconfig 为准。
+ */
+@Parcelize
+@Serializable
+data class MysteryBoxRemoteConfig(
+    val enabled: Boolean? = null,
+    val dailyLimit: Int? = null,
+    val maxPoints: Int? = null,
+    val entryVisibleInEarnCenter: Boolean? = null,
+) : Parcelable
 
 /**
  * 游戏辅助/续命积分消耗配置（远程可热调，留给后续更多游戏扩展）。

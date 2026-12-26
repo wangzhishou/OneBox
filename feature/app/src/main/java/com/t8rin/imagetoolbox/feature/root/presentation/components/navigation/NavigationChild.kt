@@ -78,6 +78,8 @@ import com.wanbaohe.a2ui.workbench.A2uiWorkbenchComponent
 import com.wanbaohe.a2ui.workbench.A2uiWorkbenchScreen
 import com.wanbaohe.blessingwall.component.BlessingRecordComponent
 import com.wanbaohe.blessingwall.component.BlessingWallComponent
+import com.wanbaohe.mysterybox.component.MysteryBoxComponent
+import com.wanbaohe.mysterybox.screen.MysteryBoxScreen
 import com.wanbaohe.poem.component.PoemComponent
 import com.wanbaohe.poem.component.PoemSearchComponent
 import com.wanbaohe.poem.screen.PoemScreen
@@ -866,6 +868,7 @@ sealed interface NavigationChild {
             onNavigateToXiangqi = { appComponent.onNavigate(Screen.XiangqiRouter()) },
             onNavigateToChess = { appComponent.onNavigate(Screen.ChessRouter()) },
             onNavigateToGomoku = { appComponent.onNavigate(Screen.GomokuRouter()) },
+            onNavigateToMysteryBox = { appComponent.onNavigate(Screen.MysteryBox) },
             onNavigateToAddEngine = {
                 appComponent.onNavigate(Screen.AISettings())
             }
@@ -1111,6 +1114,15 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             BlessingRecordScreen(component = component)
+        }
+    }
+
+    class MysteryBox(
+        private val component: MysteryBoxComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            MysteryBoxScreen(component = component)
         }
     }
 

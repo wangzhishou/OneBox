@@ -2909,4 +2909,29 @@
     <string name="hub_recent_empty_filtered">Không có hoạt động trong danh mục này</string>
     <string name="hub_recent_empty_filtered_sub">Đổi danh mục hoặc xóa từ khóa tìm kiếm để xem tất cả.</string>
     <string name="hub_favorites_scope_other">Khác</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Hộp Bí Ẩn</string>
+    <string name="mystery_box_subtitle">Mở công cụ bất ngờ · Trải nghiệm để có cơ hội nhận điểm</string>
+    <string name="mystery_box_action_open">Chạm để mở</string>
+    <string name="mystery_box_action_opening">Đang mở…</string>
+    <string name="mystery_box_action_try">Trải nghiệm ngay</string>
+    <string name="mystery_box_action_try_and_claim">Thử &amp; Nhận +%1$d điểm</string>
+    <string name="mystery_box_action_try_again">Mở hộp khác</string>
+    <string name="mystery_box_action_claiming">Đang nhận…</string>
+    <string name="mystery_box_stage_hint">Chạm để mở · Kéo để xoay</string>
+    <string name="mystery_box_quota_badge">Thưởng hôm nay %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Đã hết lượt thưởng hôm nay · Tiếp tục khám phá</string>
+    <string name="mystery_box_guest_hint">Đăng nhập để nhận điểm khi trải nghiệm</string>
+    <string name="mystery_box_reward_tag">May mắn +%1$d điểm</string>
+    <string name="mystery_box_reward_claimed_toast">Đã cộng +%1$d điểm</string>
+    <string name="mystery_box_discovered_title">Đã khám phá</string>
+    <string name="mystery_box_discovered_count">Đã thấy %1$d/%2$d</string>
+    <string name="mystery_box_discovered_empty">Chưa mở hộp nào. Chạm vào hộp để bắt đầu.</string>
+    <string name="mystery_box_sound_on">Tắt âm thanh</string>
+    <string name="mystery_box_sound_off">Bật âm thanh</string>
+    <string name="mystery_box_cooldown_hint">Có thể nhận lại sau %1$d giây</string>
+    <string name="mystery_box_verify_needed">Xác minh email hoặc số điện thoại để nhận điểm</string>
+    <string name="mystery_box_earn_entry_title">Hộp Bí Ẩn</string>
+    <string name="mystery_box_earn_entry_subtitle">Khám phá công cụ ngẫu nhiên &amp; nhận điểm thưởng</string>
+    <string name="mystery_box_earn_entry_badge">Tối đa +%1$d</string>
 </resources>

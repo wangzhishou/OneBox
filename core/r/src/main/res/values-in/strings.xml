@@ -2911,4 +2911,29 @@
     <string name="hub_recent_empty_filtered">Tidak ada aktivitas di kategori ini</string>
     <string name="hub_recent_empty_filtered_sub">Ganti kategori atau hapus pencarian untuk melihat semua catatan.</string>
     <string name="hub_favorites_scope_other">Lainnya</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Kotak Misteri</string>
+    <string name="mystery_box_subtitle">Buka alat tersembunyi · Coba untuk peluang dapat poin</string>
+    <string name="mystery_box_action_open">Ketuk untuk Membuka</string>
+    <string name="mystery_box_action_opening">Membuka…</string>
+    <string name="mystery_box_action_try">Coba Sekarang</string>
+    <string name="mystery_box_action_try_and_claim">Coba &amp; Klaim +%1$d poin</string>
+    <string name="mystery_box_action_try_again">Buka Lagi</string>
+    <string name="mystery_box_action_claiming">Mengklaim…</string>
+    <string name="mystery_box_stage_hint">Ketuk untuk buka · Seret untuk putar</string>
+    <string name="mystery_box_quota_badge">Hadiah %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Hadiah harian habis · Tetap jelajahi</string>
+    <string name="mystery_box_guest_hint">Masuk untuk mendapatkan poin saat mencoba</string>
+    <string name="mystery_box_reward_tag">Bonus Hoki +%1$d poin</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d poin ditambahkan</string>
+    <string name="mystery_box_discovered_title">Ditemukan</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d ditemukan</string>
+    <string name="mystery_box_discovered_empty">Belum ada kotak dibuka. Ketuk kotak untuk mulai.</string>
+    <string name="mystery_box_sound_on">Bisukan Suara</string>
+    <string name="mystery_box_sound_off">Aktifkan Suara</string>
+    <string name="mystery_box_cooldown_hint">Tersedia lagi dalam %1$d dtk</string>
+    <string name="mystery_box_verify_needed">Verifikasi email atau ponsel untuk klaim poin</string>
+    <string name="mystery_box_earn_entry_title">Kotak Misteri</string>
+    <string name="mystery_box_earn_entry_subtitle">Coba alat acak &amp; menangkan poin bonus</string>
+    <string name="mystery_box_earn_entry_badge">Hingga +%1$d</string>
 </resources>

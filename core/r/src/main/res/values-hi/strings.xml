@@ -2922,4 +2922,29 @@
     <string name="hub_recent_empty_filtered">इस श्रेणी में कोई गतिविधि नहीं</string>
     <string name="hub_recent_empty_filtered_sub">सभी रिकॉर्ड देखने के लिए श्रेणी बदलें या खोज साफ़ करें।</string>
     <string name="hub_favorites_scope_other">अन्य</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">मिस्ट्री बॉक्स</string>
+    <string name="mystery_box_subtitle">छिपे टूल्स खोजें · आज़माएं और पॉइंट्स जीतने का मौका पाएं</string>
+    <string name="mystery_box_action_open">खोलने के लिए टैप करें</string>
+    <string name="mystery_box_action_opening">खुल रहा है…</string>
+    <string name="mystery_box_action_try">अभी आज़माएं</string>
+    <string name="mystery_box_action_try_and_claim">आज़माएं और +%1$d पॉइंट्स पाएं</string>
+    <string name="mystery_box_action_try_again">एक और खोलें</string>
+    <string name="mystery_box_action_claiming">क्लेम हो रहा है…</string>
+    <string name="mystery_box_stage_hint">खोलने के लिए टैप · घुमाने के लिए ड्रैग</string>
+    <string name="mystery_box_quota_badge">आज के इनाम %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">आज के इनाम पूरे हो गए · खोजना जारी रखें</string>
+    <string name="mystery_box_guest_hint">पॉइंट्स पाने के लिए साइन इन करें</string>
+    <string name="mystery_box_reward_tag">लकी ड्रॉप +%1$d पॉइंट्स</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d पॉइंट्स जोड़े गए</string>
+    <string name="mystery_box_discovered_title">खोजे गए</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d मिले</string>
+    <string name="mystery_box_discovered_empty">अभी कोई बॉक्स नहीं खोला। शुरू करने के लिए टैप करें।</string>
+    <string name="mystery_box_sound_on">ध्वनि बंद करें</string>
+    <string name="mystery_box_sound_off">ध्वनि चालू करें</string>
+    <string name="mystery_box_cooldown_hint">%1$d सेकंड में फिर से उपलब्ध</string>
+    <string name="mystery_box_verify_needed">पॉइंट्स पाने के लिए ईमेल या फ़ोन सत्यापित करें</string>
+    <string name="mystery_box_earn_entry_title">मिस्ट्री बॉक्स</string>
+    <string name="mystery_box_earn_entry_subtitle">रैंडम टूल्स आज़माएं और बोनस पॉइंट्स जीतें</string>
+    <string name="mystery_box_earn_entry_badge">+%1$d तक</string>
 </resources>

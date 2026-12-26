@@ -2858,4 +2858,29 @@
     <string name="hub_recent_empty_filtered">У цій категорії немає записів</string>
     <string name="hub_recent_empty_filtered_sub">Оберіть іншу категорію або очистіть пошук.</string>
     <string name="hub_favorites_scope_other">Інше</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Скринька сюрпризів</string>
+    <string name="mystery_box_subtitle">Відкрийте випадковий інструмент · Спробуйте й виграйте бали</string>
+    <string name="mystery_box_action_open">Торкніться, щоб відкрити</string>
+    <string name="mystery_box_action_opening">Відкриття…</string>
+    <string name="mystery_box_action_try">Спробувати</string>
+    <string name="mystery_box_action_try_and_claim">Спробувати й взяти +%1$d</string>
+    <string name="mystery_box_action_try_again">Відкрити ще</string>
+    <string name="mystery_box_action_claiming">Нарахування…</string>
+    <string name="mystery_box_stage_hint">Торкніться, щоб відкрити · Потягніть для обертання</string>
+    <string name="mystery_box_quota_badge">Нагороди %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Денний ліміт нагород вичерпано</string>
+    <string name="mystery_box_guest_hint">Увійдіть, щоб отримувати бали</string>
+    <string name="mystery_box_reward_tag">Щасливий бонус +%1$d</string>
+    <string name="mystery_box_reward_claimed_toast">Додано +%1$d балів</string>
+    <string name="mystery_box_discovered_title">Відкрито</string>
+    <string name="mystery_box_discovered_count">Знайдено %1$d/%2$d</string>
+    <string name="mystery_box_discovered_empty">Ще немає відкритих скриньок. Торкніться, щоб почати.</string>
+    <string name="mystery_box_sound_on">Вимкнути звук</string>
+    <string name="mystery_box_sound_off">Увімкнути звук</string>
+    <string name="mystery_box_cooldown_hint">Доступно через %1$d с</string>
+    <string name="mystery_box_verify_needed">Підтвердьте пошту або телефон для отримання балів</string>
+    <string name="mystery_box_earn_entry_title">Скринька сюрпризів</string>
+    <string name="mystery_box_earn_entry_subtitle">Відкривайте інструменти та вигравайте бали</string>
+    <string name="mystery_box_earn_entry_badge">До +%1$d</string>
 </resources>

@@ -1829,6 +1829,14 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        Screen.MysteryBox -> NavigationChild.MysteryBox(
+            lifeFactories.get().mysteryBoxComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
+            )
+        )
+
         is Screen.Poem -> NavigationChild.Poem(
             lifeFactories.get().poemComponentFactory(
                 componentContext = componentContext,

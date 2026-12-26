@@ -68,6 +68,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAsciiArt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioCoverExtractor
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBase64Tools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlessingWall
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMysteryBox
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlog
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
@@ -426,6 +427,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.A2UI -> "A2UI"
     is Screen.BlessingWall -> "BlessingWall"
     is Screen.BlessingWallRecord -> "BlessingWallRecord"
+    is Screen.MysteryBox -> "MysteryBox"
     is Screen.Poem -> "Poem"
     is Screen.PoemSearch -> "PoemSearch"
     is Screen.DailyWhisper -> "DailyWhisper"
@@ -599,6 +601,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.A2UI -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
     is Screen.BlessingWall -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
     is Screen.BlessingWallRecord -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
+    is Screen.MysteryBox -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMysteryBox
     is Screen.Poem -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePoem
     is Screen.PoemSearch -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBook
     is Screen.DailyWhisper -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
@@ -796,6 +799,8 @@ internal object ScreenConstantsImpl : ScreenConstants {
                 )
                 // 电子琴：onebox://screen/Piano
                 "Piano", "piano", "keyboard" -> return Screen.Piano
+                // 奇匣盲盒：onebox://screen/mystery_box
+                "MysteryBox", "mystery_box", "mystery-box" -> return Screen.MysteryBox
                 // 开发者文本工坊：onebox://screen/TextStudio?tab=format|parse|regex|batch|diff&text=<text>
                 // 直接用原始 screenUrl 解析 query，避免提前整串解码破坏 %26 或将 + 转为空格
                 "TextStudio", "text_studio", "text-studio" -> {
@@ -997,6 +1002,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.PasswordVault(),
                     Screen.Authenticator2FA,
                     Screen.BlessingWall(),
+                    Screen.MysteryBox,
                     Screen.Poem(),
                     Screen.DailyWhisper,
                     Screen.AdWatch,
@@ -1025,5 +1031,5 @@ internal object ScreenConstantsImpl : ScreenConstants {
     override fun findById(id: Int): Screen? = catalog().byId[id]
 
     override val FEATURES_COUNT: Int
-        get() = 87 + (loadExtraScreenEntriesOrNull()?.size ?: 0)
+        get() = 88 + (loadExtraScreenEntriesOrNull()?.size ?: 0)
 }

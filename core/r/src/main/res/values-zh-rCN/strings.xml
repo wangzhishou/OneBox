@@ -3079,4 +3079,29 @@
     <string name="hub_recent_empty_filtered">该领域暂无足迹</string>
     <string name="hub_recent_empty_filtered_sub">切换其他领域或清空搜索查看全部足迹。</string>
     <string name="hub_favorites_scope_other">其他</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">奇匣</string>
+    <string name="mystery_box_subtitle">开匣探索宝藏工具 · 体验即有机会赢积分</string>
+    <string name="mystery_box_action_open">轻触开启</string>
+    <string name="mystery_box_action_opening">开启中…</string>
+    <string name="mystery_box_action_try">立即体验</string>
+    <string name="mystery_box_action_try_and_claim">立即体验 · 领 +%1$d 积分</string>
+    <string name="mystery_box_action_try_again">再开一匣</string>
+    <string name="mystery_box_action_claiming">入账中…</string>
+    <string name="mystery_box_stage_hint">轻触盒身开启 · 拖拽旋转欣赏</string>
+    <string name="mystery_box_quota_badge">今日奖励 %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">今日积分奖励已领完，仍可继续探索</string>
+    <string name="mystery_box_guest_hint">登录后体验工具即可赢取惊喜积分</string>
+    <string name="mystery_box_reward_tag">幸运掉落 +%1$d 积分</string>
+    <string name="mystery_box_reward_claimed_toast">已到账 +%1$d 积分</string>
+    <string name="mystery_box_discovered_title">已探索图鉴</string>
+    <string name="mystery_box_discovered_count">已发现 %1$d/%2$d</string>
+    <string name="mystery_box_discovered_empty">尚未开启奇匣，轻触盒身探索第一个惊喜</string>
+    <string name="mystery_box_sound_on">关闭音效</string>
+    <string name="mystery_box_sound_off">开启音效</string>
+    <string name="mystery_box_cooldown_hint">%1$d 秒后可再次领奖</string>
+    <string name="mystery_box_verify_needed">完成邮箱或手机号验证即可领取积分</string>
+    <string name="mystery_box_earn_entry_title">奇匣盲盒</string>
+    <string name="mystery_box_earn_entry_subtitle">随机探索功能，体验即有机会赢积分</string>
+    <string name="mystery_box_earn_entry_badge">最高 +%1$d 分</string>
 </resources>

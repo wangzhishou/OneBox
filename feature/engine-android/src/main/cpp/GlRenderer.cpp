@@ -823,6 +823,7 @@ void GlRenderer::destroy() {
     noiseTerrainRenderer_.destroy();
     browserStageRenderer_.destroy();
     blessingRenderer_.destroy();
+    mysteryBoxRenderer_.destroy();
     destroyDice3DResources();
     destroyTarget(scene_);
     destroyTarget(bloomA_);
@@ -1025,6 +1026,11 @@ void GlRenderer::drawBrowserStage3D(const BrowserStage3DScene& scene) {
 void GlRenderer::drawBlessing3D(const Blessing3DScene& scene) {
     if (scene.transparentBackground) transparentBackground_ = true;
     blessingRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+}
+
+void GlRenderer::drawMysteryBox3D(const MysteryBox3DScene& scene) {
+    if (scene.transparentBackground) transparentBackground_ = true;
+    mysteryBoxRenderer_.draw(scene, scene_.framebuffer, width_, height_);
 }
 
 void GlRenderer::drawSdfBatch(const std::vector<SdfInstance>& instances) {

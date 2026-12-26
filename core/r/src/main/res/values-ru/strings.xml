@@ -2956,4 +2956,29 @@
     <string name="hub_recent_empty_filtered">В этой категории нет записей</string>
     <string name="hub_recent_empty_filtered_sub">Выберите другую категорию или очистите поиск.</string>
     <string name="hub_favorites_scope_other">Другое</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Шкатулка сюрпризов</string>
+    <string name="mystery_box_subtitle">Откройте случайный инструмент · Попробуйте и получите баллы</string>
+    <string name="mystery_box_action_open">Нажмите, чтобы открыть</string>
+    <string name="mystery_box_action_opening">Открываем…</string>
+    <string name="mystery_box_action_try">Попробовать</string>
+    <string name="mystery_box_action_try_and_claim">Открыть и получить +%1$d</string>
+    <string name="mystery_box_action_try_again">Открыть ещё</string>
+    <string name="mystery_box_action_claiming">Начисляем…</string>
+    <string name="mystery_box_stage_hint">Нажмите для открытия · Потяните для вращения</string>
+    <string name="mystery_box_quota_badge">Награды %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Лимит наград на сегодня исчерпан</string>
+    <string name="mystery_box_guest_hint">Войдите, чтобы получать баллы за открытие</string>
+    <string name="mystery_box_reward_tag">Удачный бонус +%1$d</string>
+    <string name="mystery_box_reward_claimed_toast">Начислено +%1$d баллов</string>
+    <string name="mystery_box_discovered_title">Открыто</string>
+    <string name="mystery_box_discovered_count">Найдено %1$d/%2$d</string>
+    <string name="mystery_box_discovered_empty">Шкатулки ещё не открыты. Нажмите, чтобы начать.</string>
+    <string name="mystery_box_sound_on">Выключить звук</string>
+    <string name="mystery_box_sound_off">Включить звук</string>
+    <string name="mystery_box_cooldown_hint">Доступно через %1$d сек.</string>
+    <string name="mystery_box_verify_needed">Подтвердите почту или телефон для получения баллов</string>
+    <string name="mystery_box_earn_entry_title">Шкатулка сюрпризов</string>
+    <string name="mystery_box_earn_entry_subtitle">Открывайте инструменты и получайте баллы</string>
+    <string name="mystery_box_earn_entry_badge">До +%1$d</string>
 </resources>

@@ -2858,4 +2858,29 @@
     <string name="hub_recent_empty_filtered">Brak aktywności w tej kategorii</string>
     <string name="hub_recent_empty_filtered_sub">Zmień kategorię lub wyczyść wyszukiwanie.</string>
     <string name="hub_favorites_scope_other">Inne</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Tajemnicza Skrzynka</string>
+    <string name="mystery_box_subtitle">Odkryj ukryte narzędzia · Wypróbuj je i zdobywaj punkty</string>
+    <string name="mystery_box_action_open">Dotknij, aby otworzyć</string>
+    <string name="mystery_box_action_opening">Otwieranie…</string>
+    <string name="mystery_box_action_try">Wypróbuj teraz</string>
+    <string name="mystery_box_action_try_and_claim">Wypróbuj i odbierz +%1$d pkt</string>
+    <string name="mystery_box_action_try_again">Otwórz kolejną</string>
+    <string name="mystery_box_action_claiming">Odbieranie…</string>
+    <string name="mystery_box_stage_hint">Dotknij, aby otworzyć · Przeciągnij, aby obrócić</string>
+    <string name="mystery_box_quota_badge">Nagrody %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Dzienny limit nagród wyczerpany</string>
+    <string name="mystery_box_guest_hint">Zaloguj się, aby zdobywać punkty</string>
+    <string name="mystery_box_reward_tag">Szczęśliwy bonus +%1$d pkt</string>
+    <string name="mystery_box_reward_claimed_toast">Dodano +%1$d pkt</string>
+    <string name="mystery_box_discovered_title">Odkryte</string>
+    <string name="mystery_box_discovered_count">Znaleziono %1$d/%2$d</string>
+    <string name="mystery_box_discovered_empty">Brak otwartych skrzynek. Dotknij, aby zacząć.</string>
+    <string name="mystery_box_sound_on">Wycisz dźwięk</string>
+    <string name="mystery_box_sound_off">Włącz dźwięk</string>
+    <string name="mystery_box_cooldown_hint">Dostępne ponownie za %1$d s</string>
+    <string name="mystery_box_verify_needed">Zweryfikuj e-mail lub telefon, aby odebrać punkty</string>
+    <string name="mystery_box_earn_entry_title">Tajemnicza Skrzynka</string>
+    <string name="mystery_box_earn_entry_subtitle">Odkrywaj losowe narzędzia i zdobywaj punkty</string>
+    <string name="mystery_box_earn_entry_badge">Do +%1$d</string>
 </resources>

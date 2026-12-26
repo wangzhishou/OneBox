@@ -2922,4 +2922,29 @@
     <string name="hub_recent_empty_filtered">Bu kategoride etkinlik yok</string>
     <string name="hub_recent_empty_filtered_sub">Tüm kayıtlar için kategori değiştirin veya aramayı temizleyin.</string>
     <string name="hub_favorites_scope_other">Diğer</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Gizemli Kutu</string>
+    <string name="mystery_box_subtitle">Gizli araçları keşfet · Deneyerek puan kazanma şansı yakala</string>
+    <string name="mystery_box_action_open">Açmak için dokun</string>
+    <string name="mystery_box_action_opening">Açılıyor…</string>
+    <string name="mystery_box_action_try">Şimdi Dene</string>
+    <string name="mystery_box_action_try_and_claim">Dene ve +%1$d puan al</string>
+    <string name="mystery_box_action_try_again">Bir Tane Daha Aç</string>
+    <string name="mystery_box_action_claiming">Alınıyor…</string>
+    <string name="mystery_box_stage_hint">Açmak için dokun · Döndürmek için sürükle</string>
+    <string name="mystery_box_quota_badge">Ödüller %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Günlük ödüller tükendi · Keşfetmeye devam et</string>
+    <string name="mystery_box_guest_hint">Puan kazanmak için giriş yapın</string>
+    <string name="mystery_box_reward_tag">Şans Bonusu +%1$d puan</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d puan eklendi</string>
+    <string name="mystery_box_discovered_title">Keşfedilenler</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d bulundu</string>
+    <string name="mystery_box_discovered_empty">Henüz kutu açılmadı. Başlamak için kutuya dokun.</string>
+    <string name="mystery_box_sound_on">Sesi Kapat</string>
+    <string name="mystery_box_sound_off">Sesi Aç</string>
+    <string name="mystery_box_cooldown_hint">%1$d sn sonra tekrar kullanılabilir</string>
+    <string name="mystery_box_verify_needed">Puan almak için e-posta veya telefonunuzu doğrulayın</string>
+    <string name="mystery_box_earn_entry_title">Gizemli Kutu</string>
+    <string name="mystery_box_earn_entry_subtitle">Rastgele araçları dene ve bonus puan kazan</string>
+    <string name="mystery_box_earn_entry_badge">+%1$d’e kadar</string>
 </resources>

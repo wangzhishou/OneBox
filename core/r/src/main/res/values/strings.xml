@@ -3115,4 +3115,29 @@
     <string name="hub_recent_empty_filtered">No activity in this category</string>
     <string name="hub_recent_empty_filtered_sub">Switch category or clear your search to view all records.</string>
     <string name="hub_favorites_scope_other">Other</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">Mystery Box</string>
+    <string name="mystery_box_subtitle">Unbox hidden tools · Try one for a chance to win points</string>
+    <string name="mystery_box_action_open">Tap to Open</string>
+    <string name="mystery_box_action_opening">Opening…</string>
+    <string name="mystery_box_action_try">Try Now</string>
+    <string name="mystery_box_action_try_and_claim">Try &amp; Claim +%1$d pts</string>
+    <string name="mystery_box_action_try_again">Open Another</string>
+    <string name="mystery_box_action_claiming">Claiming…</string>
+    <string name="mystery_box_stage_hint">Tap to open · Drag to inspect</string>
+    <string name="mystery_box_quota_badge">Rewards %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">Daily rewards claimed · Keep exploring</string>
+    <string name="mystery_box_guest_hint">Sign in to earn points when you try tools</string>
+    <string name="mystery_box_reward_tag">Lucky Drop +%1$d pts</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d pts added</string>
+    <string name="mystery_box_discovered_title">Discovered</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d found</string>
+    <string name="mystery_box_discovered_empty">No boxes opened yet. Tap the box to begin.</string>
+    <string name="mystery_box_sound_on">Mute Sound</string>
+    <string name="mystery_box_sound_off">Enable Sound</string>
+    <string name="mystery_box_cooldown_hint">Available again in %1$ds</string>
+    <string name="mystery_box_verify_needed">Verify your email or phone to claim points</string>
+    <string name="mystery_box_earn_entry_title">Mystery Box</string>
+    <string name="mystery_box_earn_entry_subtitle">Unbox random tools &amp; win bonus points</string>
+    <string name="mystery_box_earn_entry_badge">Up to +%1$d</string>
 </resources>

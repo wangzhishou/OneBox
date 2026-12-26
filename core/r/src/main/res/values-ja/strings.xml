@@ -2921,4 +2921,29 @@
     <string name="hub_recent_empty_filtered">このカテゴリの履歴はありません</string>
     <string name="hub_recent_empty_filtered_sub">カテゴリを切り替えるか検索をクリアしてください。</string>
     <string name="hub_favorites_scope_other">その他</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">ミステリーボックス</string>
+    <string name="mystery_box_subtitle">隠れたツールを発見・試してポイント獲得のチャンス</string>
+    <string name="mystery_box_action_open">タップして開く</string>
+    <string name="mystery_box_action_opening">開封中…</string>
+    <string name="mystery_box_action_try">今すぐ試す</string>
+    <string name="mystery_box_action_try_and_claim">試して +%1$d pt 獲得</string>
+    <string name="mystery_box_action_try_again">もう一つ開く</string>
+    <string name="mystery_box_action_claiming">受取中…</string>
+    <string name="mystery_box_stage_hint">タップで開封 · ドラッグで回転</string>
+    <string name="mystery_box_quota_badge">本日の報酬 %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">本日の報酬上限に達しました・探索は続けられます</string>
+    <string name="mystery_box_guest_hint">ログインしてツールを試すとポイント獲得のチャンス</string>
+    <string name="mystery_box_reward_tag">ラッキードロップ +%1$d pt</string>
+    <string name="mystery_box_reward_claimed_toast">+%1$d pt を獲得しました</string>
+    <string name="mystery_box_discovered_title">発見済み</string>
+    <string name="mystery_box_discovered_count">%1$d/%2$d 発見</string>
+    <string name="mystery_box_discovered_empty">まだ開封していません。ボックスをタップして始めましょう。</string>
+    <string name="mystery_box_sound_on">サウンドをミュート</string>
+    <string name="mystery_box_sound_off">サウンドを有効にする</string>
+    <string name="mystery_box_cooldown_hint">%1$d秒後に再挑戦できます</string>
+    <string name="mystery_box_verify_needed">ポイントを受け取るにはメールまたは電話番号を認証してください</string>
+    <string name="mystery_box_earn_entry_title">ミステリーボックス</string>
+    <string name="mystery_box_earn_entry_subtitle">ランダムなツールを試してボーナスポイント獲得</string>
+    <string name="mystery_box_earn_entry_badge">最大 +%1$d</string>
 </resources>

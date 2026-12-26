@@ -2984,4 +2984,29 @@
     <string name="hub_recent_empty_filtered">لا يوجد نشاط في هذه الفئة</string>
     <string name="hub_recent_empty_filtered_sub">بدّل الفئة أو امسح البحث لعرض جميع السجلات.</string>
     <string name="hub_favorites_scope_other">أخرى</string>
+    <!-- Mystery Box (奇匣) -->
+    <string name="mystery_box_title">الصندوق الغامض</string>
+    <string name="mystery_box_subtitle">افتح أدوات مخفية · جرّبها لفرصة ربح نقاط</string>
+    <string name="mystery_box_action_open">اضغط للفتح</string>
+    <string name="mystery_box_action_opening">جارٍ الفتح…</string>
+    <string name="mystery_box_action_try">جرّب الآن</string>
+    <string name="mystery_box_action_try_and_claim">جرّب واحصل على +%1$d نقطة</string>
+    <string name="mystery_box_action_try_again">افتح صندوقاً آخر</string>
+    <string name="mystery_box_action_claiming">جارٍ الإضافة…</string>
+    <string name="mystery_box_stage_hint">اضغط للفتح · اسحب للتدوير</string>
+    <string name="mystery_box_quota_badge">مكافآت اليوم %1$d/%2$d</string>
+    <string name="mystery_box_quota_exhausted">انتهت مكافآت اليوم · واصل الاستكشاف</string>
+    <string name="mystery_box_guest_hint">سجّل الدخول لربح النقاط عند التجربة</string>
+    <string name="mystery_box_reward_tag">مكافأة حظ +%1$d نقطة</string>
+    <string name="mystery_box_reward_claimed_toast">تمت إضافة +%1$d نقطة</string>
+    <string name="mystery_box_discovered_title">المكتشفة</string>
+    <string name="mystery_box_discovered_count">تم اكتشاف %1$d/%2$d</string>
+    <string name="mystery_box_discovered_empty">لم تفتح أي صندوق بعد. اضغط على الصندوق للبدء.</string>
+    <string name="mystery_box_sound_on">كتم الصوت</string>
+    <string name="mystery_box_sound_off">تفعيل الصوت</string>
+    <string name="mystery_box_cooldown_hint">متاح مرة أخرى خلال %1$d ث</string>
+    <string name="mystery_box_verify_needed">وثّق بريدك الإلكتروني أو هاتفك لاستلام النقاط</string>
+    <string name="mystery_box_earn_entry_title">الصندوق الغامض</string>
+    <string name="mystery_box_earn_entry_subtitle">استكشف أدوات عشوائية واربح نقاطاً إضافية</string>
+    <string name="mystery_box_earn_entry_badge">حتى +%1$d</string>
 </resources>
