@@ -58,8 +58,10 @@ object AssistantTipRegistry {
     private val providers = LinkedHashMap<String, AssistantTipProvider>()
     private var lastDeliveredElapsedMs: Long = 0L
 
-    fun register(provider: AssistantTipProvider) {
+    fun register(provider: AssistantTipProvider): () -> Unit {
         providers[provider.id] = provider
+        // Activity 重建时，旧宿主退出不能移除新宿主刚注册的同名插件。
+        return { providers.remove(provider.id, provider) }
     }
 
     fun unregister(id: String) {

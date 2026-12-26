@@ -119,7 +119,7 @@ object Navigation {
             return Screen.BrowserTab
         }
         return preferredScreenId
-            ?.let { screenId -> startEntryCandidates().firstOrNull { it.id == screenId } }
+            ?.let { id -> portraitTopLevelEntries.firstOrNull { it.id == id } ?: Screen.findById(id) }
             ?: Screen.NewApp()
     }
 

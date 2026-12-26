@@ -314,7 +314,7 @@ object ItemScreenResolver {
     private fun resolveNormalItem(item: ItemEntity): ItemScreenResolution {
         val screen = item.miniProgramId
             .toIntOrNull()
-            ?.let { id -> Screen.entries.find { it.id == id } }
+            ?.let(Screen::findById)
         if (screen != null) {
             return ItemScreenResolution(
                 screen = screen,

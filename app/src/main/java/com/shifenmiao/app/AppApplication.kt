@@ -21,6 +21,7 @@ package com.shifenmiao.app
 
 import android.app.LocaleManager
 import android.content.ComponentCallbacks2
+import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
@@ -28,6 +29,8 @@ import android.os.Process
 import android.webkit.WebView
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import com.arkivanov.decompose.DecomposeSettings
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.shifenmiao.ai.request.di.LocalLlmEntryPoint
@@ -55,6 +58,7 @@ import com.t8rin.imagetoolbox.core.utils.LocaleSwitchWatcher
 import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import com.t8rin.imagetoolbox.core.utils.initAppContext
 import com.tencent.mmkv.MMKV
+import dagger.Lazy
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -67,7 +71,13 @@ import javax.inject.Inject
 
 @OptIn(ExperimentalDecomposeApi::class)
 @HiltAndroidApp
-class AppApplication : BaseApplication() {
+class AppApplication : BaseApplication(), SingletonImageLoader.Factory {
+    @Inject
+    lateinit var imageLoader: Lazy<ImageLoader>
+
+    // 壁纸可能早于图片工具首次请求 Coil。两条路径共用 Hilt 配置的同一实例。
+    override fun newImageLoader(context: Context): ImageLoader = imageLoader.get()
+
     @Inject
     lateinit var keepAliveService: KeepAliveService
     private val backgroundInitStarted = AtomicBoolean(false)

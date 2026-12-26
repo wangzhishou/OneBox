@@ -667,6 +667,8 @@ internal interface ScreenConstants {
 
     val entries: List<Screen>
 
+    fun findById(id: Int): Screen?
+
     /**
      * app screen tab menu
      */
@@ -842,15 +844,31 @@ internal object ScreenConstantsImpl : ScreenConstants {
 
     }
 
+    private class Catalog(val groups: List<ScreenGroup>) {
+        val entries by lazy { groups.flatMap { it.entries }.sortedBy { it.id } }
+        val byId by lazy {
+            // 与旧的 entries.find 一致，重复 id 优先保留首项。
+            buildMap<Int, Screen>(entries.size) {
+                for (screen in this@Catalog.entries) putIfAbsent(screen.id, screen)
+            }
+        }
+    }
+
     @Volatile
-    private var cachedTypedEntries: List<ScreenGroup>? = null
+    private var cachedCatalog: Catalog? = null
+
+    private fun catalog(): Catalog {
+        cachedCatalog?.let { return it }
+        return synchronized(this) {
+            cachedCatalog?.let { return it }
+            // Hilt 尚未就绪时只返回临时目录，后续仍需重试渠道条目。
+            val extra = loadExtraScreenEntriesOrNull() ?: return Catalog(buildTypedEntries(emptyList()))
+            Catalog(buildTypedEntries(extra)).also { cachedCatalog = it }
+        }
+    }
 
     override val typedEntries: List<ScreenGroup>
-        get() {
-            cachedTypedEntries?.let { return it }
-            val extra = loadExtraScreenEntriesOrNull() ?: return buildTypedEntries(emptyList())
-            return buildTypedEntries(extra).also { cachedTypedEntries = it }
-        }
+        get() = catalog().groups
 
     private fun buildTypedEntries(extraScreens: List<Screen>): List<ScreenGroup> = listOf(
             ScreenGroup(
@@ -1002,7 +1020,9 @@ internal object ScreenConstantsImpl : ScreenConstants {
         )
 
     override val entries: List<Screen>
-        get() = typedEntries.flatMap { it.entries }.sortedBy { it.id }
+        get() = catalog().entries
+
+    override fun findById(id: Int): Screen? = catalog().byId[id]
 
     override val FEATURES_COUNT: Int
         get() = 87 + (loadExtraScreenEntriesOrNull()?.size ?: 0)

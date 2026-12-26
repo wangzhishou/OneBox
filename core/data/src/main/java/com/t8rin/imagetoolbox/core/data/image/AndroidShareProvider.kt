@@ -61,8 +61,8 @@ import kotlin.random.Random
 
 internal class AndroidShareProvider @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val imageGetter: ImageGetter<Bitmap>,
-    private val imageCompressor: ImageCompressor<Bitmap>,
+    private val imageGetter: Lazy<ImageGetter<Bitmap>>,
+    private val imageCompressor: Lazy<ImageCompressor<Bitmap>>,
     private val filenameCreator: Lazy<FilenameCreator>,
     resourceManager: ResourceManager,
     dispatchersHolder: DispatchersHolder
@@ -103,7 +103,7 @@ internal class AndroidShareProvider @Inject constructor(
             )
 
             val realFilename = filename ?: filenameCreator.get().constructImageFilename(saveTarget)
-            val byteArray = imageCompressor.compressAndTransform(image, imageInfo)
+            val byteArray = imageCompressor.get().compressAndTransform(image, imageInfo)
 
             cacheByteArray(
                 byteArray = byteArray,
@@ -152,7 +152,7 @@ internal class AndroidShareProvider @Inject constructor(
                     },
                     filename = filenameCreator.get()
                         .constructRandomFilename(
-                            extension = imageGetter.getExtension(uri) ?: ""
+                            extension = imageGetter.get().getExtension(uri) ?: ""
                         )
                 )
                 shareUriImpl(
@@ -170,7 +170,7 @@ internal class AndroidShareProvider @Inject constructor(
     ) {
         val mimeType = type ?: MimeTypeMap.getSingleton()
             .getMimeTypeFromExtension(
-                imageGetter.getExtension(uri)
+                imageGetter.get().getExtension(uri)
             )?.toMimeType() ?: MimeType.All
 
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -199,7 +199,7 @@ internal class AndroidShareProvider @Inject constructor(
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val mimeType = MimeTypeMap.getSingleton()
                 .getMimeTypeFromExtension(
-                    imageGetter.getExtension(uris.first().toString())
+                    imageGetter.get().getExtension(uris.first().toString())
                 ) ?: "*/*"
 
             type = mimeType.makeLog("shareImageUris")
@@ -288,7 +288,7 @@ internal class AndroidShareProvider @Inject constructor(
         )?.let {
             val mimeType = MimeTypeMap.getSingleton()
                 .getMimeTypeFromExtension(
-                    imageGetter.getExtension(it)
+                    imageGetter.get().getExtension(it)
                 )?.toMimeType() ?: MimeType.All
 
             shareUri(

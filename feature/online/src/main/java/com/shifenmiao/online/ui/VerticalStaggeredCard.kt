@@ -29,7 +29,6 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
@@ -94,17 +93,20 @@ fun VerticalStaggeredCard(
     val compact = LocalSettingsState.current.itemListStyle != ItemListStyle.Columns
 
     @Composable
+    fun cardActions(palette: TonalCardPalette) = rememberItemCardActions(
+        itemListComponent = itemListComponent,
+        itemWithStats = itemWithStats,
+        resolvedPalette = palette,
+        index = index,
+        compact = compact,
+        commentCount = commentCount,
+        onCommentClick = onCommentClick,
+        onDeleteRequest = onDeleteRequest,
+    )
+
+    @Composable
     fun actionMenu(palette: TonalCardPalette, dismiss: () -> Unit) {
-        rememberItemCardActions(
-            itemListComponent = itemListComponent,
-            itemWithStats = itemWithStats,
-            resolvedPalette = palette,
-            index = index,
-            compact = compact,
-            commentCount = commentCount,
-            onCommentClick = onCommentClick,
-            onDeleteRequest = onDeleteRequest,
-        ).forEach { action ->
+        cardActions(palette).forEach { action ->
             DropdownMenuItem(
                 text = { Text(action.contentDescription) },
                 leadingIcon = { Icon(action.icon, contentDescription = null) },
@@ -204,16 +206,7 @@ fun VerticalStaggeredCard(
         maxTitleLines = maxTitleLines,
         modifier = modifier,
         shape = shape,
-        actions = rememberItemCardActions(
-            itemListComponent = itemListComponent,
-            itemWithStats = itemWithStats,
-            resolvedPalette = resolvedPalette,
-            index = index,
-            compact = false,
-            commentCount = commentCount,
-            onCommentClick = onCommentClick,
-            onDeleteRequest = onDeleteRequest,
-        ),
+        actions = { cardActions(resolvedPalette) },
         palette = resolvedPalette,
         onClick = onClick,
         onLongClick = onLongClick,
@@ -242,7 +235,7 @@ internal val primaryCategoryOrder = compareBy<Category>({ it.documentId == null 
  * 保证编辑、删除、加锁、置顶、启动入口、快捷方式、评论与「问助手」全链路完全对等。
  */
 @Composable
-internal fun rememberItemCardActions(
+private fun rememberItemCardActions(
     itemListComponent: ItemListComponent,
     itemWithStats: ItemWithCategoriesAndStats,
     resolvedPalette: TonalCardPalette,
@@ -254,7 +247,8 @@ internal fun rememberItemCardActions(
 ): List<CardAction> {
     val item = itemWithStats.item
     val title = item.title
-    val scope = rememberCoroutineScope()
+    // 菜单关闭后，鉴权回调及编辑跳转仍需在当前页面完成。
+    val scope = itemListComponent.componentScope
     val isFavorited = itemWithStats.isFavorited
     val isPinned = itemWithStats.isPinned
     val requiresAuth = itemWithStats.requiresAuth
@@ -447,31 +441,29 @@ internal fun rememberItemCardActions(
             }
 
             if (ListItemType.NORMAL == ListItemType.fromId(item.listType)) {
-                item.miniProgramId.toIntOrNull()
-                    ?.let { id -> Screen.entries.find { it.id == id } }
-                    ?.let { screen ->
-                        add(
-                            CardAction(
-                                icon = Icons.Outlined.LineLaunchEntry,
-                                contentDescription = startEntryLabel,
-                                onClick = {
-                                    AppSharedStorage.saveStartEntryScreenId(screen.id)
-                                    scope.launch {
-                                        AppToastHost.showToast(
-                                            AppContext.getString(R.string.start_entry_set_toast, title)
-                                        )
-                                    }
+                val target = item.miniProgramId.toIntOrNull()?.let { Screen.findById(it) }
+                target?.let { screen ->
+                    add(
+                        CardAction(
+                            icon = Icons.Outlined.LineLaunchEntry,
+                            contentDescription = startEntryLabel,
+                            onClick = {
+                                AppSharedStorage.saveStartEntryScreenId(screen.id)
+                                scope.launch {
+                                    AppToastHost.showToast(
+                                        AppContext.getString(R.string.start_entry_set_toast, title)
+                                    )
                                 }
-                            )
+                            }
                         )
-                    }
+                    )
+                }
                 add(
                     CardAction(
                         icon = Icons.Outlined.LineAddToHome,
                         contentDescription = addToHomeScreenLabel,
                         onClick = {
-                            val screen = item.miniProgramId.toIntOrNull()
-                                ?.let { id -> Screen.entries.find { it.id == id } }
+                            val screen = target
                             if (screen == null) {
                                 scope.launch {
                                     AppToastHost.showToast(

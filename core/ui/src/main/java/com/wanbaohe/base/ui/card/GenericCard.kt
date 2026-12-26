@@ -51,6 +51,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -112,7 +113,7 @@ private const val CARD_CHROME_ICON_ALPHA = 0.7f
  */
 @Composable
 private fun ActionGridOverlay(
-    actions: List<CardAction>,
+    actions: @Composable () -> List<CardAction>,
     visible: Boolean,
     onHide: () -> Unit,
     shape: Shape,
@@ -120,8 +121,6 @@ private fun ActionGridOverlay(
     buttonContainerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     buttonContentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
 ) {
-    var clickedActionIndex by remember { mutableStateOf<Int?>(null) }
-    val scope = rememberCoroutineScope()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
 
@@ -137,6 +136,14 @@ private fun ActionGridOverlay(
         ),
         modifier = modifier
     ) {
+        // 菜单数据只在面板入场后构建，退场动画结束前仍然保留。
+        val menuItems = actions()
+        if (menuItems.isEmpty()) {
+            LaunchedEffect(Unit) { onHide() }
+            return@AnimatedVisibility
+        }
+        var clickedActionIndex by remember { mutableStateOf<Int?>(null) }
+        val scope = rememberCoroutineScope()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -186,7 +193,7 @@ private fun ActionGridOverlay(
                         ),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    actions.chunked(ACTION_GRID_COLUMNS).forEachIndexed { rowIndex, rowActions ->
+                    menuItems.chunked(ACTION_GRID_COLUMNS).forEachIndexed { rowIndex, rowActions ->
                         if (rowIndex > 0) {
                             Spacer(modifier = Modifier.height(8.dp))
                         }
@@ -321,7 +328,8 @@ fun GenericTonalCard(
     maxTitleLines: Int = 2,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
-    actions: List<CardAction> = emptyList(),
+    // 传 null 表示无动作菜单；非 null 时应返回非空列表，菜单内容延迟至面板展开时构建。
+    actions: (@Composable () -> List<CardAction>)? = null,
     palette: TonalCardPalette? = null,
     stateBar: @Composable ((showActions: Boolean, onToggleActions: () -> Unit) -> Unit)? = null,
     supportingContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -331,7 +339,7 @@ fun GenericTonalCard(
     // 卡片右上角轻量化状态微标（如置顶、收藏、加锁），仅在有状态时呈现，替代噪点感装饰
     statusBadges: List<ImageVector> = emptyList(),
 ) {
-    var showActions by remember { mutableStateOf(false) }
+    var showActions by remember(id) { mutableStateOf(false) }
     val spec = genericTonalCardSpec(maxTitleLines)
     val density = LocalDensity.current
     val colorScheme = MaterialTheme.colorScheme
@@ -392,7 +400,7 @@ fun GenericTonalCard(
                     onClick.invoke()
                 },
                 onLongClick = {
-                    if (actions.isNotEmpty()) {
+                    if (actions != null) {
                         showActions = !showActions
                     }
                     onLongClick?.invoke()
@@ -465,7 +473,7 @@ fun GenericTonalCard(
                                         tint = resolvedPalette.supportingContentColor.copy(alpha = 0.78f),
                                     )
                                 }
-                                if (actions.isNotEmpty()) {
+                                if (actions != null) {
                                     // 低干扰「更多」入口：兼顾静止克制感与可读对比度/触控热区
                                     IconButton(
                                         onClick = { showActions = true },
@@ -556,7 +564,7 @@ fun GenericTonalCard(
             }
         }
 
-        if (actions.isNotEmpty()) {
+        if (actions != null) {
             ActionGridOverlay(
                 actions = actions,
                 visible = showActions,

@@ -21,6 +21,8 @@ package com.shifenmiao.common.backup
 
 import com.shifenmiao.common.backup.destination.BackupDestination
 import com.shifenmiao.common.backup.destination.BackupDestinationIds
+import dagger.Lazy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,36 +40,50 @@ import javax.inject.Singleton
  */
 @Singleton
 class AutoBackupRunner @Inject constructor(
-    private val engine: BackupEngine,
+    private val engine: Lazy<BackupEngine>,
     private val settings: BackupAutoSettings,
-    private val destinations: Set<@JvmSuppressWildcards BackupDestination>,
+    private val destinations: Lazy<Set<@JvmSuppressWildcards BackupDestination>>,
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val running = AtomicBoolean(false)
 
     fun onAppOpened() {
-        if (!settings.isDue) return
         if (!running.compareAndSet(false, true)) return
         scope.launch {
-            var succeeded = false
             try {
-                val record = engine.createBackup().getOrNull()
-                if (record != null) {
-                    succeeded = true
-                    uploadIfRequested(record)
-                }
+                // 首次读取设置会打开 MMKV，和实际备份一起放到 IO 线程。
+                if (settings.isDue) runBackup()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("AutoBackupRunner", "Automatic backup check failed", e)
             } finally {
-                settings.lastRunAt = System.currentTimeMillis()
-                settings.lastRunSucceeded = succeeded
                 running.set(false)
             }
         }
     }
 
-    private suspend fun uploadIfRequested(record: BackupRecord) {
+    private suspend fun runBackup() {
+        var succeeded = false
+        try {
+            val backupEngine = engine.get()
+            val record = backupEngine.createBackup().getOrNull() ?: return
+            succeeded = true
+            uploadIfRequested(backupEngine, record)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("AutoBackupRunner", "Automatic backup or upload failed", e)
+        } finally {
+            settings.lastRunAt = System.currentTimeMillis()
+            settings.lastRunSucceeded = succeeded
+        }
+    }
+
+    private suspend fun uploadIfRequested(engine: BackupEngine, record: BackupRecord) {
         if (!settings.uploadsToCloud) return
-        val cloud = destinations.firstOrNull { it.id == BackupDestinationIds.CLOUD } ?: return
+        val cloud = destinations.get().firstOrNull { it.id == BackupDestinationIds.CLOUD } ?: return
         if (!cloud.isAvailable()) return
         cloud.store(engine.fileOf(record), null).onSuccess { stored ->
             engine.markExported(record, cloud.id, stored.documentUri)

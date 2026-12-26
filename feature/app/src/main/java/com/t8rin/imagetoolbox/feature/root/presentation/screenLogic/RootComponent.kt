@@ -65,6 +65,7 @@ import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
 import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
+import com.wanbaohe.aiassistant.service.DailyWhisperService
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.content.ContentRouter
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -99,6 +100,7 @@ class RootComponent @AssistedInject internal constructor(
     val settingsManager: SettingsManager,
     val themeRepository: com.t8rin.imagetoolbox.core.settings.domain.ThemeRepository,
     val childProvider: ChildProvider,
+    val dailyWhisperService: DailyWhisperService,
     private val analyticsManager: AnalyticsManager,
     fileController: FileController,
     dispatchersHolder: DispatchersHolder,

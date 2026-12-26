@@ -196,7 +196,7 @@ class ChildProvider @Inject constructor(
     internal val homeFactories: HomeNavigationFactories,
     internal val aiFactories: Provider<AINavigationFactories>,
     internal val imageFactories: Provider<ImageNavigationFactories>,
-    internal val lifeFactories: Provider<LifeNavigationFactories>,
+    private val lifeFactories: Provider<LifeNavigationFactories>,
     internal val demoScreenProvider: DemoScreenProvider,
     internal val flavorChildProviders: Set<@JvmSuppressWildcards FlavorChildProvider>,
 
@@ -730,10 +730,6 @@ class ChildProvider @Inject constructor(
 
 
         is Screen.NewApp -> {
-            // 注册「AI 每日物语」到首页悬浮助手气泡插件，点击气泡直达独立模块
-            lifeFactories.get().dailyWhisperService.registerRobotTipPlugin {
-                navigateTo(Screen.DailyWhisper)
-            }
             NavigationChild.NewApp(
                 appComponent = appComponent,
                 itemListComponent = homeFactories.itemListComponentFactory(

@@ -338,7 +338,7 @@ object ActivityLogNavigator {
     private fun resolveByScreenRoute(entry: ActivityLogEntry): Screen? {
         val screenId = entry.screenRoute.toIntOrNull() ?: return null
         if (screenId == Screen.ThemeSettings.id) return Screen.ThemeSettings
-        return Screen.entries.find { it.id == screenId }
+        return Screen.findById(screenId)
     }
 
     private const val TAG = "ActivityLogNavigator"

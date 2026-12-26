@@ -625,9 +625,7 @@ object ContextUtils {
             it != -100
         } ?: return null
 
-        return Screen.entries.find {
-            it.id == screenIdExtra
-        }
+        return Screen.findById(screenIdExtra)
     }
 
     fun Intent.putScreenExtra(screen: Screen?) = apply {

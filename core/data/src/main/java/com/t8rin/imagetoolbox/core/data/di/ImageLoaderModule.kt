@@ -29,12 +29,10 @@ import android.content.Context
 import android.os.Build
 import coil3.ComponentRegistry
 import coil3.ImageLoader
-import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
-import coil3.imageLoader
 import coil3.memory.MemoryCache
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.ktor3.KtorNetworkFetcherFactory
@@ -81,7 +79,7 @@ internal object ImageLoaderModule {
         logger: Logger?,
         componentRegistry: ComponentRegistry,
         dispatchersHolder: DispatchersHolder
-    ): ImageLoader = context.imageLoader.newBuilder()
+    ): ImageLoader = ImageLoader.Builder(context)
         .components(componentRegistry)
         .coroutineContext(dispatchersHolder.defaultDispatcher)
         .decoderCoroutineContext(dispatchersHolder.decodingDispatcher)
@@ -102,7 +100,6 @@ internal object ImageLoaderModule {
         }
         .logger(logger)
         .build()
-        .also(SingletonImageLoader::setUnsafe)
 
     @Provides
     @Singleton

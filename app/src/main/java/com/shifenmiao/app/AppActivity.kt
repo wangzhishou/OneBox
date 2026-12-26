@@ -156,7 +156,7 @@ class AppActivity : ComposeActivity() {
 
         initActivityResultLauncher()
         observePictureInPicture()
-        // 到期的自动备份在这里触发：只做判断，真正的打包在后台线程
+        // 自动备份的到期检查和打包都在后台执行
         autoBackupRunner.onAppOpened()
         StartupTrace.mark("AppActivity.onCreate.ready")
     }

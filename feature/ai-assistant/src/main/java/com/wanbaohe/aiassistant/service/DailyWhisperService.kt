@@ -35,6 +35,9 @@ import com.wanbaohe.aiassistant.data.DailyWhisperRepository
 import com.wanbaohe.aiassistant.model.DailyWhisper
 import com.wanbaohe.core.interfaces.calendar.DailyAlmanacProvider
 import com.wanbaohe.core.interfaces.profile.LocalPersonalProfileStore
+import dagger.Lazy
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import java.util.UUID
 import javax.inject.Inject
@@ -48,11 +51,11 @@ import javax.inject.Singleton
  */
 @Singleton
 class DailyWhisperService @Inject constructor(
-    private val aiExecutor: AIPromptExecutor,
+    private val aiExecutor: Lazy<AIPromptExecutor>,
     private val repository: DailyWhisperRepository,
-    private val editorAiPrompts: EditorAiPrompts,
-    private val personalProfileStore: LocalPersonalProfileStore,
-    private val dailyAlmanacProvider: DailyAlmanacProvider,
+    private val editorAiPrompts: Lazy<EditorAiPrompts>,
+    private val personalProfileStore: Lazy<LocalPersonalProfileStore>,
+    private val dailyAlmanacProvider: Lazy<DailyAlmanacProvider>,
 ) {
     /** 本地已生成物语流（MMKV 后台加载，不阻塞冷启），供首页门厅响应式展示今日物语。 */
     val historyFlow = repository.history
@@ -63,7 +66,7 @@ class DailyWhisperService @Inject constructor(
      * 将“每日物语”注册到悬浮助手气泡插件系统。
      * 只要机器人显示在屏幕上且未处于拖动/流式状态，均可自动说出今日最新物语或时段问候，点击气泡直达 AI 助手中心。
      */
-    fun registerRobotTipPlugin(onOpenAssistantHub: () -> Unit) {
+    fun registerRobotTipPlugin(onOpenAssistantHub: () -> Unit): () -> Unit =
         AssistantTipRegistry.register(
             object : AssistantTipProvider {
                 override val id: String = "daily_whisper_tip"
@@ -83,22 +86,21 @@ class DailyWhisperService @Inject constructor(
                 }
             }
         )
-    }
 
     /** 复用全局 AI 准入闸门：BYOK 直连直接放行，自有代理未登录时自动引导登录 */
     fun runWithAccessGate(
         source: String,
         onAllowed: () -> Unit,
     ) {
-        aiExecutor.runWithAccessGate(source = source, onAllowed = onAllowed)
+        aiExecutor.get().runWithAccessGate(source = source, onAllowed = onAllowed)
     }
 
     suspend fun generateWhisper(
         onDelta: (String) -> Unit = {},
     ): Result<DailyWhisper> {
         val recent = repository.recentContents(limit = 6)
-        val profile = personalProfileStore.profile.value
-        val almanac = runCatching { dailyAlmanacProvider.today() }.getOrNull()
+        val profile = withContext(Dispatchers.IO) { personalProfileStore.get().profile.value }
+        val almanac = runCatching { dailyAlmanacProvider.get().today() }.getOrNull()
         val input = buildString {
             append("Time of day: ").append(currentTimePeriodLabel()).append('\n')
             almanac?.solarTerm?.takeIf { it.isNotBlank() }?.let {
@@ -119,12 +121,12 @@ class DailyWhisperService @Inject constructor(
             }
         }
         val systemPrompt = buildString {
-            append(editorAiPrompts.get(EditorAiPromptKey.WHISPER))
+            append(editorAiPrompts.get().get(EditorAiPromptKey.WHISPER))
             append("\n\n")
             append(AiLanguagePrompt.outputInCurrentLanguage("the sentence"))
         }
 
-        val result = aiExecutor.executeStreaming(
+        val result = aiExecutor.get().executeStreaming(
             input = input,
             systemPrompt = systemPrompt,
             onDelta = onDelta,

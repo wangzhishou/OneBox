@@ -53,6 +53,7 @@ import com.t8rin.imagetoolbox.core.filters.domain.model.Filter
 import com.t8rin.imagetoolbox.core.filters.domain.model.createFilter
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsProvider
 import com.t8rin.logger.makeLog
+import dagger.Lazy
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.math.abs
@@ -63,7 +64,7 @@ import com.awxkee.aire.ScaleColorSpace as AireScaleColorSpace
 internal class AndroidImageScaler @Inject constructor(
     settingsProvider: SettingsProvider,
     private val imageTransformer: ImageTransformer<Bitmap>,
-    private val filterProvider: FilterProvider<Bitmap>,
+    private val filterProvider: Lazy<FilterProvider<Bitmap>>,
     dispatchersHolder: DispatchersHolder
 ) : DispatchersHolder by dispatchersHolder, ImageScaler<Bitmap> {
 
@@ -225,7 +226,7 @@ internal class AndroidImageScaler @Inject constructor(
                 )
             },
             transformations = listOf(
-                filterProvider.filterToTransformation(
+                filterProvider.get().filterToTransformation(
                     createFilter<Float, Filter.NativeStackBlur>(
                         blurRadius.toFloat() / 1000 * max(targetWidth, targetHeight)
                     )
@@ -305,7 +306,7 @@ internal class AndroidImageScaler @Inject constructor(
                     )
                 },
                 transformations = listOf(
-                    filterProvider.filterToTransformation(
+                    filterProvider.get().filterToTransformation(
                         createFilter<Float, Filter.NativeStackBlur>(
                             blurRadius.toFloat() / 1000 * max(targetWidth, targetHeight)
                         )

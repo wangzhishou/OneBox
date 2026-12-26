@@ -241,18 +241,17 @@ private fun AppShellContent(
     }
 
     // 无论是否从首页启动，都在 App 挂载后注册「AI 每日物语」气泡插件，并轻量化订阅今日最新物语供首页门厅展示
-    val dailyWhisperService = remember(rootComponent) {
-        rootComponent.childProvider.lifeFactories.get().dailyWhisperService
-    }
+    val dailyWhisperService = rootComponent.dailyWhisperService
     val whisperHistory by dailyWhisperService.historyFlow.collectAsState()
     val todayWhisperLine = remember(whisperHistory) {
         val todayKey = dailyWhisperService.todayDateKey()
         whisperHistory.firstOrNull { it.dateKey == todayKey }?.content?.takeIf { it.isNotBlank() }
     }
-    LaunchedEffect(dailyWhisperService, rootComponent) {
-        dailyWhisperService.registerRobotTipPlugin {
+    DisposableEffect(dailyWhisperService, rootComponent) {
+        val unregister = dailyWhisperService.registerRobotTipPlugin {
             rootComponent.navigateTo(com.wanbaohe.core.ui.utils.navigation.Screen.DailyWhisper)
         }
+        onDispose(unregister)
     }
 
     // 无条件同步 AI 流式与 Agent 工具状态到全局总线，确保跨 App 悬浮窗也能实时展示气泡进度

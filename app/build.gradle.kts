@@ -551,10 +551,16 @@ aboutLibraries {
 
 baselineProfile {
     dexLayoutOptimization = true
+    // 启动和首页共用同一份应用规则。只采集一次，避免按渠道反复安装和启动。
+    mergeIntoMain = true
+    variants {
+        create("googleArm64Release") {
+            from(project(":benchmark"))
+        }
+    }
 }
 
 dependencies {
-    baselineProfile(project(":benchmark"))
     implementation(libs.compose.runtime)
 
     implementation(project(":feature:app"))

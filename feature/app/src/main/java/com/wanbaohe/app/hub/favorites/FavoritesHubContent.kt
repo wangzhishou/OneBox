@@ -536,55 +536,58 @@ private fun FavoriteCatalogTile(
 
     val palette = TonalCardPaletteDefaults.forIndex(index)
     val item = entry.item
-    val pinLabel = stringResource(if (entry.isPinned) CoreR.string.unpin else CoreR.string.pin)
-    val unfavoriteLabel = stringResource(CoreR.string.cancel_favorite)
-    val deleteLabel = stringResource(CoreR.string.delete)
-    val editLabel = stringResource(CoreR.string.edit)
+    @Composable
+    fun menuActions(): List<CardAction> {
+        val pinLabel = stringResource(if (entry.isPinned) CoreR.string.unpin else CoreR.string.pin)
+        val unfavoriteLabel = stringResource(CoreR.string.cancel_favorite)
+        val deleteLabel = stringResource(CoreR.string.delete)
+        val editLabel = stringResource(CoreR.string.edit)
 
-    val actions = remember(
-        entry,
-        isCreatedScope,
-        pinLabel,
-        unfavoriteLabel,
-        deleteLabel,
-        editLabel,
-        onClick,
-        onTogglePin,
-        onUnfavorite,
-        onDeleteCreated,
-    ) {
-        buildList {
-            add(
-                CardAction(
-                    icon = Icons.Outlined.PushPin,
-                    contentDescription = pinLabel,
-                    onClick = onTogglePin,
-                )
-            )
-            if (!isCreatedScope || entry.isFavorited) {
+        return remember(
+            entry,
+            isCreatedScope,
+            pinLabel,
+            unfavoriteLabel,
+            deleteLabel,
+            editLabel,
+            onClick,
+            onTogglePin,
+            onUnfavorite,
+            onDeleteCreated,
+        ) {
+            buildList {
                 add(
                     CardAction(
-                        icon = Icons.Outlined.LineFavoriteFilled,
-                        contentDescription = unfavoriteLabel,
-                        onClick = onUnfavorite,
+                        icon = Icons.Outlined.PushPin,
+                        contentDescription = pinLabel,
+                        onClick = onTogglePin,
                     )
                 )
-            }
-            if (isCreatedScope && entry.userState?.canEdit == true) {
-                add(
-                    CardAction(
-                        icon = Icons.Outlined.Edit,
-                        contentDescription = editLabel,
-                        onClick = onClick,
+                if (!isCreatedScope || entry.isFavorited) {
+                    add(
+                        CardAction(
+                            icon = Icons.Outlined.LineFavoriteFilled,
+                            contentDescription = unfavoriteLabel,
+                            onClick = onUnfavorite,
+                        )
                     )
-                )
-                add(
-                    CardAction(
-                        icon = Icons.Outlined.Delete,
-                        contentDescription = deleteLabel,
-                        onClick = onDeleteCreated,
+                }
+                if (isCreatedScope && entry.userState?.canEdit == true) {
+                    add(
+                        CardAction(
+                            icon = Icons.Outlined.Edit,
+                            contentDescription = editLabel,
+                            onClick = onClick,
+                        )
                     )
-                )
+                    add(
+                        CardAction(
+                            icon = Icons.Outlined.Delete,
+                            contentDescription = deleteLabel,
+                            onClick = onDeleteCreated,
+                        )
+                    )
+                }
             }
         }
     }
@@ -608,7 +611,7 @@ private fun FavoriteCatalogTile(
         maxTitleLines = 2,
         modifier = modifier,
         palette = palette,
-        actions = actions,
+        actions = { menuActions() },
         statusBadges = badges,
         onClick = onClick,
         stateBar = { _, _ ->
