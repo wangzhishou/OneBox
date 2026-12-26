@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="swap_images">تبديل الصورتين</string>
+    <string name="rotate_images">تدوير الصور</string>
+    <string name="toggle_image_labels">إظهار/إخفاء تسميات الصور</string>
+    <string name="compare_start_title">مقارنة صورتين</string>
+    <string name="compare_start_subtitle">اختر الصورة أ والصورة ب بشكل منفصل، أو حدّد زوجًا مرة واحدة</string>
+    <string name="compare_slot_a">الصورة أ (المرجع)</string>
+    <string name="compare_slot_b">الصورة ب (للمقارنة)</string>
+    <string name="compare_slot_hint">اضغط للاختيار</string>
+    <string name="compare_pick_pair">اختيار صورتين معًا</string>
+    <string name="compare_replace_a">استبدال أ</string>
+    <string name="compare_replace_b">استبدال ب</string>
+    <string name="compare_auto_align">محاذاة تلقائية</string>
+    <string name="compare_aligning">جارٍ المحاذاة…</string>
+    <string name="compare_aligned">تمت المحاذاة</string>
+    <string name="compare_align_failed">نقاط المطابقة غير كافية</string>
+    <string name="compare_param_position">موضع الفاصل %1$d%%</string>
+    <string name="compare_param_opacity">الشفافية %1$d%%</string>
+    <string name="compare_param_sensitivity">حساسية الاختلاف %1$d</string>
+    <string name="compare_tap_hint">اضغط على الصورة للتبديل بين أ / ب</string>
+    <string name="compare_mode_slide">منزلق</string>
+    <string name="compare_mode_side_by_side">جنبًا إلى جنب</string>
+    <string name="compare_mode_tap">تناوب</string>
+    <string name="compare_mode_transparency">تراكب</string>
+    <string name="compare_mode_diff">اختلافات</string>
+    <string name="compare_immersive">ملء الشاشة</string>
+</resources>

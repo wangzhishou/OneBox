@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="swap_images">Поменять изображения местами</string>
+    <string name="rotate_images">Повернуть изображения</string>
+    <string name="toggle_image_labels">Показать/скрыть подписи</string>
+    <string name="compare_start_title">Сравнить два изображения</string>
+    <string name="compare_start_subtitle">Выберите изображение A и B по отдельности или выберите пару сразу</string>
+    <string name="compare_slot_a">Изображение A (эталон)</string>
+    <string name="compare_slot_b">Изображение B (сравнение)</string>
+    <string name="compare_slot_hint">Нажмите, чтобы выбрать</string>
+    <string name="compare_pick_pair">Выбрать 2 сразу</string>
+    <string name="compare_replace_a">Заменить A</string>
+    <string name="compare_replace_b">Заменить B</string>
+    <string name="compare_auto_align">Автовыравнивание</string>
+    <string name="compare_aligning">Выравнивание…</string>
+    <string name="compare_aligned">Выровнено</string>
+    <string name="compare_align_failed">Недостаточно совпадающих признаков</string>
+    <string name="compare_param_position">Разделитель %1$d%%</string>
+    <string name="compare_param_opacity">Прозрачность %1$d%%</string>
+    <string name="compare_param_sensitivity">Чувствительность %1$d</string>
+    <string name="compare_tap_hint">Нажмите на изображение, чтобы переключить A / B</string>
+    <string name="compare_mode_slide">Шторка</string>
+    <string name="compare_mode_side_by_side">Рядом</string>
+    <string name="compare_mode_tap">Переключение</string>
+    <string name="compare_mode_transparency">Прозрачность</string>
+    <string name="compare_mode_diff">Различия</string>
+    <string name="compare_immersive">Полный экран</string>
+</resources>

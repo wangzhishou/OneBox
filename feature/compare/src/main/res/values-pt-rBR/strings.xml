@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="swap_images">Trocar imagens</string>
+    <string name="rotate_images">Girar imagens</string>
+    <string name="toggle_image_labels">Mostrar/ocultar rótulos</string>
+    <string name="compare_start_title">Comparar duas imagens</string>
+    <string name="compare_start_subtitle">Escolha a imagem A e a B separadamente, ou selecione um par de uma vez</string>
+    <string name="compare_slot_a">Imagem A (referência)</string>
+    <string name="compare_slot_b">Imagem B (comparação)</string>
+    <string name="compare_slot_hint">Toque para escolher</string>
+    <string name="compare_pick_pair">Escolher 2 de uma vez</string>
+    <string name="compare_replace_a">Trocar A</string>
+    <string name="compare_replace_b">Trocar B</string>
+    <string name="compare_auto_align">Alinhar automaticamente</string>
+    <string name="compare_aligning">Alinhando…</string>
+    <string name="compare_aligned">Alinhado</string>
+    <string name="compare_align_failed">Pontos de correspondência insuficientes</string>
+    <string name="compare_param_position">Divisão %1$d%%</string>
+    <string name="compare_param_opacity">Opacidade %1$d%%</string>
+    <string name="compare_param_sensitivity">Sensibilidade %1$d</string>
+    <string name="compare_tap_hint">Toque na imagem para alternar A / B</string>
+    <string name="compare_mode_slide">Cortina</string>
+    <string name="compare_mode_side_by_side">Lado a lado</string>
+    <string name="compare_mode_tap">Alternar</string>
+    <string name="compare_mode_transparency">Mistura</string>
+    <string name="compare_mode_diff">Diferenças</string>
+    <string name="compare_immersive">Tela cheia</string>
+</resources>
