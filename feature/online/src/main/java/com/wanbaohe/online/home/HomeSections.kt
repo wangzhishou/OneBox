@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.CompactItemGroup
 import com.shifenmiao.common.components.CompactSetting
@@ -222,7 +223,8 @@ internal fun HomeSectionGrid(
                 .semantics { testTagsAsResourceId = true }
                 .testTag("home_catalog_${listType.id}"),
             horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalArrangement = Arrangement.spacedBy(gap),
+            // 垂直间距交给各内容行 top padding 与标题触控带内部留白控制，避免标题上下被叠加成等距
+            verticalArrangement = Arrangement.spacedBy(0.dp),
             contentPadding = itemGridContentPadding(),
         ) {
             if (hasRecent) {
@@ -272,7 +274,10 @@ internal fun HomeSectionGrid(
                             key = { "home_recent_item_${recentItems[it].item.id}" },
                             contentType = { "home_recent_grid_item" },
                         ) { index ->
-                            Box(modifier = catalogItemAnimation()) {
+                            Box(
+                                modifier = catalogItemAnimation()
+                                    .padding(top = if (index < columns) 0.dp else gap),
+                            ) {
                                 content(index, recentItems[index], Modifier.fillMaxWidth())
                             }
                         }
@@ -327,7 +332,10 @@ internal fun HomeSectionGrid(
                             key = { "home_featured_item_${featuredItems[it].item.id}" },
                             contentType = { "home_featured_grid_item" },
                         ) { index ->
-                            Box(modifier = catalogItemAnimation()) {
+                            Box(
+                                modifier = catalogItemAnimation()
+                                    .padding(top = if (index < columns) 0.dp else gap),
+                            ) {
                                 content(index, featuredItems[index], Modifier.fillMaxWidth())
                             }
                         }
@@ -338,6 +346,8 @@ internal fun HomeSectionGrid(
                 sections = sections,
                 actions = actions,
                 style = style,
+                columns = columns,
+                gap = gap,
                 collapsed = collapsed,
                 adSlotKeys = adSlotKeys,
                 adContent = run {
@@ -413,6 +423,8 @@ private fun LazyGridScope.homeSections(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
     style: ItemListStyle,
+    columns: Int,
+    gap: Dp,
     collapsed: List<String>,
     adSlotKeys: Set<String>,
     adContent: (@Composable (String) -> Unit)?,
@@ -438,7 +450,10 @@ private fun LazyGridScope.homeSections(
                 key = { "${group.key}_item_${group.items[it * batch].value.item.id}" },
                 contentType = { if (batch == 1) "catalog_card" else "capsule_batch" },
             ) { groupIndex ->
-                Box(modifier = catalogItemAnimation()) {
+                Box(
+                    modifier = catalogItemAnimation()
+                        .padding(top = if (groupIndex < columns) 0.dp else gap),
+                ) {
                     CatalogItemBatch(
                         groupIndex * batch,
                         batch,
@@ -462,7 +477,9 @@ private fun LazyGridScope.homeSections(
                     contentType = "home_section_banner_ad",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    adContent(slotKey)
+                    Box(modifier = Modifier.padding(top = gap)) {
+                        adContent(slotKey)
+                    }
                 }
             }
         }
@@ -505,7 +522,7 @@ private fun LazyGridScope.homeSections(
                         title = stringResource(action.title),
                         icon = action.icon(),
                         themeIndex = index,
-                        modifier = Modifier,
+                        modifier = Modifier.padding(top = if (index < columns) 0.dp else gap),
                         onClick = action.onClick,
                     )
                 }
@@ -519,7 +536,9 @@ private fun LazyGridScope.homeSections(
             contentType = "home_section_banner_ad",
             span = { GridItemSpan(maxLineSpan) },
         ) {
-            adContent(END_OF_LIST_AD_SLOT_KEY)
+            Box(modifier = Modifier.padding(top = gap)) {
+                adContent(END_OF_LIST_AD_SLOT_KEY)
+            }
         }
     }
 }
@@ -545,7 +564,8 @@ internal fun HomeSectionHeader(
             .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
             .semantics { heading() }
             .heightIn(min = 48.dp)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            // 48dp 触控带内文字偏下：标题距上组卡片约 26dp、距本组卡片约 12dp，符合 M3 分组亲密性
+            .padding(top = 16.dp),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
