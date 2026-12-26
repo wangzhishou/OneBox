@@ -62,6 +62,7 @@ import com.shifenmiao.online.ui.aiCreateActionFor
 import com.shifenmiao.online.ui.itemGridContentPadding
 import com.shifenmiao.online.ui.itemGridSpec
 import com.shifenmiao.theme.AppTheme
+import kotlinx.coroutines.flow.combine
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
@@ -97,9 +98,14 @@ fun HomeCatalogScreen(
     val catalog by remember(itemListComponent, listType) {
         itemListComponent.observeHomeCatalog(listType)
     }.collectAsState(initial = null)
-    val recentItems by remember(itemListComponent, listType) {
-        itemListComponent.observeRecentItems(listType)
-    }.collectAsState(initial = emptyList())
+    val headerItems by remember(itemListComponent, listType) {
+        combine(
+            itemListComponent.observeRecentItems(listType),
+            itemListComponent.observeFeaturedItems(),
+        ) { recent, featured -> recent to featured }
+    }.collectAsState(initial = null)
+    val recentItems = headerItems?.first.orEmpty()
+    val featuredItems = headerItems?.second.orEmpty()
 
     val itemCount = catalog?.itemCount ?: 0
 
@@ -205,8 +211,8 @@ fun HomeCatalogScreen(
         ) {
             val loadedCatalog = catalog
             when {
-                loadedCatalog == null -> SkeletonItemGrid(listStyle)
-                loadedCatalog.itemCount == 0 -> HomeEmptyState(
+                loadedCatalog == null || headerItems == null -> SkeletonItemGrid(listStyle)
+                loadedCatalog.itemCount == 0 && featuredItems.isEmpty() -> HomeEmptyState(
                     listType = listType,
                     onManualCreate = onManualCreate,
                     onAiCreate = aiCreateAction,
@@ -223,6 +229,7 @@ fun HomeCatalogScreen(
                         onAiCreate = aiCreateAction.takeIf { showAiCreate },
                     ),
                     recentItems = recentItems,
+                    featuredItems = featuredItems,
                     content = { index, item, modifier ->
                         VerticalStaggeredCard(
                             index = index,
@@ -237,7 +244,7 @@ fun HomeCatalogScreen(
                                     itemListComponent.showComments(
                                         documentId = documentId,
                                         itemTitle = item.item.title,
-                                        uid = uidFor(listType),
+                                        uid = commentUidForListType(item.item.listType),
                                         localItemId = item.item.id,
                                     )
                                 }
@@ -337,8 +344,6 @@ private fun SkeletonCard(seed: Int) {
         )
     }
 }
-
-private fun uidFor(listType: ListItemType): String = commentUidForListType(listType.id)
 
 private class DeleteState {
     val showDialog = mutableStateOf(false)

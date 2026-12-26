@@ -128,17 +128,12 @@ internal fun HomeSectionGrid(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
     recentItems: List<ItemWithCategoriesAndStats> = emptyList(),
+    featuredItems: List<ItemWithCategoriesAndStats> = emptyList(),
     content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
 ) {
     val state = rememberLazyGridState()
     val hasRecent = recentItems.isNotEmpty()
-    var recentPinned by remember(listType.id) { mutableStateOf(false) }
-    LaunchedEffect(hasRecent, listType.id) {
-        if (hasRecent && !recentPinned) {
-            state.scrollToItem(0)
-            recentPinned = true
-        }
-    }
+    val hasFeatured = featuredItems.isNotEmpty()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
@@ -260,7 +255,7 @@ internal fun HomeSectionGrid(
                             span = { GridItemSpan(maxLineSpan) },
                         ) {
                             Box(modifier = catalogItemAnimation()) {
-                                HomeRecentColumnsRow(
+                                HomeHorizontalCardsRow(
                                     items = recentItems,
                                     cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
                                     content = content,
@@ -274,6 +269,61 @@ internal fun HomeSectionGrid(
                         ) { index ->
                             Box(modifier = catalogItemAnimation()) {
                                 content(index, recentItems[index], Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            }
+            if (hasFeatured) {
+                val featuredKey = "home_featured"
+                val featuredExpanded = featuredKey !in collapsed
+                item(
+                    key = "home_section_featured_header_${listType.id}",
+                    contentType = "section",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    HomeSectionHeader(
+                        title = stringResource(R.string.favorite_featured_title),
+                        expanded = featuredExpanded,
+                        modifier = catalogItemAnimation(),
+                        onToggle = {
+                            collapsed = if (featuredExpanded) collapsed + featuredKey else collapsed - featuredKey
+                        },
+                    )
+                }
+                if (featuredExpanded) {
+                    when (style) {
+                        ItemListStyle.Capsule -> item(
+                            key = "home_featured_capsule_${listType.id}",
+                            contentType = "home_featured_capsule",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            Box(modifier = catalogItemAnimation()) {
+                                CompactItemGroup(count = featuredItems.size) { index, _ ->
+                                    content(index, featuredItems[index], Modifier)
+                                }
+                            }
+                        }
+                        ItemListStyle.Columns -> item(
+                            key = "home_featured_columns_${listType.id}",
+                            contentType = "home_featured_columns",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            Box(modifier = catalogItemAnimation()) {
+                                HomeHorizontalCardsRow(
+                                    items = featuredItems,
+                                    cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
+                                    content = content,
+                                )
+                            }
+                        }
+                        ItemListStyle.Grid -> items(
+                            count = featuredItems.size,
+                            key = { "home_featured_item_${featuredItems[it].item.id}" },
+                            contentType = { "home_featured_grid_item" },
+                        ) { index ->
+                            Box(modifier = catalogItemAnimation()) {
+                                content(index, featuredItems[index], Modifier.fillMaxWidth())
                             }
                         }
                     }

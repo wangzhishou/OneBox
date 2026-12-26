@@ -46,9 +46,9 @@ internal fun HomeRecentSectionHeader(
     )
 }
 
-/** 多列模式下的「最近常用」横滑卡片区：固定列宽，逐项复用下方标准卡片。 */
+/** 多列模式下的横滑卡片区（最近常用 / 精选）：固定列宽，逐项复用下方标准卡片。 */
 @Composable
-internal fun HomeRecentColumnsRow(
+internal fun HomeHorizontalCardsRow(
     items: List<ItemWithCategoriesAndStats>,
     cardWidth: Dp,
     content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
@@ -62,8 +62,8 @@ internal fun HomeRecentColumnsRow(
     ) {
         itemsIndexed(
             items = items,
-            key = { _, row -> "home_recent_card_${row.item.id}" },
-            contentType = { _, _ -> "home_recent_card" },
+            key = { _, row -> "${row.item.id}" },
+            contentType = { _, _ -> "horizontal_card" },
         ) { index, row ->
             content(index, row, Modifier.width(cardWidth))
         }

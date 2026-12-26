@@ -163,6 +163,19 @@ class ItemListComponent @AssistedInject internal constructor(
     val myArticleItems: StateFlow<List<ItemWithCategoriesAndStats>> = _myArticleItems.asStateFlow()
 
     private val recentFlowCache = mutableMapOf<Int, Flow<List<ItemWithCategoriesAndStats>>>()
+    private val featuredFlow: Flow<List<ItemWithCategoriesAndStats>> by lazy {
+        appDatabase.itemEntityDao()
+            .getRecommendedItems()
+            .map { rows ->
+                rows.asSequence()
+                    .filter { row ->
+                        BaseUtils.isShowByIdString(row.item.miniProgramId) &&
+                            !BaseUtils.isHiddenId(row.item.id)
+                    }
+                    .take(10)
+                    .toList()
+            }
+    }
 
     private val myCreatedItemsObserved = AtomicBoolean(false)
 
@@ -215,6 +228,9 @@ class ItemListComponent @AssistedInject internal constructor(
                         .toList()
                 }
         }
+
+    /** 首页「精选」数据源：与「发现」页精选同口径（recommend / is_highlighted，取前 10）。 */
+    fun observeFeaturedItems(): Flow<List<ItemWithCategoriesAndStats>> = featuredFlow
 
     fun setFavorite(item: ItemEntity) {
         componentScope.launch(ioDispatcher) {
