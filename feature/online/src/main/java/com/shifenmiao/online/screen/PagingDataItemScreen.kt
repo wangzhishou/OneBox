@@ -19,7 +19,8 @@
 
 package com.shifenmiao.online.screen
 
-import com.wanbaohe.online.home.HomeQuickResumeRibbon
+import com.wanbaohe.online.home.HomeRecentColumnsRow
+import com.wanbaohe.online.home.HomeRecentSectionHeader
 import com.wanbaohe.online.home.HomeSection
 import com.wanbaohe.online.home.HomeSectionGrid
 import com.wanbaohe.online.home.PinnedSpotlightBentoCard
@@ -651,13 +652,14 @@ private fun ItemGrid(
                 onAiCreate = onAiCreate.takeIf { showAiCreate },
             ),
             recentItems = recentItems,
-            onRecentClick = onOpenItem,
             content = { index, item -> card(index, item, Modifier) },
         )
         return
     }
 
     val showQuickResume = chipCategoryId == null && recentItems.isNotEmpty()
+    var recentExpanded by rememberSaveable(listType.id) { mutableStateOf(true) }
+    var recentHeadPinned by remember(listType.id) { mutableStateOf(false) }
     val firstItemPinned = chipCategoryId == null &&
         pagingItems.itemCount > 0 &&
         peekPagingItem(pagingItems, 0)?.isPinned == true
@@ -676,6 +678,12 @@ private fun ItemGrid(
         )
     }
     PinListToNewestHead(headPin, gridState, pagingItems, itemListComponent, listType, chipCategoryId)
+    LaunchedEffect(showQuickResume, listType.id) {
+        if (showQuickResume && !recentHeadPinned) {
+            gridState.scrollToItem(0)
+            recentHeadPinned = true
+        }
+    }
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     val adGate = rememberInlineAdsGate(
         listType = listType,
@@ -747,14 +755,27 @@ private fun ItemGrid(
         ) {
             if (showQuickResume) {
                 item(
-                    key = "home_quick_resume_ribbon_${listType.id}",
-                    contentType = "home_quick_resume_ribbon",
+                    key = "home_recent_header_${listType.id}",
+                    contentType = "section",
                     span = StaggeredGridItemSpan.FullLine,
                 ) {
-                    HomeQuickResumeRibbon(
-                        items = recentItems,
-                        onItemClick = onOpenItem,
+                    HomeRecentSectionHeader(
+                        expanded = recentExpanded,
+                        onToggle = { recentExpanded = !recentExpanded },
                     )
+                }
+                if (recentExpanded) {
+                    item(
+                        key = "home_recent_cards_${listType.id}",
+                        contentType = "home_recent_cards",
+                        span = StaggeredGridItemSpan.FullLine,
+                    ) {
+                        HomeRecentColumnsRow(
+                            items = recentItems,
+                            cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
+                            content = { index, item, modifier -> card(index, item, modifier) },
+                        )
+                    }
                 }
             }
             items(

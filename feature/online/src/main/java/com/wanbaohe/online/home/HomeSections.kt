@@ -125,10 +125,17 @@ internal fun HomeSectionGrid(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
     recentItems: List<ItemWithCategoriesAndStats> = emptyList(),
-    onRecentClick: (ItemWithCategoriesAndStats) -> Unit = {},
     content: @Composable (Int, ItemWithCategoriesAndStats) -> Unit,
 ) {
     val state = rememberLazyGridState()
+    val hasRecent = recentItems.isNotEmpty()
+    var recentPinned by remember(style, listType.id) { mutableStateOf(false) }
+    LaunchedEffect(hasRecent, style, listType.id) {
+        if (hasRecent && !recentPinned) {
+            state.scrollToItem(0)
+            recentPinned = true
+        }
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
@@ -218,15 +225,43 @@ internal fun HomeSectionGrid(
             contentPadding = itemGridContentPadding(),
         ) {
             if (recentItems.isNotEmpty()) {
+                val recentKey = "home_recent"
+                val recentExpanded = recentKey !in collapsed
                 item(
-                    key = "home_section_recent_ribbon_${listType.id}",
-                    contentType = "home_quick_resume_ribbon",
+                    key = "home_section_recent_header_${listType.id}",
+                    contentType = "section",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    HomeQuickResumeRibbon(
-                        items = recentItems,
-                        onItemClick = onRecentClick,
+                    HomeRecentSectionHeader(
+                        expanded = recentExpanded,
+                        modifier = catalogItemAnimation(),
+                        onToggle = {
+                            collapsed = if (recentExpanded) collapsed + recentKey else collapsed - recentKey
+                        },
                     )
+                }
+                if (recentExpanded) {
+                    if (style == ItemListStyle.Capsule) {
+                        item(
+                            key = "home_recent_capsule_${listType.id}",
+                            contentType = "home_recent_capsule",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            CompactItemGroup(count = recentItems.size) { index, _ ->
+                                content(index, recentItems[index])
+                            }
+                        }
+                    } else {
+                        items(
+                            count = recentItems.size,
+                            key = { "home_recent_item_${recentItems[it].item.id}" },
+                            contentType = { style },
+                        ) { index ->
+                            Box(modifier = catalogItemAnimation()) {
+                                content(index, recentItems[index])
+                            }
+                        }
+                    }
                 }
             }
             homeSections(
@@ -414,7 +449,7 @@ private fun LazyGridScope.homeSections(
 }
 
 @Composable
-private fun HomeSectionHeader(
+internal fun HomeSectionHeader(
     title: String,
     expanded: Boolean,
     modifier: Modifier,

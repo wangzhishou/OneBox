@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,12 +41,15 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R as CoreR
@@ -57,12 +59,9 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.PushPin
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavoriteFilled
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMessage
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.shifenmiao.online.component.ItemListComponent
 import com.shifenmiao.online.ui.primaryCategoryOrder
 import com.shifenmiao.online.ui.rememberItemCardActions
@@ -77,100 +76,41 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-/**
- * 首页「最近常用星轨条（QuickResumeRibbon）」：
- * 轻巧横排胶囊，直接复用用户最近点击记录，一触直达高频工具/智能体，无记录时自动隐藏零占位。
- */
+/** 「最近常用」分组标题：与分类分组共用同一 Header 与收起/展开交互。 */
 @Composable
-internal fun HomeQuickResumeRibbon(
+internal fun HomeRecentSectionHeader(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    HomeSectionHeader(
+        title = stringResource(CoreR.string.home_recent_ribbon_title),
+        expanded = expanded,
+        modifier = modifier,
+        onToggle = onToggle,
+    )
+}
+
+/** 多列模式下的「最近常用」横滑卡片区：固定列宽，逐项复用下方标准卡片。 */
+@Composable
+internal fun HomeRecentColumnsRow(
     items: List<ItemWithCategoriesAndStats>,
-    onItemClick: (ItemWithCategoriesAndStats) -> Unit,
+    cardWidth: Dp,
+    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (items.isEmpty()) return
-
-    // 单行极简星轨条：将「最近」微标内联至首项，省去纵向双行占位，与顶部 Tab 形成紧致视觉韵律。
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
         contentPadding = PaddingValues(end = 4.dp),
     ) {
-        item(key = "home_recent_label", contentType = "home_recent_label") {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(start = 2.dp, end = 2.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineHistory,
-                    contentDescription = null,
-                    modifier = Modifier.size(13.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.68f),
-                )
-                Text(
-                    text = stringResource(CoreR.string.home_recent_ribbon_title),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.74f),
-                    maxLines = 1,
-                )
-            }
-        }
-
         itemsIndexed(
             items = items,
-            key = { _, row -> "recent_${row.item.id}" },
-            contentType = { _, _ -> "home_recent_pill" },
-        ) { idx, row ->
-            val palette = TonalCardPaletteDefaults.forIndex(idx)
-            val shape = ThemeCorners(12.dp)
-            val interactionSource = remember { MutableInteractionSource() }
-            val pressed by interactionSource.collectIsPressedAsState()
-            val scale by animateFloatAsState(
-                targetValue = if (pressed) 0.96f else 1f,
-                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                label = "recent_pill_scale",
-            )
-
-            Row(
-                modifier = Modifier
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    }
-                    .heightIn(min = 34.dp)
-                    .clip(shape)
-                    .glassBackground(
-                        style = GlassStyle.Regular,
-                        shape = shape,
-                        color = palette.containerColor,
-                        borderWidth = 0.dp,
-                    )
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = ripple(bounded = true),
-                    ) {
-                        onItemClick(row)
-                    }
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                val iconKey = row.item.iconName?.takeIf { it.isNotEmpty() } ?: row.item.title
-                BuildCustomIcon(
-                    iconName = iconKey,
-                    fallbackName = row.item.title,
-                    modifier = Modifier.size(15.dp),
-                    tint = palette.iconContentColor,
-                )
-                Text(
-                    text = row.item.title,
-                    style = MaterialTheme.typography.labelMediumEmphasized,
-                    color = palette.titleColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            key = { _, row -> "home_recent_card_${row.item.id}" },
+            contentType = { _, _ -> "home_recent_card" },
+        ) { index, row ->
+            content(index, row, Modifier.width(cardWidth))
         }
     }
 }
