@@ -36,7 +36,7 @@
     <string name="demo_navigation_deeplink_example_home_agent">Home · Scheda Agenti</string>
     <string name="demo_navigation_deeplink_example_home_prompt">Home · Scheda Prompt</string>
     <string name="demo_navigation_deeplink_example_home_web">Home · Scheda Siti</string>
-    <string name="home">หน้าแรก</string>
+    <string name="home">Home</string>
     <string name="home_description">Tutti gli strumenti sono qui</string>
     <string name="profile">Profilo</string>
     <string name="profile_description">Account e impostazioni</string>
@@ -56,7 +56,7 @@
     <string name="search_place_holder">Cerca</string>
     <string name="no_item_found">Nessun elemento trovato</string>
     <string name="no_search_history">Nessuna cronologia di ricerca</string>
-    <string name="ai_chat_title">แชต</string>
+    <string name="ai_chat_title">Chat</string>
     <string name="ai_chat_send">Invia</string>
     <string name="ai_chat_uploading_attachments">Caricamento allegati…</string>
     <string name="ai_attachment_limit_reached">Massimo 6 allegati</string>
@@ -104,7 +104,7 @@
     <string name="ai_prompt_picker_create">Crea prompt</string>
     <string name="ai_duel_seed_start">Inizia.</string>
     <string name="ai_duel_first_turn_instruction">Ora parla tu per primo, esponi direttamente il tuo punto di vista e sviluppalo, senza ripetere il prompt o le istruzioni.</string>
-    <string name="ai_duel_selected_prompt">พรอมต์: %s</string>
+    <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Apri configurazione</string>
     <string name="ai_duel_speaker_a">A</string>
     <string name="ai_duel_speaker_b">B</string>
@@ -221,7 +221,7 @@
     <string name="marquee_mode_clock">Orologio</string>
     <string name="marquee_mode_clock_desc">Ora in tempo reale</string>
     <string name="marquee_mode_countdown">Conto alla rovescia</string>
-    <string name="marquee_mode_countdown_desc">ตัวจับเวลา</string>
+    <string name="marquee_mode_countdown_desc">Timer</string>
     <string name="marquee_mode_bouncing">Rimbalzo</string>
     <string name="marquee_mode_bouncing_desc">Rimbalzo con collisione</string>
     <string name="last_updated">Ultimo aggiornamento %s</string>
