@@ -675,6 +675,17 @@ class FloatingRobotService : Service() {
                 triggerBurstMotion(RobotMotion.HappyJump, 700L)
                 launchOneBoxAction(kiteAction.action)
             }
+            AssistantKiteAction.OpenAssistantHub -> {
+                triggerBurstMotion(RobotMotion.HappyJump, 700L)
+                val intent = Intent(
+                    Intent.ACTION_VIEW,
+                    android.net.Uri.parse("onebox://screen/DailyWhisper"),
+                ).apply {
+                    setPackage(packageName)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                runCatching { startActivity(intent) }
+            }
             AssistantKiteAction.SwitchSkin -> {
                 AssistantAvatarRegistry.cycleNext()
                 triggerBurstMotion(RobotMotion.HappyJump, 800L)

@@ -22,20 +22,22 @@ package com.wanbaohe.app.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -45,7 +47,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,15 +62,15 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
-import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponent
 import com.wanbaohe.app.update.rememberUpdateAvailable
-
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
+import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @Composable
 fun NavigationRailBar(
@@ -84,15 +85,15 @@ fun NavigationRailBar(
             .displayCutoutPadding()
             .navigationBarsPadding()
             .statusBarsPadding()
+            .padding(start = 8.dp, top = 8.dp, bottom = 8.dp)
             .fillMaxHeight(),
         style = OneBoxDesignSystem.drawerGlassStyle,
-        shape = OneBoxDesignSystem.sectionCardShape,
+        shape = ThemeCorners(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {
         NavigationRail(
-            // 固定宽度: 自绘 item 的 fillMaxWidth 在没有宽度约束时会把 rail 撑满全屏。
-            // 104dp 才能放下「Agregar / Configuración」这类标签，80dp 会截成 Agre / Con。
+            // 保持 104dp 悬浮玻璃轨，确保西/德/葡语长标签（如 Configuración / Einstellungen）清晰两行不压缩成极小字号。
             modifier = Modifier
                 .width(104.dp)
                 .padding(vertical = OneBoxDesignSystem.compactSpacing),
@@ -119,15 +120,15 @@ fun NavigationRailBar(
 }
 
 /**
- * 与首页 Tab 和竖屏底栏共用统一选择态背景。
+ * 与首页 Tab、竖屏底栏、以及横屏底栏工具项（新建/AI/设置）共用统一选择态与玻璃语法。
  */
 @Composable
-private fun RailNavigationItem(
+internal fun RailNavigationItem(
     selected: Boolean,
     icon: ImageVector?,
     label: String,
     contentDescription: String,
-    showBadge: Boolean,
+    showBadge: Boolean = false,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -143,12 +144,17 @@ private fun RailNavigationItem(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "rail_nav_content_color",
     )
+    val labelStyle = (if (selected) {
+        MaterialTheme.typography.labelMediumEmphasized
+    } else {
+        MaterialTheme.typography.labelMedium
+    }).copy(hyphens = Hyphens.Auto, letterSpacing = 0.sp)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
-            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .padding(horizontal = 6.dp, vertical = 3.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -162,6 +168,7 @@ private fun RailNavigationItem(
     ) {
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .then(
                     if (selected) {
                         Modifier.glassSelectedChrome(
@@ -173,9 +180,9 @@ private fun RailNavigationItem(
                     }
                 )
                 .indication(interactionSource, ripple(bounded = true))
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             if (icon != null) {
                 BadgedBox(
@@ -188,20 +195,21 @@ private fun RailNavigationItem(
                     Icon(
                         imageVector = icon,
                         contentDescription = contentDescription,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(22.dp),
                         tint = contentColor,
                     )
                 }
             }
             Text(
                 text = label,
-                style = (if (selected) {
-                    MaterialTheme.typography.labelMediumEmphasized
-                } else {
-                    MaterialTheme.typography.labelMedium
-                }).copy(hyphens = Hyphens.Auto),
+                style = labelStyle,
                 color = contentColor,
                 maxLines = 2,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 10.sp,
+                    maxFontSize = labelStyle.fontSize,
+                    stepSize = 0.5.sp,
+                ),
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )

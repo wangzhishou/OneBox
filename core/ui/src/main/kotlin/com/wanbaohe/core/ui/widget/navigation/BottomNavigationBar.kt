@@ -83,8 +83,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.SelectedChromeStyle
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
 import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
@@ -124,6 +124,10 @@ data class BottomNavigationBarStyle(
     val containerGlassStyle: GlassStyle = GlassStyle.Regular,
     val containerShape: Shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp),
     val outerHorizontalPadding: Dp = 0.dp,
+    /** 悬浮胶囊岛底栏与底部系统安全区之间的留白；非悬浮模式为 0dp。 */
+    val outerBottomPadding: Dp = 0.dp,
+    /** 启用后以微收边悬浮岛呈现，系统手势栏内边距移到胶囊外侧，底部通透轻盈。 */
+    val isFloatingDock: Boolean = false,
     /** 容器内容左右的内边距:胶囊贴合文字后,避免多 tab 时首尾胶囊顶到容器边缘 */
     val innerHorizontalPadding: Dp = 8.dp,
     val outerTopPadding: Dp = 0.dp,
@@ -168,8 +172,21 @@ fun BottomNavigationBar(
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = style.outerHorizontalPadding)
-                .padding(top = style.outerTopPadding),
+                .let {
+                    if (style.isFloatingDock) {
+                        it.let { m -> if (navigationBarsPadding) m.navigationBarsPadding() else m }
+                            .let { m -> if (imePadding) m.imePadding() else m }
+                            .padding(
+                                start = style.outerHorizontalPadding,
+                                end = style.outerHorizontalPadding,
+                                top = style.outerTopPadding,
+                                bottom = style.outerBottomPadding,
+                            )
+                    } else {
+                        it.padding(horizontal = style.outerHorizontalPadding)
+                            .padding(top = style.outerTopPadding)
+                    }
+                },
             contentAlignment = Alignment.BottomCenter,
         ) {
             var containerCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -206,10 +223,23 @@ fun BottomNavigationBar(
 
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .bottomBarBackground(shape = style.containerShape)
-                    .let { if (navigationBarsPadding) it.navigationBarsPadding() else it }
-                    .let { if (imePadding) it.imePadding() else it }
+                    .let {
+                        if (style.isFloatingDock) {
+                            it.widthIn(max = 520.dp).fillMaxWidth()
+                        } else {
+                            it.fillMaxWidth()
+                        }
+                    }
+                    .let {
+                        if (style.isFloatingDock) {
+                            // 轻透悬浮胶囊：无阴影、与内容区清晰分界不露底，复用系统通透底栏材质
+                            it.bottomBarBackground(shape = style.containerShape)
+                        } else {
+                            it.bottomBarBackground(shape = style.containerShape)
+                                .let { m -> if (navigationBarsPadding) m.navigationBarsPadding() else m }
+                                .let { m -> if (imePadding) m.imePadding() else m }
+                        }
+                    }
                     .padding(
                         top = style.innerTopPadding,
                         bottom = style.innerBottomPadding,

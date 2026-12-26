@@ -2884,4 +2884,16 @@
     <string name="piano_octave_range">Saklaw ng Oktaba</string>
     <string name="ads_privacy_options">Privacy ng mga ad</string>
     <string name="clear_space_dir_poetry_data">Offline na Aklatan ng Tula</string>
+    <string name="home_recent_ribbon_title">Kamakailan</string>
+    <string name="home_action_send_to_assistant">Magtanong sa AI</string>
+    <string name="home_send_to_assistant_prompt">Tulungan ako sa \"%1$s\": %2$s</string>
+    <string name="home_command_search_hint">Maghanap ng tool, tala, o magtanong sa AI…</string>
+    <string name="home_pad_toggle_assistant">I-toggle ang AI Assistant pane</string>
+    <string name="home_pad_collapse_assistant">Itiklop ang AI Assistant pane</string>
+    <string name="home_switch_layout_density">Palitan ang densidad ng layout</string>
+    <string name="home_greeting_morning">Sariwang umaga, handang lumikha</string>
+    <string name="home_greeting_noon">Payapang tanghali, ayusin sa sarili mong ritmo</string>
+    <string name="home_greeting_afternoon">Payapang hapon, panatilihin ang pokus</string>
+    <string name="home_greeting_evening">Banayad na gabi, balikan ang araw na ito</string>
+    <string name="home_greeting_night">Payapang gabi, laging nariyan ang AI</string>
 </resources>

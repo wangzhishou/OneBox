@@ -26,8 +26,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -155,19 +153,11 @@ fun FloatingRobotDragController(
     val activeBurstMotion = dragState.bounceMotion ?: extraBurstMotion
     val activeBurstToken = dragState.bounceToken + extraBurstToken
 
+    // 直接在目标停靠位淡入淡出，彻底取消顶部飞入/飞出弹跳动画
     AnimatedVisibility(
         visible = robotState.visible,
-        enter = fadeIn(animationSpec = tween(300)) + slideInVertically(
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium,
-            ),
-            initialOffsetY = { -it },
-        ),
-        exit = fadeOut(animationSpec = tween(200)) + slideOutVertically(
-            animationSpec = tween(200),
-            targetOffsetY = { -it },
-        ),
+        enter = fadeIn(animationSpec = tween(160)),
+        exit = fadeOut(animationSpec = tween(120)),
     ) {
         Box(
             modifier = Modifier
@@ -200,6 +190,9 @@ fun FloatingRobotDragController(
                                     onOpenAiChat = openAiChat,
                                     onNavigate = appComponent.onNavigate,
                                 )
+                            }
+                            AssistantKiteAction.OpenAssistantHub -> {
+                                appComponent.onNavigate(com.wanbaohe.core.ui.utils.navigation.Screen.DailyWhisper)
                             }
                             AssistantKiteAction.SwitchSkin -> {
                                 AssistantAvatarRegistry.cycleNext()

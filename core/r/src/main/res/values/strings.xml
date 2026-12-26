@@ -3077,4 +3077,16 @@
     <string name="piano_demos_short">Demos</string>
     <string name="piano_octave_range">Octave Range</string>
     <string name="ads_privacy_options">Ads privacy</string>
+    <string name="home_recent_ribbon_title">Recent</string>
+    <string name="home_action_send_to_assistant">Ask AI</string>
+    <string name="home_send_to_assistant_prompt">Help me use or explore \"%1$s\": %2$s</string>
+    <string name="home_command_search_hint">Search tools, notes, or ask AI…</string>
+    <string name="home_pad_toggle_assistant">Toggle AI Assistant pane</string>
+    <string name="home_pad_collapse_assistant">Collapse AI Assistant pane</string>
+    <string name="home_switch_layout_density">Switch layout density</string>
+    <string name="home_greeting_morning">Fresh morning light, ready to create</string>
+    <string name="home_greeting_noon">Midday calm, tidy up at your pace</string>
+    <string name="home_greeting_afternoon">Warm afternoon light, keep your focus</string>
+    <string name="home_greeting_evening">Gentle evening, reflect on today</string>
+    <string name="home_greeting_night">Serene night, AI is always here with you</string>
 </resources>

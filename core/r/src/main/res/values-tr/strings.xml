@@ -2884,4 +2884,16 @@
     <string name="piano_octave_range">Oktav Aralığı</string>
     <string name="ads_privacy_options">Reklam gizliliği</string>
     <string name="clear_space_dir_poetry_data">Çevrimdışı Şiir Kitaplığı</string>
+    <string name="home_recent_ribbon_title">Son Kullanılan</string>
+    <string name="home_action_send_to_assistant">AI\'ye sor</string>
+    <string name="home_send_to_assistant_prompt">\"%1$s\" konusunda bana yardımcı ol: %2$s</string>
+    <string name="home_command_search_hint">Araç, not ara veya AI’ye sor…</string>
+    <string name="home_pad_toggle_assistant">AI Asistan panelini aç/kapat</string>
+    <string name="home_pad_collapse_assistant">AI Asistan panelini daralt</string>
+    <string name="home_switch_layout_density">Düzen yoğunluğunu değiştir</string>
+    <string name="home_greeting_morning">Taze sabah ışığı, üretmeye hazır</string>
+    <string name="home_greeting_noon">Sakin öğle, kendi ritminde ilerle</string>
+    <string name="home_greeting_afternoon">Sakin öğleden sonra, odağını koru</string>
+    <string name="home_greeting_evening">Yumuşak akşam, günü değerlendir</string>
+    <string name="home_greeting_night">Dingin gece, AI her an yanında</string>
 </resources>

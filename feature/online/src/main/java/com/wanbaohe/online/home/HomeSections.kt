@@ -124,6 +124,8 @@ internal fun HomeSectionGrid(
     style: ItemListStyle,
     sections: List<HomeSection>,
     actions: List<HomeAction>,
+    recentItems: List<ItemWithCategoriesAndStats> = emptyList(),
+    onRecentClick: (ItemWithCategoriesAndStats) -> Unit = {},
     content: @Composable (Int, ItemWithCategoriesAndStats) -> Unit,
 ) {
     val state = rememberLazyGridState()
@@ -215,6 +217,18 @@ internal fun HomeSectionGrid(
             verticalArrangement = Arrangement.spacedBy(gap),
             contentPadding = itemGridContentPadding(),
         ) {
+            if (recentItems.isNotEmpty()) {
+                item(
+                    key = "home_section_recent_ribbon_${listType.id}",
+                    contentType = "home_quick_resume_ribbon",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    HomeQuickResumeRibbon(
+                        items = recentItems,
+                        onItemClick = onRecentClick,
+                    )
+                }
+            }
             homeSections(
                 sections = sections,
                 actions = actions,

@@ -19,6 +19,7 @@
 
 package com.wanbaohe.app.daily.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -95,83 +100,107 @@ internal fun DailyDateHeader(
     onToggleViewMode: () -> Unit,
     onOpenCalendar: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    doneGoalCount: Int = 0,
+    totalGoalCount: Int = 0,
 ) {
     var showMonthPicker by remember { mutableStateOf(false) }
     val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val cardShape = ThemeCorners(20.dp)
 
+    // 「今日时光卡（TodayPulseCard）」：将日期、进度微环、农历宜忌与 7 天周历收拢进一张通透卡片，
+    // 消除旧版多层横向控件叠罗汉，首屏把视觉重心让给真正的今日事项。
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AppTheme.dimens.pageHorizontal),
+            .padding(horizontal = AppTheme.dimens.pageHorizontal)
+            .glassBackground(
+                style = GlassStyle.Thin,
+                shape = cardShape,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
+            )
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // 第一行：日期标题（点开月历） + 回今天胶囊 + 分组/时间轴切换
+        // 第一行：左侧日期+回今天（weight 弹性收缩防止窄宽/长语种把右侧进度与视图切换推出卡片）
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
-                modifier = Modifier
-                    .clip(ThemeCorners(12.dp))
-                    .clickable { showMonthPicker = true }
-                    .padding(vertical = 4.dp, horizontal = 4.dp),
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                val titleText = if (timeScope == DailyTimeScope.ALL_RECENT) {
-                    stringResource(CoreR.string.daily_timeline_range_hint)
-                } else {
-                    formatDateHeaderTitle(selectedDate, appLocale)
-                }
-                Text(
-                    text = titleText,
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Icon(
-                    imageVector = Icons.Outlined.LineExpandMore,
-                    contentDescription = stringResource(CoreR.string.daily_calendar_picker_title),
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            if (selectedDate != today || timeScope == DailyTimeScope.ALL_RECENT) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .clip(ThemeCorners(50))
-                        .glassBackground(
-                            style = GlassStyle.Thick,
-                            shape = ThemeCorners(50),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            borderWidth = 0.dp,
-                        )
-                        .clickable(onClick = onSelectToday)
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    contentAlignment = Alignment.Center,
+                        .weight(1f, fill = false)
+                        .clip(ThemeCorners(10.dp))
+                        .clickable { showMonthPicker = true }
+                        .padding(vertical = 2.dp, horizontal = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    val titleText = if (timeScope == DailyTimeScope.ALL_RECENT) {
+                        stringResource(CoreR.string.daily_timeline_range_hint)
+                    } else {
+                        formatDateHeaderTitle(selectedDate, appLocale)
+                    }
                     Text(
-                        text = stringResource(CoreR.string.daily_back_to_today),
-                        style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        text = titleText,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.LineExpandMore,
+                        contentDescription = stringResource(CoreR.string.daily_calendar_picker_title),
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+
+                if (selectedDate != today || timeScope == DailyTimeScope.ALL_RECENT) {
+                    Box(
+                        modifier = Modifier
+                            .clip(ThemeCorners(50))
+                            .glassBackground(
+                                style = GlassStyle.Thick,
+                                shape = ThemeCorners(50),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                borderWidth = 0.dp,
+                            )
+                            .clickable(onClick = onSelectToday)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(CoreR.string.daily_back_to_today),
+                            style = MaterialTheme.typography.labelSmallEmphasized,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            if (totalGoalCount > 0) {
+                DailyPulseCompletionBadge(
+                    doneCount = doneGoalCount,
+                    totalCount = totalGoalCount,
+                )
+            }
 
-            // 视图一键切换：混合分组 ⇄ 时间轴
             ViewModeTogglePill(
                 viewMode = viewMode,
                 onToggle = onToggleViewMode,
             )
         }
 
-        // 第二行：万年历一行摘要（农历 + 节气/节日 + 宜忌预览），点击直达完整万年历
+        // 第二行：内嵌极简万年历摘要（不再额外套盒子，克制一行）
         if (timeScope == DailyTimeScope.SINGLE_DAY && calendarInfo != null) {
             LunarAlmanacStrip(
                 info = calendarInfo,
@@ -179,7 +208,7 @@ internal fun DailyDateHeader(
             )
         }
 
-        // 第三行：紧凑周历条（左侧「全部」时间流胶囊 + 上一周/7日/下一周）
+        // 第三行：紧贴于时光卡底部的紧凑周历条
         CompactWeekStrip(
             selectedDate = selectedDate,
             today = today,
@@ -204,6 +233,78 @@ internal fun DailyDateHeader(
                 onSelectToday()
             },
             onDismiss = { showMonthPicker = false },
+        )
+    }
+}
+
+@Composable
+private fun DailyPulseCompletionBadge(
+    doneCount: Int,
+    totalCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    val ratio = if (totalCount > 0) (doneCount.toFloat() / totalCount.toFloat()).coerceIn(0f, 1f) else 0f
+    val allDone = totalCount > 0 && doneCount >= totalCount
+    val trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
+    val activeColor = if (allDone) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    val textColor = if (allDone) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val containerColor = if (allDone) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val badgeShape = ThemeCorners(50)
+
+    Row(
+        modifier = modifier
+            .clip(badgeShape)
+            .glassBackground(
+                style = GlassStyle.Regular,
+                shape = badgeShape,
+                color = containerColor,
+                borderWidth = 0.dp,
+            )
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Canvas(modifier = Modifier.size(16.dp)) {
+            val strokeWidth = 2.2.dp.toPx()
+            val inset = strokeWidth / 2f
+            val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+            val topLeft = Offset(inset, inset)
+            drawArc(
+                color = trackColor,
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+            )
+            if (ratio > 0.01f) {
+                drawArc(
+                    color = activeColor,
+                    startAngle = -90f,
+                    sweepAngle = ratio * 360f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                )
+            }
+        }
+        Text(
+            text = "$doneCount/$totalCount",
+            style = MaterialTheme.typography.labelSmallEmphasized.copy(
+                fontFeatureSettings = "tnum",
+            ),
+            color = textColor,
+            maxLines = 1,
         )
     }
 }
@@ -288,16 +389,10 @@ private fun LunarAlmanacStrip(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .glassBackground(
-                style = GlassStyle.Thin,
-                shape = shape,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                borderWidth = 0.dp,
-            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(
             imageVector = Icons.Outlined.LineCalendar,
@@ -715,10 +810,11 @@ private fun DailyMonthCalendarSheet(
 }
 
 private fun formatDateHeaderTitle(date: LocalDate, locale: Locale): String {
-    val pattern = when (locale.language) {
-        Locale.CHINESE.language -> if (date.year == LocalDate.now().year) "M月d日 E" else "yyyy年M月d日 E"
-        Locale.JAPANESE.language -> if (date.year == LocalDate.now().year) "M月d日(E)" else "yyyy年M月d日(E)"
-        else -> if (date.year == LocalDate.now().year) "MMM d, EEE" else "yyyy MMM d"
+    val skeleton = if (date.year == LocalDate.now().year) "MMMEd" else "yMMMd"
+    val pattern = runCatching {
+        android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton)
+    }.getOrElse {
+        if (date.year == LocalDate.now().year) "EEE, MMM d" else "yyyy MMM d"
     }
     return date.format(DateTimeFormatter.ofPattern(pattern, locale))
 }

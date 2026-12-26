@@ -2871,4 +2871,16 @@
     <string name="piano_octave_range">Quãng tám</string>
     <string name="ads_privacy_options">Quyền riêng tư quảng cáo</string>
     <string name="clear_space_dir_poetry_data">Thư viện thơ ngoại tuyến</string>
+    <string name="home_recent_ribbon_title">Gần đây</string>
+    <string name="home_action_send_to_assistant">Hỏi AI</string>
+    <string name="home_send_to_assistant_prompt">Giúp tôi sử dụng \"%1$s\": %2$s</string>
+    <string name="home_command_search_hint">Tìm công cụ, ghi chú hoặc hỏi AI…</string>
+    <string name="home_pad_toggle_assistant">Bật/tắt bảng Trợ lý AI</string>
+    <string name="home_pad_collapse_assistant">Thu gọn bảng Trợ lý AI</string>
+    <string name="home_switch_layout_density">Đổi mật độ bố cục</string>
+    <string name="home_greeting_morning">Ánh sáng sớm mai, sẵn sàng sáng tạo</string>
+    <string name="home_greeting_noon">Buổi trưa êm dịu, sắp xếp theo nhịp riêng</string>
+    <string name="home_greeting_afternoon">Buổi chiều dịu nhẹ, giữ vững tập trung</string>
+    <string name="home_greeting_evening">Chiều muộn nhẹ nhàng, nhìn lại hôm nay</string>
+    <string name="home_greeting_night">Đêm tĩnh lặng, AI luôn đồng hành cùng bạn</string>
 </resources>

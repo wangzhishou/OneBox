@@ -2873,4 +2873,16 @@
     <string name="piano_octave_range">옥타브 범위</string>
     <string name="ads_privacy_options">광고 개인정보 설정</string>
     <string name="clear_space_dir_poetry_data">오프라인 시집 라이브러리</string>
+    <string name="home_recent_ribbon_title">최근 사용</string>
+    <string name="home_action_send_to_assistant">AI에게 묻기</string>
+    <string name="home_send_to_assistant_prompt">\"%1$s\" 활용 방법이나 도움을 알려주세요: %2$s</string>
+    <string name="home_command_search_hint">도구, 메모 검색 또는 AI에게 질문…</string>
+    <string name="home_pad_toggle_assistant">AI 도우미 패널 전환</string>
+    <string name="home_pad_collapse_assistant">AI 도우미 패널 접기</string>
+    <string name="home_switch_layout_density">레이아웃 밀도 전환</string>
+    <string name="home_greeting_morning">상쾌한 아침, 오늘의 영감을 시작해요</string>
+    <string name="home_greeting_noon">여유로운 낮, 할 일을 차분히 정리해요</string>
+    <string name="home_greeting_afternoon">따스한 오후, 차분히 집중해 보세요</string>
+    <string name="home_greeting_evening">포근한 저녁, 오늘의 기록을 돌아봐요</string>
+    <string name="home_greeting_night">깊은 밤, AI가 언제든 함께합니다</string>
 </resources>

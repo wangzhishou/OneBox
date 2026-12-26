@@ -21,6 +21,11 @@ package com.wanbaohe.app.navigation
 
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,10 +47,10 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -82,8 +87,14 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddAiChat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.tencent.mmkv.MMKV
+import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantExpanded
+import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantSend
+import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantToggle
 import com.wanbaohe.core.ui.utils.animation.toolboxPredictiveBackAnimation
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
@@ -95,6 +106,7 @@ import com.wanbaohe.core.ui.utils.navigation.locksPortraitOnCompact
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassLoadingIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.LockScreenOrientation
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild
@@ -102,17 +114,23 @@ import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponen
 import com.wanbaohe.app.components.AddMenuFloatingPanel
 import com.wanbaohe.app.components.AppBottomNavigationBar
 import com.wanbaohe.app.components.NavigationRailBar
+import com.wanbaohe.app.components.RailNavigationItem
 import com.wanbaohe.app.ui.MainBackHandler
 import kotlinx.coroutines.launch
 import java.util.Date
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
-// 横屏助手栏宽度: 随窗口宽度按比例伸缩, 窄横屏不至于把内容挤没, 大平板上又能读得开
-private const val AssistantPaneWidthRatio = 0.38f
-private val AssistantPaneMinWidth = 360.dp
-private val AssistantPaneMaxWidth = 560.dp
+// 横屏助手栏宽度: 收敛至 32%（340..420dp），不再把 Pad 首页主网格挤成狭长 2 列
+private const val AssistantPaneWidthRatio = 0.32f
+private val AssistantPaneMinWidth = 340.dp
+private val AssistantPaneMaxWidth = 420.dp
+private val WidePadDefaultExpandThreshold = 1000.dp
 
-// 仅手机/compact 设备锁定竖屏；Pad/大屏保留原有横屏三栏（导航栏 + 中间内容 + AI 助手栏）
+private const val PAD_PANE_MMKV_ID = "onebox_home_atelier_prefs"
+private const val KEY_PAD_ASSISTANT_EXPANDED = "pad_assistant_pane_expanded"
+private const val KEY_PAD_ASSISTANT_USER_SET = "pad_assistant_pane_user_set"
+
+// 仅手机/compact 设备锁定竖屏；Pad/大屏保留横屏弹性工作台
 private const val CompactDeviceMaxSmallestWidthDp = 600
 
 // 导航状态数据类
@@ -328,70 +346,134 @@ private fun NavigationRailLayout(
     onAddMenuExpandedChange: (Boolean) -> Unit,
 ) {
     val isContentOnly = currentScreen.landscapeShellMode == LandscapeShellMode.ContentOnly
-    // 主区域已经是助手对话时，右侧再铺一块同一会话会看起来像页面复制了一份
-    val showAssistantPane = !isContentOnly &&
+    val canHostAssistantPane = !isContentOnly &&
         currentScreen !is Screen.AITabChatScreen &&
         currentScreen !is Screen.AiChatScreen
     val overlayBottomPadding =
         WindowInsets.systemBars.asPaddingValues().calculateBottomPadding() + 24.dp
-    val assistantPaneWidth = (LocalWindowInfo.current.containerDpSize.width * AssistantPaneWidthRatio)
+    val windowWidth = LocalWindowInfo.current.containerDpSize.width
+    val assistantPaneWidth = (windowWidth * AssistantPaneWidthRatio)
         .coerceIn(AssistantPaneMinWidth, AssistantPaneMaxWidth)
+
+    // Pad 磁吸分栏策略：>=1000dp 大平板默认展开、600–999dp 中等横屏默认收拢释放 3–4 列网格；
+    // 用户主动展开/折叠后记忆偏好。
+    var assistantPaneExpanded by rememberSaveable {
+        val kv = runCatching { MMKV.mmkvWithID(PAD_PANE_MMKV_ID) }.getOrNull()
+        val initial = if (kv?.decodeBool(KEY_PAD_ASSISTANT_USER_SET, false) == true) {
+            kv.decodeBool(KEY_PAD_ASSISTANT_EXPANDED, windowWidth >= WidePadDefaultExpandThreshold)
+        } else {
+            windowWidth >= WidePadDefaultExpandThreshold
+        }
+        mutableStateOf(initial)
+    }
+
+    fun setAssistantPaneExpanded(expanded: Boolean) {
+        assistantPaneExpanded = expanded
+        runCatching {
+            MMKV.mmkvWithID(PAD_PANE_MMKV_ID).apply {
+                encode(KEY_PAD_ASSISTANT_USER_SET, true)
+                encode(KEY_PAD_ASSISTANT_EXPANDED, expanded)
+            }
+        }
+    }
+
+    val showAssistantPane = canHostAssistantPane && assistantPaneExpanded
+
+    val sendToAssistant: ((String) -> Unit)? = remember(canHostAssistantPane, rootComponent) {
+        if (!canHostAssistantPane) {
+            null
+        } else {
+            { prompt ->
+                setAssistantPaneExpanded(true)
+                rootComponent.globalAIChatComponent.chatInputComponent.onInputTextChange(prompt)
+            }
+        }
+    }
+    val toggleAssistant: (() -> Unit)? = remember(canHostAssistantPane) {
+        if (!canHostAssistantPane) null else { { setAssistantPaneExpanded(!assistantPaneExpanded) } }
+    }
 
     LaunchedEffect(isContentOnly) {
         if (isContentOnly) onAddMenuExpandedChange(false)
     }
 
-    Row(
-        modifier = Modifier.fillMaxSize().behindCreatePanel(addMenuExpanded)
+    CompositionLocalProvider(
+        LocalLandscapeAssistantExpanded provides showAssistantPane,
+        LocalLandscapeAssistantToggle provides toggleAssistant,
+        LocalLandscapeAssistantSend provides sendToAssistant,
     ) {
-        if (!isContentOnly) {
-            NavigationRailBar(
-                rootComponent = rootComponent,
-                screenList = tabEntries,
-                currentTabPageIndex = navigationState.currentTabIndex,
-                modifier = Modifier,
-                footer = {
-                    LandscapeRailUtilityActions(
-                        onOpenCreateMenu = {
-                            onAddMenuExpandedChange(!addMenuExpanded)
-                        },
-                        onOpenDrawer = {
-                            appComponent.showDrawer()
-                        }
-                    )
-                }
-            )
-        }
-        Box(
-            modifier = Modifier.weight(1f)
+        Row(
+            modifier = Modifier.fillMaxSize().behindCreatePanel(addMenuExpanded)
         ) {
-            NavigationContent(
-                childStack = childStack,
-                currentScreen = currentScreen,
-                rootComponent = rootComponent,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        bottom = if (currentScreen is Screen.NewApp) {
-                            WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
-                        } else {
-                            0.dp
-                        }
-                    ),
-                appComponent = appComponent,
-            )
-        }
-        if (showAssistantPane) {
-            WideScreenAssistantPane(
-                rootComponent = rootComponent,
-                appComponent = appComponent,
-                modifier = Modifier.navigationBarsPadding().statusBarsPadding()
-                    .fillMaxHeight()
-                    .width(assistantPaneWidth)
-                    .padding(
-                        end = OneBoxDesignSystem.screenPadding,
-                    )
-            )
+            if (!isContentOnly) {
+                NavigationRailBar(
+                    rootComponent = rootComponent,
+                    screenList = tabEntries,
+                    currentTabPageIndex = navigationState.currentTabIndex,
+                    modifier = Modifier,
+                    footer = {
+                        LandscapeRailUtilityActions(
+                            showAssistantToggle = canHostAssistantPane,
+                            assistantExpanded = showAssistantPane,
+                            onToggleAssistant = {
+                                setAssistantPaneExpanded(!assistantPaneExpanded)
+                            },
+                            onOpenCreateMenu = {
+                                onAddMenuExpandedChange(!addMenuExpanded)
+                            },
+                            onOpenDrawer = {
+                                appComponent.showDrawer()
+                            }
+                        )
+                    }
+                )
+            }
+            Box(
+                modifier = Modifier.weight(1f)
+            ) {
+                NavigationContent(
+                    childStack = childStack,
+                    currentScreen = currentScreen,
+                    rootComponent = rootComponent,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            bottom = if (currentScreen is Screen.NewApp) {
+                                WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
+                            } else {
+                                0.dp
+                            }
+                        ),
+                    appComponent = appComponent,
+                )
+            }
+            AnimatedVisibility(
+                visible = showAssistantPane,
+                enter = expandHorizontally(
+                    expandFrom = Alignment.End,
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                ) + fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = shrinkHorizontally(
+                    shrinkTowards = Alignment.End,
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                ) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+            ) {
+                WideScreenAssistantPane(
+                    rootComponent = rootComponent,
+                    appComponent = appComponent,
+                    onCollapse = { setAssistantPaneExpanded(false) },
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .statusBarsPadding()
+                        .fillMaxHeight()
+                        .width(assistantPaneWidth)
+                        .padding(
+                            top = 8.dp,
+                            bottom = 8.dp,
+                            end = 12.dp,
+                        )
+                )
+            }
         }
     }
 
@@ -401,6 +483,9 @@ private fun NavigationRailLayout(
         bottomBarHeight = overlayBottomPadding,
         rootComponent = rootComponent,
         onNavigateToAiApp = {
+            if (canHostAssistantPane) {
+                setAssistantPaneExpanded(true)
+            }
             rootComponent.globalAIChatComponent.changeConversationId(Date().time.toString())
         },
     )
@@ -425,11 +510,12 @@ private fun BottomNavigationLayout(
     }
     val contentBottomPadding =
         if (showBottomBar) navigationState.bottomBarHeight + systemBarsBottom else 0.dp
+    val currentScreen = childStack.active.configuration
 
     NavigationContent(
         appComponent = appComponent,
         childStack = childStack,
-        currentScreen = childStack.active.configuration,
+        currentScreen = currentScreen,
         rootComponent = rootComponent,
         modifier = Modifier
             .fillMaxSize()
@@ -517,44 +603,34 @@ private fun QuickCreateFloatingPanel(
 
 @Composable
 private fun LandscapeRailUtilityActions(
+    showAssistantToggle: Boolean,
+    assistantExpanded: Boolean,
+    onToggleAssistant: () -> Unit,
     onOpenCreateMenu: () -> Unit,
     onOpenDrawer: () -> Unit,
 ) {
-    NavigationRailItem(
+    if (showAssistantToggle) {
+        RailNavigationItem(
+            selected = assistantExpanded,
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
+            label = stringResource(id = com.shifenmiao.core.R.string.ai_tab_chat_title),
+            contentDescription = stringResource(id = com.shifenmiao.core.R.string.home_pad_toggle_assistant),
+            onClick = onToggleAssistant,
+        )
+    }
+    RailNavigationItem(
         selected = false,
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+        label = stringResource(id = com.shifenmiao.core.R.string.nav_add),
+        contentDescription = stringResource(id = com.shifenmiao.core.R.string.nav_add),
         onClick = onOpenCreateMenu,
-        icon = {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-                contentDescription = null,
-            )
-        },
-        label = {
-            Text(
-                text = stringResource(id = com.shifenmiao.core.R.string.nav_add),
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
     )
-    NavigationRailItem(
+    RailNavigationItem(
         selected = false,
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawer,
+        label = stringResource(id = com.shifenmiao.core.R.string.settings),
+        contentDescription = stringResource(id = com.shifenmiao.core.R.string.settings),
         onClick = onOpenDrawer,
-        icon = {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawer,
-                contentDescription = null,
-            )
-        },
-        label = {
-            Text(
-                text = stringResource(id = com.shifenmiao.core.R.string.settings),
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
     )
 }
 
@@ -562,6 +638,7 @@ private fun LandscapeRailUtilityActions(
 private fun WideScreenAssistantPane(
     rootComponent: RootComponent,
     appComponent: AppComponent,
+    onCollapse: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var aiChatComponent by remember { mutableStateOf<AIChatComponent?>(null) }
@@ -575,7 +652,7 @@ private fun WideScreenAssistantPane(
     GlassSurface(
         modifier = modifier,
         style = OneBoxDesignSystem.drawerGlassStyle,
-        shape = OneBoxDesignSystem.sectionCardShape,
+        shape = ThemeCorners(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {
@@ -585,6 +662,7 @@ private fun WideScreenAssistantPane(
             AIAssistantPaneContent(
                 appComponent = appComponent,
                 aiChatComponent = loaded,
+                onCollapse = onCollapse,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -613,6 +691,7 @@ private fun AIAssistantPanePlaceholder(
 private fun AIAssistantPaneContent(
     appComponent: AppComponent,
     aiChatComponent: AIChatComponent,
+    onCollapse: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val chatUIState by aiChatComponent.chatUIState.collectAsState()
@@ -623,8 +702,8 @@ private fun AIAssistantPaneContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlassIconButton(
@@ -671,6 +750,14 @@ private fun AIAssistantPaneContent(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddAiChat,
                     contentDescription = stringResource(id = com.shifenmiao.core.R.string.nav_add),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            GlassIconButton(onClick = onCollapse) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                    contentDescription = stringResource(id = com.shifenmiao.core.R.string.home_pad_collapse_assistant),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

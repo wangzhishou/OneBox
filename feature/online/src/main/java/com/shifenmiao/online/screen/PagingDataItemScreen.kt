@@ -19,10 +19,13 @@
 
 package com.shifenmiao.online.screen
 
+import com.wanbaohe.online.home.HomeQuickResumeRibbon
 import com.wanbaohe.online.home.HomeSection
 import com.wanbaohe.online.home.HomeSectionGrid
+import com.wanbaohe.online.home.PinnedSpotlightBentoCard
 import com.wanbaohe.online.home.rememberHomeActions
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -594,6 +597,19 @@ private fun ItemGrid(
         message = stringResource(R.string.delete_item_confirm_message, deleteState.title),
     )
 
+    val onOpenItem: (ItemWithCategoriesAndStats) -> Unit = { item ->
+        itemListComponent.recordItemClick(item.item.id)
+        scope.launch {
+            val resource = itemListComponent.resolveResource(item.item)
+            HandleEvent.handleCardClick(
+                context = context,
+                onNavigate = onNavigator,
+                itemWithStats = item,
+                resource = resource,
+            )
+        }
+    }
+
     val card: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit = { index, item, modifier ->
         VerticalStaggeredCard(
             index = index,
@@ -613,22 +629,15 @@ private fun ItemGrid(
                     )
                 }
             },
-            onClick = {
-                itemListComponent.recordItemClick(item.item.id)
-                scope.launch {
-                    val resource = itemListComponent.resolveResource(item.item)
-                    HandleEvent.handleCardClick(
-                        context = context,
-                        onNavigate = onNavigator,
-                        itemWithStats = item,
-                        resource = resource,
-                    )
-                }
-            },
+            onClick = { onOpenItem(item) },
             onDeleteRequest = deleteState::request,
             onCategoryClick = if (pagingItems != null) onCategoryBadgeTap else null,
         )
     }
+
+    val recentItems by remember(itemListComponent, listType) {
+        itemListComponent.observeRecentItems(listType)
+    }.collectAsState(initial = emptyList())
 
     if (pagingItems == null) {
         HomeSectionGrid(
@@ -641,10 +650,17 @@ private fun ItemGrid(
                 onManualCreate = onManualCreate,
                 onAiCreate = onAiCreate.takeIf { showAiCreate },
             ),
+            recentItems = recentItems,
+            onRecentClick = onOpenItem,
             content = { index, item -> card(index, item, Modifier) },
         )
         return
     }
+
+    val showQuickResume = chipCategoryId == null && recentItems.isNotEmpty()
+    val firstItemPinned = chipCategoryId == null &&
+        pagingItems.itemCount > 0 &&
+        peekPagingItem(pagingItems, 0)?.isPinned == true
 
     val gridState = rememberLazyStaggeredGridState()
     val density = LocalDensity.current
@@ -729,6 +745,18 @@ private fun ItemGrid(
             verticalItemSpacing = AppTheme.dimens.contentGap,
             contentPadding = itemGridContentPadding(),
         ) {
+            if (showQuickResume) {
+                item(
+                    key = "home_quick_resume_ribbon_${listType.id}",
+                    contentType = "home_quick_resume_ribbon",
+                    span = StaggeredGridItemSpan.FullLine,
+                ) {
+                    HomeQuickResumeRibbon(
+                        items = recentItems,
+                        onItemClick = onOpenItem,
+                    )
+                }
+            }
             items(
                 count = feedEntries.size,
                 key = { lazyIndex ->
@@ -738,9 +766,19 @@ private fun ItemGrid(
                     }
                 },
                 contentType = { lazyIndex ->
-                    when (feedEntries[lazyIndex]) {
-                        is InlineFeedEntry.Item -> listStyle
+                    when (val entry = feedEntries[lazyIndex]) {
+                        is InlineFeedEntry.Item -> {
+                            if (firstItemPinned && entry.dataIndex == 0) "home_pinned_bento" else listStyle
+                        }
                         is InlineFeedEntry.Ad -> "home_feed_card_ad_$columnAdFormat"
+                    }
+                },
+                span = { lazyIndex ->
+                    val entry = feedEntries[lazyIndex]
+                    if (firstItemPinned && entry is InlineFeedEntry.Item && entry.dataIndex == 0) {
+                        StaggeredGridItemSpan.FullLine
+                    } else {
+                        StaggeredGridItemSpan.SingleLane
                     }
                 },
             ) { lazyIndex ->
@@ -753,11 +791,33 @@ private fun ItemGrid(
                             null
                         }
                         item?.let { loadedItem ->
-                            card(entry.dataIndex, loadedItem, Modifier.animateItem().onSizeChanged { size ->
-                                if (size.height > 0) {
-                                    siblingCardHeight = with(density) { size.height.toDp() }
-                                }
-                            })
+                            if (firstItemPinned && entry.dataIndex == 0 && loadedItem.isPinned) {
+                                PinnedSpotlightBentoCard(
+                                    itemListComponent = itemListComponent,
+                                    itemWithStats = loadedItem,
+                                    index = entry.dataIndex,
+                                    onClick = { onOpenItem(loadedItem) },
+                                    onCategoryClick = onCategoryBadgeTap,
+                                    onCommentClick = loadedItem.item.documentId?.takeIf { it.isNotBlank() }?.let { documentId ->
+                                        {
+                                            itemListComponent.showComments(
+                                                documentId = documentId,
+                                                itemTitle = loadedItem.item.title,
+                                                uid = uidFor(listType),
+                                                localItemId = loadedItem.item.id,
+                                            )
+                                        }
+                                    },
+                                    onDeleteRequest = deleteState::request,
+                                    modifier = Modifier.animateItem(),
+                                )
+                            } else {
+                                card(entry.dataIndex, loadedItem, Modifier.animateItem().onSizeChanged { size ->
+                                    if (size.height > 0) {
+                                        siblingCardHeight = with(density) { size.height.toDp() }
+                                    }
+                                })
+                            }
                         }
                     }
                     is InlineFeedEntry.Ad -> {

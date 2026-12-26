@@ -29,8 +29,11 @@ import com.wanbaohe.app.update.rememberUpdateAvailable
 import com.wanbaohe.core.ui.widget.navigation.BottomNavCenterAction
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Add
+import androidx.compose.ui.unit.dp
 
 /**
  * 底部导航栏 — 整体容器使用玻璃透明，中间放置突出的 ADD 按钮。
@@ -74,6 +77,19 @@ fun AppBottomNavigationBar(
         tabs.getOrNull(currentTabPageIndex)?.first
     }
 
+    val floatingStyle = BottomNavigationBarStyle(
+        containerShape = ThemeCorners(28.dp),
+        outerHorizontalPadding = 12.dp,
+        outerBottomPadding = 0.dp,
+        isFloatingDock = true,
+        innerHorizontalPadding = 8.dp,
+        innerTopPadding = 5.dp,
+        innerBottomPadding = 5.dp,
+        tabItemShape = ThemeCorners(20.dp),
+        centerButtonSize = 48.dp,
+        centerIconSize = 26.dp,
+    )
+
     BottomNavigationBar(
         items = items,
         selectedItemId = selectedItemId,
@@ -83,6 +99,7 @@ fun AppBottomNavigationBar(
         modifier = modifier,
         height = height,
         showBar = showBottomBar,
+        style = floatingStyle,
         centerAction = BottomNavCenterAction(
             label = "",
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,

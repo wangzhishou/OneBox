@@ -2775,4 +2775,16 @@
     <string name="piano_octave_range">ช่วงอ็อกเทฟ</string>
     <string name="ads_privacy_options">ความเป็นส่วนตัวของโฆษณา</string>
     <string name="clear_space_dir_poetry_data">คลังบทกวีออฟไลน์</string>
+    <string name="home_recent_ribbon_title">ใช้ล่าสุด</string>
+    <string name="home_action_send_to_assistant">ถาม AI</string>
+    <string name="home_send_to_assistant_prompt">ช่วยแนะนำการใช้ \"%1$s\": %2$s</string>
+    <string name="home_command_search_hint">ค้นหาเครื่องมือ โน้ต หรือถาม AI…</string>
+    <string name="home_pad_toggle_assistant">สลับแผงผู้ช่วย AI</string>
+    <string name="home_pad_collapse_assistant">พับแผงผู้ช่วย AI</string>
+    <string name="home_switch_layout_density">สลับความหนาแน่นเลย์เอาต์</string>
+    <string name="home_greeting_morning">แสงเช้าสดใส พร้อมเริ่มต้นไอเดียใหม่</string>
+    <string name="home_greeting_noon">พักกลางวันสบายๆ จัดการงานตามจังหวะของคุณ</string>
+    <string name="home_greeting_afternoon">ยามบ่ายแสนสงบ โฟกัสกับสิ่งสำคัญ</string>
+    <string name="home_greeting_evening">ยามเย็นอบอุ่น ทบทวนเรื่องราววันนี้</string>
+    <string name="home_greeting_night">ค่ำคืนเงียบสงบ AI พร้อมอยู่เคียงข้างเสมอ</string>
 </resources>

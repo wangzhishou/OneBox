@@ -2884,4 +2884,16 @@
     <string name="piano_octave_range">Faixa de oitavas</string>
     <string name="ads_privacy_options">Privacidade dos anúncios</string>
     <string name="clear_space_dir_poetry_data">Biblioteca de poesia offline</string>
+    <string name="home_recent_ribbon_title">Recentes</string>
+    <string name="home_action_send_to_assistant">Perguntar à IA</string>
+    <string name="home_send_to_assistant_prompt">Ajude-me com \"%1$s\": %2$s</string>
+    <string name="home_command_search_hint">Buscar ferramentas, notas ou perguntar à IA…</string>
+    <string name="home_pad_toggle_assistant">Alternar painel de IA</string>
+    <string name="home_pad_collapse_assistant">Recolher painel de IA</string>
+    <string name="home_switch_layout_density">Alternar densidade do layout</string>
+    <string name="home_greeting_morning">Manhã leve, pronto para criar</string>
+    <string name="home_greeting_noon">Meio-dia tranquilo, organize no seu ritmo</string>
+    <string name="home_greeting_afternoon">Tarde tranquila, mantenha seu foco</string>
+    <string name="home_greeting_evening">Fim de tarde sereno, revise seu dia</string>
+    <string name="home_greeting_night">Noite tranquila, a IA está sempre por perto</string>
 </resources>

@@ -2884,4 +2884,16 @@
     <string name="piano_octave_range">Oktavbereich</string>
     <string name="ads_privacy_options">Werbe-Privatsphäre</string>
     <string name="clear_space_dir_poetry_data">Offline-Gedichtbibliothek</string>
+    <string name="home_recent_ribbon_title">Zuletzt</string>
+    <string name="home_action_send_to_assistant">KI fragen</string>
+    <string name="home_send_to_assistant_prompt">Hilf mir bei „%1$s“: %2$s</string>
+    <string name="home_command_search_hint">Tools, Notizen suchen oder KI fragen…</string>
+    <string name="home_pad_toggle_assistant">KI-Seitenleiste umschalten</string>
+    <string name="home_pad_collapse_assistant">KI-Seitenleiste einklappen</string>
+    <string name="home_switch_layout_density">Layoutdichte wechseln</string>
+    <string name="home_greeting_morning">Frisches Morgenlicht, bereit für Ideen</string>
+    <string name="home_greeting_noon">Ruhige Mittagszeit, alles im eigenen Tempo</string>
+    <string name="home_greeting_afternoon">Ruhiger Nachmittag, bleib im Fluss</string>
+    <string name="home_greeting_evening">Sanfter Abend, den Tag reflektieren</string>
+    <string name="home_greeting_night">Stille Nacht, deine KI ist immer da</string>
 </resources>

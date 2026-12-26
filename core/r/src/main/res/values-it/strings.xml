@@ -2775,4 +2775,16 @@
     <string name="piano_octave_range">Gamma ottave</string>
     <string name="ads_privacy_options">Privacy degli annunci</string>
     <string name="clear_space_dir_poetry_data">Raccolta di poesie offline</string>
+    <string name="home_recent_ribbon_title">Recenti</string>
+    <string name="home_action_send_to_assistant">Chiedi all\'IA</string>
+    <string name="home_send_to_assistant_prompt">Aiutami con \"%1$s\": %2$s</string>
+    <string name="home_command_search_hint">Cerca strumenti, note o chiedi all’IA…</string>
+    <string name="home_pad_toggle_assistant">Mostra o nascondi pannello IA</string>
+    <string name="home_pad_collapse_assistant">Comprimi pannello IA</string>
+    <string name="home_switch_layout_density">Cambia densità layout</string>
+    <string name="home_greeting_morning">Luce del mattino, pronto a creare</string>
+    <string name="home_greeting_noon">Pausa serena, organizza con calma</string>
+    <string name="home_greeting_afternoon">Pomeriggio sereno, segui il tuo ritmo</string>
+    <string name="home_greeting_evening">Sera morbida, raccogli i frutti di oggi</string>
+    <string name="home_greeting_night">Notte quieta, l’IA è sempre con te</string>
 </resources>

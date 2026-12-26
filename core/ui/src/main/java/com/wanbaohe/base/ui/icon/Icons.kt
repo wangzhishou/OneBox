@@ -96,13 +96,14 @@ private data class CharMeasureCache(
 private val measureCache = mutableMapOf<String, CharMeasureCache>()
 private val styleCache = mutableMapOf<String, IconStyleParams>()
 
+private val monogramTypeface: android.graphics.Typeface by lazy {
+    android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+}
+
 private val cachePaint = android.graphics.Paint().apply {
     isAntiAlias = true
     textSize = 100f // 固定参考尺寸用于计算比例
-    typeface = android.graphics.Typeface.create(
-        android.graphics.Typeface.DEFAULT,
-        android.graphics.Typeface.BOLD
-    )
+    typeface = monogramTypeface
 }
 private val cacheBounds = android.graphics.Rect()
 
@@ -125,9 +126,11 @@ private fun getStyleParams(name: String): IconStyleParams {
 }
 
 /**
- * 绘制形状描边（线条）
+ * 几何印章风（Monogram Seal）描边与淡底绘制：
+ * 相比旧版单一细轮廓线，增加轻柔底面填充 + 精致圆角描边，
+ * 让无自定义图标的智能体、提示词与网址卡片同样具备雕塑级精致感。
  */
-private fun DrawScope.drawShapeStroke(
+private fun DrawScope.drawShapeSeal(
     shape: IconShape,
     color: Color,
     centerX: Float,
@@ -135,36 +138,46 @@ private fun DrawScope.drawShapeStroke(
     radius: Float,
     strokeWidth: Float
 ) {
+    val fill = color.copy(alpha = 0.08f)
+    val strokeColor = color.copy(alpha = 0.42f)
     val stroke = Stroke(width = strokeWidth)
     when (shape) {
         IconShape.CIRCLE -> {
+            val r = radius - strokeWidth / 2
+            drawCircle(color = fill, radius = r, center = Offset(centerX, centerY))
             drawCircle(
-                color = color,
-                radius = radius - strokeWidth / 2,
+                color = strokeColor,
+                radius = r,
                 center = Offset(centerX, centerY),
                 style = stroke
             )
         }
 
         IconShape.ROUNDED_RECT -> {
-            val rectSize = radius * 1.8f - strokeWidth
-            val cornerRadius = radius * 0.2f
+            val rectSize = radius * 1.82f - strokeWidth
+            val cornerRadius = radius * 0.28f
+            val topLeft = Offset(centerX - rectSize / 2, centerY - rectSize / 2)
+            val rectDim = Size(rectSize, rectSize)
+            drawRoundRect(color = fill, topLeft = topLeft, size = rectDim, cornerRadius = CornerRadius(cornerRadius))
             drawRoundRect(
-                color = color,
-                topLeft = Offset(centerX - rectSize / 2, centerY - rectSize / 2),
-                size = Size(rectSize, rectSize),
+                color = strokeColor,
+                topLeft = topLeft,
+                size = rectDim,
                 cornerRadius = CornerRadius(cornerRadius),
                 style = stroke
             )
         }
 
         IconShape.SQUIRCLE -> {
-            val rectSize = radius * 1.8f - strokeWidth
-            val cornerRadius = radius * 0.4f
+            val rectSize = radius * 1.82f - strokeWidth
+            val cornerRadius = radius * 0.48f
+            val topLeft = Offset(centerX - rectSize / 2, centerY - rectSize / 2)
+            val rectDim = Size(rectSize, rectSize)
+            drawRoundRect(color = fill, topLeft = topLeft, size = rectDim, cornerRadius = CornerRadius(cornerRadius))
             drawRoundRect(
-                color = color,
-                topLeft = Offset(centerX - rectSize / 2, centerY - rectSize / 2),
-                size = Size(rectSize, rectSize),
+                color = strokeColor,
+                topLeft = topLeft,
+                size = rectDim,
                 cornerRadius = CornerRadius(cornerRadius),
                 style = stroke
             )
@@ -181,7 +194,8 @@ private fun DrawScope.drawShapeStroke(
                 }
                 close()
             }
-            drawPath(path, color, style = stroke)
+            drawPath(path, fill)
+            drawPath(path, strokeColor, style = stroke)
         }
 
         IconShape.DIAMOND -> {
@@ -193,7 +207,8 @@ private fun DrawScope.drawShapeStroke(
                 lineTo(centerX - r, centerY)
                 close()
             }
-            drawPath(path, color, style = stroke)
+            drawPath(path, fill)
+            drawPath(path, strokeColor, style = stroke)
         }
 
         IconShape.OCTAGON -> {
@@ -207,7 +222,8 @@ private fun DrawScope.drawShapeStroke(
                 }
                 close()
             }
-            drawPath(path, color, style = stroke)
+            drawPath(path, fill)
+            drawPath(path, strokeColor, style = stroke)
         }
     }
 }
@@ -236,6 +252,13 @@ fun LetterIcon(
     val styleParams = remember(nameStr) { getStyleParams(nameStr) }
     val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer
     val drawColor = if (tint != Color.Unspecified) tint else primaryColor
+    // 复用 Paint 实例，避免在滚动绘制路径逐帧创建临时对象
+    val textPaint = remember {
+        android.graphics.Paint().apply {
+            isAntiAlias = true
+            typeface = monogramTypeface
+        }
+    }
 
     Canvas(modifier = modifier) {
         val canvasWidth = size.width
@@ -247,13 +270,13 @@ fun LetterIcon(
 
         val centerX = canvasWidth / 2
         val centerY = canvasHeight / 2
-        val radius = minOf(canvasWidth, canvasHeight) / 2 * 0.95f
+        val radius = minOf(canvasWidth, canvasHeight) / 2 * 0.94f
 
-        // 统一线条粗细：基于画布大小计算
-        val strokeWidth = minOf(canvasWidth, canvasHeight) * 0.06f
+        // 克制细印章线宽（约 1.2–1.4dp 等效）
+        val strokeWidth = minOf(canvasWidth, canvasHeight) * 0.055f
 
         if (showOutline) {
-            drawShapeStroke(
+            drawShapeSeal(
                 shape = styleParams.shape,
                 color = drawColor,
                 centerX = centerX,
@@ -263,15 +286,15 @@ fun LetterIcon(
             )
         }
 
-        // 计算文字区域（根据形状调整比例，确保文字在形状内）
+        // 计算文字区域（根据形状调整比例，确保印章字形居中呼吸）
         val textAreaRatio = if (!showOutline) {
-            0.75f
+            0.72f
         } else {
             when (styleParams.shape) {
-                IconShape.DIAMOND -> 0.45f
-                IconShape.HEXAGON -> 0.55f
-                IconShape.OCTAGON -> 0.55f
-                else -> 0.6f
+                IconShape.DIAMOND -> 0.42f
+                IconShape.HEXAGON -> 0.50f
+                IconShape.OCTAGON -> 0.52f
+                else -> 0.54f
             }
         }
 
@@ -281,7 +304,6 @@ fun LetterIcon(
         val scale = minOf(scaleX, scaleY) * textAreaRatio
         val fontSize = refSize * scale
 
-        // 缩放后的墨水边界
         val scaledInkWidth = cache.inkWidth * scale
         val scaledInkHeight = cache.inkHeight * scale
         val scaledInkLeft = cache.inkLeft * scale
@@ -290,17 +312,13 @@ fun LetterIcon(
         val baselineY = (canvasHeight - scaledInkHeight) / 2f - scaledInkTop
         val drawX = (canvasWidth - scaledInkWidth) / 2f - scaledInkLeft
 
-        // 绘制文字（普通字体，正常填充）
+        textPaint.textSize = fontSize
+        textPaint.color = drawColor.toArgb()
         drawContext.canvas.nativeCanvas.drawText(
             firstLetter,
             drawX,
             baselineY,
-            android.graphics.Paint().apply {
-                isAntiAlias = true
-                textSize = fontSize
-                color = drawColor.toArgb()
-                typeface = android.graphics.Typeface.DEFAULT  // 普通字体
-            }
+            textPaint
         )
     }
 }

@@ -46,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -91,6 +90,8 @@ fun <T> GenericScrollableTabRow(
     selectedTrailingIconContentDescription: String? = null,
     /** 尾部图标的强调度：收起时调低、展开时给满，用来表达二级筛选的开合状态。 */
     selectedTrailingIconTintAlpha: Float = 1f,
+    /** 是否为未选中 Tab 绘制背景药丸；false 时呈现更轻盈克制的纯文字排布，仅突出单枚滑动选中游标。 */
+    showUnselectedPill: Boolean = false,
 ) {
     val lastIndex = (items.size - 1).coerceAtLeast(0)
     val currentPage = pagerState.currentPage.coerceIn(0, lastIndex)
@@ -104,9 +105,9 @@ fun <T> GenericScrollableTabRow(
         derivedStateOf { pagerState.isScrollInProgress }
     }
 
-    val horizontalPadding = 16.dp
+    val horizontalPadding = 14.dp
     val verticalPadding = 4.dp
-    val tabSpacing = 8.dp
+    val tabSpacing = 6.dp
 
     val unselectedBg = MaterialTheme.colorScheme.surfaceContainer
     val selectedBg = MaterialTheme.colorScheme.primaryContainer
@@ -114,11 +115,14 @@ fun <T> GenericScrollableTabRow(
     val unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
 
+    // 边缘柔焦渐隐由底层 ScrollableTabRow.scrollEdgeFade(scrollState) 按可滚方向按需启用，
+    // 不在外层常驻 Offscreen 合成层，避免不需滚动时浪费离屏纹理。
     ScrollableTabRow(
-        modifier = modifier.padding(top = 0.dp, bottom = 8.dp),
+        modifier = modifier
+            .padding(top = 0.dp, bottom = 6.dp),
         edgePadding = edgePadding,
         selectedTabIndex = currentPage,
-        containerColor = Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         divider = {},
         indicator = { tabPositions ->
             val highlightBounds = tabPositions.calculateHighlightBounds(
@@ -173,8 +177,6 @@ fun <T> GenericScrollableTabRow(
             val interactionSource = remember { MutableInteractionSource() }
             val icon = getIcon(item)
             val trailingIcon = getSelectedTrailingIcon(item)
-            // 尾部图标槽位会让选中项右侧显得空：随选中程度收窄右内边距、把图标拉近文字，
-            // 让胶囊左右的视觉重量平衡，而不是给纯文字的等距 padding 再加一段图标宽。
             val trailingEndInset = if (trailingIcon != null) {
                 lerp(0.dp, 4.dp, iconProgress)
             } else {
@@ -187,8 +189,7 @@ fun <T> GenericScrollableTabRow(
                     .heightIn(min = indicatorHeight)
                     .padding(start = if (index == 0) 0.dp else tabSpacing, end = tabSpacing)
                     .then(
-                        // 选中时底色由背后的指示器提供，标签自己不再铺一层，字才能留在玻璃上面。
-                        if (selectionFraction < 0.5f) {
+                        if (showUnselectedPill && selectionFraction < 0.5f) {
                             Modifier.glassThin(shape = indicatorShape, color = unselectedBg)
                         } else {
                             Modifier
@@ -200,7 +201,6 @@ fun <T> GenericScrollableTabRow(
                         indication = ripple(bounded = true),
                     ) {
                         if (isSelected && onReselectCurrentTab != null) {
-                            // 已选中项再点一次不切页，交给调用方做展开/收起二级筛选。
                             onReselectCurrentTab()
                         } else {
                             coroutineScope.launch {

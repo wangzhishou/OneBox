@@ -83,6 +83,7 @@ import com.shifenmiao.common.robot.RobotPose
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
@@ -105,6 +106,7 @@ import kotlin.random.Random
 /** 统一的 AI 助手「放风筝」快捷动作（复用 [QuickLaunchAction] + 助手自身控制项，应用内与跨 App 悬浮窗一致） */
 sealed interface AssistantKiteAction {
     data class Launch(val action: QuickLaunchAction) : AssistantKiteAction
+    data object OpenAssistantHub : AssistantKiteAction
     data object SwitchSkin : AssistantKiteAction
     data object RateApp : AssistantKiteAction
     data object Hide : AssistantKiteAction
@@ -613,19 +615,27 @@ private fun KiteActionCapsule(
 private fun rememberKiteQuickActions(): List<KiteQuickActionItem> {
     val allEntries = QuickLaunchAction.allEntries
     val launchLabels = allEntries.map { stringResource(it.labelRes) }
+    val hubLabel = stringResource(CoreR.string.profile_item_daily_whisper)
     val switchSkinLabel = stringResource(CoreR.string.robot_quick_switch_skin)
     val rateAppLabel = stringResource(CoreR.string.profile_item_rate_app)
     val hideLabel = stringResource(CoreR.string.robot_quick_hide)
 
-    return remember(launchLabels, switchSkinLabel, rateAppLabel, hideLabel) {
-        buildList(allEntries.size + 3) {
-            // 收起与换肤贴近助手手边，方便单手控制；其后按统一注册表全量 20 项由近及远铺满空白区
+    return remember(launchLabels, hubLabel, switchSkinLabel, rateAppLabel, hideLabel) {
+        buildList(allEntries.size + 4) {
+            // 收起、换肤与助手中心贴近助手手边，方便单手控制；其后按统一注册表全量 20 项由近及远铺满空白区
             add(
                 KiteQuickActionItem(
                     action = AssistantKiteAction.Hide,
                     icon = Icons.Outlined.LineClose,
                     label = hideLabel,
                     isDestructive = true,
+                ),
+            )
+            add(
+                KiteQuickActionItem(
+                    action = AssistantKiteAction.OpenAssistantHub,
+                    icon = Icons.Outlined.LineMagic,
+                    label = hubLabel,
                 ),
             )
             add(

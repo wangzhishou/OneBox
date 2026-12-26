@@ -2884,4 +2884,16 @@
     <string name="piano_octave_range">ऑक्टेव रेंज</string>
     <string name="ads_privacy_options">विज्ञापन गोपनीयता</string>
     <string name="clear_space_dir_poetry_data">ऑफ़लाइन कविता संग्रह</string>
+    <string name="home_recent_ribbon_title">हाल ही में</string>
+    <string name="home_action_send_to_assistant">AI से पूछें</string>
+    <string name="home_send_to_assistant_prompt">\"%1$s\" के उपयोग में मेरी मदद करें: %2$s</string>
+    <string name="home_command_search_hint">टूल, नोट्स खोजें या AI से पूछें…</string>
+    <string name="home_pad_toggle_assistant">AI सहायक पैनल टॉगल करें</string>
+    <string name="home_pad_collapse_assistant">AI सहायक पैनल समेटें</string>
+    <string name="home_switch_layout_density">लेआउट घनत्व बदलें</string>
+    <string name="home_greeting_morning">सुहानी सुबह, नए विचारों की शुरुआत</string>
+    <string name="home_greeting_noon">शांत दोपहर, अपनी गति से काम सँवारें</string>
+    <string name="home_greeting_afternoon">शांत दोपहर, अपने लक्ष्य पर ध्यान दें</string>
+    <string name="home_greeting_evening">सौम्य शाम, आज की उपलब्धियाँ देखें</string>
+    <string name="home_greeting_night">शांत रात, AI हमेशा आपके साथ है</string>
 </resources>

@@ -1167,4 +1167,20 @@ interface ItemEntityDao {
     """
     )
     fun getRecentClickedItems(): Flow<List<ItemWithCategoriesAndStats>>
+
+    /** 按指定 listType 查询最近访问条目，避免全局 LIMIT 20 被其他 Tab 挤空。 */
+    @Transaction
+    @Query(
+        """
+        SELECT item.* FROM item
+        INNER JOIN item_click_stat ON item.id = item_click_stat.item_id
+        WHERE item.list_type = :listType AND item_click_stat.click_time > 0
+        ORDER BY item_click_stat.click_time DESC
+        LIMIT :limit
+    """
+    )
+    fun getRecentClickedItemsByListType(
+        listType: Int,
+        limit: Int = 16,
+    ): Flow<List<ItemWithCategoriesAndStats>>
 }

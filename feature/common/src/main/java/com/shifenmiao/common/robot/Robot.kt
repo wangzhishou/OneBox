@@ -22,12 +22,14 @@ package com.shifenmiao.common.robot
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.StartOffsetType
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -143,11 +145,12 @@ fun FloatingRobot(
         }
     }
 
-    // 空闲自主巡逻：静止超过 14 秒后轻迈几步张望再走回原位
+    // 空闲自主巡逻：仅在用户拖出全屏自由漫游后触发，停靠在首页右上角时保持静谧稳重不乱走
     var patrolOffsetXFraction by remember { mutableFloatStateOf(0f) }
     var patrolMotion by remember { mutableStateOf<RobotMotion?>(null) }
     LaunchedEffect(
         robotState.visible,
+        robotState.hasBeenDragged,
         isStreaming,
         isDragging,
         isCharging,
@@ -157,6 +160,7 @@ fun FloatingRobot(
         patrolOffsetXFraction = 0f
         patrolMotion = null
         if (!robotState.visible ||
+            !robotState.hasBeenDragged ||
             isStreaming ||
             isDragging ||
             isCharging ||
@@ -231,12 +235,22 @@ fun FloatingRobot(
         }
     }
 
+    // 停靠态按槽位尺寸等比缩放外框与触摸热区，既不误抢下方抽屉/邻近按钮点击，拖离瞬间又能以中心锚点零跳变恢复全尺寸
+    val animatedDockScale by animateFloatAsState(
+        targetValue = if (isDragging) 1f else robotState.scale.coerceIn(0.45f, 1.2f),
+        animationSpec = spring(
+            dampingRatio = 0.78f,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "robot_dock_scale",
+    )
+    val effectiveSize = robotState.size * animatedDockScale
+
     Box(
-        modifier = modifier.size(robotState.size),
+        modifier = modifier.size(effectiveSize),
         contentAlignment = Alignment.Center,
     ) {
         RobotBody(
-            robotState = robotState,
             visualMode = visualMode,
             burstMotion = burstMotion ?: patrolMotion,
             patrolOffsetXFraction = patrolOffsetXFraction,
@@ -263,7 +277,6 @@ fun FloatingRobot(
 
 @Composable
 private fun RobotBody(
-    robotState: RobotState,
     visualMode: RobotVisualMode,
     burstMotion: RobotMotion?,
     patrolOffsetXFraction: Float,
@@ -326,7 +339,7 @@ private fun RobotBody(
 
     Box(
         modifier = Modifier
-            .size(robotState.size)
+            .fillMaxSize()
             .pointerInput(Unit) {
                 detectTapGestures(
                     onTap = { latestOnTap() },

@@ -113,6 +113,12 @@ import java.time.format.DateTimeFormatter
 
 private val DailyTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
+internal enum class DailyPaneScope {
+    ALL,
+    LEFT,
+    RIGHT,
+}
+
 internal fun LazyListScope.dailyGroupedSectionItems(
     state: DailyUiState,
     onToggleHabit: (String) -> Unit,
@@ -132,21 +138,38 @@ internal fun LazyListScope.dailyGroupedSectionItems(
     onCreateNote: () -> Unit,
     onOpenLifetime: () -> Unit,
     onOpenCountdown: (Long) -> Unit,
+    paneScope: DailyPaneScope = DailyPaneScope.ALL,
 ) {
     val filter = state.filterType
-    val showHabits = (filter == DailyFilterType.ALL || filter == DailyFilterType.HABITS) &&
+    val includeLeft = paneScope == DailyPaneScope.ALL || paneScope == DailyPaneScope.LEFT
+    val includeRight = paneScope == DailyPaneScope.ALL || paneScope == DailyPaneScope.RIGHT
+    val hasHabitsForFilter = (filter == DailyFilterType.ALL || filter == DailyFilterType.HABITS) &&
         state.habits.isNotEmpty()
-    val showTodoSchedule = (filter == DailyFilterType.ALL || filter == DailyFilterType.TODOS) &&
+    val hasTodoScheduleForFilter = (filter == DailyFilterType.ALL || filter == DailyFilterType.TODOS) &&
         (state.todos.isNotEmpty() || state.schedules.isNotEmpty())
-    val showWeightHealth = (filter == DailyFilterType.ALL &&
+    val hasWeightHealthForFilter = (filter == DailyFilterType.ALL &&
         (state.weightOverview.latestValue != null || state.healthRecords.isNotEmpty())) ||
         filter == DailyFilterType.HEALTH
-    val showBookkeeping = (filter == DailyFilterType.ALL || filter == DailyFilterType.BOOKKEEPING) &&
+    val hasBookkeepingForFilter = (filter == DailyFilterType.ALL || filter == DailyFilterType.BOOKKEEPING) &&
         state.bookkeeping.records.isNotEmpty()
-    val showNotes = (filter == DailyFilterType.ALL || filter == DailyFilterType.NOTES) &&
+    val hasNotesForFilter = (filter == DailyFilterType.ALL || filter == DailyFilterType.NOTES) &&
         state.notes.isNotEmpty()
-    val showLifetime = (filter == DailyFilterType.LIFETIME && state.countdowns.isNotEmpty()) ||
+    val hasLifetimeForFilter = (filter == DailyFilterType.LIFETIME && state.countdowns.isNotEmpty()) ||
         (filter == DailyFilterType.ALL && state.countdowns.any { it.isToday })
+
+    val hasAnyGlobalSection = hasHabitsForFilter ||
+        hasTodoScheduleForFilter ||
+        hasWeightHealthForFilter ||
+        hasBookkeepingForFilter ||
+        hasNotesForFilter ||
+        hasLifetimeForFilter
+
+    val showHabits = includeLeft && hasHabitsForFilter
+    val showTodoSchedule = includeRight && hasTodoScheduleForFilter
+    val showWeightHealth = includeLeft && hasWeightHealthForFilter
+    val showBookkeeping = includeRight && hasBookkeepingForFilter
+    val showNotes = includeRight && hasNotesForFilter
+    val showLifetime = includeRight && hasLifetimeForFilter
 
     var renderedSections = 0
 
@@ -231,8 +254,8 @@ internal fun LazyListScope.dailyGroupedSectionItems(
         }
     }
 
-    // 当天无内容时只给一张极简清静卡片，不铺满空白占位
-    if (renderedSections == 0 && state.isLoaded) {
+    // 当天无内容时只给一张极简清静卡片（基于全局 state 判断，彻底避免双栏筛选 Habits/Health 时右侧误弹空态卡）
+    if (!hasAnyGlobalSection && state.isLoaded && includeRight) {
         item(key = "daily_card_empty", contentType = "daily_card_empty") {
             DailyQuietDayCard(
                 onCreateNote = onCreateNote,

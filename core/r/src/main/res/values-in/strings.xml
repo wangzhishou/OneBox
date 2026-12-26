@@ -2873,4 +2873,16 @@
     <string name="piano_octave_range">Rentang Oktaf</string>
     <string name="ads_privacy_options">Privasi iklan</string>
     <string name="clear_space_dir_poetry_data">Pustaka Puisi Offline</string>
+    <string name="home_recent_ribbon_title">Terbaru</string>
+    <string name="home_action_send_to_assistant">Tanya AI</string>
+    <string name="home_send_to_assistant_prompt">Bantu saya menggunakan \"%1$s\": %2$s</string>
+    <string name="home_command_search_hint">Cari alat, catatan, atau tanya AI…</string>
+    <string name="home_pad_toggle_assistant">Alihkan panel Asisten AI</string>
+    <string name="home_pad_collapse_assistant">Tutup panel Asisten AI</string>
+    <string name="home_switch_layout_density">Ubah kepadatan tata letak</string>
+    <string name="home_greeting_morning">Cahaya pagi segar, siap berkarya</string>
+    <string name="home_greeting_noon">Siang tenang, atur tugas sesuai ritmemu</string>
+    <string name="home_greeting_afternoon">Sore yang tenang, jaga fokus Anda</string>
+    <string name="home_greeting_evening">Senja lembut, refleksikan hari ini</string>
+    <string name="home_greeting_night">Malam hening, AI selalu siap menemani</string>
 </resources>

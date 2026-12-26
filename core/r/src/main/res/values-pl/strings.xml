@@ -2820,4 +2820,16 @@
     <string name="piano_octave_range">Zakres oktaw</string>
     <string name="ads_privacy_options">Prywatność reklam</string>
     <string name="clear_space_dir_poetry_data">Biblioteka poezji offline</string>
+    <string name="home_recent_ribbon_title">Ostatnie</string>
+    <string name="home_action_send_to_assistant">Zapytaj AI</string>
+    <string name="home_send_to_assistant_prompt">Pomóż mi z „%1$s”: %2$s</string>
+    <string name="home_command_search_hint">Szukaj narzędzi, notatek lub zapytaj AI…</string>
+    <string name="home_pad_toggle_assistant">Przełącz panel AI</string>
+    <string name="home_pad_collapse_assistant">Zwiń panel AI</string>
+    <string name="home_switch_layout_density">Zmień gęstość układu</string>
+    <string name="home_greeting_morning">Świeży poranek, czas działać</string>
+    <string name="home_greeting_noon">Spokojne południe, działaj we własnym tempie</string>
+    <string name="home_greeting_afternoon">Spokojne popołudnie, trzymaj rytm</string>
+    <string name="home_greeting_evening">Łagodny wieczór, podsumuj dzień</string>
+    <string name="home_greeting_night">Spokojna noc, AI jest zawsze pod ręką</string>
 </resources>

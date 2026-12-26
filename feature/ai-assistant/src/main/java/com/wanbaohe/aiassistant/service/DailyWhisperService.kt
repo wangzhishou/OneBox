@@ -54,6 +54,11 @@ class DailyWhisperService @Inject constructor(
     private val personalProfileStore: LocalPersonalProfileStore,
     private val dailyAlmanacProvider: DailyAlmanacProvider,
 ) {
+    /** 本地已生成物语流（MMKV 后台加载，不阻塞冷启），供首页门厅响应式展示今日物语。 */
+    val historyFlow = repository.history
+
+    fun todayDateKey(): String = repository.todayDateKey()
+
     /**
      * 将“每日物语”注册到悬浮助手气泡插件系统。
      * 只要机器人显示在屏幕上且未处于拖动/流式状态，均可自动说出今日最新物语或时段问候，点击气泡直达 AI 助手中心。

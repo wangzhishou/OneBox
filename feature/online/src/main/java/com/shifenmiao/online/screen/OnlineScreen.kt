@@ -47,6 +47,8 @@ fun HomeContent(
     onAiCreate: () -> Unit = {},
     initialTab: HomeTabKey? = null,
     dailyTabContent: (@Composable () -> Unit)? = null,
+    selectTabRequest: Pair<Int, HomeTabKey>? = null,
+    onActiveTabSupportsDensityChange: (Boolean) -> Unit = {},
 ) {
     val pagerState = rememberPagerState(
         initialPage = homeTabs.indexOfFirst { it.key == (initialTab ?: HomeTabKey.APP) }
@@ -54,6 +56,19 @@ fun HomeContent(
         pageCount = { homeTabs.size },
     )
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage) {
+        val page = pagerState.currentPage
+        onActiveTabSupportsDensityChange(homeTabs.getOrNull(page)?.kind is HomeTabKind.ListByType)
+    }
+
+    LaunchedEffect(selectTabRequest) {
+        val targetKey = selectTabRequest?.second ?: return@LaunchedEffect
+        val targetIdx = homeTabs.indexOfFirst { it.key == targetKey }
+        if (targetIdx >= 0 && targetIdx != pagerState.currentPage) {
+            pagerState.animateScrollToPage(targetIdx)
+        }
+    }
 
     val showFilters = LocalSettingsState.current.itemListStyle == ItemListStyle.Columns
     var expandedFilterTabs by rememberSaveable { mutableStateOf(emptyList<Int>()) }

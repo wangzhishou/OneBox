@@ -2946,4 +2946,16 @@
     <string name="piano_octave_range">نطاق الأوكتاف</string>
     <string name="ads_privacy_options">خصوصية الإعلانات</string>
     <string name="clear_space_dir_poetry_data">مكتبة الشعر دون اتصال</string>
+    <string name="home_recent_ribbon_title">الأخيرة</string>
+    <string name="home_action_send_to_assistant">اسأل المساعد</string>
+    <string name="home_send_to_assistant_prompt">ساعدني في استخدام «%1$s»: %2$s</string>
+    <string name="home_command_search_hint">ابحث في الأدوات والملاحظات أو اسأل الذكاء الاصطناعي…</string>
+    <string name="home_pad_toggle_assistant">إظهار أو إخفاء لوحة المساعد</string>
+    <string name="home_pad_collapse_assistant">طي لوحة المساعد</string>
+    <string name="home_switch_layout_density">تبديل كثافة العرض</string>
+    <string name="home_greeting_morning">إشراقة صباحية هادئة لبداية ملهمة</string>
+    <string name="home_greeting_noon">هدوء منتصف اليوم، رتّب مهامك على مهلك</string>
+    <string name="home_greeting_afternoon">ظهيرة هادئة، حافظ على تركيزك</string>
+    <string name="home_greeting_evening">مساء لطيف لمراجعة إنجازات اليوم</string>
+    <string name="home_greeting_night">ليل ساكن، المساعد الذكي معك دائماً</string>
 </resources>

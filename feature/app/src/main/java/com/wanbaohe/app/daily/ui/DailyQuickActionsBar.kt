@@ -24,12 +24,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -89,7 +91,32 @@ private val QuickActionEntries = DailyQuickAction.entries
 internal fun DailyQuickActionsBar(
     onActionClick: (DailyQuickAction) -> Unit,
     modifier: Modifier = Modifier,
+    wrapInFlow: Boolean = false,
 ) {
+    if (wrapInFlow) {
+        // Pad 双栏仪表盘左栏：采用 FlexBox 换行完整铺开 9 项快记胶囊，零横向裁切并均衡左栏视觉重心。
+        FlexBox(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppTheme.dimens.pageHorizontal),
+            config = {
+                wrap(FlexWrap.Wrap)
+                columnGap(8.dp)
+                rowGap(8.dp)
+            },
+        ) {
+            QuickActionEntries.forEachIndexed { index, action ->
+                DailyQuickActionPill(
+                    action = action,
+                    index = index,
+                    onClick = { onActionClick(action) },
+                )
+            }
+        }
+        return
+    }
+
+    // 手机与单栏模式：单行轻巧「快记胶囊条」（36dp 高），显著抬升首屏今日习惯/待办/健康内容的可见面积。
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal),
@@ -100,45 +127,51 @@ internal fun DailyQuickActionsBar(
             key = { _, action -> action.name },
             contentType = { _, _ -> "daily_quick_action" },
         ) { index, action ->
-            val palette = TonalCardPaletteDefaults.forIndex(index)
-            val iconShape = ThemeCorners(16.dp)
-            Column(
-                modifier = Modifier
-                    .widthIn(min = 56.dp, max = 88.dp)
-                    .clip(ThemeCorners(12.dp))
-                    .clickable { onActionClick(action) }
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .glassBackground(
-                            style = GlassStyle.Medium,
-                            shape = iconShape,
-                            color = palette.containerColor,
-                            borderWidth = 0.dp,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = action.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = palette.iconContentColor,
-                    )
-                }
-                Text(
-                    text = stringResource(action.labelRes),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            DailyQuickActionPill(
+                action = action,
+                index = index,
+                onClick = { onActionClick(action) },
+            )
         }
+    }
+}
+
+@Composable
+private fun DailyQuickActionPill(
+    action: DailyQuickAction,
+    index: Int,
+    onClick: () -> Unit,
+) {
+    val palette = TonalCardPaletteDefaults.forIndex(index)
+    val pillShape = ThemeCorners(12.dp)
+    Row(
+        modifier = Modifier
+            .heightIn(min = 36.dp)
+            .clip(pillShape)
+            .glassBackground(
+                style = GlassStyle.Regular,
+                shape = pillShape,
+                color = palette.containerColor,
+                borderWidth = 0.dp,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            imageVector = action.icon,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = palette.iconContentColor,
+        )
+        Text(
+            text = stringResource(action.labelRes),
+            style = MaterialTheme.typography.labelMediumEmphasized,
+            color = palette.titleColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

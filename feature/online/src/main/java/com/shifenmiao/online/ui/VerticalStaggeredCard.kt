@@ -50,6 +50,7 @@ import com.shifenmiao.model.ListItemType
 import com.shifenmiao.online.component.ItemListComponent
 import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.base.provider.LocalDataDraftHelper
+import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantSend
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -59,6 +60,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMessage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 import com.t8rin.imagetoolbox.core.resources.icons.PushPin
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
@@ -89,236 +91,20 @@ fun VerticalStaggeredCard(
 ) {
     val item = itemWithStats.item
     val title = remember(item.title) { item.title }
-    val scope = rememberCoroutineScope()
     val compact = LocalSettingsState.current.itemListStyle != ItemListStyle.Columns
-
-    // 紧凑布局仅在打开长按菜单时解析操作、快捷方式和本地化标签。
-    @Composable
-    fun cardActions(resolvedPalette: TonalCardPalette): List<CardAction> {
-        val isFavorited = itemWithStats.isFavorited
-        val isPinned = itemWithStats.isPinned
-        val requiresAuth = itemWithStats.requiresAuth
-        val canEdit = itemWithStats.userState?.canEdit == true
-        val onNavigator = LocalOnNavigate.current
-        val dataDraftHelper = LocalDataDraftHelper.current
-        val context = LocalContext.current
-        val favoriteLabel = stringResource(if (compact && isFavorited) R.string.cancel_favorite else R.string.favorite)
-        val unpinLabel = stringResource(if (compact) R.string.home_catalog_unpin else R.string.unpin)
-        val bringToTopLabel = stringResource(if (compact) R.string.home_catalog_move_first else R.string.bring_to_top)
-        val pinLabel = stringResource(R.string.pin)
-        val editLabel = stringResource(R.string.edit)
-        val deleteLabel = stringResource(R.string.delete)
-        val addToHomeScreenLabel = stringResource(if (compact) R.string.home_catalog_shortcut else R.string.add_to_home_screen)
-        val lockLabel = stringResource(R.string.item_action_lock)
-        val unlockLabel = stringResource(R.string.item_action_unlock)
-        val startEntryLabel = stringResource(if (compact) R.string.home_catalog_launch_screen else R.string.item_action_start_entry)
-
-        return remember(
-            item,
-            index,
-            title,
-            isFavorited,
-            isPinned,
-            requiresAuth,
-            canEdit,
-            favoriteLabel,
-            unpinLabel,
-            bringToTopLabel,
-            pinLabel,
-            editLabel,
-            deleteLabel,
-            addToHomeScreenLabel,
-            lockLabel,
-            unlockLabel,
-            startEntryLabel,
-            itemListComponent,
-            dataDraftHelper,
-            onNavigator,
-            onDeleteRequest,
-            scope,
-            context,
-            resolvedPalette.iconContentColor,
-            resolvedPalette.iconContainerColor,
-        ) {
-            buildList {
-                add(
-                    CardAction(
-                        icon = if (isFavorited) Icons.Outlined.LineFavoriteFilled else Icons.Outlined.LineFavorite,
-                        contentDescription = favoriteLabel,
-                        onClick = {
-                            itemListComponent.setFavorite(item)
-                        }
-                    )
-                )
-
-                if (isPinned) {
-                    add(
-                        CardAction(
-                            icon = Icons.Outlined.LineRemove,
-                            contentDescription = unpinLabel,
-                            onClick = {
-                                itemListComponent.togglePin(item.id, true)
-                            }
-                        )
-                    )
-
-                    if (index > 0) {
-                        add(
-                            CardAction(
-                                icon = Icons.Outlined.LineVerticalAlignTop,
-                                contentDescription = bringToTopLabel,
-                                onClick = {
-                                    itemListComponent.bringToTop(item.id)
-                                }
-                            )
-                        )
-                    }
-                } else {
-                    add(
-                        CardAction(
-                            icon = Icons.Outlined.PushPin,
-                            contentDescription = pinLabel,
-                            onClick = {
-                                itemListComponent.togglePin(item.id, false)
-                            }
-                        )
-                    )
-                }
-
-                add(
-                    CardAction(
-                        // 图标表达点击动作:未加锁显示闭合锁(点我加锁),已加锁显示打开的锁(点我解锁)
-                        icon = if (requiresAuth) Icons.Outlined.LineUnlock else Icons.Outlined.LineLock,
-                        contentDescription = if (requiresAuth) unlockLabel else lockLabel,
-                        onClick = {
-                            // 锁 / 解锁都需先过授权码校验,避免未授权用户篡改安全标记
-                            ActionUtils.showAuthCode(
-                                source = "item_lock_toggle_${item.id}",
-                                onSuccess = {
-                                    itemListComponent.toggleRequiresAuth(item.id)
-                                },
-                            )
-                        }
-                    )
-                )
-
-                if (canEdit) {
-                    add(
-                        CardAction(
-                            icon = Icons.Outlined.Edit,
-                            contentDescription = editLabel,
-                            onClick = {
-                                val openEditor: () -> Unit = {
-                                    scope.launch {
-                                        val resolution = ItemScreenResolver.resolveForEdit(
-                                            item = item,
-                                            dataDraftHelper = dataDraftHelper
-                                        )
-                                        val targetScreen = resolution.screen
-                                        if (targetScreen != null) {
-                                            onNavigator(targetScreen)
-                                        } else {
-                                            AppToastHost.showToast(
-                                                resolution.message
-                                                    ?: AppContext.getString(R.string.cannot_edit)
-                                            )
-                                        }
-                                    }
-                                }
-                                // 加锁 item 进入编辑前同样先过授权码
-                                if (requiresAuth) {
-                                    ActionUtils.showAuthCode(
-                                        source = "item_edit_lock_${item.id}",
-                                        onSuccess = openEditor,
-                                    )
-                                } else {
-                                    openEditor()
-                                }
-                            }
-                        )
-                    )
-                    add(
-                        CardAction(
-                            icon = Icons.Outlined.Delete,
-                            contentDescription = deleteLabel,
-                            onClick = {
-                                // 加锁 item 删除前同样先过授权码,避免被越权删除
-                                if (requiresAuth) {
-                                    ActionUtils.showAuthCode(
-                                        source = "item_delete_lock_${item.id}",
-                                        onSuccess = { onDeleteRequest?.invoke(item.id, title) },
-                                    )
-                                } else {
-                                    onDeleteRequest?.invoke(item.id, title)
-                                }
-                            }
-                        )
-                    )
-                }
-
-                if (ListItemType.NORMAL == ListItemType.fromId(item.listType)) {
-                    // 仅「应用」类条目提供:一键设为 App 启动入口,下次冷启动直达
-                    item.miniProgramId.toIntOrNull()
-                        ?.let { id -> Screen.entries.find { it.id == id } }
-                        ?.let { screen ->
-                            add(
-                                CardAction(
-                                    icon = Icons.Outlined.LineLaunchEntry,
-                                    contentDescription = startEntryLabel,
-                                    onClick = {
-                                        AppSharedStorage.saveStartEntryScreenId(screen.id)
-                                        scope.launch {
-                                            AppToastHost.showToast(
-                                                AppContext.getString(R.string.start_entry_set_toast, title)
-                                            )
-                                        }
-                                    }
-                                )
-                            )
-                        }
-                    add(
-                        CardAction(
-                            icon = Icons.Outlined.LineAddToHome,
-                            contentDescription = addToHomeScreenLabel,
-                            onClick = {
-                                // 是否支持 pin shortcut 交给 createScreenShortcut 判断:
-                                // 小米/HyperOS 的私有权限会让预检查说谎, 这里提前拦一道只会
-                                // 让按钮永远静默。所有失败统一给可见反馈。
-                                val screen = item.miniProgramId.toIntOrNull()
-                                    ?.let { id -> Screen.entries.find { it.id == id } }
-                                if (screen == null) {
-                                    scope.launch {
-                                        AppToastHost.showToast(
-                                            AppContext.getString(R.string.cannot_create_shortcut)
-                                        )
-                                    }
-                                    return@CardAction
-                                }
-                                scope.launch {
-                                    context.createScreenShortcut(
-                                        screen = screen,
-                                        tint = resolvedPalette.iconContentColor,
-                                        backgroundColor = resolvedPalette.iconContainerColor,
-                                        onFailure = {
-                                            scope.launch {
-                                                AppToastHost.showToast(
-                                                    AppContext.getString(R.string.cannot_create_shortcut)
-                                                )
-                                            }
-                                        }
-                                    )
-                                }
-                            }
-                        )
-                    )
-                }
-            }
-        }
-    }
 
     @Composable
     fun actionMenu(palette: TonalCardPalette, dismiss: () -> Unit) {
-        cardActions(palette).forEach { action ->
+        rememberItemCardActions(
+            itemListComponent = itemListComponent,
+            itemWithStats = itemWithStats,
+            resolvedPalette = palette,
+            index = index,
+            compact = compact,
+            commentCount = commentCount,
+            onCommentClick = onCommentClick,
+            onDeleteRequest = onDeleteRequest,
+        ).forEach { action ->
             DropdownMenuItem(
                 text = { Text(action.contentDescription) },
                 leadingIcon = { Icon(action.icon, contentDescription = null) },
@@ -396,6 +182,13 @@ fun VerticalStaggeredCard(
     val category = remember(itemWithStats.categories) {
         itemWithStats.categories.minWithOrNull(primaryCategoryOrder)
     }
+    val statusBadges = remember(itemWithStats.isPinned, itemWithStats.isFavorited, requiresAuth) {
+        buildList {
+            if (itemWithStats.isPinned) add(Icons.Outlined.PushPin)
+            if (requiresAuth) add(Icons.Outlined.LineLock)
+            if (itemWithStats.isFavorited) add(Icons.Outlined.LineFavoriteFilled)
+        }
+    }
     GenericTonalCard(
         id = item.id,
         supportingContentColor = supportingContentColor,
@@ -411,12 +204,22 @@ fun VerticalStaggeredCard(
         maxTitleLines = maxTitleLines,
         modifier = modifier,
         shape = shape,
-        actions = cardActions(resolvedPalette),
+        actions = rememberItemCardActions(
+            itemListComponent = itemListComponent,
+            itemWithStats = itemWithStats,
+            resolvedPalette = resolvedPalette,
+            index = index,
+            compact = false,
+            commentCount = commentCount,
+            onCommentClick = onCommentClick,
+            onDeleteRequest = onDeleteRequest,
+        ),
         palette = resolvedPalette,
         onClick = onClick,
         onLongClick = onLongClick,
         highlightedTitle = highlightedTitle,
         highlightedDescription = highlightedDescription,
+        statusBadges = statusBadges,
         stateBar = { _, _ ->
             OperateBar(
                 dataItem = item,
@@ -432,4 +235,269 @@ fun VerticalStaggeredCard(
     )
 }
 
-private val primaryCategoryOrder = compareBy<Category>({ it.documentId == null }, { it.documentId }, { it.id })
+internal val primaryCategoryOrder = compareBy<Category>({ it.documentId == null }, { it.documentId }, { it.id })
+
+/**
+ * 统一的首页卡片操作列表生成器，供标准卡片（[VerticalStaggeredCard]）与置顶焦点宽幅卡共用，
+ * 保证编辑、删除、加锁、置顶、启动入口、快捷方式、评论与「问助手」全链路完全对等。
+ */
+@Composable
+internal fun rememberItemCardActions(
+    itemListComponent: ItemListComponent,
+    itemWithStats: ItemWithCategoriesAndStats,
+    resolvedPalette: TonalCardPalette,
+    index: Int,
+    compact: Boolean,
+    commentCount: Int?,
+    onCommentClick: (() -> Unit)?,
+    onDeleteRequest: ((itemId: Int, itemTitle: String) -> Unit)?,
+): List<CardAction> {
+    val item = itemWithStats.item
+    val title = item.title
+    val scope = rememberCoroutineScope()
+    val isFavorited = itemWithStats.isFavorited
+    val isPinned = itemWithStats.isPinned
+    val requiresAuth = itemWithStats.requiresAuth
+    val canEdit = itemWithStats.userState?.canEdit == true
+    val onNavigator = LocalOnNavigate.current
+    val dataDraftHelper = LocalDataDraftHelper.current
+    val context = LocalContext.current
+    val favoriteLabel = stringResource(if (compact && isFavorited) R.string.cancel_favorite else R.string.favorite)
+    val unpinLabel = stringResource(if (compact) R.string.home_catalog_unpin else R.string.unpin)
+    val bringToTopLabel = stringResource(if (compact) R.string.home_catalog_move_first else R.string.bring_to_top)
+    val pinLabel = stringResource(R.string.pin)
+    val editLabel = stringResource(R.string.edit)
+    val deleteLabel = stringResource(R.string.delete)
+    val addToHomeScreenLabel = stringResource(if (compact) R.string.home_catalog_shortcut else R.string.add_to_home_screen)
+    val lockLabel = stringResource(R.string.item_action_lock)
+    val unlockLabel = stringResource(R.string.item_action_unlock)
+    val startEntryLabel = stringResource(if (compact) R.string.home_catalog_launch_screen else R.string.item_action_start_entry)
+    val sendToAssistant = LocalLandscapeAssistantSend.current
+    val sendToAssistantLabel = stringResource(R.string.home_action_send_to_assistant)
+    val sendToAssistantPrompt = stringResource(
+        R.string.home_send_to_assistant_prompt,
+        title,
+        item.description.take(120),
+    )
+    val commentLabel = stringResource(R.string.comment)
+
+    return remember(
+        item,
+        index,
+        title,
+        compact,
+        isFavorited,
+        isPinned,
+        requiresAuth,
+        canEdit,
+        favoriteLabel,
+        unpinLabel,
+        bringToTopLabel,
+        pinLabel,
+        editLabel,
+        deleteLabel,
+        addToHomeScreenLabel,
+        lockLabel,
+        unlockLabel,
+        startEntryLabel,
+        sendToAssistant,
+        sendToAssistantLabel,
+        sendToAssistantPrompt,
+        commentLabel,
+        commentCount,
+        onCommentClick,
+        itemListComponent,
+        dataDraftHelper,
+        onNavigator,
+        onDeleteRequest,
+        scope,
+        context,
+        resolvedPalette.iconContentColor,
+        resolvedPalette.iconContainerColor,
+    ) {
+        buildList {
+            if (sendToAssistant != null && !requiresAuth) {
+                add(
+                    CardAction(
+                        icon = Icons.Outlined.LineSend,
+                        contentDescription = sendToAssistantLabel,
+                        onClick = { sendToAssistant(sendToAssistantPrompt) }
+                    )
+                )
+            }
+
+            if (!compact && onCommentClick != null && (commentCount ?: 0) <= 0) {
+                add(
+                    CardAction(
+                        icon = Icons.Outlined.LineMessage,
+                        contentDescription = commentLabel,
+                        onClick = onCommentClick,
+                    )
+                )
+            }
+            add(
+                CardAction(
+                    icon = if (isFavorited) Icons.Outlined.LineFavoriteFilled else Icons.Outlined.LineFavorite,
+                    contentDescription = favoriteLabel,
+                    onClick = {
+                        itemListComponent.setFavorite(item)
+                    }
+                )
+            )
+
+            if (isPinned) {
+                add(
+                    CardAction(
+                        icon = Icons.Outlined.LineRemove,
+                        contentDescription = unpinLabel,
+                        onClick = {
+                            itemListComponent.togglePin(item.id, true)
+                        }
+                    )
+                )
+
+                if (index > 0) {
+                    add(
+                        CardAction(
+                            icon = Icons.Outlined.LineVerticalAlignTop,
+                            contentDescription = bringToTopLabel,
+                            onClick = {
+                                itemListComponent.bringToTop(item.id)
+                            }
+                        )
+                    )
+                }
+            } else {
+                add(
+                    CardAction(
+                        icon = Icons.Outlined.PushPin,
+                        contentDescription = pinLabel,
+                        onClick = {
+                            itemListComponent.togglePin(item.id, false)
+                        }
+                    )
+                )
+            }
+
+            add(
+                CardAction(
+                    icon = if (requiresAuth) Icons.Outlined.LineUnlock else Icons.Outlined.LineLock,
+                    contentDescription = if (requiresAuth) unlockLabel else lockLabel,
+                    onClick = {
+                        ActionUtils.showAuthCode(
+                            source = "item_lock_toggle_${item.id}",
+                            onSuccess = {
+                                itemListComponent.toggleRequiresAuth(item.id)
+                            },
+                        )
+                    }
+                )
+            )
+
+            if (canEdit) {
+                add(
+                    CardAction(
+                        icon = Icons.Outlined.Edit,
+                        contentDescription = editLabel,
+                        onClick = {
+                            val openEditor: () -> Unit = {
+                                scope.launch {
+                                    val resolution = ItemScreenResolver.resolveForEdit(
+                                        item = item,
+                                        dataDraftHelper = dataDraftHelper
+                                    )
+                                    val targetScreen = resolution.screen
+                                    if (targetScreen != null) {
+                                        onNavigator(targetScreen)
+                                    } else {
+                                        AppToastHost.showToast(
+                                            resolution.message
+                                                ?: AppContext.getString(R.string.cannot_edit)
+                                        )
+                                    }
+                                }
+                            }
+                            if (requiresAuth) {
+                                ActionUtils.showAuthCode(
+                                    source = "item_edit_lock_${item.id}",
+                                    onSuccess = openEditor,
+                                )
+                            } else {
+                                openEditor()
+                            }
+                        }
+                    )
+                )
+                add(
+                    CardAction(
+                        icon = Icons.Outlined.Delete,
+                        contentDescription = deleteLabel,
+                        onClick = {
+                            if (requiresAuth) {
+                                ActionUtils.showAuthCode(
+                                    source = "item_delete_lock_${item.id}",
+                                    onSuccess = { onDeleteRequest?.invoke(item.id, title) },
+                                )
+                            } else {
+                                onDeleteRequest?.invoke(item.id, title)
+                            }
+                        }
+                    )
+                )
+            }
+
+            if (ListItemType.NORMAL == ListItemType.fromId(item.listType)) {
+                item.miniProgramId.toIntOrNull()
+                    ?.let { id -> Screen.entries.find { it.id == id } }
+                    ?.let { screen ->
+                        add(
+                            CardAction(
+                                icon = Icons.Outlined.LineLaunchEntry,
+                                contentDescription = startEntryLabel,
+                                onClick = {
+                                    AppSharedStorage.saveStartEntryScreenId(screen.id)
+                                    scope.launch {
+                                        AppToastHost.showToast(
+                                            AppContext.getString(R.string.start_entry_set_toast, title)
+                                        )
+                                    }
+                                }
+                            )
+                        )
+                    }
+                add(
+                    CardAction(
+                        icon = Icons.Outlined.LineAddToHome,
+                        contentDescription = addToHomeScreenLabel,
+                        onClick = {
+                            val screen = item.miniProgramId.toIntOrNull()
+                                ?.let { id -> Screen.entries.find { it.id == id } }
+                            if (screen == null) {
+                                scope.launch {
+                                    AppToastHost.showToast(
+                                        AppContext.getString(R.string.cannot_create_shortcut)
+                                    )
+                                }
+                                return@CardAction
+                            }
+                            scope.launch {
+                                context.createScreenShortcut(
+                                    screen = screen,
+                                    tint = resolvedPalette.iconContentColor,
+                                    backgroundColor = resolvedPalette.iconContainerColor,
+                                    onFailure = {
+                                        scope.launch {
+                                            AppToastHost.showToast(
+                                                AppContext.getString(R.string.cannot_create_shortcut)
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    )
+                )
+            }
+        }
+    }
+}

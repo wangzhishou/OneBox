@@ -30,6 +30,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,7 +49,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,9 +64,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -82,7 +83,10 @@ import com.wanbaohe.base.ui.icon.BuildCustomIcon
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -280,23 +284,23 @@ private fun genericTonalCardSpec(maxTitleLines: Int): GenericTonalCardSpec {
 
     return remember(profile, contentPadding, maxTitleLines) {
         val compactHeight = profile.heightMode == AppHeightMode.Compact
-        // 整卡总高度(含上下 contentPadding), 预留 2 行标题 + 3 行简介 + 底部状态栏,
-        // 保证同行所有卡片图标/标题/简介/底部标签整体对齐且不裁切。
-        val totalHeight = when (profile.widthMode) {
-            AppWidthMode.Narrow -> if (maxTitleLines > 1) 200.dp else 180.dp
-            AppWidthMode.Standard -> if (compactHeight) 204.dp else 210.dp
+        // 精干起步卡高 + 自适应上限：常规 1 行标题 + 1~2 行简介紧凑齐整于 166–170dp，
+        // 遇到 2 行长标题或 3 行丰富简介时由 heightIn(min) 平滑延展，彻底杜绝末行硬裁切与过早省略。
+        val minHeight = when (profile.widthMode) {
+            AppWidthMode.Narrow -> if (maxTitleLines > 1) 160.dp else 148.dp
+            AppWidthMode.Standard -> if (compactHeight) 160.dp else 166.dp
             AppWidthMode.Medium,
-            AppWidthMode.Expanded -> 214.dp
+            AppWidthMode.Expanded -> 170.dp
         }
         GenericTonalCardSpec(
             contentPadding = contentPadding,
-            height = totalHeight,
-            iconAreaHeight = 40.dp,
-            iconTitleGap = if (compactHeight || profile.widthMode == AppWidthMode.Narrow) 14.dp else 16.dp,
-            titleDescriptionGap = if (compactHeight || profile.widthMode == AppWidthMode.Narrow) 4.dp else 6.dp,
-            descriptionBottomGap = if (compactHeight || profile.widthMode == AppWidthMode.Narrow) 6.dp else 8.dp,
+            height = minHeight,
+            iconAreaHeight = 36.dp,
+            iconTitleGap = 8.dp,
+            titleDescriptionGap = 4.dp,
+            descriptionBottomGap = 6.dp,
             descriptionLines = 3,
-            isHeightAdaptive = profile.fontMode != AppFontMode.Regular,
+            isHeightAdaptive = false,
         )
     }
 }
@@ -324,10 +328,26 @@ fun GenericTonalCard(
     // 搜索场景的高亮文本(由调用方预先计算); 为 null 时按普通字符串渲染, 行为与之前一致
     highlightedTitle: AnnotatedString? = null,
     highlightedDescription: AnnotatedString? = null,
+    // 卡片右上角轻量化状态微标（如置顶、收藏、加锁），仅在有状态时呈现，替代噪点感装饰
+    statusBadges: List<ImageVector> = emptyList(),
 ) {
     var showActions by remember { mutableStateOf(false) }
     val spec = genericTonalCardSpec(maxTitleLines)
+    val density = LocalDensity.current
     val colorScheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) 0.975f else 1f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "card_press_scale",
+    )
+    val interactiveShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
+        interactionSource = interactionSource,
+        enabled = onClick != null,
+    )
     val resolvedPalette = remember(
         palette,
         themeColor,
@@ -354,13 +374,19 @@ fun GenericTonalCard(
     }
     val cardModifier = if (onClick != null) {
         modifier
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .glassBackground(
                 style = TonalCardPaletteDefaults.containerStyle,
-                shape = shape,
-                borderWidth = 0.5.dp,
+                shape = interactiveShape,
+                borderWidth = 0.dp,
                 color = resolvedPalette.containerColor
             )
             .combinedClickable(
+                interactionSource = interactionSource,
+                indication = ripple(bounded = true),
                 onClick = {
                     showActions = false
                     onClick.invoke()
@@ -377,96 +403,104 @@ fun GenericTonalCard(
             .glassBackground(
                 style = TonalCardPaletteDefaults.containerStyle,
                 shape = shape,
-                borderWidth = 0.5.dp,
+                borderWidth = 0.dp,
                 color = resolvedPalette.containerColor,
             )
     }
+
+    // 按当前字体缩放比（sp -> dp）精确锁定标题、简介与底栏槽位高度，并由卡片外框固定总高：
+    // 彻底消除中英文/空行 minLines 字体度量差在瀑布流多行累积造成的左右列错位，同时大字体模式下等比增高不裁字。
+    val titleLineHeight = 20.sp
+    val descriptionLineHeight = 16.sp
+    val titleSlotHeight = with(density) { (titleLineHeight * maxTitleLines).toDp() } + 2.dp
+    val descriptionSlotHeight = with(density) { (descriptionLineHeight * spec.descriptionLines).toDp() } + 4.dp
+    val stateBarSlotHeight = with(density) { 16.sp.toDp() } + 8.dp
+    val exactCardHeight = spec.contentPadding * 2 +
+        spec.iconAreaHeight +
+        spec.iconTitleGap +
+        titleSlotHeight +
+        spec.titleDescriptionGap +
+        descriptionSlotHeight +
+        spec.descriptionBottomGap +
+        if (stateBar != null) stateBarSlotHeight else 0.dp
 
     Box(modifier = cardModifier) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(
-                    if (spec.isHeightAdaptive) {
-                        Modifier.heightIn(min = spec.height)
-                    } else {
-                        Modifier.height(spec.height)
-                    }
-                )
+                .height(exactCardHeight)
                 .padding(spec.contentPadding),
-            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (spec.isHeightAdaptive) {
-                            Modifier
-                        } else {
-                            Modifier
-                                .weight(1f)
-                                .clipToBounds()
-                        }
-                    )
+                    .height(spec.iconAreaHeight),
+                contentAlignment = Alignment.CenterStart
             ) {
-                // 左上角功能图标, 右上角「更多」打开整卡操作面板。
-                // 不用外链箭头: 这些入口都在应用内打开, ↗ 会被读成「离开本应用」。
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(spec.iconAreaHeight),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    if (iconName != null) {
-                        val iconFadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = !showActions,
-                            enter = fadeIn(animationSpec = iconFadeSpec),
-                            exit = fadeOut(animationSpec = iconFadeSpec)
+                if (iconName != null) {
+                    val iconFadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = !showActions,
+                        enter = fadeIn(animationSpec = iconFadeSpec),
+                        exit = fadeOut(animationSpec = iconFadeSpec)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                TonalCardIcon(resolvedPalette) { iconModifier, tint ->
-                                    BuildCustomIcon(iconName = iconName, modifier = iconModifier, tint = tint)
-                                }
+                            TonalCardIcon(resolvedPalette) { iconModifier, tint ->
+                                BuildCustomIcon(iconName = iconName, modifier = iconModifier, tint = tint)
+                            }
 
-                                // 「更多」按钮做小一号:三圈比原来的实心三点视觉重量大,
-                                // 40dp/24dp 顶到标题,收到 32dp/16dp 当卡片右上角的轻量装饰。
-                                IconButton(
-                                    onClick = { showActions = true },
-                                    modifier = Modifier.size(32.dp)
-                                ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                statusBadges.take(3).forEach { badgeIcon ->
                                     Icon(
-                                        modifier = Modifier.size(16.dp),
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
-                                        contentDescription = stringResource(
-                                            com.shifenmiao.core.R.string.card_more_actions
-                                        ),
-                                        // 不能用 iconContentColor: 那是给图标底座(浅色玻璃片)上的
-                                        // 图标用的, 深色主题下它和卡片底色几乎同色, 半透明后直接看不见。
-                                        // 跟下面的评论气泡一样用 supportingContentColor(onSurfaceVariant),
-                                        // 深浅色主题都能保证卡片底色上的对比度。
-                                        tint = resolvedPalette.supportingContentColor
+                                        imageVector = badgeIcon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(13.dp),
+                                        tint = resolvedPalette.supportingContentColor.copy(alpha = 0.78f),
                                     )
+                                }
+                                if (actions.isNotEmpty()) {
+                                    // 低干扰「更多」入口：兼顾静止克制感与可读对比度/触控热区
+                                    IconButton(
+                                        onClick = { showActions = true },
+                                        modifier = Modifier.size(34.dp)
+                                    ) {
+                                        Icon(
+                                            modifier = Modifier.size(16.dp),
+                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
+                                            contentDescription = stringResource(
+                                                com.shifenmiao.core.R.string.card_more_actions
+                                            ),
+                                            tint = resolvedPalette.supportingContentColor.copy(alpha = 0.65f)
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(spec.iconTitleGap))
+            Spacer(modifier = Modifier.height(spec.iconTitleGap))
 
-                val titleText = highlightedTitle ?: AnnotatedString(title)
+            val titleText = highlightedTitle ?: AnnotatedString(title)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(titleSlotHeight),
+                contentAlignment = Alignment.TopStart,
+            ) {
                 if (maxTitleLines == 1) {
                     val titleStyle = MaterialTheme.typography.titleMediumEmphasized.copy(
-                        lineHeight = 22.sp,
+                        lineHeight = titleLineHeight,
                     )
                     Text(
-                        // fillMaxWidth 先把宽度钉在卡片内;超长标题自动降字号,仍放不下才省略号,
-                        // 不再用 marquee —— 长语种(德语等)会永远滚动、静止帧只剩残词
                         modifier = Modifier.fillMaxWidth(),
                         text = titleText,
                         maxLines = 1,
@@ -483,16 +517,24 @@ fun GenericTonalCard(
                     Text(
                         modifier = Modifier.fillMaxWidth(),
                         text = titleText,
-                        minLines = maxTitleLines,
                         maxLines = maxTitleLines,
                         style = MaterialTheme.typography.titleMediumEmphasized.copy(
-                            lineHeight = 22.sp,
+                            lineHeight = titleLineHeight,
                         ),
                         overflow = TextOverflow.Ellipsis,
                         color = resolvedPalette.titleColor,
                     )
                 }
-                Spacer(modifier = Modifier.height(spec.titleDescriptionGap))
+            }
+
+            Spacer(modifier = Modifier.height(spec.titleDescriptionGap))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(descriptionSlotHeight),
+                contentAlignment = Alignment.TopStart,
+            ) {
                 CardDescription(
                     text = highlightedDescription ?: AnnotatedString(description),
                     color = resolvedPalette.descriptionColor,
@@ -502,21 +544,24 @@ fun GenericTonalCard(
 
             Spacer(modifier = Modifier.height(spec.descriptionBottomGap))
 
-            // Bottom section: stateBar
             if (stateBar != null) {
-                stateBar(showActions) { showActions = !showActions }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(stateBarSlotHeight),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    stateBar(showActions) { showActions = !showActions }
+                }
             }
         }
 
-        // 长按 / 点击箭头后动作面板铺满整张卡片, 右上角为关闭按钮
         if (actions.isNotEmpty()) {
             ActionGridOverlay(
                 actions = actions,
                 visible = showActions,
                 onHide = { showActions = false },
-                shape = shape,
-                // 卡片位于 LazyVerticalStaggeredGrid 中, 高度约束为无限,
-                // 必须用 matchParentSize 跟随卡片实际高度, 否则内部滚动容器会崩溃
+                shape = interactiveShape,
                 modifier = Modifier.matchParentSize(),
                 buttonContainerColor = resolvedPalette.iconContainerColor,
                 buttonContentColor = resolvedPalette.iconContentColor,
@@ -539,7 +584,6 @@ private fun CardDescription(
         textAlign = TextAlign.Start,
         style = descriptionStyle,
         color = color,
-        minLines = maxLines,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
@@ -557,10 +601,11 @@ fun PlaceholderCard(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxSize()
-            .heightIn(204.dp)
+            .heightIn(160.dp)
             .glassThin(
                 shape = shape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
             )
             .clickable {
                 onClick?.invoke()

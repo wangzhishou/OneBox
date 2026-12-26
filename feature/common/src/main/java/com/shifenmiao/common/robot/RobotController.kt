@@ -173,4 +173,70 @@ object RobotController {
             )
         }
     }
+
+    /**
+     * 将全局可全屏拖拽悬浮机器人直接停靠到首页右上角透明占位槽位中心：
+     * - 无需圆环与盒体装饰，冷启动第一帧即直接落位于右上角（不飞入、不躲藏）；
+     * - 按槽位尺寸自动计算等比停靠缩放（`dockScale`），同时缩紧外框热区避免误抢下方抽屉或邻近按钮点击；
+     * - 一旦用户拖离，以中心锚点零跳变恢复 `1.0f` 全尺寸自由拖拽；
+     * - 完整保留首启气泡引导（`AssistantTipRegistry`）、每日物语气泡、点击呼唤助手与长按放风筝快捷菜单。
+     */
+    fun updateRobotDockSlot(
+        slotCoordinates: LayoutCoordinates,
+        localDensity: Density,
+        appComponent: AppComponent,
+    ) {
+        if (!slotCoordinates.isAttached) return
+        if (slotCoordinates.size.width <= 0 || slotCoordinates.size.height <= 0) return
+
+        val robotState = appComponent.robotState.value
+        val shouldShow = if (!robotState.hasBeenDragged) {
+            !robotState.disabled
+        } else {
+            null
+        }
+
+        val rootCoordinates = slotCoordinates.findRootCoordinates()
+        val positionInRoot = slotCoordinates.positionInRoot()
+        val screenWidth = rootCoordinates.size.width.toFloat()
+        val screenHeight = rootCoordinates.size.height.toFloat()
+        if (screenWidth <= 0f || screenHeight <= 0f) return
+
+        with(localDensity) {
+            val robotBodySize = robotState.size.toPx()
+            val slotMinPx = minOf(slotCoordinates.size.width, slotCoordinates.size.height).toFloat()
+            val visualHeightFraction =
+                (ASSISTANT_VISUAL_BOTTOM_FRACTION - ASSISTANT_VISUAL_HEAD_TOP_FRACTION).coerceAtLeast(0.4f)
+            val visualBodyHeightPx = robotBodySize * visualHeightFraction
+            val dockScale = (slotMinPx * 0.92f / visualBodyHeightPx).coerceIn(0.48f, 1.0f)
+
+            val effectiveBodySizePx = robotBodySize * dockScale
+            val slotCenterX = positionInRoot.x + slotCoordinates.size.width / 2f
+            val slotCenterY = positionInRoot.y + slotCoordinates.size.height / 2f
+            val visualCenterFraction = (ASSISTANT_VISUAL_HEAD_TOP_FRACTION + ASSISTANT_VISUAL_BOTTOM_FRACTION) / 2f
+
+            val targetTopLeftX = slotCenterX - effectiveBodySizePx / 2f
+            val targetTopLeftY = slotCenterY - effectiveBodySizePx * visualCenterFraction
+
+            val minX = -effectiveBodySizePx / 2f
+            val maxX = screenWidth - effectiveBodySizePx / 2f
+            val xRange = (maxX - minX).takeIf { it > 0f } ?: 1f
+
+            val minY = -effectiveBodySizePx / 2f
+            val maxY = screenHeight - effectiveBodySizePx / 2f
+            val yRange = (maxY - minY).takeIf { it > 0f } ?: 1f
+
+            val percentX = ((targetTopLeftX.coerceIn(minX, maxX) - minX) / xRange).coerceIn(0f, 1f)
+            val percentY = ((targetTopLeftY.coerceIn(minY, maxY) - minY) / yRange).coerceIn(0f, 1f)
+
+            appComponent.updateRobotAppBarLayout(
+                visible = shouldShow,
+                offsetXPercent = percentX,
+                offsetYPercent = percentY,
+                scale = dockScale,
+                isInitialized = true,
+                hasComputedInitialPosition = true,
+            )
+        }
+    }
 }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -65,22 +66,24 @@ fun OperateBar(
     val resolvedTagText = tagText?.takeIf { it.isNotBlank() }
         ?: BaseUtils.getNameByType(dataItem.listType)
 
-    // 只要业务层提供了点击回调就展示评论入口(气泡常显);数字只在 >0 时显示,
-    // 不给每张卡挂一个「0」当噪点。
-    val showComment = onCommentClick != null
-    val resolvedCommentCount = if (showComment) commentCount ?: 0 else null
-    val commentDescription = if ((resolvedCommentCount ?: 0) > 0) {
+    // 极致去噪：仅在存在真实评论（> 0）时于卡片右下角呈现轻巧评论计数，
+    // 消灭满屏 0 评论空泡噪点；发表首条评论入口保留在卡片长按/更多操作面板中。
+    val resolvedCommentCount = commentCount ?: 0
+    val showComment = onCommentClick != null && resolvedCommentCount > 0
+    val commentDescription = if (resolvedCommentCount > 0) {
         pluralStringResource(
             com.shifenmiao.core.R.plurals.comments_count_format,
-            resolvedCommentCount ?: 0,
-            resolvedCommentCount ?: 0,
+            resolvedCommentCount,
+            resolvedCommentCount,
         )
     } else {
         stringResource(com.shifenmiao.core.R.string.comment)
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 24.dp),
         // 徽章 fill=false 只按内容占位,剩余空间由 SpaceBetween 分配,保证评论入口始终右对齐
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -142,6 +145,7 @@ private fun CommentCountChip(
                 text = if (count > 99) "99+" else count.toString(),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Medium,
+                    lineHeight = 16.sp,
                 ),
                 color = textColor,
                 maxLines = 1,
@@ -157,7 +161,10 @@ private fun CategoryTagBadge(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val tagStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium)
+    val tagStyle = MaterialTheme.typography.labelSmall.copy(
+        fontWeight = FontWeight.Medium,
+        lineHeight = 16.sp,
+    )
     // 纯文字, 不做成胶囊, 避免和顶部 Notes/App 分段抢。点击仍然按分类筛选当前列表。
     // 父级 weight 把宽度限制在评论入口左侧。先降到能放下的字号, 9sp 仍放不下再省略。
     // 始终一行, 避免换行把卡片撑高、瀑布流两列对不齐。

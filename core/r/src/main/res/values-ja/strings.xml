@@ -2883,4 +2883,16 @@
     <string name="piano_octave_range">オクターブ範囲</string>
     <string name="ads_privacy_options">広告のプライバシー</string>
     <string name="clear_space_dir_poetry_data">オフライン詩歌ライブラリ</string>
+    <string name="home_recent_ribbon_title">最近使用</string>
+    <string name="home_action_send_to_assistant">AIに聞く</string>
+    <string name="home_send_to_assistant_prompt">「%1$s」について活用法や手順を教えてください：%2$s</string>
+    <string name="home_command_search_hint">ツールやメモを検索、またはAIに質問…</string>
+    <string name="home_pad_toggle_assistant">AIアシスタント欄を切替</string>
+    <string name="home_pad_collapse_assistant">AIアシスタント欄を閉じる</string>
+    <string name="home_switch_layout_density">表示密度を切替</string>
+    <string name="home_greeting_morning">朝の光とともに、新しいアイデアを</string>
+    <string name="home_greeting_noon">穏やかな昼下がり、タスクを整えよう</string>
+    <string name="home_greeting_afternoon">穏やかな午後、じっくり取り組もう</string>
+    <string name="home_greeting_evening">やさしい夕暮れ、今日の記録を振り返ろう</string>
+    <string name="home_greeting_night">静かな夜、いつでもAIがそばに</string>
 </resources>

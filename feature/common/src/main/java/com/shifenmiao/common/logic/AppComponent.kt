@@ -637,6 +637,7 @@ class AppComponent @AssistedInject internal constructor(
         visible: Boolean?,
         offsetXPercent: Float?,
         offsetYPercent: Float?,
+        scale: Float = 1f,
         isInitialized: Boolean = true,
         hasComputedInitialPosition: Boolean = true,
     ) {
@@ -644,11 +645,12 @@ class AppComponent @AssistedInject internal constructor(
         val nextVisible = if (!current.hasBeenDragged && visible != null) visible else current.visible
         val nextX = if (!current.hasBeenDragged && offsetXPercent != null) offsetXPercent else current.offsetXPercent
         val nextY = if (!current.hasBeenDragged && offsetYPercent != null) offsetYPercent else current.offsetYPercent
+        val nextScale = if (!current.hasBeenDragged) scale else 1f
         val next = current.copy(
             visible = nextVisible,
             offsetXPercent = nextX,
             offsetYPercent = nextY,
-            scale = 1f,
+            scale = nextScale,
             isInitialized = current.isInitialized || isInitialized,
             hasComputedInitialPosition = current.hasComputedInitialPosition || hasComputedInitialPosition,
         )
@@ -688,7 +690,8 @@ class AppComponent @AssistedInject internal constructor(
     fun setRobotIsDragging(b: Boolean) {
         componentScope.launch {
             _robotState.value = _robotState.value.copy(
-                isDragging = b
+                isDragging = b,
+                scale = if (b) 1f else _robotState.value.scale,
             )
         }
     }
@@ -701,7 +704,8 @@ class AppComponent @AssistedInject internal constructor(
     fun setRobotHasBeenDragged(b: Boolean) {
         componentScope.launch {
             _robotState.value = _robotState.value.copy(
-                hasBeenDragged = b
+                hasBeenDragged = b,
+                scale = if (b) 1f else _robotState.value.scale,
             )
         }
     }

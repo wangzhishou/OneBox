@@ -172,6 +172,7 @@ class ItemListComponent @AssistedInject internal constructor(
 
     private val pageFlowCache = mutableMapOf<PageKey, Flow<PagingData<ItemWithCategoriesAndStats>>>()
     private val chipsFlowCache = mutableMapOf<Int, Flow<List<ChipFilter>>>()
+    private val recentFlowCache = mutableMapOf<Int, Flow<List<ItemWithCategoriesAndStats>>>()
 
     private val myCreatedItemsObserved = AtomicBoolean(false)
 
@@ -190,7 +191,7 @@ class ItemListComponent @AssistedInject internal constructor(
 
     internal fun observeHomeCatalog(listType: ListItemType) = homeCatalog.observe(listType)
 
-    internal suspend fun resolveResource(item: ItemEntity) = homeCatalog.resolveResource(item)
+    suspend fun resolveResource(item: ItemEntity) = homeCatalog.resolveResource(item)
 
     fun getItemsFlow(
         listType: ListItemType,
@@ -270,6 +271,25 @@ class ItemListComponent @AssistedInject internal constructor(
             appDatabase.itemEntityDao()
                 .observeCategoriesUsedByListType(listType.id)
                 .map { rows -> rows.map { ChipFilter(categoryId = it.id, name = it.name, documentId = it.documentId) } }
+        }
+
+    /**
+     * 首页「最近常用星轨」数据源：在 SQL 层按 [listType] 过滤并限制返回量，
+     * 避免全局 LIMIT 20 被其他 Tab 的高频点击挤空，同时保留完整 userState / categories。
+     */
+    fun observeRecentItems(listType: ListItemType): Flow<List<ItemWithCategoriesAndStats>> =
+        recentFlowCache.getOrPut(listType.id) {
+            appDatabase.itemEntityDao()
+                .getRecentClickedItemsByListType(listType = listType.id, limit = 16)
+                .map { rows ->
+                    rows.asSequence()
+                        .filter { row ->
+                            BaseUtils.isShowByIdString(row.item.miniProgramId) &&
+                                !BaseUtils.isHiddenId(row.item.id)
+                        }
+                        .take(8)
+                        .toList()
+                }
         }
 
     fun setFavorite(item: ItemEntity) {

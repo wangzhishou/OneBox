@@ -379,22 +379,29 @@ object TonalCardPaletteDefaults {
     }
 }
 
-/** 内容卡共用的图标底座；插槽支持图标注册表和页面直接传入的 ImageVector。 */
+/**
+ * 内容卡共用的轻量化图标落位：
+ * 去掉旧版厚重 `GlassStyle.Thick` + 描边的双重方盒套娃，改用柔和无框浅晕圆座，
+ * 既与外层三色卡片柔和融为一体，又能让 22dp 线性图标在第一眼干净跳出。
+ */
 @Composable
 fun TonalCardIcon(
     palette: TonalCardPalette,
+    size: Dp = 36.dp,
+    iconSize: Dp = 22.dp,
     content: @Composable (Modifier, Color) -> Unit,
 ) {
     Box(
         modifier = Modifier
-            .size(40.dp)
+            .size(size)
             .glassBackground(
-                style = TonalCardPaletteDefaults.accentStyle,
-                shape = TonalCardPaletteDefaults.shape,
+                style = GlassStyle.Regular,
+                shape = com.wanbaohe.core.ui.widget.modifier.ThemeCorners(12.dp),
                 color = palette.iconContainerColor,
+                borderWidth = 0.dp,
             ),
         contentAlignment = Alignment.Center,
     ) {
-        content(Modifier.size(24.dp), palette.iconContentColor)
+        content(Modifier.size(iconSize), palette.iconContentColor)
     }
 }
