@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 在独立构建目录中编译 arm64 子进程，源码包可提前放进缓存以离线构建。
 set -eu
+export SOURCE_DATE_EPOCH=0
 export PATH="$SDK/cmake/3.22.1/bin:$(echo "$NDK"/toolchains/llvm/prebuilt/*/bin):$PATH"
 mkdir -p "$CACHE" "$OUT" "$WORK"
 cd "$WORK"
@@ -34,14 +35,15 @@ done
 build_engine() {
     cmake -GNinja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
         -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -B "$@"
+        -DCMAKE_C_FLAGS="-ffile-prefix-map=$PWD=." -DCMAKE_CXX_FLAGS="-ffile-prefix-map=$PWD=." \
+        -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,max-page-size=16384 -Wl,--build-id=none" -B "$@"
     cmake --build "$1" -j6
 }
 build_engine go-build -S katago/cpp -DUSE_BACKEND=EIGEN -DNO_GIT_REVISION=1 -DEIGEN3_INCLUDE_DIRS="$PWD/eigen"
 build_engine rapfi-build -S rapfi/Rapfi -DNO_COMMAND_MODULES=ON -DUSE_NEON=ON -DUSE_NEON_DOTPROD=OFF
 make -C stockfish/src -j6 stockfish GIT_SHA= GIT_DATE= ARCH=armv8 COMP=ndk KERNEL=Linux OS=Android \
     CXX=aarch64-linux-android24-clang++ EXTRACXXFLAGS=-DNNUE_EMBEDDING_OFF \
-    EXTRALDFLAGS="-static-libstdc++ -Wl,-z,max-page-size=16384"
-llvm-strip -o "$OUT/libkatago.so" go-build/katago
-llvm-strip -o "$OUT/librapfi.so" rapfi-build/pbrain-rapfi
-llvm-strip -o "$OUT/libstockfish.so" stockfish/src/stockfish
+    EXTRALDFLAGS="-static-libstdc++ -Wl,-z,max-page-size=16384 -Wl,--build-id=none"
+llvm-strip --remove-section=.comment -o "$OUT/libkatago.so" go-build/katago
+llvm-strip --remove-section=.comment -o "$OUT/librapfi.so" rapfi-build/pbrain-rapfi
+llvm-strip --remove-section=.comment -o "$OUT/libstockfish.so" stockfish/src/stockfish

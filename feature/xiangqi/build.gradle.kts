@@ -66,7 +66,7 @@ val buildFairyStockfish = tasks.register("buildFairyStockfish") {
     inputs.property("abi", abi)
     inputs.property("minSdk", minSdk)
     inputs.property("ndkVersion", engineNdkVersion)
-    inputs.property("engineBuildFlags", "largeboards=yes nnue=no static-libstdc++")
+    inputs.property("engineBuildFlags", "largeboards=yes nnue=no static-libstdc++ build-id=none strip-comment epoch=0")
     outputs.dir(outputDir)
     // 产物是纯编译结果, 允许 build cache 复用:CI 的 tag 构建是 8 渠道 × 1 ABI 的矩阵,
     // 每个 job 都重编一次引擎太浪费(setup-gradle 已开远端 build cache)
@@ -91,6 +91,7 @@ val buildFairyStockfish = tasks.register("buildFairyStockfish") {
             val result = execProviders.exec {
                 commandLine(*args)
                 workingDir = workDir
+                environment("SOURCE_DATE_EPOCH", "0")
                 isIgnoreExitValue = true
             }.result.get()
             if (result.exitValue != 0) {
@@ -107,7 +108,7 @@ val buildFairyStockfish = tasks.register("buildFairyStockfish") {
             "largeboards=yes", "nnue=no",
             "CXX=${cxx.absolutePath}", "STRIP=${strip.absolutePath}",
             "EXE=libfairystockfish.so",
-            "EXTRALDFLAGS=-static-libstdc++",
+            "EXTRALDFLAGS=-static-libstdc++ -Wl,--build-id=none",
             "-j$workers",
         )
 
@@ -116,7 +117,7 @@ val buildFairyStockfish = tasks.register("buildFairyStockfish") {
 
         // 先剥离再落盘:未剥离约 6.9MB,剥离后约 1.5MB
         val target = File(File(outputDir, abi).apply { mkdirs() }, "libfairystockfish.so")
-        run(strip.absolutePath, "--strip-unneeded", "-o", target.absolutePath, built.absolutePath)
+        run(strip.absolutePath, "--strip-unneeded", "--remove-section=.comment", "-o", target.absolutePath, built.absolutePath)
         if (!target.isFile || target.length() == 0L) error("引擎剥离失败: $target")
         taskLogger.lifecycle("端侧象棋引擎: $target (${target.length() / 1024} KB)")
     }
