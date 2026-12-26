@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">Cancelar</string>
     <string name="ai_chat_engine_unavailable_toast">Nenhum mecanismo de IA disponível. Conclua a configuração do mecanismo primeiro.</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Não foi possível enviar a mensagem</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Nenhum mecanismo de IA disponível. Teste uma conexão direta funcional nas configurações do mecanismo ou mude para um mecanismo com proxy disponível antes de enviar.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s não tem uma conexão disponível. Configure a conexão ou mude para um modelo disponível.</string>
     <string name="ai_chat_engine_unavailable_banner_title">Nenhum mecanismo de IA disponível</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">O mecanismo em uso não tem conexão direta testada nem proxy disponível. Toque para abrir as configurações.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">O mecanismo atual não tem token de API configurado nem proxy disponível. Toque para abrir as configurações.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Nenhum mecanismo de IA disponível. Configure um token de API nas configurações do mecanismo ou mude para um mecanismo com proxy disponível antes de enviar.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Sem conexão disponível</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · Token de API não configurado</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s precisa de um token de API. Configure um token ou mude para um modelo disponível.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Abrir configurações</string>
     <string name="ai_chat_empty_response_error">O modelo não retornou nada para exibir. Tente novamente — se continuar falhando, mude de mecanismo ou verifique a compatibilidade do protocolo.</string>
     <string name="ai_empty_response_error">O modelo não retornou nenhum conteúdo. Tente novamente.</string>

@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">Отмена</string>
     <string name="ai_chat_engine_unavailable_toast">Нет доступного AI-движка. Сначала завершите настройку движка.</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Невозможно отправить сообщение</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Нет доступного AI-движка. Перед отправкой проверьте рабочее прямое соединение в настройках движка или переключитесь на движок с доступным прокси.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s не имеет доступного подключения. Настройте подключение или переключитесь на доступную модель.</string>
     <string name="ai_chat_engine_unavailable_banner_title">Нет доступного AI-движка</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">Текущий рабочий движок не имеет проверенного прямого соединения и доступного прокси. Нажмите, чтобы открыть настройки.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">Текущий движок не имеет настроенного API-токена и доступного прокси. Нажмите, чтобы открыть настройки.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Нет доступного AI-движка. Перед отправкой настройте API-токен в настройках движка или переключитесь на движок с доступным прокси.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Нет доступного подключения</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · API-токен не настроен</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Для %1$s требуется API-токен. Задайте токен или переключитесь на доступную модель.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Открыть настройки</string>
     <string name="ai_chat_empty_response_error">Модель не вернула ничего для отображения. Попробуйте снова — если проблема сохраняется, смените движок или проверьте совместимость протокола.</string>
     <string name="ai_empty_response_error">Модель не вернула содержимое. Попробуйте ещё раз.</string>
