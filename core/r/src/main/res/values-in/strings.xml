@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">Batal</string>
     <string name="ai_chat_engine_unavailable_toast">Tidak ada mesin AI yang tersedia. Harap selesaikan pengaturan mesin terlebih dahulu.</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Tidak dapat mengirim pesan</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Tidak ada mesin AI yang tersedia. Harap uji koneksi langsung yang berfungsi di pengaturan mesin, atau beralih ke mesin dengan proxy yang tersedia, sebelum mengirim.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s tidak memiliki koneksi yang tersedia. Configure koneksinya atau beralih ke model yang tersedia.</string>
     <string name="ai_chat_engine_unavailable_banner_title">Tidak ada mesin AI tersedia</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">Mesin kerja saat ini tidak memiliki koneksi langsung yang teruji dan tidak ada proxy yang tersedia. Ketuk untuk membuka pengaturan.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">Mesin saat ini tidak memiliki token API yang dikonfigurasi dan tidak ada proxy yang tersedia. Ketuk untuk membuka pengaturan.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Tidak ada mesin AI yang tersedia. Harap konfigurasi token API di pengaturan mesin, atau beralih ke mesin dengan proxy yang tersedia, sebelum mengirim.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Tidak ada koneksi yang tersedia</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · Token API belum dikonfigurasi</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s memerlukan token API. Atur token atau beralih ke model yang tersedia.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Buka pengaturan</string>
     <string name="ai_chat_empty_response_error">Model tidak mengembalikan apa pun untuk ditampilkan. Coba lagi — jika terus gagal, ganti mesin atau periksa kompatibilitas protokol.</string>
     <string name="ai_empty_response_error">Model tidak mengembalikan konten. Silakan coba lagi.</string>

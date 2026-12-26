@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">İptal</string>
     <string name="ai_chat_engine_unavailable_toast">Kullanılabilir AI motoru yok. Lütfen önce motor kurulumunu tamamlayın.</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Mesaj gönderilemiyor</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Kullanılabilir AI motoru yok. Göndermeden önce motor ayarlarında çalışan bir doğrudan bağlantı test edin veya kullanılabilir bir proxy\'si olan bir motora geçin.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s için kullanılabilir bir bağlantı yok. Bağlantıyı yapılandırın veya kullanılabilir bir modele geçin.</string>
     <string name="ai_chat_engine_unavailable_banner_title">Kullanılabilir AI motoru yok</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">Geçerli çalışan motorun test edilmiş doğrudan bağlantısı ve kullanılabilir proxy\'si yok. Ayarları açmak için dokunun.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">Geçerli motorun API belirteci yapılandırılmamış ve kullanılabilir proxy\'si yok. Ayarları açmak için dokunun.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Kullanılabilir AI motoru yok. Göndermeden önce motor ayarlarında bir API belirteci yapılandırın veya kullanılabilir bir proxy\'si olan bir motora geçin.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Kullanılabilir bağlantı yok</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · API belirteci yapılandırılmamış</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s bir API belirteci gerektiriyor. Bir belirteç ayarlayın veya kullanılabilir bir modele geçin.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Ayarları aç</string>
     <string name="ai_chat_empty_response_error">Model görüntülenecek bir şey döndürmedi. Tekrar deneyin — sorun devam ederse motor değiştirin veya protokol uyumluluğunu kontrol edin.</string>
     <string name="ai_empty_response_error">Model hiçbir içerik döndürmedi. Lütfen tekrar deneyin.</string>

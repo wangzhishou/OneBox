@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">Kanselahin</string>
     <string name="ai_chat_engine_unavailable_toast">Walang available na AI engine. Pakikumpleto muna ang setup ng engine.</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Hindi maipadala ang mensahe</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Walang available na AI engine. Pakisubukan ang gumaganang direktang koneksyon sa mga setting ng engine, o lumipat sa engine na may available na proxy, bago magpadala.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">Walang available na koneksyon ang %1$s. I-configure ang koneksyon o lumipat sa available na modelo.</string>
     <string name="ai_chat_engine_unavailable_banner_title">Walang available na AI engine</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">Ang kasalukuyang gumaganang engine ay walang nasubukang direktang koneksyon at walang available na proxy. I-tap upang buksan ang mga setting.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">Ang kasalukuyang engine ay walang naka-configure na API token at walang available na proxy. I-tap upang buksan ang mga setting.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Walang available na AI engine. Pakiconfigure ang API token sa mga setting ng engine, o lumipat sa engine na may available na proxy, bago magpadala.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Walang available na koneksyon</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · Hindi naka-configure ang API token</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Kailangan ng API token ang %1$s. Magtakda ng token o lumipat sa available na modelo.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Buksan ang mga setting</string>
     <string name="ai_chat_empty_response_error">Walang ibinalik ang modelo para ipakita. Subukan muli — kung patuloy na nabibigo, lumipat ng engine o suriin ang compatibility ng protocol.</string>
     <string name="ai_empty_response_error">Walang ibinalik na nilalaman ang modelo. Pakisubukan muli.</string>

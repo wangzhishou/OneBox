@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">취소</string>
     <string name="ai_chat_engine_unavailable_toast">사용 가능한 AI 엔진이 없습니다. 먼저 엔진 설정을 완료하세요.</string>
     <string name="ai_chat_engine_unavailable_dialog_title">메시지를 보낼 수 없음</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">사용 가능한 AI 엔진이 없습니다. 보내기 전에 엔진 설정에서 작동하는 직접 연결을 테스트하거나, 사용 가능한 프록시가 있는 엔진으로 전환하세요.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s에 사용 가능한 연결이 없습니다. 연결을 구성하거나 사용 가능한 모델로 전환하세요.</string>
     <string name="ai_chat_engine_unavailable_banner_title">사용 가능한 AI 엔진 없음</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">현재 작업 중인 엔진에 테스트된 직접 연결이 없고 사용 가능한 프록시도 없습니다. 설정을 열려면 탭하세요.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">현재 엔진에 API 토큰이 구성되어 있지 않고 사용 가능한 프록시도 없습니다. 설정을 열려면 탭하세요.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">사용 가능한 AI 엔진이 없습니다. 보내기 전에 엔진 설정에서 API 토큰을 구성하거나, 사용 가능한 프록시가 있는 엔진으로 전환하세요.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · 사용 가능한 연결 없음</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · API 토큰이 구성되지 않음</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s에는 API 토큰이 필요합니다. 토큰을 설정하거나 사용 가능한 모델로 전환하세요.</string>
     <string name="ai_chat_engine_unavailable_banner_action">설정 열기</string>
     <string name="ai_chat_empty_response_error">모델이 표시할 내용을 반환하지 않았습니다. 다시 시도하세요. 계속 실패하면 엔진을 전환하거나 프로토콜 호환성을 확인하세요.</string>
     <string name="ai_empty_response_error">모델이 내용을 반환하지 않았습니다. 다시 시도해 주세요.</string>

@@ -859,12 +859,12 @@
     <string name="search_result">Kết quả tìm kiếm</string>
     <string name="ai_chat_empty_message">Vui lòng nhập câu hỏi của bạn</string>
     <string name="ai_chat_engine_unavailable_banner_title">Hiện không có AI engine nào khả dụng</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">Engine đang làm việc hiện tại không có kết nối trực tiếp nào đã kiểm tra thành công, cũng không có proxy khả dụng. Nhấn để vào cài đặt.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">Engine đang làm việc hiện tại chưa cấu hình API Token, cũng không có proxy khả dụng. Nhấn để vào cài đặt.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Hiện không có AI engine nào khả dụng. Vui lòng cấu hình API Token trong cài đặt engine trước, hoặc chuyển sang engine có proxy khả dụng rồi gửi lại.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Không có kết nối khả dụng</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · Chưa cấu hình API Token</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s cần API Token. Hãy thiết lập token hoặc chuyển sang mô hình khả dụng.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Vào cài đặt</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Không thể gửi tin nhắn</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Hiện không có AI engine nào khả dụng. Vui lòng kiểm tra kết nối trực tiếp thành công trong cài đặt engine trước, hoặc chuyển sang engine có proxy khả dụng rồi gửi lại.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s không có kết nối khả dụng. Hãy cấu hình kết nối hoặc chuyển sang mô hình khả dụng.</string>
     <string name="ai_chat_engine_unavailable_toast">Hiện không có AI engine nào khả dụng, vui lòng hoàn tất cài đặt engine trước</string>
     <string name="local_model_loading_hint">Đang tải mô hình cục bộ %1$s, chỉ mất vài giây cho lần khởi động đầu tiên…</string>
     <string name="ai_chat_empty_response_error">Mô hình không trả về nội dung hiển thị được, vui lòng thử lại; nếu vẫn thất bại, có thể chuyển engine hoặc kiểm tra khả năng tương thích của giao thức hiện tại.</string>

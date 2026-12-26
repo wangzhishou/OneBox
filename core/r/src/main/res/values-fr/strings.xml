@@ -859,12 +859,12 @@
     <string name="search_result">Résultats de recherche</string>
     <string name="ai_chat_empty_message">Veuillez saisir votre question</string>
     <string name="ai_chat_engine_unavailable_banner_title">Aucun moteur d\'IA disponible actuellement</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">Le moteur actuel n\'a ni connexion directe testée avec succès, ni proxy disponible. Appuyez pour configurer.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">Le moteur actuel n\'a pas de jeton d\'API configuré et aucun proxy n\'est disponible. Appuyez pour configurer.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Aucun moteur d\'IA disponible actuellement. Veuillez d\'abord configurer un jeton d\'API dans les paramètres du moteur, ou basculer vers un moteur avec proxy disponible avant d\'envoyer.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Aucune connexion disponible</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · Jeton d\'API non configuré</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s nécessite un jeton d\'API. Configurez un jeton ou basculez vers un modèle disponible.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Configurer</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Impossible d\'envoyer le message</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Aucun moteur d\'IA disponible actuellement. Veuillez d\'abord tester avec succès la connexion directe dans les paramètres du moteur, ou basculer vers un moteur avec proxy disponible avant d\'envoyer.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s ne dispose d\'aucune connexion disponible. Configurez la connexion ou basculez vers un modèle disponible.</string>
     <string name="ai_chat_engine_unavailable_toast">Aucun moteur d\'IA disponible actuellement, veuillez d\'abord terminer la configuration du moteur</string>
     <string name="local_model_loading_hint">Chargement du modèle local %1$s, quelques secondes nécessaires uniquement au premier lancement…</string>
     <string name="ai_chat_empty_response_error">Le modèle n\'a renvoyé aucun contenu affichable, veuillez réessayer ; si cela échoue encore, changez de moteur ou vérifiez la compatibilité du protocole actuel.</string>

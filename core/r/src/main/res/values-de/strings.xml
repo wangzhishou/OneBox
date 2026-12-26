@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">Abbrechen</string>
     <string name="ai_chat_engine_unavailable_toast">Keine KI-Engine verfügbar. Bitte schließen Sie zuerst die Engine-Einrichtung ab.</string>
     <string name="ai_chat_engine_unavailable_dialog_title">Nachricht kann nicht gesendet werden</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">Keine KI-Engine verfügbar. Bitte testen Sie in den Engine-Einstellungen eine funktionierende direkte Verbindung oder wechseln Sie zu einer Engine mit verfügbarem Proxy, bevor Sie senden.</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s hat keine verfügbare Verbindung. Konfigurieren Sie die Verbindung oder wechseln Sie zu einem verfügbaren Modell.</string>
     <string name="ai_chat_engine_unavailable_banner_title">Keine KI-Engine verfügbar</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">Die aktuelle Engine hat keine getestete direkte Verbindung und keinen verfügbaren Proxy. Tippen Sie, um die Einstellungen zu öffnen.</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">Die aktuelle Engine hat keinen API-Token konfiguriert und keinen verfügbaren Proxy. Tippen Sie, um die Einstellungen zu öffnen.</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">Keine KI-Engine verfügbar. Bitte konfigurieren Sie einen API-Token in den Engine-Einstellungen oder wechseln Sie zu einer Engine mit verfügbarem Proxy, bevor Sie senden.</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · Keine verfügbare Verbindung</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · API-Token nicht konfiguriert</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s benötigt einen API-Token. Legen Sie einen Token fest oder wechseln Sie zu einem verfügbaren Modell.</string>
     <string name="ai_chat_engine_unavailable_banner_action">Einstellungen öffnen</string>
     <string name="ai_chat_empty_response_error">Das Modell hat nichts zum Anzeigen zurückgegeben. Versuchen Sie es erneut – falls es weiterhin fehlschlägt, wechseln Sie die Engine oder prüfen Sie die Protokollkompatibilität.</string>
     <string name="ai_empty_response_error">Das Modell hat keinen Inhalt zurückgegeben. Bitte versuchen Sie es erneut.</string>

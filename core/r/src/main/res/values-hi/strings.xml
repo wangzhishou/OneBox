@@ -1539,11 +1539,11 @@
     <string name="a2ui_datetime_cancel">रद्द करें</string>
     <string name="ai_chat_engine_unavailable_toast">कोई AI इंजन उपलब्ध नहीं है। कृपया पहले इंजन सेटअप पूरा करें।</string>
     <string name="ai_chat_engine_unavailable_dialog_title">संदेश भेजा नहीं जा सकता</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">कोई AI इंजन उपलब्ध नहीं है। भेजने से पहले कृपया इंजन सेटिंग्स में एक कार्यशील सीधा कनेक्शन का परीक्षण करें, या उपलब्ध प्रॉक्सी वाले इंजन पर स्विच करें।</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s में कोई उपलब्ध कनेक्शन नहीं है। कनेक्शन कॉन्फ़िगर करें या किसी उपलब्ध मॉडल पर स्विच करें।</string>
     <string name="ai_chat_engine_unavailable_banner_title">कोई AI इंजन उपलब्ध नहीं है</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">वर्तमान कार्यशील इंजन में कोई परीक्षण किया हुआ सीधा कनेक्शन नहीं है और कोई उपलब्ध प्रॉक्सी नहीं है। सेटिंग्स खोलने के लिए टैप करें।</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">वर्तमान इंजन में कोई API टोकन कॉन्फ़िगर नहीं है और कोई उपलब्ध प्रॉक्सी नहीं है। सेटिंग्स खोलने के लिए टैप करें।</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">कोई AI इंजन उपलब्ध नहीं है। भेजने से पहले कृपया इंजन सेटिंग्स में API टोकन कॉन्फ़िगर करें, या उपलब्ध प्रॉक्सी वाले इंजन पर स्विच करें।</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · कोई उपलब्ध कनेक्शन नहीं</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · API टोकन कॉन्फ़िगर नहीं है</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s के लिए API टोकन आवश्यक है। टोकन सेट करें या किसी उपलब्ध मॉडल पर स्विच करें।</string>
     <string name="ai_chat_engine_unavailable_banner_action">सेटिंग्स खोलें</string>
     <string name="ai_chat_empty_response_error">मॉडल ने प्रदर्शित करने के लिए कुछ भी नहीं लौटाया। पुनः प्रयास करें — यदि यह लगातार विफल रहता है, तो इंजन बदलें या प्रोटोकॉल संगतता जांचें।</string>
     <string name="ai_empty_response_error">मॉडल ने कोई सामग्री नहीं लौटाई। कृपया पुनः प्रयास करें।</string>

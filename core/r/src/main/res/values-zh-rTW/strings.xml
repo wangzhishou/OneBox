@@ -850,12 +850,12 @@
     <string name="search_result">搜尋結果</string>
     <string name="ai_chat_empty_message">請輸入你的問題</string>
     <string name="ai_chat_engine_unavailable_banner_title">目前沒有可用的 AI 引擎</string>
-    <string name="ai_chat_engine_unavailable_banner_desc">目前工作引擎既沒有已測試通過的直連，也沒有可用代理。點擊去設定。</string>
-    <string name="ai_chat_engine_unavailable_banner_desc_overseas">目前工作引擎未設定 API Token，也沒有可用代理。點擊去設定。</string>
-    <string name="ai_chat_engine_unavailable_dialog_message_overseas">目前沒有可用的 AI 引擎。請先在引擎設定中設定 API Token，或切換到有代理可用的引擎後再傳送。</string>
+    <string name="ai_chat_engine_unavailable_banner_desc">%1$s · 沒有可用的連線</string>
+    <string name="ai_chat_engine_unavailable_banner_desc_overseas">%1$s · 未設定 API Token</string>
+    <string name="ai_chat_engine_unavailable_dialog_message_overseas">%1$s 需要 API Token。請設定 Token 或切換到可用的模型。</string>
     <string name="ai_chat_engine_unavailable_banner_action">去設定</string>
     <string name="ai_chat_engine_unavailable_dialog_title">無法傳送訊息</string>
-    <string name="ai_chat_engine_unavailable_dialog_message">目前沒有可用的 AI 引擎。請先在引擎設定中測試直連成功，或切換到有代理可用的引擎後再傳送。</string>
+    <string name="ai_chat_engine_unavailable_dialog_message">%1$s 沒有可用的連線。請設定連線或切換到可用的模型。</string>
     <string name="ai_chat_engine_unavailable_toast">目前沒有可用的 AI 引擎，請先完成引擎設定</string>
     <string name="ai_chat_empty_response_error">模型沒有回傳可顯示的內容，請重試一次；如果仍然失敗，可切換引擎或檢查目前協定相容性。</string>
     <string name="ai_empty_response_error">模型沒有回傳內容，請重試。</string>
