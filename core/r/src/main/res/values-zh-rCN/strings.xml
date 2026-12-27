@@ -3104,4 +3104,18 @@
     <string name="mystery_box_earn_entry_title">奇匣盲盒</string>
     <string name="mystery_box_earn_entry_subtitle">随机探索功能，体验即有机会赢积分</string>
     <string name="mystery_box_earn_entry_badge">最高 +%1$d 分</string>
+    <string name="color_study_tab">色图</string>
+    <string name="color_study_journal">摄影志</string>
+    <string name="color_study_strip">色带</string>
+    <string name="color_study_cards">色卡</string>
+    <string name="color_study_mat">留白</string>
+    <string name="color_study_marks">标注</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">圆点</string>
+    <string name="color_study_paper">底纸</string>
+    <string name="color_study_caption">副标题</string>
+    <string name="color_study_demo">日落余晖</string>
+    <string name="color_study_empty">图片中没有可见颜色，请换一张图片</string>
+    <string name="color_study_lock">锁定颜色</string>
+    <string name="color_study_restore">重新取色</string>
 </resources>

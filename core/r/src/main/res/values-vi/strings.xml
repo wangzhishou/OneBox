@@ -2934,4 +2934,18 @@
     <string name="mystery_box_earn_entry_title">Hộp Bí Ẩn</string>
     <string name="mystery_box_earn_entry_subtitle">Khám phá công cụ ngẫu nhiên &amp; nhận điểm thưởng</string>
     <string name="mystery_box_earn_entry_badge">Tối đa +%1$d</string>
+    <string name="color_study_tab">Bảng màu</string>
+    <string name="color_study_journal">Tạp chí</string>
+    <string name="color_study_strip">Dải màu</string>
+    <string name="color_study_cards">Mẫu màu</string>
+    <string name="color_study_mat">Lề</string>
+    <string name="color_study_marks">Đánh dấu</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Chấm</string>
+    <string name="color_study_paper">Giấy nền</string>
+    <string name="color_study_caption">Phụ đề</string>
+    <string name="color_study_demo">Ráng chiều</string>
+    <string name="color_study_empty">Không có màu nào hiển thị. Hãy chọn ảnh khác.</string>
+    <string name="color_study_lock">Khóa màu</string>
+    <string name="color_study_restore">Lấy lại màu</string>
 </resources>

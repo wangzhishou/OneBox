@@ -2993,4 +2993,18 @@
     <string name="ai_workspace_status_needs_permission">Требуется доступ</string>
     <string name="ai_workspace_open_file_browser">Открыть проводник</string>
     <string name="ai_workspace_pick_and_authorize">Выбрать и разрешить</string>
+    <string name="color_study_tab">Палитра</string>
+    <string name="color_study_journal">Журнал</string>
+    <string name="color_study_strip">Полоса</string>
+    <string name="color_study_cards">Образцы</string>
+    <string name="color_study_mat">Поля</string>
+    <string name="color_study_marks">Метки</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Точки</string>
+    <string name="color_study_paper">Бумага</string>
+    <string name="color_study_caption">Подзаголовок</string>
+    <string name="color_study_demo">Закат</string>
+    <string name="color_study_empty">Нет видимых цветов. Выберите другое изображение.</string>
+    <string name="color_study_lock">Закрепить цвет</string>
+    <string name="color_study_restore">Подобрать цвета заново</string>
 </resources>

@@ -2936,4 +2936,18 @@
     <string name="mystery_box_earn_entry_title">미스터리 박스</string>
     <string name="mystery_box_earn_entry_subtitle">랜덤 도구를 체험하고 보너스 포인트 획득</string>
     <string name="mystery_box_earn_entry_badge">최대 +%1$d</string>
+    <string name="color_study_tab">색상표</string>
+    <string name="color_study_journal">사진집</string>
+    <string name="color_study_strip">띠</string>
+    <string name="color_study_cards">색상 카드</string>
+    <string name="color_study_mat">여백</string>
+    <string name="color_study_marks">표시</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">점</string>
+    <string name="color_study_paper">배경지</string>
+    <string name="color_study_caption">부제목</string>
+    <string name="color_study_demo">노을</string>
+    <string name="color_study_empty">보이는 색이 없습니다. 다른 이미지를 선택하세요.</string>
+    <string name="color_study_lock">색상 잠금</string>
+    <string name="color_study_restore">색상 다시 추출</string>
 </resources>

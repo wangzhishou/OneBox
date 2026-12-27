@@ -160,8 +160,8 @@ import com.wanbaohe.palettetools.presentation.PaletteToolsContent
 import com.wanbaohe.palettetools.presentation.screenLogic.PaletteToolsComponent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.router.PdfRouterScreen
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.router.screenLogic.PdfRouterComponent
-import com.t8rin.imagetoolbox.feature.pick_color.presentation.PickColorFromImageContent
-import com.t8rin.imagetoolbox.feature.pick_color.presentation.screenLogic.PickColorFromImageComponent
+import com.wanbaohe.pickcolor.PickColorFromImageContent
+import com.wanbaohe.pickcolor.PickColorFromImageComponent
 import com.wanbaohe.resizeconvert.presentation.ResizeAndConvertContent
 import com.wanbaohe.resizeconvert.presentation.screenLogic.ResizeAndConvertComponent
 import com.wanbaohe.scanqrcode.presentation.ScanCodeContent

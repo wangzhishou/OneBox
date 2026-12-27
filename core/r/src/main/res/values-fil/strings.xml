@@ -2947,4 +2947,18 @@
     <string name="mystery_box_earn_entry_title">Mystery Box</string>
     <string name="mystery_box_earn_entry_subtitle">Subukan ang random na tool at manalo ng points</string>
     <string name="mystery_box_earn_entry_badge">Hanggang +%1$d</string>
+    <string name="color_study_tab">Paleta</string>
+    <string name="color_study_journal">Magasin</string>
+    <string name="color_study_strip">Hanay</string>
+    <string name="color_study_cards">Mga swatch</string>
+    <string name="color_study_mat">Palugit</string>
+    <string name="color_study_marks">Mga marka</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Mga tuldok</string>
+    <string name="color_study_paper">Papel</string>
+    <string name="color_study_caption">Subtitle</string>
+    <string name="color_study_demo">Takipsilim</string>
+    <string name="color_study_empty">Walang nakikitang kulay. Pumili ng ibang larawan.</string>
+    <string name="color_study_lock">I-lock ang kulay</string>
+    <string name="color_study_restore">Kunin muli ang mga kulay</string>
 </resources>

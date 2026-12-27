@@ -2883,4 +2883,18 @@
     <string name="mystery_box_earn_entry_title">Tajemnicza Skrzynka</string>
     <string name="mystery_box_earn_entry_subtitle">Odkrywaj losowe narzędzia i zdobywaj punkty</string>
     <string name="mystery_box_earn_entry_badge">Do +%1$d</string>
+    <string name="color_study_tab">Paleta</string>
+    <string name="color_study_journal">Magazyn</string>
+    <string name="color_study_strip">Pasek</string>
+    <string name="color_study_cards">Próbki</string>
+    <string name="color_study_mat">Margines</string>
+    <string name="color_study_marks">Znaczniki</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Punkty</string>
+    <string name="color_study_paper">Papier</string>
+    <string name="color_study_caption">Podtytuł</string>
+    <string name="color_study_demo">Poświata zachodu</string>
+    <string name="color_study_empty">Brak widocznych kolorów. Wybierz inny obraz.</string>
+    <string name="color_study_lock">Zablokuj kolor</string>
+    <string name="color_study_restore">Pobierz kolory ponownie</string>
 </resources>

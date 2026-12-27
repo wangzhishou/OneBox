@@ -3140,4 +3140,18 @@
     <string name="mystery_box_earn_entry_title">Mystery Box</string>
     <string name="mystery_box_earn_entry_subtitle">Unbox random tools &amp; win bonus points</string>
     <string name="mystery_box_earn_entry_badge">Up to +%1$d</string>
+    <string name="color_study_tab">Color study</string>
+    <string name="color_study_journal">Journal</string>
+    <string name="color_study_strip">Strip</string>
+    <string name="color_study_cards">Swatches</string>
+    <string name="color_study_mat">Mat</string>
+    <string name="color_study_marks">Markers</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Dots</string>
+    <string name="color_study_paper">Paper</string>
+    <string name="color_study_caption">Subtitle</string>
+    <string name="color_study_demo">Afterglow</string>
+    <string name="color_study_empty">No visible colors. Choose another image.</string>
+    <string name="color_study_lock">Lock color</string>
+    <string name="color_study_restore">Resample colors</string>
 </resources>

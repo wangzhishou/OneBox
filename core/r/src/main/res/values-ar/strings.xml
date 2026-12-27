@@ -3021,4 +3021,18 @@
     <string name="ai_workspace_status_needs_permission">يحتاج إلى إذن</string>
     <string name="ai_workspace_open_file_browser">فتح متصفح الملفات</string>
     <string name="ai_workspace_pick_and_authorize">اختيار ومنح الإذن</string>
+    <string name="color_study_tab">لوحة الألوان</string>
+    <string name="color_study_journal">مجلة</string>
+    <string name="color_study_strip">شريط</string>
+    <string name="color_study_cards">عينات</string>
+    <string name="color_study_mat">هوامش</string>
+    <string name="color_study_marks">العلامات</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">نقاط</string>
+    <string name="color_study_paper">الورق</string>
+    <string name="color_study_caption">عنوان فرعي</string>
+    <string name="color_study_demo">وهج الغروب</string>
+    <string name="color_study_empty">لا توجد ألوان مرئية. اختر صورة أخرى.</string>
+    <string name="color_study_lock">تثبيت اللون</string>
+    <string name="color_study_restore">استخراج الألوان مجددًا</string>
 </resources>

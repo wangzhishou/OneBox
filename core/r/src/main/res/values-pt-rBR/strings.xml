@@ -2959,4 +2959,18 @@
     <string name="ai_workspace_status_needs_permission">Precisa de acesso</string>
     <string name="ai_workspace_open_file_browser">Abrir gerenciador de arquivos</string>
     <string name="ai_workspace_pick_and_authorize">Escolher e autorizar</string>
+    <string name="color_study_tab">Paleta</string>
+    <string name="color_study_journal">Revista</string>
+    <string name="color_study_strip">Faixa</string>
+    <string name="color_study_cards">Amostras</string>
+    <string name="color_study_mat">Margem</string>
+    <string name="color_study_marks">Marcadores</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Pontos</string>
+    <string name="color_study_paper">Papel</string>
+    <string name="color_study_caption">Subtítulo</string>
+    <string name="color_study_demo">Pôr do sol</string>
+    <string name="color_study_empty">Não há cores visíveis. Escolha outra imagem.</string>
+    <string name="color_study_lock">Fixar cor</string>
+    <string name="color_study_restore">Extrair cores novamente</string>
 </resources>

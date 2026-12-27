@@ -52,7 +52,7 @@ import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import com.wanbaohe.meshgradients.presentation.screenLogic.MeshGradientsComponent
 import com.wanbaohe.palettetools.presentation.screenLogic.PaletteToolsComponent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.router.screenLogic.PdfRouterComponent
-import com.t8rin.imagetoolbox.feature.pick_color.presentation.screenLogic.PickColorFromImageComponent
+import com.wanbaohe.pickcolor.PickColorFromImageComponent
 import com.wanbaohe.resizeconvert.presentation.screenLogic.ResizeAndConvertComponent
 import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanQrCodeComponent
 import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanCodeComponent

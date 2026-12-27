@@ -90,7 +90,7 @@ import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.meshgradients.presentation.screenLogic.MeshGradientsComponent
 import com.wanbaohe.palettetools.presentation.screenLogic.PaletteToolsComponent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.router.screenLogic.PdfRouterComponent
-import com.t8rin.imagetoolbox.feature.pick_color.presentation.screenLogic.PickColorFromImageComponent
+import com.wanbaohe.pickcolor.PickColorFromImageComponent
 import com.wanbaohe.resizeconvert.presentation.screenLogic.ResizeAndConvertComponent
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.AsciiArt
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.AudioCoverExtractor
@@ -538,6 +538,7 @@ class ChildProvider @Inject constructor(
             imageFactories.get().pickColorFromImageComponentFactory(
                 componentContext = componentContext,
                 initialUri = config.uri,
+                onNavigate = ::navigateTo,
                 onGoBack = ::navigateBack
             )
         )

@@ -2947,4 +2947,18 @@
     <string name="mystery_box_earn_entry_title">Überraschungsbox</string>
     <string name="mystery_box_earn_entry_subtitle">Zufällige Tools testen &amp; Bonuspunkte gewinnen</string>
     <string name="mystery_box_earn_entry_badge">Bis +%1$d</string>
+    <string name="color_study_tab">Farbstudie</string>
+    <string name="color_study_journal">Magazin</string>
+    <string name="color_study_strip">Farbleiste</string>
+    <string name="color_study_cards">Farbkarten</string>
+    <string name="color_study_mat">Rand</string>
+    <string name="color_study_marks">Markierungen</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Punkte</string>
+    <string name="color_study_paper">Papier</string>
+    <string name="color_study_caption">Untertitel</string>
+    <string name="color_study_demo">Abendrot</string>
+    <string name="color_study_empty">Keine sichtbaren Farben. Wähle ein anderes Bild.</string>
+    <string name="color_study_lock">Farbe sperren</string>
+    <string name="color_study_restore">Farben neu ermitteln</string>
 </resources>

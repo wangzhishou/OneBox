@@ -2883,4 +2883,18 @@
     <string name="mystery_box_earn_entry_title">Скринька сюрпризів</string>
     <string name="mystery_box_earn_entry_subtitle">Відкривайте інструменти та вигравайте бали</string>
     <string name="mystery_box_earn_entry_badge">До +%1$d</string>
+    <string name="color_study_tab">Палітра</string>
+    <string name="color_study_journal">Журнал</string>
+    <string name="color_study_strip">Смуга</string>
+    <string name="color_study_cards">Зразки</string>
+    <string name="color_study_mat">Поля</string>
+    <string name="color_study_marks">Мітки</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Точки</string>
+    <string name="color_study_paper">Папір</string>
+    <string name="color_study_caption">Підзаголовок</string>
+    <string name="color_study_demo">Надвечір’я</string>
+    <string name="color_study_empty">Немає видимих кольорів. Виберіть інше зображення.</string>
+    <string name="color_study_lock">Закріпити колір</string>
+    <string name="color_study_restore">Підібрати кольори знову</string>
 </resources>

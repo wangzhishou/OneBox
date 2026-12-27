@@ -2946,4 +2946,18 @@
     <string name="mystery_box_earn_entry_title">ミステリーボックス</string>
     <string name="mystery_box_earn_entry_subtitle">ランダムなツールを試してボーナスポイント獲得</string>
     <string name="mystery_box_earn_entry_badge">最大 +%1$d</string>
+    <string name="color_study_tab">色見本</string>
+    <string name="color_study_journal">写真誌</string>
+    <string name="color_study_strip">帯</string>
+    <string name="color_study_cards">カラーカード</string>
+    <string name="color_study_mat">余白</string>
+    <string name="color_study_marks">マーカー</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">点</string>
+    <string name="color_study_paper">台紙</string>
+    <string name="color_study_caption">サブタイトル</string>
+    <string name="color_study_demo">夕映え</string>
+    <string name="color_study_empty">表示できる色がありません。別の画像を選んでください。</string>
+    <string name="color_study_lock">色を固定</string>
+    <string name="color_study_restore">色を再抽出</string>
 </resources>

@@ -2947,4 +2947,18 @@
     <string name="mystery_box_earn_entry_title">Caja Misteriosa</string>
     <string name="mystery_box_earn_entry_subtitle">Prueba herramientas al azar y gana puntos</string>
     <string name="mystery_box_earn_entry_badge">Hasta +%1$d</string>
+    <string name="color_study_tab">Paleta</string>
+    <string name="color_study_journal">Revista</string>
+    <string name="color_study_strip">Franja</string>
+    <string name="color_study_cards">Muestras</string>
+    <string name="color_study_mat">Margen</string>
+    <string name="color_study_marks">Marcadores</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Puntos</string>
+    <string name="color_study_paper">Papel</string>
+    <string name="color_study_caption">Subtítulo</string>
+    <string name="color_study_demo">Atardecer</string>
+    <string name="color_study_empty">No hay colores visibles. Elige otra imagen.</string>
+    <string name="color_study_lock">Fijar color</string>
+    <string name="color_study_restore">Volver a extraer colores</string>
 </resources>

@@ -2846,4 +2846,18 @@
     <string name="ai_workspace_status_needs_permission">Accesso richiesto</string>
     <string name="ai_workspace_open_file_browser">Apri gestore file</string>
     <string name="ai_workspace_pick_and_authorize">Scegli e autorizza</string>
+    <string name="color_study_tab">Tavolozza</string>
+    <string name="color_study_journal">Rivista</string>
+    <string name="color_study_strip">Fascia</string>
+    <string name="color_study_cards">Campioni</string>
+    <string name="color_study_mat">Margine</string>
+    <string name="color_study_marks">Marcatori</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Punti</string>
+    <string name="color_study_paper">Carta</string>
+    <string name="color_study_caption">Sottotitolo</string>
+    <string name="color_study_demo">Tramonto</string>
+    <string name="color_study_empty">Nessun colore visibile. Scegli un’altra immagine.</string>
+    <string name="color_study_lock">Blocca colore</string>
+    <string name="color_study_restore">Estrai di nuovo i colori</string>
 </resources>

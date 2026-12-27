@@ -2947,4 +2947,18 @@
     <string name="mystery_box_earn_entry_title">Boîte Mystère</string>
     <string name="mystery_box_earn_entry_subtitle">Essayez des outils au hasard et gagnez des points</string>
     <string name="mystery_box_earn_entry_badge">Jusqu’à +%1$d</string>
+    <string name="color_study_tab">Nuancier</string>
+    <string name="color_study_journal">Magazine</string>
+    <string name="color_study_strip">Bande</string>
+    <string name="color_study_cards">Échantillons</string>
+    <string name="color_study_mat">Marge</string>
+    <string name="color_study_marks">Repères</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Points</string>
+    <string name="color_study_paper">Papier</string>
+    <string name="color_study_caption">Sous-titre</string>
+    <string name="color_study_demo">Crépuscule</string>
+    <string name="color_study_empty">Aucune couleur visible. Choisissez une autre image.</string>
+    <string name="color_study_lock">Verrouiller la couleur</string>
+    <string name="color_study_restore">Réextraire les couleurs</string>
 </resources>

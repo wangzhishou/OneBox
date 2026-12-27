@@ -34,4 +34,5 @@ android.namespace = "com.t8rin.imagetoolbox.feature.pick_color"
 
 dependencies {
     implementation(projects.feature.common)
+    implementation(libs.androidx.palette.ktx)
 }

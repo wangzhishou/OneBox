@@ -2947,4 +2947,18 @@
     <string name="mystery_box_earn_entry_title">Gizemli Kutu</string>
     <string name="mystery_box_earn_entry_subtitle">Rastgele araçları dene ve bonus puan kazan</string>
     <string name="mystery_box_earn_entry_badge">+%1$d’e kadar</string>
+    <string name="color_study_tab">Palet</string>
+    <string name="color_study_journal">Dergi</string>
+    <string name="color_study_strip">Şerit</string>
+    <string name="color_study_cards">Renk kartları</string>
+    <string name="color_study_mat">Kenar boşluğu</string>
+    <string name="color_study_marks">İşaretler</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Noktalar</string>
+    <string name="color_study_paper">Kâğıt</string>
+    <string name="color_study_caption">Alt başlık</string>
+    <string name="color_study_demo">Gün batımı</string>
+    <string name="color_study_empty">Görünür renk yok. Başka bir resim seçin.</string>
+    <string name="color_study_lock">Rengi kilitle</string>
+    <string name="color_study_restore">Renkleri tekrar al</string>
 </resources>

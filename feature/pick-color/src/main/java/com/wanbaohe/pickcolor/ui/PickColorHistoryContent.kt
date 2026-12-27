@@ -3,10 +3,9 @@
  * Copyright (c) 2026 zhishouwang(网址兽)
  *
  * This file was newly written for OneBox and is not derived
- * from ImageToolbox source. The com.t8rin.* package name is retained
- * only for compatibility with the existing upstream module layout.
+ * from ImageToolbox source.
  *
- * Origin: OneBox original work (upstream package name retained)
+ * Origin: OneBox original work
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,9 +20,8 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.feature.pick_color.presentation.components
+package com.wanbaohe.pickcolor.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,14 +57,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import com.shifenmiao.theme.AppTheme
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.model.color.ColorPickHistoryEntry
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
@@ -102,7 +100,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 internal fun PickColorHistoryContent(
     history: List<ColorPickHistoryEntry>,
     currentArgb: Int?,
-    bottomInset: Dp,
+    bottomBar: @Composable () -> Unit,
     onBack: () -> Unit,
     onSelect: (Int) -> Unit,
     onToggleFavorite: (Int) -> Unit,
@@ -133,7 +131,8 @@ internal fun PickColorHistoryContent(
     }
 
     BaseScreen(
-        modifier = modifier.padding(bottom = bottomInset),
+        modifier = modifier,
+        bottomBar = bottomBar,
         title = stringResource(R.string.color_history),
         onGoBack = onBack,
         isBackHandler = false,
@@ -148,7 +147,7 @@ internal fun PickColorHistoryContent(
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Delete,
+                        imageVector = Icons.Outlined.LineDeleteForever,
                         contentDescription = stringResource(R.string.clear_color_history),
                     )
                 }
@@ -160,7 +159,7 @@ internal fun PickColorHistoryContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     EnhancedChip(
@@ -188,11 +187,12 @@ internal fun PickColorHistoryContent(
                 )
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Adaptive(if (AppTheme.uiProfile.fontMode == com.shifenmiao.theme.AppFontMode.ExtraLarge) 184.dp else 144.dp),
+                    cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = .5f, behindFraction = .3f) },
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
+                        start = AppTheme.dimens.pageHorizontal,
+                        end = AppTheme.dimens.pageHorizontal,
                         top = 8.dp,
                         bottom = 16.dp
                     ),
@@ -202,6 +202,7 @@ internal fun PickColorHistoryContent(
                     groups.forEach { group ->
                         item(
                             key = "header-${group.title}",
+                            contentType = "date",
                             span = { GridItemSpan(maxLineSpan) }
                         ) {
                             Text(
@@ -217,7 +218,8 @@ internal fun PickColorHistoryContent(
                         }
                         items(
                             items = group.entries,
-                            key = { it.argb }
+                            key = { it.argb },
+                            contentType = { "color" }
                         ) { entry ->
                             val time = remember(entry.pickedAtMillis, timeFormatter) {
                                 localTimeOf(entry.pickedAtMillis).format(timeFormatter)
@@ -352,10 +354,8 @@ private fun PickColorHistoryBlock(
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .size(26.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .background(color.copy(alpha = 1f))
                         .hapticsClickable(onClick = onToggleFavorite),
                     contentAlignment = Alignment.Center
                 ) {
@@ -369,7 +369,7 @@ private fun PickColorHistoryBlock(
                             if (entry.isFavorite) R.string.pick_color_unfavorite
                             else R.string.favorite
                         ),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(20.dp),
                         tint = color.contentColor()
                     )
                 }
@@ -411,7 +411,7 @@ internal fun PickColorHistoryActionsSheet(
                 )
             }
             HistoryActionRow(
-                icon = Icons.Rounded.ContentCopy,
+                icon = Icons.Outlined.LineCopy,
                 text = stringResource(R.string.copy),
                 onClick = onCopy
             )
@@ -432,7 +432,7 @@ internal fun PickColorHistoryActionsSheet(
                 onClick = onAddToPalette
             )
             HistoryActionRow(
-                icon = Icons.Outlined.Delete,
+                icon = Icons.Outlined.LineDeleteForever,
                 text = stringResource(R.string.delete),
                 tint = MaterialTheme.colorScheme.onErrorContainer,
                 textColor = MaterialTheme.colorScheme.onErrorContainer,

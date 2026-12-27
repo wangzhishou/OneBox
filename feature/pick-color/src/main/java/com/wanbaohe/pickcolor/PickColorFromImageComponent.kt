@@ -1,0 +1,225 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * This file is part of OneBox, a derivative work based on
+ * ImageToolbox (https://github.com/T8RIN/ImageToolbox) by T8RIN.
+ *
+ * Copyright (c) 2024 T8RIN (Malik Mukhametzyanov)
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * This file has been modified from the original ImageToolbox source.
+ *
+ * Origin: ImageToolbox derivative, modified
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+ */
+
+package com.wanbaohe.pickcolor
+
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.toArgb
+import com.arkivanov.decompose.ComponentContext
+import com.shifenmiao.model.color.ColorPickHistoryEntry
+import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
+import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.feature.pick_color.domain.ColorPickHistoryRepository
+import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.pickcolor.study.ColorStudyService
+import com.wanbaohe.pickcolor.study.ExportResult
+import com.wanbaohe.pickcolor.study.Output
+import com.wanbaohe.pickcolor.study.StudyEditor
+import com.wanbaohe.pickcolor.study.StudyExportService
+import dagger.Lazy
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+internal enum class PickColorTab { PICK, STUDY, HISTORY }
+
+class PickColorFromImageComponent @AssistedInject internal constructor(
+    @Assisted componentContext: ComponentContext,
+    @Assisted val initialUri: Uri?,
+    @Assisted val onGoBack: () -> Unit,
+    @Assisted val onNavigate: (Screen) -> Unit,
+    private val imageGetter: ImageGetter<Bitmap>,
+    private val repository: ColorPickHistoryRepository,
+    private val analysis: ColorStudyService,
+    private val exporter: Lazy<StudyExportService>,
+    dispatchersHolder: DispatchersHolder,
+) : BaseComponent(dispatchersHolder, componentContext) {
+
+    internal var editor by mutableStateOf<StudyEditor?>(null)
+        private set
+    internal var example by mutableStateOf<StudyEditor?>(null)
+        private set
+    internal var tab by mutableStateOf(PickColorTab.PICK)
+        private set
+    internal var color by mutableStateOf(Color.Unspecified)
+        private set
+    internal var pickedPosition by mutableStateOf(Offset.Unspecified)
+        private set
+    internal var history by mutableStateOf(emptyList<ColorPickHistoryEntry>())
+        private set
+    internal var failed by mutableStateOf(false)
+        private set
+    internal var exporting by mutableStateOf(false)
+        private set
+    internal var config by mutableStateOf(ImageExportConfig(format = ImageFormat.Png.Lossless))
+    internal var outputWidth by mutableStateOf(1080)
+
+    private val historyLock = Mutex()
+    private var loadJob: Job? = null
+    private var beforeHistory = PickColorTab.PICK
+
+    init {
+        historyAction { load() }
+        load(initialUri)
+    }
+
+    internal fun load(uri: Uri?) {
+        loadJob?.cancel()
+        _isImageLoading.value = uri != null
+        loadJob = componentScope.launch {
+            try {
+                val next = withContext(defaultDispatcher) {
+                    val image = imageGetter.getImage(
+                        data = uri ?: R.drawable.filter_preview_source_2, size = if (uri == null) 540 else 4000
+                    ) ?: return@withContext null
+                    val source = analysis.analyze(image)
+                    StudyEditor(source, source.generate(), componentScope, defaultDispatcher)
+                }
+                if (uri == null) example = next
+                else if (next == null) failed = true
+                else {
+                    updateColor(Color.Unspecified)
+                    editor = next
+                    example = null
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                failed = uri != null
+            } finally {
+                if (kotlinx.coroutines.currentCoroutineContext()[Job]?.isActive == true) {
+                    _isImageLoading.value = false
+                }
+            }
+        }
+    }
+
+    internal fun clearError() { failed = false }
+
+    internal fun useExample(title: String) {
+        val sample = example ?: return
+        sample.change(sample.study.copy(title = title))
+        editor = sample
+        example = null
+        tab = PickColorTab.STUDY
+    }
+
+    internal fun selectTab(next: PickColorTab) {
+        if (next == PickColorTab.HISTORY && tab != next) beforeHistory = tab
+        tab = next
+    }
+
+    internal fun back() {
+        when (tab) {
+            PickColorTab.HISTORY -> tab = beforeHistory
+            PickColorTab.STUDY -> tab = PickColorTab.PICK
+            PickColorTab.PICK -> onGoBack()
+        }
+    }
+
+    internal fun updateColor(next: Color) {
+        pickedPosition = Offset.Unspecified
+        color = next
+    }
+
+    internal fun pickPixel(x: Float, y: Float) {
+        val image = editor?.source?.image ?: return
+        val col = (x * image.width).toInt().coerceIn(0, image.width - 1)
+        val row = (y * image.height).toInt().coerceIn(0, image.height - 1)
+        pickedPosition = Offset((col + .5f) / image.width, (row + .5f) / image.height)
+        color = Color(image.getPixel(col, row))
+    }
+
+    private fun historyAction(action: ColorPickHistoryRepository.() -> List<ColorPickHistoryEntry>) {
+        componentScope.launch {
+            historyLock.withLock { history = withContext(ioDispatcher) { repository.action() } }
+        }
+    }
+
+    internal fun recordColor(value: Color) {
+        if (value.isSpecified) historyAction { record(value.toArgb()) }
+    }
+
+    internal fun toggleFavorite(argb: Int) = historyAction {
+        setFavorite(argb, !history.any { it.argb == argb && it.isFavorite })
+    }
+
+    internal fun removeHistoryEntry(argb: Int) = historyAction { remove(argb) }
+    internal fun clearHistory() = historyAction { clear(); emptyList() }
+
+    internal fun applyHistoryColor(argb: Int) {
+        updateColor(Color(argb))
+        recordColor(color)
+        if (editor != null) tab = PickColorTab.PICK
+    }
+
+    internal fun export(
+        action: Output,
+        location: String?,
+        onComplete: (ExportResult) -> Unit,
+        onFailure: (Throwable) -> Unit,
+    ) {
+        val current = editor ?: return
+        if (exporting || current.busy || current.study.samples.isEmpty()) return
+        exporting = true
+        componentScope.launch {
+            try {
+                onComplete(exporter.get().export(current.source, current.study, config, outputWidth, action, location))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                onFailure(e)
+            } finally {
+                exporting = false
+            }
+        }
+    }
+
+    @AssistedFactory
+    fun interface Factory {
+        operator fun invoke(
+            componentContext: ComponentContext,
+            initialUri: Uri?,
+            onGoBack: () -> Unit,
+            onNavigate: (Screen) -> Unit,
+        ): PickColorFromImageComponent
+    }
+}

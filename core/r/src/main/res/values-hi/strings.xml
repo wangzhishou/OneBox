@@ -2947,4 +2947,18 @@
     <string name="mystery_box_earn_entry_title">मिस्ट्री बॉक्स</string>
     <string name="mystery_box_earn_entry_subtitle">रैंडम टूल्स आज़माएं और बोनस पॉइंट्स जीतें</string>
     <string name="mystery_box_earn_entry_badge">+%1$d तक</string>
+    <string name="color_study_tab">रंग पट्टी</string>
+    <string name="color_study_journal">पत्रिका</string>
+    <string name="color_study_strip">पट्टी</string>
+    <string name="color_study_cards">रंग कार्ड</string>
+    <string name="color_study_mat">हाशिया</string>
+    <string name="color_study_marks">चिह्न</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">बिंदु</string>
+    <string name="color_study_paper">कागज़</string>
+    <string name="color_study_caption">उपशीर्षक</string>
+    <string name="color_study_demo">साँझ की लाली</string>
+    <string name="color_study_empty">कोई रंग दिखाई नहीं दे रहा। दूसरी तस्वीर चुनें।</string>
+    <string name="color_study_lock">रंग लॉक करें</string>
+    <string name="color_study_restore">रंग फिर से निकालें</string>
 </resources>

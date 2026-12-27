@@ -2838,4 +2838,18 @@
     <string name="mystery_box_earn_entry_title">กล่องสุ่มปริศนา</string>
     <string name="mystery_box_earn_entry_subtitle">สุ่มลองเครื่องมือและลุ้นรับแต้มโบนัส</string>
     <string name="mystery_box_earn_entry_badge">สูงสุด +%1$d</string>
+    <string name="color_study_tab">ชุดสี</string>
+    <string name="color_study_journal">นิตยสาร</string>
+    <string name="color_study_strip">แถบสี</string>
+    <string name="color_study_cards">ตัวอย่างสี</string>
+    <string name="color_study_mat">ขอบ</string>
+    <string name="color_study_marks">ป้ายกำกับ</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">จุด</string>
+    <string name="color_study_paper">กระดาษ</string>
+    <string name="color_study_caption">ชื่อรอง</string>
+    <string name="color_study_demo">แสงยามเย็น</string>
+    <string name="color_study_empty">ไม่มีสีที่มองเห็นได้ โปรดเลือกภาพอื่น</string>
+    <string name="color_study_lock">ล็อกสี</string>
+    <string name="color_study_restore">เลือกสีใหม่</string>
 </resources>

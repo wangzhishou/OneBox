@@ -2936,4 +2936,18 @@
     <string name="mystery_box_earn_entry_title">Kotak Misteri</string>
     <string name="mystery_box_earn_entry_subtitle">Coba alat acak &amp; menangkan poin bonus</string>
     <string name="mystery_box_earn_entry_badge">Hingga +%1$d</string>
+    <string name="color_study_tab">Palet</string>
+    <string name="color_study_journal">Majalah</string>
+    <string name="color_study_strip">Pita</string>
+    <string name="color_study_cards">Kartu warna</string>
+    <string name="color_study_mat">Margin</string>
+    <string name="color_study_marks">Penanda</string>
+    <string name="color_study_hex">HEX</string>
+    <string name="color_study_dot">Titik</string>
+    <string name="color_study_paper">Kertas</string>
+    <string name="color_study_caption">Subjudul</string>
+    <string name="color_study_demo">Senja</string>
+    <string name="color_study_empty">Tidak ada warna yang terlihat. Pilih gambar lain.</string>
+    <string name="color_study_lock">Kunci warna</string>
+    <string name="color_study_restore">Ambil ulang warna</string>
 </resources>
