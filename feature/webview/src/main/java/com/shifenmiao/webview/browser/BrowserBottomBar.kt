@@ -24,7 +24,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,13 +68,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddToHome
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArchive
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBugReport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkdownEdit
@@ -86,7 +93,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTab
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -95,8 +101,8 @@ import kotlin.math.abs
 
 /**
  * 手机端悬浮光学胶囊底栏：
- * - 居中悬浮不贴死底部边缘，浏览长网页下滚时轻盈退隐；
- * - 支持左右轻扫无缝切换相邻标签页、上滑直达 3D 标签画廊。
+ * - 左右轻扫无缝切换相邻标签页、上滑直达 3D 标签画廊；
+ * - 长按后退/前进按钮弹出当前标签历史步进列表。
  */
 @Composable
 fun BrowserBottomBar(
@@ -107,7 +113,9 @@ fun BrowserBottomBar(
     isBookmarkViewer: Boolean,
     isCollapsed: Boolean,
     onGoBack: () -> Unit,
+    onLongPressBack: () -> Unit = {},
     onGoForward: () -> Unit,
+    onLongPressForward: () -> Unit = {},
     onHome: () -> Unit,
     onEditBookmark: () -> Unit,
     onTabs: () -> Unit,
@@ -185,12 +193,14 @@ fun BrowserBottomBar(
                             contentDescription = stringResource(R.string.browser_back),
                             enabled = canGoBack,
                             onClick = onGoBack,
+                            onLongClick = onLongPressBack,
                         )
                         BottomDockButton(
                             icon = Icons.Outlined.LineArrowForwardIos,
                             contentDescription = stringResource(R.string.browser_forward),
                             enabled = canGoForward,
                             onClick = onGoForward,
+                            onLongClick = onLongPressForward,
                         )
                         if (isBookmarkViewer) {
                             BottomDockButton(
@@ -227,10 +237,10 @@ fun BrowserBottomBar(
 }
 
 /**
- * 重构后的三层结构控制面板（替代原 220dp 纯文字下拉菜单）：
+ * 三层结构控制面板：
  * - 顶排：4 格高频开关砖（阅读模式 / 网页暗黑 / 桌面视图 / 隐私模式）；
- * - 中排：高频页面操作芯片（收藏 / 快照切换 / 页内查找 / 分享 / 外部打开）；
- * - 底排：导出与管理入口（PNG / PDF / 书签历史 / 设置）。
+ * - 中排：高频页面操作（AI 解读 / AI 翻译 / 收藏 / 固定到起始页 / 页内查找 / 分享 / 外部打开）；
+ * - 底排：导出与工具箱入口（下载管理 / 离线 MHTML / PNG / PDF / 开发者工具 / 书签历史 / 设置）。
  */
 @Composable
 fun BrowserMoreSheet(
@@ -245,9 +255,15 @@ fun BrowserMoreSheet(
     onToggleDesktop: () -> Unit,
     onTogglePrivacy: () -> Unit,
     onBookmarkToggle: () -> Unit,
+    onPinToHome: () -> Unit = {},
     onFindInPage: () -> Unit,
+    onAskAiPage: () -> Unit = {},
+    onTranslatePage: () -> Unit = {},
     onExportPng: () -> Unit,
     onExportPdf: () -> Unit,
+    onSaveArchive: () -> Unit = {},
+    onOpenDownloads: () -> Unit = {},
+    onOpenDevTools: () -> Unit = {},
     onToggleSnapshot: () -> Unit,
     onOpenExternal: () -> Unit,
     onSharePage: () -> Unit,
@@ -268,7 +284,6 @@ fun BrowserMoreSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // 1. 顶排 4 格高频控制砖
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -316,7 +331,6 @@ fun BrowserMoreSheet(
                 )
             }
 
-            // 2. 中排快捷页面动作
             if (hasPage) {
                 GlassSurface(
                     modifier = Modifier.fillMaxWidth(),
@@ -360,6 +374,22 @@ fun BrowserMoreSheet(
                             )
                         }
                         SheetActionRow(
+                            icon = Icons.Outlined.LineAiChat,
+                            label = stringResource(R.string.browser_ask_ai_page),
+                            onClick = {
+                                onDismiss()
+                                onAskAiPage()
+                            },
+                        )
+                        SheetActionRow(
+                            icon = Icons.Outlined.LineTravelExplore,
+                            label = stringResource(R.string.browser_translate_page_ai),
+                            onClick = {
+                                onDismiss()
+                                onTranslatePage()
+                            },
+                        )
+                        SheetActionRow(
                             icon = if (state.isCurrentPageBookmarked) Icons.Outlined.LineBookmark else Icons.Outlined.LineBookmarkBorder,
                             label = stringResource(
                                 if (state.isCurrentPageBookmarked) R.string.browser_remove_bookmark
@@ -368,6 +398,14 @@ fun BrowserMoreSheet(
                             onClick = {
                                 onDismiss()
                                 onBookmarkToggle()
+                            },
+                        )
+                        SheetActionRow(
+                            icon = Icons.Outlined.LineAddToHome,
+                            label = stringResource(R.string.browser_pin_to_home),
+                            onClick = {
+                                onDismiss()
+                                onPinToHome()
                             },
                         )
                         SheetActionRow(
@@ -398,7 +436,6 @@ fun BrowserMoreSheet(
                 }
             }
 
-            // 3. 底排：导出与资料库（紧凑尺寸 + FlexBox 右对齐组合，常规手机一排容纳，窄屏/大字号自动换行）
             val compactBtnPadding = PaddingValues(horizontal = 11.dp, vertical = 8.dp)
             FlexBox(
                 modifier = Modifier.fillMaxWidth(),
@@ -410,6 +447,22 @@ fun BrowserMoreSheet(
                 },
             ) {
                 if (hasPage) {
+                    GlassTonalButton(
+                        onClick = {
+                            onDismiss()
+                            onSaveArchive()
+                        },
+                        contentPadding = compactBtnPadding,
+                    ) {
+                        Icon(Icons.Outlined.LineArchive, null, Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.browser_save_offline),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
                     GlassTonalButton(
                         onClick = {
                             onDismiss()
@@ -442,6 +495,40 @@ fun BrowserMoreSheet(
                             softWrap = false,
                         )
                     }
+                    if (state.settings.developerToolsEnabled) {
+                        GlassTonalButton(
+                            onClick = {
+                                onDismiss()
+                                onOpenDevTools()
+                            },
+                            contentPadding = compactBtnPadding,
+                        ) {
+                            Icon(Icons.Outlined.LineBugReport, null, Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.browser_devtools),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+                GlassTonalButton(
+                    onClick = {
+                        onDismiss()
+                        onOpenDownloads()
+                    },
+                    contentPadding = compactBtnPadding,
+                ) {
+                    Icon(Icons.Outlined.LineDownload, null, Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.browser_downloads),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
                 GlassTonalButton(
                     onClick = {
@@ -561,6 +648,7 @@ private fun SheetActionRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BottomDockButton(
     icon: ImageVector,
@@ -569,6 +657,7 @@ private fun BottomDockButton(
     selected: Boolean = false,
     badgeCount: Int = 0,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val tint = when {
@@ -577,10 +666,16 @@ private fun BottomDockButton(
         else -> scheme.onSurfaceVariant
     }
 
-    GlassIconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(48.dp),
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(ThemeCorners(24.dp))
+            .combinedClickable(
+                enabled = enabled,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
         if (badgeCount > 0) {
             BadgedBox(

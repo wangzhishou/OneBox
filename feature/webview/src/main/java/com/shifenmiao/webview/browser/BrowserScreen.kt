@@ -20,17 +20,23 @@
 package com.shifenmiao.webview.browser
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
-import android.graphics.Bitmap
+import android.content.pm.ActivityInfo
 import android.net.Uri
+import android.view.MotionEvent
 import android.view.View
-import android.webkit.RenderProcessGoneDetail
+import android.view.ViewGroup
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.expandHorizontally
@@ -39,6 +45,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,17 +54,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -77,36 +89,62 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.os.ConfigurationCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ui.LoadingOverlay
 import com.shifenmiao.model.HomeTabKey
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.theme.AppWidthMode
+import com.shifenmiao.webview.R
 import com.shifenmiao.webview.common.WebViewPool
 import com.shifenmiao.webview.common.WebViewSettings
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantSend
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.webview.browser.ExternalAppInterceptor
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
+import com.wanbaohe.webview.browser.engine.BlobDownloadJsBridge
+import com.wanbaohe.webview.browser.engine.BrowserWebChromeClientImpl
+import com.wanbaohe.webview.browser.engine.BrowserWebViewClientImpl
+import com.wanbaohe.webview.browser.engine.inspectHitTestTarget
 import com.wanbaohe.webview.browser.stage.BrowserOpticalStageSurface
 import com.wanbaohe.webview.browser.stage.BrowserStageProtocol
+import com.wanbaohe.webview.browser.ui.BrowserBackForwardSheet
+import com.wanbaohe.webview.browser.ui.BrowserContextMenuSheet
+import com.wanbaohe.webview.browser.ui.BrowserDevToolsSheet
+import com.wanbaohe.webview.browser.ui.BrowserDownloadsSheet
+import com.wanbaohe.webview.browser.ui.BrowserErrorOverlay
+import com.wanbaohe.webview.browser.ui.BrowserHttpAuthDialog
+import com.wanbaohe.webview.browser.ui.BrowserJsDialog
+import com.wanbaohe.webview.browser.ui.BrowserPageInfoSheet
 import com.wanbaohe.webview.browser.ui.BrowserReaderOverlay
+import com.wanbaohe.webview.browser.ui.BrowserSitePermissionDialog
+import com.wanbaohe.webview.browser.ui.BrowserSslErrorDialog
 import com.wanbaohe.webview.browser.ui.ExternalAppPromptBar
 import com.wanbaohe.webview.browser.ui.FindInPageFloatingBar
+import java.util.Locale
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -115,16 +153,24 @@ fun BrowserScreen(
     onGoBack: () -> Unit,
 ) {
     val state by component.state.collectAsState()
+    val webViewEpoch by component.webViewEpoch.collectAsState()
     val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val scheme = MaterialTheme.colorScheme
     val backgroundColor = scheme.surface.toArgb()
     val isDarkTheme = scheme.surface.luminance() < 0.5f
 
+    val configuration = LocalConfiguration.current
+    val locale = ConfigurationCompat.getLocales(configuration)[0] ?: Locale.getDefault()
     val widthMode = AppTheme.uiProfile.widthMode
     val isWideLayout = widthMode == AppWidthMode.Medium || widthMode == AppWidthMode.Expanded
     val isTabHost = component.hostMode == BrowserHostMode.TAB
+    val isBottomAddressBar = !isWideLayout &&
+        state.settings.addressBarPosition == AddressBarPosition.BOTTOM &&
+        !state.isHomePage &&
+        state.selectedPage == BrowserState.BrowserPage.Home
     val onSendToAssistant = LocalLandscapeAssistantSend.current
     val onNavigate = LocalOnNavigate.current
 
@@ -132,19 +178,77 @@ fun BrowserScreen(
     val addressFocusRequester = remember { FocusRequester() }
     var isSearchFocused by remember { mutableStateOf(false) }
     var showMoreSheet by remember { mutableStateOf(false) }
+    var showPageInfoSheet by remember { mutableStateOf(false) }
+    var showDownloadsSheet by remember { mutableStateOf(false) }
+    var showDevToolsSheet by remember { mutableStateOf(false) }
+    var backForwardEntries by remember { mutableStateOf<List<BackForwardEntry>>(emptyList()) }
+    var showBackForwardSheet by remember { mutableStateOf(false) }
+    var backForwardIsBackward by remember { mutableStateOf(true) }
     var bookmarksInitialSegment by remember { mutableIntStateOf(0) }
     var isSaving by remember { mutableStateOf(false) }
     var barsCollapsed by remember { mutableStateOf(false) }
-    val askAiPromptPrefix = stringResource(com.shifenmiao.webview.R.string.browser_ask_ai_prompt_prefix)
+
+    // <input type="file"> 回调
+    var pendingFileChooserCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+    val fileChooserLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val callback = pendingFileChooserCallback
+        pendingFileChooserCallback = null
+        if (callback == null) return@rememberLauncherForActivityResult
+        val uris = extractFileChooserUris(result.resultCode, result.data)
+        callback.onReceiveValue(uris)
+    }
+
+    // H5 视频全屏状态
+    var fullscreenView by remember { mutableStateOf<View?>(null) }
+    var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
+    val exitFullscreen: () -> Unit = {
+        fullscreenCallback?.onCustomViewHidden()
+        fullscreenCallback = null
+        fullscreenView = null
+        component.setFullscreenVideo(false)
+        activity?.let { act ->
+            act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            WindowCompat.getInsetsController(act.window, act.window.decorView)
+                .show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    // OAuth / window.open 弹窗子 WebView
+    var popupWebView by remember { mutableStateOf<WebView?>(null) }
+    val closePopupWindow: () -> Unit = {
+        popupWebView?.let { v ->
+            (v.parent as? ViewGroup)?.removeView(v)
+            runCatching { v.destroy() }
+        }
+        popupWebView = null
+    }
+
+    val askAiPromptPrefix = stringResource(R.string.browser_ask_ai_prompt_prefix)
+    val translateAiPromptPrefix = stringResource(R.string.browser_translate_ai_prompt_prefix)
+    val askAiLabel = stringResource(R.string.browser_ask_ai_page)
+    val translateAiLabel = stringResource(R.string.browser_translate_page_ai)
 
     LaunchedEffect(isDarkTheme) {
         component.syncThemeDark(isDarkTheme)
     }
+    LaunchedEffect(isWideLayout) {
+        component.syncLayoutWide(isWideLayout)
+    }
 
-    // 非网页浏览态时恢复工具栏展开
     LaunchedEffect(state.isHomePage, state.selectedPage, state.settings.autoHideBarsOnScroll) {
         if (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home || !state.settings.autoHideBarsOnScroll) {
             barsCollapsed = false
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            pendingFileChooserCallback?.onReceiveValue(null)
+            pendingFileChooserCallback = null
+            closePopupWindow()
+            if (fullscreenView != null) exitFullscreen()
         }
     }
 
@@ -166,7 +270,6 @@ fun BrowserScreen(
         },
     )
 
-    // 从收藏进来的本地 HTML 文件：交给同一套 WebView 渲染
     LaunchedEffect(component) {
         component.initialLocalUri?.let { uri ->
             component.loadLocalFile(uri, uri.lastPathSegment)
@@ -194,9 +297,38 @@ fun BrowserScreen(
         }
     }
 
-    /** 收藏查看器里顶栏返回 = 回到收藏列表；Tab 宿主到头退回起始页；独立推入退回上页。 */
+    val openAiForPage: (prefix: String, label: String) -> Unit = { prefix, label ->
+        component.extractPageContextForAi(prefix) { prompt ->
+            if (prompt != null) {
+                if (onSendToAssistant != null) {
+                    onSendToAssistant(prompt)
+                } else {
+                    onNavigate(
+                        Screen.AIStreamAnswer(
+                            question = prompt,
+                            label = label,
+                        )
+                    )
+                }
+            } else {
+                AppToastHost.showToast(context.getString(R.string.browser_share_unavailable))
+            }
+        }
+    }
+
+    val openBackForwardHistory: (backward: Boolean) -> Unit = { backward ->
+        val entries = component.getBackForwardEntries(backward)
+        if (entries.isNotEmpty()) {
+            backForwardEntries = entries
+            backForwardIsBackward = backward
+            showBackForwardSheet = true
+        }
+    }
+
     val onTopBarBack: () -> Unit = {
         when {
+            fullscreenView != null -> exitFullscreen()
+            popupWebView != null -> closePopupWindow()
             state.isReaderModeActive -> component.toggleReaderMode()
             state.findInPage.isActive -> component.toggleFindInPage()
             state.selectedPage != BrowserState.BrowserPage.Home -> {
@@ -209,8 +341,6 @@ fun BrowserScreen(
         }
     }
 
-    // 仅在存在已打开网页标签且切入 3D 标签画廊时激活 OpenGL ES 3.0 舞台；
-    // 起始页/空标签/书签/设置/网格标签保持 100% 透明，0% 常驻 GL GPU 占用。
     val isStageActive = state.selectedPage == BrowserState.BrowserPage.Tabs &&
         state.openedTabCount > 0 &&
         state.settings.tabViewMode == TabViewMode.DECK_3D &&
@@ -220,7 +350,6 @@ fun BrowserScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            // Pad 外接键盘快捷键（Ctrl/Cmd + T/W/L/R/F, Alt + ←/→, Esc）
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val mod = event.isCtrlPressed || event.isMetaPressed
@@ -259,6 +388,14 @@ fun BrowserScreen(
                     }
                     event.key == Key.Escape -> {
                         when {
+                            fullscreenView != null -> {
+                                exitFullscreen()
+                                true
+                            }
+                            popupWebView != null -> {
+                                closePopupWindow()
+                                true
+                            }
                             isSearchFocused -> {
                                 dismissSearch()
                                 true
@@ -278,7 +415,6 @@ fun BrowserScreen(
                 }
             },
     ) {
-        // 底层 OpenGL ES 3.0 光学舞台：仅在 3D 标签画廊激活时实例化原生引擎，其余态不拉起 GL
         BrowserOpticalStageSurface(
             controller = if (isStageActive) component.stageController else component.getInitializedStageController(),
             isActive = isStageActive,
@@ -295,14 +431,14 @@ fun BrowserScreen(
                     state = state,
                     isSearchFocused = isSearchFocused,
                     isTabHost = isTabHost,
-                    onSearchFocusChange = { focused ->
-                        isSearchFocused = focused
-                    },
+                    onSearchFocusChange = { focused -> isSearchFocused = focused },
                     onSubmit = submitAddress,
                     onExitBrowser = onGoBack,
                     onToggleSidebar = component::togglePadSidebar,
                     onGoBack = component::goBack,
+                    onLongPressBack = { openBackForwardHistory(true) },
                     onGoForward = component::goForward,
+                    onLongPressForward = { openBackForwardHistory(false) },
                     onReload = component::reload,
                     onStop = component::stopLoading,
                     onSelectTab = { tabId ->
@@ -323,56 +459,54 @@ fun BrowserScreen(
                     onToggleReader = component::toggleReaderMode,
                     onToggleBookmark = component::toggleBookmark,
                     onToggleSnapshot = component::toggleSnapshotView,
+                    onOpenPageInfo = { showPageInfoSheet = true },
+                    onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
                     onOpenMore = { showMoreSheet = true },
-                    onAskAi = onSendToAssistant?.let { send ->
-                        {
-                            component.extractPageContextForAi(askAiPromptPrefix) { prompt ->
-                                prompt?.let(send)
-                            }
-                        }
-                    },
+                    onAskAi = { openAiForPage(askAiPromptPrefix, askAiLabel) },
                 )
-            } else {
-                BrowserTopBar(
-                    addressState = addressState,
-                    focusRequester = addressFocusRequester,
-                    state = state,
-                    isSearchFocused = isSearchFocused,
-                    isCollapsed = barsCollapsed,
-                    isTabHost = isTabHost,
-                    onSearchFocusChange = { focused ->
-                        isSearchFocused = focused
-                    },
-                    onCancelSearch = dismissSearch,
-                    onSubmit = submitAddress,
-                    onGoBack = onTopBarBack,
-                    onHome = component::goHome,
-                    onReload = component::reload,
-                    onStop = component::stopLoading,
-                    onToggleReader = component::toggleReaderMode,
-                    onToggleSnapshot = component::toggleSnapshotView,
-                    onOpenTabs = {
-                        component.selectPage(
-                            if (state.selectedPage == BrowserState.BrowserPage.Tabs) {
-                                BrowserState.BrowserPage.Home
-                            } else {
-                                BrowserState.BrowserPage.Tabs
-                            }
-                        )
-                    },
-                    onOpenBookmarks = {
-                        bookmarksInitialSegment = 0
-                        component.selectPage(BrowserState.BrowserPage.Bookmarks)
-                    },
-                    onOpenMore = { showMoreSheet = true },
-                    onSwipeAdjacentTab = { delta ->
-                        component.switchAdjacentTab(delta)
-                    },
-                )
+            } else if (!isBottomAddressBar) {
+                // 非浏览网页态（起始页/书签/设置/标签）由 Column 布局自然占位；
+                // 浏览网页态放在下方 Box 叠层中，配合 graphicsLayer 位移避免滚动期间 WebView 逐帧 resize 重排
+                if (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home) {
+                    BrowserTopBar(
+                        addressState = addressState,
+                        focusRequester = addressFocusRequester,
+                        state = state,
+                        isSearchFocused = isSearchFocused,
+                        isCollapsed = false,
+                        isTabHost = isTabHost,
+                        onSearchFocusChange = { focused -> isSearchFocused = focused },
+                        onCancelSearch = dismissSearch,
+                        onSubmit = submitAddress,
+                        onGoBack = onTopBarBack,
+                        onLongPressBack = { openBackForwardHistory(true) },
+                        onHome = component::goHome,
+                        onReload = component::reload,
+                        onStop = component::stopLoading,
+                        onToggleReader = component::toggleReaderMode,
+                        onToggleSnapshot = component::toggleSnapshotView,
+                        onOpenPageInfo = { showPageInfoSheet = true },
+                        onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
+                        onOpenTabs = {
+                            component.selectPage(
+                                if (state.selectedPage == BrowserState.BrowserPage.Tabs) {
+                                    BrowserState.BrowserPage.Home
+                                } else {
+                                    BrowserState.BrowserPage.Tabs
+                                }
+                            )
+                        },
+                        onOpenBookmarks = {
+                            bookmarksInitialSegment = 0
+                            component.selectPage(BrowserState.BrowserPage.Bookmarks)
+                        },
+                        onOpenMore = { showMoreSheet = true },
+                        onSwipeAdjacentTab = { delta -> component.switchAdjacentTab(delta) },
+                    )
+                }
             }
 
             Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                // Pad 横屏可折叠左侧玻璃侧栏（书签 & 历史左查右看，不打断浏览）
                 if (isWideLayout) {
                     AnimatedVisibility(
                         visible = state.isPadSidebarOpen && state.selectedPage == BrowserState.BrowserPage.Home,
@@ -400,10 +534,21 @@ fun BrowserScreen(
                 }
 
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    // WebView 常驻：不放进 Crossfade 分支里，切去标签页/书签/设置/搜索聚焦时保持渲染状态与历史不丢
+                    // 浏览网页态手机端顶栏/底栏采用零重排叠层：留出安全起始内边距（顶栏时不遮挡首屏状态栏）
+                    val phoneWebContentModifier = if (!isWideLayout && !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home) {
+                        if (isBottomAddressBar) {
+                            Modifier.fillMaxSize().statusBarsPadding()
+                        } else {
+                            Modifier.fillMaxSize().statusBarsPadding().padding(top = 56.dp)
+                        }
+                    } else {
+                        Modifier.fillMaxSize()
+                    }
+
                     BrowserWebViewContent(
                         state = state,
                         component = component,
+                        webViewEpoch = webViewEpoch,
                         backgroundColor = backgroundColor,
                         isWideLayout = isWideLayout,
                         isTabHost = isTabHost,
@@ -418,6 +563,55 @@ fun BrowserScreen(
                                 barsCollapsed = scrollingDown
                             }
                         },
+                        onShowFileChooser = { callback, params ->
+                            pendingFileChooserCallback?.onReceiveValue(null)
+                            pendingFileChooserCallback = callback
+                            val intent = runCatching { params?.createIntent() }.getOrNull()
+                                ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                                    addCategory(Intent.CATEGORY_OPENABLE)
+                                    type = "*/*"
+                                }
+                            if (params?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+                                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            }
+                            runCatching {
+                                fileChooserLauncher.launch(intent)
+                                true
+                            }.getOrElse {
+                                pendingFileChooserCallback = null
+                                callback.onReceiveValue(null)
+                                false
+                            }
+                        },
+                        onEnterFullscreen = { view, callback ->
+                            fullscreenView = view
+                            fullscreenCallback = callback
+                            component.setFullscreenVideo(true)
+                            activity?.let { act ->
+                                act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                val controller = WindowCompat.getInsetsController(act.window, act.window.decorView)
+                                controller.systemBarsBehavior =
+                                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                                controller.hide(WindowInsetsCompat.Type.systemBars())
+                            }
+                        },
+                        onExitFullscreen = exitFullscreen,
+                        onCreatePopupWindow = { resultMsg ->
+                            val transport = resultMsg.obj as? WebView.WebViewTransport ?: return@BrowserWebViewContent false
+                            val child = WebViewPool.create(context, backgroundColor).apply {
+                                WebViewSettings.applyCommonSettings(this, context)
+                                webViewClient = WebViewClient()
+                                webChromeClient = object : WebChromeClient() {
+                                    override fun onCloseWindow(window: WebView?) {
+                                        closePopupWindow()
+                                    }
+                                }
+                            }
+                            popupWebView = child
+                            transport.webView = child
+                            resultMsg.sendToTarget()
+                            true
+                        },
                         onSearchActivate = {
                             isSearchFocused = true
                             try {
@@ -425,6 +619,7 @@ fun BrowserScreen(
                             } catch (_: Throwable) {
                             }
                         },
+                        onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
                         onOpenBookmarks = { segment ->
                             bookmarksInitialSegment = segment
                             if (isWideLayout) {
@@ -436,12 +631,71 @@ fun BrowserScreen(
                         onOpenHomeSites = {
                             onNavigate(Screen.NewApp(initialTab = HomeTabKey.WEB))
                         },
+                        webContainerModifier = phoneWebContentModifier,
                     )
+
+                    // 自定义玻璃网页错误页（替换 Chromium 英文灰屏）
+                    val pageError = state.pageError
+                    if (pageError != null && !state.isHomePage && !isSearchFocused && state.selectedPage == BrowserState.BrowserPage.Home) {
+                        BrowserErrorOverlay(
+                            error = pageError,
+                            canGoBack = state.canGoBack,
+                            onReload = component::reload,
+                            onGoBack = component::goBack,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(scheme.surface),
+                        )
+                    }
+
+                    // 手机端网页浏览态叠层地址栏（顶部或底部，graphicsLayer 位移 0 重排）
+                    if (!isWideLayout && !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home) {
+                        BrowserTopBar(
+                            addressState = addressState,
+                            focusRequester = addressFocusRequester,
+                            state = state,
+                            isSearchFocused = isSearchFocused,
+                            isCollapsed = barsCollapsed,
+                            isTabHost = isTabHost,
+                            isBottomPlacement = isBottomAddressBar,
+                            onSearchFocusChange = { focused -> isSearchFocused = focused },
+                            onCancelSearch = dismissSearch,
+                            onSubmit = submitAddress,
+                            onGoBack = onTopBarBack,
+                            onLongPressBack = { openBackForwardHistory(true) },
+                            onHome = component::goHome,
+                            onReload = component::reload,
+                            onStop = component::stopLoading,
+                            onToggleReader = component::toggleReaderMode,
+                            onToggleSnapshot = component::toggleSnapshotView,
+                            onOpenPageInfo = { showPageInfoSheet = true },
+                            onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
+                            onOpenTabs = {
+                                component.selectPage(
+                                    if (state.selectedPage == BrowserState.BrowserPage.Tabs) {
+                                        BrowserState.BrowserPage.Home
+                                    } else {
+                                        BrowserState.BrowserPage.Tabs
+                                    }
+                                )
+                            },
+                            onOpenBookmarks = {
+                                bookmarksInitialSegment = 0
+                                component.selectPage(BrowserState.BrowserPage.Bookmarks)
+                            },
+                            onOpenMore = { showMoreSheet = true },
+                            onSwipeAdjacentTab = { delta -> component.switchAdjacentTab(delta) },
+                            modifier = Modifier.align(
+                                if (isBottomAddressBar) Alignment.BottomCenter else Alignment.TopCenter
+                            ),
+                        )
+                    }
 
                     if (isSearchFocused) {
                         SearchSuggestionPanel(
                             query = addressState.text.toString(),
                             currentSearchEngine = state.settings.currentSearchEngine,
+                            allSearchEngines = state.settings.allSearchEngines,
                             history = state.history,
                             bookmarks = state.bookmarks,
                             catalogSites = state.catalogSites,
@@ -460,7 +714,13 @@ fun BrowserScreen(
                                 dismissSearch()
                             },
                             onDismiss = dismissSearch,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(
+                                    if (!isWideLayout && !state.isHomePage && !isBottomAddressBar) {
+                                        Modifier.statusBarsPadding().padding(top = 54.dp)
+                                    } else Modifier
+                                ),
                         )
                     } else {
                         Crossfade(
@@ -471,7 +731,6 @@ fun BrowserScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        // 吞掉穿透点击，但不铺死板实底，让 OpenGL 光学舞台透出！
                                         .pointerInput(Unit) { detectTapGestures { } },
                                 ) {
                                     when (page) {
@@ -506,8 +765,7 @@ fun BrowserScreen(
                         }
                     }
 
-                    // 外部 App DeepLink 拦截轻提示层（百度/知乎等自动唤端不弹报错页，交由用户确认）
-                    val hasStandaloneDock = !isTabHost && !isWideLayout && !isSearchFocused &&
+                    val hasStandaloneDock = !isTabHost && !isWideLayout && !isBottomAddressBar && !isSearchFocused &&
                         !state.findInPage.isActive && !state.isReaderModeActive && !barsCollapsed
                     ExternalAppPromptBar(
                         request = if (!isSearchFocused && !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home && !state.findInPage.isActive) {
@@ -520,21 +778,21 @@ fun BrowserScreen(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .then(if (!isTabHost && !isWideLayout) Modifier.navigationBarsPadding() else Modifier)
-                            .padding(bottom = if (hasStandaloneDock) 72.dp else 8.dp),
+                            .padding(bottom = if (hasStandaloneDock || isBottomAddressBar) 72.dp else 8.dp),
                     )
 
-                    // 页内查找悬浮胶囊
                     FindInPageFloatingBar(
                         state = state.findInPage,
                         onQueryChange = component::updateFindQuery,
                         onPrev = { component.findNextMatch(forward = false) },
                         onNext = { component.findNextMatch(forward = true) },
                         onClose = component::toggleFindInPage,
-                        modifier = Modifier.align(Alignment.BottomCenter),
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = if (isBottomAddressBar) 64.dp else 0.dp),
                     )
 
-                    // 手机独立推入态底部悬浮光学胶囊坞（Tab 模式零双重底栏，Pad 横屏彻底取消底栏）
-                    if (!isTabHost && !isWideLayout && !isSearchFocused && !state.findInPage.isActive && !state.isReaderModeActive) {
+                    if (!isTabHost && !isWideLayout && !isBottomAddressBar && !isSearchFocused && !state.findInPage.isActive && !state.isReaderModeActive) {
                         BrowserBottomBar(
                             canGoBack = state.canGoBack,
                             canGoForward = state.canGoForward,
@@ -543,7 +801,9 @@ fun BrowserScreen(
                             isBookmarkViewer = state.isBookmarkViewer,
                             isCollapsed = barsCollapsed,
                             onGoBack = component::goBack,
+                            onLongPressBack = { openBackForwardHistory(true) },
                             onGoForward = component::goForward,
+                            onLongPressForward = { openBackForwardHistory(false) },
                             onHome = {
                                 if (state.selectedPage != BrowserState.BrowserPage.Home) {
                                     component.selectPage(BrowserState.BrowserPage.Home)
@@ -567,14 +827,69 @@ fun BrowserScreen(
                                     }
                                 )
                             },
-                            onSwipeAdjacentTab = { delta ->
-                                component.switchAdjacentTab(delta)
-                            },
+                            onSwipeAdjacentTab = { delta -> component.switchAdjacentTab(delta) },
                             onMoreClick = { showMoreSheet = true },
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }
                 }
+            }
+        }
+
+        // OAuth / window.open 弹窗浮层
+        popupWebView?.let { childView ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(scheme.surface)
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.browser_popup_window_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = scheme.onSurface,
+                        )
+                        GlassIconButton(
+                            onClick = closePopupWindow,
+                            modifier = Modifier.size(38.dp),
+                        ) {
+                            Icon(Icons.Outlined.LineClose, stringResource(R.string.browser_close), Modifier.size(18.dp))
+                        }
+                    }
+                    AndroidView(
+                        factory = {
+                            (childView.parent as? ViewGroup)?.removeView(childView)
+                            childView
+                        },
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
+        // H5 视频全屏播放容器
+        fullscreenView?.let { fsView ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black),
+            ) {
+                AndroidView(
+                    factory = {
+                        (fsView.parent as? ViewGroup)?.removeView(fsView)
+                        fsView
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
 
@@ -592,6 +907,11 @@ fun BrowserScreen(
         }
 
         // 三层控制底栏面板
+        val defaultDials = remember(locale) {
+            BrowserPresetSites.forLocale(locale).mapIndexed { idx, s ->
+                CustomSpeedDialItem(id = "preset_$idx", title = s.title, url = s.url, faviconUrl = s.faviconUrl)
+            }
+        }
         BrowserMoreSheet(
             visible = showMoreSheet,
             state = state,
@@ -604,12 +924,18 @@ fun BrowserScreen(
             onToggleDesktop = component::toggleDesktopSite,
             onTogglePrivacy = component::togglePrivacyMode,
             onBookmarkToggle = component::toggleBookmark,
+            onPinToHome = { component.pinCurrentPageToHome(defaultDials) },
             onFindInPage = component::toggleFindInPage,
+            onAskAiPage = { openAiForPage(askAiPromptPrefix, askAiLabel) },
+            onTranslatePage = { openAiForPage(translateAiPromptPrefix, translateAiLabel) },
             onExportPng = { savePngLauncher.make(component.getExportFileName() + ".png") },
             onExportPdf = {
                 component.playSound(BrowserSoundCue.SHUTTER)
                 component.exportPdf(context)
             },
+            onSaveArchive = component::saveOfflineMhtmlArchive,
+            onOpenDownloads = { showDownloadsSheet = true },
+            onOpenDevTools = { showDevToolsSheet = true },
             onToggleSnapshot = component::toggleSnapshotView,
             onOpenExternal = {
                 state.currentUrl
@@ -632,6 +958,110 @@ fun BrowserScreen(
             onSettings = { component.selectPage(BrowserState.BrowserPage.Settings) },
         )
 
+        // 页面信息 & 单站设置面板
+        BrowserPageInfoSheet(
+            visible = showPageInfoSheet,
+            state = state,
+            onDismiss = { showPageInfoSheet = false },
+            onUpdateOverride = component::updateSiteOverride,
+            onClearSiteData = component::clearCurrentSiteData,
+            onReload = component::reload,
+        )
+
+        // 长按网页上下文菜单（链接 / 图片直通 OneBox 工具箱 / 电话 / 邮箱）
+        BrowserContextMenuSheet(
+            target = state.hitTestTarget,
+            onDismiss = { component.onHitTestTarget(null) },
+            onOpenInNewTab = { url -> component.addTab(url = url) },
+            onOpenInBackgroundTab = { url -> component.openInBackgroundTab(url = url) },
+            onCopyText = { text -> Clipboard.copy(text) },
+            onShareText = { text ->
+                runCatching {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    context.startActivity(Intent.createChooser(shareIntent, null))
+                }
+            },
+            onBookmarkUrl = { url ->
+                component.addBookmark(url = url, title = url.extractDisplayHost().ifBlank { url })
+                AppToastHost.showToast(context.getString(R.string.browser_add_bookmark))
+            },
+            onDownloadImage = { imgUrl ->
+                component.enqueueDownload(imgUrl, null, null, "image/*", 0L)
+            },
+            onEditImageInOneBox = { imgUrl ->
+                isSaving = true
+                component.fetchWebImageForTool(imgUrl) { uri ->
+                    isSaving = false
+                    if (uri != null) onNavigate(Screen.SingleEdit(uri = uri))
+                    else AppToastHost.showToast(context.getString(R.string.browser_download_failed))
+                }
+            },
+            onOcrImageInOneBox = { imgUrl ->
+                isSaving = true
+                component.fetchWebImageForTool(imgUrl) { uri ->
+                    isSaving = false
+                    if (uri != null) {
+                        onNavigate(Screen.RecognizeText(Screen.RecognizeText.Type.Extraction(uri = uri)))
+                    } else {
+                        AppToastHost.showToast(context.getString(R.string.browser_download_failed))
+                    }
+                }
+            },
+            onOpenExternalUri = { rawUri ->
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rawUri)))
+                }.onFailure {
+                    AppToastHost.showToast(context.getString(R.string.browser_external_app_not_installed))
+                }
+            },
+        )
+
+        // 下载管理与离线归档面板
+        BrowserDownloadsSheet(
+            visible = showDownloadsSheet,
+            downloads = state.downloads,
+            onDismiss = { showDownloadsSheet = false },
+            onRemove = component::removeDownloadItem,
+            onClearAll = component::clearDownloads,
+        )
+
+        // 开发者微工具面板
+        BrowserDevToolsSheet(
+            visible = showDevToolsSheet,
+            consoleLogs = state.consoleLogs,
+            cookies = if (showDevToolsSheet) component.getCurrentCookiesSummary() else "",
+            activeUserAgent = if (showDevToolsSheet) component.getActiveUserAgent() else "",
+            onRequestSource = component::extractPageSource,
+            onClearLogs = component::clearConsoleLogs,
+            onDismiss = { showDevToolsSheet = false },
+        )
+
+        // 长按前进/后退步进历史面板
+        BrowserBackForwardSheet(
+            entries = backForwardEntries,
+            visible = showBackForwardSheet,
+            isBackward = backForwardIsBackward,
+            onSelect = component::goBackOrForward,
+            onDismiss = { showBackForwardSheet = false },
+        )
+
+        // 安全/权限/JS 原生协议玻璃弹窗
+        state.pendingSslError?.let { ssl ->
+            BrowserSslErrorDialog(prompt = ssl, onResolve = component::resolveSslError)
+        }
+        state.pendingHttpAuth?.let { auth ->
+            BrowserHttpAuthDialog(prompt = auth, onResolve = component::resolveHttpAuth)
+        }
+        state.pendingJsDialog?.let { js ->
+            BrowserJsDialog(prompt = js, onResolve = component::resolveJsDialog)
+        }
+        state.pendingPermission?.let { perm ->
+            BrowserSitePermissionDialog(prompt = perm, onResolve = component::resolveSitePermission)
+        }
+
         LoadingOverlay(
             visible = isSaving || state.isReaderLoading,
             onCancelLoading = { isSaving = false },
@@ -639,8 +1069,14 @@ fun BrowserScreen(
         )
     }
 
-    // 一级 Tab 宿主处于起始页空态时放行给 MainBackHandler，避免吞掉返回退出/栈底行为
-    val hasInternalBackConsumer = showMoreSheet ||
+    val hasInternalBackConsumer = fullscreenView != null ||
+        popupWebView != null ||
+        showMoreSheet ||
+        showPageInfoSheet ||
+        showDownloadsSheet ||
+        showDevToolsSheet ||
+        showBackForwardSheet ||
+        state.hitTestTarget != null ||
         isSearchFocused ||
         state.findInPage.isActive ||
         state.isReaderModeActive ||
@@ -651,7 +1087,14 @@ fun BrowserScreen(
 
     BackHandler(enabled = hasInternalBackConsumer) {
         when {
+            fullscreenView != null -> exitFullscreen()
+            popupWebView != null -> closePopupWindow()
             showMoreSheet -> showMoreSheet = false
+            showPageInfoSheet -> showPageInfoSheet = false
+            showDownloadsSheet -> showDownloadsSheet = false
+            showDevToolsSheet -> showDevToolsSheet = false
+            showBackForwardSheet -> showBackForwardSheet = false
+            state.hitTestTarget != null -> component.onHitTestTarget(null)
             isSearchFocused -> dismissSearch()
             state.findInPage.isActive -> component.toggleFindInPage()
             state.isReaderModeActive -> component.toggleReaderMode()
@@ -666,43 +1109,66 @@ fun BrowserScreen(
     }
 }
 
-@SuppressLint("SetJavaScriptEnabled")
+@SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
 private fun BrowserWebViewContent(
     state: BrowserState,
     component: BrowserComponent,
+    webViewEpoch: Int,
     backgroundColor: Int,
     isWideLayout: Boolean,
     isTabHost: Boolean = false,
     isSearchFocused: Boolean = false,
     onAddressUpdate: (String) -> Unit,
     onScrollDirectionChanged: (scrollingDown: Boolean) -> Unit,
+    onShowFileChooser: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams?) -> Boolean,
+    onEnterFullscreen: (View, WebChromeClient.CustomViewCallback) -> Unit,
+    onExitFullscreen: () -> Unit,
+    onCreatePopupWindow: (android.os.Message) -> Boolean,
     onSearchActivate: () -> Unit,
+    onOpenQrScanner: () -> Unit,
     onOpenBookmarks: (initialSegment: Int) -> Unit,
     onOpenHomeSites: () -> Unit,
+    webContainerModifier: Modifier = Modifier,
 ) {
-    // 聚焦搜索时临时隐藏原生 WebView（实例保留不重载），防止 AndroidView 内容穿透半透明搜索建议面板
     val isWebLayerVisible = !isSearchFocused &&
         !state.isHomePage &&
         state.selectedPage == BrowserState.BrowserPage.Home
-    // 等内核 startUpWebView 完成后再挂载 WebView，避免与后台内核启动任务抢主线程/锁导致首帧绘制延迟；
-    // 引擎已就绪（App 打开后空闲预热完成）时 StateFlow 初值即为 true，零额外等待。
     val isEngineReady by WebViewPool.engineReadyFlow.collectAsState()
     val addressUpdateState = rememberUpdatedState(onAddressUpdate)
     val scrollDirectionState = rememberUpdatedState(onScrollDirectionChanged)
+    val fileChooserState = rememberUpdatedState(onShowFileChooser)
+    val enterFullscreenState = rememberUpdatedState(onEnterFullscreen)
+    val exitFullscreenState = rememberUpdatedState(onExitFullscreen)
+    val createPopupState = rememberUpdatedState(onCreatePopupWindow)
+    val pullToRefreshEnabledState = rememberUpdatedState(state.settings.pullToRefreshEnabled)
+
+    var pullProgress by remember { mutableFloatStateOf(0f) }
+
     val webViewClient = remember(component) {
-        BrowserWebViewClient(component) { url -> addressUpdateState.value(url) }
+        BrowserWebViewClientImpl(
+            component = component,
+            resourceEngine = component.resourceEngine,
+            onAddressUpdate = { url -> addressUpdateState.value(url) },
+            onRenderProcessCrash = { },
+        )
     }
     val webChromeClient = remember(component) {
-        object : WebChromeClient() {
-            override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                component.onProgressChanged(newProgress)
-            }
+        BrowserWebChromeClientImpl(
+            component = component,
+            onShowFileChooserRequest = { cb, params -> fileChooserState.value(cb, params) },
+            onEnterFullscreen = { view, cb -> enterFullscreenState.value(view, cb) },
+            onExitFullscreen = { exitFullscreenState.value() },
+            onCreatePopupWindow = { msg -> createPopupState.value(msg) },
+        )
+    }
+    val blobBridge = remember(component) {
+        BlobDownloadJsBridge { dataUri, fileName, mimeType ->
+            component.saveDataOrBlobDownload(dataUri, fileName, mimeType)
         }
     }
 
     Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        // 仅当正在浏览网页（而非起始页/子页）时铺防白屏底，起始页和标签页完全透出背景
         if (isWebLayerVisible) {
             Box(
                 modifier = Modifier
@@ -711,53 +1177,115 @@ private fun BrowserWebViewContent(
             )
         }
 
-        // WebView 起始页也预挂载（借池预热实例并保持 attached），起始页期间 INVISIBLE 透出起始页 UI，
-        // 点站即可立即 loadUrl，不再临时构造实例；独立推入态也不干等固定延迟。
+        // 真多标签 LRU 宿主 FrameLayout：切标签直接替换子 WebView，零重建、零历史串栈、保留滚动位置
         if (isEngineReady) {
-            val holderToken = remember(component) { Any() }
             AndroidView(
                 factory = { ctx ->
-                    component.obtainOwnedWebView(ctx, holderToken).also { view ->
-                        view.visibility = View.INVISIBLE
-                        WebViewSettings.applyCommonSettings(view, view.context)
-                        view.webViewClient = webViewClient
-                        view.webChromeClient = webChromeClient
-                        view.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
-                            val dy = scrollY - oldScrollY
-                            if (dy > 24 && scrollY > 120) {
-                                scrollDirectionState.value(true)
-                            } else if (dy < -18 || scrollY <= 24) {
-                                scrollDirectionState.value(false)
-                            }
-                        }
-                        val consumedPending = component.attachWebView(view)
-                        val currentUrl = component.state.value.currentUrl
-                        val viewBlank = view.url.isNullOrBlank() || view.url == "about:blank"
-                        if (!consumedPending && currentUrl.isNotBlank() && currentUrl != "about:blank" && viewBlank) {
-                            view.loadUrl(currentUrl)
-                        } else if (!view.url.isNullOrBlank() && view.url != "about:blank" && isWebLayerVisible) {
-                            view.visibility = View.VISIBLE
-                        }
+                    FrameLayout(ctx).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        )
                     }
                 },
-                modifier = Modifier.fillMaxSize(),
-                update = { view ->
-                    view.webViewClient = webViewClient
-                    view.webChromeClient = webChromeClient
+                modifier = webContainerModifier,
+                update = { host ->
+                    val activeTabId = state.activeTabId
+                    val isPrivate = state.settings.enablePrivacyMode
+                    val desiredTag = "$activeTabId:$isPrivate:$webViewEpoch"
                     val isBlank = state.currentUrl.isBlank() || state.currentUrl == "about:blank"
-                    view.setBackgroundColor(
-                        if (isBlank || !isWebLayerVisible) android.graphics.Color.TRANSPARENT else backgroundColor
-                    )
-                    if (isBlank || !isWebLayerVisible) {
-                        view.visibility = View.INVISIBLE
-                    } else if (!view.url.isNullOrBlank() && view.url != "about:blank" && !state.isLoading) {
-                        view.visibility = View.VISIBLE
+
+                    if (host.tag != desiredTag) {
+                        host.tag = desiredTag
+                        val acquired = component.acquireWebViewForActiveTab(host.context) { view ->
+                            bindWebViewCallbacks(
+                                view = view,
+                                component = component,
+                                webViewClient = webViewClient,
+                                webChromeClient = webChromeClient,
+                                blobBridge = blobBridge,
+                                onScrollDirection = { down -> scrollDirectionState.value(down) },
+                                isPullToRefreshEnabled = { pullToRefreshEnabledState.value },
+                                onPullProgress = { p -> pullProgress = p },
+                            )
+                        }
+                        val view = acquired.webView
+                        if (host.childCount != 1 || host.getChildAt(0) !== view) {
+                            host.removeAllViews()
+                            (view.parent as? ViewGroup)?.removeView(view)
+                            host.addView(
+                                view,
+                                FrameLayout.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                ),
+                            )
+                        }
+                        val targetUrl = state.currentUrl
+                        if (!acquired.alreadyLoaded && targetUrl.isNotBlank() && targetUrl != "about:blank") {
+                            if (view.url != targetUrl) {
+                                view.loadUrl(targetUrl)
+                            }
+                        } else if (acquired.alreadyLoaded) {
+                            component.onNavigationStateChanged(view.canGoBack(), view.canGoForward())
+                        }
+                    }
+
+                    val activeView = host.getChildAt(0) as? WebView
+                    if (activeView != null) {
+                        activeView.webViewClient = webViewClient
+                        activeView.webChromeClient = webChromeClient
+                        activeView.setBackgroundColor(
+                            if (isBlank || !isWebLayerVisible) android.graphics.Color.TRANSPARENT else backgroundColor
+                        )
+                        if (isBlank || !isWebLayerVisible) {
+                            activeView.visibility = View.INVISIBLE
+                        } else if (!activeView.url.isNullOrBlank() && activeView.url != "about:blank") {
+                            activeView.visibility = View.VISIBLE
+                        }
                     }
                 },
-                onRelease = { view ->
-                    component.releaseOwnedWebView(view, holderToken)
+                onRelease = { host ->
+                    host.removeAllViews()
+                    component.detachWebViewHosting()
                 },
             )
+        }
+
+        // 下拉刷新光学指示胶囊（仅 WebView scrollY == 0 往下拉时出现）
+        if (pullProgress > 0.12f && isWebLayerVisible) {
+            val scheme = MaterialTheme.colorScheme
+            GlassSurface(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 64.dp),
+                shape = ThemeCorners(50),
+                style = GlassStyle.None,
+                color = if (pullProgress >= 1f) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                borderWidth = 0.dp,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineRestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = if (pullProgress >= 1f) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(
+                            if (pullProgress >= 1f) R.string.browser_release_to_refresh
+                            else R.string.browser_pull_to_refresh
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (pullProgress >= 1f) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
 
         if (state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home && !isSearchFocused) {
@@ -767,11 +1295,13 @@ private fun BrowserWebViewContent(
                 isTabHost = isTabHost,
                 onSearchActivate = onSearchActivate,
                 onCycleSearchEngine = {
-                    val engines = SearchEngine.all
+                    val engines = state.settings.allSearchEngines
                     val curIdx = engines.indexOfFirst { it.name == state.settings.searchEngineName }.coerceAtLeast(0)
                     val next = engines[(curIdx + 1) % engines.size]
                     component.updateSettings(state.settings.copy(searchEngineName = next.name))
                 },
+                onOpenQrScanner = onOpenQrScanner,
+                onSaveSpeedDials = component::saveCustomSpeedDials,
                 onSiteClick = { url -> component.loadUrl(url) },
                 onCatalogSiteClick = { entry -> component.openCatalogSite(entry) },
                 onOpenBookmarks = onOpenBookmarks,
@@ -787,66 +1317,102 @@ private fun BrowserWebViewContent(
     }
 }
 
-private class BrowserWebViewClient(
-    private val component: BrowserComponent,
-    private val onAddressUpdate: (String) -> Unit,
-) : WebViewClient() {
+@SuppressLint("ClickableViewAccessibility")
+private fun bindWebViewCallbacks(
+    view: WebView,
+    component: BrowserComponent,
+    webViewClient: WebViewClient,
+    webChromeClient: WebChromeClient,
+    blobBridge: BlobDownloadJsBridge,
+    onScrollDirection: (Boolean) -> Unit,
+    isPullToRefreshEnabled: () -> Boolean,
+    onPullProgress: (Float) -> Unit,
+) {
+    view.webViewClient = webViewClient
+    view.webChromeClient = webChromeClient
+    runCatching { view.removeJavascriptInterface("OneBoxBlobBridge") }
+    view.addJavascriptInterface(blobBridge, "OneBoxBlobBridge")
 
-    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-        super.onPageStarted(view, url, favicon)
-        component.onPageStarted(url)
-        url?.let { onAddressUpdate(it) }
+    view.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
+        component.enqueueDownload(url, userAgent, contentDisposition, mimeType, contentLength)
     }
 
-    override fun onPageCommitVisible(view: WebView?, url: String?) {
-        super.onPageCommitVisible(view, url)
-        reveal(view, url)
-        component.onPageCommitVisible(url)
-    }
-
-    override fun onPageFinished(view: WebView?, url: String?) {
-        super.onPageFinished(view, url)
-        reveal(view, url)
-        component.onPageFinished(url, view?.title)
-        if (view != null) {
-            component.onNavigationStateChanged(view.canGoBack(), view.canGoForward())
-        }
-        onAddressUpdate(url ?: "")
-    }
-
-    override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-        super.onReceivedError(view, request, error)
-        if (request?.isForMainFrame == true) {
-            reveal(view, request.url?.toString())
+    view.setOnLongClickListener { v ->
+        val target = (v as? WebView)?.inspectHitTestTarget()
+        if (target != null) {
+            component.onHitTestTarget(target)
+            true
+        } else {
+            false
         }
     }
 
-    private fun reveal(view: WebView?, url: String?) {
-        if (url.isNullOrBlank() || url == "about:blank") return
-        view?.visibility = View.VISIBLE
-    }
-
-    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-        return request?.url?.let { handleExternalUri(view, it) } ?: false
-    }
-
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-        return url?.let { handleExternalUri(view, Uri.parse(it)) } ?: false
-    }
-
-    private fun handleExternalUri(view: WebView?, uri: Uri): Boolean {
-        if (ExternalAppInterceptor.isWebHandledScheme(uri)) return false
-        val context = view?.context ?: return true
-        ExternalAppInterceptor.inspect(context, uri)?.let { request ->
-            component.onExternalAppLinkIntercepted(request)
+    view.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+        val dy = scrollY - oldScrollY
+        if (dy > 24 && scrollY > 120) {
+            onScrollDirection(true)
+        } else if (dy < -18 || scrollY <= 24) {
+            onScrollDirection(false)
         }
-        // 非标准 Web 协议一律拦截，杜绝 WebView 加载出现 ERR_UNKNOWN_URL_SCHEME 报错页
-        return true
     }
 
-    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
-        AppToastHost.showToast("页面渲染进程已终止，请返回后重新打开")
-        return true
+    var startY = -1f
+    var startX = -1f
+    var trackingPull = false
+    val triggerPx = 190f
+    view.setOnTouchListener { v, event ->
+        if (!isPullToRefreshEnabled()) return@setOnTouchListener false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (v.scrollY == 0) {
+                    startY = event.rawY
+                    startX = event.rawX
+                    trackingPull = true
+                } else {
+                    trackingPull = false
+                }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (trackingPull && v.scrollY == 0 && event.pointerCount == 1) {
+                    val dy = event.rawY - startY
+                    val dx = kotlin.math.abs(event.rawX - startX)
+                    if (dy > 36f && dy > dx * 1.8f) {
+                        onPullProgress(((dy - 36f) / triggerPx).coerceIn(0f, 1.2f))
+                    } else if (dy <= 0f) {
+                        trackingPull = false
+                        onPullProgress(0f)
+                    }
+                } else if (trackingPull) {
+                    trackingPull = false
+                    onPullProgress(0f)
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (trackingPull) {
+                    val dy = event.rawY - startY
+                    trackingPull = false
+                    onPullProgress(0f)
+                    if (event.actionMasked == MotionEvent.ACTION_UP && v.scrollY == 0 && dy >= triggerPx + 36f) {
+                        component.reload()
+                    }
+                }
+            }
+        }
+        false
     }
+}
+
+private fun extractFileChooserUris(resultCode: Int, data: Intent?): Array<Uri>? {
+    if (resultCode != Activity.RESULT_OK || data == null) return null
+    val clipData = data.clipData
+    if (clipData != null && clipData.itemCount > 0) {
+        return Array(clipData.itemCount) { i -> clipData.getItemAt(i).uri }
+    }
+    return data.data?.let { arrayOf(it) }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

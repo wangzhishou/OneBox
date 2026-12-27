@@ -132,6 +132,7 @@ fun CommonWebView(
                 viewFactory = { ctx -> WebViewPool.create(ctx, backgroundColor) },
                 configure = { view ->
                     WebViewSettings.applyCommonSettings(view, view.context)
+                    view.settings.allowFileAccess = webViewParams?.url?.startsWith("file://", ignoreCase = true) == true
                     view.settings.blockNetworkImage = webViewParams?.type == WebViewType.PREVIEW
                     view.webViewClient = client
                     view.webChromeClient = chromeClient

@@ -24,6 +24,7 @@ import android.os.Handler
 import android.os.Looper
 import android.print.PrintDocumentAdapter
 import android.print.SilentPdfPrinter
+import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.webkit.WebSettingsCompat
@@ -67,7 +68,10 @@ class AndroidWebViewNavigator : WebViewNavigator {
     override fun loadUrl(url: String) {
         val webView = webViewRef?.get()
         if (webView != null) {
-            postOnMain { webView.loadUrl(url) }
+            postOnMain {
+                webView.settings.allowFileAccess = url.startsWith("file://", ignoreCase = true)
+                webView.loadUrl(url)
+            }
         } else {
             pendingContent = PendingContent.Url(url)
         }
@@ -84,7 +88,10 @@ class AndroidWebViewNavigator : WebViewNavigator {
 
     private fun applyContent(webView: WebView, content: PendingContent) {
         when (content) {
-            is PendingContent.Url -> webView.loadUrl(content.url)
+            is PendingContent.Url -> {
+                webView.settings.allowFileAccess = content.url.startsWith("file://", ignoreCase = true)
+                webView.loadUrl(content.url)
+            }
             is PendingContent.Html -> webView.loadDataWithBaseURL(
                 content.baseUrl,
                 content.html,
@@ -103,6 +110,47 @@ class AndroidWebViewNavigator : WebViewNavigator {
         webViewRef?.get()?.let { postOnMain { if (it.canGoForward()) it.goForward() } }
     }
 
+    override fun goBackOrForward(steps: Int) {
+        webViewRef?.get()?.let { postOnMain { if (it.canGoBackOrForward(steps)) it.goBackOrForward(steps) } }
+    }
+
+    override fun getBackForwardEntries(backward: Boolean): List<BackForwardEntry> {
+        val webView = webViewRef?.get() ?: return emptyList()
+        val list = runCatching { webView.copyBackForwardList() }.getOrNull() ?: return emptyList()
+        val current = list.currentIndex
+        val result = mutableListOf<BackForwardEntry>()
+        if (backward) {
+            for (i in (current - 1) downTo 0) {
+                val item = list.getItemAtIndex(i) ?: continue
+                val url = item.url.orEmpty()
+                if (url.isBlank() || url == "about:blank") continue
+                result.add(
+                    BackForwardEntry(
+                        index = i,
+                        steps = i - current,
+                        title = item.title.orEmpty().ifBlank { url.extractDisplayHost() },
+                        url = url,
+                    )
+                )
+            }
+        } else {
+            for (i in (current + 1) until list.size) {
+                val item = list.getItemAtIndex(i) ?: continue
+                val url = item.url.orEmpty()
+                if (url.isBlank() || url == "about:blank") continue
+                result.add(
+                    BackForwardEntry(
+                        index = i,
+                        steps = i - current,
+                        title = item.title.orEmpty().ifBlank { url.extractDisplayHost() },
+                        url = url,
+                    )
+                )
+            }
+        }
+        return result
+    }
+
     override fun reload() {
         webViewRef?.get()?.let { postOnMain { it.reload() } }
     }
@@ -114,6 +162,9 @@ class AndroidWebViewNavigator : WebViewNavigator {
     override fun canGoBack(): Boolean = webViewRef?.get()?.canGoBack() == true
 
     override fun canGoForward(): Boolean = webViewRef?.get()?.canGoForward() == true
+
+    override fun currentUserAgent(): String =
+        webViewRef?.get()?.settings?.userAgentString.orEmpty()
 
     override suspend fun captureBitmap(): Bitmap? {
         val webView = webViewRef?.get() ?: return null
@@ -163,34 +214,82 @@ class AndroidWebViewNavigator : WebViewNavigator {
         }
     }
 
+    override fun saveWebArchive(outputFile: File, onComplete: (String?) -> Unit) {
+        val webView = webViewRef?.get()
+        if (webView == null) {
+            onComplete(null)
+            return
+        }
+        postOnMain {
+            runCatching {
+                webView.saveWebArchive(outputFile.absolutePath, false) { savedPath ->
+                    onComplete(savedPath)
+                }
+            }.onFailure {
+                onComplete(null)
+            }
+        }
+    }
+
     override fun applySettings(
         settings: BrowserSettings,
+        siteOverride: SiteOverride?,
         desktopOverride: Boolean,
         isAppDark: Boolean,
+        isOnWifi: Boolean,
+        allowFileAccessForLocal: Boolean,
     ) {
         webViewRef?.get()?.let { webView ->
             postOnMain {
+                val effectiveJs = siteOverride?.javaScriptEnabled ?: settings.enableJavaScript
+                val effectiveDesktop = siteOverride?.desktopSite ?: desktopOverride
+                val blockImages = when (settings.imageLoadingPolicy) {
+                    ImageLoadingPolicy.ALWAYS -> false
+                    ImageLoadingPolicy.WIFI_ONLY -> !isOnWifi
+                    ImageLoadingPolicy.NO_IMAGES -> true
+                }
+                val allowDark = !((siteOverride?.disableForceDark) == true) &&
+                    (isAppDark || settings.forceDarkWebContent)
+
                 webView.settings.apply {
-                    javaScriptEnabled = settings.enableJavaScript
+                    javaScriptEnabled = effectiveJs
                     textZoom = settings.textSize.coerceIn(75, 160)
                     useWideViewPort = true
-                    loadWithOverviewMode = desktopOverride
+                    loadWithOverviewMode = effectiveDesktop
+                    setSupportZoom(true)
+                    builtInZoomControls = true
+                    displayZoomControls = false
+                    blockNetworkImage = blockImages
+                    loadsImagesAutomatically = !blockImages
+                    mediaPlaybackRequiresUserGesture = settings.mediaPlaybackRequiresUserGesture
+                    cacheMode = WebSettings.LOAD_DEFAULT
+                    allowFileAccess = allowFileAccessForLocal
+                    setSupportMultipleWindows(true)
+                    javaScriptCanOpenWindowsAutomatically = false
                 }
+
                 val ua = when {
-                    desktopOverride -> BrowserSettings.DESKTOP_FALLBACK_UA
+                    effectiveDesktop -> BrowserSettings.DESKTOP_FALLBACK_UA
                     settings.effectiveUserAgent != null -> settings.effectiveUserAgent
                     else -> Utils.customUserAgent(webView)
                 }
                 if (ua != null && webView.settings.userAgentString != ua) {
                     webView.settings.userAgentString = ua
                 }
+
+                runCatching {
+                    CookieManager.getInstance()
+                        .setAcceptThirdPartyCookies(webView, !settings.blockThirdPartyCookies)
+                }
+
                 if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-                    try {
-                        WebSettingsCompat.setAlgorithmicDarkeningAllowed(
-                            webView.settings,
-                            isAppDark || settings.forceDarkWebContent,
-                        )
-                    } catch (_: Throwable) {
+                    runCatching {
+                        WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, allowDark)
+                    }
+                }
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) {
+                    runCatching {
+                        WebSettingsCompat.setSafeBrowsingEnabled(webView.settings, settings.enableSafeBrowsing)
                     }
                 }
             }

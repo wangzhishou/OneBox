@@ -65,19 +65,19 @@ object WebViewSettings {
     @SuppressLint("SetJavaScriptEnabled")
     fun applyCommonSettings(webView: WebView, context: Context) {
         webView.settings.apply {
-            // 基础设置（所有 WebView 都需要）
+            // 基础设置（安全与现代浏览基线：默认 LOAD_DEFAULT 防读脏缓存，启用双指缩放不显示悬浮按钮）
             javaScriptEnabled = true
             domStorageEnabled = true
-            allowFileAccess = true
+            allowFileAccess = false
             allowContentAccess = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
 
-            // 缓存
-            cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
+            // 缓存（严格遵守 HTTP 缓存头，避免动态网页长期不更新）
+            cacheMode = WebSettings.LOAD_DEFAULT
 
-            // 缩放设置
+            // 缩放设置（允许双指缩放但隐藏原生 +/- 浮标）
             setSupportZoom(true)
-            builtInZoomControls = false
+            builtInZoomControls = true
             displayZoomControls = false
 
             // 文本和字体
@@ -89,21 +89,25 @@ object WebViewSettings {
             // 图片加载
             loadsImagesAutomatically = true
 
-            // 窗口和布局（NORMAL 避免强制单栏触发的整页重排）
-            setSupportMultipleWindows(false)
-            javaScriptCanOpenWindowsAutomatically = true
+            // 窗口和布局（开启多窗口桥接，禁止非用户手势自动弹窗）
+            setSupportMultipleWindows(true)
+            javaScriptCanOpenWindowsAutomatically = false
             layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
             loadWithOverviewMode = false
             useWideViewPort = true
 
-            // 地理位置
+            // 地理位置与媒体
             setGeolocationEnabled(true)
+            mediaPlaybackRequiresUserGesture = true
 
             // 焦点
             setNeedInitialFocus(true)
 
-            // 自定义 UA
+            // 自定义 UA（基于系统默认 UA 仅拼接一次）
             userAgentString = Utils.customUserAgent(webView)
+        }
+        if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.SAFE_BROWSING_ENABLE)) {
+            runCatching { androidx.webkit.WebSettingsCompat.setSafeBrowsingEnabled(webView.settings, true) }
         }
     }
 }

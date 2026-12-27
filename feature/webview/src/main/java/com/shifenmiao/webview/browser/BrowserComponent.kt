@@ -20,17 +20,17 @@
 package com.shifenmiao.webview.browser
 
 import android.content.Context
-import android.content.MutableContextWrapper
 import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
+import android.os.Build
 import android.util.Base64
-import android.view.ViewGroup
+import android.webkit.CookieManager
 import android.webkit.WebView
 import androidx.annotation.MainThread
+import androidx.core.content.FileProvider
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.essenty.instancekeeper.getOrCreate
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
@@ -49,14 +49,14 @@ import com.shifenmiao.interfaces.browser.BrowserTabInfo
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.activity.ActivityCategory
 import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.webview.R
+import com.shifenmiao.webview.resource.WebResourceEngine
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
-import com.shifenmiao.webview.R
-import com.shifenmiao.webview.common.WebViewPool
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.ui.utils.BaseComponent
@@ -66,6 +66,10 @@ import com.wanbaohe.webview.browser.ExternalAppInterceptor
 import com.wanbaohe.webview.browser.ExternalAppRequest
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
 import com.wanbaohe.webview.browser.audio.BrowserStageSound
+import com.wanbaohe.webview.browser.engine.BookmarkHtmlCodec
+import com.wanbaohe.webview.browser.engine.BrowserDownloadManager
+import com.wanbaohe.webview.browser.engine.BrowserScripts
+import com.wanbaohe.webview.browser.engine.BrowserTabWebViewPool
 import com.wanbaohe.webview.browser.reader.BrowserReaderExtractor
 import com.wanbaohe.webview.browser.stage.BrowserStageProtocol
 import com.wanbaohe.webview.browser.stage.BrowserThumbnailStore
@@ -104,6 +108,7 @@ class BrowserComponent @AssistedInject internal constructor(
     private val dataDraftHelper: DataDraftHelper,
     private val shareProvider: ImageShareProvider<Bitmap>,
     val thumbnailStore: BrowserThumbnailStore,
+    val resourceEngine: WebResourceEngine,
     private val storageRegistry: AppStorageRegistry,
     private val activityLogRecorder: ActivityLogRecorder,
     appDatabase: AppDatabase,
@@ -111,11 +116,8 @@ class BrowserComponent @AssistedInject internal constructor(
 ) : BaseComponent(dispatchersHolder, componentContext), BrowserController {
 
     private val navigator: WebViewNavigator = AndroidWebViewNavigator()
-    private val mainHandler = Handler(Looper.getMainLooper())
-
-    /** 当前组件持有的 WebView：离开组合（返回栈/配置变更）时保留，组件销毁时归还热实例池。 */
-    private var ownedWebView: WebView? = null
-    private var webViewHolderToken: Any? = null
+    internal val tabWebViewPool = BrowserTabWebViewPool(applicationContext)
+    internal val downloadManager = BrowserDownloadManager(applicationContext, storageRegistry)
 
     private val stageLazy = lazy { EngineController(BrowserStageProtocol.GAME_ID) }
     val stageController: EngineController
@@ -127,6 +129,9 @@ class BrowserComponent @AssistedInject internal constructor(
     @Volatile
     private var isAppDarkTheme: Boolean = false
 
+    @Volatile
+    private var isWideLayoutCache: Boolean = false
+
     private val itemDao = appDatabase.itemEntityDao()
     private val itemDataDao = appDatabase.itemDataDao()
 
@@ -137,14 +142,28 @@ class BrowserComponent @AssistedInject internal constructor(
     private var isFirstLifecycleStart = true
     private val dismissedExternalSchemesForPage = mutableSetOf<String>()
 
+    /** 防 JS 弹窗轰炸：同页连续弹窗计数器与抑制标记。 */
+    private var jsDialogCountForPage = 0
+    private var suppressJsDialogsForPage = false
+
+    /** 渲染进程崩溃自愈重建版本号（UI 观察它以重新挂载健康 WebView）。 */
+    private val _webViewEpoch = MutableStateFlow(0)
+    val webViewEpoch: StateFlow<Int> = _webViewEpoch.asStateFlow()
+
     private val _state = MutableStateFlow(
         BrowserState(
             tabs = if (hostMode == BrowserHostMode.TAB) repository.loadTabs() else emptyList(),
             history = repository.loadHistory(),
             settings = repository.loadSettings(),
+            siteOverrides = repository.loadSiteOverrides(),
+            customSpeedDials = repository.loadCustomSpeedDials(),
+            downloads = repository.loadDownloads(),
         )
     )
     val state: StateFlow<BrowserState> = _state.asStateFlow()
+
+    val supportsNativeIncognitoProfile: Boolean
+        get() = tabWebViewPool.supportsNativeMultiProfile
 
     init {
         when {
@@ -163,9 +182,9 @@ class BrowserComponent @AssistedInject internal constructor(
         observeBookmarkCategories()
         observeBookmarkChanges()
         automationService.attach(this)
-        // 生命周期 STARTED = 页面重新可见：同步最新历史/设置；从编辑页返回时按最新数据重载收藏
         componentContext.lifecycle.doOnStart {
             setSoundActive(true)
+            tabWebViewPool.resumeActive()
             if (isFirstLifecycleStart) {
                 isFirstLifecycleStart = false
             } else {
@@ -175,17 +194,17 @@ class BrowserComponent @AssistedInject internal constructor(
         }
         componentContext.lifecycle.doOnStop {
             setSoundActive(false)
+            tabWebViewPool.pauseAllIfNeeded()
         }
         componentContext.lifecycle.doOnDestroy {
             automationService.detach()
-            if (_state.value.settings.clearCacheOnExit) {
-                navigator.clearCache()
+            dismissPendingNativeDialogs()
+            val clearOnExit = _state.value.settings.clearCacheOnExit
+            if (clearOnExit) {
+                tabWebViewPool.clearAllBrowserStorage(clearCache = true, clearCookiesAndSiteData = true)
             }
             navigator.detach()
-            val viewToRecycle = ownedWebView
-            ownedWebView = null
-            webViewHolderToken = null
-            WebViewPool.recycleWarm(viewToRecycle)
+            tabWebViewPool.releaseAll(clearCacheOnExit = clearOnExit)
             if (soundLazy.isInitialized()) soundLazy.value.release()
             if (stageLazy.isInitialized()) stageLazy.value.close()
         }
@@ -195,18 +214,42 @@ class BrowserComponent @AssistedInject internal constructor(
     private fun syncSharedBrowserPrefs() {
         val latestSettings = repository.loadSettings()
         val latestHistory = repository.loadHistory()
+        val latestOverrides = repository.loadSiteOverrides()
+        val latestDials = repository.loadCustomSpeedDials()
+        val latestDownloads = repository.loadDownloads()
         setSoundEnabled(latestSettings.enableSoundEffects)
+        tabWebViewPool.updateLimits(isWideLayoutCache, latestSettings.allowBackgroundMediaPlay)
         _state.update { s ->
-            if (s.settings == latestSettings && s.history == latestHistory) s
-            else s.copy(settings = latestSettings, history = latestHistory)
+            s.copy(
+                settings = latestSettings,
+                history = latestHistory,
+                siteOverrides = latestOverrides,
+                customSpeedDials = latestDials,
+                downloads = latestDownloads,
+            )
         }
         applyNavigatorSettings()
     }
 
+    fun syncLayoutWide(isWide: Boolean) {
+        if (isWideLayoutCache == isWide) return
+        isWideLayoutCache = isWide
+        tabWebViewPool.updateLimits(isWide, _state.value.settings.allowBackgroundMediaPlay)
+        applyNavigatorSettings()
+    }
+
+    private fun dismissPendingNativeDialogs() {
+        val s = _state.value
+        s.pendingSslError?.handler?.cancel()
+        s.pendingHttpAuth?.handler?.cancel()
+        s.pendingJsDialog?.result?.cancel()
+        s.pendingJsDialog?.promptResult?.cancel()
+        s.pendingPermission?.geoCallback?.invoke(s.pendingPermission.origin, false, false)
+        s.pendingPermission?.webPermissionRequest?.deny()
+    }
+
     /**
-     * 为 Pad 横屏右侧 AI 助手提取当前网页上下文并拼装带明确指令的提示词。
-     * - 阅读模式已提取过正文时直接复用；
-     * - 普通浏览态自动通过 WebView JS 抓取主正文摘录（最多 1,200 字），确保 AI 能读到真实内容而非空标题+链接。
+     * 为 AI 助手 / 手机端 AI 解读提取当前网页上下文并拼装带明确指令的提示词。
      */
     fun extractPageContextForAi(
         instructionPrefix: String,
@@ -223,7 +266,7 @@ class BrowserComponent @AssistedInject internal constructor(
             ?.mapNotNull { block -> block.text.trim().takeIf { it.isNotEmpty() } }
             ?.take(8)
             ?.joinToString("\n")
-            ?.take(1200)
+            ?.take(1800)
             ?.takeIf { it.isNotBlank() }
 
         fun assemble(snippet: String?): String = buildString {
@@ -245,15 +288,35 @@ class BrowserComponent @AssistedInject internal constructor(
             return
         }
 
-        navigator.evaluateJavascript(PAGE_EXCERPT_SCRIPT) { raw ->
+        navigator.evaluateJavascript(BrowserScripts.EXTRACT_PAGE_TRANSLATE_EXCERPT_SCRIPT) { raw ->
             val extracted = decodeJsStringLiteral(raw)
                 ?.replace(Regex("\\s+"), " ")
                 ?.trim()
-                ?.take(1200)
+                ?.take(1800)
                 ?.takeIf { it.isNotBlank() }
             onReady(assemble(extracted))
         }
     }
+
+    fun extractSelectedText(onReady: (String?) -> Unit) {
+        navigator.evaluateJavascript(BrowserScripts.EXTRACT_SELECTED_TEXT_SCRIPT) { raw ->
+            onReady(decodeJsStringLiteral(raw)?.takeIf { it.isNotBlank() })
+        }
+    }
+
+    fun extractPageSource(onReady: (String) -> Unit) {
+        navigator.evaluateJavascript(BrowserScripts.EXTRACT_PAGE_SOURCE_SCRIPT) { raw ->
+            onReady(decodeJsStringLiteral(raw).orEmpty())
+        }
+    }
+
+    fun getCurrentCookiesSummary(): String {
+        val url = _state.value.currentUrl
+        if (url.isBlank() || (!url.startsWith("http://") && !url.startsWith("https://"))) return ""
+        return runCatching { CookieManager.getInstance().getCookie(url).orEmpty() }.getOrDefault("")
+    }
+
+    fun getActiveUserAgent(): String = navigator.currentUserAgent()
 
     private fun decodeJsStringLiteral(raw: String?): String? {
         if (raw.isNullOrBlank() || raw == "null" || raw == "undefined") return null
@@ -262,15 +325,8 @@ class BrowserComponent @AssistedInject internal constructor(
         }.getOrNull() ?: raw.trim('"')
     }
 
-    /**
-     * 页面重新可见时按最新数据重载收藏。
-     *
-     * 从编辑页返回、或去别的页面转一圈回来时，收藏可能已改过标题/正文/分类；
-     * 本组件常驻返回栈、并不会离场重建，所以在这一刻补齐刷新最稳。
-     */
     private fun onResumed() {
         if (isInitialBookmarkLoaded) {
-            // init 已经载入过：首次可见跳过，避免重复渲染同一份快照
             isInitialBookmarkLoaded = false
             return
         }
@@ -281,10 +337,6 @@ class BrowserComponent @AssistedInject internal constructor(
         openBookmark(itemId = target, asNewTab = false, showSnapshot = true)
     }
 
-    /**
-     * 本地 HTML 文件（file:// / content://）：直接交给 WebView 渲染，
-     * 标题用文件名兜底，避免列表里只显示一串 URI。
-     */
     fun loadLocalFile(uri: Uri, displayName: String? = null) {
         val url = uri.toString()
         val title = displayName?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment.orEmpty()
@@ -292,13 +344,13 @@ class BrowserComponent @AssistedInject internal constructor(
             it.copy(
                 currentTitle = title,
                 viewingBookmark = null,
+                pageError = null,
             )
         }
         updateActiveTabTitle(title)
         loadUrl(url)
     }
 
-    /** 书签与「网址收藏」共用 Room 存储，由 Flow 驱动 state，写操作无需手动刷新。 */
     private fun observeUrlBookmarks() {
         componentScope.launch {
             bookmarkService.observeBookmarks().collect { bookmarks ->
@@ -307,7 +359,6 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 订阅首页「网址」全量目录（云端精选 + 本地网址），供起始页、搜索建议与资料库无缝复用。 */
     private fun observeCatalogSites() {
         componentScope.launch {
             bookmarkService.observeCatalogSites().collect { sites ->
@@ -316,7 +367,6 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 打开首页网址目录中的一条站点：带离线快照时走收藏查看器，否则直接加载网页。 */
     fun openCatalogSite(entry: SiteDirectoryEntry) {
         if (entry.hasSnapshot) {
             openBookmark(itemId = entry.itemId.toInt(), asNewTab = false, showSnapshot = true)
@@ -356,10 +406,6 @@ class BrowserComponent @AssistedInject internal constructor(
 
     // ── 网址收藏查看器 ──────────────────────────────────────────────────
 
-    /**
-     * 打开一条网址收藏：有快照就离线渲染快照（base 用原始网址，相对路径/图片仍按站点解析），
-     * 没有快照则直接加载线上页面。地址栏始终显示原始网址，不暴露 loadDataWithBaseURL 的伪装地址。
-     */
     fun openBookmark(itemId: Int, asNewTab: Boolean = false, showSnapshot: Boolean = true) {
         componentScope.launch(ioDispatcher) {
             val item = itemDao.getItemEntityById(itemId) ?: return@launch
@@ -377,8 +423,6 @@ class BrowserComponent @AssistedInject internal constructor(
             )
 
             _state.update { current ->
-                // 首开时浏览器会给一个空标签占位，直接复用它，
-                // 否则「每看一条收藏多一个标签」，标签数会越滚越大
                 val blankActiveTabId = current.activeTabId?.takeIf { activeId ->
                     current.tabs.any { it.id == activeId && it.url.isBlank() }
                 }
@@ -408,6 +452,7 @@ class BrowserComponent @AssistedInject internal constructor(
                     canGoBack = false,
                     canGoForward = false,
                     viewingBookmark = context,
+                    pageError = null,
                     selectedPage = BrowserState.BrowserPage.Home,
                 )
             }
@@ -423,7 +468,6 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 快照 ⇄ 线上原页 切换（仅当前查看的收藏有快照时可用）。 */
     fun toggleSnapshotView() {
         val context = _state.value.viewingBookmark ?: return
         if (!context.hasSnapshot) return
@@ -434,17 +478,12 @@ class BrowserComponent @AssistedInject internal constructor(
         )
     }
 
-    /** 回到收藏快照（从原页返回离线内容）。 */
     fun showBookmarkSnapshot() {
         val context = _state.value.viewingBookmark ?: return
         if (context.showSnapshot) return
         openBookmark(itemId = context.itemId, asNewTab = false, showSnapshot = true)
     }
 
-    /**
-     * 进入编辑：由页面层提供 [BrowserScreen] 的导航回调时可用。
-     * 这里只负责准备草稿并交回 itemId + draftId，导航实现留在 UI 层。
-     */
     fun requestEditBookmark() {
         val context = _state.value.viewingBookmark ?: return
         val navigate = onEditBookmark ?: return
@@ -457,7 +496,6 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 编辑页保存/删除后广播：正在看这条收藏就重载，保证不显示旧快照。 */
     private fun observeBookmarkChanges() {
         componentScope.launch {
             AppEventBus.bookmarkChangedEvents.collect { event ->
@@ -474,12 +512,31 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     private fun initializeTabs(url: String) {
+        val settings = _state.value.settings
         val currentTabs = _state.value.tabs
         when {
             url.isNotBlank() -> {
                 val tab = BrowserTab(id = uuid(), url = url, title = url, isActive = true)
                 _state.update {
                     it.copy(tabs = listOf(tab), activeTabId = tab.id, currentUrl = url)
+                }
+                persistTabs()
+            }
+            hostMode == BrowserHostMode.TAB && settings.startupMode == StartupMode.CUSTOM_HOME && settings.homeUrl.isNotBlank() -> {
+                val target = normalizeUrl(settings.homeUrl, settings.currentSearchEngine)
+                val tab = BrowserTab(id = uuid(), url = target, title = target.extractDisplayHost(), isActive = true)
+                val kept = currentTabs.filterNot { it.isBlankTab }.map { it.copy(isActive = false) }
+                _state.update {
+                    it.copy(tabs = kept + tab, activeTabId = tab.id, currentUrl = target)
+                }
+                persistTabs()
+            }
+            hostMode == BrowserHostMode.TAB && settings.startupMode == StartupMode.START_PAGE -> {
+                val blank = currentTabs.firstOrNull { it.isBlankTab }?.copy(isActive = true)
+                    ?: BrowserTab(id = uuid(), isActive = true)
+                val others = currentTabs.filter { it.id != blank.id }.map { it.copy(isActive = false) }
+                _state.update {
+                    it.copy(tabs = others + blank, activeTabId = blank.id, currentUrl = "")
                 }
                 persistTabs()
             }
@@ -493,12 +550,25 @@ class BrowserComponent @AssistedInject internal constructor(
             else -> {
                 val active = currentTabs.find { it.isActive }
                 if (active != null) {
-                    _state.update { it.copy(activeTabId = active.id, currentUrl = active.url) }
-                } else if (currentTabs.isNotEmpty()) {
+                    _state.update {
+                        it.copy(
+                            activeTabId = active.id,
+                            currentUrl = active.url,
+                            currentTitle = active.title,
+                            currentFaviconUrl = active.favicon,
+                        )
+                    }
+                } else {
                     val first = currentTabs.first().copy(isActive = true)
                     val rest = currentTabs.drop(1).map { t -> t.copy(isActive = false) }
                     _state.update {
-                        it.copy(tabs = listOf(first) + rest, activeTabId = first.id, currentUrl = first.url)
+                        it.copy(
+                            tabs = listOf(first) + rest,
+                            activeTabId = first.id,
+                            currentUrl = first.url,
+                            currentTitle = first.title,
+                            currentFaviconUrl = first.favicon,
+                        )
                     }
                     persistTabs()
                 }
@@ -506,7 +576,6 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 舞台已初始化时才返回，避免起始页/普通导航把 GL 引擎拉起来。 */
     fun getInitializedStageController(): EngineController? =
         if (stageLazy.isInitialized()) stageLazy.value else null
 
@@ -519,37 +588,35 @@ class BrowserComponent @AssistedInject internal constructor(
         if (soundLazy.isInitialized()) soundLazy.value.setActive(active)
     }
 
-    /** 获取组件持有的 WebView（首次向 [WebViewPool] 借热实例），并绑定到当前 Activity context。 */
-    @MainThread
-    fun obtainOwnedWebView(context: Context, holderToken: Any): WebView {
-        val view = ownedWebView ?: WebViewPool.borrowWarm(context).also { ownedWebView = it }
-        webViewHolderToken = holderToken
-        (view.parent as? ViewGroup)?.removeView(view)
-        (view.context as? MutableContextWrapper)?.baseContext = context
-        return view
-    }
-
     /**
-     * 视图离开组合（返回栈隐藏或配置变更）：解绑 navigator 并把 context 切回 Application 防泄漏，
-     * 保留 WebView 实例供本组件后续重新挂载。过期 holder 的晚到释放直接忽略。
+     * 为当前活跃标签借出/恢复专属 WebView（真多标签 LRU + ProfileStore 真无痕）。
      */
-    fun releaseOwnedWebView(view: WebView, holderToken: Any) {
-        if (webViewHolderToken !== holderToken) return
-        webViewHolderToken = null
-        detachWebView()
-        val detachAction = {
-            (view.parent as? ViewGroup)?.removeView(view)
-            (view.context as? MutableContextWrapper)?.baseContext = applicationContext
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            detachAction()
-        } else {
-            mainHandler.post(detachAction)
-        }
+    @MainThread
+    internal fun acquireWebViewForActiveTab(
+        activityContext: Context,
+        configure: (WebView) -> Unit,
+    ): BrowserTabWebViewPool.AcquireResult {
+        val s = _state.value
+        val tabId = s.activeTabId ?: uuid()
+        tabWebViewPool.updateLimits(isWideLayoutCache, s.settings.allowBackgroundMediaPlay)
+        val result = tabWebViewPool.acquire(
+            activityContext = activityContext,
+            tabId = tabId,
+            isPrivate = s.settings.enablePrivacyMode,
+            configure = configure,
+        )
+        attachWebView(result.webView)
+        onNavigationStateChanged(result.webView.canGoBack(), result.webView.canGoForward())
+        return result
     }
 
-    /** @return 见 [WebViewNavigator.attach] */
-    fun attachWebView(webView: android.webkit.WebView): Boolean {
+    @MainThread
+    fun detachWebViewHosting() {
+        detachWebView()
+        tabWebViewPool.detachAllFromActivityContext()
+    }
+
+    fun attachWebView(webView: WebView): Boolean {
         val consumedPending = navigator.attach(webView)
         applyNavigatorSettings()
         return consumedPending
@@ -565,12 +632,32 @@ class BrowserComponent @AssistedInject internal constructor(
         applyNavigatorSettings()
     }
 
+    private fun isOnWifiNetwork(): Boolean {
+        return runCatching {
+            val cm = applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return true
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+            } else {
+                true
+            }
+        }.getOrDefault(true)
+    }
+
     private fun applyNavigatorSettings() {
         val s = _state.value
+        val effectiveDesktop = s.isDesktopSiteOverride ||
+            (isWideLayoutCache && s.settings.desktopModeOnTablet)
+        val allowFileAccess = s.currentUrl.startsWith("file://", ignoreCase = true)
         navigator.applySettings(
             settings = s.settings,
-            desktopOverride = s.isDesktopSiteOverride,
+            siteOverride = s.currentSiteOverride,
+            desktopOverride = effectiveDesktop,
             isAppDark = isAppDarkTheme,
+            isOnWifi = isOnWifiNetwork(),
+            allowFileAccessForLocal = allowFileAccess,
         )
     }
 
@@ -601,9 +688,10 @@ class BrowserComponent @AssistedInject internal constructor(
 
     override fun loadUrl(url: String) {
         val normalized = normalizeUrl(url, _state.value.settings.currentSearchEngine)
-        // 手动输入/跳转即离开收藏快照语义与阅读模式：底栏恢复浏览器形态
         navigator.clearFindMatches()
         dismissedExternalSchemesForPage.clear()
+        jsDialogCountForPage = 0
+        suppressJsDialogsForPage = false
         _state.update {
             it.copy(
                 currentUrl = normalized,
@@ -615,17 +703,30 @@ class BrowserComponent @AssistedInject internal constructor(
                 readerArticle = null,
                 findInPage = FindInPageState(),
                 pendingExternalAppRequest = null,
+                pageError = null,
+                blockedAdsCount = 0,
+                selectedPage = BrowserState.BrowserPage.Home,
             )
         }
+        applyNavigatorSettings()
         getInitializedStageController()?.let { BrowserStageProtocol.triggerFocusPulse(it, 1f) }
         navigator.loadUrl(normalized)
         updateActiveTabUrl(normalized)
     }
 
     fun goHome() {
+        val settings = _state.value.settings
+        if (settings.startupMode == StartupMode.CUSTOM_HOME && settings.homeUrl.isNotBlank() &&
+            _state.value.currentUrl != normalizeUrl(settings.homeUrl, settings.currentSearchEngine)
+        ) {
+            loadUrl(settings.homeUrl)
+            return
+        }
         captureActiveTabThumbnail()
         navigator.clearFindMatches()
         dismissedExternalSchemesForPage.clear()
+        jsDialogCountForPage = 0
+        suppressJsDialogsForPage = false
         val activeId = _state.value.activeTabId
         _state.update { s ->
             s.copy(
@@ -640,6 +741,8 @@ class BrowserComponent @AssistedInject internal constructor(
                 readerArticle = null,
                 findInPage = FindInPageState(),
                 pendingExternalAppRequest = null,
+                pageError = null,
+                blockedAdsCount = 0,
                 tabs = s.tabs.map { if (it.id == activeId) it.copy(url = "", title = "", favicon = "") else it },
             )
         }
@@ -647,19 +750,314 @@ class BrowserComponent @AssistedInject internal constructor(
         persistTabs()
     }
 
-    override fun goBack() = navigator.goBack()
-    override fun goForward() = navigator.goForward()
-    override fun reload() = navigator.reload()
+    override fun goBack() {
+        _state.update { it.copy(pageError = null) }
+        navigator.goBack()
+    }
+
+    override fun goForward() {
+        _state.update { it.copy(pageError = null) }
+        navigator.goForward()
+    }
+
+    fun goBackOrForward(steps: Int) {
+        _state.update { it.copy(pageError = null) }
+        navigator.goBackOrForward(steps)
+    }
+
+    fun getBackForwardEntries(backward: Boolean): List<BackForwardEntry> =
+        navigator.getBackForwardEntries(backward)
+
+    override fun reload() {
+        _state.update { it.copy(pageError = null, blockedAdsCount = 0) }
+        jsDialogCountForPage = 0
+        suppressJsDialogsForPage = false
+        navigator.reload()
+    }
+
     override fun stopLoading() = navigator.stopLoading()
 
     fun onPageStarted(url: String?) {
         if (!url.isNullOrBlank() && url != _state.value.currentUrl) {
             dismissedExternalSchemesForPage.clear()
+            jsDialogCountForPage = 0
+            suppressJsDialogsForPage = false
         }
-        _state.update { it.copy(isLoading = true, progress = 0f, pendingExternalAppRequest = null) }
+        _state.update {
+            it.copy(
+                isLoading = true,
+                progress = 0f,
+                pendingExternalAppRequest = null,
+                pageError = null,
+                blockedAdsCount = 0,
+            )
+        }
     }
 
-    /** WebView 拦截到非 Web 外部协议时，在页面底部克制提示，绝不静默强跳或落入报错页。 */
+    fun onAdRequestBlocked() {
+        _state.update { it.copy(blockedAdsCount = it.blockedAdsCount + 1) }
+    }
+
+    fun onPageTitleReceived(url: String?, title: String) {
+        _state.update { it.copy(currentTitle = title) }
+        updateActiveTabTitle(title)
+    }
+
+    fun onFaviconResolved(pageUrl: String, faviconUrl: String) {
+        if (_state.value.currentUrl != pageUrl) return
+        val activeId = _state.value.activeTabId
+        _state.update { s ->
+            s.copy(
+                currentFaviconUrl = faviconUrl,
+                tabs = s.tabs.map { if (it.id == activeId) it.copy(favicon = faviconUrl) else it },
+            )
+        }
+        persistTabs()
+    }
+
+    fun onPageError(error: BrowserPageError) {
+        _state.update { it.copy(isLoading = false, progress = 1f, pageError = error) }
+    }
+
+    fun onRenderProcessGone(didCrash: Boolean) {
+        val s = _state.value
+        val activeId = s.activeTabId
+        if (activeId != null) {
+            tabWebViewPool.onRenderProcessGone(activeId, s.settings.enablePrivacyMode)
+        }
+        navigator.detach()
+        _webViewEpoch.update { it + 1 }
+        if (!s.isHomePage && s.currentUrl.isNotBlank()) {
+            navigator.loadUrl(s.currentUrl)
+        }
+        AppToastHost.showToast(applicationContext.getString(R.string.browser_renderer_recovered))
+    }
+
+    fun onSslErrorReceived(prompt: SslErrorPrompt) {
+        _state.value.pendingSslError?.handler?.cancel()
+        _state.update { it.copy(pendingSslError = prompt) }
+    }
+
+    fun resolveSslError(proceed: Boolean) {
+        val current = _state.value.pendingSslError ?: return
+        _state.update { it.copy(pendingSslError = null) }
+        if (proceed) current.handler.proceed() else current.handler.cancel()
+    }
+
+    fun onHttpAuthRequested(prompt: HttpAuthPrompt) {
+        _state.value.pendingHttpAuth?.handler?.cancel()
+        _state.update { it.copy(pendingHttpAuth = prompt) }
+    }
+
+    fun resolveHttpAuth(username: String?, password: String?) {
+        val current = _state.value.pendingHttpAuth ?: return
+        _state.update { it.copy(pendingHttpAuth = null) }
+        if (username != null && password != null) {
+            current.handler.proceed(username, password)
+        } else {
+            current.handler.cancel()
+        }
+    }
+
+    fun onJsDialogRequested(prompt: JsDialogPrompt): Boolean {
+        if (suppressJsDialogsForPage) {
+            prompt.result?.cancel()
+            prompt.promptResult?.cancel()
+            return true
+        }
+        jsDialogCountForPage++
+        _state.value.pendingJsDialog?.let { old ->
+            old.result?.cancel()
+            old.promptResult?.cancel()
+        }
+        _state.update {
+            it.copy(
+                pendingJsDialog = prompt.copy(showSuppressOption = jsDialogCountForPage >= 2)
+            )
+        }
+        return true
+    }
+
+    fun resolveJsDialog(confirm: Boolean, promptInput: String = "", suppressMore: Boolean = false) {
+        val current = _state.value.pendingJsDialog ?: return
+        if (suppressMore) suppressJsDialogsForPage = true
+        _state.update { it.copy(pendingJsDialog = null) }
+        when (current.type) {
+            JsDialogType.PROMPT -> {
+                if (confirm) current.promptResult?.confirm(promptInput) else current.promptResult?.cancel()
+            }
+            else -> {
+                if (confirm) current.result?.confirm() else current.result?.cancel()
+            }
+        }
+    }
+
+    fun onSitePermissionRequested(prompt: SitePermissionPrompt) {
+        _state.update { it.copy(pendingPermission = prompt) }
+    }
+
+    fun resolveSitePermission(allow: Boolean, rememberForSite: Boolean) {
+        val current = _state.value.pendingPermission ?: return
+        _state.update { it.copy(pendingPermission = null) }
+        current.geoCallback?.invoke(current.origin, allow, rememberForSite)
+        current.webPermissionRequest?.let { req ->
+            if (allow) req.grant(req.resources) else req.deny()
+        }
+        if (rememberForSite && current.host.isNotBlank()) {
+            updateSiteOverride(current.host) { prev ->
+                when (current.kind) {
+                    SitePermissionKind.GEOLOCATION -> prev.copy(allowLocation = allow)
+                    SitePermissionKind.CAMERA,
+                    SitePermissionKind.MICROPHONE,
+                    SitePermissionKind.CAMERA_AND_MIC -> prev.copy(allowCameraMic = allow)
+                    SitePermissionKind.PROTECTED_MEDIA -> prev
+                }
+            }
+        }
+    }
+
+    fun onHitTestTarget(target: WebHitTestTarget?) {
+        _state.update { it.copy(hitTestTarget = target) }
+    }
+
+    fun setFullscreenVideo(active: Boolean) {
+        _state.update { it.copy(isFullscreenVideo = active) }
+    }
+
+    fun recordConsoleLog(entry: ConsoleLogEntry) {
+        _state.update { s ->
+            val next = (s.consoleLogs + entry).takeLast(MAX_CONSOLE_LOGS)
+            s.copy(consoleLogs = next)
+        }
+    }
+
+    fun clearConsoleLogs() {
+        _state.update { it.copy(consoleLogs = emptyList()) }
+    }
+
+    // ── 下载与离线归档 ───────────────────────────────────────────────────
+
+    fun enqueueDownload(
+        url: String,
+        userAgent: String?,
+        contentDisposition: String?,
+        mimeType: String?,
+        contentLength: Long,
+    ) {
+        if (url.startsWith("data:", ignoreCase = true)) {
+            saveDataOrBlobDownload(url, contentDisposition, mimeType)
+            return
+        }
+        if (url.startsWith("blob:", ignoreCase = true)) {
+            val guessed = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType)
+            navigator.evaluateJavascript(
+                BrowserScripts.buildBlobFetchScript(url, guessed, mimeType.orEmpty())
+            ) {}
+            return
+        }
+        componentScope.launch(ioDispatcher) {
+            val item = downloadManager.enqueueHttpDownload(
+                url = url,
+                userAgent = userAgent ?: getActiveUserAgent(),
+                contentDisposition = contentDisposition,
+                mimeType = mimeType,
+                contentLength = contentLength,
+            )
+            withContext(uiDispatcher) {
+                if (item != null) {
+                    recordDownloadItem(item)
+                    AppToastHost.showToast(
+                        applicationContext.getString(R.string.browser_download_started, item.fileName)
+                    )
+                } else {
+                    AppToastHost.showToast(applicationContext.getString(R.string.browser_download_failed))
+                }
+            }
+        }
+    }
+
+    fun saveDataOrBlobDownload(dataUri: String, suggestedName: String?, mimeType: String?) {
+        componentScope.launch(ioDispatcher) {
+            val item = downloadManager.saveDataUriToWorkspace(dataUri, suggestedName, mimeType)
+            withContext(uiDispatcher) {
+                if (item != null) {
+                    recordDownloadItem(item)
+                    AppToastHost.showToast(
+                        applicationContext.getString(R.string.browser_download_saved, item.fileName)
+                    )
+                } else {
+                    AppToastHost.showToast(applicationContext.getString(R.string.browser_download_failed))
+                }
+            }
+        }
+    }
+
+    fun removeDownloadItem(id: String) {
+        val next = _state.value.downloads.filterNot { it.id == id }
+        _state.update { it.copy(downloads = next) }
+        repository.saveDownloads(next)
+    }
+
+    fun clearDownloads() {
+        _state.update { it.copy(downloads = emptyList()) }
+        repository.saveDownloads(emptyList())
+    }
+
+    private fun recordDownloadItem(item: BrowserDownloadItem) {
+        val next = (listOf(item) + _state.value.downloads).take(BrowserRepository.DEFAULT_MAX_DOWNLOADS)
+        _state.update { it.copy(downloads = next) }
+        repository.saveDownloads(next)
+    }
+
+    fun saveOfflineMhtmlArchive() {
+        val s = _state.value
+        if (s.isHomePage) return
+        val target = downloadManager.resolveUniqueFile(
+            downloadManager.archivesDir(),
+            "${getExportFileName()}.mht",
+        )
+        navigator.saveWebArchive(target) { savedPath ->
+            if (!savedPath.isNullOrBlank()) {
+                val f = File(savedPath)
+                recordDownloadItem(
+                    BrowserDownloadItem(
+                        id = uuid(),
+                        fileName = f.name,
+                        url = s.currentUrl,
+                        mimeType = "multipart/related",
+                        filePath = f.absolutePath,
+                        sizeBytes = f.length(),
+                        status = DownloadStatus.COMPLETED,
+                    )
+                )
+                playSound(BrowserSoundCue.SHUTTER)
+                AppToastHost.showToast(
+                    applicationContext.getString(R.string.browser_archive_saved, f.name)
+                )
+            } else {
+                AppToastHost.showToast(applicationContext.getString(R.string.browser_download_failed))
+            }
+        }
+    }
+
+    fun fetchWebImageForTool(imageUrl: String, onReady: (Uri?) -> Unit) {
+        componentScope.launch(ioDispatcher) {
+            val file = downloadManager.fetchImageToStaging(imageUrl, getActiveUserAgent())
+            val uri = file?.let { f ->
+                runCatching {
+                    FileProvider.getUriForFile(
+                        applicationContext,
+                        "${applicationContext.packageName}.fileprovider",
+                        f,
+                    )
+                }.getOrElse { Uri.fromFile(f) }
+            }
+            withContext(uiDispatcher) { onReady(uri) }
+        }
+    }
+
+    // ── 外部协议唤端 ────────────────────────────────────────────────────
+
     fun onExternalAppLinkIntercepted(request: ExternalAppRequest) {
         val scheme = request.scheme.lowercase()
         if (scheme in dismissedExternalSchemesForPage) return
@@ -705,13 +1103,13 @@ class BrowserComponent @AssistedInject internal constructor(
                 progress = 1f,
                 currentUrl = url ?: it.currentUrl,
                 currentTitle = title?.takeIf { t -> t.isNotBlank() } ?: it.currentTitle,
-                currentFaviconUrl = url?.toFaviconUrl() ?: it.currentFaviconUrl
+                currentFaviconUrl = it.currentFaviconUrl.ifBlank { url?.toFaviconUrl().orEmpty() },
             )
         }
+        applyNavigatorSettings()
         url?.let { u ->
             if (u.isNotBlank() && u != "about:blank") {
-                updateActiveTabUrl(u, u.toFaviconUrl())
-                // 本地文件 / 收藏快照不进浏览历史：前者是外部文件，后者是收藏自身的离线副本
+                updateActiveTabUrl(u, _state.value.currentFaviconUrl.ifBlank { u.toFaviconUrl() })
                 if (!_state.value.settings.enablePrivacyMode && isWebUrl(u)) {
                     recordHistory(u, title ?: "")
                 }
@@ -730,11 +1128,23 @@ class BrowserComponent @AssistedInject internal constructor(
         _state.update { it.copy(canGoBack = canGoBack, canGoForward = canGoForward) }
     }
 
+    // ── 标签管理（真 LRU 多标签） ───────────────────────────────────────
+
     override fun addTab(url: String, title: String): String {
-        captureActiveTabThumbnail()
-        dismissedExternalSchemesForPage.clear()
-        // 新建空白标签时，若池中已存在空起始页占位，直接复用避免堆出多个无意义的空标签
-        if (url.isBlank()) {
+        return addTabInternal(url = url, title = title, switchToNew = true)
+    }
+
+    fun openInBackgroundTab(url: String, title: String = "") {
+        addTabInternal(url = url, title = title, switchToNew = false)
+        AppToastHost.showToast(applicationContext.getString(R.string.browser_opened_in_background))
+    }
+
+    private fun addTabInternal(url: String, title: String, switchToNew: Boolean): String {
+        if (switchToNew) {
+            captureActiveTabThumbnail()
+            dismissedExternalSchemesForPage.clear()
+        }
+        if (url.isBlank() && switchToNew) {
             val existingBlank = _state.value.tabs.firstOrNull { it.isBlankTab }
             if (existingBlank != null) {
                 _state.update { s ->
@@ -744,14 +1154,16 @@ class BrowserComponent @AssistedInject internal constructor(
                         currentUrl = "",
                         currentTitle = "",
                         currentFaviconUrl = "",
+                        canGoBack = false,
+                        canGoForward = false,
                         isReaderModeActive = false,
                         readerArticle = null,
                         findInPage = FindInPageState(),
                         pendingExternalAppRequest = null,
+                        pageError = null,
                         selectedPage = BrowserState.BrowserPage.Home,
                     )
                 }
-                navigator.loadUrl("about:blank")
                 persistTabs()
                 return existingBlank.id
             }
@@ -760,29 +1172,33 @@ class BrowserComponent @AssistedInject internal constructor(
         val newTab = BrowserTab(
             id = id,
             url = url,
-            title = title.ifEmpty { url },
-            isActive = true
+            title = title.ifEmpty { url.extractDisplayHost().ifBlank { url } },
+            favicon = if (url.isNotBlank()) url.toFaviconUrl() else "",
+            isActive = switchToNew,
         )
         _state.update { s ->
-            s.copy(
-                tabs = s.tabs.map { it.copy(isActive = false) } + newTab,
-                activeTabId = id,
-                currentUrl = url,
-                currentTitle = title,
-                currentFaviconUrl = if (url.isNotBlank()) url.toFaviconUrl() else "",
-                isReaderModeActive = false,
-                readerArticle = null,
-                findInPage = FindInPageState(),
-                pendingExternalAppRequest = null,
-                selectedPage = BrowserState.BrowserPage.Home,
-            )
+            if (switchToNew) {
+                s.copy(
+                    tabs = s.tabs.map { it.copy(isActive = false) } + newTab,
+                    activeTabId = id,
+                    currentUrl = url,
+                    currentTitle = newTab.title,
+                    currentFaviconUrl = newTab.favicon,
+                    canGoBack = false,
+                    canGoForward = false,
+                    isReaderModeActive = false,
+                    readerArticle = null,
+                    findInPage = FindInPageState(),
+                    pendingExternalAppRequest = null,
+                    pageError = null,
+                    blockedAdsCount = 0,
+                    selectedPage = BrowserState.BrowserPage.Home,
+                )
+            } else {
+                s.copy(tabs = s.tabs + newTab)
+            }
         }
         playSound(BrowserSoundCue.TAB_OPEN)
-        if (url.isNotEmpty()) {
-            navigator.loadUrl(url)
-        } else {
-            navigator.loadUrl("about:blank")
-        }
         persistTabs()
         return id
     }
@@ -792,6 +1208,7 @@ class BrowserComponent @AssistedInject internal constructor(
         val index = currentTabs.indexOfFirst { it.id == tabId }
         if (index == -1) return
         val removed = currentTabs.removeAt(index)
+        tabWebViewPool.closeTab(tabId)
         playSound(BrowserSoundCue.TAB_CLOSE)
 
         val wasActive = _state.value.activeTabId == tabId
@@ -805,14 +1222,12 @@ class BrowserComponent @AssistedInject internal constructor(
             newActiveId = fresh.id
             newUrl = ""
             newTitle = ""
-            navigator.loadUrl("about:blank")
         } else if (wasActive) {
             val newIndex = index.coerceAtMost(currentTabs.lastIndex)
             currentTabs[newIndex] = currentTabs[newIndex].copy(isActive = true)
             newActiveId = currentTabs[newIndex].id
             newUrl = currentTabs[newIndex].url
             newTitle = currentTabs[newIndex].title
-            navigator.loadUrl(newUrl.ifEmpty { "about:blank" })
         }
 
         _state.update {
@@ -826,6 +1241,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 isReaderModeActive = false,
                 readerArticle = null,
                 pendingExternalAppRequest = null,
+                pageError = null,
             )
         }
         persistTabs()
@@ -842,12 +1258,10 @@ class BrowserComponent @AssistedInject internal constructor(
                 currentTitle = restored.title,
                 currentFaviconUrl = restored.favicon.ifEmpty { restored.url.toFaviconUrl() },
                 lastClosedTab = null,
+                pageError = null,
             )
         }
         playSound(BrowserSoundCue.TAB_UNDO)
-        if (restored.url.isNotBlank()) {
-            navigator.loadUrl(restored.url)
-        }
         persistTabs()
     }
 
@@ -861,27 +1275,24 @@ class BrowserComponent @AssistedInject internal constructor(
         if (_state.value.activeTabId == tabId) return
         captureActiveTabThumbnail()
         dismissedExternalSchemesForPage.clear()
+        jsDialogCountForPage = 0
+        suppressJsDialogsForPage = false
 
+        val tab = _state.value.tabs.find { it.id == tabId } ?: return
         _state.update { s ->
             s.copy(
                 tabs = s.tabs.map { it.copy(isActive = it.id == tabId) },
                 activeTabId = tabId,
+                currentUrl = tab.url,
+                currentTitle = tab.title,
+                currentFaviconUrl = tab.favicon.ifEmpty { tab.url.toFaviconUrl() },
                 isReaderModeActive = false,
                 readerArticle = null,
                 findInPage = FindInPageState(),
                 pendingExternalAppRequest = null,
+                pageError = null,
+                blockedAdsCount = 0,
             )
-        }
-        val tab = _state.value.tabs.find { it.id == tabId }
-        tab?.let {
-            _state.update { s ->
-                s.copy(
-                    currentUrl = it.url,
-                    currentTitle = it.title,
-                    currentFaviconUrl = it.favicon.ifEmpty { it.url.toFaviconUrl() },
-                )
-            }
-            navigator.loadUrl(it.url.ifEmpty { "about:blank" })
         }
         playSound(BrowserSoundCue.TAB_TICK)
         persistTabs()
@@ -898,6 +1309,7 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     fun closeAllTabs() {
+        _state.value.tabs.forEach { tabWebViewPool.closeTab(it.id) }
         val defaultTab = BrowserTab(id = uuid(), isActive = true)
         thumbnailStore.retainOnly(setOf(defaultTab.id))
         playSound(BrowserSoundCue.TAB_CLOSE)
@@ -914,12 +1326,14 @@ class BrowserComponent @AssistedInject internal constructor(
                 isReaderModeActive = false,
                 readerArticle = null,
                 pendingExternalAppRequest = null,
+                pageError = null,
                 thumbnailRevision = thumbnailStore.revision,
             )
         }
-        navigator.loadUrl("about:blank")
         persistTabs()
     }
+
+    // ── 阅读模式 / 查找 / 快捷切换 ───────────────────────────────────────
 
     fun toggleReaderMode() {
         val s = _state.value
@@ -1002,6 +1416,9 @@ class BrowserComponent @AssistedInject internal constructor(
         val s = _state.value.settings
         val next = !s.enablePrivacyMode
         playSound(BrowserSoundCue.PRIVACY_TOGGLE)
+        if (!next) {
+            tabWebViewPool.destroyPrivateSession()
+        }
         updateSettings(s.copy(enablePrivacyMode = next))
     }
 
@@ -1025,6 +1442,97 @@ class BrowserComponent @AssistedInject internal constructor(
     fun setPadSidebarOpen(open: Boolean) {
         _state.update { it.copy(isPadSidebarOpen = open) }
     }
+
+    // ── 单站设置与数据清理 ──────────────────────────────────────────────
+
+    fun updateSiteOverride(host: String, transform: (SiteOverride) -> SiteOverride) {
+        val key = host.lowercase().trim()
+        if (key.isBlank()) return
+        val currentMap = _state.value.siteOverrides.toMutableMap()
+        val updated = transform(currentMap[key] ?: SiteOverride(host = key))
+        if (updated.isEmpty) currentMap.remove(key) else currentMap[key] = updated
+        _state.update { it.copy(siteOverrides = currentMap) }
+        repository.saveSiteOverrides(currentMap)
+        applyNavigatorSettings()
+    }
+
+    fun clearCurrentSiteData() {
+        val s = _state.value
+        val host = s.currentHost
+        if (host.isBlank()) return
+        tabWebViewPool.clearSiteDataForHost(host, s.currentUrl)
+        AppToastHost.showToast(applicationContext.getString(R.string.browser_site_data_cleared, host))
+    }
+
+    fun clearBrowsingData(options: ClearDataOptions) {
+        if (options.history) clearHistory()
+        if (options.cache || options.cookiesAndSiteData) {
+            tabWebViewPool.clearAllBrowserStorage(
+                clearCache = options.cache,
+                clearCookiesAndSiteData = options.cookiesAndSiteData,
+            )
+            if (options.cache) navigator.clearCache()
+        }
+        if (options.sitePermissions) {
+            val cleaned = _state.value.siteOverrides.mapValues { (_, ov) ->
+                ov.copy(allowLocation = null, allowCameraMic = null)
+            }.filterValues { !it.isEmpty }
+            _state.update { it.copy(siteOverrides = cleaned) }
+            repository.saveSiteOverrides(cleaned)
+        }
+        AppToastHost.showToast(applicationContext.getString(R.string.browser_data_cleared_done))
+    }
+
+    // ── 自定义搜索引擎 & 起始页九宫格 ───────────────────────────────────
+
+    fun addCustomSearchEngine(name: String, searchUrlTemplate: String) {
+        val cleanName = name.trim()
+        val cleanUrl = searchUrlTemplate.trim()
+        if (cleanName.isBlank() || cleanUrl.isBlank()) return
+        val normalizedTemplate = if (cleanUrl.contains("://")) cleanUrl else "https://$cleanUrl"
+        val home = runCatching {
+            val parsed = java.net.URL(normalizedTemplate)
+            "${parsed.protocol}://${parsed.host}"
+        }.getOrDefault(normalizedTemplate)
+        val entry = SearchEngine(cleanName, normalizedTemplate, home, isCustom = true)
+        val s = _state.value.settings
+        val list = s.customSearchEngines.filterNot { it.name.equals(cleanName, ignoreCase = true) } + entry
+        updateSettings(s.copy(customSearchEngines = list, searchEngineName = cleanName))
+    }
+
+    fun removeCustomSearchEngine(name: String) {
+        val s = _state.value.settings
+        val list = s.customSearchEngines.filterNot { it.name == name }
+        val nextSelected = if (s.searchEngineName == name) SearchEngine.GOOGLE.name else s.searchEngineName
+        updateSettings(s.copy(customSearchEngines = list, searchEngineName = nextSelected))
+    }
+
+    fun saveCustomSpeedDials(items: List<CustomSpeedDialItem>?) {
+        _state.update { it.copy(customSpeedDials = items) }
+        repository.saveCustomSpeedDials(items)
+    }
+
+    fun pinCurrentPageToHome(defaultLocaleSites: List<CustomSpeedDialItem>) {
+        val s = _state.value
+        if (s.isHomePage || s.currentUrl.isBlank()) return
+        val base = (s.customSpeedDials ?: defaultLocaleSites).toMutableList()
+        if (base.any { it.url.canonicalHistoryKey() == s.currentUrl.canonicalHistoryKey() }) {
+            AppToastHost.showToast(applicationContext.getString(R.string.browser_already_pinned))
+            return
+        }
+        base.add(
+            CustomSpeedDialItem(
+                id = uuid(),
+                title = s.currentTitle.ifBlank { s.currentUrl.extractDisplayHost() },
+                url = s.currentUrl,
+                faviconUrl = s.currentFaviconUrl.ifBlank { s.currentUrl.toFaviconUrl() },
+            )
+        )
+        saveCustomSpeedDials(base)
+        AppToastHost.showToast(applicationContext.getString(R.string.browser_pinned_to_home))
+    }
+
+    // ── 书签 CRUD & HTML 导入导出 ───────────────────────────────────────
 
     fun toggleBookmark() {
         val url = _state.value.currentUrl
@@ -1080,6 +1588,47 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
+    fun exportBookmarksHtml(targetUri: Uri) {
+        val s = _state.value
+        val uncategorized = applicationContext.getString(R.string.browser_uncategorized)
+        componentScope.launch(ioDispatcher) {
+            val html = BookmarkHtmlCodec.exportToHtml(s.bookmarks, s.bookmarkFolders, uncategorized)
+            val result = fileController.writeBytes(targetUri.toString()) {
+                it.writeBytes(html.toByteArray(Charsets.UTF_8))
+            }
+            withContext(uiDispatcher) {
+                if (result is SaveResult.Success) {
+                    AppToastHost.showToast(
+                        applicationContext.getString(R.string.browser_bookmarks_exported, s.bookmarks.size)
+                    )
+                } else {
+                    AppToastHost.showToast(applicationContext.getString(R.string.browser_download_failed))
+                }
+            }
+        }
+    }
+
+    fun importBookmarksHtml(sourceUri: Uri) {
+        componentScope.launch(ioDispatcher) {
+            val raw = runCatching {
+                applicationContext.contentResolver.openInputStream(sourceUri)?.bufferedReader()?.use { it.readText() }
+            }.getOrNull().orEmpty()
+            val imported = BookmarkHtmlCodec.importFromHtml(raw)
+            var count = 0
+            imported.forEach { entry ->
+                if (bookmarkService.findByUrl(entry.url) == null) {
+                    bookmarkService.saveBookmark(url = entry.url, title = entry.title)
+                    count++
+                }
+            }
+            withContext(uiDispatcher) {
+                AppToastHost.showToast(
+                    applicationContext.getString(R.string.browser_bookmarks_imported, count)
+                )
+            }
+        }
+    }
+
     fun clearHistory() {
         repository.clearHistory()
         _state.update { it.copy(history = emptyList()) }
@@ -1091,16 +1640,30 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     fun updateSettings(newSettings: BrowserSettings) {
+        val prev = _state.value.settings
         _state.update { it.copy(settings = newSettings) }
         repository.saveSettings(newSettings)
         setSoundEnabled(newSettings.enableSoundEffects)
+        tabWebViewPool.updateLimits(isWideLayoutCache, newSettings.allowBackgroundMediaPlay)
         applyNavigatorSettings()
+        if (prev.forceEnableZoom != newSettings.forceEnableZoom ||
+            prev.unlockCopyPaste != newSettings.unlockCopyPaste ||
+            prev.desktopModeOnTablet != newSettings.desktopModeOnTablet ||
+            prev.userAgentPresetId != newSettings.userAgentPresetId ||
+            prev.customUserAgent != newSettings.customUserAgent ||
+            prev.enableJavaScript != newSettings.enableJavaScript ||
+            prev.imageLoadingPolicy != newSettings.imageLoadingPolicy
+        ) {
+            if (!_state.value.isHomePage) {
+                navigator.reload()
+            }
+        }
     }
 
-    fun exportPdf(context: android.content.Context) {
+    fun exportPdf(context: Context) {
         val jobName = getExportFileName()
         val printAdapter = navigator.createPrintDocumentAdapter(jobName) ?: return
-        val printManager = context.getSystemService(android.content.Context.PRINT_SERVICE)
+        val printManager = context.getSystemService(Context.PRINT_SERVICE)
             as? android.print.PrintManager ?: return
         printManager.print(
             jobName,
@@ -1113,10 +1676,6 @@ class BrowserComponent @AssistedInject internal constructor(
         )
     }
 
-    /**
-     * 分享当前页面：整页截图走系统分享（与旧预览页的分享能力对齐）。
-     * WebView 尚未就绪时给出提示而不是静默失败。
-     */
     fun sharePage() {
         componentScope.launch {
             val bitmap = navigator.captureBitmap()
@@ -1186,20 +1745,22 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     fun clearCache() {
+        tabWebViewPool.clearAllBrowserStorage(clearCache = true, clearCookiesAndSiteData = true)
         navigator.clearCache()
     }
 
     fun clearAllData() {
+        tabWebViewPool.clearAllBrowserStorage(clearCache = true, clearCookiesAndSiteData = true)
         navigator.clearCache()
         repository.clearAll()
         val defaultTab = BrowserTab(id = uuid(), isActive = true)
-        // 书签已迁入 Room 网址收藏体系，不属于浏览器私有数据，清浏览数据不动它
         _state.update {
             it.copy(
                 tabs = listOf(defaultTab),
                 activeTabId = defaultTab.id,
                 history = emptyList(),
                 settings = BrowserSettings(),
+                siteOverrides = emptyMap(),
                 currentUrl = "",
                 currentTitle = "",
                 currentFaviconUrl = "",
@@ -1238,14 +1799,13 @@ class BrowserComponent @AssistedInject internal constructor(
             id = uuid(),
             url = url,
             title = title.ifEmpty { url },
-            favicon = url.toFaviconUrl()
+            favicon = _state.value.currentFaviconUrl.ifBlank { url.toFaviconUrl() }
         )
         repository.addHistory(item)
         _state.update { it.copy(history = repository.loadHistory()) }
     }
 
     private fun persistTabs() {
-        // 仅常驻浏览器 Tab 持久化多标签会话；独立推入（外部链接/书签快照）隔离为内存会话，避免覆写常驻标签。
         if (hostMode == BrowserHostMode.TAB) {
             repository.saveTabs(_state.value.tabs)
         }
@@ -1279,7 +1839,7 @@ class BrowserComponent @AssistedInject internal constructor(
         return withContext(defaultDispatcher) {
             runCatching {
                 val stream = ByteArrayOutputStream()
-                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
                 Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
             }.getOrNull()
         }
@@ -1402,19 +1962,8 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
-    private fun resolveUniqueExportFile(dir: File, fileName: String): File {
-        var candidate = File(dir, fileName)
-        if (!candidate.exists()) return candidate
-        val dot = fileName.lastIndexOf('.')
-        val stem = if (dot > 0) fileName.substring(0, dot) else fileName
-        val ext = if (dot > 0) fileName.substring(dot) else ""
-        var index = 1
-        while (candidate.exists()) {
-            candidate = File(dir, "${stem}_$index$ext")
-            index++
-        }
-        return candidate
-    }
+    private fun resolveUniqueExportFile(dir: File, fileName: String): File =
+        downloadManager.resolveUniqueFile(dir, fileName)
 
     private suspend fun recordBrowserExportLog(
         format: BrowserExportFormat,
@@ -1460,11 +2009,8 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     companion object {
-        /** 无 url 的纯快照收藏展示用的伪地址（仅用于列表/标签标题，不参与网络请求）。 */
         const val SNAPSHOT_URL_PREFIX = "onebox:snapshot/"
-
-        private const val PAGE_EXCERPT_SCRIPT =
-            "(function(){try{var el=document.querySelector('article,main,[role=\"main\"]')||document.body;return el&&el.innerText?el.innerText.slice(0,1800):'';}catch(e){return '';}})()"
+        private const val MAX_CONSOLE_LOGS = 200
 
         fun isWebUrl(url: String): Boolean =
             url.startsWith("http://") || url.startsWith("https://")

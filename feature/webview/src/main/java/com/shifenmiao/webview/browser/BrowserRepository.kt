@@ -37,6 +37,16 @@ interface BrowserRepository {
     fun loadSettings(): BrowserSettings
     fun saveSettings(settings: BrowserSettings)
 
+    fun loadSiteOverrides(): Map<String, SiteOverride>
+    fun saveSiteOverrides(overrides: Map<String, SiteOverride>)
+    fun clearSiteOverrides()
+
+    fun loadCustomSpeedDials(): List<CustomSpeedDialItem>?
+    fun saveCustomSpeedDials(items: List<CustomSpeedDialItem>?)
+
+    fun loadDownloads(): List<BrowserDownloadItem>
+    fun saveDownloads(items: List<BrowserDownloadItem>)
+
     /** 书签迁移标记：旧 MMKV 书签是否已迁入 Room 网址收藏。 */
     fun isBookmarkMigrationDone(): Boolean
     fun markBookmarkMigrationDone()
@@ -45,5 +55,6 @@ interface BrowserRepository {
 
     companion object {
         const val DEFAULT_MAX_HISTORY = 500
+        const val DEFAULT_MAX_DOWNLOADS = 100
     }
 }

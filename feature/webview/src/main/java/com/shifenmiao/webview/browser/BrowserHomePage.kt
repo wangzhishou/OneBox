@@ -19,7 +19,9 @@
 
 package com.shifenmiao.webview.browser
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -75,15 +77,19 @@ import com.shifenmiao.interfaces.bookmark.SiteDirectoryEntry
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
+import com.wanbaohe.webview.browser.ui.BrowserSpeedDialEditDialog
 import com.wanbaohe.webview.browser.ui.SiteMonogramBadge
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -97,6 +103,8 @@ fun BrowserHomePage(
     isTabHost: Boolean = false,
     onSearchActivate: () -> Unit,
     onCycleSearchEngine: () -> Unit,
+    onOpenQrScanner: () -> Unit = {},
+    onSaveSpeedDials: (List<CustomSpeedDialItem>?) -> Unit = {},
     onSiteClick: (String) -> Unit,
     onCatalogSiteClick: (SiteDirectoryEntry) -> Unit = { if (it.url.isNotBlank()) onSiteClick(it.url) },
     onOpenBookmarks: (initialSegment: Int) -> Unit,
@@ -107,7 +115,14 @@ fun BrowserHomePage(
 ) {
     val configuration = LocalConfiguration.current
     val locale = ConfigurationCompat.getLocales(configuration)[0] ?: Locale.getDefault()
-    val presetSites = remember(locale) { BrowserPresetSites.forLocale(locale) }
+    val defaultSpeedDials = remember(locale) {
+        BrowserPresetSites.forLocale(locale).mapIndexed { idx, s ->
+            CustomSpeedDialItem(id = "preset_$idx", title = s.title, url = s.url, faviconUrl = s.faviconUrl)
+        }
+    }
+    val speedDials = state.customSpeedDials ?: defaultSpeedDials
+    var editingDial by remember { mutableStateOf<CustomSpeedDialItem?>(null) }
+    var showAddDial by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val pagePad = AppTheme.dimens.pageHorizontal
@@ -272,6 +287,22 @@ fun BrowserHomePage(
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
+                        GlassIconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onPlaySound(BrowserSoundCue.TAP)
+                                onOpenQrScanner()
+                            },
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineQrScanner,
+                                contentDescription = stringResource(R.string.browser_scan_qr),
+                                modifier = Modifier.size(18.dp),
+                                tint = scheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
                         GlassSurface(
                             modifier = Modifier
                                 .clip(ThemeCorners(50))
@@ -297,31 +328,46 @@ fun BrowserHomePage(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // 常用网站无框浮岛矩阵（等权分块排布，彻底避免 FlexBox 像素取整导致的 7+1 落单）
+                // 常用网站无框浮岛矩阵（支持长按编辑/删除与自由添加自定义站点）
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val cols = if (maxWidth >= 640.dp) 8 else 4
                     val gap = 12.dp
+                    val displayItems: List<CustomSpeedDialItem?> = speedDials + null
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
-                        presetSites.chunked(cols).forEachIndexed { rowIdx, rowSites ->
+                        displayItems.chunked(cols).forEachIndexed { rowIdx, rowSites ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(gap),
                             ) {
                                 rowSites.forEachIndexed { colIdx, site ->
-                                    QuickDialTile(
-                                        site = site,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onPlaySound(BrowserSoundCue.TAP)
-                                            val nx = (colIdx + 0.5f) / cols.toFloat()
-                                            onStageTapRipple(nx, 0.42f - rowIdx * 0.08f)
-                                            onSiteClick(site.url)
-                                        },
-                                    )
+                                    if (site != null) {
+                                        QuickDialTile(
+                                            site = site,
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                onPlaySound(BrowserSoundCue.TAP)
+                                                val nx = (colIdx + 0.5f) / cols.toFloat()
+                                                onStageTapRipple(nx, 0.42f - rowIdx * 0.08f)
+                                                onSiteClick(site.url)
+                                            },
+                                            onLongClick = {
+                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                editingDial = site
+                                            },
+                                        )
+                                    } else {
+                                        AddQuickDialTile(
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                showAddDial = true
+                                            },
+                                        )
+                                    }
                                 }
                                 repeat(cols - rowSites.size) {
                                     Spacer(modifier = Modifier.weight(1f))
@@ -374,20 +420,44 @@ fun BrowserHomePage(
                 }
             }
         }
+
+        if (showAddDial || editingDial != null) {
+            BrowserSpeedDialEditDialog(
+                initialItem = editingDial,
+                onSave = { updated ->
+                    val currentList = speedDials.toMutableList()
+                    val existingIdx = currentList.indexOfFirst { it.id == updated.id }
+                    if (existingIdx >= 0) currentList[existingIdx] = updated else currentList.add(updated)
+                    onSaveSpeedDials(currentList)
+                },
+                onDelete = editingDial?.let { target ->
+                    {
+                        val next = speedDials.filterNot { it.id == target.id }
+                        onSaveSpeedDials(next)
+                    }
+                },
+                onDismiss = {
+                    showAddDial = false
+                    editingDial = null
+                },
+            )
+        }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QuickDialTile(
-    site: PresetSite,
+    site: CustomSpeedDialItem,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(ThemeCorners(18.dp))
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 6.dp, horizontal = 4.dp),
     ) {
         SiteMonogramBadge(
@@ -404,6 +474,47 @@ private fun QuickDialTile(
             text = site.title,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun AddQuickDialTile(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(ThemeCorners(18.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp, horizontal = 4.dp),
+    ) {
+        GlassSurface(
+            modifier = Modifier.size(52.dp),
+            shape = ThemeCorners(16.dp),
+            style = GlassStyle.Thin,
+            color = scheme.surfaceContainer,
+            borderWidth = 0.dp,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Outlined.LineAddCircleOutline,
+                    contentDescription = stringResource(R.string.browser_speed_dial_add),
+                    modifier = Modifier.size(22.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.browser_speed_dial_add_short),
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
