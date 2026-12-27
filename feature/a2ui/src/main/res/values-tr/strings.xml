@@ -34,7 +34,7 @@
     <string name="a2wb_progress">Gönderilen ileti: %1$d / %2$d</string>
     <string name="a2wb_no_surface">Etkin yüzey yok. Kaynağı çalıştırın veya adım adım ilerleyin.</string>
     <string name="a2wb_storage_error">Yerel geçmiş okunamadı veya kaydedilemedi.</string>
-    <string name="a2wb_input_error">Kaynak işlenemedi. JSON'u kontrol edin veya boyutunu küçültün.</string>
+    <string name="a2wb_input_error">Kaynak işlenemedi. JSON\'u kontrol edin veya boyutunu küçültün.</string>
     <string name="a2wb_form">Etkileşimli form</string>
     <string name="a2wb_layout">Düzenler ve katmanlar</string>
     <string name="a2wb_media">Çevrimdışı medya</string>

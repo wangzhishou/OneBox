@@ -27,9 +27,9 @@
     <string name="compare_slot_a">Görsel A (Referans)</string>
     <string name="compare_slot_b">Görsel B (Karşılaştırma)</string>
     <string name="compare_slot_hint">Seçmek için dokunun</string>
-    <string name="compare_pick_pair">2'sini birden seç</string>
-    <string name="compare_replace_a">A'yı değiştir</string>
-    <string name="compare_replace_b">B'yi değiştir</string>
+    <string name="compare_pick_pair">2\'sini birden seç</string>
+    <string name="compare_replace_a">A\'yı değiştir</string>
+    <string name="compare_replace_b">B\'yi değiştir</string>
     <string name="compare_auto_align">Otomatik hizala</string>
     <string name="compare_aligning">Hizalanıyor…</string>
     <string name="compare_aligned">Hizalandı</string>
