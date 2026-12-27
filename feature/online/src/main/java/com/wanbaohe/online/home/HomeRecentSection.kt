@@ -16,39 +16,61 @@
 
 package com.wanbaohe.online.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 
-/** 「最近常用」分组标题：与分类分组共用同一 Header 与收起/展开交互，右侧箭头直达最近访问页。 */
+/** 「最近常用」分组标题：不可折叠，整行点击（含右侧箭头）跳转「最近访问」页。 */
 @Composable
 internal fun HomeRecentSectionHeader(
-    expanded: Boolean,
-    onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     topPadding: Dp = 16.dp,
 ) {
     val navigate = LocalOnNavigate.current
-    HomeSectionHeader(
+    val action = stringResource(CoreR.string.recent_activity_title)
+    OneBoxSectionHeader(
         title = stringResource(CoreR.string.home_recent_ribbon_title),
-        expanded = expanded,
-        modifier = modifier,
-        onToggle = onToggle,
-        topPadding = topPadding,
-        onMoreClick = { navigate(Screen.RecentActivity()) },
+        titleColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier
+            .padding(top = topPadding)
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClickLabel = action, onClick = { navigate(Screen.RecentActivity()) })
+            .semantics { heading() },
+        trailing = {
+            Icon(
+                Icons.Outlined.LineKeyboardArrowRight,
+                contentDescription = action,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
     )
 }
 

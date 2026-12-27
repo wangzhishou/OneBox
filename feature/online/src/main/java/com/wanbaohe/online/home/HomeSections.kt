@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,7 +69,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLaunchEntry
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
@@ -304,59 +302,51 @@ internal fun HomeSectionGrid(
                     contentPadding = itemGridContentPadding(),
                 ) {
                     if (hasRecent) {
-                        val recentKey = "home_recent"
-                        val recentExpanded = recentKey !in collapsed
                         item(
                             key = "home_section_recent_header_${listType.id}",
                             contentType = "section",
                             span = { GridItemSpan(maxLineSpan) },
                         ) {
                             HomeRecentSectionHeader(
-                                expanded = recentExpanded,
                                 modifier = catalogItemAnimation(),
                                 topPadding = 0.dp,
-                                onToggle = {
-                                    collapsed = if (recentExpanded) collapsed + recentKey else collapsed - recentKey
-                                },
                             )
                         }
-                        if (recentExpanded) {
-                            when (paneStyle) {
-                                ItemListStyle.Capsule -> item(
-                                    key = "home_recent_capsule_${listType.id}",
-                                    contentType = "home_recent_capsule",
-                                    span = { GridItemSpan(maxLineSpan) },
-                                ) {
-                                    Box(modifier = catalogItemAnimation()) {
-                                        CompactItemGroup(count = recentItems.size) { index, _ ->
-                                            content(index, recentItems[index], Modifier)
-                                        }
+                        when (paneStyle) {
+                            ItemListStyle.Capsule -> item(
+                                key = "home_recent_capsule_${listType.id}",
+                                contentType = "home_recent_capsule",
+                                span = { GridItemSpan(maxLineSpan) },
+                            ) {
+                                Box(modifier = catalogItemAnimation()) {
+                                    CompactItemGroup(count = recentItems.size) { index, _ ->
+                                        content(index, recentItems[index], Modifier)
                                     }
                                 }
-                                ItemListStyle.Columns -> item(
-                                    key = "home_recent_columns_${listType.id}",
-                                    contentType = "home_recent_columns",
-                                    span = { GridItemSpan(maxLineSpan) },
-                                ) {
-                                    Box(modifier = catalogItemAnimation()) {
-                                        HomeHorizontalCardsRow(
-                                            items = recentItems,
-                                            cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
-                                            content = content,
-                                        )
-                                    }
+                            }
+                            ItemListStyle.Columns -> item(
+                                key = "home_recent_columns_${listType.id}",
+                                contentType = "home_recent_columns",
+                                span = { GridItemSpan(maxLineSpan) },
+                            ) {
+                                Box(modifier = catalogItemAnimation()) {
+                                    HomeHorizontalCardsRow(
+                                        items = recentItems,
+                                        cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
+                                        content = content,
+                                    )
                                 }
-                                ItemListStyle.Grid -> items(
-                                    count = recentItems.size,
-                                    key = { "home_recent_item_${recentItems[it].item.id}" },
-                                    contentType = { "home_recent_grid_item" },
-                                ) { index ->
-                                    Box(
-                                        modifier = catalogItemAnimation()
-                                            .padding(top = if (index < columns) 0.dp else gap),
-                                    ) {
-                                        content(index, recentItems[index], Modifier.fillMaxWidth())
-                                    }
+                            }
+                            ItemListStyle.Grid -> items(
+                                count = recentItems.size,
+                                key = { "home_recent_item_${recentItems[it].item.id}" },
+                                contentType = { "home_recent_grid_item" },
+                            ) { index ->
+                                Box(
+                                    modifier = catalogItemAnimation()
+                                        .padding(top = if (index < columns) 0.dp else gap),
+                                ) {
+                                    content(index, recentItems[index], Modifier.fillMaxWidth())
                                 }
                             }
                         }
@@ -438,11 +428,9 @@ private fun findAnchorIndex(
         val recentHeaderKey = "home_section_recent_header_${listType.id}"
         if (anchorKey == recentHeaderKey) return idx
         idx++
-        if ("home_recent" !in collapsed) {
-            idx += when (style) {
-                ItemListStyle.Capsule, ItemListStyle.Columns -> 1
-                ItemListStyle.Grid -> recentCount
-            }
+        idx += when (style) {
+            ItemListStyle.Capsule, ItemListStyle.Columns -> 1
+            ItemListStyle.Grid -> recentCount
         }
     }
     val batch = if (style == ItemListStyle.Capsule) 24 else 1
@@ -653,7 +641,6 @@ internal fun HomeSectionHeader(
     modifier: Modifier,
     onToggle: () -> Unit,
     topPadding: Dp = 16.dp,
-    onMoreClick: (() -> Unit)? = null,
 ) {
     val rotation = animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
@@ -682,19 +669,6 @@ internal fun HomeSectionHeader(
                 modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = rotation.value },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (onMoreClick != null) {
-                IconButton(
-                    onClick = onMoreClick,
-                    modifier = Modifier.size(36.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.LineKeyboardArrowRight,
-                        contentDescription = stringResource(R.string.recent_activity_title),
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
         }
     }
 }
