@@ -100,10 +100,21 @@ internal object ExternalAppInterceptor {
         "com.xingin.xhs" to "小红书",
     )
 
+    private val systemCommunicationSchemes = setOf(
+        "tel",
+        "mailto",
+        "sms",
+        "smsto",
+        "geo",
+    )
+
     fun isWebHandledScheme(uri: Uri): Boolean {
         val scheme = uri.scheme?.lowercase() ?: return true
         return scheme in webHandledSchemes
     }
+
+    fun isSystemCommunicationScheme(scheme: String): Boolean =
+        scheme.lowercase() in systemCommunicationSchemes
 
     fun inspect(context: Context, uri: Uri): ExternalAppRequest? {
         val scheme = uri.scheme?.lowercase() ?: return null

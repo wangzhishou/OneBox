@@ -62,15 +62,20 @@ import com.shifenmiao.common.components.category.ManageableItem
 import com.shifenmiao.model.Source
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
+import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUpload
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -109,6 +114,15 @@ fun BrowserBookmarksPage(
     val filterQuery = filterState.text.toString().trim().lowercase()
     val pagePad = if (compactSidebar) 12.dp else AppTheme.dimens.pageHorizontal
 
+    val exportBookmarksLauncher = rememberFileCreator(
+        mimeType = MimeType.Single("text/html"),
+        onSuccess = { uri -> component.exportBookmarksHtml(uri) },
+    )
+    val importBookmarksLauncher = rememberFilePicker(
+        mimeType = MimeType.All,
+        onSuccess = { uri: android.net.Uri -> component.importBookmarksHtml(uri) },
+    )
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -141,16 +155,45 @@ fun BrowserBookmarksPage(
                         color = scheme.onSurface,
                     )
                     if (selectedSegment == 0) {
-                        GlassIconButton(
-                            onClick = { showFolderManager = true },
-                            modifier = Modifier.size(44.dp),
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.LineFolder,
-                                contentDescription = stringResource(R.string.browser_manage_categories),
-                                modifier = Modifier.size(20.dp),
-                                tint = scheme.onSurfaceVariant,
-                            )
+                            GlassIconButton(
+                                onClick = { importBookmarksLauncher.pickFile() },
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineUpload,
+                                    contentDescription = stringResource(R.string.browser_import_bookmarks),
+                                    modifier = Modifier.size(19.dp),
+                                    tint = scheme.onSurfaceVariant,
+                                )
+                            }
+                            if (state.bookmarks.isNotEmpty()) {
+                                GlassIconButton(
+                                    onClick = { exportBookmarksLauncher.make("onebox_bookmarks.html") },
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineDownload,
+                                        contentDescription = stringResource(R.string.browser_export_bookmarks),
+                                        modifier = Modifier.size(19.dp),
+                                        tint = scheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            GlassIconButton(
+                                onClick = { showFolderManager = true },
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineFolder,
+                                    contentDescription = stringResource(R.string.browser_manage_categories),
+                                    modifier = Modifier.size(19.dp),
+                                    tint = scheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }

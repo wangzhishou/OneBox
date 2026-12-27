@@ -55,7 +55,11 @@ object Utils {
     }
 
     fun customUserAgent(webView: WebView): String {
-        return "${webView.settings.userAgentString} ${USER_AGENT}/${BuildConfig.VersionCode} "
+        val baseUa = runCatching {
+            android.webkit.WebSettings.getDefaultUserAgent(webView.context)
+        }.getOrElse { webView.settings.userAgentString.orEmpty() }
+        val token = "${USER_AGENT}/${BuildConfig.VersionCode}"
+        return if (baseUa.contains(token)) baseUa else "$baseUa $token"
     }
     
     /**

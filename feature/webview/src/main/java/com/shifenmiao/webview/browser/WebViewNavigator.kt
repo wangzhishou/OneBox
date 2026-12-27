@@ -43,17 +43,28 @@ interface WebViewNavigator {
 
     fun goBack()
     fun goForward()
+    fun goBackOrForward(steps: Int)
+    fun getBackForwardEntries(backward: Boolean): List<BackForwardEntry>
     fun reload()
     fun stopLoading()
     fun canGoBack(): Boolean
     fun canGoForward(): Boolean
+    fun currentUserAgent(): String
     suspend fun captureBitmap(): Bitmap?
     suspend fun captureFullPageBitmap(): Bitmap?
     suspend fun captureViewportThumbnail(): Bitmap?
     fun createPrintDocumentAdapter(jobName: String): PrintDocumentAdapter?
     suspend fun exportSilentPdf(jobName: String, outputFile: File): File?
+    fun saveWebArchive(outputFile: File, onComplete: (String?) -> Unit)
     fun evaluateJavascript(script: String, callback: (String?) -> Unit)
-    fun applySettings(settings: BrowserSettings, desktopOverride: Boolean = false, isAppDark: Boolean = false)
+    fun applySettings(
+        settings: BrowserSettings,
+        siteOverride: SiteOverride? = null,
+        desktopOverride: Boolean = false,
+        isAppDark: Boolean = false,
+        isOnWifi: Boolean = true,
+        allowFileAccessForLocal: Boolean = false,
+    )
     fun findAllAsync(query: String, onResult: (activeOrdinal: Int, total: Int) -> Unit)
     fun findNext(forward: Boolean)
     fun clearFindMatches()

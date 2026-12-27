@@ -477,17 +477,17 @@ private fun Spatial3DTabDeck(
                         accentColor = accent,
                     )
                 } else {
-                    // 手机竖屏：3D 弧面层叠画廊（左右留呼吸边，上下居于标题栏与悬浮底栏之间）
-                    val cardW = 0.62f
-                    val cardH = 0.92f
+                    // 手机竖屏：3D 弧面层叠画廊（后卡向上阶梯露头，与前卡预览分离不穿帮）
+                    val cardW = 0.64f
+                    val cardH = 0.88f
                     BrowserStageCardSpec(
                         tabId = tab.id,
                         x = dismissShift * 1.35f,
-                        y = -0.05f - rel * 0.42f,
+                        y = -0.08f + rel * 0.44f,
                         z = -abs(rel) * 0.36f,
                         width = cardW,
                         height = cardH,
-                        rotX = (0.12f + rel * 0.11f).coerceIn(-0.28f, 0.38f),
+                        rotX = (0.10f - rel * 0.08f).coerceIn(-0.24f, 0.32f),
                         rotY = dismissShift * 0.36f,
                         rotZ = -dismissShift * 0.16f,
                         scale = (1f - abs(rel) * 0.06f).coerceAtLeast(0.76f),
@@ -506,11 +506,23 @@ private fun Spatial3DTabDeck(
             BrowserStageProtocol.sendTabCards(component.stageController, cardSpecs)
         }
 
-        // 按景深从远到近叠加锐利 Compose 标题栏与点击热区（对齐全屏 GL 视口投影坐标）
+        // 按景深从远到近叠加锐利 Compose 标题栏与点击热区；若后卡标题带被前景卡深度遮挡，隐藏标题避免穿透叠字
         val orderedSpecs = remember(cardSpecs) { cardSpecs.sortedBy { it.z } }
-        orderedSpecs.forEach { spec ->
-            val tab = tabs.find { it.id == spec.tabId } ?: return@forEach
-            val bounds = BrowserStageProtocol.projectCardTopRectToNormalizedScreen(spec, glAspect)
+        val projectedMap = remember(orderedSpecs, glAspect) {
+            orderedSpecs.associate { it.tabId to BrowserStageProtocol.projectCardTopRectToNormalizedScreen(it, glAspect) }
+        }
+        orderedSpecs.forEachIndexed { orderIdx, spec ->
+            val tab = tabs.find { it.id == spec.tabId } ?: return@forEachIndexed
+            val bounds = projectedMap[spec.tabId] ?: return@forEachIndexed
+            val titleProbeX = bounds.left + bounds.width * 0.5f
+            val titleProbeY = bounds.top + (bounds.height * 0.08f).coerceAtMost(0.055f)
+            val isTitleOccluded = orderedSpecs.drop(orderIdx + 1).any { fg ->
+                val fgBounds = projectedMap[fg.tabId] ?: return@any false
+                titleProbeX >= fgBounds.left &&
+                    titleProbeX <= fgBounds.left + fgBounds.width &&
+                    titleProbeY >= fgBounds.top &&
+                    titleProbeY <= fgBounds.top + fgBounds.height
+            }
             val leftPx = (bounds.left * fullW - deckOriginX).roundToInt()
             val topPx = (bounds.top * fullH - deckOriginY).roundToInt()
             val cardWdp = with(density) { (bounds.width * fullW).toDp() }.coerceAtLeast(120.dp)
@@ -528,63 +540,65 @@ private fun Spatial3DTabDeck(
                         component.selectPage(BrowserState.BrowserPage.Home)
                     },
             ) {
-                // 仅绘制顶部锐利标题带，正文完全透出下方 OpenGL ES 3.0 3D 光学玻璃缩略图
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SiteMonogramBadge(
-                        url = tab.url,
-                        faviconUrl = tab.favicon,
-                        title = tab.title,
-                        containerSize = 26.dp,
-                        iconSize = 14.dp,
-                        cornerRadius = 8.dp,
-                        style = if (isActive) GlassStyle.Thick else GlassStyle.Thin,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = tab.title.ifBlank { stringResource(R.string.browser_new_tab) },
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
-                            color = scheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                // 仅在顶部标题带未被前景卡遮挡时绘制，杜绝透明前卡透出后卡标题条
+                if (!isTitleOccluded) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SiteMonogramBadge(
+                            url = tab.url,
+                            faviconUrl = tab.favicon,
+                            title = tab.title,
+                            containerSize = 26.dp,
+                            iconSize = 14.dp,
+                            cornerRadius = 8.dp,
+                            style = if (isActive) GlassStyle.Thick else GlassStyle.Thin,
                         )
-                        val host = tab.url.extractDisplayHost()
-                        if (host.isNotBlank()) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = host,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onSurfaceVariant,
+                                text = tab.title.ifBlank { stringResource(R.string.browser_new_tab) },
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
+                                color = scheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            val host = tab.url.extractDisplayHost()
+                            if (host.isNotBlank()) {
+                                Text(
+                                    text = host,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = scheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
-                    }
-                    GlassIconButton(
-                        onClick = {
-                            BrowserStageProtocol.spawnDismissMotes(
-                                controller = component.stageController,
-                                ndcX = spec.x * 0.4f,
-                                ndcY = spec.y * 0.4f,
-                                vx = 0.8f,
-                                vy = 0.5f,
-                                color = spec.accentColor,
+                        GlassIconButton(
+                            onClick = {
+                                BrowserStageProtocol.spawnDismissMotes(
+                                    controller = component.stageController,
+                                    ndcX = spec.x * 0.4f,
+                                    ndcY = spec.y * 0.4f,
+                                    vx = 0.8f,
+                                    vy = 0.5f,
+                                    color = spec.accentColor,
+                                )
+                                component.closeTab(tab.id)
+                            },
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineClose,
+                                contentDescription = stringResource(R.string.browser_close),
+                                modifier = Modifier.size(16.dp),
+                                tint = scheme.onSurfaceVariant,
                             )
-                            component.closeTab(tab.id)
-                        },
-                        modifier = Modifier.size(34.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineClose,
-                            contentDescription = stringResource(R.string.browser_close),
-                            modifier = Modifier.size(16.dp),
-                            tint = scheme.onSurfaceVariant,
-                        )
+                        }
                     }
                 }
             }

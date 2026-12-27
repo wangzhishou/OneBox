@@ -71,6 +71,7 @@ import com.wanbaohe.webview.browser.ui.SiteMonogramBadge
 fun SearchSuggestionPanel(
     query: String,
     currentSearchEngine: SearchEngine,
+    allSearchEngines: List<SearchEngine> = SearchEngine.all,
     history: List<HistoryItem>,
     bookmarks: List<BookmarkItem>,
     catalogSites: List<SiteDirectoryEntry> = emptyList(),
@@ -159,7 +160,7 @@ fun SearchSuggestionPanel(
                             columnGap(8.dp)
                         },
                     ) {
-                        SearchEngine.all.forEach { engine ->
+                        allSearchEngines.forEach { engine ->
                             val selected = engine.name == currentSearchEngine.name
                             GlassFilterChip(
                                 selected = selected,

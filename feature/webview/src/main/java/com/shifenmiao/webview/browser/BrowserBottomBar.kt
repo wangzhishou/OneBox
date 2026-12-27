@@ -19,12 +19,16 @@
 
 package com.shifenmiao.webview.browser
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,13 +70,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddToHome
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArchive
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBugReport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkdownEdit
@@ -85,6 +95,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTab
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -95,8 +106,8 @@ import kotlin.math.abs
 
 /**
  * 手机端悬浮光学胶囊底栏：
- * - 居中悬浮不贴死底部边缘，浏览长网页下滚时轻盈退隐；
- * - 支持左右轻扫无缝切换相邻标签页、上滑直达 3D 标签画廊。
+ * - 左右轻扫无缝切换相邻标签页、上滑直达 3D 标签画廊；
+ * - 长按后退/前进按钮弹出当前标签历史步进列表。
  */
 @Composable
 fun BrowserBottomBar(
@@ -107,7 +118,9 @@ fun BrowserBottomBar(
     isBookmarkViewer: Boolean,
     isCollapsed: Boolean,
     onGoBack: () -> Unit,
+    onLongPressBack: () -> Unit = {},
     onGoForward: () -> Unit,
+    onLongPressForward: () -> Unit = {},
     onHome: () -> Unit,
     onEditBookmark: () -> Unit,
     onTabs: () -> Unit,
@@ -163,9 +176,11 @@ fun BrowserBottomBar(
                                     dragAccumY = 0f
                                 },
                             ) { change, dragAmount ->
-                                change.consume()
                                 dragAccumX += dragAmount.x
                                 dragAccumY += dragAmount.y
+                                if (abs(dragAccumX) > 24f || abs(dragAccumY) > 24f) {
+                                    change.consume()
+                                }
                             }
                         },
                     shape = ThemeCorners(28.dp),
@@ -185,12 +200,14 @@ fun BrowserBottomBar(
                             contentDescription = stringResource(R.string.browser_back),
                             enabled = canGoBack,
                             onClick = onGoBack,
+                            onLongClick = onLongPressBack,
                         )
                         BottomDockButton(
                             icon = Icons.Outlined.LineArrowForwardIos,
                             contentDescription = stringResource(R.string.browser_forward),
                             enabled = canGoForward,
                             onClick = onGoForward,
+                            onLongClick = onLongPressForward,
                         )
                         if (isBookmarkViewer) {
                             BottomDockButton(
@@ -226,11 +243,18 @@ fun BrowserBottomBar(
     }
 }
 
+private data class MoreMenuAction(
+    val icon: ImageVector,
+    val label: String,
+    val active: Boolean = false,
+    val enabled: Boolean = true,
+    val onClick: () -> Unit,
+)
+
 /**
- * 重构后的三层结构控制面板（替代原 220dp 纯文字下拉菜单）：
- * - 顶排：4 格高频开关砖（阅读模式 / 网页暗黑 / 桌面视图 / 隐私模式）；
- * - 中排：高频页面操作芯片（收藏 / 快照切换 / 页内查找 / 分享 / 外部打开）；
- * - 底排：导出与管理入口（PNG / PDF / 书签历史 / 设置）。
+ * 浏览器控制面板：
+ * - 顶栏左置「网格 / 列表」样式切换胶囊，右置关闭按钮；
+ * - 精简本地化操作术语，支持 4 列网格卡片模式与列表模式一键切换并记忆偏好。
  */
 @Composable
 fun BrowserMoreSheet(
@@ -238,6 +262,7 @@ fun BrowserMoreSheet(
     state: BrowserState,
     isTabHost: Boolean = false,
     onDismiss: () -> Unit,
+    onMenuStyleChange: (MoreMenuStyle) -> Unit = {},
     onGoForward: () -> Unit = {},
     onGoHome: () -> Unit = {},
     onToggleReader: () -> Unit,
@@ -245,9 +270,15 @@ fun BrowserMoreSheet(
     onToggleDesktop: () -> Unit,
     onTogglePrivacy: () -> Unit,
     onBookmarkToggle: () -> Unit,
+    onPinToHome: () -> Unit = {},
     onFindInPage: () -> Unit,
+    onAskAiPage: () -> Unit = {},
+    onTranslatePage: () -> Unit = {},
     onExportPng: () -> Unit,
     onExportPdf: () -> Unit,
+    onSaveArchive: () -> Unit = {},
+    onOpenDownloads: () -> Unit = {},
+    onOpenDevTools: () -> Unit = {},
     onToggleSnapshot: () -> Unit,
     onOpenExternal: () -> Unit,
     onSharePage: () -> Unit,
@@ -256,228 +287,237 @@ fun BrowserMoreSheet(
 ) {
     val scheme = MaterialTheme.colorScheme
     val hasPage = !state.isHomePage
+    val menuStyle = state.settings.moreMenuStyle
+
+    // 精简本地化操作标签
+    val lblReader = stringResource(R.string.browser_menu_reader)
+    val lblDark = stringResource(R.string.browser_menu_dark)
+    val lblDesktop = stringResource(R.string.browser_desktop_site)
+    val lblPrivate = stringResource(R.string.browser_menu_private)
+    val lblForward = stringResource(R.string.browser_forward)
+    val lblHome = stringResource(R.string.browser_home)
+    val lblSnapshot = stringResource(
+        if (state.isShowingSnapshot) R.string.browser_menu_original else R.string.browser_menu_snapshot
+    )
+    val lblAskAi = stringResource(R.string.browser_menu_ask_ai)
+    val lblTranslate = stringResource(R.string.browser_menu_translate)
+    val lblBookmark = stringResource(
+        if (state.isCurrentPageBookmarked) R.string.browser_menu_bookmarked else R.string.browser_menu_bookmark
+    )
+    val lblPin = stringResource(R.string.browser_menu_pin)
+    val lblFind = stringResource(R.string.browser_menu_find)
+    val lblShare = stringResource(R.string.browser_menu_share)
+    val lblExternal = stringResource(R.string.browser_menu_external)
+    val lblOffline = stringResource(R.string.browser_menu_offline)
+    val lblPng = stringResource(R.string.browser_menu_png)
+    val lblPdf = stringResource(R.string.browser_menu_pdf)
+    val lblDevTools = stringResource(R.string.browser_menu_devtools)
+    val lblDownloads = stringResource(R.string.browser_downloads)
+    val lblBookmarks = stringResource(R.string.browser_bookmarks)
+    val lblSettings = stringResource(R.string.browser_settings)
+
+    val pageActions = buildList {
+        if (hasPage) {
+            if (isTabHost && state.canGoForward) {
+                add(MoreMenuAction(Icons.Outlined.LineArrowForwardIos, lblForward) { onDismiss(); onGoForward() })
+            }
+            if (isTabHost) {
+                add(MoreMenuAction(Icons.Outlined.LineLocHome, lblHome) { onDismiss(); onGoHome() })
+            }
+            if (state.isBookmarkViewer && state.viewingBookmark?.hasSnapshot == true) {
+                add(MoreMenuAction(Icons.Outlined.LineTravelExplore, lblSnapshot) { onDismiss(); onToggleSnapshot() })
+            }
+            add(MoreMenuAction(Icons.Outlined.LineAiChat, lblAskAi) { onDismiss(); onAskAiPage() })
+            add(MoreMenuAction(Icons.Outlined.LineTravelExplore, lblTranslate) { onDismiss(); onTranslatePage() })
+            add(
+                MoreMenuAction(
+                    icon = if (state.isCurrentPageBookmarked) Icons.Outlined.LineBookmark else Icons.Outlined.LineBookmarkBorder,
+                    label = lblBookmark,
+                    active = state.isCurrentPageBookmarked,
+                ) { onDismiss(); onBookmarkToggle() }
+            )
+            add(MoreMenuAction(Icons.Outlined.LineAddToHome, lblPin) { onDismiss(); onPinToHome() })
+            add(MoreMenuAction(Icons.Outlined.LineSearch, lblFind) { onDismiss(); onFindInPage() })
+            add(MoreMenuAction(Icons.Outlined.LineShare, lblShare) { onDismiss(); onSharePage() })
+            add(MoreMenuAction(Icons.Outlined.LineOpenInBrowser, lblExternal) { onDismiss(); onOpenExternal() })
+        }
+    }
+
+    val toolActions = buildList {
+        if (hasPage) {
+            add(MoreMenuAction(Icons.Outlined.LineArchive, lblOffline) { onDismiss(); onSaveArchive() })
+            add(MoreMenuAction(Icons.Outlined.LineImage, lblPng) { onDismiss(); onExportPng() })
+            add(MoreMenuAction(Icons.Outlined.LinePdf, lblPdf) { onDismiss(); onExportPdf() })
+            if (state.settings.developerToolsEnabled) {
+                add(MoreMenuAction(Icons.Outlined.LineBugReport, lblDevTools) { onDismiss(); onOpenDevTools() })
+            }
+        }
+        add(MoreMenuAction(Icons.Outlined.LineDownload, lblDownloads) { onDismiss(); onOpenDownloads() })
+        add(MoreMenuAction(Icons.Outlined.LineBookmark, lblBookmarks) { onDismiss(); onBookmarks() })
+        add(MoreMenuAction(Icons.Outlined.LineSettings, lblSettings) { onDismiss(); onSettings() })
+    }
 
     EnhancedModalBottomSheet(
         visible = visible,
         onDismiss = { if (!it) onDismiss() },
+        title = stringResource(R.string.browser_more),
+        showCloseButton = true,
+        startContent = {
+            val isGrid = menuStyle == MoreMenuStyle.GRID
+            GlassIconButton(
+                onClick = {
+                    onMenuStyleChange(if (isGrid) MoreMenuStyle.LIST else MoreMenuStyle.GRID)
+                },
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    imageVector = if (isGrid) Icons.Outlined.LineViewList else Icons.Outlined.LineGridOn,
+                    contentDescription = stringResource(
+                        if (isGrid) R.string.browser_menu_style_list else R.string.browser_menu_style_grid
+                    ),
+                    modifier = Modifier.size(20.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
+        },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 20.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // 1. 顶排 4 格高频控制砖
+            // 高频状态开关 4 格砖（两种样式均常驻顶排）
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 QuickToggleTile(
                     icon = Icons.Outlined.LineBook,
-                    label = stringResource(R.string.browser_reader_mode),
+                    label = lblReader,
                     active = state.isReaderModeActive,
                     enabled = hasPage,
-                    onClick = {
-                        onDismiss()
-                        onToggleReader()
-                    },
+                    onClick = { onDismiss(); onToggleReader() },
                     modifier = Modifier.weight(1f),
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.LineDarkMode,
-                    label = stringResource(R.string.browser_force_dark_web_short),
+                    label = lblDark,
                     active = state.settings.forceDarkWebContent,
-                    onClick = {
-                        onDismiss()
-                        onToggleDarkWeb()
-                    },
+                    onClick = { onDismiss(); onToggleDarkWeb() },
                     modifier = Modifier.weight(1f),
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.LineDevices,
-                    label = stringResource(R.string.browser_desktop_site),
+                    label = lblDesktop,
                     active = state.isDesktopSiteOverride,
-                    onClick = {
-                        onDismiss()
-                        onToggleDesktop()
-                    },
+                    onClick = { onDismiss(); onToggleDesktop() },
                     modifier = Modifier.weight(1f),
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.LineShield,
-                    label = stringResource(R.string.browser_privacy_mode),
+                    label = lblPrivate,
                     active = state.settings.enablePrivacyMode,
-                    onClick = {
-                        onDismiss()
-                        onTogglePrivacy()
-                    },
+                    onClick = { onDismiss(); onTogglePrivacy() },
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            // 2. 中排快捷页面动作
-            if (hasPage) {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = ThemeCorners(18.dp),
-                    style = GlassStyle.Regular,
-                    color = scheme.surfaceContainer,
-                    borderWidth = 0.dp,
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                        if (isTabHost) {
-                            if (state.canGoForward) {
-                                SheetActionRow(
-                                    icon = Icons.Outlined.LineArrowForwardIos,
-                                    label = stringResource(R.string.browser_forward),
-                                    onClick = {
-                                        onDismiss()
-                                        onGoForward()
-                                    },
-                                )
+            // 两种模式切换展示：网格模式 vs 列表模式
+            AnimatedContent(
+                targetState = menuStyle,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "more_menu_style",
+            ) { style ->
+                when (style) {
+                    MoreMenuStyle.GRID -> {
+                        val allGridActions = pageActions + toolActions
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            allGridActions.chunked(4).forEach { rowItems ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    rowItems.forEach { action ->
+                                        QuickToggleTile(
+                                            icon = action.icon,
+                                            label = action.label,
+                                            active = action.active,
+                                            enabled = action.enabled,
+                                            onClick = action.onClick,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                    repeat(4 - rowItems.size) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
                             }
-                            SheetActionRow(
-                                icon = Icons.Outlined.LineLocHome,
-                                label = stringResource(R.string.browser_home),
-                                onClick = {
-                                    onDismiss()
-                                    onGoHome()
-                                },
-                            )
                         }
-                        if (state.isBookmarkViewer && state.viewingBookmark?.hasSnapshot == true) {
-                            SheetActionRow(
-                                icon = Icons.Outlined.LineTravelExplore,
-                                label = stringResource(
-                                    if (state.isShowingSnapshot) R.string.browser_show_original
-                                    else R.string.browser_show_snapshot
-                                ),
-                                onClick = {
-                                    onDismiss()
-                                    onToggleSnapshot()
+                    }
+
+                    MoreMenuStyle.LIST -> {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            if (pageActions.isNotEmpty()) {
+                                GlassSurface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = ThemeCorners(18.dp),
+                                    style = GlassStyle.Regular,
+                                    color = scheme.surfaceContainer,
+                                    borderWidth = 0.dp,
+                                ) {
+                                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                                        pageActions.forEach { action ->
+                                            SheetActionRow(
+                                                icon = action.icon,
+                                                label = action.label,
+                                                active = action.active,
+                                                onClick = action.onClick,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            val compactBtnPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                            FlexBox(
+                                modifier = Modifier.fillMaxWidth(),
+                                config = {
+                                    wrap(FlexWrap.Wrap)
+                                    justifyContent(FlexJustifyContent.End)
+                                    columnGap(8.dp)
+                                    rowGap(8.dp)
                                 },
-                            )
+                            ) {
+                                toolActions.forEach { action ->
+                                    GlassTonalButton(
+                                        onClick = action.onClick,
+                                        contentPadding = compactBtnPadding,
+                                    ) {
+                                        Icon(action.icon, null, Modifier.size(15.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            text = action.label,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                        )
+                                    }
+                                }
+                            }
                         }
-                        SheetActionRow(
-                            icon = if (state.isCurrentPageBookmarked) Icons.Outlined.LineBookmark else Icons.Outlined.LineBookmarkBorder,
-                            label = stringResource(
-                                if (state.isCurrentPageBookmarked) R.string.browser_remove_bookmark
-                                else R.string.browser_add_bookmark
-                            ),
-                            onClick = {
-                                onDismiss()
-                                onBookmarkToggle()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineSearch,
-                            label = stringResource(R.string.browser_find_in_page),
-                            onClick = {
-                                onDismiss()
-                                onFindInPage()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineShare,
-                            label = stringResource(R.string.browser_share_page),
-                            onClick = {
-                                onDismiss()
-                                onSharePage()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineOpenInBrowser,
-                            label = stringResource(R.string.browser_open_external),
-                            onClick = {
-                                onDismiss()
-                                onOpenExternal()
-                            },
-                        )
                     }
                 }
             }
 
-            // 3. 底排：导出与资料库（紧凑尺寸 + FlexBox 右对齐组合，常规手机一排容纳，窄屏/大字号自动换行）
-            val compactBtnPadding = PaddingValues(horizontal = 11.dp, vertical = 8.dp)
-            FlexBox(
-                modifier = Modifier.fillMaxWidth(),
-                config = {
-                    wrap(FlexWrap.Wrap)
-                    justifyContent(FlexJustifyContent.End)
-                    columnGap(6.dp)
-                    rowGap(8.dp)
-                },
-            ) {
-                if (hasPage) {
-                    GlassTonalButton(
-                        onClick = {
-                            onDismiss()
-                            onExportPng()
-                        },
-                        contentPadding = compactBtnPadding,
-                    ) {
-                        Icon(Icons.Outlined.LineImage, null, Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.browser_export_png),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
-                    GlassTonalButton(
-                        onClick = {
-                            onDismiss()
-                            onExportPdf()
-                        },
-                        contentPadding = compactBtnPadding,
-                    ) {
-                        Icon(Icons.Outlined.LinePdf, null, Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.browser_export_pdf),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
-                }
-                GlassTonalButton(
-                    onClick = {
-                        onDismiss()
-                        onBookmarks()
-                    },
-                    contentPadding = compactBtnPadding,
-                ) {
-                    Icon(Icons.Outlined.LineBookmark, null, Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.browser_bookmarks_history),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-                GlassTonalButton(
-                    onClick = {
-                        onDismiss()
-                        onSettings()
-                    },
-                    contentPadding = compactBtnPadding,
-                ) {
-                    Icon(Icons.Outlined.LineSettings, null, Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.browser_settings),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
         }
     }
 }
@@ -510,7 +550,7 @@ private fun QuickToggleTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 12.dp),
+                .padding(horizontal = 6.dp, vertical = 11.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -536,6 +576,7 @@ private fun QuickToggleTile(
 private fun SheetActionRow(
     icon: ImageVector,
     label: String,
+    active: Boolean = false,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -543,7 +584,7 @@ private fun SheetActionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -551,16 +592,17 @@ private fun SheetActionRow(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
-            tint = scheme.onPrimaryContainer,
+            tint = if (active) scheme.primary else scheme.onPrimaryContainer,
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = scheme.onSurface,
+            color = if (active) scheme.primary else scheme.onSurface,
         )
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BottomDockButton(
     icon: ImageVector,
@@ -569,6 +611,7 @@ private fun BottomDockButton(
     selected: Boolean = false,
     badgeCount: Int = 0,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val tint = when {
@@ -577,10 +620,16 @@ private fun BottomDockButton(
         else -> scheme.onSurfaceVariant
     }
 
-    GlassIconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(48.dp),
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(ThemeCorners(24.dp))
+            .combinedClickable(
+                enabled = enabled,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
         if (badgeCount > 0) {
             BadgedBox(
