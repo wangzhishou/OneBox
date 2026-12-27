@@ -103,7 +103,12 @@ internal fun Sculpted3DBackgroundLayer(
         tertiaryColor,
     ) {
         when (style) {
-            GradientBackgroundStyle.Ethereal,
+            GradientBackgroundStyle.Ethereal -> buildEtherealSoftPalette(
+                isDark = isDark,
+                primary = primaryColor,
+                secondary = secondaryColor,
+                tertiary = tertiaryColor,
+            )
             GradientBackgroundStyle.AlpineMist -> buildEtherealSilkPalette(
                 isDark = isDark,
                 primary = primaryColor,
@@ -663,13 +668,130 @@ internal fun buildEtherealSilkPalette(
     }
 }
 
+internal fun buildEtherealSoftPalette(
+    isDark: Boolean,
+    primary: Color,
+    secondary: Color,
+    tertiary: Color,
+): EtherealSilkPalette {
+    val pHsl = FloatArray(3).also { ColorUtils.colorToHSL(primary.toArgb(), it) }
+    val sHsl = FloatArray(3).also { ColorUtils.colorToHSL(secondary.toArgb(), it) }
+    val tHsl = FloatArray(3).also { ColorUtils.colorToHSL(tertiary.toArgb(), it) }
+
+    val isNeutral = pHsl[1] < 0.10f
+    val baseHue = if (isNeutral) 204f else pHsl[0]
+    val baseSat = if (isNeutral) 0.52f else pHsl[1]
+
+    fun pickDistinctHue(candidate: FloatArray, fallbackOffset: Float, minDist: Float, maxDist: Float): Float {
+        if (candidate[1] < 0.12f) return (baseHue + fallbackOffset + 360f) % 360f
+        val diff = abs((candidate[0] - baseHue) % 360f).let { if (it > 180f) 360f - it else it }
+        return if (diff in minDist..maxDist) candidate[0] else (baseHue + fallbackOffset + 360f) % 360f
+    }
+
+    val coolHue = pickDistinctHue(sHsl, fallbackOffset = -42f, minDist = 26f, maxDist = 78f)
+    val dreamHue = pickDistinctHue(tHsl, fallbackOffset = 58f, minDist = 34f, maxDist = 110f)
+
+    fun hslColor(hue: Float, sat: Float, lightness: Float): Color {
+        val h = (hue % 360f + 360f) % 360f
+        return Color(ColorUtils.HSLToColor(floatArrayOf(h, sat.coerceIn(0f, 1f), lightness.coerceIn(0f, 1f))))
+    }
+
+    // 感知亮度 + 饱和度双约束：
+    // 浅色抬升蓝/紫/红等偏暗色相至统一轻雾区间（不压暗黄/绿免发脏）；暗色压平黄/青高亮色相、托住深色相，全色相统一极淡。
+    fun normalizedMistColor(
+        hue: Float,
+        satFloor: Float,
+        satCeil: Float,
+        baseLightness: Float,
+        minLuminance: Float,
+        maxLuminance: Float,
+    ): Color {
+        val sat = (baseSat * 1.02f).coerceIn(satFloor, satCeil)
+        val initial = hslColor(hue, sat, baseLightness)
+        val initialLum = ColorUtils.calculateLuminance(initial.toArgb()).toFloat()
+        if (initialLum in minLuminance..maxLuminance) return initial
+
+        val targetLum = initialLum.coerceIn(minLuminance, maxLuminance)
+        var low = if (initialLum < targetLum) baseLightness else 0.08f
+        var high = if (initialLum < targetLum) 0.94f else baseLightness
+        var best = initial
+        repeat(8) {
+            val mid = (low + high) * 0.5f
+            val candidate = hslColor(hue, sat, mid)
+            val lum = ColorUtils.calculateLuminance(candidate.toArgb()).toFloat()
+            best = candidate
+            if (lum < targetLum) {
+                low = mid
+            } else {
+                high = mid
+            }
+        }
+        return best
+    }
+
+    return if (isDark) {
+        EtherealSilkPalette(
+            main = normalizedMistColor(
+                hue = baseHue,
+                satFloor = 0.48f,
+                satCeil = 0.68f,
+                baseLightness = 0.42f,
+                minLuminance = 0.10f,
+                maxLuminance = 0.22f,
+            ),
+            flow = normalizedMistColor(
+                hue = coolHue,
+                satFloor = 0.50f,
+                satCeil = 0.72f,
+                baseLightness = 0.44f,
+                minLuminance = 0.11f,
+                maxLuminance = 0.24f,
+            ),
+            accent = normalizedMistColor(
+                hue = dreamHue,
+                satFloor = 0.46f,
+                satCeil = 0.66f,
+                baseLightness = 0.46f,
+                minLuminance = 0.11f,
+                maxLuminance = 0.24f,
+            ),
+        )
+    } else {
+        EtherealSilkPalette(
+            main = normalizedMistColor(
+                hue = baseHue,
+                satFloor = 0.54f,
+                satCeil = 0.72f,
+                baseLightness = 0.65f,
+                minLuminance = 0.40f,
+                maxLuminance = 0.74f,
+            ),
+            flow = normalizedMistColor(
+                hue = coolHue,
+                satFloor = 0.58f,
+                satCeil = 0.76f,
+                baseLightness = 0.64f,
+                minLuminance = 0.42f,
+                maxLuminance = 0.76f,
+            ),
+            accent = normalizedMistColor(
+                hue = dreamHue,
+                satFloor = 0.52f,
+                satCeil = 0.70f,
+                baseLightness = 0.68f,
+                minLuminance = 0.44f,
+                maxLuminance = 0.78f,
+            ),
+        )
+    }
+}
+
 /**
- * 丝雾（Ethereal）— 默认背景：顶部点缀向下渐隐的 3D 立体丝绸光带（Sculpted 3D Silk Ribbons）
+ * 丝雾（Ethereal）— 默认背景：极淡薄雾 3D 丝绸光带（Sculpted 3D Silk Ribbons）
  *
- * 吸收「极光」清透分层与立体层次的优点，专为默认首页打造：
- * - 底面严格守住纯白瓷底（亮色）/ 深黑曜石底（暗色），让每一张玻璃卡片与背景轮廓极其分明；
- * - 3 条不同景深的 3D 丝绸光带（顶部主丝幕 + 中上交错光带 + 底部轻雾余韵），带真实切向加厚与丝绸反光脊；
- * - 顶部留白区丰润灵动，向下自然收淡过渡，光带之间留出干净的底色呼吸隙，绝不糊灰。
+ * - 全色相经感知亮度与饱和度双约束，无论何种主题色都保持克制、通透的极淡薄雾；
+ * - 左上角叠加平滑留白衰减，护住状态栏左侧与返回键呼吸感；
+ * - 亮色守住纯白瓷底、暗色守住深黑曜石底，让卡片轮廓始终清晰分明。
  */
 private const val ETHEREAL_SILK_3D_SHADER = """
 uniform float2 uResolution;
@@ -749,19 +871,23 @@ half4 main(float2 fragCoord) {
     float2 p = float2((uv.x - 0.5) * max(aspect, 0.94), 0.5 - uv.y);
 
     // 1. 干净分明的基底画布：亮色守住通透纯白瓷底（明度高于所有卡片），暗色守住深邃黑曜石底
-    float3 lightCanvas = mix(uSurface, float3(0.996, 0.998, 1.0), 0.78);
-    float3 darkCanvas  = mix(uSurface, float3(0.022, 0.026, 0.046), 0.55);
+    float3 lightCanvas = mix(uSurface, float3(0.996, 0.998, 1.0), 0.80);
+    float3 darkCanvas  = mix(uSurface, float3(0.022, 0.026, 0.046), 0.56);
     float3 col = mix(lightCanvas, darkCanvas, uIsDark);
 
-    // 2. 顶部轻柔天光晕（精准点缀首页最顶部状态栏/标题/机器人留白区，不过度下溢遮挡第一行卡片）
-    float2 crownA = float2(0.76 - uTilt.x * 0.04, 0.07 + uTilt.y * 0.02);
-    float2 crownB = float2(0.20 - uTilt.x * 0.03, 0.10 + uTilt.y * 0.02);
+    // 2. 顶部轻柔天光晕（右上轻拂、左上克制偏淡，护住返回键与状态栏左侧呼吸感）
+    float2 crownA = float2(0.77 - uTilt.x * 0.04, 0.07 + uTilt.y * 0.02);
+    float2 crownB = float2(0.22 - uTilt.x * 0.03, 0.11 + uTilt.y * 0.02);
     float2 dA = (uv - crownA) * float2(1.10, 2.20);
-    float2 dB = (uv - crownB) * float2(1.10, 2.35);
+    float2 dB = (uv - crownB) * float2(1.12, 2.35);
     float glowA = exp(-dot(dA, dA) * 5.8);
     float glowB = exp(-dot(dB, dB) * 6.8);
 
-    // 3. 四条轻盈收窄、带纯底呼吸隙的 3D 丝绸光带（顶部点缀 → 卡片间隙穿行 → 底部淡雾收尾）
+    // 左上角轻微柔化：仅在最角落柔和收一档，保留饱满自然的薄雾衔接
+    float2 tlDist = uv * float2(1.90, 2.50);
+    float topLeftFade = mix(0.84, 1.0, smoothstep(0.04, 0.72, length(tlDist)));
+
+    // 3. 四条轻盈收窄、带纯底呼吸隙的 3D 丝绸光带（全色相统一极淡薄雾质感）
     // 顶部主丝幕：贴合首页标题与顶部留白区（y ≈ 0.02~0.20），高雅起势
     float4 topSilk = silkRibbon(
         p, 1.05,  0.40, 0.070, 2.45,  0.45,  0.12, 0.135,
@@ -783,38 +909,42 @@ half4 main(float2 fragCoord) {
         uPrimary, uSecondary, uIsDark
     );
 
-    // 顶部向下的自然渐隐包络：顶部饱满点缀 → 中段通透流光 → 底部余韵轻收
+    // 顶部向下的自然渐隐包络：顶部轻盈点缀 → 中段通透流光 → 底部余韵轻收
     float topToBottom = mix(0.28, 1.0, 1.0 - smoothstep(0.08, 0.88, uv.y));
 
     if (uIsDark > 0.5) {
-        // 暗色模式：深黑曜石底上叠自发光宝石丝带（丝带之间保留深黑呼吸隙，卡片轮廓立现）
-        col += uSecondary * glowA * 0.18;
-        col += uPrimary   * glowB * 0.11;
+        // 暗色模式：深黑曜石底上叠轻柔宝石丝带，全色相统一清透克制
+        float3 mistCol = col;
+        mistCol += uSecondary * glowA * 0.15;
+        mistCol += uPrimary   * glowB * 0.100;
 
-        col += crownCross.rgb * crownCross.a * 0.28;
-        col += topSilk.rgb    * topSilk.a    * 0.36;
-        col += midSilk.rgb    * midSilk.a    * 0.25 * topToBottom;
-        col += lowMist.rgb    * lowMist.a    * 0.15 * topToBottom;
+        mistCol += crownCross.rgb * crownCross.a * 0.23;
+        mistCol += topSilk.rgb    * topSilk.a    * 0.30;
+        mistCol += midSilk.rgb    * midSilk.a    * 0.21 * topToBottom;
+        mistCol += lowMist.rgb    * lowMist.a    * 0.13 * topToBottom;
 
         float overlap = topSilk.a * crownCross.a;
-        col += mix(uSecondary, float3(0.84, 0.94, 1.0), 0.45) * overlap * 0.18;
-        col = col / (1.0 + col * 0.30);
+        mistCol += mix(uSecondary, float3(0.84, 0.94, 1.0), 0.45) * overlap * 0.13;
+        mistCol = mistCol / (1.0 + mistCol * 0.28);
 
-        col = mix(col, darkCanvas, smoothstep(0.80, 1.0, uv.y) * 0.42);
+        mistCol = mix(mistCol, darkCanvas, smoothstep(0.80, 1.0, uv.y) * 0.42);
+        col = mix(darkCanvas, mistCol, topLeftFade);
     } else {
-        // 亮色模式：高纯度水晶色以克制低透明度轻叠纯白瓷底，
-        // 卡片与背景保持极光般的明度差与呼吸感，卡片边缘清晰利落！
-        col = mix(col, uSecondary, glowA * 0.13);
-        col = mix(col, uPrimary,   glowB * 0.09);
+        // 亮色模式：感知亮度归一后的柔雾色轻叠纯白瓷底，
+        // 无论何种主题色都保持通透柔和的淡雅丝雾层次。
+        float3 mistCol = col;
+        mistCol = mix(mistCol, uSecondary, glowA * 0.115);
+        mistCol = mix(mistCol, uPrimary,   glowB * 0.084);
 
-        col = mix(col, crownCross.rgb, crownCross.a * 0.18);
-        col = mix(col, topSilk.rgb,    topSilk.a    * 0.24);
-        col = mix(col, midSilk.rgb,    midSilk.a    * 0.21 * (0.50 + 0.50 * topToBottom));
-        col = mix(col, lowMist.rgb,    lowMist.a    * 0.13);
+        mistCol = mix(mistCol, crownCross.rgb, crownCross.a * 0.155);
+        mistCol = mix(mistCol, topSilk.rgb,    topSilk.a    * 0.215);
+        mistCol = mix(mistCol, midSilk.rgb,    midSilk.a    * 0.185 * (0.48 + 0.52 * topToBottom));
+        mistCol = mix(mistCol, lowMist.rgb,    lowMist.a    * 0.115);
 
-        // 丝带折脊处轻提一缕纯白珠光，强化 3D 轻盈悬浮层次
+        // 丝带折脊处轻提一缕纯白珠光，保持轻盈立体感而不增色重
         float crestAir = clamp((topSilk.a + midSilk.a) * 0.5, 0.0, 1.0);
-        col = mix(col, float3(1.0, 1.0, 1.0), crestAir * (1.0 - crestAir) * 0.38);
+        mistCol = mix(mistCol, float3(1.0, 1.0, 1.0), crestAir * (1.0 - crestAir) * 0.34);
+        col = mix(lightCanvas, mistCol, topLeftFade);
     }
 
     float dither = (hash12(fragCoord) - 0.5) / 255.0;

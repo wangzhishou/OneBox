@@ -458,7 +458,7 @@ private fun contrastingWallpaperSpec(
     )
 }
 
-/** 丝雾：邻近色铺薄雾，主色的反色只点在对角两侧，中央留白。 */
+/** 丝雾（API < 33 回退）：与 AGSL 丝雾统一极淡薄雾基调，左上角保持清透留白。 */
 private fun etherealSilkSpec(
     isDark: Boolean,
     surface: Color,
@@ -467,37 +467,37 @@ private fun etherealSilkSpec(
     tertiary: Color,
     themeIntensity: Float,
 ): MeshGradientSpec {
-    val baseHue = primary.stableHue()
-    val warmNeighbor = (baseHue + 20f) % 360f
-    val coolNeighbor = (baseHue - 22f + 360f) % 360f
-    val secHue = secondary.stableHue().takeIf { hueDistance(baseHue, it) <= 45f } ?: warmNeighbor
-    val terHue = tertiary.stableHue().takeIf { hueDistance(baseHue, it) <= 55f } ?: coolNeighbor
-    val satScale = themeIntensity.coerceIn(0.85f, 1.15f)
-
-    val base = if (isDark) surface else surface.copy(alpha = 0.15f)
-    val silk = airyColor(baseHue, 0.42f * satScale, if (isDark) 0.21f else 0.84f, isDark, alpha = if (isDark) 0.72f else 0.58f)
-    val mist = airyColor(secHue, 0.30f * satScale, if (isDark) 0.16f else 0.92f, isDark, alpha = if (isDark) 0.65f else 0.40f)
-    val glow = airyColor(terHue, 0.46f * satScale, if (isDark) 0.23f else 0.83f, isDark, alpha = if (isDark) 0.74f else 0.60f)
-    val inverseTint = airyColor(
-        hue = baseHue + 180f,
-        saturation = 0.56f * satScale,
-        lightness = if (isDark) 0.24f else 0.79f,
+    val palette = buildEtherealSoftPalette(
         isDark = isDark,
-        alpha = if (isDark) 0.76f else 0.64f,
+        primary = primary,
+        secondary = secondary,
+        tertiary = tertiary,
     )
-    // 两侧反色都贴近卡片文字，只保留一层淡淡的色晕。
-    val accent = lerp(base, inverseTint, 0.36f)
+    val scale = themeIntensity.coerceIn(0.85f, 1.10f)
+    val base = if (isDark) {
+        lerp(surface, Color(0xFF06070C), 0.56f)
+    } else {
+        lerp(surface, Color(0xFFFEFFFF), 0.82f)
+    }
+    val faintMist = lerp(base, palette.main, (if (isDark) 0.11f else 0.09f) * scale)
+    val softFlow = lerp(base, palette.flow, (if (isDark) 0.25f else 0.23f) * scale)
+    val softSilk = lerp(base, palette.main, (if (isDark) 0.22f else 0.20f) * scale)
+    val softAccent = lerp(base, palette.accent, (if (isDark) 0.18f else 0.17f) * scale)
+
+    val topLeftMist = lerp(base, palette.main, (if (isDark) 0.19f else 0.17f) * scale)
+
+    // 左上角保留饱满柔雾、仅比主光带轻收一档，自然衔接到右上与中下
     val colors = listOf(
-        base,   mist, glow, base,
-        mist,   silk, base, accent,
-        accent, base, silk, mist,
-        base,   mist, base, base,
+        topLeftMist, softSilk,  softFlow,   faintMist,
+        softSilk,    softSilk,  softSilk,   softAccent,
+        softAccent,  base,      softSilk,   faintMist,
+        base,        faintMist, base,       base,
     )
     return sculptedWallpaperSpec(
         composition = WallpaperComposition.VelvetFlow,
         colors = colors,
-        bendX = 0.032f,
-        bendY = -0.024f,
+        bendX = 0.030f,
+        bendY = -0.022f,
     )
 }
 
@@ -875,11 +875,6 @@ private fun auroraEdgeOrJitter(index: Int, count: Int, salt: Int, other: Int): F
     return (base + jitter).coerceIn(0.06f, 0.94f)
 }
 
-private fun hueDistance(a: Float, b: Float): Float {
-    val diff = kotlin.math.abs((a - b) % 360f)
-    return if (diff > 180f) 360f - diff else diff
-}
-
 private fun airyColor(
     hue: Float,
     saturation: Float,
@@ -909,10 +904,4 @@ private fun airyColor(
         }
     }
     return color.copy(alpha = alpha.coerceIn(0f, 1f))
-}
-
-private fun Color.stableHue(): Float {
-    val hsl = FloatArray(3)
-    ColorUtils.colorToHSL(toArgb(), hsl)
-    return if (hsl[1] < 0.06f) 216f else hsl[0]
 }
