@@ -96,12 +96,17 @@ internal object WheelDialTextureBaker {
                 removedBaseColor
             }
             val bgArgb = if (option.enabled) bgColor.toArgb() else removedArgb
+            // Sector glass translucency (~74% opacity) encoded cleanly in alpha channel
+            // while radial text stays ~97% opaque for razor-sharp readability over any wallpaper.
+            val sectorAlpha = if (option.enabled) 188 else 156
+            val bgTranslucent = (bgArgb and 0x00FFFFFF) or (sectorAlpha shl 24)
 
-            // Subtle radial satin glaze gradient per sector (slightly brighter near center, richer at rim)
+            // Subtle radial satin glaze gradient per sector
             val edgeColor = ColorGenerator.changeM3HCT(bgColor, tone = if (isDark) -3.5f else -4.0f).toArgb()
+            val edgeTranslucent = (edgeColor and 0x00FFFFFF) or (sectorAlpha shl 24)
             sectorPaint.shader = RadialGradient(
                 cx, cy, radius,
-                intArrayOf(bgArgb, bgArgb, edgeColor),
+                intArrayOf(bgTranslucent, bgTranslucent, edgeTranslucent),
                 floatArrayOf(0.0f, 0.72f, 1.0f),
                 Shader.TileMode.CLAMP
             )
@@ -135,10 +140,10 @@ internal object WheelDialTextureBaker {
                 groovePaint
             )
 
-            // Radial inward typography along sector bisector
+            // Radial inward typography along sector bisector (high alpha for crisp contrast)
             val midAngleDeg = startAngle + sweepAngle * 0.5f
             val textColor = ColorGenerator.contentColorFor(bgColor)
-            val textAlpha = if (option.enabled) 242 else 130
+            val textAlpha = if (option.enabled) 250 else 160
             textPaint.color = (textColor.toArgb() and 0x00FFFFFF) or (textAlpha shl 24)
             textPaint.isStrikeThruText = !option.enabled
 

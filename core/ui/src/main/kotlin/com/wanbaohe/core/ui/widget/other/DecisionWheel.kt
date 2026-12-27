@@ -264,7 +264,7 @@ fun DecisionWheelCanvas(
                 val localRadius = dialRadius * pulseScale
 
                 drawArc(
-                    color = backgroundColor,
+                    color = backgroundColor.copy(alpha = if (item.enabled) 0.76f else 0.62f),
                     startAngle = startAngle,
                     sweepAngle = sectorAngle,
                     useCenter = true,

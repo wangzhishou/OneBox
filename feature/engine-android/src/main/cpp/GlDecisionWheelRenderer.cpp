@@ -184,24 +184,32 @@ void main() {
     );
 
     vec3 albedo = hubBase;
+    float outAlpha = 0.88;
     bool isDialSkirt = false;
 
     if (uPartId == 1) {
-        albedo = useTex > 0.5 ? texture(uDialTex, vUv).rgb : uSurface;
+        vec4 texSample = useTex > 0.5 ? texture(uDialTex, vUv) : vec4(uSurface, 0.74);
+        albedo = texSample.rgb;
         isDialSkirt = (vLocalPos.y < -0.002 && depth > 0.05);
         if (isDialSkirt) {
-            // Sector's own color wraps smoothly down the 3D cylinder wall (slightly richer tone for crisp 3D depth)
+            // Sector's own color wraps smoothly down the 3D cylinder wall (slightly richer translucent edge)
             float verticalGrad = smoothstep(-0.14, 0.0, vLocalPos.y);
-            albedo *= mix(0.76, 0.94, verticalGrad);
-        } else if (depth > 0.08) {
-            // Subtle micro-ceramic grain in 2.5D/3D (pure clean flat in 2D)
-            float grain = (hash12(floor(vUv * 420.0)) - 0.5) * 0.018 * depth;
-            albedo = clamp(albedo + grain, 0.0, 1.0);
+            albedo *= mix(0.78, 0.94, verticalGrad);
+            outAlpha = 0.82;
+        } else {
+            // Frosted-acrylic dial translucency (~0.74) with crisp ~0.97 alpha on baked text strokes
+            outAlpha = clamp(texSample.a, 0.68, 0.98);
+            if (depth > 0.08) {
+                float grain = (hash12(floor(vUv * 420.0)) - 0.5) * 0.018 * depth;
+                albedo = clamp(albedo + grain, 0.0, 1.0);
+            }
         }
     } else if (uPartId == 2) {
         albedo = pegBase;
+        outAlpha = 0.92;
     } else if (uPartId == 3) {
-        // Minimal borderless center cap with crisp engraved play icon when idle
+        // Minimal translucent frosted center cap with crisp play icon when idle
+        outAlpha = 0.84;
         float hr = length(vLocalPos.xz);
         float innerRing = exp(-pow((hr - 0.135) / 0.007, 2.0)) * (0.20 + 0.45 * uSpinEnergy + 0.45 * uSettleGlow);
         albedo = mix(hubBase, uPrimary, clamp(innerRing * 0.65, 0.0, 0.75));
@@ -210,12 +218,14 @@ void main() {
             float tri = max(abs(tp.y) - (0.044 - tp.x) * 0.62, -tp.x - 0.030);
             float triMask = (1.0 - smoothstep(-0.003, 0.004, tri)) * (1.0 - smoothstep(0.02, 0.16, uSpinEnergy));
             albedo = mix(albedo, uPrimary, triMask * 0.88);
+            outAlpha = mix(outAlpha, 0.96, triMask);
         }
     } else if (uPartId == 4) {
         // Crisp borderless pointer blade in theme primary + clean center rivet
         float pivotDist = length(vLocalPos.xz);
         float isPivot = 1.0 - smoothstep(0.024, 0.034, pivotDist);
         albedo = mix(uPrimary, mix(vec3(1.0), hubBase, 0.35), isPivot);
+        outAlpha = 0.94;
     }
 
     // Winner sector luminous highlight (works cleanly in 2D, 2.5D, and 3D)
@@ -253,9 +263,12 @@ void main() {
     vec3 color = mix(albedo, lit3D, depth);
     if (winnerGlow > 0.001) {
         color = mix(color, mix(color + vec3(0.28), vec3(1.0), 0.30), clamp(winnerGlow * 1.6, 0.0, 0.38));
+        outAlpha = mix(outAlpha, 0.90, clamp(winnerGlow * 1.6, 0.0, 0.5));
     }
 
-    fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+    // Output premultiplied alpha so GlRenderer composites translucent glass cleanly over any App background
+    vec3 clamped = clamp(color, 0.0, 1.0);
+    fragColor = vec4(clamped * outAlpha, outAlpha);
 }
 )";
 
