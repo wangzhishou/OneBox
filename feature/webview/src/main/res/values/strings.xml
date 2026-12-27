@@ -156,6 +156,4 @@
     <string name="browser_external_app_open">Open</string>
     <string name="browser_external_app_not_installed">No app found to handle this link</string>
     <string name="browser_site_directory">Site directory</string>
-    <string name="browser_sites_tab">Sites</string>
-    <string name="browser_no_catalog_sites">No curated sites yet</string>
 </resources>

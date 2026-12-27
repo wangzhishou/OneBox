@@ -100,6 +100,7 @@ fun BrowserHomePage(
     onSiteClick: (String) -> Unit,
     onCatalogSiteClick: (SiteDirectoryEntry) -> Unit = { if (it.url.isNotBlank()) onSiteClick(it.url) },
     onOpenBookmarks: (initialSegment: Int) -> Unit,
+    onOpenHomeSites: () -> Unit = { onOpenBookmarks(0) },
     onStageTapRipple: (normX: Float, normYFromBottom: Float) -> Unit,
     onPlaySound: (BrowserSoundCue) -> Unit,
     modifier: Modifier = Modifier,
@@ -367,7 +368,7 @@ fun BrowserHomePage(
                         },
                         onOpenAll = {
                             onPlaySound(BrowserSoundCue.TAP)
-                            onOpenBookmarks(1)
+                            onOpenHomeSites()
                         },
                     )
                 }
@@ -476,7 +477,7 @@ private fun RecentShortcutsStrip(
                 color = scheme.onPrimaryContainer,
                 modifier = Modifier
                     .clip(ThemeCorners(10.dp))
-                    .clickable { onOpenAll(if (showingBookmarks) 0 else 2) }
+                    .clickable { onOpenAll(if (showingBookmarks) 0 else 1) }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }

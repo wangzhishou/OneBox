@@ -143,6 +143,4 @@
     <string name="browser_external_app_open">開啟</string>
     <string name="browser_external_app_not_installed">未安裝對應的外部應用程式</string>
     <string name="browser_site_directory">網址導覽</string>
-    <string name="browser_sites_tab">網址</string>
-    <string name="browser_no_catalog_sites">尚無網址導覽</string>
 </resources>

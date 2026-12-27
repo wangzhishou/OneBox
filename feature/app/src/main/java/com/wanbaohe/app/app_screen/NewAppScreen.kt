@@ -79,6 +79,7 @@ fun NewAppScreen(
     val uiState by appComponent.uiState.collectAsState()
     val robotState by appComponent.robotState.collectAsState()
     val homeHeaderRevealToken by appComponent.homeHeaderRevealToken.collectAsState()
+    val externalHomeTabRequest by appComponent.homeTabRequest.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val onNavigate = LocalOnNavigate.current
     val density = LocalDensity.current
@@ -165,6 +166,14 @@ fun NewAppScreen(
             delay(200L)
             animateCollapseTo(0f)
         }
+    }
+
+    // 响应跨页面跳转至指定首页子 Tab（如浏览器「网址导航 → 全部」直达首页「网址」Tab）
+    LaunchedEffect(externalHomeTabRequest) {
+        val req = externalHomeTabRequest ?: return@LaunchedEffect
+        selectTabToken += 1
+        selectTabRequest = selectTabToken to req.second
+        appComponent.consumeHomeTabRequest(req.first)
     }
 
     fun jumpToDailyTab() {

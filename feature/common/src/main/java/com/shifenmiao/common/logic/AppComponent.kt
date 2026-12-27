@@ -53,6 +53,7 @@ import com.shifenmiao.core.common.EnvironmentModule
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.model.DeviceInfo
+import com.shifenmiao.model.HomeTabKey
 import com.shifenmiao.model.Response
 import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainShowType
@@ -175,6 +176,20 @@ class AppComponent @AssistedInject internal constructor(
 
     fun requestHomeHeaderReveal() {
         _homeHeaderRevealToken.value += 1
+    }
+
+    private val _homeTabRequest = MutableStateFlow<Pair<Int, HomeTabKey>?>(null)
+    val homeTabRequest: StateFlow<Pair<Int, HomeTabKey>?> = _homeTabRequest
+
+    fun requestHomeTab(tab: HomeTabKey) {
+        val nextToken = (_homeTabRequest.value?.first ?: 0) + 1
+        _homeTabRequest.value = nextToken to tab
+    }
+
+    fun consumeHomeTabRequest(token: Int) {
+        if (_homeTabRequest.value?.first == token) {
+            _homeTabRequest.value = null
+        }
     }
 
     private var deviceInformation by mutableStateOf<DeviceInfo?>(null)

@@ -143,6 +143,4 @@
     <string name="browser_external_app_open">खोलें</string>
     <string name="browser_external_app_not_installed">इस लिंक को खोलने के लिए कोई ऐप नहीं मिला</string>
     <string name="browser_site_directory">साइट निर्देशिका</string>
-    <string name="browser_sites_tab">साइटें</string>
-    <string name="browser_no_catalog_sites">अभी कोई साइट नहीं है</string>
 </resources>

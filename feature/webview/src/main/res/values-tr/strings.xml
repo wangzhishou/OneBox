@@ -143,6 +143,4 @@
     <string name="browser_external_app_open">Aç</string>
     <string name="browser_external_app_not_installed">Bu bağlantıyı açabilecek uygulama bulunamadı</string>
     <string name="browser_site_directory">Site dizini</string>
-    <string name="browser_sites_tab">Siteler</string>
-    <string name="browser_no_catalog_sites">Henüz site yok</string>
 </resources>

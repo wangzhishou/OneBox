@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ui.LoadingOverlay
+import com.shifenmiao.model.HomeTabKey
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.theme.AppWidthMode
 import com.shifenmiao.webview.common.WebViewPool
@@ -94,6 +95,8 @@ import com.wanbaohe.core.ui.atelier.LocalLandscapeAssistantSend
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
+import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -123,6 +126,7 @@ fun BrowserScreen(
     val isWideLayout = widthMode == AppWidthMode.Medium || widthMode == AppWidthMode.Expanded
     val isTabHost = component.hostMode == BrowserHostMode.TAB
     val onSendToAssistant = LocalLandscapeAssistantSend.current
+    val onNavigate = LocalOnNavigate.current
 
     val addressState = rememberTextFieldState(initialText = state.currentUrl)
     val addressFocusRequester = remember { FocusRequester() }
@@ -429,6 +433,9 @@ fun BrowserScreen(
                                 component.selectPage(BrowserState.BrowserPage.Bookmarks)
                             }
                         },
+                        onOpenHomeSites = {
+                            onNavigate(Screen.NewApp(initialTab = HomeTabKey.WEB))
+                        },
                     )
 
                     if (isSearchFocused) {
@@ -672,6 +679,7 @@ private fun BrowserWebViewContent(
     onScrollDirectionChanged: (scrollingDown: Boolean) -> Unit,
     onSearchActivate: () -> Unit,
     onOpenBookmarks: (initialSegment: Int) -> Unit,
+    onOpenHomeSites: () -> Unit,
 ) {
     // 聚焦搜索时临时隐藏原生 WebView（实例保留不重载），防止 AndroidView 内容穿透半透明搜索建议面板
     val isWebLayerVisible = !isSearchFocused &&
@@ -767,6 +775,7 @@ private fun BrowserWebViewContent(
                 onSiteClick = { url -> component.loadUrl(url) },
                 onCatalogSiteClick = { entry -> component.openCatalogSite(entry) },
                 onOpenBookmarks = onOpenBookmarks,
+                onOpenHomeSites = onOpenHomeSites,
                 onStageTapRipple = { nx, nyBottom ->
                     component.getInitializedStageController()?.let {
                         BrowserStageProtocol.triggerRipple(it, nx, nyBottom, 0.9f)

@@ -331,6 +331,18 @@ class RootComponent @AssistedInject internal constructor(
             hideSelectDialog()
             target.simpleName.makeLog("Navigator")
             analyticsManager.logEvent("item_click", mapOf("item_name" to target.simpleName))
+            if (target is Screen.NewApp) {
+                target.initialTab?.let { appComponent.requestHomeTab(it) }
+                val existingHome = childStack.value.items
+                    .firstOrNull { it.configuration is Screen.NewApp }
+                    ?.configuration
+                if (existingHome != null) {
+                    navController.pushToFront(existingHome)
+                } else {
+                    navController.pushNew(target)
+                }
+                return@launch
+            }
             val containsScreen = childStack.value.items.any { it.configuration == target }
             if (containsScreen) {
                 navController.pushToFront(target)

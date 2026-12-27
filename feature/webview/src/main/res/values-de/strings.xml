@@ -143,6 +143,4 @@
     <string name="browser_external_app_open">Öffnen</string>
     <string name="browser_external_app_not_installed">Keine App für diesen Link gefunden</string>
     <string name="browser_site_directory">Websites</string>
-    <string name="browser_sites_tab">Websites</string>
-    <string name="browser_no_catalog_sites">Noch keine Websites vorhanden</string>
 </resources>

@@ -122,6 +122,4 @@
     <string name="browser_external_app_open">Відкрити</string>
     <string name="browser_external_app_not_installed">Не знайдено застосунок для цього посилання</string>
     <string name="browser_site_directory">Каталог сайтів</string>
-    <string name="browser_sites_tab">Сайти</string>
-    <string name="browser_no_catalog_sites">Поки немає сайтів</string>
 </resources>

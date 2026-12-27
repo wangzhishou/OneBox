@@ -122,6 +122,4 @@
     <string name="browser_external_app_open">Otwórz</string>
     <string name="browser_external_app_not_installed">Nie znaleziono aplikacji dla tego linku</string>
     <string name="browser_site_directory">Katalog stron</string>
-    <string name="browser_sites_tab">Strony</string>
-    <string name="browser_no_catalog_sites">Brak zapisanych stron</string>
 </resources>

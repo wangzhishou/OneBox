@@ -143,6 +143,4 @@
     <string name="browser_external_app_open">Buksan</string>
     <string name="browser_external_app_not_installed">Walang nahanap na app para sa link na ito</string>
     <string name="browser_site_directory">Direktoryo ng site</string>
-    <string name="browser_sites_tab">Mga site</string>
-    <string name="browser_no_catalog_sites">Wala pang mga site</string>
 </resources>

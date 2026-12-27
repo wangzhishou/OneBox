@@ -122,6 +122,4 @@
     <string name="browser_external_app_open">เปิด</string>
     <string name="browser_external_app_not_installed">ไม่พบแอปที่รองรับลิงก์นี้</string>
     <string name="browser_site_directory">รวมเว็บไซต์</string>
-    <string name="browser_sites_tab">เว็บไซต์</string>
-    <string name="browser_no_catalog_sites">ยังไม่มีเว็บไซต์</string>
 </resources>
