@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BlessingSculpture.hpp"
+#include "GuanyinSculpture.hpp"
 
 namespace onebox::android::blessing {
 
@@ -194,125 +195,6 @@ inline void cupid(Mesh& m) {
     m.arc(skin, {-26, -3, 1}, {-48, -17, 17}, {-34, -12, 31}, {-19, -6, 36}, 8, 1, .7f);
     m.oval(skin, {-17, -6, 37}, {8, 6.5f, 6}, Satin, .34f);
     for (int i = 0; i < 3; i++) m.oval(skin, {-13, -3 - i * 3.f, 41}, {4.9f, 1.9f, 2.6f}, Satin, -.16f, 14);
-}
-
-inline void lotus(Mesh& m) {
-    m.joint = Bloom;
-    for (int row = 0; row < 3; row++)
-        for (int i = 0; i < 12; i++) {
-            float angle = (i + .5f * row) * pi / 6;
-            float reach = 73 - 12.f * row, height = 10 + 12.f * row;
-            auto start = m.vertices.size();
-            m.sweep(
-                row == 0 ? 0x429f83 : (row == 1 ? 0xea527a : 0xff889b), Satin,
-                [=](float t) { return Point{0, -85 + height * t * t, reach * t}; },
-                [=](float t) { return (21 - row) * powf(std::max(0.f, sinf(pi * t)), .77f); }, .38f, 22, 16,
-                {0, 1, 0});
-            m.transform(start, [=](Point p) { return turn(p, angle); });
-        }
-    m.joint = Body;
-    // 莲心的金色花蕊。
-    for (int i = 0; i < 24; i++) {
-        float a = i * pi / 12;
-        m.bead(gold, turn({0, -57, 42}, a), 1.65f);
-    }
-    m.oval(jade, {0, -85, 0}, {34, 7, 34});
-    m.ring(gold, {0, -89, 0}, 31, 31, 1.45f);
-}
-
-inline void willow(Mesh& m) {
-    m.joint = Branch;
-    m.arc(0x539353, {-20, -11, 36}, {-22, 14, 36}, {-33, 21, 35}, {-44, 26, 34}, .85f, 1, .28f);
-    for (int i = 0; i < 7; ++i) {
-        float s = i % 2 ? 1 : -1, t = i / 6.f;
-        Point p = {-24 - 19 * t, 9 + 18 * t, 36};
-        Point q = p + Point{s * 7 - 7, 7 + s * 6, 1};
-        m.arc(i % 2 ? 0x66c272 : 0x198458, p, p + Point{s * 3, 6, 0}, q + Point{2, 0, 1}, q, 2.35f, .03f, 0,
-              .43f);
-        m.arc(0xd8df70, p, p + Point{s * 3, 6, 1}, q + Point{2, 0, 1}, q, .28f, 1, 0);
-    }
-    m.oval(skin, {-21, -7, 37}, {5, 8, 4}, Satin, -.24f);
-    for (int i = 0; i < 3; i++) m.oval(skin, {-22, -3 - i * 2.1f, 40}, {3.5f, 1.4f, 1.6f}, Satin, -.44f, 12);
-    m.oval(skin, {-19, 0, 36}, {1.55f, 7, 2}, Satin, -.17f);
-    m.oval(skin, {-18, -5, 39}, {1.72f, 5, 2}, Satin, .45f);
-}
-
-inline void guanyin(Mesh& m) {
-    // 金轮与珠边在披帛之后，侧视保留轮缘厚度。
-    m.joint = Halo;
-    m.oval(0xffd886, {0, 47, -28}, {44, 44, 3}, Satin, 0, 64);
-    m.ring(gold, {0, 47, -28}, 46, 46, 1.27f, pi / 2);
-    m.ring(0xffdf98, {0, 47, -27}, 42, 42, .78f, pi / 2);
-    for (int i = 0; i < 40; i++) {
-        float a = i * (pi / 20);
-        m.bead(gold, {44 * sinf(a), 47 + 44 * cosf(a), -27}, .69f);
-    }
-    m.joint = Body;
-    m.oval(milk, {0, -50, 0}, {49, 25, 37});
-    m.oval(milk, {0, -15, 0}, {32, 43, 24});
-    // 颈肩连续曲面，项链落在锁骨下方。
-    m.surface(0xffcfad, Satin, 22, 40, [](float t, float a) {
-        float r = 8 + 10 * (1 - t) * (1 - t);
-        return Point{r * sinf(a), 3 + 25 * t, (r + 2) * cosf(a) + 4};
-    });
-    m.oval(0x252033, {0, 44, -1}, {17, 22, 16});
-    m.oval(0x272136, {0, 64, 0}, {11, 11, 11});
-    m.joint = Head;
-    m.oval(0xffcea9, {0, 40, 4}, {14.8f, 18, 14}, Face, 0, 42);
-    for (float s : {-1.f, 1.f}) {
-        m.oval(skin, {s * 14, 37, 5}, {3, 6, 3});
-        m.oval(gold, {s * 14, 29, 8}, {1.4f, 3, 1.4f}, Metal);
-        m.arc(ink, {s * 2.7f, 45, 17.4f}, {s * 5, 47, 17.1f}, {s * 9, 47, 15}, {s * 11, 44, 13}, .59f, .24f,
-              .1f);
-        m.arc(ink, {s * 2.7f, 40, 17.8f}, {s * 5, 38, 17.3f}, {s * 8, 38, 16}, {s * 10, 41, 14.4f}, .63f,
-              .26f, .12f);
-        m.arc(0x252033, {0, 54, 13}, {s * 8, 57, 14}, {s * 13, 53, 11}, {s * 14, 41, 7}, 3.2f, 1, .23f);
-    }
-    m.bead(0xd84331, {0, 46, 17.4f}, .96f, Gloss);
-    m.oval(skin, {0, 37, 17.3f}, {1.1f, 2.4f, 1.2f});
-    m.arc(0xd14a51, {-3, 32, 16.4f}, {-1, 30.6f, 16.4f}, {1, 30.6f, 16.4f}, {3, 32, 16.4f}, .66f, .14f, .14f);
-    m.joint = Body;
-    m.ring(gold, {0, 60, 0}, 12, 14, 1.7f);
-    for (int i = -2; i <= 2; i++)
-        m.oval(gold, {i * 3.5f, 64 - std::abs(i) * 1.f, 14}, {2.6f, 6.f - std::abs(i), 1.8f}, Metal,
-               -i * .33f);
-    m.oval(jade, {0, 64, 16}, {2.1f, 3, 1.63f}, Gloss);
-    // 白纱从额上向后包住发髻，下沿沿肩部展开。
-    for (float s : {-1.f, 1.f}) {
-        m.arc(pearl, {0, 76, 0}, {s * 26, 72, 0}, {s * 15, 24, -1}, {s * 31, 7, -1}, 5.8f, 1, 1.36f, 3.36f);
-        m.oval(pearl, {s * 27, 9, -2}, {8, 11, 22}, Satin, s * .54f);
-        m.arc(gold, {0, 76, 19.5f}, {s * 26, 72, 19.5f}, {s * 15, 24, 18.5f}, {s * 31, 7, 25.6f}, .67f, 1,
-              .05f, 1, Metal, 28);
-        m.arc(pearl, {s * 20, 11, 0}, {s * 37, 0, 2}, {s * 46, -52, 6}, {s * 18, -42, 14}, 14, 1, 1.24f,
-              1.35f);
-        m.arc(milk, {s * 21, 16, 10}, {s * 17, -16, 32}, {-s * 8, -7, 27}, {-s * 31, -39, 26}, 7, .78f, 1.4f,
-              .62f);
-        m.arc(gold, {s * 16, 17, 13}, {s * 15, -8, 34}, {-s * 9, -8, 31}, {-s * 32, -34, 30}, .69f, 1, 1, 1,
-              Metal);
-        for (int j = 0; j < 8; j++) {
-            float t = j / 8.f;
-            m.bead(gold, {s * (1 + 12 * t), 7 + 8 * t * t, 21.7f - 8 * t * t}, 1.04f);
-        }
-        for (int j = 0; j < 3; j++) {
-            float y = -37 - j * 7.f;
-            m.arc(pearl, {s * 39, y, 6}, {s * 32, y - 3, 38}, {s * 5, y - 5, 36}, {-s * 21, y - 16, 31}, 6,
-                  .6f, .26f, .72f);
-        }
-    }
-    m.oval(pearl, {0, 32, -12}, {22, 46, 11});
-    m.oval(jade, {0, 4, 23}, {2, 3, 1.7f}, Gloss);
-    m.ring(gold, {0, 4, 23}, 2.4f, 3.4f, .55f, pi / 2);
-    m.arc(milk, {-28, -31, 15}, {-28, -24, 24}, {-27, -19, 31}, {-22, -13, 34}, 10, 1.4f, .88f);
-    m.ring(gold, {-22, -13, 34}, 9, 8, 1, .5f, -.31f);
-    m.oval(skin, {8, -29, 37}, {10, 3.3f, 5}, Satin, .06f);
-    m.oval(skin, {7, -26, 39}, {5.4f, 1.45f, 2}, Satin, .4f);
-    m.oval(milk, {17, -30, 35}, {5, 9, 8});
-    for (int j = 0; j < 3; j++)
-        m.oval(skin, {1.f, -29 + j * .47f, 40 - j * 2.f}, {6, 1.1f, 1.3f}, Satin, .08f, 12);
-    m.arc(milk, {31, -39, 13}, {30, -34, 25}, {28, -30, 32}, {17, -30, 35}, 11, 1.27f, .84f);
-    m.ring(gold, {17, -30, 35}, 9, 9, 1, .4f, 1.44f);
-    willow(m);
-    lotus(m);
 }
 
 inline void arrowBurst(Mesh& m) {

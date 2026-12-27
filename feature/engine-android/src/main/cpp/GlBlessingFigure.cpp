@@ -112,6 +112,7 @@ void GlBlessingFigure::initialize() {
     burst_ = glGetUniformLocation(program_, "burst");
     finishStage_ = glGetUniformLocation(finish_, "stage");
     aura_ = glGetUniformLocation(finish_, "aura");
+    isGuanyin_ = glGetUniformLocation(finish_, "isGuanyin");
     glUseProgram(finish_);
     glUniform1i(glGetUniformLocation(finish_, "depthMap"), 1);
 }
@@ -126,6 +127,7 @@ void GlBlessingFigure::finishFrame(GLuint target, GLuint emptyVao, const float* 
     glUseProgram(finish_);
     glUniform4fv(finishStage_, 1, stage);
     glUniform4f(aura_, tint[0], tint[1], tint[2], glow);
+    glUniform1i(isGuanyin_, id_ == Blessing3DScene::kGuanyin);
     glBindTexture(GL_TEXTURE_2D, paint_);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, depth_);
