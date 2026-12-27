@@ -486,12 +486,12 @@ private fun etherealSilkSpec(
 
     val topLeftMist = lerp(base, palette.main, (if (isDark) 0.19f else 0.17f) * scale)
 
-    // 左上角保留饱满柔雾、仅比主光带轻收一档，自然衔接到右上与中下
+    // 顶、中、底保持同档轻盈薄雾点缀，中间留出通透呼吸隙
     val colors = listOf(
         topLeftMist, softSilk,  softFlow,   faintMist,
-        softSilk,    softSilk,  softSilk,   softAccent,
-        softAccent,  base,      softSilk,   faintMist,
-        base,        faintMist, base,       base,
+        softSilk,    faintMist, softSilk,   softAccent,
+        softAccent,  softFlow,  faintMist,  softSilk,
+        topLeftMist, faintMist, softFlow,   softAccent,
     )
     return sculptedWallpaperSpec(
         composition = WallpaperComposition.VelvetFlow,

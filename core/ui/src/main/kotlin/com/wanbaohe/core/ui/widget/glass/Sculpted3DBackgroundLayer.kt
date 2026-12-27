@@ -875,13 +875,22 @@ half4 main(float2 fragCoord) {
     float3 darkCanvas  = mix(uSurface, float3(0.022, 0.026, 0.046), 0.56);
     float3 col = mix(lightCanvas, darkCanvas, uIsDark);
 
-    // 2. 顶部轻柔天光晕（右上轻拂、左上克制偏淡，护住返回键与状态栏左侧呼吸感）
+    // 2. 顶/中/底三段轻柔氛围光晕（保持同一淡雅浓淡，中下部点缀呼应、留出呼吸隙）
     float2 crownA = float2(0.77 - uTilt.x * 0.04, 0.07 + uTilt.y * 0.02);
     float2 crownB = float2(0.22 - uTilt.x * 0.03, 0.11 + uTilt.y * 0.02);
-    float2 dA = (uv - crownA) * float2(1.10, 2.20);
-    float2 dB = (uv - crownB) * float2(1.12, 2.35);
-    float glowA = exp(-dot(dA, dA) * 5.8);
-    float glowB = exp(-dot(dB, dB) * 6.8);
+    float2 midP   = float2(0.84 - uTilt.x * 0.03, 0.48 + uTilt.y * 0.025);
+    float2 botPA  = float2(0.18 + uTilt.x * 0.035, 0.86 - uTilt.y * 0.02);
+    float2 botPB  = float2(0.82 - uTilt.x * 0.03,  0.91 - uTilt.y * 0.02);
+    float2 dA    = (uv - crownA) * float2(1.10, 2.20);
+    float2 dB    = (uv - crownB) * float2(1.12, 2.35);
+    float2 dMid  = (uv - midP)   * float2(1.18, 2.05);
+    float2 dBotA = (uv - botPA)  * float2(1.15, 2.20);
+    float2 dBotB = (uv - botPB)  * float2(1.12, 2.25);
+    float glowA    = exp(-dot(dA, dA) * 5.8);
+    float glowB    = exp(-dot(dB, dB) * 6.8);
+    float midGlow  = exp(-dot(dMid, dMid) * 5.6);
+    float botGlowA = exp(-dot(dBotA, dBotA) * 5.4);
+    float botGlowB = exp(-dot(dBotB, dBotB) * 5.8);
 
     // 左上角轻微柔化：仅在最角落柔和收一档，保留饱满自然的薄雾衔接
     float2 tlDist = uv * float2(1.90, 2.50);
@@ -898,52 +907,58 @@ half4 main(float2 fragCoord) {
         p, 1.55,  0.29, 0.085, 2.15,  2.55, -0.19, 0.145,
         uTertiary, uPrimary, uIsDark
     );
-    // 中段流光薄绸：像极光一样轻盈穿行在第二、三行卡片缝隙，灵动而不抢卡片主体
+    // 中段流光薄绸：轻盈穿行在中部卡片缝隙，与顶部柔雾保持同档浓淡
     float4 midSilk = silkRibbon(
-        p, 1.30, -0.05, 0.095, 1.95, -0.80,  0.24, 0.155,
+        p, 1.30, -0.04, 0.095, 1.95, -0.80,  0.24, 0.165,
         uSecondary, uTertiary, uIsDark
     );
-    // 底部余韵轻雾：极柔微光托住底栏上方
+    // 底部余韵轻雾：柔和托住底栏上方与屏幕底部
     float4 lowMist = silkRibbon(
-        p, 2.05, -0.34, 0.070, 1.70,  1.45, -0.15, 0.140,
+        p, 1.95, -0.36, 0.075, 1.72,  1.45, -0.16, 0.160,
         uPrimary, uSecondary, uIsDark
     );
 
-    // 顶部向下的自然渐隐包络：顶部轻盈点缀 → 中段通透流光 → 底部余韵轻收
-    float topToBottom = mix(0.28, 1.0, 1.0 - smoothstep(0.08, 0.88, uv.y));
+    // 顶部向下的温和渐隐包络：保持中下部点缀与顶部同档克制可见
+    float topToBottom = mix(0.62, 1.0, 1.0 - smoothstep(0.10, 0.90, uv.y));
 
     if (uIsDark > 0.5) {
         // 暗色模式：深黑曜石底上叠轻柔宝石丝带，全色相统一清透克制
         float3 mistCol = col;
-        mistCol += uSecondary * glowA * 0.15;
-        mistCol += uPrimary   * glowB * 0.100;
+        mistCol += uSecondary * glowA    * 0.15;
+        mistCol += uPrimary   * glowB    * 0.100;
+        mistCol += uTertiary  * midGlow  * 0.11;
+        mistCol += uPrimary   * botGlowA * 0.12;
+        mistCol += uSecondary * botGlowB * 0.11;
 
         mistCol += crownCross.rgb * crownCross.a * 0.23;
         mistCol += topSilk.rgb    * topSilk.a    * 0.30;
-        mistCol += midSilk.rgb    * midSilk.a    * 0.21 * topToBottom;
-        mistCol += lowMist.rgb    * lowMist.a    * 0.13 * topToBottom;
+        mistCol += midSilk.rgb    * midSilk.a    * 0.24 * topToBottom;
+        mistCol += lowMist.rgb    * lowMist.a    * 0.19 * topToBottom;
 
         float overlap = topSilk.a * crownCross.a;
         mistCol += mix(uSecondary, float3(0.84, 0.94, 1.0), 0.45) * overlap * 0.13;
         mistCol = mistCol / (1.0 + mistCol * 0.28);
 
-        mistCol = mix(mistCol, darkCanvas, smoothstep(0.80, 1.0, uv.y) * 0.42);
+        mistCol = mix(mistCol, darkCanvas, smoothstep(0.88, 1.0, uv.y) * 0.18);
         col = mix(darkCanvas, mistCol, topLeftFade);
     } else {
         // 亮色模式：感知亮度归一后的柔雾色轻叠纯白瓷底，
-        // 无论何种主题色都保持通透柔和的淡雅丝雾层次。
+        // 顶、中、底保持统一克制的淡雅丝雾层次。
         float3 mistCol = col;
-        mistCol = mix(mistCol, uSecondary, glowA * 0.115);
-        mistCol = mix(mistCol, uPrimary,   glowB * 0.084);
+        mistCol = mix(mistCol, uSecondary, glowA    * 0.115);
+        mistCol = mix(mistCol, uPrimary,   glowB    * 0.084);
+        mistCol = mix(mistCol, uTertiary,  midGlow  * 0.085);
+        mistCol = mix(mistCol, uPrimary,   botGlowA * 0.090);
+        mistCol = mix(mistCol, uSecondary, botGlowB * 0.085);
 
         mistCol = mix(mistCol, crownCross.rgb, crownCross.a * 0.155);
         mistCol = mix(mistCol, topSilk.rgb,    topSilk.a    * 0.215);
-        mistCol = mix(mistCol, midSilk.rgb,    midSilk.a    * 0.185 * (0.48 + 0.52 * topToBottom));
-        mistCol = mix(mistCol, lowMist.rgb,    lowMist.a    * 0.115);
+        mistCol = mix(mistCol, midSilk.rgb,    midSilk.a    * 0.200 * (0.68 + 0.32 * topToBottom));
+        mistCol = mix(mistCol, lowMist.rgb,    lowMist.a    * 0.165);
 
         // 丝带折脊处轻提一缕纯白珠光，保持轻盈立体感而不增色重
-        float crestAir = clamp((topSilk.a + midSilk.a) * 0.5, 0.0, 1.0);
-        mistCol = mix(mistCol, float3(1.0, 1.0, 1.0), crestAir * (1.0 - crestAir) * 0.34);
+        float crestAir = clamp((topSilk.a + midSilk.a + lowMist.a * 0.7) * 0.45, 0.0, 1.0);
+        mistCol = mix(mistCol, float3(1.0, 1.0, 1.0), crestAir * (1.0 - crestAir) * 0.32);
         col = mix(lightCanvas, mistCol, topLeftFade);
     }
 
