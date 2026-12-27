@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">%1$s 削減</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">同じサイズ</string>
-    <string name="ui_compare_stage_sound_on">ステージ効果音オン</string>
-    <string name="ui_compare_stage_sound_muted">ステージ効果音オフ</string>
     <string name="ui_compare_stage_group_modes">モード</string>
     <string name="ui_compare_stage_group_adjust">調整</string>
     <string name="ui_compare_stage_exit_immersive">全画面を終了</string>

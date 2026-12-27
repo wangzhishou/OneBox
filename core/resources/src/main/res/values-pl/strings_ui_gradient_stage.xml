@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Różany zmrok</string>
     <string name="ui_gradient_stage_preset_sunset">Zmierzch</string>
     <string name="ui_gradient_stage_reset_transform">Resetuj kąt i środek</string>
-    <string name="ui_gradient_stage_sound_off">Dźwięk sceny wyciszony</string>
-    <string name="ui_gradient_stage_sound_on">Dźwięk sceny włączony</string>
     <string name="ui_gradient_stage_stop_a11y">Przystanek koloru %1$d, pozycja %2$d procent, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Ustawienia motywu</string>
     <string name="ui_gradient_stage_width">Szerokość</string>

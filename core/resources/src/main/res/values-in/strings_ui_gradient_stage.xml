@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Senja mawar</string>
     <string name="ui_gradient_stage_preset_sunset">Senja</string>
     <string name="ui_gradient_stage_reset_transform">Atur ulang sudut dan pusat</string>
-    <string name="ui_gradient_stage_sound_off">Suara panggung bisu</string>
-    <string name="ui_gradient_stage_sound_on">Suara panggung aktif</string>
     <string name="ui_gradient_stage_stop_a11y">Titik warna %1$d, posisi %2$d persen, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Pengaturan tema</string>
     <string name="ui_gradient_stage_width">Lebar</string>

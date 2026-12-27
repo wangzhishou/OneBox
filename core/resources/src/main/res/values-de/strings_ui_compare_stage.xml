@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">Ersparnis %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Gleiche Größe</string>
-    <string name="ui_compare_stage_sound_on">Bühnenton aktiv</string>
-    <string name="ui_compare_stage_sound_muted">Bühnenton stumm</string>
     <string name="ui_compare_stage_group_modes">Modi</string>
     <string name="ui_compare_stage_group_adjust">Feinabstimmung</string>
     <string name="ui_compare_stage_exit_immersive">Vollbild beenden</string>

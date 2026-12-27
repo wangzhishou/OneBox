@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Трояндові сутінки</string>
     <string name="ui_gradient_stage_preset_sunset">Захід сонця</string>
     <string name="ui_gradient_stage_reset_transform">Скинути кут і центр</string>
-    <string name="ui_gradient_stage_sound_off">Звук сцени вимкнено</string>
-    <string name="ui_gradient_stage_sound_on">Звук сцени увімкнено</string>
     <string name="ui_gradient_stage_stop_a11y">Кольорова точка %1$d, позиція %2$d відсотків, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Налаштування теми</string>
     <string name="ui_gradient_stage_width">Ширина</string>

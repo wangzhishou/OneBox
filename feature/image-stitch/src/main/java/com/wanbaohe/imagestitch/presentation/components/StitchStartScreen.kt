@@ -49,7 +49,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,8 +69,6 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
 import com.wanbaohe.imagestitch.R as StitchR
 import com.wanbaohe.imagestitch.domain.StitchMode
-import com.wanbaohe.imagestitch.presentation.audio.StitchSoundCue
-import com.wanbaohe.imagestitch.presentation.audio.StitchStageSound
 
 internal enum class StitchStartPreset(
     @StringRes val titleRes: Int,
@@ -232,30 +229,27 @@ internal fun StitchStartScreen(
 
 @Composable
 private fun StitchStartButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    SoundEffectOnInteraction(enabled = false) {
         OneBoxPillButton(
-            text = stringResource(StitchR.string.stitch_start_pick_photos),
-            onClick = {
-                StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                onClick()
-            },
-            modifier = modifier
-                .heightIn(min = 48.dp)
-                .testTag("stitch_start_pick_button"),
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            textStyle = MaterialTheme.typography.titleSmall,
-            leadingIcon = {
-                Icon(
-                    imageVector = CoreIcons.Outlined.AddPhotoAlt,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-            },
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-            glassStyle = GlassStyle.Regular,
-        )
-    }
+        text = stringResource(StitchR.string.stitch_start_pick_photos),
+        onClick = {
+            onClick()
+        },
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .testTag("stitch_start_pick_button"),
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        textStyle = MaterialTheme.typography.titleSmall,
+        leadingIcon = {
+            Icon(
+                imageVector = CoreIcons.Outlined.AddPhotoAlt,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        },
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+        glassStyle = GlassStyle.Regular,
+    )
 }
 
 @Composable
@@ -280,67 +274,64 @@ private fun PresetGrid(
         ) {
             StitchStartPreset.entries.forEach { preset ->
                 val selected = preset == selectedPreset
-                SoundEffectOnInteraction(enabled = false) {
-                    GlassCard(
-                        onClick = {
-                            onSelect(preset)
-                            StitchStageSound.play(StitchSoundCue.PAPER_FLIP)
-                        },
-                        modifier = Modifier.width(width),
-                        style = GlassStyle.Thin,
-                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                        colors = if (selected) {
-                            tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
-                        } else {
-                            null
-                        },
+                                GlassCard(
+                    onClick = {
+                        onSelect(preset)
+                    },
+                    modifier = Modifier.width(width),
+                    style = GlassStyle.Thin,
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                    colors = if (selected) {
+                        tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
+                    } else {
+                        null
+                    },
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(if (compact) 10.dp else 12.dp),
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(if (compact) 10.dp else 12.dp),
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
+                            Icon(
+                                imageVector = preset.icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(if (compact) 20.dp else 24.dp),
+                                tint = if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                            Spacer(Modifier.weight(1f))
+                            if (selected) {
                                 Icon(
-                                    imageVector = preset.icon,
+                                    imageVector = CoreIcons.Outlined.Check,
                                     contentDescription = null,
-                                    modifier = Modifier.size(if (compact) 20.dp else 24.dp),
-                                    tint = if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.primary,
                                 )
-                                Spacer(Modifier.weight(1f))
-                                if (selected) {
-                                    Icon(
-                                        imageVector = CoreIcons.Outlined.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
                             }
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = stringResource(preset.titleRes),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(preset.descRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = if (compact) 2 else 3,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(preset.titleRes),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(preset.descRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = if (compact) 2 else 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

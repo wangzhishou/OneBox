@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">สนธยากุหลาบ</string>
     <string name="ui_gradient_stage_preset_sunset">สนธยา</string>
     <string name="ui_gradient_stage_reset_transform">รีเซ็ตมุมและจุดศูนย์กลาง</string>
-    <string name="ui_gradient_stage_sound_off">ปิดเสียงเวที</string>
-    <string name="ui_gradient_stage_sound_on">เปิดเสียงเวที</string>
     <string name="ui_gradient_stage_stop_a11y">จุดสี %1$d ตำแหน่ง %2$d เปอร์เซ็นต์ %3$s</string>
     <string name="ui_gradient_stage_theme_settings">การตั้งค่าธีม</string>
     <string name="ui_gradient_stage_width">ความกว้าง</string>

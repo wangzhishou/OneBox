@@ -68,7 +68,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -94,8 +93,6 @@ import com.wanbaohe.imagestitch.R as StitchR
 import com.t8rin.imagetoolbox.core.resources.R as StageRes
 import com.wanbaohe.imagestitch.domain.StitchMode
 import com.wanbaohe.imagestitch.domain.StitchSeamStyle
-import com.wanbaohe.imagestitch.presentation.audio.StitchSoundCue
-import com.wanbaohe.imagestitch.presentation.audio.StitchStageSound
 import com.wanbaohe.imagestitch.presentation.screenLogic.ImageStitchingComponent
 
 @Composable
@@ -222,34 +219,31 @@ fun StitchRollStage(
                                             lineColor = lineColor,
                                             modifier = Modifier.matchParentSize(),
                                         )
-                                        SoundEffectOnInteraction(enabled = false) {
-                                            GlassFilterChip(
-                                                selected = false,
-                                                onClick = {
-                                                    component.cycleSeamStyle()
-                                                    StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                                                },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        imageVector = stitchSeamIcon(params.seamStyle),
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(14.dp),
-                                                    )
-                                                },
-                                                label = {
-                                                    Text(
-                                                        text = "${stringResource(StageRes.string.stitch_stage_seam_label, index + 1)} · ${stitchSeamStyleLabel(params.seamStyle)}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                },
-                                                style = GlassStyle.Regular,
-                                                modifier = Modifier
-                                                    .requiredWidth(124.dp)
-                                                    .testTag("stitch_seam_handle_$index"),
-                                            )
-                                        }
+                                                                                GlassFilterChip(
+                                            selected = false,
+                                            onClick = {
+                                                component.cycleSeamStyle()
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = stitchSeamIcon(params.seamStyle),
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(14.dp),
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = "${stringResource(StageRes.string.stitch_stage_seam_label, index + 1)} · ${stitchSeamStyleLabel(params.seamStyle)}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            },
+                                            style = GlassStyle.Regular,
+                                            modifier = Modifier
+                                                .requiredWidth(124.dp)
+                                                .testTag("stitch_seam_handle_$index"),
+                                        )
                                     }
                                 }
                             }
@@ -311,34 +305,31 @@ fun StitchRollStage(
                                                             lineColor = lineColor,
                                                             modifier = Modifier.matchParentSize(),
                                                         )
-                                                        SoundEffectOnInteraction(enabled = false) {
-                                                            GlassFilterChip(
-                                                                selected = params.seamStyle != StitchSeamStyle.SEAMLESS,
-                                                                onClick = {
-                                                                    component.cycleSeamStyle()
-                                                                    StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                                                                },
-                                                                leadingIcon = {
-                                                                    Icon(
-                                                                        imageVector = stitchSeamIcon(params.seamStyle),
-                                                                        contentDescription = null,
-                                                                        modifier = Modifier.size(14.dp),
-                                                                    )
-                                                                },
-                                                                label = {
-                                                                    Text(
-                                                                        text = "${stringResource(StageRes.string.stitch_stage_seam_label, index + 1)} · ${stitchSeamStyleLabel(params.seamStyle)}",
-                                                                        style = MaterialTheme.typography.labelSmall,
-                                                                        maxLines = 1,
-                                                                        overflow = TextOverflow.Ellipsis,
-                                                                    )
-                                                                },
-                                                                style = GlassStyle.Medium,
-                                                                modifier = Modifier
-                                                                    .requiredHeight(32.dp)
-                                                                    .testTag("stitch_seam_handle_$index"),
-                                                            )
-                                                        }
+                                                                                                                GlassFilterChip(
+                                                            selected = params.seamStyle != StitchSeamStyle.SEAMLESS,
+                                                            onClick = {
+                                                                component.cycleSeamStyle()
+                                                            },
+                                                            leadingIcon = {
+                                                                Icon(
+                                                                    imageVector = stitchSeamIcon(params.seamStyle),
+                                                                    contentDescription = null,
+                                                                    modifier = Modifier.size(14.dp),
+                                                                )
+                                                            },
+                                                            label = {
+                                                                Text(
+                                                                    text = "${stringResource(StageRes.string.stitch_stage_seam_label, index + 1)} · ${stitchSeamStyleLabel(params.seamStyle)}",
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    maxLines = 1,
+                                                                    overflow = TextOverflow.Ellipsis,
+                                                                )
+                                                            },
+                                                            style = GlassStyle.Medium,
+                                                            modifier = Modifier
+                                                                .requiredHeight(32.dp)
+                                                                .testTag("stitch_seam_handle_$index"),
+                                                        )
                                                     }
                                                 }
                                             }
@@ -432,12 +423,10 @@ private fun StripPaperCard(
                     onDragStart = {
                         isDragging = true
                         localDragOffset = 0f
-                        StitchStageSound.play(StitchSoundCue.PAPER_FLIP)
                     },
                     onDragEnd = {
                         isDragging = false
                         localDragOffset = 0f
-                        StitchStageSound.play(StitchSoundCue.PAPER_DROP)
                     },
                     onDragCancel = {
                         isDragging = false
@@ -515,56 +504,51 @@ private fun SelectedItemActions(
     onMoveNext: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    SoundEffectOnInteraction(enabled = false) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(vertical = 4.dp)
-                .testTag("stitch_selected_actions_$index"),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(vertical = 4.dp)
+            .testTag("stitch_selected_actions_$index"),
+    ) {
+        GlassIconButton(
+            onClick = {
+                onMovePrev()
+            },
+            enabled = index > 0,
+            modifier = Modifier.size(34.dp),
         ) {
-            GlassIconButton(
-                onClick = {
-                    onMovePrev()
-                    StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                },
-                enabled = index > 0,
-                modifier = Modifier.size(34.dp),
-            ) {
-                Icon(
-                    imageVector = if (isHorizontal) CoreIcons.Outlined.LineChevronLeft else CoreIcons.Outlined.LineKeyboardArrowUp,
-                    contentDescription = stringResource(StageRes.string.stitch_stage_move_prev, index + 1),
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            GlassIconButton(
-                onClick = {
-                    onMoveNext()
-                    StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                },
-                enabled = index < total - 1,
-                modifier = Modifier.size(34.dp),
-            ) {
-                Icon(
-                    imageVector = if (isHorizontal) CoreIcons.Outlined.LineChevronRight else CoreIcons.Outlined.LineKeyboardArrowDown,
-                    contentDescription = stringResource(StageRes.string.stitch_stage_move_next, index + 1),
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            GlassIconButton(
-                onClick = {
-                    onRemove()
-                    StitchStageSound.play(StitchSoundCue.PAPER_DROP)
-                },
-                modifier = Modifier.size(34.dp),
-            ) {
-                Icon(
-                    imageVector = CoreIcons.Outlined.LineDeleteOutline,
-                    contentDescription = stringResource(StageRes.string.stitch_stage_remove, index + 1),
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+            Icon(
+                imageVector = if (isHorizontal) CoreIcons.Outlined.LineChevronLeft else CoreIcons.Outlined.LineKeyboardArrowUp,
+                contentDescription = stringResource(StageRes.string.stitch_stage_move_prev, index + 1),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        GlassIconButton(
+            onClick = {
+                onMoveNext()
+            },
+            enabled = index < total - 1,
+            modifier = Modifier.size(34.dp),
+        ) {
+            Icon(
+                imageVector = if (isHorizontal) CoreIcons.Outlined.LineChevronRight else CoreIcons.Outlined.LineKeyboardArrowDown,
+                contentDescription = stringResource(StageRes.string.stitch_stage_move_next, index + 1),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        GlassIconButton(
+            onClick = {
+                onRemove()
+            },
+            modifier = Modifier.size(34.dp),
+        ) {
+            Icon(
+                imageVector = CoreIcons.Outlined.LineDeleteOutline,
+                contentDescription = stringResource(StageRes.string.stitch_stage_remove, index + 1),
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }

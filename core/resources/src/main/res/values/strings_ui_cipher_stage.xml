@@ -6,8 +6,6 @@
     <string name="ui_cipher_stage_search_algorithms">Search algorithms</string>
     <string name="ui_cipher_stage_show_password">Show password</string>
     <string name="ui_cipher_stage_hide_password">Hide password</string>
-    <string name="ui_cipher_stage_mute_sound">Mute sound effects</string>
-    <string name="ui_cipher_stage_unmute_sound">Enable sound effects</string>
     <string name="ui_cipher_stage_entropy">Entropy</string>
     <string name="ui_cipher_stage_bit_per_byte">bit/byte</string>
     <string name="ui_cipher_stage_original_bytes">Original sample</string>

@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">توفير %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">نفس الحجم</string>
-    <string name="ui_compare_stage_sound_on">مؤثرات الصوت مفعلة</string>
-    <string name="ui_compare_stage_sound_muted">مؤثرات الصوت مكتومة</string>
     <string name="ui_compare_stage_group_modes">أوضاع المقارنة</string>
     <string name="ui_compare_stage_group_adjust">ضبط دقيق</string>
     <string name="ui_compare_stage_exit_immersive">إنهاء ملء الشاشة</string>

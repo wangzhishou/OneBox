@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Skanuj ze zdjęcia</string>
     <string name="scan_stage_torch">Latarka</string>
     <string name="scan_stage_pause_lens">Wstrzymaj obiektyw</string>
-    <string name="scan_stage_sound">Dźwięki skanowania</string>
     <string name="scan_stage_immersive">Tryb immersyjny</string>
     <string name="scan_stage_theme_settings">Ustawienia motywu</string>
     <string name="scan_stage_search_history">Szukaj w historii skanów</string>

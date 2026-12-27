@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">主题墨色</string>
     <string name="ui_ascii_stage_mode_color">原色映射</string>
     <string name="ui_ascii_stage_reset_view">重置视角</string>
-    <string name="ui_ascii_stage_sound_on">舞台音效已开启</string>
-    <string name="ui_ascii_stage_sound_off">舞台音效已静音</string>
     <string name="ui_ascii_stage_theme">主题设置</string>
     <string name="ui_ascii_stage_immersive">沉浸舞台</string>
     <string name="ui_ascii_stage_change_image">更换图片</string>

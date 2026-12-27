@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">थीम</string>
-    <string name="stitch_stage_sound_toggle">साउंड प्रभाव टॉगल करें</string>
     <string name="stitch_stage_immersive">इमर्सिव व्यू</string>
     <string name="stitch_stage_show_controls">नियंत्रण दिखाएँ</string>
     <string name="stitch_stage_badge_format">%1$d फ़ोटो · %2$d × %3$d px</string>

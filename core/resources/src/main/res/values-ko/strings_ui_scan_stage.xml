@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">이미지에서 스캔</string>
     <string name="scan_stage_torch">손전등</string>
     <string name="scan_stage_pause_lens">렌즈 일시정지</string>
-    <string name="scan_stage_sound">스캔 효과음</string>
     <string name="scan_stage_immersive">몰입형 화면</string>
     <string name="scan_stage_theme_settings">테마 설정</string>
     <string name="scan_stage_search_history">스캔 기록 검색</string>

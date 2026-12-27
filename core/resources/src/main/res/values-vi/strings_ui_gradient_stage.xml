@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Chạng vạng hồng</string>
     <string name="ui_gradient_stage_preset_sunset">Hoàng hôn</string>
     <string name="ui_gradient_stage_reset_transform">Đặt lại góc và tâm</string>
-    <string name="ui_gradient_stage_sound_off">Tắt âm thanh sân khấu</string>
-    <string name="ui_gradient_stage_sound_on">Bật âm thanh sân khấu</string>
     <string name="ui_gradient_stage_stop_a11y">Điểm dừng màu %1$d, vị trí %2$d phần trăm, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Cài đặt chủ đề</string>
     <string name="ui_gradient_stage_width">Chiều rộng</string>

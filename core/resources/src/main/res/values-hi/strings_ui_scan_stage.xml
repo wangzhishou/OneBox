@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">तस्वीर से स्कैन करें</string>
     <string name="scan_stage_torch">टॉर्च</string>
     <string name="scan_stage_pause_lens">लेंस रोकें</string>
-    <string name="scan_stage_sound">स्कैन ध्वनियाँ</string>
     <string name="scan_stage_immersive">इमर्सिव दृश्य</string>
     <string name="scan_stage_theme_settings">थीम सेटिंग</string>
     <string name="scan_stage_search_history">स्कैन इतिहास खोजें</string>

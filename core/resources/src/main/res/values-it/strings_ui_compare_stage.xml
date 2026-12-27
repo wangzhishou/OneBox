@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">Risparmio %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Stessa dimensione</string>
-    <string name="ui_compare_stage_sound_on">Audio scena attivo</string>
-    <string name="ui_compare_stage_sound_muted">Audio scena mutato</string>
     <string name="ui_compare_stage_group_modes">Modalità</string>
     <string name="ui_compare_stage_group_adjust">Regolazioni</string>
     <string name="ui_compare_stage_exit_immersive">Esci da schermo intero</string>

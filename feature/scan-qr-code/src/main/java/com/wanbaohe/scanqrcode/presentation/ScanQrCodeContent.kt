@@ -437,6 +437,7 @@ fun ScanQrCodeContent(
                     activeBottomTab = if (activeBottomTab == tabId) null else tabId
                 },
                 maxPanelHeight = 260.dp,
+                showCollapseAction = true,
                 trailingAction = {
                     PrimaryButton(
                         text = stringResource(R.string.export),

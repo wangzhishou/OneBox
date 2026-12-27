@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -62,7 +61,6 @@ internal fun ColorSwatchGrid(
     onColorClick: (Color, Int) -> Unit,
     onCopyColor: (Color) -> Unit,
     modifier: Modifier = Modifier,
-    playCustomSound: Boolean = false,
     highlightedIndex: Int? = null
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -94,7 +92,6 @@ internal fun ColorSwatchGrid(
                     color = color,
                     roleLabel = roleLabels.getOrElse(index) { "" },
                     highlighted = highlightedIndex == index,
-                    playCustomSound = playCustomSound,
                     onClick = { onColorClick(color, index) },
                     onCopy = { onCopyColor(color) },
                     modifier = Modifier.width(itemWidth)
@@ -109,7 +106,6 @@ private fun ColorSwatchCard(
     color: Color,
     roleLabel: String,
     highlighted: Boolean,
-    playCustomSound: Boolean,
     onClick: () -> Unit,
     onCopy: () -> Unit,
     modifier: Modifier = Modifier
@@ -129,44 +125,42 @@ private fun ColorSwatchCard(
             .clip(shape)
             .background(swatchColor)
     ) {
-        SoundEffectOnInteraction(enabled = !playCustomSound) {
-            Column(
+                Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .hapticsClickable(onClick = onClick)
+                .padding(10.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = roleLabel,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .hapticsClickable(onClick = onClick)
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
+                    .fillMaxWidth()
+                    .padding(end = 32.dp)
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = roleLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Medium,
+                    text = hex,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
                     color = contentColor,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 32.dp)
+                    overflow = TextOverflow.Ellipsis
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = hex,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
-                        color = contentColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                if (highlighted) {
+                    Box(
+                        modifier = Modifier
+                            .width(22.dp)
+                            .height(3.dp)
+                            .clip(CircleShape)
+                            .background(contentColor)
                     )
-                    if (highlighted) {
-                        Box(
-                            modifier = Modifier
-                                .width(22.dp)
-                                .height(3.dp)
-                                .clip(CircleShape)
-                                .background(contentColor)
-                        )
-                    }
                 }
             }
         }

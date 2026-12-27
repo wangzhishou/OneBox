@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Ocaso rosa</string>
     <string name="ui_gradient_stage_preset_sunset">Atardecer</string>
     <string name="ui_gradient_stage_reset_transform">Restablecer ángulo y centro</string>
-    <string name="ui_gradient_stage_sound_off">Sonido del escenario silenciado</string>
-    <string name="ui_gradient_stage_sound_on">Sonido del escenario activado</string>
     <string name="ui_gradient_stage_stop_a11y">Parada de color %1$d, posición %2$d por ciento, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Ajustes del tema</string>
     <string name="ui_gradient_stage_width">Ancho</string>

@@ -69,7 +69,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -94,8 +93,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -108,7 +105,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.scanqrcode.presentation.audio.rememberScanStageSound
 import com.wanbaohe.scanqrcode.presentation.camera.ScanCameraPreview
 import com.wanbaohe.scanqrcode.presentation.camera.rememberScanCameraController
 import com.wanbaohe.scanqrcode.presentation.components.ScanHistoryListContent
@@ -128,9 +124,6 @@ fun ScanCodeContent(component: ScanCodeComponent) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val density = LocalDensity.current
     val immersiveModeState = rememberImmersiveModeState()
-
-    var soundEnabled by rememberSaveable { mutableStateOf(true) }
-    val sound = rememberScanStageSound(enabled = soundEnabled)
 
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -187,7 +180,6 @@ fun ScanCodeContent(component: ScanCodeComponent) {
                         message = context.getString(CoreR.string.no_barcode_found),
                         icon = Icons.Outlined.LineQrScanner,
                     )
-                    sound.playError()
                 },
             )
         },
@@ -204,7 +196,6 @@ fun ScanCodeContent(component: ScanCodeComponent) {
         if (component.state.hitCount != seenHitCount) {
             seenHitCount = component.state.hitCount
             hitTrigger += 1
-            sound.playHit()
         }
     }
 
@@ -228,7 +219,6 @@ fun ScanCodeContent(component: ScanCodeComponent) {
             val future = cameraController.enableTorch(next)
             future.addListener({ runCatching { future.get() } }, mainExecutor)
         }
-        sound.playTick()
     }
 
     val pauseLens: () -> Unit = {
@@ -249,22 +239,6 @@ fun ScanCodeContent(component: ScanCodeComponent) {
         isShowDefaultActions = false,
         immersiveModeState = immersiveModeState,
         actions = {
-            SoundEffectOnInteraction(enabled = false) {
-                GlassIconButton(
-                    onClick = {
-                        val next = !soundEnabled
-                        soundEnabled = next
-                        sound.setEnabled(next)
-                        if (next) sound.playTick()
-                    },
-                    colors = stageIconButtonColors(active = soundEnabled),
-                ) {
-                    Icon(
-                        imageVector = if (soundEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
-                        contentDescription = stringResource(CoreR.string.scan_stage_sound),
-                    )
-                }
-            }
             GlassIconButton(
                 onClick = { showHistorySheet = true },
                 colors = stageIconButtonColors(active = false),
@@ -735,29 +709,27 @@ private fun StandbyLensCard(
                     maxLines = 1,
                 )
             }
-            SoundEffectOnInteraction(enabled = false) {
-                GlassTonalButton(
-                    onClick = onPickImage,
-                    enabled = !isDecodingImage,
-                    shape = OneBoxDesignSystem.pillShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    borderWidth = 0.dp,
-                    style = GlassStyle.Regular,
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineImageSearch,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(CoreR.string.scan_stage_scan_from_image),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                    )
-                }
+                        GlassTonalButton(
+                onClick = onPickImage,
+                enabled = !isDecodingImage,
+                shape = OneBoxDesignSystem.pillShape,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                borderWidth = 0.dp,
+                style = GlassStyle.Regular,
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineImageSearch,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(CoreR.string.scan_stage_scan_from_image),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -806,30 +778,26 @@ private fun CameraTopHud(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        SoundEffectOnInteraction(enabled = false) {
-            GlassIconButton(
-                onClick = onToggleTorch,
-                colors = stageIconButtonColors(active = torchOn, activeTintPrimary = true),
-                style = GlassStyle.Regular,
-            ) {
-                Icon(
-                    imageVector = if (torchOn) Icons.Outlined.LineFlashOn else Icons.Outlined.LineFlashOff,
-                    contentDescription = stringResource(CoreR.string.scan_stage_torch),
-                )
-            }
+                GlassIconButton(
+            onClick = onToggleTorch,
+            colors = stageIconButtonColors(active = torchOn, activeTintPrimary = true),
+            style = GlassStyle.Regular,
+        ) {
+            Icon(
+                imageVector = if (torchOn) Icons.Outlined.LineFlashOn else Icons.Outlined.LineFlashOff,
+                contentDescription = stringResource(CoreR.string.scan_stage_torch),
+            )
         }
         Spacer(modifier = Modifier.width(6.dp))
-        SoundEffectOnInteraction(enabled = false) {
-            GlassIconButton(
-                onClick = onPickImage,
-                colors = stageIconButtonColors(active = false),
-                style = GlassStyle.Regular,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineImageSearch,
-                    contentDescription = stringResource(CoreR.string.scan_stage_scan_from_image),
-                )
-            }
+                GlassIconButton(
+            onClick = onPickImage,
+            colors = stageIconButtonColors(active = false),
+            style = GlassStyle.Regular,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineImageSearch,
+                contentDescription = stringResource(CoreR.string.scan_stage_scan_from_image),
+            )
         }
         Spacer(modifier = Modifier.width(6.dp))
         GlassIconButton(
@@ -866,28 +834,26 @@ private fun CameraBottomIdleDock(
         shape = OneBoxDesignSystem.pillShape,
         borderWidth = 0.dp,
     ) {
-        SoundEffectOnInteraction(enabled = false) {
-            GlassButton(
-                onClick = onPickImage,
-                enabled = !isDecodingImage,
-                shape = OneBoxDesignSystem.pillShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 11.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineImageSearch,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(CoreR.string.scan_stage_scan_from_image),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                )
-            }
+                GlassButton(
+            onClick = onPickImage,
+            enabled = !isDecodingImage,
+            shape = OneBoxDesignSystem.pillShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            borderWidth = 0.dp,
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 11.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineImageSearch,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(CoreR.string.scan_stage_scan_from_image),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
         }
     }
 }

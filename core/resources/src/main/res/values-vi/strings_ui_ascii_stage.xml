@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Mực theo chủ đề</string>
     <string name="ui_ascii_stage_mode_color">Màu gốc</string>
     <string name="ui_ascii_stage_reset_view">Đặt lại khung nhìn</string>
-    <string name="ui_ascii_stage_sound_on">Âm thanh sân khấu bật</string>
-    <string name="ui_ascii_stage_sound_off">Âm thanh sân khấu tắt</string>
     <string name="ui_ascii_stage_theme">Cài đặt chủ đề</string>
     <string name="ui_ascii_stage_immersive">Chế độ nhập vai</string>
     <string name="ui_ascii_stage_change_image">Chọn ảnh khác</string>

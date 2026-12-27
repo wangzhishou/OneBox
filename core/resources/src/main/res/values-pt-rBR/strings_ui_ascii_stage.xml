@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Tinta do tema</string>
     <string name="ui_ascii_stage_mode_color">Cor original</string>
     <string name="ui_ascii_stage_reset_view">Redefinir vista</string>
-    <string name="ui_ascii_stage_sound_on">Som do palco ativado</string>
-    <string name="ui_ascii_stage_sound_off">Som do palco sem som</string>
     <string name="ui_ascii_stage_theme">Configurações de tema</string>
     <string name="ui_ascii_stage_immersive">Modo imersivo</string>
     <string name="ui_ascii_stage_change_image">Escolher outra imagem</string>

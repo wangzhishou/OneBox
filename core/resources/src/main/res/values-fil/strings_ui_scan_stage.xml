@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Mag-scan mula sa larawan</string>
     <string name="scan_stage_torch">Flashlight</string>
     <string name="scan_stage_pause_lens">I-pause ang lens</string>
-    <string name="scan_stage_sound">Mga sound ng scan</string>
     <string name="scan_stage_immersive">Immersive na view</string>
     <string name="scan_stage_theme_settings">Mga setting ng tema</string>
     <string name="scan_stage_search_history">Maghanap sa kasaysayan</string>

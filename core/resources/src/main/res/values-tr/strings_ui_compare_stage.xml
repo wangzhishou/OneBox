@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">%1$s tasarruf</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Aynı boyut</string>
-    <string name="ui_compare_stage_sound_on">Sahne sesi açık</string>
-    <string name="ui_compare_stage_sound_muted">Sahne sesi kapalı</string>
     <string name="ui_compare_stage_group_modes">Modlar</string>
     <string name="ui_compare_stage_group_adjust">Ayarlar</string>
     <string name="ui_compare_stage_exit_immersive">Tam ekrandan çık</string>

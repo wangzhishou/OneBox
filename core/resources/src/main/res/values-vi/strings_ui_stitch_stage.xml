@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">Chủ đề</string>
-    <string name="stitch_stage_sound_toggle">Bật/tắt hiệu ứng âm thanh</string>
     <string name="stitch_stage_immersive">Chế độ nhúng</string>
     <string name="stitch_stage_show_controls">Hiện điều khiển</string>
     <string name="stitch_stage_badge_format">%1$d ảnh · %2$d × %3$d px</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">Thème</string>
-    <string name="stitch_stage_sound_toggle">Activer/désactiver les sons</string>
     <string name="stitch_stage_immersive">Vue immersive</string>
     <string name="stitch_stage_show_controls">Afficher les contrôles</string>
     <string name="stitch_stage_badge_format">%1$d photos · %2$d × %3$d px</string>

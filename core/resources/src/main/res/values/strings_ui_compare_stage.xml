@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">Saves %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Same size</string>
-    <string name="ui_compare_stage_sound_on">Stage sound on</string>
-    <string name="ui_compare_stage_sound_muted">Stage sound muted</string>
     <string name="ui_compare_stage_group_modes">Modes</string>
     <string name="ui_compare_stage_group_adjust">Adjust</string>
     <string name="ui_compare_stage_exit_immersive">Exit fullscreen</string>

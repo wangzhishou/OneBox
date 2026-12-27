@@ -49,6 +49,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.res.stringResource
+import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
+import com.t8rin.imagetoolbox.core.resources.R as CoreRes
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -89,7 +94,8 @@ private val EDITOR_BOTTOM_BAR_SHAPE = ThemeCorners(topStart = 24.dp, topEnd = 24
 /**
  * 通栏无左右留白的 Glass 编辑器底栏与面板组合（对齐「图片创作」交互规范）：
  * - 整个底部区域通栏铺满（无左右外边距），使用公共 [glassDense] 玻璃容器；
- * - 无折叠/展开箭头：点击未激活 Tab 展开对应面板，再点当前 Tab 收起面板；
+ * - 默认无折叠/展开箭头：点击未激活 Tab 展开对应面板，再点当前 Tab 收起面板；
+ *   [showCollapseAction] 为 true 时，面板展开期间在底部行右侧显示收起箭头，并在激活 Tab 图标旁显示折叠标记；
  * - 面板自适应内容高度并受 [maxPanelHeight] 限制，切换底部 Tab 时平滑伸缩过渡；
  * - 底部单行承载：左侧 Tab 区（宽屏均分、窄屏横滑）+ 右侧固定主操作按钮（保存/导出）。
  */
@@ -103,6 +109,7 @@ fun GlassEditorBottomChrome(
     maxPanelHeight: Dp = 240.dp,
     panelVisible: Boolean = activeTabId != null,
     navigationBarsPadding: Boolean = true,
+    showCollapseAction: Boolean = false,
     panelContent: (@Composable (tabId: String) -> Unit)? = null,
 ) {
     val showPanel = panelVisible && activeTabId != null && panelContent != null
@@ -176,8 +183,25 @@ fun GlassEditorBottomChrome(
                             // 必须等宽固定：用 widthIn(min=...) 时首个长标签会把自身撑宽，
                             // 把后面的 Tab 挤到 horizontalScroll 视口外，标签被截成「Mode de mise à …」。
                             modifier = Modifier.width(itemWidth),
+                            showCollapseMarker = showCollapseAction,
                         )
                     }
+                }
+            }
+            if (showPanel && showCollapseAction && activeTabId != null) {
+                GlassIconButton(
+                    onClick = { onTabClick(activeTabId) },
+                    modifier = Modifier.size(36.dp),
+                    style = GlassStyle.Thin,
+                    showBackground = false,
+                    glassBorderWidth = 0.dp,
+                ) {
+                    Icon(
+                        imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                        contentDescription = stringResource(CoreRes.string.hide),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
             Spacer(Modifier.width(8.dp))
@@ -194,6 +218,7 @@ private fun GlassEditorTabItem(
     isActive: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showCollapseMarker: Boolean = false,
 ) {
     val contentColor = if (isActive) {
         MaterialTheme.colorScheme.onPrimaryContainer
@@ -216,12 +241,22 @@ private fun GlassEditorTabItem(
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
-        Icon(
-            imageVector = tab.icon,
-            contentDescription = tab.label,
-            tint = contentColor,
-            modifier = Modifier.size(22.dp),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = tab.icon,
+                contentDescription = tab.label,
+                tint = contentColor,
+                modifier = Modifier.size(22.dp),
+            )
+            if (isActive && showCollapseMarker) {
+                Icon(
+                    imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
         Spacer(Modifier.height(2.dp))
         EditorToolLabel(
             text = tab.label,

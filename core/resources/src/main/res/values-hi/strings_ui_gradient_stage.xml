@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">गुलाबी संध्या</string>
     <string name="ui_gradient_stage_preset_sunset">सूर्यास्त</string>
     <string name="ui_gradient_stage_reset_transform">कोण और केंद्र रीसेट करें</string>
-    <string name="ui_gradient_stage_sound_off">स्टेज ध्वनि बंद</string>
-    <string name="ui_gradient_stage_sound_on">स्टेज ध्वनि चालू</string>
     <string name="ui_gradient_stage_stop_a11y">रंग स्टॉप %1$d, स्थान %2$d प्रतिशत, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">थीम सेटिंग्स</string>
     <string name="ui_gradient_stage_width">चौड़ाई</string>

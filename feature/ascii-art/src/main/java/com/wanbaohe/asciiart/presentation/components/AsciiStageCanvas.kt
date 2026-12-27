@@ -88,10 +88,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreenExit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.asciiart.data.AsciiStageRenderer
-import com.wanbaohe.asciiart.presentation.audio.AsciiStageSound
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.asciiart.presentation.stage.AsciiColorMode
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -118,11 +115,8 @@ private data class StageCallbacks(
 @Composable
 internal fun AsciiStageCanvas(
     component: AsciiArtComponent,
-    sound: AsciiStageSound,
-    soundEnabled: Boolean,
     showHud: Boolean,
     isImmersive: Boolean,
-    onToggleSound: () -> Unit,
     onPickImage: () -> Unit,
     onEmptyTap: () -> Unit,
     modifier: Modifier = Modifier,
@@ -223,7 +217,6 @@ internal fun AsciiStageCanvas(
                 onLensStart = { pos ->
                     lensCenter = pos
                     scope.launch { lensProgress.animateTo(1f, tween(110)) }
-                    sound.playLens()
                 },
                 onLensMove = { pos -> lensCenter = pos },
                 onLensEnd = {
@@ -450,25 +443,17 @@ internal fun AsciiStageCanvas(
                     shape = CircleShape,
                     borderWidth = 0.5.dp
                 ) {
-                    SoundEffectOnInteraction(enabled = false) {
-                        Row(modifier = Modifier.padding(3.dp)) {
-                            ColorModePill(
-                                selected = colorMode == AsciiColorMode.ThemeInk,
-                                label = stringResource(CoreRes.string.ui_ascii_stage_mode_ink),
-                                onClick = {
-                                    component.setColorMode(AsciiColorMode.ThemeInk)
-                                    sound.playTick()
-                                }
-                            )
-                            ColorModePill(
-                                selected = colorMode == AsciiColorMode.OriginalColor,
-                                label = stringResource(CoreRes.string.ui_ascii_stage_mode_color),
-                                onClick = {
-                                    component.setColorMode(AsciiColorMode.OriginalColor)
-                                    sound.playTick()
-                                }
-                            )
-                        }
+                    Row(modifier = Modifier.padding(3.dp)) {
+                        ColorModePill(
+                            selected = colorMode == AsciiColorMode.ThemeInk,
+                            label = stringResource(CoreRes.string.ui_ascii_stage_mode_ink),
+                            onClick = { component.setColorMode(AsciiColorMode.ThemeInk) }
+                        )
+                        ColorModePill(
+                            selected = colorMode == AsciiColorMode.OriginalColor,
+                            label = stringResource(CoreRes.string.ui_ascii_stage_mode_color),
+                            onClick = { component.setColorMode(AsciiColorMode.OriginalColor) }
+                        )
                     }
                 }
 
@@ -477,10 +462,7 @@ internal fun AsciiStageCanvas(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     GlassIconButton(
-                        onClick = {
-                            resetView()
-                            sound.playTick()
-                        },
+                        onClick = { resetView() },
                         modifier = Modifier.size(36.dp),
                         style = GlassStyle.Thin,
                         glassBorderWidth = 0.5.dp
@@ -517,24 +499,6 @@ internal fun AsciiStageCanvas(
                             modifier = Modifier.size(18.dp),
                             tint = onSurfaceVariant
                         )
-                    }
-                    SoundEffectOnInteraction(enabled = false) {
-                        GlassIconButton(
-                            onClick = onToggleSound,
-                            modifier = Modifier.size(36.dp),
-                            style = GlassStyle.Thin,
-                            glassBorderWidth = 0.5.dp
-                        ) {
-                            Icon(
-                                imageVector = if (soundEnabled) CoreIcons.Outlined.LineVolumeUp else CoreIcons.Outlined.LineVolumeOff,
-                                contentDescription = stringResource(
-                                    if (soundEnabled) CoreRes.string.ui_ascii_stage_sound_on
-                                    else CoreRes.string.ui_ascii_stage_sound_off
-                                ),
-                                modifier = Modifier.size(18.dp),
-                                tint = if (soundEnabled) primary else onSurfaceVariant
-                            )
-                        }
                     }
                 }
             }

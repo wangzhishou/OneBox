@@ -76,7 +76,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -106,8 +105,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettingsEthernet
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaves
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
 import com.wanbaohe.base.ui.button.PrimaryButton
@@ -144,7 +141,6 @@ import com.wanbaohe.noisegeneration.domain.model.NoiseType
 import com.wanbaohe.noisegeneration.domain.model.RotationType3D
 import com.wanbaohe.noisegeneration.presentation.screenLogic.NoiseGenerationComponent
 import com.wanbaohe.noisegeneration.presentation.stage.NoiseStageCameraState
-import com.wanbaohe.noisegeneration.presentation.stage.NoiseStageSound
 import com.wanbaohe.noisegeneration.presentation.stage.NoiseTerrainStage
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -174,14 +170,6 @@ fun NoiseGenerationContent(
     var is3DRequested by rememberSaveable { mutableStateOf(true) }
     var is3DAvailable by remember { mutableStateOf(true) }
     val is3D = is3DRequested && is3DAvailable
-
-    var soundEnabled by rememberSaveable { mutableStateOf(true) }
-    var windEnabled by rememberSaveable { mutableStateOf(false) }
-
-    val sound = remember { NoiseStageSound() }
-    DisposableEffect(sound) {
-        onDispose { sound.close() }
-    }
 
     var isSideLayoutNow by remember { mutableStateOf(false) }
 
@@ -249,35 +237,6 @@ fun NoiseGenerationContent(
                     onDismissRequest = { showMoreMenu = false },
                 ) {
                     DropdownMenuItem(
-                        text = { Text(stringResource(CoreRes.string.ui_noise_stage_sound)) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (soundEnabled) CoreIcons.Outlined.LineVolumeUp else CoreIcons.Outlined.LineVolumeOff,
-                                contentDescription = null,
-                                tint = if (soundEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        onClick = {
-                            soundEnabled = !soundEnabled
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(CoreRes.string.ui_noise_stage_wind)) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineAir,
-                                contentDescription = null,
-                                tint = if (windEnabled && soundEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        onClick = {
-                            if (!soundEnabled) soundEnabled = true
-                            val nextWind = !windEnabled
-                            windEnabled = nextWind
-                            if (nextWind && !is3D && is3DAvailable) is3DRequested = true
-                        },
-                    )
-                    DropdownMenuItem(
                         text = { Text(stringResource(CoreRes.string.share)) },
                         leadingIcon = {
                             Icon(CoreIcons.Outlined.LineShare, contentDescription = null)
@@ -323,7 +282,6 @@ fun NoiseGenerationContent(
 
             val onModeChange: (Boolean) -> Unit = { want3D ->
                 is3DRequested = want3D
-                if (soundEnabled) sound.playPluck(if (want3D) 0 else 1)
             }
             val onEngineUnavailable: () -> Unit = {
                 is3DAvailable = false
@@ -335,18 +293,12 @@ fun NoiseGenerationContent(
                     component = component,
                     is3D = is3D,
                     is3DAvailable = is3DAvailable,
-                    sound = sound,
-                    soundEnabled = soundEnabled,
-                    windEnabled = windEnabled,
                     panelWidth = sidePanelWidth,
                     uiVisible = immersiveModeState.isUiVisible,
                     saveAction = saveAction,
                     onModeChange = onModeChange,
                     onEngineUnavailable = onEngineUnavailable,
                     onStageTap = { immersiveModeState.toggle() },
-                    onNoiseTypeSound = { type ->
-                        if (soundEnabled) sound.playPluck(type.ordinal)
-                    },
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
@@ -354,9 +306,6 @@ fun NoiseGenerationContent(
                     component = component,
                     is3D = is3D,
                     is3DAvailable = is3DAvailable,
-                    sound = sound,
-                    soundEnabled = soundEnabled,
-                    windEnabled = windEnabled,
                     bottomTabs = bottomTabs,
                     activeBottomTab = activeBottomTab,
                     onActiveBottomTabChange = { activeBottomTab = it },
@@ -370,9 +319,6 @@ fun NoiseGenerationContent(
                         } else {
                             immersiveModeState.toggle()
                         }
-                    },
-                    onNoiseTypeSound = { type ->
-                        if (soundEnabled) sound.playPluck(type.ordinal)
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -445,9 +391,6 @@ private fun NoisePortraitLayout(
     component: NoiseGenerationComponent,
     is3D: Boolean,
     is3DAvailable: Boolean,
-    sound: NoiseStageSound,
-    soundEnabled: Boolean,
-    windEnabled: Boolean,
     bottomTabs: List<GlassEditorTab>,
     activeBottomTab: String?,
     onActiveBottomTabChange: (String?) -> Unit,
@@ -456,7 +399,6 @@ private fun NoisePortraitLayout(
     onModeChange: (Boolean) -> Unit,
     onEngineUnavailable: () -> Unit,
     onStageTap: () -> Unit,
-    onNoiseTypeSound: (NoiseType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -464,9 +406,6 @@ private fun NoisePortraitLayout(
             component = component,
             is3D = is3D,
             is3DAvailable = is3DAvailable,
-            sound = sound,
-            soundEnabled = soundEnabled,
-            windEnabled = windEnabled,
             uiVisible = uiVisible,
             onModeChange = onModeChange,
             onEngineUnavailable = onEngineUnavailable,
@@ -483,6 +422,7 @@ private fun NoisePortraitLayout(
                 onTabClick = { tabId ->
                     onActiveBottomTabChange(if (activeBottomTab == tabId) null else tabId)
                 },
+                showCollapseAction = true,
                 maxPanelHeight = 272.dp,
                 navigationBarsPadding = true,
                 trailingAction = saveAction,
@@ -491,8 +431,6 @@ private fun NoisePortraitLayout(
                         TAB_NOISE -> NoiseParamsPanel(
                             value = component.noiseParams,
                             onValueChange = component::updateParams,
-                            onNoiseTypeSelected = onNoiseTypeSound,
-                            soundEnabled = soundEnabled,
                         )
                         TAB_SIZE -> Column(
                             modifier = Modifier
@@ -513,16 +451,12 @@ private fun NoiseSideBySideLayout(
     component: NoiseGenerationComponent,
     is3D: Boolean,
     is3DAvailable: Boolean,
-    sound: NoiseStageSound,
-    soundEnabled: Boolean,
-    windEnabled: Boolean,
     panelWidth: Dp,
     uiVisible: Boolean,
     saveAction: @Composable () -> Unit,
     onModeChange: (Boolean) -> Unit,
     onEngineUnavailable: () -> Unit,
     onStageTap: () -> Unit,
-    onNoiseTypeSound: (NoiseType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var sideGroup by rememberSaveable { mutableStateOf(GROUP_BASIC) }
@@ -532,9 +466,6 @@ private fun NoiseSideBySideLayout(
             component = component,
             is3D = is3D,
             is3DAvailable = is3DAvailable,
-            sound = sound,
-            soundEnabled = soundEnabled,
-            windEnabled = windEnabled,
             uiVisible = uiVisible,
             onModeChange = onModeChange,
             onEngineUnavailable = onEngineUnavailable,
@@ -632,8 +563,6 @@ private fun NoiseSideBySideLayout(
                                         group = sideGroup,
                                         value = component.noiseParams,
                                         onValueChange = component::updateParams,
-                                        onNoiseTypeSelected = onNoiseTypeSound,
-                                        soundEnabled = soundEnabled,
                                         spanCount = spanCount,
                                     )
                                 }
@@ -663,9 +592,6 @@ private fun NoiseStageArea(
     component: NoiseGenerationComponent,
     is3D: Boolean,
     is3DAvailable: Boolean,
-    sound: NoiseStageSound,
-    soundEnabled: Boolean,
-    windEnabled: Boolean,
     uiVisible: Boolean,
     onModeChange: (Boolean) -> Unit,
     onEngineUnavailable: () -> Unit,
@@ -695,9 +621,6 @@ private fun NoiseStageArea(
                 component = component,
                 cameraState = cameraState,
                 resetSignal = resetSignal,
-                sound = sound,
-                soundEnabled = soundEnabled,
-                windEnabled = windEnabled,
                 topSafePx = topSafePx,
                 bottomSafePx = bottomSafePx,
                 onEngineUnavailable = onEngineUnavailable,
@@ -743,29 +666,27 @@ private fun NoiseStageArea(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (is3DAvailable) {
-                SoundEffectOnInteraction(enabled = false) {
-                    GlassSegmentedButtonRow(
-                        options = listOf(true, false),
-                        selectedOption = is3D,
-                        onOptionSelected = { selected -> if (selected != is3D) onModeChange(selected) },
-                        label = { mode3D ->
-                            Text(
-                                text = stringResource(
-                                    if (mode3D) CoreRes.string.ui_noise_stage_3d else CoreRes.string.ui_noise_stage_2d
-                                ),
-                                maxLines = 1,
-                                softWrap = false,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        },
-                        hugContent = true,
-                        buttonHeight = 30.dp,
-                        rowShape = ShapeDefaults.circle,
-                        buttonShape = ShapeDefaults.circle,
-                        rowStyle = GlassStyle.Regular,
-                    )
-                }
+                                GlassSegmentedButtonRow(
+                    options = listOf(true, false),
+                    selectedOption = is3D,
+                    onOptionSelected = { selected -> if (selected != is3D) onModeChange(selected) },
+                    label = { mode3D ->
+                        Text(
+                            text = stringResource(
+                                if (mode3D) CoreRes.string.ui_noise_stage_3d else CoreRes.string.ui_noise_stage_2d
+                            ),
+                            maxLines = 1,
+                            softWrap = false,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    },
+                    hugContent = true,
+                    buttonHeight = 30.dp,
+                    rowShape = ShapeDefaults.circle,
+                    buttonShape = ShapeDefaults.circle,
+                    rowStyle = GlassStyle.Regular,
+                )
             }
 
             Spacer(modifier = Modifier.weight(1f))
@@ -863,8 +784,6 @@ private fun NoiseStageArea(
 private fun NoiseParamsPanel(
     value: NoiseParams,
     onValueChange: (NoiseParams) -> Unit,
-    onNoiseTypeSelected: (NoiseType) -> Unit,
-    soundEnabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val basicLabel = stringResource(CoreRes.string.properties)
@@ -902,8 +821,6 @@ private fun NoiseParamsPanel(
                     },
                     value = value,
                     onValueChange = onValueChange,
-                    onNoiseTypeSelected = onNoiseTypeSelected,
-                    soundEnabled = soundEnabled,
                     spanCount = spanCount,
                 )
             }
@@ -916,28 +833,23 @@ private fun NoiseGroupFields(
     group: String,
     value: NoiseParams,
     onValueChange: (NoiseParams) -> Unit,
-    onNoiseTypeSelected: (NoiseType) -> Unit,
-    soundEnabled: Boolean,
     spanCount: Int,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when (group) {
             GROUP_BASIC -> {
-                SoundEffectOnInteraction(enabled = false) {
-                    DataSelector(
-                        value = value.noiseType,
-                        onValueChange = {
-                            onValueChange(value.copy(noiseType = it))
-                            onNoiseTypeSelected(it)
-                        },
-                        entries = NoiseType.entries,
-                        title = stringResource(CoreRes.string.noise_type),
-                        titleIcon = null,
-                        itemContentText = { it.name },
-                        spanCount = spanCount,
-                        containerColor = Color.Unspecified,
-                    )
-                }
+                                DataSelector(
+                    value = value.noiseType,
+                    onValueChange = {
+                        onValueChange(value.copy(noiseType = it))
+                    },
+                    entries = NoiseType.entries,
+                    title = stringResource(CoreRes.string.noise_type),
+                    titleIcon = null,
+                    itemContentText = { it.name },
+                    spanCount = spanCount,
+                    containerColor = Color.Unspecified,
+                )
                 EnhancedSliderItem(
                     value = value.frequency,
                     icon = CoreIcons.Outlined.LineWaves,

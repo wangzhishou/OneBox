@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Scan from image</string>
     <string name="scan_stage_torch">Flashlight</string>
     <string name="scan_stage_pause_lens">Pause lens</string>
-    <string name="scan_stage_sound">Scan sounds</string>
     <string name="scan_stage_immersive">Immersive stage</string>
     <string name="scan_stage_theme_settings">Theme settings</string>
     <string name="scan_stage_search_history">Search scan history</string>

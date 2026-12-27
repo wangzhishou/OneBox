@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">Економія %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Однаковий розмір</string>
-    <string name="ui_compare_stage_sound_on">Звуки сцени увімкнено</string>
-    <string name="ui_compare_stage_sound_muted">Звуки сцени вимкнено</string>
     <string name="ui_compare_stage_group_modes">Режими</string>
     <string name="ui_compare_stage_group_adjust">Налаштування</string>
     <string name="ui_compare_stage_exit_immersive">Вийти з повного екрана</string>

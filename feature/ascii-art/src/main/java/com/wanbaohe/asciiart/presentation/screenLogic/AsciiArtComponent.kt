@@ -244,7 +244,6 @@ class AsciiArtComponent @AssistedInject internal constructor(
         backgroundArgb: Int,
         inkColors: IntArray,
         oneTimeSaveLocationUri: String?,
-        onComplete: (Boolean) -> Unit
     ) {
         val sample = sampleGrid ?: return
         val charsSnapshot = mapCharacters(sample)
@@ -297,7 +296,6 @@ class AsciiArtComponent @AssistedInject internal constructor(
                 parseSaveResult(SaveResult.Error.Exception(t))
             } finally {
                 _isSaving.value = false
-                onComplete(saved)
             }
         }
     }
@@ -306,14 +304,12 @@ class AsciiArtComponent @AssistedInject internal constructor(
         targetWidth: Int,
         backgroundArgb: Int,
         inkColors: IntArray,
-        onComplete: (Boolean) -> Unit
     ) {
         val sample = sampleGrid ?: return
         val charsSnapshot = mapCharacters(sample)
         val modeSnapshot = colorMode
         componentScope.launch {
             _isSaving.value = true
-            var shared = false
             try {
                 val bytes = withContext(ioDispatcher) {
                     val bitmap = AsciiStageRenderer.renderExportBitmap(
@@ -335,11 +331,9 @@ class AsciiArtComponent @AssistedInject internal constructor(
                         filename = "AsciiArt_${System.currentTimeMillis()}.png"
                     )
                 }
-                shared = true
             } catch (_: Throwable) {
             } finally {
                 _isSaving.value = false
-                onComplete(shared)
             }
         }
     }

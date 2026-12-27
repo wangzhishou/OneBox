@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Gül alacakaranlığı</string>
     <string name="ui_gradient_stage_preset_sunset">Gün batımı</string>
     <string name="ui_gradient_stage_reset_transform">Açı ve merkezi sıfırla</string>
-    <string name="ui_gradient_stage_sound_off">Sahne sesi kapalı</string>
-    <string name="ui_gradient_stage_sound_on">Sahne sesi açık</string>
     <string name="ui_gradient_stage_stop_a11y">Renk durağı %1$d, konum yüzde %2$d, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Tema ayarları</string>
     <string name="ui_gradient_stage_width">Genişlik</string>

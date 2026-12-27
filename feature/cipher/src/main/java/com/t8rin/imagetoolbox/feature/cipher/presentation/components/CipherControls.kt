@@ -68,7 +68,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -288,7 +287,6 @@ private fun LegacyCipherHint() {
 internal fun CipherAlgorithmControls(
     component: CipherComponent,
     onOpenAll: () -> Unit,
-    onAlgorithmSelected: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val curatedEntries = remember(component.cipherType) {
@@ -332,27 +330,24 @@ internal fun CipherAlgorithmControls(
             }
         }
 
-        SoundEffectOnInteraction(enabled = false) {
-            DataSelector(
-                value = component.cipherType,
-                onValueChange = {
-                    component.updateCipherType(it)
-                    onAlgorithmSelected()
-                },
-                entries = curatedEntries,
-                title = null,
-                titleIcon = null,
-                itemContentText = { CipherAlgorithmCatalog.chipLabel(it) },
-                spanCount = 2,
-                initialExpanded = true,
-                canExpand = false,
-                wrapItems = true,
-                behaveAsContainer = false,
-                selectedItemColor = MaterialTheme.colorScheme.primaryContainer,
-                contentPadding = PaddingValues(0.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+                DataSelector(
+            value = component.cipherType,
+            onValueChange = {
+                component.updateCipherType(it)
+            },
+            entries = curatedEntries,
+            title = null,
+            titleIcon = null,
+            itemContentText = { CipherAlgorithmCatalog.chipLabel(it) },
+            spanCount = 2,
+            initialExpanded = true,
+            canExpand = false,
+            wrapItems = true,
+            behaveAsContainer = false,
+            selectedItemColor = MaterialTheme.colorScheme.primaryContainer,
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -545,30 +540,28 @@ private fun AllAlgorithmsContent(
                     .padding(32.dp),
             )
         } else {
-            SoundEffectOnInteraction(enabled = false) {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 156.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 440.dp),
-                ) {
-                    items(
-                        items = filtered,
-                        key = { it.cipher },
-                        contentType = { "cipher_algorithm" },
-                    ) { type ->
-                        AlgorithmGridItem(
-                            type = type,
-                            isSelected = type.cipher == selected.cipher,
-                            onClick = {
-                                onSelect(type)
-                                onDismiss()
-                            },
-                        )
-                    }
+                        LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 156.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 440.dp),
+            ) {
+                items(
+                    items = filtered,
+                    key = { it.cipher },
+                    contentType = { "cipher_algorithm" },
+                ) { type ->
+                    AlgorithmGridItem(
+                        type = type,
+                        isSelected = type.cipher == selected.cipher,
+                        onClick = {
+                            onSelect(type)
+                            onDismiss()
+                        },
+                    )
                 }
             }
         }

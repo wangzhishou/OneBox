@@ -6,5 +6,4 @@
     <string name="ui_pdf_stage_group_convert_export">Converti ed esporta</string>
     <string name="ui_pdf_stage_select_all">Seleziona tutto</string>
     <string name="ui_pdf_stage_rotate_all">Ruota tutto</string>
-    <string name="ui_pdf_stage_paper_sound">Suono di sfoglia</string>
 </resources>

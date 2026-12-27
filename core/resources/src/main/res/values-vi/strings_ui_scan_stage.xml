@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Quét từ ảnh</string>
     <string name="scan_stage_torch">Đèn pin</string>
     <string name="scan_stage_pause_lens">Tạm dừng ống kính</string>
-    <string name="scan_stage_sound">Âm thanh quét</string>
     <string name="scan_stage_immersive">Chế độ toàn cảnh</string>
     <string name="scan_stage_theme_settings">Cài đặt giao diện</string>
     <string name="scan_stage_search_history">Tìm trong lịch sử quét</string>

@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Crepúsculo rosa</string>
     <string name="ui_gradient_stage_preset_sunset">Pôr do sol</string>
     <string name="ui_gradient_stage_reset_transform">Redefinir ângulo e centro</string>
-    <string name="ui_gradient_stage_sound_off">Som do palco silenciado</string>
-    <string name="ui_gradient_stage_sound_on">Som do palco ativado</string>
     <string name="ui_gradient_stage_stop_a11y">Parada de cor %1$d, posição %2$d por cento, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Configurações do tema</string>
     <string name="ui_gradient_stage_width">Largura</string>

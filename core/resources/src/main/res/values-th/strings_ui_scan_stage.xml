@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">สแกนจากรูปภาพ</string>
     <string name="scan_stage_torch">ไฟฉาย</string>
     <string name="scan_stage_pause_lens">หยุดเลนส์ชั่วคราว</string>
-    <string name="scan_stage_sound">เสียงการสแกน</string>
     <string name="scan_stage_immersive">มุมมองแบบเต็มจอ</string>
     <string name="scan_stage_theme_settings">การตั้งค่าธีม</string>
     <string name="scan_stage_search_history">ค้นหาประวัติการสแกน</string>

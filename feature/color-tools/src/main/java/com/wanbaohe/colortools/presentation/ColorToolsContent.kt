@@ -78,7 +78,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.rememberAppColorTuple
 import com.wanbaohe.colortools.domain.PaletteBatchAddResult
-import com.wanbaohe.colortools.presentation.audio.ColorStageSound
 import com.wanbaohe.colortools.presentation.components.ColorHarmonies
 import com.wanbaohe.colortools.presentation.components.ColorHistogram
 import com.wanbaohe.colortools.presentation.components.ColorInfo
@@ -149,10 +148,6 @@ fun ColorToolsContent(
 
     val paletteFullToast = stringResource(CoreR.string.palette_full, ColorPalette.MAX_COLORS)
     val context = LocalContext.current
-    val sound = remember { ColorStageSound() }
-    DisposableEffect(sound) {
-        onDispose { sound.release() }
-    }
 
     fun saveColorsToActivePalette(colors: List<Color>) {
         val targetPalette = activePalette
@@ -300,7 +295,6 @@ fun ColorToolsContent(
                     ColorSolidStage(
                         selectedColor = selectedColor,
                         onColorPicked = component::updateSelectedColor,
-                        sound = sound,
                         modifier = stageSlotModifier
                     )
                 }
@@ -322,7 +316,6 @@ fun ColorToolsContent(
                         activePaletteId = activePalette?.id,
                         onSelectPalette = onSelectPalette,
                         onSaveColors = ::saveColorsToActivePalette,
-                        sound = sound,
                         compactLandscapeForm = landscapeFormPriority,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -341,7 +334,6 @@ private fun ColorToolTabContent(
     activePaletteId: String?,
     onSelectPalette: (String?) -> Unit,
     onSaveColors: (List<Color>) -> Unit,
-    sound: ColorStageSound,
     compactLandscapeForm: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -394,7 +386,6 @@ private fun ColorToolTabContent(
                             selectedColor = selectedColor,
                             onSelectColor = component::updateSelectedColor,
                             onSaveToPalette = onSaveColors,
-                            sound = sound
                         )
                     }
 
@@ -409,7 +400,6 @@ private fun ColorToolTabContent(
                         selectedColor = selectedColor,
                         onSelectColor = component::updateSelectedColor,
                         onSaveToPalette = onSaveColors,
-                        sound = sound
                     )
 
                     ColorToolTab.HISTOGRAM -> ColorHistogram()

@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Crepuscolo rosa</string>
     <string name="ui_gradient_stage_preset_sunset">Tramonto</string>
     <string name="ui_gradient_stage_reset_transform">Ripristina angolo e centro</string>
-    <string name="ui_gradient_stage_sound_off">Audio scena disattivato</string>
-    <string name="ui_gradient_stage_sound_on">Audio scena attivo</string>
     <string name="ui_gradient_stage_stop_a11y">Stop colore %1$d, posizione %2$d percento, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Impostazioni tema</string>
     <string name="ui_gradient_stage_width">Larghezza</string>

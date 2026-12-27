@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">หมึกตามธีม</string>
     <string name="ui_ascii_stage_mode_color">สีต้นฉบับ</string>
     <string name="ui_ascii_stage_reset_view">รีเซ็ตมุมมอง</string>
-    <string name="ui_ascii_stage_sound_on">เสียงเวทีเปิดอยู่</string>
-    <string name="ui_ascii_stage_sound_off">ปิดเสียงเวที</string>
     <string name="ui_ascii_stage_theme">ตั้งค่าธีม</string>
     <string name="ui_ascii_stage_immersive">โหมดเต็มจอ</string>
     <string name="ui_ascii_stage_change_image">เลือกรูปภาพอื่น</string>

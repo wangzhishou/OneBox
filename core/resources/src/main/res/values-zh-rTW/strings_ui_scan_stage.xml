@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">從相簿選圖辨識</string>
     <string name="scan_stage_torch">手電筒</string>
     <string name="scan_stage_pause_lens">暫停鏡頭</string>
-    <string name="scan_stage_sound">掃碼音效</string>
     <string name="scan_stage_immersive">沉浸舞台</string>
     <string name="scan_stage_theme_settings">主題設定</string>
     <string name="scan_stage_search_history">搜尋掃碼記錄</string>

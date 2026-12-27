@@ -63,9 +63,6 @@ internal fun NoiseTerrainStage(
     component: NoiseGenerationComponent,
     cameraState: NoiseStageCameraState,
     resetSignal: Int,
-    sound: NoiseStageSound,
-    soundEnabled: Boolean,
-    windEnabled: Boolean,
     topSafePx: Float,
     bottomSafePx: Float,
     onEngineUnavailable: () -> Unit,
@@ -143,28 +140,11 @@ internal fun NoiseTerrainStage(
         }
     }
 
-    LaunchedEffect(soundEnabled) {
-        sound.setSoundEnabled(soundEnabled)
-    }
-    LaunchedEffect(windEnabled, soundEnabled) {
-        sound.setWindEnabled(windEnabled && soundEnabled, component.noiseParams.frequency)
-    }
-    LaunchedEffect(component.noiseParams.frequency, windEnabled) {
-        if (windEnabled) sound.updateWindFrequency(component.noiseParams.frequency)
-    }
-
-    DisposableEffect(controller) {
-        onDispose {
-            sound.setWindEnabled(false, component.noiseParams.frequency)
-        }
-    }
-
     DisposableEffect(lifecycleOwner, controller) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
                     runCatching { controller.setPaused(true) }
-                    sound.setPaused(true)
                 }
                 Lifecycle.Event.ON_RESUME -> {
                     runCatching {
@@ -185,7 +165,6 @@ internal fun NoiseTerrainStage(
                             )
                         }
                     }
-                    sound.setPaused(false)
                 }
                 else -> Unit
             }

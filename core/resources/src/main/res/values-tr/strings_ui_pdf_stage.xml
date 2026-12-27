@@ -6,5 +6,4 @@
     <string name="ui_pdf_stage_group_convert_export">Dönüştür ve dışa aktar</string>
     <string name="ui_pdf_stage_select_all">Tümünü seç</string>
     <string name="ui_pdf_stage_rotate_all">Tümünü döndür</string>
-    <string name="ui_pdf_stage_paper_sound">Sayfa çevirme sesi</string>
 </resources>

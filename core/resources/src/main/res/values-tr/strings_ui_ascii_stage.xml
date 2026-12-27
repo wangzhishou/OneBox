@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Tema mürekkebi</string>
     <string name="ui_ascii_stage_mode_color">Orijinal renk</string>
     <string name="ui_ascii_stage_reset_view">Görünümü sıfırla</string>
-    <string name="ui_ascii_stage_sound_on">Sahne sesi açık</string>
-    <string name="ui_ascii_stage_sound_off">Sahne sesi kapalı</string>
     <string name="ui_ascii_stage_theme">Tema ayarları</string>
     <string name="ui_ascii_stage_immersive">Tam ekran sahne</string>
     <string name="ui_ascii_stage_change_image">Başka görsel seç</string>

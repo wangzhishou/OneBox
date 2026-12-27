@@ -57,6 +57,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import com.wanbaohe.pdftools.ui.cleanPdfTitle
 import com.wanbaohe.pdftools.ui.LocalPdfCompactControls
 import androidx.compose.material3.Text
@@ -64,11 +66,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.snapshotFlow
@@ -111,8 +111,6 @@ import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
-import com.wanbaohe.pdftools.audio.PaperFlipSoundHost
-import com.wanbaohe.pdftools.audio.PaperFlipSoundToggleButton
 
 private const val PDF_TAB_OPTIONS = "pdf_options"
 
@@ -146,9 +144,7 @@ internal fun BasePdfToolContent(
     controlsScrollable: Boolean = true,
     primaryButtonText: String = stringResource(R.string.save),
     primaryButtonIcon: ImageVector = Icons.Outlined.LineSave,
-    showPaperSoundToggle: Boolean = false,
 ) {
-    PaperFlipSoundHost()
 
     val saveLauncher = rememberFileCreator(
         mimeType = component.mimeType,
@@ -263,7 +259,6 @@ internal fun BasePdfToolContent(
             actions = {
                 if (canShowScreenData) {
                     topAppBarPersistentActions()
-                    if (showPaperSoundToggle) PaperFlipSoundToggleButton()
                     shareButton()
                     actions()
                 } else {
@@ -314,6 +309,7 @@ internal fun BasePdfToolContent(
                                     onTabClick = { tabId ->
                                         activeBottomTab = if (activeBottomTab == tabId) null else tabId
                                     },
+                                    showCollapseAction = true,
                                     maxPanelHeight = 290.dp,
                                     trailingAction = {
                                         PdfExportButtons(

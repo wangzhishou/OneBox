@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Encre du thème</string>
     <string name="ui_ascii_stage_mode_color">Couleurs d’origine</string>
     <string name="ui_ascii_stage_reset_view">Réinitialiser la vue</string>
-    <string name="ui_ascii_stage_sound_on">Son de la scène activé</string>
-    <string name="ui_ascii_stage_sound_off">Son de la scène coupé</string>
     <string name="ui_ascii_stage_theme">Paramètres du thème</string>
     <string name="ui_ascii_stage_immersive">Mode immersif</string>
     <string name="ui_ascii_stage_change_image">Choisir une autre image</string>

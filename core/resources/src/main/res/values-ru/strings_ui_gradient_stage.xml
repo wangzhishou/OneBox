@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Розовые сумерки</string>
     <string name="ui_gradient_stage_preset_sunset">Закат</string>
     <string name="ui_gradient_stage_reset_transform">Сбросить угол и центр</string>
-    <string name="ui_gradient_stage_sound_off">Звук сцены выключен</string>
-    <string name="ui_gradient_stage_sound_on">Звук сцены включён</string>
     <string name="ui_gradient_stage_stop_a11y">Цветовая точка %1$d, позиция %2$d процентов, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Настройки темы</string>
     <string name="ui_gradient_stage_width">Ширина</string>

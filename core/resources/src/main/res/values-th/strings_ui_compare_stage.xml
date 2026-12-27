@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">ประหยัด %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">ขนาดเท่ากัน</string>
-    <string name="ui_compare_stage_sound_on">เปิดเสียงเอฟเฟกต์</string>
-    <string name="ui_compare_stage_sound_muted">ปิดเสียงเอฟเฟกต์</string>
     <string name="ui_compare_stage_group_modes">โหมด</string>
     <string name="ui_compare_stage_group_adjust">ปรับแต่ง</string>
     <string name="ui_compare_stage_exit_immersive">ออกจากเต็มหน้าจอ</string>

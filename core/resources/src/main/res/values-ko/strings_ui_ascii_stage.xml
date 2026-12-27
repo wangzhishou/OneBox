@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">테마 잉크</string>
     <string name="ui_ascii_stage_mode_color">원본 색상</string>
     <string name="ui_ascii_stage_reset_view">보기 초기화</string>
-    <string name="ui_ascii_stage_sound_on">스테이지 사운드 켜짐</string>
-    <string name="ui_ascii_stage_sound_off">스테이지 사운드 음소거</string>
     <string name="ui_ascii_stage_theme">테마 설정</string>
     <string name="ui_ascii_stage_immersive">몰입 모드</string>
     <string name="ui_ascii_stage_change_image">다른 이미지 선택</string>

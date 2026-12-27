@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Themenfarbe</string>
     <string name="ui_ascii_stage_mode_color">Originalfarben</string>
     <string name="ui_ascii_stage_reset_view">Ansicht zurücksetzen</string>
-    <string name="ui_ascii_stage_sound_on">Bühnenton an</string>
-    <string name="ui_ascii_stage_sound_off">Bühnenton stumm</string>
     <string name="ui_ascii_stage_theme">Themen-Einstellungen</string>
     <string name="ui_ascii_stage_immersive">Immersive Ansicht</string>
     <string name="ui_ascii_stage_change_image">Anderes Bild wählen</string>

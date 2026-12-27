@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">로즈 황혼</string>
     <string name="ui_gradient_stage_preset_sunset">노을</string>
     <string name="ui_gradient_stage_reset_transform">각도 및 중심 재설정</string>
-    <string name="ui_gradient_stage_sound_off">스테이지 사운드 꺼짐</string>
-    <string name="ui_gradient_stage_sound_on">스테이지 사운드 켜짐</string>
     <string name="ui_gradient_stage_stop_a11y">색상 정지점 %1$d, 위치 %2$d퍼센트, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">테마 설정</string>
     <string name="ui_gradient_stage_width">너비</string>

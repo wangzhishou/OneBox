@@ -60,7 +60,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -69,7 +68,6 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
-import com.wanbaohe.colortools.presentation.audio.ColorStageSound
 import com.wanbaohe.core.ui.theme.blend
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -88,8 +86,7 @@ private class ShadingAnchorHolder(var color: Color)
 internal fun ColorShading(
     selectedColor: Color,
     onSelectColor: (Color) -> Unit,
-    onSaveToPalette: (List<Color>) -> Unit,
-    sound: ColorStageSound
+    onSaveToPalette: (List<Color>) -> Unit
 ) {
     var shadingVariation by rememberSaveable { mutableIntStateOf(5) }
     var bandAnchorColor by remember { mutableStateOf(selectedColor) }
@@ -178,7 +175,6 @@ internal fun ColorShading(
                     anchorColor = bandAnchorColor,
                     colors = colors,
                     onLocalColorChange = onLocalColorChange,
-                    sound = sound,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(14.dp)
@@ -194,7 +190,6 @@ private fun ShadingBand(
     anchorColor: Color,
     colors: List<Color>,
     onLocalColorChange: (Color) -> Unit,
-    sound: ColorStageSound,
     modifier: Modifier = Modifier
 ) {
     val initialFraction = remember(title) { closestColorFraction(anchorColor, colors) }
@@ -247,55 +242,51 @@ private fun ShadingBand(
             )
         }
 
-        SoundEffectOnInteraction(enabled = false) {
-            Box(
+                Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+        ) {
+            Canvas(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-            ) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            detectTapGestures { offset ->
-                                val fraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectTapGestures { offset ->
+                            val fraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            applyLocalFraction(fraction)
+                        }
+                    }
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { change, _ ->
+                                change.consume()
+                                val fraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
                                 applyLocalFraction(fraction)
-                                sound.playColor(currentBandColor)
                             }
-                        }
-                        .pointerInput(Unit) {
-                            detectHorizontalDragGestures(
-                                onDragEnd = { sound.playColor(currentBandColor) },
-                                onHorizontalDrag = { change, _ ->
-                                    change.consume()
-                                    val fraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
-                                    applyLocalFraction(fraction)
-                                }
-                            )
-                        }
-                ) {
-                    drawRect(brush = brush)
-                    val x = size.width * activeFraction
-                    val center = Offset(x, size.height * 0.5f)
-                    drawCircle(
-                        color = Color.White,
-                        radius = 10.dp.toPx(),
-                        center = center
-                    )
-                    drawCircle(
-                        color = Color.Black,
-                        radius = 10.dp.toPx(),
-                        center = center,
-                        alpha = 0.65f,
-                        style = Stroke(width = 2.dp.toPx())
-                    )
-                    drawCircle(
-                        color = currentBandColor,
-                        radius = 6.5.dp.toPx(),
-                        center = center
-                    )
-                }
+                        )
+                    }
+            ) {
+                drawRect(brush = brush)
+                val x = size.width * activeFraction
+                val center = Offset(x, size.height * 0.5f)
+                drawCircle(
+                    color = Color.White,
+                    radius = 10.dp.toPx(),
+                    center = center
+                )
+                drawCircle(
+                    color = Color.Black,
+                    radius = 10.dp.toPx(),
+                    center = center,
+                    alpha = 0.65f,
+                    style = Stroke(width = 2.dp.toPx())
+                )
+                drawCircle(
+                    color = currentBandColor,
+                    radius = 6.5.dp.toPx(),
+                    center = center
+                )
             }
         }
 

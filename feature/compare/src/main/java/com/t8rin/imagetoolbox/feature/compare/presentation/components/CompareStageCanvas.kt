@@ -77,9 +77,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-import androidx.compose.ui.platform.SoundEffectOnInteraction
-import com.t8rin.imagetoolbox.feature.compare.presentation.audio.CompareCue
-import com.t8rin.imagetoolbox.feature.compare.presentation.audio.CompareStageSound
 import com.t8rin.imagetoolbox.feature.compare.presentation.components.model.CompareData
 import com.t8rin.imagetoolbox.feature.compare.presentation.components.model.ifNotEmpty
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
@@ -182,7 +179,6 @@ internal fun CompareStageCanvas(
     lensPosition: Offset,
     onLensPositionChange: (Offset) -> Unit,
     lensZoom: Float,
-    sound: CompareStageSound,
     modifier: Modifier = Modifier,
     topInset: androidx.compose.ui.unit.Dp = 0.dp,
     bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
@@ -225,7 +221,6 @@ internal fun CompareStageCanvas(
                     )
                 }
             }
-            sound.play(CompareCue.Tick)
         }
         val resetZoom: () -> Unit = { animateCamera(1f, Offset.Zero) }
         val toggleZoom: () -> Unit = {
@@ -357,18 +352,15 @@ internal fun CompareStageCanvas(
                             when (res) {
                                 true -> {
                                     onToggleTapImage()
-                                    sound.play(CompareCue.Tick)
                                 }
                                 null -> {
                                     onHoldShowSecondChange(true)
-                                    sound.play(CompareCue.Hold)
                                     var up = false
                                     while (!up) {
                                         val ev = awaitPointerEvent()
                                         if (ev.changes.none { it.pressed }) up = true
                                     }
                                     onHoldShowSecondChange(false)
-                                    sound.play(CompareCue.Hold)
                                 }
                                 else -> Unit
                             }
@@ -675,45 +667,43 @@ internal fun CompareStageCanvas(
                 }
 
                 if (compareType != CompareType.SideBySide) {
-                    SoundEffectOnInteraction(enabled = false) {
-                        Row(
-                            modifier = Modifier.offset {
-                                val pad = with(density) { 10.dp.toPx() }
-                                val hBadge = with(density) { 44.dp.toPx() }
-                                IntOffset(
-                                    (imageRect.left + pad).roundToInt().coerceAtLeast(4),
-                                    (imageRect.top + imageRect.h - hBadge).roundToInt().coerceIn(4, (stageHpx - 36.dp.toPx()).roundToInt().coerceAtLeast(4)),
-                                )
-                            },
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                                        Row(
+                        modifier = Modifier.offset {
+                            val pad = with(density) { 10.dp.toPx() }
+                            val hBadge = with(density) { 44.dp.toPx() }
+                            IntOffset(
+                                (imageRect.left + pad).roundToInt().coerceAtLeast(4),
+                                (imageRect.top + imageRect.h - hBadge).roundToInt().coerceIn(4, (stageHpx - 36.dp.toPx()).roundToInt().coerceAtLeast(4)),
+                            )
+                        },
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GlassSurface(
+                            onClick = resetZoom,
+                            style = GlassStyle.Thick,
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier.semantics { contentDescription = resetZoomCd },
                         ) {
-                            GlassSurface(
-                                onClick = resetZoom,
-                                style = GlassStyle.Thick,
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                modifier = Modifier.semantics { contentDescription = resetZoomCd },
-                            ) {
-                                Text(
-                                    text = zoomLevelText,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                                )
-                            }
-                            GlassIconButton(
-                                onClick = toggleZoom,
-                                style = GlassStyle.Regular,
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.LineZoomIn,
-                                    contentDescription = stringResource(CoreR.string.zoom),
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
+                            Text(
+                                text = zoomLevelText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            )
+                        }
+                        GlassIconButton(
+                            onClick = toggleZoom,
+                            style = GlassStyle.Regular,
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineZoomIn,
+                                contentDescription = stringResource(CoreR.string.zoom),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
                     }
                 }

@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Rose dusk</string>
     <string name="ui_gradient_stage_preset_sunset">Sunset glow</string>
     <string name="ui_gradient_stage_reset_transform">Reset angle and center</string>
-    <string name="ui_gradient_stage_sound_off">Stage sound off</string>
-    <string name="ui_gradient_stage_sound_on">Stage sound on</string>
     <string name="ui_gradient_stage_stop_a11y">Color stop %1$d, position %2$d percent, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Theme settings</string>
     <string name="ui_gradient_stage_width">Width</string>

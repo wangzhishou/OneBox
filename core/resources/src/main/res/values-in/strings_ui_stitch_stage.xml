@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">Tema</string>
-    <string name="stitch_stage_sound_toggle">Alihkan efek suara</string>
     <string name="stitch_stage_immersive">Tampilan imersif</string>
     <string name="stitch_stage_show_controls">Tampilkan kontrol</string>
     <string name="stitch_stage_badge_format">%1$d foto · %2$d × %3$d px</string>

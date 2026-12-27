@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
@@ -49,7 +48,6 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.wanbaohe.asciiart.data.AsciiStageRenderer
-import com.wanbaohe.asciiart.presentation.audio.AsciiStageSound
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.asciiart.presentation.stage.AsciiColorMode
 import com.wanbaohe.asciiart.presentation.stage.AsciiExportBackground
@@ -64,7 +62,6 @@ import kotlinx.coroutines.withContext
 internal fun AsciiExportSheet(
     visible: Boolean,
     component: AsciiArtComponent,
-    sound: AsciiStageSound,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -180,7 +177,6 @@ internal fun AsciiExportSheet(
                 backgroundArgb = bg,
                 inkColors = inkColors,
                 oneTimeSaveLocationUri = saveLocationUri,
-                onComplete = { ok -> if (ok) sound.playSuccess() else sound.playError() }
             )
         },
         onShare = {
@@ -191,7 +187,6 @@ internal fun AsciiExportSheet(
                 targetWidth = w,
                 backgroundArgb = bg,
                 inkColors = inkColors,
-                onComplete = { ok -> if (ok) sound.playSuccess() else sound.playError() }
             )
         },
         saveLocation = saveLocationUri?.let { Uri.parse(it).lastPathSegment?.substringAfterLast(':') },
@@ -201,20 +196,15 @@ internal fun AsciiExportSheet(
         shareEnabled = sample != null && !component.isSaving,
         content = {
             ImageExportSection(title = stringResource(CoreRes.string.ui_ascii_stage_export_background)) {
-                SoundEffectOnInteraction(enabled = false) {
-                    GlassSegmentedButtonRow(
-                        options = AsciiExportBackground.entries,
-                        selectedOption = backgroundMode,
-                        onOptionSelected = {
-                            backgroundName = it.name
-                            sound.playTick()
-                        },
-                        label = modeLabel,
-                        rowStyle = GlassStyle.Thin,
-                        rowBorderWidth = 0.5.dp,
-                        buttonBorderWidth = 0.dp
-                    )
-                }
+                GlassSegmentedButtonRow(
+                    options = AsciiExportBackground.entries,
+                    selectedOption = backgroundMode,
+                    onOptionSelected = { backgroundName = it.name },
+                    label = modeLabel,
+                    rowStyle = GlassStyle.Thin,
+                    rowBorderWidth = 0.5.dp,
+                    buttonBorderWidth = 0.dp
+                )
             }
         }
     )

@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">画像から読み取る</string>
     <string name="scan_stage_torch">ライト</string>
     <string name="scan_stage_pause_lens">カメラを一時停止</string>
-    <string name="scan_stage_sound">スキャン音</string>
     <string name="scan_stage_immersive">没入ビュー</string>
     <string name="scan_stage_theme_settings">テーマ設定</string>
     <string name="scan_stage_search_history">スキャン履歴を検索</string>

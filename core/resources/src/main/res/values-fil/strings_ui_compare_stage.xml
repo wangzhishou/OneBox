@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">Nakatipid %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Parehong laki</string>
-    <string name="ui_compare_stage_sound_on">Naka-on ang tunog</string>
-    <string name="ui_compare_stage_sound_muted">Naka-mute ang tunog</string>
     <string name="ui_compare_stage_group_modes">Mga mode</string>
     <string name="ui_compare_stage_group_adjust">Mga setting</string>
     <string name="ui_compare_stage_exit_immersive">Lumabas sa fullscreen</string>

@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Tinta ng tema</string>
     <string name="ui_ascii_stage_mode_color">Orihinal na kulay</string>
     <string name="ui_ascii_stage_reset_view">I-reset ang view</string>
-    <string name="ui_ascii_stage_sound_on">Tunog ng stage naka-on</string>
-    <string name="ui_ascii_stage_sound_off">Naka-mute ang stage</string>
     <string name="ui_ascii_stage_theme">Mga setting ng tema</string>
     <string name="ui_ascii_stage_immersive">Immersive mode</string>
     <string name="ui_ascii_stage_change_image">Pumili ng ibang larawan</string>

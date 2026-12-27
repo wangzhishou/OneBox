@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Theme ink</string>
     <string name="ui_ascii_stage_mode_color">Original color</string>
     <string name="ui_ascii_stage_reset_view">Reset view</string>
-    <string name="ui_ascii_stage_sound_on">Stage sound on</string>
-    <string name="ui_ascii_stage_sound_off">Stage sound muted</string>
     <string name="ui_ascii_stage_theme">Theme settings</string>
     <string name="ui_ascii_stage_immersive">Immersive stage</string>
     <string name="ui_ascii_stage_change_image">Choose another image</string>

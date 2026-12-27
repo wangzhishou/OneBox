@@ -85,7 +85,6 @@ fun PageNumbersPdfToolContent(
         ),
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
-        showPaperSoundToggle = true,
         title = stringResource(R.string.page_numbers),
         canSave = params.labelFormat.isNotBlank(),
         imagePreview = {

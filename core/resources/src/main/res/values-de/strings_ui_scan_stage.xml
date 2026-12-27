@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Aus Bild scannen</string>
     <string name="scan_stage_torch">Taschenlampe</string>
     <string name="scan_stage_pause_lens">Kamera pausieren</string>
-    <string name="scan_stage_sound">Scan-Sounds</string>
     <string name="scan_stage_immersive">Immersive Ansicht</string>
     <string name="scan_stage_theme_settings">Theme-Einstellungen</string>
     <string name="scan_stage_search_history">Scan-Verlauf durchsuchen</string>

@@ -56,7 +56,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -71,18 +70,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
-import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
@@ -101,8 +96,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStyle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.Clipboard
@@ -117,6 +110,7 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -125,7 +119,6 @@ import com.wanbaohe.core.ui.widget.sheets.PickImageFromUrisSheet
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.gradientmaker.R
 import com.wanbaohe.gradientmaker.domain.GradientType
-import com.wanbaohe.gradientmaker.presentation.audio.GradientStageSound
 import com.wanbaohe.gradientmaker.presentation.components.DEVICE_FRAME_OFF
 import com.wanbaohe.gradientmaker.presentation.components.DEVICE_FRAME_PAD
 import com.wanbaohe.gradientmaker.presentation.components.DEVICE_FRAME_PHONE
@@ -153,26 +146,6 @@ fun GradientMakerContent(
     component: GradientMakerComponent,
 ) {
     GradientMakerAppColorSchemeHandler(component)
-
-    val sound = remember { GradientStageSound() }
-    var soundEnabled by rememberSaveable { mutableStateOf(true) }
-    LaunchedEffect(soundEnabled) { sound.setEnabled(soundEnabled) }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(sound, lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> sound.setActive(true)
-                Lifecycle.Event.ON_STOP -> sound.setActive(false)
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            sound.release()
-        }
-    }
 
     val immersiveModeState = rememberImmersiveModeState()
     var activeBottomTab by rememberSaveable { mutableStateOf<String?>(null) }
@@ -202,13 +175,11 @@ fun GradientMakerContent(
             transitionFromBrush = from
             transitionKey++
         }
-        sound.playPreset()
     }
 
     val applyPreset: (GradientPreset) -> Unit = { preset ->
         if (component.isMeshMode) {
             component.applyMeshPreset(preset)
-            sound.playPreset()
         } else {
             applyStandardPreset(preset)
         }
@@ -221,18 +192,15 @@ fun GradientMakerContent(
             transitionFromBrush = from
             transitionKey++
         }
-        sound.playPreset()
     }
 
     val insertStopAtPoint: (Offset, Float) -> Unit = { point, fraction ->
         val color = component.sampleColorAtPoint(point)
         component.insertColorStop(fraction, color)
-        sound.playAddStop()
     }
 
     val insertStopAtGap: () -> Unit = {
-        val idx = component.addColorStopInLargestGap()
-        if (idx >= 0) sound.playAddStop()
+        component.addColorStopInLargestGap()
     }
 
     val handleBack: () -> Unit = {
@@ -253,7 +221,6 @@ fun GradientMakerContent(
     val exportEnabled = !component.isSaving && (component.isMeshMode || component.brush != null)
     val onExportClick: () -> Unit = {
         showExportSheet = true
-        sound.playToggleUi()
     }
 
     val exportActionContent: @Composable () -> Unit = {
@@ -340,7 +307,6 @@ fun GradientMakerContent(
                         onClick = {
                             showMoreMenu = false
                             component.resetState()
-                            sound.playRemoveStop()
                         },
                     )
                 }
@@ -353,37 +319,27 @@ fun GradientMakerContent(
             val topControls: @Composable () -> Unit = {
                 StageTopSafetyBar(
                     component = component,
-                    soundEnabled = soundEnabled,
                     deviceFrameMode = deviceFrameMode,
-                    onSoundToggle = {
-                        soundEnabled = !soundEnabled
-                        if (soundEnabled) sound.playToggleUi()
-                    },
                     onDeviceFrameCycle = {
                         deviceFrameMode = when (deviceFrameMode) {
                             DEVICE_FRAME_OFF -> DEVICE_FRAME_PHONE
                             DEVICE_FRAME_PHONE -> DEVICE_FRAME_PAD
                             else -> DEVICE_FRAME_OFF
                         }
-                        sound.playToggleUi()
                     },
                     onResetTransform = {
                         component.resetTransform()
-                        sound.playToggleUi()
                     },
                     onImmersiveEnter = {
                         activeBottomTab = null
                         immersiveModeState.enterImmersive()
-                        sound.playToggleUi()
                     },
                     onToggleMesh = {
                         component.setMeshMode(!component.isMeshMode)
-                        sound.playMeshToggle(component.isMeshMode)
                     },
                     onSelectType = { type ->
                         if (component.isMeshMode) component.setMeshMode(false)
                         component.setGradientType(type)
-                        sound.playGradientType(type.ordinal)
                     },
                 )
             }
@@ -398,16 +354,13 @@ fun GradientMakerContent(
                         when {
                             !immersiveModeState.isUiVisible -> {
                                 immersiveModeState.exitImmersive()
-                                sound.playToggleUi()
                             }
                             activeBottomTab != null -> activeBottomTab = null
                             else -> {
                                 immersiveModeState.enterImmersive()
-                                sound.playToggleUi()
                             }
                         }
                     },
-                    onAngleDragTick = sound::playTick,
                     onInsertStopAt = insertStopAtPoint,
                     modifier = stageModifier,
                 )
@@ -437,20 +390,17 @@ fun GradientMakerContent(
                                     selectedIndex = component.selectedColorStopIndex,
                                     onSelectStop = { idx ->
                                         component.selectColorStop(idx)
-                                        component.colorStops.getOrNull(idx)?.second?.let(sound::playStopColor)
                                     },
                                     onMoveStop = { idx, pos ->
                                         component.colorStops.getOrNull(idx)?.let { (_, c) ->
                                             component.updateColorStop(idx, pos to c)
                                         }
                                     },
-                                    onDragTick = sound::playTick,
                                     modifier = Modifier.padding(horizontal = 18.dp),
                                 )
                             }
                             GradientHexSafetyBar(
                                 component = component,
-                                sound = sound,
                                 onOpenColorPicker = { showQuickColorPicker = true },
                                 onAddStop = insertStopAtGap,
                                 compact = true,
@@ -504,8 +454,8 @@ fun GradientMakerContent(
                                         .padding(top = 8.dp),
                                 ) {
                                     when (landscapeSection) {
-                                        TAB_STYLE -> GradientStylePanel(component, sound)
-                                        TAB_COLORS -> GradientColorsPanel(component, sound)
+                                        TAB_STYLE -> GradientStylePanel(component)
+                                        TAB_COLORS -> GradientColorsPanel(component)
                                         TAB_PRESETS -> GradientPresetsPanel(
                                             component = component,
                                             onPresetSelected = applyPreset,
@@ -517,7 +467,6 @@ fun GradientMakerContent(
                                             onAddImages = addImagePicker::pickImage,
                                             onOpenImageManager = { showPickImageFromUrisSheet = true },
                                             onShowCompare = { showCompareSheet = true },
-                                            sound = sound,
                                         )
                                     }
                                 }
@@ -546,14 +495,12 @@ fun GradientMakerContent(
                             selectedIndex = component.selectedColorStopIndex,
                             onSelectStop = { idx ->
                                 component.selectColorStop(idx)
-                                component.colorStops.getOrNull(idx)?.second?.let(sound::playStopColor)
                             },
                             onMoveStop = { idx, pos ->
                                 component.colorStops.getOrNull(idx)?.let { (_, c) ->
                                     component.updateColorStop(idx, pos to c)
                                 }
                             },
-                            onDragTick = sound::playTick,
                             modifier = Modifier.padding(horizontal = 18.dp),
                         )
                     }
@@ -561,7 +508,6 @@ fun GradientMakerContent(
                     if (immersiveModeState.isUiVisible && !isImeVisible) {
                         GradientHexSafetyBar(
                             component = component,
-                            sound = sound,
                             onOpenColorPicker = { showQuickColorPicker = true },
                             onAddStop = insertStopAtGap,
                         )
@@ -573,7 +519,6 @@ fun GradientMakerContent(
                             activeTabId = activeBottomTab,
                             onTabClick = { tabId ->
                                 activeBottomTab = if (activeBottomTab == tabId) null else tabId
-                                sound.playToggleUi()
                             },
                             trailingAction = exportActionContent,
                             maxPanelHeight = 236.dp,
@@ -584,9 +529,34 @@ fun GradientMakerContent(
                                         .fillMaxWidth()
                                         .verticalScroll(rememberScrollState()),
                                 ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            text = bottomTabs.firstOrNull { it.id == tabId }?.label.orEmpty(),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        GlassIconButton(
+                                            onClick = { activeBottomTab = null },
+                                            modifier = Modifier.size(32.dp),
+                                            style = GlassStyle.Thin,
+                                            showBackground = false,
+                                            glassBorderWidth = 0.dp,
+                                        ) {
+                                            Icon(
+                                                imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                                                contentDescription = stringResource(CoreRes.string.hide),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
+                                    }
                                     when (tabId) {
-                                        TAB_STYLE -> GradientStylePanel(component, sound)
-                                        TAB_COLORS -> GradientColorsPanel(component, sound)
+                                        TAB_STYLE -> GradientStylePanel(component)
+                                        TAB_COLORS -> GradientColorsPanel(component)
                                         TAB_PRESETS -> GradientPresetsPanel(
                                             component = component,
                                             onPresetSelected = applyPreset,
@@ -598,7 +568,6 @@ fun GradientMakerContent(
                                             onAddImages = addImagePicker::pickImage,
                                             onOpenImageManager = { showPickImageFromUrisSheet = true },
                                             onShowCompare = { showCompareSheet = true },
-                                            sound = sound,
                                         )
                                     }
                                 }
@@ -618,11 +587,9 @@ fun GradientMakerContent(
             component.saveBitmaps(
                 oneTimeSaveLocationUri = oneTimeLocation,
                 onStandaloneGradientSaveResult = { result ->
-                    if (result is SaveResult.Success) sound.playExportSuccess()
                     component.parseSaveResult(result)
                 },
                 onResult = { results ->
-                    if (results.any { it is SaveResult.Success }) sound.playExportSuccess()
                     component.parseSaveResults(results)
                 },
             )
@@ -706,9 +673,7 @@ fun GradientMakerContent(
 @Composable
 private fun StageTopSafetyBar(
     component: GradientMakerComponent,
-    soundEnabled: Boolean,
     deviceFrameMode: Int,
-    onSoundToggle: () -> Unit,
     onDeviceFrameCycle: () -> Unit,
     onResetTransform: () -> Unit,
     onImmersiveEnter: () -> Unit,
@@ -727,40 +692,38 @@ private fun StageTopSafetyBar(
             shape = CircleShape,
             modifier = Modifier.wrapContentWidth(),
         ) {
-            SoundEffectOnInteraction(enabled = false) {
-                Row(
-                    modifier = Modifier
-                        .wrapContentWidth()
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    val types = listOf(GradientType.Linear, GradientType.Radial, GradientType.Sweep)
-                    types.forEach { type ->
-                        val selected = !component.isMeshMode && component.gradientType == type
-                        Text(
-                            text = when (type) {
-                                GradientType.Linear -> stringResource(CoreRes.string.gradient_type_linear)
-                                GradientType.Radial -> stringResource(CoreRes.string.gradient_type_radial)
-                                GradientType.Sweep -> stringResource(CoreRes.string.gradient_type_sweep)
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 1,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(
-                                    if (selected) MaterialTheme.colorScheme.primaryContainer
-                                    else Color.Transparent
-                                )
-                                .clickable { onSelectType(type) }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                        )
-                    }
+                        Row(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                val types = listOf(GradientType.Linear, GradientType.Radial, GradientType.Sweep)
+                types.forEach { type ->
+                    val selected = !component.isMeshMode && component.gradientType == type
+                    Text(
+                        text = when (type) {
+                            GradientType.Linear -> stringResource(CoreRes.string.gradient_type_linear)
+                            GradientType.Radial -> stringResource(CoreRes.string.gradient_type_radial)
+                            GradientType.Sweep -> stringResource(CoreRes.string.gradient_type_sweep)
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else Color.Transparent
+                            )
+                            .clickable { onSelectType(type) }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
                 }
             }
         }
@@ -790,16 +753,6 @@ private fun StageTopSafetyBar(
                 modifier = Modifier.size(17.dp),
             )
         }
-        GlassIconButton(onClick = onSoundToggle, modifier = Modifier.size(34.dp)) {
-            Icon(
-                imageVector = if (soundEnabled) CoreIcons.Outlined.LineVolumeUp else CoreIcons.Outlined.LineVolumeOff,
-                contentDescription = stringResource(
-                    if (soundEnabled) CoreRes.string.ui_gradient_stage_sound_on else CoreRes.string.ui_gradient_stage_sound_off
-                ),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(17.dp),
-            )
-        }
         GlassIconButton(onClick = onResetTransform, modifier = Modifier.size(34.dp)) {
             Icon(
                 imageVector = CoreIcons.Outlined.LineRestartAlt,
@@ -822,7 +775,6 @@ private fun StageTopSafetyBar(
 @Composable
 private fun GradientHexSafetyBar(
     component: GradientMakerComponent,
-    sound: GradientStageSound,
     onOpenColorPicker: () -> Unit,
     onAddStop: () -> Unit,
     compact: Boolean = false,
@@ -848,7 +800,6 @@ private fun GradientHexSafetyBar(
         GlassSurface(
             onClick = {
                 Clipboard.copy(hex)
-                sound.playStopColor(selected.second)
                 copied = true
             },
             style = GlassStyle.Thin,

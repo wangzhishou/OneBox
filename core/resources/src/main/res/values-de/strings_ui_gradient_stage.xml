@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Rosendämmerung</string>
     <string name="ui_gradient_stage_preset_sunset">Abendglut</string>
     <string name="ui_gradient_stage_reset_transform">Winkel und Zentrum zurücksetzen</string>
-    <string name="ui_gradient_stage_sound_off">Bühnenton aus</string>
-    <string name="ui_gradient_stage_sound_on">Bühnenton an</string>
     <string name="ui_gradient_stage_stop_a11y">Farbstopp %1$d, Position %2$d Prozent, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Theme-Einstellungen</string>
     <string name="ui_gradient_stage_width">Breite</string>

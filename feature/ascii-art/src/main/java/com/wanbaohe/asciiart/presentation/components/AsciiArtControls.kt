@@ -50,7 +50,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.onFocusChanged
@@ -65,9 +64,9 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInvertColors
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSimpleSettingsInteractor
-import com.wanbaohe.asciiart.presentation.audio.AsciiStageSound
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.asciiart.presentation.stage.AsciiColorMode
 import com.wanbaohe.asciiart.presentation.stage.DefaultAsciiRampPresets
@@ -81,6 +80,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.editor.LocalEditorPanelCollapse
 import kotlin.math.roundToInt
 
 internal const val ASCII_TAB_STYLE = "ascii_style"
@@ -89,7 +89,6 @@ internal const val ASCII_TAB_TONE = "ascii_tone"
 @Composable
 internal fun AsciiArtControls(
     component: AsciiArtComponent,
-    sound: AsciiStageSound,
     tab: String?,
     modifier: Modifier = Modifier
 ) {
@@ -98,21 +97,20 @@ internal fun AsciiArtControls(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (tab == null || tab == ASCII_TAB_STYLE) {
-            CharsetSection(component = component, sound = sound)
+            CharsetSection(component = component)
         }
         if (tab == null) {
             Spacer(Modifier.height(2.dp))
         }
         if (tab == null || tab == ASCII_TAB_TONE) {
-            ToneSection(component = component, sound = sound)
+            ToneSection(component = component)
         }
     }
 }
 
 @Composable
 private fun CharsetSection(
-    component: AsciiArtComponent,
-    sound: AsciiStageSound
+    component: AsciiArtComponent
 ) {
     val scope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -126,19 +124,27 @@ private fun CharsetSection(
         val clean = sanitizeAsciiGradient(customState.text.toString())
         if (clean.length < 2) {
             AppToastHost.showToast(CoreRes.string.ui_ascii_stage_custom_too_short)
-            sound.playError()
         } else {
             component.setGradient(clean)
             keyboardController?.hide()
-            sound.playTick()
         }
     }
 
-    Text(
-        text = stringResource(CoreRes.string.gradient),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary
-    )
+    val onCollapse = LocalEditorPanelCollapse.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(CoreRes.string.gradient),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
+        )
+        if (onCollapse != null) {
+            PanelCollapseButton(onClick = onCollapse)
+        }
+    }
 
     Row(
         modifier = Modifier
@@ -146,45 +152,37 @@ private fun CharsetSection(
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        SoundEffectOnInteraction(enabled = false) {
-            DefaultAsciiRampPresets.forEach { preset ->
-                val selected = component.gradient == preset.gradient
-                GlassFilterChip(
-                    selected = selected,
-                    onClick = {
-                        component.setGradient(preset.gradient)
-                        sound.playTick()
-                    },
-                    label = {
-                        RampChipLabel(
-                            title = stringResource(preset.labelRes),
-                            ramp = preset.gradient,
-                            selected = selected
-                        )
-                    },
-                    border = null,
-                    elevation = null
-                )
-            }
-            customGradients.forEachIndexed { index, gradient ->
-                val selected = component.gradient == gradient
-                GlassFilterChip(
-                    selected = selected,
-                    onClick = {
-                        component.setGradient(gradient)
-                        sound.playTick()
-                    },
-                    label = {
-                        RampChipLabel(
-                            title = stringResource(CoreRes.string.ui_ascii_stage_preset_custom, index + 1),
-                            ramp = gradient,
-                            selected = selected
-                        )
-                    },
-                    border = null,
-                    elevation = null
-                )
-            }
+        DefaultAsciiRampPresets.forEach { preset ->
+            val selected = component.gradient == preset.gradient
+            GlassFilterChip(
+                selected = selected,
+                onClick = { component.setGradient(preset.gradient) },
+                label = {
+                    RampChipLabel(
+                        title = stringResource(preset.labelRes),
+                        ramp = preset.gradient,
+                        selected = selected
+                    )
+                },
+                border = null,
+                elevation = null
+            )
+        }
+        customGradients.forEachIndexed { index, gradient ->
+            val selected = component.gradient == gradient
+            GlassFilterChip(
+                selected = selected,
+                onClick = { component.setGradient(gradient) },
+                label = {
+                    RampChipLabel(
+                        title = stringResource(CoreRes.string.ui_ascii_stage_preset_custom, index + 1),
+                        ramp = gradient,
+                        selected = selected
+                    )
+                },
+                border = null,
+                elevation = null
+            )
         }
     }
 
@@ -231,10 +229,8 @@ private fun CharsetSection(
                 val clean = sanitizeAsciiGradient(customState.text.toString())
                 if (clean.length < 2) {
                     AppToastHost.showToast(CoreRes.string.ui_ascii_stage_custom_too_short)
-                    sound.playError()
                 } else {
                     scope.launch { interactor.toggleCustomAsciiGradient(clean) }
-                    sound.playSuccess()
                 }
             },
             modifier = Modifier.size(40.dp),
@@ -276,8 +272,7 @@ private fun RampChipLabel(
 
 @Composable
 private fun ToneSection(
-    component: AsciiArtComponent,
-    sound: AsciiStageSound
+    component: AsciiArtComponent
 ) {
     val invertLabel = stringResource(CoreRes.string.invert_colors)
     Row(
@@ -290,53 +285,47 @@ private fun ToneSection(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
-        SoundEffectOnInteraction(enabled = false) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = CoreIcons.Outlined.LineInvertColors,
-                    contentDescription = stringResource(CoreRes.string.invert_colors),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-                GlassSwitch(
-                    checked = component.isInvertImage,
-                    modifier = Modifier.semantics {
-                        contentDescription = invertLabel
-                    },
-                    onCheckedChange = {
-                        component.toggleIsInvertImage()
-                        sound.playTick()
-                    }
-                )
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = CoreIcons.Outlined.LineInvertColors,
+                contentDescription = stringResource(CoreRes.string.invert_colors),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(4.dp))
+            GlassSwitch(
+                checked = component.isInvertImage,
+                modifier = Modifier.semantics {
+                    contentDescription = invertLabel
+                },
+                onCheckedChange = { component.toggleIsInvertImage() }
+            )
+        }
+        val onCollapse = LocalEditorPanelCollapse.current
+        if (onCollapse != null) {
+            PanelCollapseButton(onClick = onCollapse)
         }
     }
-    SoundEffectOnInteraction(enabled = false) {
-        GlassSegmentedButtonRow(
-            options = AsciiColorMode.entries,
-            selectedOption = component.colorMode,
-            onOptionSelected = {
-                component.setColorMode(it)
-                sound.playTick()
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(
-                    text = stringResource(
-                        if (it == AsciiColorMode.ThemeInk) CoreRes.string.ui_ascii_stage_mode_ink
-                        else CoreRes.string.ui_ascii_stage_mode_color
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            },
-            rowStyle = GlassStyle.Thin,
-            rowBorderWidth = 0.5.dp,
-            buttonBorderWidth = 0.dp
-        )
-    }
+    GlassSegmentedButtonRow(
+        options = AsciiColorMode.entries,
+        selectedOption = component.colorMode,
+        onOptionSelected = { component.setColorMode(it) },
+        modifier = Modifier.fillMaxWidth(),
+        label = {
+            Text(
+                text = stringResource(
+                    if (it == AsciiColorMode.ThemeInk) CoreRes.string.ui_ascii_stage_mode_ink
+                    else CoreRes.string.ui_ascii_stage_mode_color
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        rowStyle = GlassStyle.Thin,
+        rowBorderWidth = 0.5.dp,
+        buttonBorderWidth = 0.dp
+    )
 
     SliderRow(
         title = stringResource(CoreRes.string.font_size),
@@ -344,10 +333,7 @@ private fun ToneSection(
         value = component.fontSize,
         valueRange = 1f..100f,
         steps = 0,
-        onValueChange = {
-            component.setFontSize(it)
-            sound.playTick()
-        }
+        onValueChange = { component.setFontSize(it) }
     )
 
     SliderRow(
@@ -356,11 +342,26 @@ private fun ToneSection(
         value = component.contrast,
         valueRange = -50f..50f,
         steps = 0,
-        onValueChange = {
-            component.setContrast(it)
-            sound.playTick()
-        }
+        onValueChange = { component.setContrast(it) }
     )
+}
+
+@Composable
+private fun PanelCollapseButton(onClick: () -> Unit) {
+    GlassIconButton(
+        onClick = onClick,
+        modifier = Modifier.size(36.dp),
+        style = GlassStyle.Thin,
+        showBackground = false,
+        glassBorderWidth = 0.dp,
+    ) {
+        Icon(
+            imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+            contentDescription = stringResource(CoreRes.string.hide),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
 }
 
 @Composable
@@ -390,14 +391,12 @@ private fun SliderRow(
                 color = MaterialTheme.colorScheme.primary
             )
         }
-        SoundEffectOnInteraction(enabled = false) {
-            GlassCustomSlider(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                valueRange = valueRange,
-                steps = steps
-            )
-        }
+        GlassCustomSlider(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            valueRange = valueRange,
+            steps = steps
+        )
     }
 }

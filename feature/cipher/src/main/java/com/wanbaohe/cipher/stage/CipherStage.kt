@@ -55,8 +55,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -97,13 +97,10 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldOpen
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
 import com.wanbaohe.cipher.algorithms.CipherAlgorithmCatalog
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberHumanFileSize
 import com.wanbaohe.core.ui.widget.glass.GlassButton
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import kotlinx.coroutines.CoroutineScope
@@ -222,10 +219,7 @@ private fun matrixPalette(colors: StageColors): MatrixColorTable {
 fun CipherStage(
     component: CipherComponent,
     isImmersive: Boolean,
-    soundEnabled: Boolean,
-    onToggleSound: () -> Unit,
     onPickFile: () -> Unit,
-    onDialSettle: () -> Unit,
     onBackgroundTap: () -> Unit,
     modifier: Modifier = Modifier,
     padBottomInset: Boolean = false,
@@ -299,7 +293,6 @@ fun CipherStage(
                 colors = stageColors,
                 tiltState = tiltState,
                 scope = scope,
-                onDialSettle = onDialSettle,
                 onPickFile = onPickFile,
             )
         } else {
@@ -347,10 +340,6 @@ fun CipherStage(
                     )
                 }
             }
-            MuteToggleButton(
-                soundEnabled = soundEnabled,
-                onToggle = onToggleSound,
-            )
         }
     }
 }
@@ -411,36 +400,12 @@ private fun stageColors(): StageColors {
 }
 
 @Composable
-private fun MuteToggleButton(
-    soundEnabled: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    GlassIconButton(
-        onClick = onToggle,
-        modifier = modifier,
-        style = GlassStyle.Medium,
-    ) {
-        Icon(
-            imageVector = if (soundEnabled) CoreIcons.Outlined.LineVolumeUp else CoreIcons.Outlined.LineVolumeOff,
-            contentDescription = stringResource(
-                if (soundEnabled) CoreR.string.ui_cipher_stage_mute_sound
-                else CoreR.string.ui_cipher_stage_unmute_sound
-            ),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
-
-@Composable
 private fun LockCoreEmptyStage(
     maxWidth: Dp,
     maxHeight: Dp,
     colors: StageColors,
     tiltState: CipherTiltState,
     scope: CoroutineScope,
-    onDialSettle: () -> Unit,
     onPickFile: () -> Unit,
 ) {
     val entrance = remember { Animatable(0.94f, Float.VectorConverter) }
@@ -470,7 +435,6 @@ private fun LockCoreEmptyStage(
                         onDragEnd = {
                             tiltState.settleDial(scope)
                             tiltState.springBackTilt(scope)
-                            onDialSettle()
                         },
                         onDragCancel = {
                             tiltState.springBackTilt(scope)

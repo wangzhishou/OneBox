@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Tinta tema</string>
     <string name="ui_ascii_stage_mode_color">Warna asli</string>
     <string name="ui_ascii_stage_reset_view">Atur ulang tampilan</string>
-    <string name="ui_ascii_stage_sound_on">Suara panggung aktif</string>
-    <string name="ui_ascii_stage_sound_off">Suara panggung dibisukan</string>
     <string name="ui_ascii_stage_theme">Pengaturan tema</string>
     <string name="ui_ascii_stage_immersive">Mode imersif</string>
     <string name="ui_ascii_stage_change_image">Pilih gambar lain</string>

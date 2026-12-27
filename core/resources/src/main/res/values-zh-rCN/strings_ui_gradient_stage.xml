@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">玫瑰暮色</string>
     <string name="ui_gradient_stage_preset_sunset">落霞</string>
     <string name="ui_gradient_stage_reset_transform">重置角度与中心</string>
-    <string name="ui_gradient_stage_sound_off">舞台音效已静音</string>
-    <string name="ui_gradient_stage_sound_on">舞台音效已开启</string>
     <string name="ui_gradient_stage_stop_a11y">色标 %1$d，位置 %2$d%%，%3$s</string>
     <string name="ui_gradient_stage_theme_settings">主题设置</string>
     <string name="ui_gradient_stage_width">宽度</string>

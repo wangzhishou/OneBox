@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">主題</string>
-    <string name="stitch_stage_sound_toggle">切換音效</string>
     <string name="stitch_stage_immersive">沉浸預覽</string>
     <string name="stitch_stage_show_controls">顯示控制項</string>
     <string name="stitch_stage_badge_format">%1$d 張 · %2$d × %3$d px</string>

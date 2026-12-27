@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Scansiona da immagine</string>
     <string name="scan_stage_torch">Torcia</string>
     <string name="scan_stage_pause_lens">Pausa obiettivo</string>
-    <string name="scan_stage_sound">Suoni di scansione</string>
     <string name="scan_stage_immersive">Vista immersiva</string>
     <string name="scan_stage_theme_settings">Impostazioni tema</string>
     <string name="scan_stage_search_history">Cerca nella cronologia</string>

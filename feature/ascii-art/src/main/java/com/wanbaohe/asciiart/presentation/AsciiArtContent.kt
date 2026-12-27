@@ -78,7 +78,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
-import com.wanbaohe.asciiart.presentation.audio.rememberAsciiStageSound
 import com.wanbaohe.asciiart.presentation.components.ASCII_TAB_STYLE
 import com.wanbaohe.asciiart.presentation.components.ASCII_TAB_TONE
 import com.wanbaohe.asciiart.presentation.components.AsciiArtControls
@@ -108,19 +107,9 @@ fun AsciiArtContent(
     val keyboardController = LocalSoftwareKeyboardController.current
     val hasImage = component.uri != Uri.EMPTY
 
-    var soundEnabled by rememberSaveable { mutableStateOf(true) }
-    val sound = rememberAsciiStageSound(soundEnabled)
-    val toggleSound: () -> Unit = {
-        val next = !soundEnabled
-        sound.setEnabled(next)
-        soundEnabled = next
-        if (next) sound.playTick()
-    }
-
     val imagePicker = rememberImagePicker(
         onSuccess = { uri: Uri ->
             component.setUri(uri)
-            sound.playTick()
         }
     )
     val pickImage = imagePicker::pickImage
@@ -147,7 +136,6 @@ fun AsciiArtContent(
         component.convertToAsciiString { text ->
             Clipboard.copy(text)
             showCopiedPill = true
-            sound.playSuccess()
         }
     }
 
@@ -202,7 +190,6 @@ fun AsciiArtContent(
                                 showMoreMenu = false
                                 component.convertToAsciiString { text ->
                                     context.shareText(text)
-                                    sound.playTick()
                                 }
                             },
                         )
@@ -253,11 +240,8 @@ fun AsciiArtContent(
                         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
                             AsciiStageCanvas(
                                 component = component,
-                                sound = sound,
-                                soundEnabled = soundEnabled,
                                 showHud = immersiveModeState.isUiVisible,
                                 isImmersive = immersiveModeState.isImmersive,
-                                onToggleSound = toggleSound,
                                 onPickImage = pickImage,
                                 onEmptyTap = {
                                     if (immersiveModeState.isImmersive) {
@@ -271,7 +255,6 @@ fun AsciiArtContent(
                             if (immersiveModeState.isUiVisible) {
                                 AsciiWideSidebar(
                                     component = component,
-                                    sound = sound,
                                     onCopy = copyAsciiText,
                                     onExport = { showExportSheet = true },
                                     onPickImage = pickImage,
@@ -285,11 +268,8 @@ fun AsciiArtContent(
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                             AsciiStageCanvas(
                                 component = component,
-                                sound = sound,
-                                soundEnabled = soundEnabled,
                                 showHud = immersiveModeState.isUiVisible,
                                 isImmersive = immersiveModeState.isImmersive,
-                                onToggleSound = toggleSound,
                                 onPickImage = pickImage,
                                 onEmptyTap = {
                                     if (immersiveModeState.isImmersive) {
@@ -373,7 +353,6 @@ fun AsciiArtContent(
                                     ) {
                                         AsciiArtControls(
                                             component = component,
-                                            sound = sound,
                                             tab = tabId
                                         )
                                     }
@@ -389,7 +368,6 @@ fun AsciiArtContent(
     AsciiExportSheet(
         visible = showExportSheet,
         component = component,
-        sound = sound,
         onDismiss = { showExportSheet = false }
     )
 }
@@ -397,7 +375,6 @@ fun AsciiArtContent(
 @Composable
 private fun AsciiWideSidebar(
     component: AsciiArtComponent,
-    sound: com.wanbaohe.asciiart.presentation.audio.AsciiStageSound,
     onCopy: () -> Unit,
     onExport: () -> Unit,
     onPickImage: () -> Unit,
@@ -411,7 +388,7 @@ private fun AsciiWideSidebar(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 6.dp)
         ) {
-            AsciiArtControls(component = component, sound = sound, tab = null)
+            AsciiArtControls(component = component, tab = null)
         }
         Row(
             modifier = Modifier

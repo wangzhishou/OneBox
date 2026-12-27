@@ -59,7 +59,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,15 +72,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ImagePreviewBox
 import com.shifenmiao.common.ui.rememberImmersiveModeState
@@ -97,6 +93,7 @@ import com.t8rin.imagetoolbox.core.resources.R as StageRes
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.ImageEdit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineColorTools
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
@@ -112,8 +109,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStraighten
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTexture
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMovie
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
@@ -145,8 +140,6 @@ import com.wanbaohe.imagestitch.R as StitchR
 import com.wanbaohe.imagestitch.domain.StitchAlignment
 import com.wanbaohe.imagestitch.domain.StitchMode
 import com.wanbaohe.imagestitch.domain.StitchSeamStyle
-import com.wanbaohe.imagestitch.presentation.audio.StitchSoundCue
-import com.wanbaohe.imagestitch.presentation.audio.StitchStageSound
 import com.wanbaohe.imagestitch.presentation.components.ImageFadingEdgesSelector
 import com.wanbaohe.imagestitch.presentation.components.ImageScaleSelector
 import com.wanbaohe.imagestitch.presentation.components.StitchRollStage
@@ -167,21 +160,6 @@ fun ImageStitchingContent(
     val context = LocalContext.current
     val showConfetti: () -> Unit = AppToastHost::showConfetti
     val immersiveModeState = rememberImmersiveModeState()
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    DisposableEffect(Unit) {
-        StitchStageSound.acquire()
-        onDispose { StitchStageSound.release() }
-    }
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
-                StitchStageSound.stopAll()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
 
     val scheme = MaterialTheme.colorScheme
     val seamBandArgb = scheme.surfaceContainer.toArgb()
@@ -285,7 +263,6 @@ fun ImageStitchingContent(
                 onComplete = { result ->
                     component.parseSaveResult(result)
                     if (result is SaveResult.Success) {
-                        StitchStageSound.play(StitchSoundCue.EXPORT_SUCCESS)
                     }
                 },
             )
@@ -308,8 +285,6 @@ fun ImageStitchingContent(
         },
     )
 
-    val soundOn = StitchStageSound.soundEnabled
-
     BaseScreen(
         title = {
             Text(
@@ -325,18 +300,6 @@ fun ImageStitchingContent(
         immersiveModeState = immersiveModeState,
         isShowDefaultActions = false,
         actions = {
-            GlassIconButton(
-                onClick = {
-                    val next = !StitchStageSound.soundEnabled
-                    StitchStageSound.soundEnabled = next
-                    if (next) StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                },
-            ) {
-                Icon(
-                    imageVector = if (soundOn) CoreIcons.Outlined.LineVolumeUp else CoreIcons.Outlined.LineVolumeOff,
-                    contentDescription = stringResource(StageRes.string.stitch_stage_sound_toggle),
-                )
-            }
             GlassIconButton(
                 onClick = { component.onNavigate(Screen.ThemeSettings) },
             ) {
@@ -797,18 +760,27 @@ private fun StitchPortraitDock(
                 GlassFilterChip(
                     selected = activeTab == PANEL_LAYOUT,
                     onClick = { onTabChange(if (activeTab == PANEL_LAYOUT) null else PANEL_LAYOUT) },
+                    trailingIcon = if (activeTab == PANEL_LAYOUT) {
+                        { Icon(CoreIcons.Outlined.LineKeyboardArrowDown, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                    } else null,
                     label = { Text(stringResource(StitchR.string.stitch_tab_layout), maxLines = 1) },
                     style = GlassStyle.Thin,
                 )
                 GlassFilterChip(
                     selected = activeTab == PANEL_STYLE,
                     onClick = { onTabChange(if (activeTab == PANEL_STYLE) null else PANEL_STYLE) },
+                    trailingIcon = if (activeTab == PANEL_STYLE) {
+                        { Icon(CoreIcons.Outlined.LineKeyboardArrowDown, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                    } else null,
                     label = { Text(stringResource(StitchR.string.stitch_tab_style), maxLines = 1) },
                     style = GlassStyle.Thin,
                 )
                 GlassFilterChip(
                     selected = activeTab == PANEL_IMAGES,
                     onClick = { onTabChange(if (activeTab == PANEL_IMAGES) null else PANEL_IMAGES) },
+                    trailingIcon = if (activeTab == PANEL_IMAGES) {
+                        { Icon(CoreIcons.Outlined.LineKeyboardArrowDown, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                    } else null,
                     label = {
                         Text(
                             stringResource(StitchR.string.stitch_tab_images, uris.size),
@@ -819,29 +791,26 @@ private fun StitchPortraitDock(
                     style = GlassStyle.Thin,
                 )
                 }
-                SoundEffectOnInteraction(enabled = false) {
-                    OneBoxPillButton(
-                        text = stringResource(CoreRes.string.save),
-                        onClick = {
-                            StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                            onExport()
-                        },
-                        enabled = canExport,
-                        modifier = Modifier
-                            .testTag("stitch_export_button"),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        textStyle = MaterialTheme.typography.titleSmall,
-                        glassStyle = GlassStyle.Regular,
-                        leadingIcon = {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineSave,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        },
-                    )
-                }
+                                OneBoxPillButton(
+                    text = stringResource(CoreRes.string.save),
+                    onClick = {
+                        onExport()
+                    },
+                    enabled = canExport,
+                    modifier = Modifier
+                        .testTag("stitch_export_button"),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    textStyle = MaterialTheme.typography.titleSmall,
+                    glassStyle = GlassStyle.Regular,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = CoreIcons.Outlined.LineSave,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                )
             }
         }
     }
@@ -896,30 +865,27 @@ private fun StitchRailControls(
         }
 
         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
-            SoundEffectOnInteraction(enabled = false) {
-                OneBoxPillButton(
-                    text = stringResource(CoreRes.string.save),
-                    onClick = {
-                        StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                        onExport()
-                    },
-                    enabled = canExport,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("stitch_export_button"),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    textStyle = MaterialTheme.typography.titleSmall,
-                    glassStyle = GlassStyle.Regular,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineSave,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    },
-                )
-            }
+                        OneBoxPillButton(
+                text = stringResource(CoreRes.string.save),
+                onClick = {
+                    onExport()
+                },
+                enabled = canExport,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("stitch_export_button"),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                textStyle = MaterialTheme.typography.titleSmall,
+                glassStyle = GlassStyle.Regular,
+                leadingIcon = {
+                    Icon(
+                        imageVector = CoreIcons.Outlined.LineSave,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
         }
     }
 }
@@ -935,36 +901,33 @@ private fun SeamStyleRow(component: ImageStitchingComponent) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StitchSeamStyle.entries.forEach { style ->
-            SoundEffectOnInteraction(enabled = false) {
-                GlassFilterChip(
-                    selected = current == style,
-                    onClick = {
-                        component.setSeamStyle(style)
-                        StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = when (style) {
-                                StitchSeamStyle.SEAMLESS -> CoreIcons.Outlined.LineStraighten
-                                StitchSeamStyle.BREATHING -> CoreIcons.Outlined.LineTexture
-                                StitchSeamStyle.FILM -> CoreIcons.Outlined.LineMovie
-                                StitchSeamStyle.LINE -> CoreIcons.Outlined.LineLineWeight
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp),
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = stitchSeamStyleLabel(style),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    style = GlassStyle.Thin,
-                    modifier = Modifier.testTag("stitch_style_chip_${style.name}"),
-                )
-            }
+                        GlassFilterChip(
+                selected = current == style,
+                onClick = {
+                    component.setSeamStyle(style)
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = when (style) {
+                            StitchSeamStyle.SEAMLESS -> CoreIcons.Outlined.LineStraighten
+                            StitchSeamStyle.BREATHING -> CoreIcons.Outlined.LineTexture
+                            StitchSeamStyle.FILM -> CoreIcons.Outlined.LineMovie
+                            StitchSeamStyle.LINE -> CoreIcons.Outlined.LineLineWeight
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                    )
+                },
+                label = {
+                    Text(
+                        text = stitchSeamStyleLabel(style),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                style = GlassStyle.Thin,
+                modifier = Modifier.testTag("stitch_style_chip_${style.name}"),
+            )
         }
     }
 }
@@ -983,14 +946,12 @@ private fun SpacingRow(component: ImageStitchingComponent) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            SoundEffectOnInteraction(enabled = false) {
-                EnhancedSlider(
-                    value = spacing.toFloat(),
-                    onValueChange = { component.updateImageSpacing(it.roundToInt()) },
-                    valueRange = -256f..256f,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+                        EnhancedSlider(
+                value = spacing.toFloat(),
+                onValueChange = { component.updateImageSpacing(it.roundToInt()) },
+                valueRange = -256f..256f,
+                modifier = Modifier.weight(1f),
+            )
             Text(
                 text = "${spacing}px",
                 style = MaterialTheme.typography.labelMedium,
@@ -1025,7 +986,6 @@ private fun StitchLayoutControls(component: ImageStitchingComponent) {
                 selected = mode == StitchMode.Vertical,
                 onClick = {
                     component.setStitchMode(StitchMode.Vertical)
-                    StitchStageSound.play(StitchSoundCue.PAPER_FLIP)
                 },
                 label = { Text(stringResource(CoreRes.string.vertical), maxLines = 1) },
                 style = GlassStyle.Thin,
@@ -1034,7 +994,6 @@ private fun StitchLayoutControls(component: ImageStitchingComponent) {
                 selected = mode == StitchMode.Horizontal,
                 onClick = {
                     component.setStitchMode(StitchMode.Horizontal)
-                    StitchStageSound.play(StitchSoundCue.PAPER_FLIP)
                 },
                 label = { Text(stringResource(CoreRes.string.horizontal), maxLines = 1) },
                 style = GlassStyle.Thin,
@@ -1043,7 +1002,6 @@ private fun StitchLayoutControls(component: ImageStitchingComponent) {
                 selected = mode is StitchMode.Grid.Vertical,
                 onClick = {
                     component.setStitchMode(StitchMode.Grid.Vertical())
-                    StitchStageSound.play(StitchSoundCue.PAPER_FLIP)
                 },
                 label = { Text(stringResource(CoreRes.string.vertical_grid), maxLines = 1) },
                 style = GlassStyle.Thin,
@@ -1052,30 +1010,26 @@ private fun StitchLayoutControls(component: ImageStitchingComponent) {
                 selected = mode is StitchMode.Grid.Horizontal,
                 onClick = {
                     component.setStitchMode(StitchMode.Grid.Horizontal())
-                    StitchStageSound.play(StitchSoundCue.PAPER_FLIP)
                 },
                 label = { Text(stringResource(CoreRes.string.horizontal_grid), maxLines = 1) },
                 style = GlassStyle.Thin,
             )
             if (mode == StitchMode.Vertical) {
-                SoundEffectOnInteraction(enabled = false) {
-                    GlassFilterChip(
-                        selected = component.combiningParams.autoDedupOverlap,
-                        onClick = {
-                            component.toggleAutoDedupOverlap(!component.combiningParams.autoDedupOverlap)
-                            StitchStageSound.play(StitchSoundCue.SEAM_TICK)
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineMagic,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        },
-                        label = { Text(stringResource(StitchR.string.stitch_auto_dedup), maxLines = 1) },
-                        style = GlassStyle.Thin,
-                    )
-                }
+                                GlassFilterChip(
+                    selected = component.combiningParams.autoDedupOverlap,
+                    onClick = {
+                        component.toggleAutoDedupOverlap(!component.combiningParams.autoDedupOverlap)
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = CoreIcons.Outlined.LineMagic,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    },
+                    label = { Text(stringResource(StitchR.string.stitch_auto_dedup), maxLines = 1) },
+                    style = GlassStyle.Thin,
+                )
             }
         }
 

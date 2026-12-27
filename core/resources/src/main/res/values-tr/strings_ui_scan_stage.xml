@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Görselden tara</string>
     <string name="scan_stage_torch">Fener</string>
     <string name="scan_stage_pause_lens">Kamerayı duraklat</string>
-    <string name="scan_stage_sound">Tarama sesleri</string>
     <string name="scan_stage_immersive">Sinematik görünüm</string>
     <string name="scan_stage_theme_settings">Tema ayarları</string>
     <string name="scan_stage_search_history">Tarama geçmişinde ara</string>

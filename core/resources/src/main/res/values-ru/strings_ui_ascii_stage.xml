@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">Чернила темы</string>
     <string name="ui_ascii_stage_mode_color">Исходные цвета</string>
     <string name="ui_ascii_stage_reset_view">Сбросить вид</string>
-    <string name="ui_ascii_stage_sound_on">Звук сцены включён</string>
-    <string name="ui_ascii_stage_sound_off">Звук сцены выключен</string>
     <string name="ui_ascii_stage_theme">Настройки темы</string>
     <string name="ui_ascii_stage_immersive">Полноэкранный режим</string>
     <string name="ui_ascii_stage_change_image">Выбрать другое изображение</string>

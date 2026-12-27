@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Сканировать с фото</string>
     <string name="scan_stage_torch">Фонарик</string>
     <string name="scan_stage_pause_lens">Пауза камеры</string>
-    <string name="scan_stage_sound">Звуки сканирования</string>
     <string name="scan_stage_immersive">Иммерсивный режим</string>
     <string name="scan_stage_theme_settings">Настройки темы</string>
     <string name="scan_stage_search_history">Поиск в истории сканов</string>

@@ -42,21 +42,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.domain.utils.ListUtils.leftFrom
 import com.t8rin.imagetoolbox.core.domain.utils.ListUtils.rightFrom
-import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
 import com.wanbaohe.core.ui.theme.takeColorFromScheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedBadge
 import com.wanbaohe.core.ui.widget.modifier.detectSwipes
-import com.wanbaohe.pdftools.audio.PaperFlipSound
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 
 @Composable
@@ -79,11 +77,9 @@ internal fun PageSwitcher(
                 key = indices,
                 onSwipeLeft = {
                     page = indices.rightFrom(page)
-                    if (pageCount > 1) PaperFlipSound.play()
                 },
                 onSwipeRight = {
                     page = indices.leftFrom(page)
-                    if (pageCount > 1) PaperFlipSound.play()
                 }
             ),
         verticalArrangement = Arrangement.Center,

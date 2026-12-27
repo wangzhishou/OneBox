@@ -61,7 +61,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
-import com.wanbaohe.pdftools.audio.PaperFlipSound
 import com.wanbaohe.pdftools.ui.DEFAULT_PDF_ASPECT_RATIO
 import com.wanbaohe.pdftools.ui.PdfGridActionChip
 import com.wanbaohe.pdftools.ui.PdfPageCornerBadge
@@ -153,7 +152,6 @@ internal fun PdfPagesRearrangeGrid(
                                 onDragStarted = { haptics.longPress() },
                                 onDragStopped = {
                                     onReorder(data.value)
-                                    PaperFlipSound.play()
                                 },
                             ),
                     ) {

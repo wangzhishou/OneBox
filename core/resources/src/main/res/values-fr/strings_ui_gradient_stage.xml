@@ -27,8 +27,6 @@
     <string name="ui_gradient_stage_preset_rose">Crépuscule rose</string>
     <string name="ui_gradient_stage_preset_sunset">Coucher solaire</string>
     <string name="ui_gradient_stage_reset_transform">Réinitialiser angle et centre</string>
-    <string name="ui_gradient_stage_sound_off">Son de la scène coupé</string>
-    <string name="ui_gradient_stage_sound_on">Son de la scène activé</string>
     <string name="ui_gradient_stage_stop_a11y">Arrêt de couleur %1$d, position %2$d pour cent, %3$s</string>
     <string name="ui_gradient_stage_theme_settings">Paramètres du thème</string>
     <string name="ui_gradient_stage_width">Largeur</string>

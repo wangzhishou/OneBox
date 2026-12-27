@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">Hemat %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Ukuran sama</string>
-    <string name="ui_compare_stage_sound_on">Suara panggung aktif</string>
-    <string name="ui_compare_stage_sound_muted">Suara panggung dibisukan</string>
     <string name="ui_compare_stage_group_modes">Mode</string>
     <string name="ui_compare_stage_group_adjust">Penyesuaian</string>
     <string name="ui_compare_stage_exit_immersive">Keluar layar penuh</string>

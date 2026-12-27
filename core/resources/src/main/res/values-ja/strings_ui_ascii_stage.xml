@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">テーマのインク</string>
     <string name="ui_ascii_stage_mode_color">原色マッピング</string>
     <string name="ui_ascii_stage_reset_view">表示をリセット</string>
-    <string name="ui_ascii_stage_sound_on">ステージ効果音オン</string>
-    <string name="ui_ascii_stage_sound_off">ステージ効果音オフ</string>
     <string name="ui_ascii_stage_theme">テーマ設定</string>
     <string name="ui_ascii_stage_immersive">没入モード</string>
     <string name="ui_ascii_stage_change_image">別の画像を選ぶ</string>

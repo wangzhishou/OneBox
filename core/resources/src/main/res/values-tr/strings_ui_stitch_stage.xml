@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">Tema</string>
-    <string name="stitch_stage_sound_toggle">Ses efektlerini aç/kapat</string>
     <string name="stitch_stage_immersive">Tam ekran önizleme</string>
     <string name="stitch_stage_show_controls">Kontrolleri göster</string>
     <string name="stitch_stage_badge_format">%1$d fotoğraf · %2$d × %3$d px</string>

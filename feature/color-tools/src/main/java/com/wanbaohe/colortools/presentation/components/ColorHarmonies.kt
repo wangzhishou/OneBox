@@ -58,7 +58,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -76,7 +75,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.Tetradic
 import com.t8rin.imagetoolbox.core.resources.icons.Triadic
 import com.wanbaohe.colortools.domain.ColorSpaceConverter
 import com.wanbaohe.colortools.domain.HarmonyType
-import com.wanbaohe.colortools.presentation.audio.ColorStageSound
 import com.wanbaohe.colortools.presentation.stage.ColorSolidGeometry
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
@@ -93,8 +91,7 @@ import kotlin.math.sqrt
 internal fun ColorHarmonies(
     selectedColor: Color,
     onSelectColor: (Color) -> Unit,
-    onSaveToPalette: (List<Color>) -> Unit,
-    sound: ColorStageSound
+    onSaveToPalette: (List<Color>) -> Unit
 ) {
     var selectedHarmony by rememberSaveable {
         mutableStateOf(HarmonyType.TRIADIC)
@@ -171,7 +168,6 @@ internal fun ColorHarmonies(
                 selectedColor = selectedColor,
                 activeNodeIndex = highlightedNodeIndex,
                 onNodeClick = { index ->
-                    sound.playHarmony(harmonies, clickedIndex = index)
                     onSelectColor(harmonies[index])
                 },
                 onNodeCopy = { index ->
@@ -188,7 +184,6 @@ internal fun ColorHarmonies(
             colors = harmonies,
             roleLabels = roleLabels,
             onColorClick = { color, index ->
-                sound.playHarmony(harmonies, clickedIndex = index)
                 onSelectColor(color)
             },
             onCopyColor = { color ->
@@ -197,7 +192,6 @@ internal fun ColorHarmonies(
                     message = CoreR.string.color_copied
                 )
             },
-            playCustomSound = true,
             highlightedIndex = highlightedNodeIndex
         )
     }
@@ -250,121 +244,119 @@ private fun HarmonyWheel(
     val activeColor = MaterialTheme.colorScheme.primary
     val touchRadiusPx = with(LocalDensity.current) { 36.dp.toPx() }
 
-    SoundEffectOnInteraction(enabled = false) {
-        Box(modifier = modifier) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(224.dp)
-                    .semantics { contentDescription = wheelDescription }
-                    .pointerInput(hues, touchRadiusPx) {
-                        detectTapGestures(
-                            onLongPress = { offset ->
-                                findHarmonyNode(offset, size.width.toFloat(), size.height.toFloat(), hues, touchRadiusPx)?.let { index ->
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onNodeCopy(index)
-                                }
-                            },
-                            onTap = { offset ->
-                                findHarmonyNode(offset, size.width.toFloat(), size.height.toFloat(), hues, touchRadiusPx)?.let { index ->
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onNodeClick(index)
-                                }
+    Box(modifier = modifier) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(224.dp)
+                .semantics { contentDescription = wheelDescription }
+                .pointerInput(hues, touchRadiusPx) {
+                    detectTapGestures(
+                        onLongPress = { offset ->
+                            findHarmonyNode(offset, size.width.toFloat(), size.height.toFloat(), hues, touchRadiusPx)?.let { index ->
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onNodeCopy(index)
                             }
-                        )
-                    }
-            ) {
-                val center = Offset(size.width * 0.5f, size.height * 0.5f)
-                val radius = min(size.width, size.height) * 0.36f
-                val ringWidth = 12.dp.toPx()
-                val arcTopLeft = Offset(center.x - radius, center.y - radius)
-                val arcSize = Size(radius * 2f, radius * 2f)
-                for (index in hueRingColors.indices) {
-                    drawArc(
-                        color = hueRingColors[index],
-                        startAngle = index * 5f - 92.5f,
-                        sweepAngle = 5.1f,
-                        useCenter = false,
-                        topLeft = arcTopLeft,
-                        size = arcSize,
-                        style = Stroke(width = ringWidth)
+                        },
+                        onTap = { offset ->
+                            findHarmonyNode(offset, size.width.toFloat(), size.height.toFloat(), hues, touchRadiusPx)?.let { index ->
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onNodeClick(index)
+                            }
+                        }
                     )
                 }
+        ) {
+            val center = Offset(size.width * 0.5f, size.height * 0.5f)
+            val radius = min(size.width, size.height) * 0.36f
+            val ringWidth = 12.dp.toPx()
+            val arcTopLeft = Offset(center.x - radius, center.y - radius)
+            val arcSize = Size(radius * 2f, radius * 2f)
+            for (index in hueRingColors.indices) {
+                drawArc(
+                    color = hueRingColors[index],
+                    startAngle = index * 5f - 92.5f,
+                    sweepAngle = 5.1f,
+                    useCenter = false,
+                    topLeft = arcTopLeft,
+                    size = arcSize,
+                    style = Stroke(width = ringWidth)
+                )
+            }
 
-                val points = hues.map { hue ->
-                    val angle = (hue - 90f) * PI / 180.0
-                    Offset(
-                        x = (center.x + radius * cos(angle)).toFloat(),
-                        y = (center.y + radius * sin(angle)).toFloat()
-                    )
-                }
-                for (point in points) {
-                    drawLine(
-                        color = spokeColor,
-                        start = center,
-                        end = point,
-                        strokeWidth = 1.dp.toPx(),
-                        alpha = 0.16f
-                    )
-                }
-                if (points.size > 1) {
-                    chordPath.reset()
-                    chordPath.moveTo(points.first().x, points.first().y)
-                    for (i in 1 until points.size) chordPath.lineTo(points[i].x, points[i].y)
-                    chordPath.close()
-                    drawPath(
-                        path = chordPath,
-                        color = chordColor,
-                        alpha = 0.46f,
-                        style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                }
+            val points = hues.map { hue ->
+                val angle = (hue - 90f) * PI / 180.0
+                Offset(
+                    x = (center.x + radius * cos(angle)).toFloat(),
+                    y = (center.y + radius * sin(angle)).toFloat()
+                )
+            }
+            for (point in points) {
+                drawLine(
+                    color = spokeColor,
+                    start = center,
+                    end = point,
+                    strokeWidth = 1.dp.toPx(),
+                    alpha = 0.16f
+                )
+            }
+            if (points.size > 1) {
+                chordPath.reset()
+                chordPath.moveTo(points.first().x, points.first().y)
+                for (i in 1 until points.size) chordPath.lineTo(points[i].x, points[i].y)
+                chordPath.close()
+                drawPath(
+                    path = chordPath,
+                    color = chordColor,
+                    alpha = 0.46f,
+                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
 
+            drawCircle(
+                color = surfaceColor,
+                radius = 19.dp.toPx(),
+                center = center
+            )
+            drawCircle(
+                color = selectedColor.copy(alpha = 1f),
+                radius = 15.dp.toPx(),
+                center = center
+            )
+            drawCircle(
+                color = lineColor,
+                radius = 15.dp.toPx(),
+                center = center,
+                alpha = 0.45f,
+                style = Stroke(width = 1.dp.toPx())
+            )
+
+            points.forEachIndexed { index, point ->
+                val isActive = index == activeNodeIndex
+                val nodeRadius = (if (isActive) 14.dp else 11.5.dp).toPx()
+                drawCircle(
+                    color = harmonies[index],
+                    radius = nodeRadius + 8.dp.toPx(),
+                    center = point,
+                    alpha = if (isActive) 0.28f else 0.16f
+                )
                 drawCircle(
                     color = surfaceColor,
-                    radius = 19.dp.toPx(),
-                    center = center
+                    radius = nodeRadius + 3.dp.toPx(),
+                    center = point
                 )
                 drawCircle(
-                    color = selectedColor.copy(alpha = 1f),
-                    radius = 15.dp.toPx(),
-                    center = center
+                    color = harmonies[index].copy(alpha = 1f),
+                    radius = nodeRadius,
+                    center = point
                 )
-                drawCircle(
-                    color = lineColor,
-                    radius = 15.dp.toPx(),
-                    center = center,
-                    alpha = 0.45f,
-                    style = Stroke(width = 1.dp.toPx())
-                )
-
-                points.forEachIndexed { index, point ->
-                    val isActive = index == activeNodeIndex
-                    val nodeRadius = (if (isActive) 14.dp else 11.5.dp).toPx()
+                if (isActive) {
                     drawCircle(
-                        color = harmonies[index],
-                        radius = nodeRadius + 8.dp.toPx(),
+                        color = activeColor,
+                        radius = nodeRadius + 5.dp.toPx(),
                         center = point,
-                        alpha = if (isActive) 0.28f else 0.16f
+                        style = Stroke(width = 2.dp.toPx())
                     )
-                    drawCircle(
-                        color = surfaceColor,
-                        radius = nodeRadius + 3.dp.toPx(),
-                        center = point
-                    )
-                    drawCircle(
-                        color = harmonies[index].copy(alpha = 1f),
-                        radius = nodeRadius,
-                        center = point
-                    )
-                    if (isActive) {
-                        drawCircle(
-                            color = activeColor,
-                            radius = nodeRadius + 5.dp.toPx(),
-                            center = point,
-                            style = Stroke(width = 2.dp.toPx())
-                        )
-                    }
                 }
             }
         }

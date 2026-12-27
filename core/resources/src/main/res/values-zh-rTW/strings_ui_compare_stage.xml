@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">節省 %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">大小相同</string>
-    <string name="ui_compare_stage_sound_on">舞台音效已開啟</string>
-    <string name="ui_compare_stage_sound_muted">舞台音效已靜音</string>
     <string name="ui_compare_stage_group_modes">對比模式</string>
     <string name="ui_compare_stage_group_adjust">細節調整</string>
     <string name="ui_compare_stage_exit_immersive">退出全螢幕</string>

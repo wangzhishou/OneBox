@@ -51,13 +51,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -90,7 +89,6 @@ import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherPassw
 import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherResultControls
 import com.t8rin.imagetoolbox.feature.cipher.presentation.components.CipherTipSheet
 import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
-import com.wanbaohe.cipher.audio.rememberCipherStageSound
 import com.wanbaohe.cipher.stage.CipherStage
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
@@ -118,9 +116,7 @@ fun CipherContent(
     var activeBottomTab by rememberSaveable { mutableStateOf<String?>(TAB_KEY) }
     var showAllAlgorithms by rememberSaveable { mutableStateOf(false) }
     var moreMenuExpanded by remember { mutableStateOf(false) }
-    var soundEnabled by rememberSaveable { mutableStateOf(true) }
 
-    val sound = rememberCipherStageSound(enabled = soundEnabled)
     val immersiveModeState = rememberImmersiveModeState()
     val canGoBack = component.canGoBack
 
@@ -181,13 +177,6 @@ fun CipherContent(
                 onComplete = showConfetti
             )
         }
-    }
-
-    var lastSoundOperation by remember { mutableLongStateOf(component.operationCount) }
-    LaunchedEffect(component.operationCount, sound) {
-        if (component.operationCount == lastSoundOperation) return@LaunchedEffect
-        lastSoundOperation = component.operationCount
-        if (component.lastOperationSuccess == true) sound.playSuccess() else sound.playFailure()
     }
 
     val onBack: () -> Unit = {
@@ -266,10 +255,7 @@ fun CipherContent(
                     CipherStage(
                         component = component,
                         isImmersive = immersiveModeState.isImmersive,
-                        soundEnabled = soundEnabled,
-                        onToggleSound = { soundEnabled = !soundEnabled },
                         onPickFile = filePicker::pickFile,
-                        onDialSettle = { sound.playRatchet() },
                         onBackgroundTap = { immersiveModeState.toggle() },
                         padBottomInset = true,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -284,7 +270,6 @@ fun CipherContent(
                         onSave = onSaveResult,
                         onShare = onShareResult,
                         onOpenAllAlgorithms = { showAllAlgorithms = true },
-                        onAlgorithmSelected = { sound.playRatchet() },
                         executeEnabled = executeEnabled,
                         executeContent = executeContent,
                     )
@@ -307,10 +292,7 @@ fun CipherContent(
                     CipherStage(
                         component = component,
                         isImmersive = immersiveModeState.isImmersive,
-                        soundEnabled = soundEnabled,
-                        onToggleSound = { soundEnabled = !soundEnabled },
                         onPickFile = filePicker::pickFile,
-                        onDialSettle = { sound.playRatchet() },
                         onBackgroundTap = {
                             if (activeBottomTab != null) activeBottomTab = null else immersiveModeState.toggle()
                         },
@@ -321,6 +303,7 @@ fun CipherContent(
                             tabs = tabs,
                             activeTabId = activeBottomTab,
                             onTabClick = { id -> activeBottomTab = if (activeBottomTab == id) null else id },
+                            showCollapseAction = true,
                             trailingAction = {
                                 GlassButton(
                                     onClick = runCryptography,
@@ -355,7 +338,6 @@ fun CipherContent(
                                         CipherAlgorithmControls(
                                             component = component,
                                             onOpenAll = { showAllAlgorithms = true },
-                                            onAlgorithmSelected = { sound.playRatchet() },
                                         )
                                     }
                                 }
@@ -372,7 +354,6 @@ fun CipherContent(
         selected = component.cipherType,
         onSelect = {
             component.updateCipherType(it)
-            sound.playRatchet()
         },
         onDismiss = { showAllAlgorithms = false },
     )
@@ -465,7 +446,6 @@ private fun CipherSidePanel(
     onSave: (String) -> Unit,
     onShare: (String) -> Unit,
     onOpenAllAlgorithms: () -> Unit,
-    onAlgorithmSelected: () -> Unit,
     executeEnabled: Boolean,
     executeContent: @Composable () -> Unit,
 ) {
@@ -526,7 +506,6 @@ private fun CipherSidePanel(
                     CipherAlgorithmControls(
                         component = component,
                         onOpenAll = onOpenAllAlgorithms,
-                        onAlgorithmSelected = onAlgorithmSelected,
                     )
                     CipherResultControls(
                         component = component,

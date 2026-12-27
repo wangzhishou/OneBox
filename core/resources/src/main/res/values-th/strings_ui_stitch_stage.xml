@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">ธีม</string>
-    <string name="stitch_stage_sound_toggle">สลับเสียงเอฟเฟกต์</string>
     <string name="stitch_stage_immersive">มุมมองเต็มจอ</string>
     <string name="stitch_stage_show_controls">แสดงตัวควบคุม</string>
     <string name="stitch_stage_badge_format">%1$d รูป · %2$d × %3$d px</string>

@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">المسح من صورة</string>
     <string name="scan_stage_torch">المصباح</string>
     <string name="scan_stage_pause_lens">إيقاف العدسة مؤقتًا</string>
-    <string name="scan_stage_sound">أصوات المسح</string>
     <string name="scan_stage_immersive">العرض الغامر</string>
     <string name="scan_stage_theme_settings">إعدادات المظهر</string>
     <string name="scan_stage_search_history">البحث في سجل المسح</string>

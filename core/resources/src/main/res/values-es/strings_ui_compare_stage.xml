@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">Ahorra %1$s</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">Mismo tamaño</string>
-    <string name="ui_compare_stage_sound_on">Sonido de escena activado</string>
-    <string name="ui_compare_stage_sound_muted">Sonido de escena silenciado</string>
     <string name="ui_compare_stage_group_modes">Modos</string>
     <string name="ui_compare_stage_group_adjust">Ajustes</string>
     <string name="ui_compare_stage_exit_immersive">Salir de pantalla completa</string>

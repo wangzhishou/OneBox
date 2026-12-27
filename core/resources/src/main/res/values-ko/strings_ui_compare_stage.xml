@@ -17,8 +17,6 @@
     <string name="ui_compare_stage_saves_percent">%1$s 절약</string>
     <string name="ui_compare_stage_delta_plus">+%1$s</string>
     <string name="ui_compare_stage_size_same">같은 크기</string>
-    <string name="ui_compare_stage_sound_on">스테이지 사운드 켜짐</string>
-    <string name="ui_compare_stage_sound_muted">스테이지 사운드 음소거</string>
     <string name="ui_compare_stage_group_modes">모드</string>
     <string name="ui_compare_stage_group_adjust">세부 조정</string>
     <string name="ui_compare_stage_exit_immersive">전체 화면 종료</string>

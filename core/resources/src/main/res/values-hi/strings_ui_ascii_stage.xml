@@ -3,8 +3,6 @@
     <string name="ui_ascii_stage_mode_ink">थीम स्याही</string>
     <string name="ui_ascii_stage_mode_color">मूल रंग</string>
     <string name="ui_ascii_stage_reset_view">दृश्य रीसेट करें</string>
-    <string name="ui_ascii_stage_sound_on">स्टेज ध्वनि चालू</string>
-    <string name="ui_ascii_stage_sound_off">स्टेज ध्वनि म्यूट</string>
     <string name="ui_ascii_stage_theme">थीम सेटिंग</string>
     <string name="ui_ascii_stage_immersive">इमर्सिव मोड</string>
     <string name="ui_ascii_stage_change_image">दूसरी छवि चुनें</string>

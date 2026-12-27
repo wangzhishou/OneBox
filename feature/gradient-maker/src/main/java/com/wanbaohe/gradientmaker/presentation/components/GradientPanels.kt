@@ -65,7 +65,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -101,7 +100,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.gradientmaker.R
 import com.wanbaohe.gradientmaker.domain.GradientType
-import com.wanbaohe.gradientmaker.presentation.audio.GradientStageSound
 import com.wanbaohe.gradientmaker.presentation.screenLogic.GradientMakerComponent
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -110,19 +108,16 @@ import kotlin.math.roundToInt
 @Composable
 internal fun GradientStylePanel(
     component: GradientMakerComponent,
-    sound: GradientStageSound,
-) {
-    SoundEffectOnInteraction(enabled = false) {
+    ) {
         if (component.isMeshMode) {
-            MeshStyleSection(component, sound)
-        } else {
-            StandardStyleSection(component, sound)
-        }
+        MeshStyleSection(component)
+    } else {
+        StandardStyleSection(component)
     }
 }
 
 @Composable
-private fun StandardStyleSection(component: GradientMakerComponent, sound: GradientStageSound) {
+private fun StandardStyleSection(component: GradientMakerComponent) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
@@ -135,7 +130,6 @@ private fun StandardStyleSection(component: GradientMakerComponent, sound: Gradi
                     value = component.angle,
                     valueRange = 0f..360f,
                     onValueChange = { component.updateLinearAngle((it * 2f).roundToInt() / 2f) },
-                    onTick = sound::playTick,
                 )
             }
 
@@ -143,13 +137,13 @@ private fun StandardStyleSection(component: GradientMakerComponent, sound: Gradi
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     if (maxWidth >= 340.dp) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CenterSliderX(component, sound, Modifier.weight(1f))
-                            CenterSliderY(component, sound, Modifier.weight(1f))
+                            CenterSliderX(component, Modifier.weight(1f))
+                            CenterSliderY(component, Modifier.weight(1f))
                         }
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            CenterSliderX(component, sound, Modifier.fillMaxWidth())
-                            CenterSliderY(component, sound, Modifier.fillMaxWidth())
+                            CenterSliderX(component, Modifier.fillMaxWidth())
+                            CenterSliderY(component, Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -159,7 +153,6 @@ private fun StandardStyleSection(component: GradientMakerComponent, sound: Gradi
                     value = component.radiusFriction,
                     valueRange = 0.05f..1f,
                     onValueChange = { r -> component.setRadialProperties(component.centerFriction, r) },
-                    onTick = sound::playTick,
                 )
             }
 
@@ -167,13 +160,13 @@ private fun StandardStyleSection(component: GradientMakerComponent, sound: Gradi
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     if (maxWidth >= 340.dp) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CenterSliderX(component, sound, Modifier.weight(1f))
-                            CenterSliderY(component, sound, Modifier.weight(1f))
+                            CenterSliderX(component, Modifier.weight(1f))
+                            CenterSliderY(component, Modifier.weight(1f))
                         }
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            CenterSliderX(component, sound, Modifier.fillMaxWidth())
-                            CenterSliderY(component, sound, Modifier.fillMaxWidth())
+                            CenterSliderX(component, Modifier.fillMaxWidth())
+                            CenterSliderY(component, Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -205,33 +198,31 @@ private fun StandardStyleSection(component: GradientMakerComponent, sound: Gradi
 }
 
 @Composable
-private fun CenterSliderX(component: GradientMakerComponent, sound: GradientStageSound, modifier: Modifier) {
+private fun CenterSliderX(component: GradientMakerComponent, modifier: Modifier) {
     LabeledGlassSlider(
         label = stringResource(CoreRes.string.center_x),
         valueText = "${(component.centerFriction.x * 100).roundToInt()}%",
         value = component.centerFriction.x,
         valueRange = 0f..1f,
         onValueChange = { x -> component.setRadialProperties(Offset(x, component.centerFriction.y), component.radiusFriction) },
-        onTick = sound::playTick,
         modifier = modifier,
     )
 }
 
 @Composable
-private fun CenterSliderY(component: GradientMakerComponent, sound: GradientStageSound, modifier: Modifier) {
+private fun CenterSliderY(component: GradientMakerComponent, modifier: Modifier) {
     LabeledGlassSlider(
         label = stringResource(CoreRes.string.center_y),
         valueText = "${(component.centerFriction.y * 100).roundToInt()}%",
         value = component.centerFriction.y,
         valueRange = 0f..1f,
         onValueChange = { y -> component.setRadialProperties(Offset(component.centerFriction.x, y), component.radiusFriction) },
-        onTick = sound::playTick,
         modifier = modifier,
     )
 }
 
 @Composable
-private fun MeshStyleSection(component: GradientMakerComponent, sound: GradientStageSound) {
+private fun MeshStyleSection(component: GradientMakerComponent) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
@@ -251,7 +242,7 @@ private fun MeshStyleSection(component: GradientMakerComponent, sound: GradientS
             (2..6).forEach { size ->
                 GlassFilterChip(
                     selected = component.meshGradientState.gridSize == size,
-                    onClick = { component.setMeshGridSize(size); sound.playTick() },
+                    onClick = { component.setMeshGridSize(size) },
                     label = { Text("${size}×${size}", style = MaterialTheme.typography.labelMedium) },
                     style = GlassStyle.Thin,
                 )
@@ -263,7 +254,6 @@ private fun MeshStyleSection(component: GradientMakerComponent, sound: GradientS
             value = component.meshResolutionX.toFloat(),
             valueRange = 1f..64f,
             onValueChange = { component.setResolution(it) },
-            onTick = sound::playTick,
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -274,21 +264,21 @@ private fun MeshStyleSection(component: GradientMakerComponent, sound: GradientS
         ) {
             GlassFilterChip(
                 selected = false,
-                onClick = { component.resetMeshGrid(); sound.playRemoveStop() },
+                onClick = { component.resetMeshGrid() },
                 label = { Text(stringResource(R.string.gm_reset_grid), maxLines = 1, style = MaterialTheme.typography.labelMedium) },
                 leadingIcon = { Icon(CoreIcons.Outlined.LineRestartAlt, contentDescription = null, modifier = Modifier.size(15.dp)) },
                 style = GlassStyle.Thin,
             )
             GlassFilterChip(
                 selected = false,
-                onClick = { component.randomizeMeshNodes(); sound.playAddStop() },
+                onClick = { component.randomizeMeshNodes() },
                 label = { Text(stringResource(R.string.gm_randomize_nodes), maxLines = 1, style = MaterialTheme.typography.labelMedium) },
                 leadingIcon = { Icon(CoreIcons.Outlined.LineShuffle, contentDescription = null, modifier = Modifier.size(15.dp)) },
                 style = GlassStyle.Thin,
             )
             GlassFilterChip(
                 selected = !component.showMeshHandles,
-                onClick = { component.toggleMeshHandles(); sound.playToggleUi() },
+                onClick = { component.toggleMeshHandles() },
                 label = {
                     Text(
                         stringResource(if (component.showMeshHandles) R.string.gm_hide_handles else R.string.gm_show_handles),
@@ -312,17 +302,16 @@ private fun MeshStyleSection(component: GradientMakerComponent, sound: GradientS
 @Composable
 internal fun GradientColorsPanel(
     component: GradientMakerComponent,
-    sound: GradientStageSound,
-) {
+    ) {
     if (component.isMeshMode) {
-        MeshColorSection(component, sound)
+        MeshColorSection(component)
     } else {
-        StandardColorSection(component, sound)
+        StandardColorSection(component)
     }
 }
 
 @Composable
-private fun StandardColorSection(component: GradientMakerComponent, sound: GradientStageSound) {
+private fun StandardColorSection(component: GradientMakerComponent) {
     val stops = component.colorStops
     val selectedIndex = component.selectedColorStopIndex.coerceIn(0, (stops.size - 1).coerceAtLeast(0))
     val currentStop = stops.getOrNull(selectedIndex)
@@ -359,7 +348,6 @@ private fun StandardColorSection(component: GradientMakerComponent, sound: Gradi
                         )
                         GlassIconButton(onClick = {
                             Clipboard.copy(hex)
-                            sound.playStopColor(currentStop.second)
                         }, modifier = Modifier.size(32.dp)) {
                             Icon(CoreIcons.Outlined.LineCopy, contentDescription = stringResource(CoreRes.string.ui_gradient_stage_copy_color, hex), modifier = Modifier.size(16.dp))
                         }
@@ -367,10 +355,7 @@ private fun StandardColorSection(component: GradientMakerComponent, sound: Gradi
                             Icon(CoreIcons.Outlined.LinePickColor, contentDescription = stringResource(CoreRes.string.ui_gradient_stage_edit_color), modifier = Modifier.size(16.dp))
                         }
                         GlassIconButton(
-                            onClick = {
-                                val idx = component.addColorStopInLargestGap()
-                                if (idx >= 0) sound.playAddStop()
-                            },
+                            onClick = { component.addColorStopInLargestGap() },
                             modifier = Modifier.size(32.dp),
                         ) {
                             Icon(CoreIcons.Outlined.LineAddCircleOutline, contentDescription = stringResource(CoreRes.string.ui_gradient_stage_add_stop), modifier = Modifier.size(17.dp))
@@ -379,7 +364,6 @@ private fun StandardColorSection(component: GradientMakerComponent, sound: Gradi
                             onClick = {
                                 if (stops.size > 2) {
                                     component.removeColorStop(selectedIndex)
-                                    sound.playRemoveStop()
                                 }
                             },
                             enabled = stops.size > 2,
@@ -406,14 +390,12 @@ private fun StandardColorSection(component: GradientMakerComponent, sound: Gradi
                 value = currentStop.first,
                 valueRange = 0f..1f,
                 onValueChange = { pos -> component.updateColorStop(selectedIndex, pos to currentStop.second) },
-                onTick = sound::playTick,
             )
 
             QuickSwatchRow(
                 selectedColor = currentStop.second,
                 onColorPicked = { color ->
                     component.updateColorStop(selectedIndex, currentStop.first to color)
-                    sound.playStopColor(color)
                 },
                 onOpenFullPicker = { showFullPicker = true },
             )
@@ -434,7 +416,7 @@ private fun StandardColorSection(component: GradientMakerComponent, sound: Gradi
 }
 
 @Composable
-private fun MeshColorSection(component: GradientMakerComponent, sound: GradientStageSound) {
+private fun MeshColorSection(component: GradientMakerComponent) {
     val (row, col) = component.selectedMeshNode
     val currentColor = component.selectedMeshColor
     var showFullPicker by rememberSaveable { mutableStateOf(false) }
@@ -477,7 +459,6 @@ private fun MeshColorSection(component: GradientMakerComponent, sound: GradientS
             selectedColor = currentColor,
             onColorPicked = {
                 component.updateSelectedMeshNodeColor(it)
-                sound.playStopColor(it)
             },
             onOpenFullPicker = { showFullPicker = true },
         )
@@ -682,8 +663,7 @@ internal fun GradientCanvasPanel(
     onAddImages: () -> Unit,
     onOpenImageManager: () -> Unit,
     onShowCompare: () -> Unit,
-    sound: GradientStageSound,
-) {
+    ) {
     val size = component.gradientSize
     val widthState = rememberTextFieldState(initialText = size.width.takeIf { it > 0 }?.toString().orEmpty())
     val heightState = rememberTextFieldState(initialText = size.height.takeIf { it > 0 }?.toString().orEmpty())
@@ -743,7 +723,6 @@ internal fun GradientCanvasPanel(
                             selected = isSelected,
                             onClick = {
                                 component.updateGradientSize(preset.size)
-                                sound.playTick()
                             },
                             label = { Text(preset.label, maxLines = 1, style = MaterialTheme.typography.labelMedium) },
                             style = GlassStyle.Thin,
@@ -773,16 +752,13 @@ internal fun GradientCanvasPanel(
         }
 
         if (component.hasOverlayImage) {
-            SoundEffectOnInteraction(enabled = false) {
-                LabeledGlassSlider(
-                    label = stringResource(CoreRes.string.alpha),
-                    valueText = "${(component.gradientAlpha * 100).roundToInt()}%",
-                    value = component.gradientAlpha,
-                    valueRange = 0f..1f,
-                    onValueChange = component::updateGradientAlpha,
-                    onTick = sound::playTick,
-                )
-            }
+                        LabeledGlassSlider(
+                label = stringResource(CoreRes.string.alpha),
+                valueText = "${(component.gradientAlpha * 100).roundToInt()}%",
+                value = component.gradientAlpha,
+                valueRange = 0f..1f,
+                onValueChange = component::updateGradientAlpha,
+            )
         }
 
         FlexBox(
@@ -823,7 +799,6 @@ internal fun GradientCanvasPanel(
                         selected = false,
                         onClick = {
                             onShowCompare()
-                            sound.playToggleUi()
                         },
                         label = { Text(stringResource(CoreRes.string.compare), maxLines = 1, style = MaterialTheme.typography.labelMedium) },
                         leadingIcon = { Icon(CoreIcons.Outlined.LineCompare, contentDescription = null, modifier = Modifier.size(15.dp)) },
@@ -844,7 +819,7 @@ internal fun GradientCanvasPanel(
                 Box(modifier = Modifier.padding(end = 6.dp, bottom = 4.dp)) {
                     GlassFilterChip(
                         selected = false,
-                        onClick = { component.clearOverlayImages(); sound.playRemoveStop() },
+                        onClick = { component.clearOverlayImages() },
                         label = { Text(stringResource(R.string.gm_remove_overlay), maxLines = 1, style = MaterialTheme.typography.labelMedium) },
                         leadingIcon = { Icon(CoreIcons.Outlined.LineClear, contentDescription = null, modifier = Modifier.size(15.dp)) },
                         style = GlassStyle.Thin,
@@ -886,7 +861,6 @@ private fun LabeledGlassSlider(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
-    onTick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -903,10 +877,7 @@ private fun LabeledGlassSlider(
         )
         com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider(
             value = value.coerceIn(valueRange),
-            onValueChange = {
-                onValueChange(it)
-                onTick()
-            },
+            onValueChange = onValueChange,
             valueRange = valueRange,
             modifier = Modifier.weight(1f),
         )

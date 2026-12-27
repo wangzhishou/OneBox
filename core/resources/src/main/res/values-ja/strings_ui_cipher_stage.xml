@@ -6,8 +6,6 @@
     <string name="ui_cipher_stage_search_algorithms">アルゴリズムを検索</string>
     <string name="ui_cipher_stage_show_password">パスワードを表示</string>
     <string name="ui_cipher_stage_hide_password">パスワードを非表示</string>
-    <string name="ui_cipher_stage_mute_sound">効果音をミュート</string>
-    <string name="ui_cipher_stage_unmute_sound">効果音をオン</string>
     <string name="ui_cipher_stage_entropy">エントロピー</string>
     <string name="ui_cipher_stage_bit_per_byte">ビット/バイト</string>
     <string name="ui_cipher_stage_original_bytes">元ファイルのサンプル</string>

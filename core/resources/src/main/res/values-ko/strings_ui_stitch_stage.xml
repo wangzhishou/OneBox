@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stitch_stage_theme">테마</string>
-    <string name="stitch_stage_sound_toggle">효과음 켜기/끄기</string>
     <string name="stitch_stage_immersive">몰입형 보기</string>
     <string name="stitch_stage_show_controls">컨트롤 표시</string>
     <string name="stitch_stage_badge_format">사진 %1$d장 · %2$d × %3$d px</string>

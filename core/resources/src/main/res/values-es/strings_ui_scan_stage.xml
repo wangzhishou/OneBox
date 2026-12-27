@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Escanear desde imagen</string>
     <string name="scan_stage_torch">Linterna</string>
     <string name="scan_stage_pause_lens">Pausar cámara</string>
-    <string name="scan_stage_sound">Sonidos de escaneo</string>
     <string name="scan_stage_immersive">Vista inmersiva</string>
     <string name="scan_stage_theme_settings">Ajustes de tema</string>
     <string name="scan_stage_search_history">Buscar en el historial</string>

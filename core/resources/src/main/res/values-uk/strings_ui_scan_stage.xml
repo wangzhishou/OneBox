@@ -7,7 +7,6 @@
     <string name="scan_stage_scan_from_image">Сканувати зі зображення</string>
     <string name="scan_stage_torch">Ліхтарик</string>
     <string name="scan_stage_pause_lens">Призупинити об’єктив</string>
-    <string name="scan_stage_sound">Звуки сканування</string>
     <string name="scan_stage_immersive">Імерсивний вигляд</string>
     <string name="scan_stage_theme_settings">Налаштування теми</string>
     <string name="scan_stage_search_history">Пошук в історії сканувань</string>

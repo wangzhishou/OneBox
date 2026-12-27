@@ -6,5 +6,4 @@
     <string name="ui_pdf_stage_group_convert_export">Konvertieren &amp; exportieren</string>
     <string name="ui_pdf_stage_select_all">Alle auswählen</string>
     <string name="ui_pdf_stage_rotate_all">Alle drehen</string>
-    <string name="ui_pdf_stage_paper_sound">Blättergeräusch</string>
 </resources>

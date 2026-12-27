@@ -3,7 +3,5 @@
     <string name="ui_noise_stage_3d">Terreno 3D</string>
     <string name="ui_noise_stage_2d">Textura 2D</string>
     <string name="ui_noise_stage_reset_view">Restablecer vista</string>
-    <string name="ui_noise_stage_sound">Sonido de escena</string>
-    <string name="ui_noise_stage_wind">Sonido de viento</string>
     <string name="ui_noise_stage_details">Detalles</string>
 </resources>
