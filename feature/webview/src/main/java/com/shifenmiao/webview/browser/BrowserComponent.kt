@@ -20,9 +20,15 @@
 package com.shifenmiao.webview.browser
 
 import android.content.Context
+import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Base64
+import android.view.ViewGroup
+import android.webkit.WebView
+import androidx.annotation.MainThread
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.getOrCreate
 import com.arkivanov.essenty.lifecycle.doOnDestroy
@@ -45,9 +51,8 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
 import com.shifenmiao.webview.R
+import com.shifenmiao.webview.common.WebViewPool
 import com.wanbaohe.core.ui.utils.BaseComponent
-import com.wanbaohe.core.ui.widget.web.PersistentWebContentOwner
-import com.wanbaohe.core.ui.widget.web.PersistentWebContentViewModel
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
@@ -93,12 +98,18 @@ class BrowserComponent @AssistedInject internal constructor(
 ) : BaseComponent(dispatchersHolder, componentContext), BrowserController {
 
     private val navigator: WebViewNavigator = AndroidWebViewNavigator()
-    private val webContentOwner = instanceKeeper.getOrCreate("PersistentWebContentOwner") { PersistentWebContentOwner() }
-    val webContentSession: PersistentWebContentViewModel
-        get() = webContentOwner.session
+    private val mainHandler = Handler(Looper.getMainLooper())
 
-    val stageController: EngineController = EngineController(BrowserStageProtocol.GAME_ID)
-    val soundEngine: BrowserStageSound = BrowserStageSound(applicationContext)
+    /** 当前组件持有的 WebView：离开组合（返回栈/配置变更）时保留，组件销毁时归还热实例池。 */
+    private var ownedWebView: WebView? = null
+    private var webViewHolderToken: Any? = null
+
+    private val stageLazy = lazy { EngineController(BrowserStageProtocol.GAME_ID) }
+    val stageController: EngineController
+        get() = stageLazy.value
+
+    private val soundLazy = lazy { BrowserStageSound(applicationContext) }
+    private var soundActive: Boolean = true
 
     @Volatile
     private var isAppDarkTheme: Boolean = false
@@ -109,6 +120,8 @@ class BrowserComponent @AssistedInject internal constructor(
     /** init 载入过目标收藏：可见时跳过首次重复加载。 */
     @Volatile
     private var isInitialBookmarkLoaded = false
+
+    private var isFirstLifecycleStart = true
 
     private val _state = MutableStateFlow(
         BrowserState(
@@ -135,15 +148,18 @@ class BrowserComponent @AssistedInject internal constructor(
         observeBookmarkCategories()
         observeBookmarkChanges()
         automationService.attach(this)
-        soundEngine.setEnabled(_state.value.settings.enableSoundEffects)
         // 生命周期 STARTED = 页面重新可见：同步最新历史/设置；从编辑页返回时按最新数据重载收藏
         componentContext.lifecycle.doOnStart {
-            soundEngine.setActive(true)
-            syncSharedBrowserPrefs()
+            setSoundActive(true)
+            if (isFirstLifecycleStart) {
+                isFirstLifecycleStart = false
+            } else {
+                syncSharedBrowserPrefs()
+            }
             onResumed()
         }
         componentContext.lifecycle.doOnStop {
-            soundEngine.setActive(false)
+            setSoundActive(false)
         }
         componentContext.lifecycle.doOnDestroy {
             automationService.detach()
@@ -151,8 +167,12 @@ class BrowserComponent @AssistedInject internal constructor(
                 navigator.clearCache()
             }
             navigator.detach()
-            soundEngine.release()
-            stageController.close()
+            val viewToRecycle = ownedWebView
+            ownedWebView = null
+            webViewHolderToken = null
+            WebViewPool.recycleWarm(viewToRecycle)
+            if (soundLazy.isInitialized()) soundLazy.value.release()
+            if (stageLazy.isInitialized()) stageLazy.value.close()
         }
     }
 
@@ -160,7 +180,7 @@ class BrowserComponent @AssistedInject internal constructor(
     private fun syncSharedBrowserPrefs() {
         val latestSettings = repository.loadSettings()
         val latestHistory = repository.loadHistory()
-        soundEngine.setEnabled(latestSettings.enableSoundEffects)
+        setSoundEnabled(latestSettings.enableSoundEffects)
         _state.update { s ->
             if (s.settings == latestSettings && s.history == latestHistory) s
             else s.copy(settings = latestSettings, history = latestHistory)
@@ -453,6 +473,48 @@ class BrowserComponent @AssistedInject internal constructor(
         }
     }
 
+    /** 舞台已初始化时才返回，避免起始页/普通导航把 GL 引擎拉起来。 */
+    fun getInitializedStageController(): EngineController? =
+        if (stageLazy.isInitialized()) stageLazy.value else null
+
+    private fun setSoundEnabled(enabled: Boolean) {
+        if (soundLazy.isInitialized()) soundLazy.value.setEnabled(enabled)
+    }
+
+    private fun setSoundActive(active: Boolean) {
+        soundActive = active
+        if (soundLazy.isInitialized()) soundLazy.value.setActive(active)
+    }
+
+    /** 获取组件持有的 WebView（首次向 [WebViewPool] 借热实例），并绑定到当前 Activity context。 */
+    @MainThread
+    fun obtainOwnedWebView(context: Context, holderToken: Any): WebView {
+        val view = ownedWebView ?: WebViewPool.borrowWarm(context).also { ownedWebView = it }
+        webViewHolderToken = holderToken
+        (view.parent as? ViewGroup)?.removeView(view)
+        (view.context as? MutableContextWrapper)?.baseContext = context
+        return view
+    }
+
+    /**
+     * 视图离开组合（返回栈隐藏或配置变更）：解绑 navigator 并把 context 切回 Application 防泄漏，
+     * 保留 WebView 实例供本组件后续重新挂载。过期 holder 的晚到释放直接忽略。
+     */
+    fun releaseOwnedWebView(view: WebView, holderToken: Any) {
+        if (webViewHolderToken !== holderToken) return
+        webViewHolderToken = null
+        detachWebView()
+        val detachAction = {
+            (view.parent as? ViewGroup)?.removeView(view)
+            (view.context as? MutableContextWrapper)?.baseContext = applicationContext
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            detachAction()
+        } else {
+            mainHandler.post(detachAction)
+        }
+    }
+
     /** @return 见 [WebViewNavigator.attach] */
     fun attachWebView(webView: android.webkit.WebView): Boolean {
         val consumedPending = navigator.attach(webView)
@@ -480,7 +542,11 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     fun playSound(cue: BrowserSoundCue, pan: Float = 0f) {
-        soundEngine.play(cue, pan)
+        if (!_state.value.settings.enableSoundEffects) return
+        soundLazy.value.apply {
+            setActive(soundActive)
+            play(cue, pan)
+        }
     }
 
     fun selectPage(page: BrowserState.BrowserPage) {
@@ -516,7 +582,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 findInPage = FindInPageState(),
             )
         }
-        BrowserStageProtocol.triggerFocusPulse(stageController, 1f)
+        getInitializedStageController()?.let { BrowserStageProtocol.triggerFocusPulse(it, 1f) }
         navigator.loadUrl(normalized)
         updateActiveTabUrl(normalized)
     }
@@ -555,7 +621,7 @@ class BrowserComponent @AssistedInject internal constructor(
 
     fun onPageCommitVisible(url: String?) {
         if (!url.isNullOrBlank() && url != "about:blank") {
-            soundEngine.play(BrowserSoundCue.PAGE_SETTLED)
+            playSound(BrowserSoundCue.PAGE_SETTLED)
         }
     }
 
@@ -613,7 +679,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 selectedPage = BrowserState.BrowserPage.Home,
             )
         }
-        soundEngine.play(BrowserSoundCue.TAB_OPEN)
+        playSound(BrowserSoundCue.TAB_OPEN)
         if (url.isNotEmpty()) {
             navigator.loadUrl(url)
         } else {
@@ -628,7 +694,7 @@ class BrowserComponent @AssistedInject internal constructor(
         val index = currentTabs.indexOfFirst { it.id == tabId }
         if (index == -1) return
         val removed = currentTabs.removeAt(index)
-        soundEngine.play(BrowserSoundCue.TAB_CLOSE)
+        playSound(BrowserSoundCue.TAB_CLOSE)
 
         val wasActive = _state.value.activeTabId == tabId
         var newActiveId: String? = _state.value.activeTabId
@@ -679,7 +745,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 lastClosedTab = null,
             )
         }
-        soundEngine.play(BrowserSoundCue.TAB_UNDO)
+        playSound(BrowserSoundCue.TAB_UNDO)
         if (restored.url.isNotBlank()) {
             navigator.loadUrl(restored.url)
         }
@@ -716,7 +782,7 @@ class BrowserComponent @AssistedInject internal constructor(
             }
             navigator.loadUrl(it.url.ifEmpty { "about:blank" })
         }
-        soundEngine.play(BrowserSoundCue.TAB_TICK)
+        playSound(BrowserSoundCue.TAB_TICK)
         persistTabs()
     }
 
@@ -733,7 +799,7 @@ class BrowserComponent @AssistedInject internal constructor(
     fun closeAllTabs() {
         val defaultTab = BrowserTab(id = uuid(), isActive = true)
         thumbnailStore.retainOnly(setOf(defaultTab.id))
-        soundEngine.play(BrowserSoundCue.TAB_CLOSE)
+        playSound(BrowserSoundCue.TAB_CLOSE)
         _state.update {
             it.copy(
                 tabs = listOf(defaultTab),
@@ -757,12 +823,12 @@ class BrowserComponent @AssistedInject internal constructor(
         val s = _state.value
         if (s.isHomePage) return
         if (s.isReaderModeActive) {
-            soundEngine.play(BrowserSoundCue.READER_TOGGLE)
+            playSound(BrowserSoundCue.READER_TOGGLE)
             _state.update { it.copy(isReaderModeActive = false, isReaderLoading = false) }
             return
         }
         if (s.readerArticle != null) {
-            soundEngine.play(BrowserSoundCue.READER_TOGGLE)
+            playSound(BrowserSoundCue.READER_TOGGLE)
             _state.update { it.copy(isReaderModeActive = true) }
             return
         }
@@ -770,7 +836,7 @@ class BrowserComponent @AssistedInject internal constructor(
         navigator.evaluateJavascript(BrowserReaderExtractor.extractionScript) { raw ->
             val article = BrowserReaderExtractor.parseResult(raw)
             if (article != null) {
-                soundEngine.play(BrowserSoundCue.READER_TOGGLE)
+                playSound(BrowserSoundCue.READER_TOGGLE)
                 _state.update {
                     it.copy(
                         isReaderLoading = false,
@@ -833,7 +899,7 @@ class BrowserComponent @AssistedInject internal constructor(
     fun togglePrivacyMode() {
         val s = _state.value.settings
         val next = !s.enablePrivacyMode
-        soundEngine.play(BrowserSoundCue.PRIVACY_TOGGLE)
+        playSound(BrowserSoundCue.PRIVACY_TOGGLE)
         updateSettings(s.copy(enablePrivacyMode = next))
     }
 
@@ -845,12 +911,12 @@ class BrowserComponent @AssistedInject internal constructor(
     fun toggleTabViewMode() {
         val s = _state.value.settings
         val next = if (s.tabViewMode == TabViewMode.DECK_3D) TabViewMode.GRID else TabViewMode.DECK_3D
-        soundEngine.play(BrowserSoundCue.TAP)
+        playSound(BrowserSoundCue.TAP)
         updateSettings(s.copy(tabViewMode = next))
     }
 
     fun togglePadSidebar() {
-        soundEngine.play(BrowserSoundCue.TAP)
+        playSound(BrowserSoundCue.TAP)
         _state.update { it.copy(isPadSidebarOpen = !it.isPadSidebarOpen) }
     }
 
@@ -865,10 +931,10 @@ class BrowserComponent @AssistedInject internal constructor(
         componentScope.launch(ioDispatcher) {
             if (bookmarkService.findByUrl(url) != null) {
                 bookmarkService.removeByUrl(url)
-                soundEngine.play(BrowserSoundCue.BOOKMARK_REMOVE)
+                playSound(BrowserSoundCue.BOOKMARK_REMOVE)
             } else {
                 bookmarkService.saveBookmark(url, title)
-                soundEngine.play(BrowserSoundCue.BOOKMARK_ADD)
+                playSound(BrowserSoundCue.BOOKMARK_ADD)
             }
         }
     }
@@ -925,7 +991,7 @@ class BrowserComponent @AssistedInject internal constructor(
     fun updateSettings(newSettings: BrowserSettings) {
         _state.update { it.copy(settings = newSettings) }
         repository.saveSettings(newSettings)
-        soundEngine.setEnabled(newSettings.enableSoundEffects)
+        setSoundEnabled(newSettings.enableSoundEffects)
         applyNavigatorSettings()
     }
 

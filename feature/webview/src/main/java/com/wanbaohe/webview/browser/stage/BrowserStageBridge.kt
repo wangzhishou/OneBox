@@ -368,12 +368,12 @@ data class ProjectedCardBounds(
 /**
  * 浏览器 OpenGL ES 3.0 光学舞台容器。
  *
- * - 仅在起始页或 3D 标签画廊处于前台时运行，浏览网页时自动 `setPaused(true)`，不与 Chromium 抢 GPU；
- * - 关闭全局玻璃时自动回退为极轻量 Compose 主题柔和背景，零额外渲染开销。
+ * - [controller] 传 null 表示原生引擎尚未按需创建（起始页/非 3D 标签态），此处不触发引擎初始化；
+ * - 微纹理仅在控制器创建后上传一次；仅在 3D 标签画廊激活时挂载 GameSurface。
  */
 @Composable
 fun BrowserOpticalStageSurface(
-    controller: EngineController,
+    controller: EngineController?,
     isActive: Boolean,
     mode: Float,
     privacyMode: Boolean,
@@ -417,34 +417,42 @@ fun BrowserOpticalStageSurface(
 
     // 生命周期与可见性联动暂停，网页浏览/切后台时 0% GL GPU 占用
     DisposableEffect(lifecycleOwner, controller, isActive) {
-        controller.setPaused(!isActive)
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> controller.setPaused(!isActive)
-                Lifecycle.Event.ON_PAUSE -> controller.setPaused(true)
-                else -> Unit
+        val ctrl = controller
+        if (ctrl == null) {
+            onDispose { }
+        } else {
+            ctrl.setPaused(!isActive)
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> ctrl.setPaused(!isActive)
+                    Lifecycle.Event.ON_PAUSE -> ctrl.setPaused(true)
+                    else -> Unit
+                }
             }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            controller.setPaused(true)
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+                ctrl.setPaused(true)
+            }
         }
     }
 
     LaunchedEffect(controller) {
+        val ctrl = controller ?: return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            BrowserStageProtocol.uploadMicroTextures(context, controller)
+            BrowserStageProtocol.uploadMicroTextures(context, ctrl)
         }
     }
 
     LaunchedEffect(controller, scheme, settings.isGlassAlphaEnabled) {
-        BrowserStageProtocol.sendTheme(controller, scheme, isGlass = settings.isGlassAlphaEnabled)
+        val ctrl = controller ?: return@LaunchedEffect
+        BrowserStageProtocol.sendTheme(ctrl, scheme, isGlass = settings.isGlassAlphaEnabled)
     }
 
     LaunchedEffect(controller, mode, privacyMode, timeOfDay, tiltX, tiltY) {
+        val ctrl = controller ?: return@LaunchedEffect
         BrowserStageProtocol.sendStageState(
-            controller = controller,
+            controller = ctrl,
             mode = mode,
             privacy = privacyMode,
             timeOfDay = timeOfDay,
@@ -454,7 +462,7 @@ fun BrowserOpticalStageSurface(
         )
     }
 
-    if (isActive) {
+    if (isActive && controller != null) {
         GameSurface(
             controller = controller,
             modifier = modifier.fillMaxSize(),

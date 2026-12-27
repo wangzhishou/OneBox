@@ -21,20 +21,29 @@ package com.shifenmiao.webview.common
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.MutableContextWrapper
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.os.MessageQueue
+import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.annotation.MainThread
 import androidx.web.WebContentView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewOutcomeReceiver
 import androidx.webkit.WebViewStartUpConfig
 import androidx.webkit.WebViewStartUpResult
 import androidx.webkit.WebViewStartupException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.shifenmiao.webview.diagnostics.WebViewDiagnostics
 import com.shifenmiao.webview.utils.Utils
 import java.util.concurrent.Executors
@@ -80,16 +89,12 @@ object WebViewSettings {
             // 图片加载
             loadsImagesAutomatically = true
 
-            // 窗口和布局
+            // 窗口和布局（NORMAL 避免强制单栏触发的整页重排）
             setSupportMultipleWindows(false)
             javaScriptCanOpenWindowsAutomatically = true
-            layoutAlgorithm = WebSettings.LayoutAlgorithm.SINGLE_COLUMN
+            layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
             loadWithOverviewMode = false
             useWideViewPort = true
-
-            // 安全设置
-            allowFileAccess = true
-            allowContentAccess = true
 
             // 地理位置
             setGeolocationEnabled(true)
@@ -114,6 +119,12 @@ object WebViewPool {
 
     /** 预热是否已经发起过（与"是否已完成"分开：startUpWebView 是异步的） */
     private val isStartupRequested = AtomicBoolean(false)
+    private val _engineReadyFlow = MutableStateFlow(false)
+    val engineReadyFlow: StateFlow<Boolean> = _engineReadyFlow.asStateFlow()
+
+    /** 空闲热实例池：仅在引擎预热完成后于主线程空闲时填充，容量 1，仅由主线程访问。 */
+    private val idleWarmViews = ArrayList<WebView>(2)
+    private var idlePrewarmScheduled = false
 
     private var applicationContext: Context? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -183,11 +194,13 @@ object WebViewPool {
                 object : WebViewOutcomeReceiver<WebViewStartUpResult, WebViewStartupException> {
                     override fun onResult(result: WebViewStartUpResult) {
                         Log.d(TAG, "startUpWebView finished: $result")
+                        notifyEngineReady()
                     }
 
                     override fun onError(error: WebViewStartupException) {
                         Log.w(TAG, "startUpWebView failed", error)
                         // 启动失败不阻塞后续 new WebView()：那条路会自己触发隐式启动
+                        notifyEngineReady()
                     }
                 }
             )
@@ -212,7 +225,97 @@ object WebViewPool {
             mainHandler.postDelayed({
                 tempWebView.stopLoading()
                 tempWebView.destroy()
+                notifyEngineReady()
             }, 1000)
+        }
+    }
+
+    private fun notifyEngineReady() {
+        _engineReadyFlow.value = true
+        scheduleIdleInstancePrewarm()
+    }
+
+    /**
+     * 引擎预热完成后，等主线程空闲再预建 1 个热实例并预配通用 settings。
+     * 不提前引擎预热时机；实例预热不发额外导航，避免与浏览器首屏加载争用绘制管线。
+     */
+    private fun scheduleIdleInstancePrewarm() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { scheduleIdleInstancePrewarm() }
+            return
+        }
+        if (idlePrewarmScheduled || idleWarmViews.isNotEmpty()) return
+        idlePrewarmScheduled = true
+        mainHandler.postDelayed({
+            Looper.myQueue().addIdleHandler(object : MessageQueue.IdleHandler {
+                override fun queueIdle(): Boolean {
+                    idlePrewarmScheduled = false
+                    val context = applicationContext ?: return false
+                    if (idleWarmViews.isEmpty()) {
+                        val t0 = SystemClock.uptimeMillis()
+                        val view = createWarmInstance(context)
+                        idleWarmViews.add(view)
+                        Log.d(TAG, "idle warm WebView instance ready in ${SystemClock.uptimeMillis() - t0}ms")
+                    }
+                    return false
+                }
+            })
+        }, IDLE_PREWARM_DELAY_MS)
+    }
+
+    private fun createWarmInstance(context: Context): WebView {
+        return WebViewPool.create(MutableContextWrapper(context), Color.TRANSPARENT).apply {
+            visibility = View.VISIBLE
+            WebViewSettings.applyCommonSettings(this, context)
+        }
+    }
+
+    /**
+     * 借出一个热 WebView：优先取空闲池实例，没有则立即新建。
+     * 返回实例尚未配置业务 client，调用方负责设置 client 并 attach。
+     */
+    @MainThread
+    fun borrowWarm(context: Context): WebView {
+        val t0 = SystemClock.uptimeMillis()
+        val reused = idleWarmViews.isNotEmpty()
+        val view = if (reused) idleWarmViews.removeAt(idleWarmViews.lastIndex) else {
+            WebViewPool.create(MutableContextWrapper(applicationContext ?: context), Color.TRANSPARENT)
+        }
+        (view.parent as? ViewGroup)?.removeView(view)
+        (view.context as? MutableContextWrapper)?.baseContext = context
+        view.visibility = View.VISIBLE
+        Log.d(TAG, "borrowWarm reused=$reused cost=${SystemClock.uptimeMillis() - t0}ms")
+        return view
+    }
+
+    /**
+     * 组件销毁时归还 WebView 到热实例池：清理旧业务回调与上下文引用，重载 about:blank 保持渲染进程热备。
+     * 若池已满则直接销毁，避免常驻多个实例。
+     */
+    fun recycleWarm(webView: WebView?) {
+        if (webView == null) return
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { recycleWarm(webView) }
+            return
+        }
+        val appContext = applicationContext ?: run {
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.destroy()
+            return
+        }
+        (webView.parent as? ViewGroup)?.removeView(webView)
+        webView.stopLoading()
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+        webView.setOnScrollChangeListener(null)
+        webView.clearHistory()
+        webView.setBackgroundColor(Color.TRANSPARENT)
+        (webView.context as? MutableContextWrapper)?.baseContext = appContext
+        webView.loadUrl("about:blank")
+        if (idleWarmViews.size < MAX_IDLE_WARM_VIEWS && idleWarmViews.none { it === webView }) {
+            idleWarmViews.add(webView)
+        } else {
+            webView.destroy()
         }
     }
 
@@ -240,4 +343,6 @@ object WebViewPool {
         }
     }
 
+    private const val MAX_IDLE_WARM_VIEWS = 1
+    private const val IDLE_PREWARM_DELAY_MS = 200L
 }

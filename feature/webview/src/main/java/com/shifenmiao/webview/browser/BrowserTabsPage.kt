@@ -601,9 +601,9 @@ private fun TabThumbnailGrid(
     val pagePad = AppTheme.dimens.pageHorizontal
     val gap = AppTheme.dimens.contentGap
 
-    // 切换到网格视图时清空 GL 3D 卡片，保留背后纯流光舞台
+    // 切换到网格视图时清空 GL 3D 卡片，保留背后纯流光舞台（未初始化过舞台则不触发创建）
     LaunchedEffect(Unit) {
-        BrowserStageProtocol.sendTabCards(component.stageController, emptyList())
+        component.getInitializedStageController()?.let { BrowserStageProtocol.sendTabCards(it, emptyList()) }
     }
 
     LazyVerticalGrid(

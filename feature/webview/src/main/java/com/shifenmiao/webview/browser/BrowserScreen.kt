@@ -57,8 +57,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -79,6 +79,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ui.LoadingOverlay
 import com.shifenmiao.theme.AppTheme
@@ -94,21 +95,11 @@ import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.web.PersistentWebView
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
 import com.wanbaohe.webview.browser.stage.BrowserOpticalStageSurface
 import com.wanbaohe.webview.browser.stage.BrowserStageProtocol
 import com.wanbaohe.webview.browser.ui.BrowserReaderOverlay
 import com.wanbaohe.webview.browser.ui.FindInPageFloatingBar
-import kotlinx.coroutines.delay
-
-/**
- * 导航进入动画里最长的一段是 scale 500ms
- * （[com.wanbaohe.core.ui.utils.animation.toolboxPredictiveBackAnimation] 的 defaultAnimator）。
- * 这段时间里如果已经把 WebView 挂上，它的合成层不跟着 Compose 的位移/缩放走，
- * 会在最终位置先画出一块白，把顶栏盖住，动画落稳后顶栏才补出来，看起来像卡住又闪一下。
- */
-private const val BROWSER_ENTER_SETTLE_MILLIS = 500L
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -137,8 +128,6 @@ fun BrowserScreen(
     var isSaving by remember { mutableStateOf(false) }
     var barsCollapsed by remember { mutableStateOf(false) }
     val askAiPromptPrefix = stringResource(com.shifenmiao.webview.R.string.browser_ask_ai_prompt_prefix)
-    // 独立推入态等待 500ms scale 动画落稳再挂 WebView；顶层 Tab 切换无缩放动画，立即可用零延迟。
-    var isWebViewReady by remember(isTabHost) { mutableStateOf(isTabHost) }
 
     LaunchedEffect(isDarkTheme) {
         component.syncThemeDark(isDarkTheme)
@@ -173,14 +162,6 @@ fun BrowserScreen(
     LaunchedEffect(component) {
         component.initialLocalUri?.let { uri ->
             component.loadLocalFile(uri, uri.lastPathSegment)
-        }
-    }
-
-    LaunchedEffect(isTabHost) {
-        if (!isTabHost) {
-            delay(BROWSER_ENTER_SETTLE_MILLIS)
-            withFrameNanos { }
-            isWebViewReady = true
         }
     }
 
@@ -288,9 +269,9 @@ fun BrowserScreen(
                 }
             },
     ) {
-        // 底层 OpenGL ES 3.0 光学舞台（起始页流光视差 + 3D 标签画廊）
+        // 底层 OpenGL ES 3.0 光学舞台：仅在 3D 标签画廊激活时实例化原生引擎，其余态不拉起 GL
         BrowserOpticalStageSurface(
-            controller = component.stageController,
+            controller = if (isStageActive) component.stageController else component.getInitializedStageController(),
             isActive = isStageActive,
             mode = stageMode,
             privacyMode = state.settings.enablePrivacyMode,
@@ -415,7 +396,6 @@ fun BrowserScreen(
                         state = state,
                         component = component,
                         backgroundColor = backgroundColor,
-                        isWebViewReady = isWebViewReady,
                         isWideLayout = isWideLayout,
                         isTabHost = isTabHost,
                         onAddressUpdate = { url ->
@@ -648,7 +628,6 @@ private fun BrowserWebViewContent(
     state: BrowserState,
     component: BrowserComponent,
     backgroundColor: Int,
-    isWebViewReady: Boolean,
     isWideLayout: Boolean,
     isTabHost: Boolean = false,
     onAddressUpdate: (String) -> Unit,
@@ -656,17 +635,25 @@ private fun BrowserWebViewContent(
     onSearchActivate: () -> Unit,
     onOpenBookmarks: (initialSegment: Int) -> Unit,
 ) {
-    val urlToLoad = state.currentUrl
     val isWebLayerVisible = !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home
-    var keepWebView by remember { mutableStateOf(false) }
-    LaunchedEffect(isWebViewReady, state.isHomePage) {
-        if (isWebViewReady && !state.isHomePage) {
-            keepWebView = true
+    // 等内核 startUpWebView 完成后再挂载 WebView，避免与后台内核启动任务抢主线程/锁导致首帧绘制延迟；
+    // 引擎已就绪（App 打开后空闲预热完成）时 StateFlow 初值即为 true，零额外等待。
+    val isEngineReady by WebViewPool.engineReadyFlow.collectAsState()
+    val addressUpdateState = rememberUpdatedState(onAddressUpdate)
+    val scrollDirectionState = rememberUpdatedState(onScrollDirectionChanged)
+    val webViewClient = remember(component) {
+        BrowserWebViewClient(component) { url -> addressUpdateState.value(url) }
+    }
+    val webChromeClient = remember(component) {
+        object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                component.onProgressChanged(newProgress)
+            }
         }
     }
 
     Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        // 仅当正在浏览网页（而非起始页/子页）时铺防白屏底，起始页和标签页完全透出 OpenGL 光学舞台
+        // 仅当正在浏览网页（而非起始页/子页）时铺防白屏底，起始页和标签页完全透出背景
         if (isWebLayerVisible) {
             Box(
                 modifier = Modifier
@@ -675,39 +662,39 @@ private fun BrowserWebViewContent(
             )
         }
 
-        if (keepWebView) {
-            PersistentWebView(
-                session = component.webContentSession,
-                viewFactory = { ctx -> WebViewPool.create(ctx, backgroundColor) },
-                configure = { view ->
-                    view.visibility = View.INVISIBLE
-                    WebViewSettings.applyCommonSettings(view, view.context)
-                    view.webViewClient = BrowserWebViewClient(component, onAddressUpdate)
-                    view.webChromeClient = object : WebChromeClient() {
-                        override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                            component.onProgressChanged(newProgress)
+        // WebView 起始页也预挂载（借池预热实例并保持 attached），起始页期间 INVISIBLE 透出起始页 UI，
+        // 点站即可立即 loadUrl，不再临时构造实例；独立推入态也不干等固定延迟。
+        if (isEngineReady) {
+            val holderToken = remember(component) { Any() }
+            AndroidView(
+                factory = { ctx ->
+                    component.obtainOwnedWebView(ctx, holderToken).also { view ->
+                        view.visibility = View.INVISIBLE
+                        WebViewSettings.applyCommonSettings(view, view.context)
+                        view.webViewClient = webViewClient
+                        view.webChromeClient = webChromeClient
+                        view.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+                            val dy = scrollY - oldScrollY
+                            if (dy > 24 && scrollY > 120) {
+                                scrollDirectionState.value(true)
+                            } else if (dy < -18 || scrollY <= 24) {
+                                scrollDirectionState.value(false)
+                            }
                         }
-                    }
-                    view.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
-                        val dy = scrollY - oldScrollY
-                        if (dy > 24 && scrollY > 120) {
-                            onScrollDirectionChanged(true)
-                        } else if (dy < -18 || scrollY <= 24) {
-                            onScrollDirectionChanged(false)
+                        val consumedPending = component.attachWebView(view)
+                        val currentUrl = component.state.value.currentUrl
+                        val viewBlank = view.url.isNullOrBlank() || view.url == "about:blank"
+                        if (!consumedPending && currentUrl.isNotBlank() && currentUrl != "about:blank" && viewBlank) {
+                            view.loadUrl(currentUrl)
+                        } else if (!view.url.isNullOrBlank() && view.url != "about:blank" && isWebLayerVisible) {
+                            view.visibility = View.VISIBLE
                         }
                     }
                 },
-                onViewReady = { view ->
-                    val consumedPending = component.attachWebView(view)
-                    if (!consumedPending && urlToLoad.isNotBlank() && view.url.isNullOrBlank()) {
-                        view.loadUrl(urlToLoad)
-                    } else if (!view.url.isNullOrBlank() && view.url != "about:blank" && isWebLayerVisible) {
-                        view.visibility = View.VISIBLE
-                    }
-                },
-                onViewReleased = { component.detachWebView() },
                 modifier = Modifier.fillMaxSize(),
                 update = { view ->
+                    view.webViewClient = webViewClient
+                    view.webChromeClient = webChromeClient
                     val isBlank = state.currentUrl.isBlank() || state.currentUrl == "about:blank"
                     view.setBackgroundColor(
                         if (isBlank || !isWebLayerVisible) android.graphics.Color.TRANSPARENT else backgroundColor
@@ -717,6 +704,9 @@ private fun BrowserWebViewContent(
                     } else if (!view.url.isNullOrBlank() && view.url != "about:blank" && !state.isLoading) {
                         view.visibility = View.VISIBLE
                     }
+                },
+                onRelease = { view ->
+                    component.releaseOwnedWebView(view, holderToken)
                 },
             )
         }
@@ -736,7 +726,9 @@ private fun BrowserWebViewContent(
                 onSiteClick = { url -> component.loadUrl(url) },
                 onOpenBookmarks = onOpenBookmarks,
                 onStageTapRipple = { nx, nyBottom ->
-                    BrowserStageProtocol.triggerRipple(component.stageController, nx, nyBottom, 0.9f)
+                    component.getInitializedStageController()?.let {
+                        BrowserStageProtocol.triggerRipple(it, nx, nyBottom, 0.9f)
+                    }
                 },
                 onPlaySound = { cue -> component.playSound(cue) },
             )
