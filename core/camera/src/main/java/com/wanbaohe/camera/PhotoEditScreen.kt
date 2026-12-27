@@ -22,47 +22,37 @@ package com.wanbaohe.camera
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
-import com.wanbaohe.core.crop.CropBitmapRenderer
 import com.wanbaohe.core.crop.model.CropAspectPreset
 import com.wanbaohe.core.crop.model.CropCapabilities
 import com.wanbaohe.core.crop.model.CropSpec
 import com.wanbaohe.core.crop.model.NormalizedRect
 import com.wanbaohe.core.crop.ui.UnifiedCropEditor
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun PhotoEditScreen(
     bitmap: Bitmap,
-    aspectRatio: CameraAspectRatio,
+    initialCropRatio: Float?,
     isProcessing: Boolean,
-    onCropStart: () -> Unit,
-    onCropped: (Bitmap) -> Unit,
-    onError: () -> Unit,
+    onConfirmCrop: (CropSpec) -> Unit,
     onBack: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val initialSpec = remember(bitmap, aspectRatio) {
-        val ratio = aspectRatio.value
-        if (ratio == null || aspectRatio == CameraAspectRatio.FREE ||
-            aspectRatio == CameraAspectRatio.ORIGINAL || aspectRatio == CameraAspectRatio.FULL_SCREEN
-        ) {
+    val initialSpec = remember(bitmap, initialCropRatio) {
+        if (initialCropRatio == null || initialCropRatio <= 0f) {
             CropSpec()
         } else {
             val containerAspect = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1)
             val width: Float
             val height: Float
-            if (ratio <= containerAspect) {
+            if (initialCropRatio <= containerAspect) {
                 height = 1f
-                width = ratio / containerAspect
+                width = initialCropRatio / containerAspect
             } else {
                 width = 1f
-                height = containerAspect / ratio
+                height = containerAspect / initialCropRatio
             }
             CropSpec(
-                aspectRatio = ratio,
+                aspectRatio = initialCropRatio,
                 cropRect = NormalizedRect(
                     left = (1f - width) / 2f,
                     top = (1f - height) / 2f,
@@ -90,23 +80,13 @@ internal fun PhotoEditScreen(
 
     UnifiedCropEditor(
         bitmap = bitmap,
+        previewBitmap = bitmap,
         initialSpec = initialSpec,
         capabilities = capabilities,
-        title = stringResource(R.string.camera_crop_title),
+        title = stringResource(R.string.camera_optics_crop_title),
         onCancel = onBack,
         onConfirmSpec = { spec ->
-            if (!isProcessing) {
-                onCropStart()
-                scope.launch {
-                    try {
-                        onCropped(CropBitmapRenderer.apply(bitmap, spec))
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Throwable) {
-                        onError()
-                    }
-                }
-            }
+            if (!isProcessing) onConfirmCrop(spec)
         },
     )
 }

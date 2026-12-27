@@ -29,18 +29,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
-import kotlin.math.max
+import java.util.concurrent.ConcurrentHashMap
 
 internal class PhotoFileProcessor(context: Context) {
 
     private val appContext = context.applicationContext
-    private val sessionFiles = mutableSetOf<File>()
+    private val sessionFiles = ConcurrentHashMap.newKeySet<File>()
+
+    @Volatile
+    private var staleCleanupDone = false
 
     private val sessionDirectory: File
-        get() = File(appContext.cacheDir, "camera").apply { mkdirs() }
+        get() = File(appContext.cacheDir, "camera")
 
     fun createCaptureFile(): File {
-        return File(sessionDirectory, "capture-${UUID.randomUUID()}.jpg").also(sessionFiles::add)
+        val dir = sessionDirectory
+        if (!dir.exists()) runCatching { dir.mkdirs() }
+        return File(dir, "capture-${UUID.randomUUID()}.jpg").also(sessionFiles::add)
     }
 
     fun restoreSession(originalUri: Uri?, workingUri: Uri?) {
@@ -57,25 +62,55 @@ internal class PhotoFileProcessor(context: Context) {
         }
     }
 
-
     fun close() {
         sessionFiles.forEach(File::delete)
         sessionFiles.clear()
     }
 
-    suspend fun loadBitmap(uri: Uri): Bitmap = withContext(Dispatchers.IO) {
-        decodeBitmap(uri)
+    suspend fun loadPreviewBitmap(uri: Uri, maxEdge: Int = PREVIEW_MAX_EDGE): Bitmap = withContext(Dispatchers.IO) {
+        cleanupStaleFilesOnce()
+        decodeBitmap(uri, maxEdge)
     }
 
+    suspend fun resolveExportSize(uri: Uri, cropRatio: Float?): Pair<Int, Int> = withContext(Dispatchers.IO) {
+        val bounds = readBounds(uri)
+        val sampleSize = sampleSizeForMaxEdge(bounds.first, bounds.second, MAX_IMAGE_EDGE)
+        val orientation = readExifOrientation(uri)
+        exportDimensions(bounds.first, bounds.second, sampleSize, orientation, cropRatio)
+    }
+
+    suspend fun importFromUri(sourceUri: Uri, quality: Int): File = withContext(Dispatchers.IO) {
+        val bitmap = decodeBitmap(sourceUri, MAX_IMAGE_EDGE)
+        val target = createCaptureFile()
+        try {
+            writeBitmap(bitmap, Uri.fromFile(target), quality)
+        } catch (error: Throwable) {
+            target.delete()
+            sessionFiles.remove(target)
+            throw error
+        }
+        target
+    }
+
+    suspend fun saveBitmapToSession(bitmap: Bitmap, quality: Int): File = withContext(Dispatchers.IO) {
+        val target = createCaptureFile()
+        try {
+            writeBitmap(bitmap, Uri.fromFile(target), quality)
+        } catch (error: Throwable) {
+            target.delete()
+            sessionFiles.remove(target)
+            throw error
+        }
+        target
+    }
 
     suspend fun export(
         sourceUri: Uri,
         outputUri: Uri,
-        aspectRatio: CameraAspectRatio,
-        quality: Int
+        cropRatio: Float?,
+        quality: Int,
     ) = withContext(Dispatchers.IO) {
-        val ratio = aspectRatio.value
-        if (ratio == null) {
+        if (cropRatio == null) {
             appContext.contentResolver.openInputStream(sourceUri).use { input ->
                 requireNotNull(input)
                 appContext.contentResolver.openOutputStream(outputUri, "wt").use { output ->
@@ -87,17 +122,16 @@ internal class PhotoFileProcessor(context: Context) {
             return@withContext
         }
 
-        val source = decodeBitmap(sourceUri)
-        val cropped = centerCrop(source, ratio)
+        val source = decodeBitmap(sourceUri, MAX_IMAGE_EDGE)
+        val (cropW, cropH) = centerCropDimensions(source.width, source.height, cropRatio)
+        val cropped = Bitmap.createBitmap(
+            source,
+            (source.width - cropW) / 2,
+            (source.height - cropH) / 2,
+            cropW,
+            cropH,
+        )
         writeBitmap(cropped, outputUri, quality)
-    }
-
-    suspend fun export(
-        bitmap: Bitmap,
-        outputUri: Uri,
-        quality: Int
-    ) = withContext(Dispatchers.IO) {
-        writeBitmap(bitmap, outputUri, quality)
     }
 
     private fun writeBitmap(bitmap: Bitmap, outputUri: Uri, quality: Int) {
@@ -108,18 +142,29 @@ internal class PhotoFileProcessor(context: Context) {
         }
     }
 
-    private fun decodeBitmap(uri: Uri): Bitmap {
+    private fun readBounds(uri: Uri): Pair<Int, Int> {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         appContext.contentResolver.openInputStream(uri).use { input ->
             requireNotNull(input)
             BitmapFactory.decodeStream(input, null, bounds)
         }
         check(bounds.outWidth > 0 && bounds.outHeight > 0)
+        return bounds.outWidth to bounds.outHeight
+    }
 
-        var sampleSize = 1
-        while (max(bounds.outWidth, bounds.outHeight) / sampleSize > MAX_IMAGE_EDGE) {
-            sampleSize *= 2
+    private fun readExifOrientation(uri: Uri): Int {
+        return appContext.contentResolver.openInputStream(uri).use { input ->
+            requireNotNull(input)
+            ExifInterface(input).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL,
+            )
         }
+    }
+
+    private fun decodeBitmap(uri: Uri, maxEdge: Int): Bitmap {
+        val (outWidth, outHeight) = readBounds(uri)
+        val sampleSize = sampleSizeForMaxEdge(outWidth, outHeight, maxEdge)
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleSize
             inPreferredConfig = Bitmap.Config.ARGB_8888
@@ -130,13 +175,7 @@ internal class PhotoFileProcessor(context: Context) {
         }
         requireNotNull(decoded)
 
-        val orientation = appContext.contentResolver.openInputStream(uri).use { input ->
-            requireNotNull(input)
-            ExifInterface(input).getAttributeInt(
-                ExifInterface.TAG_ORIENTATION,
-                ExifInterface.ORIENTATION_NORMAL
-            )
-        }
+        val orientation = readExifOrientation(uri)
         val matrix = Matrix()
         when (orientation) {
             ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
@@ -167,37 +206,33 @@ internal class PhotoFileProcessor(context: Context) {
             decoded.width,
             decoded.height,
             matrix,
-            true
+            true,
         )
     }
 
-    private fun centerCrop(source: Bitmap, targetRatio: Float): Bitmap {
-        val sourceRatio = source.width.toFloat() / source.height.toFloat()
-        val cropWidth: Int
-        val cropHeight: Int
-        if (sourceRatio > targetRatio) {
-            cropHeight = source.height
-            cropWidth = (cropHeight * targetRatio).toInt().coerceIn(1, source.width)
-        } else {
-            cropWidth = source.width
-            cropHeight = (cropWidth / targetRatio).toInt().coerceIn(1, source.height)
+    private fun cleanupStaleFilesOnce() {
+        if (staleCleanupDone) return
+        staleCleanupDone = true
+        runCatching {
+            val cutoff = System.currentTimeMillis() - STALE_SESSION_AGE_MS
+            sessionDirectory.listFiles()?.forEach { file ->
+                if (!sessionFiles.contains(file) && file.lastModified() < cutoff) {
+                    file.delete()
+                }
+            }
         }
-        return Bitmap.createBitmap(
-            source,
-            (source.width - cropWidth) / 2,
-            (source.height - cropHeight) / 2,
-            cropWidth,
-            cropHeight
-        )
     }
 
     private fun Uri.toSessionFile(): File? {
         if (scheme != "file") return null
         val file = path?.let(::File) ?: return null
-        return file.takeIf { it.parentFile == sessionDirectory }
+        val dir = sessionDirectory
+        return file.takeIf { runCatching { it.parentFile?.canonicalFile == dir.canonicalFile }.getOrDefault(false) }
     }
 
     private companion object {
         const val MAX_IMAGE_EDGE = 4096
+        const val PREVIEW_MAX_EDGE = 1920
+        const val STALE_SESSION_AGE_MS = 24L * 60 * 60 * 1000
     }
 }

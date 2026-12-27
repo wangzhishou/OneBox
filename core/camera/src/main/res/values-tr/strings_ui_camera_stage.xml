@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources>
+    <string name="camera_optics_back">Geri</string>
+    <string name="camera_optics_capture_failed">Fotoğraf çekilemedi. Lütfen tekrar deneyin.</string>
+    <string name="camera_optics_confirm_title">Fotoğrafı onayla</string>
+    <string name="camera_optics_crop_title">Kırp</string>
+    <string name="camera_optics_exit_immersive">Sürükleyiciden çık</string>
+    <string name="camera_optics_flash_auto">Otomatik flaş</string>
+    <string name="camera_optics_flash_off">Flaşı kapat</string>
+    <string name="camera_optics_flash_on">Flaşı aç</string>
+    <string name="camera_optics_grid_off">Izgarayı gizle</string>
+    <string name="camera_optics_grid_on">Izgarayı göster</string>
+    <string name="camera_optics_image_failed">Bu fotoğraf işlenemedi. Lütfen tekrar deneyin.</string>
+    <string name="camera_optics_immersive">Sürükleyici vizör</string>
+    <string name="camera_optics_last_photo">Son fotoğraf</string>
+    <string name="camera_optics_other_unavailable">Diğer kamera kullanılamıyor.</string>
+    <string name="camera_optics_pick_gallery">Galeriden seç</string>
+    <string name="camera_optics_ratio_16_9">16:9</string>
+    <string name="camera_optics_ratio_1_1">1:1</string>
+    <string name="camera_optics_ratio_4_3">4:3</string>
+    <string name="camera_optics_ratio_9_16">9:16</string>
+    <string name="camera_optics_ratio_free">Serbest</string>
+    <string name="camera_optics_ratio_full">Tam</string>
+    <string name="camera_optics_ratio_fullscreen">Tam ekran</string>
+    <string name="camera_optics_ratio_original">Orijinal</string>
+    <string name="camera_optics_retake">Yeniden çek</string>
+    <string name="camera_optics_shutter">Fotoğraf çek</string>
+    <string name="camera_optics_sound_off">Deklanşör sesi kapalı</string>
+    <string name="camera_optics_sound_on">Deklanşör sesi açık</string>
+    <string name="camera_optics_switch">Kamerayı değiştir</string>
+    <string name="camera_optics_unavailable">Bu cihazda kamera açılamadı.</string>
+    <string name="camera_optics_use_photo">Fotoğrafı kullan</string>
+</resources>

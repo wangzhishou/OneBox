@@ -70,6 +70,9 @@ fun TranslatorScreen(component: TranslatorComponent) {
     val camera = rememberImagePicker(mode = ImagePickerMode.CameraCapture) { uris ->
         uris.firstOrNull()?.let(component::recognizeImage)
     }
+    val gallery = rememberImagePicker(mode = ImagePickerMode.PhotoPickerSingle) { uris ->
+        uris.firstOrNull()?.let(component::recognizeImage)
+    }
     // 键盘安全区由页面自己消费:BaseScreen 只负责顶栏,页内底栏只消费导航栏底距,
     // 修复前无人处理 IME,键盘会直接盖住译文卡与操作条。
     val isKeyboardOpen by isKeyboardVisibleAsState()
@@ -108,6 +111,7 @@ fun TranslatorScreen(component: TranslatorComponent) {
                     onModelSelect = component::selectModel,
                     onVoiceInput = voiceInput,
                     onCameraInput = camera::pickImage,
+                    onGalleryInput = gallery::pickImage,
                     onClear = component::clearInput,
                     onSpeak = component::speakOutput,
                     onFavorite = { state.currentRecordId?.let(component::toggleFavorite) },
