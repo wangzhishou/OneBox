@@ -373,17 +373,14 @@ private fun CustomRangeSliderImpl(
             )
             .then(pressDrag)
     ) { measurables, constraints ->
+        val looseThumbConstraints = constraints.copy(minWidth = 0, minHeight = 0)
         val startThumbPlaceable = measurables.fastFirst {
             it.layoutId == RangeSliderComponents.START_THUMB
-        }.measure(
-            constraints
-        )
+        }.measure(looseThumbConstraints)
 
         val endThumbPlaceable = measurables.fastFirst {
             it.layoutId == RangeSliderComponents.END_THUMB
-        }.measure(
-            constraints
-        )
+        }.measure(looseThumbConstraints)
 
         val trackPlaceable = measurables.fastFirst {
             it.layoutId == RangeSliderComponents.TRACK

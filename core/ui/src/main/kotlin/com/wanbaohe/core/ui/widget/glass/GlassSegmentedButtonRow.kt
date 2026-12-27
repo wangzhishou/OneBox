@@ -152,7 +152,7 @@ fun <T> GlassSegmentedButtonRow(
     rowShape: Shape = MaterialTheme.shapes.large,
     buttonShape: Shape = MaterialTheme.shapes.large,
     spacing: Dp = 4.dp,
-    contentPadding: PaddingValues = PaddingValues(2.5.dp),
+    contentPadding: PaddingValues = PaddingValues(2.dp),
     buttonHeight: Dp? = null,
     hugContent: Boolean = false,
     rowStyle: GlassStyle = GlassStyle.Regular,
@@ -221,7 +221,7 @@ fun <T> GlassSegmentedButtonRow(
     rowShape: Shape = MaterialTheme.shapes.large,
     buttonShape: Shape = MaterialTheme.shapes.large,
     spacing: Dp = 4.dp,
-    contentPadding: PaddingValues = PaddingValues(2.5.dp),
+    contentPadding: PaddingValues = PaddingValues(2.dp),
     buttonHeight: Dp? = null,
     hugContent: Boolean = false,
     rowStyle: GlassStyle = GlassStyle.Regular,
@@ -507,7 +507,7 @@ fun <T> SingleChoiceGlassSegmentedButtonRow(
     rowShape: Shape = MaterialTheme.shapes.large,
     buttonShape: Shape = MaterialTheme.shapes.large,
     spacing: Dp = 4.dp,
-    contentPadding: PaddingValues = PaddingValues(2.5.dp),
+    contentPadding: PaddingValues = PaddingValues(2.dp),
     buttonHeight: Dp? = null,
     hugContent: Boolean = false,
     rowStyle: GlassStyle = GlassStyle.Regular,
@@ -606,8 +606,8 @@ private fun MultiSelectIndicator(
  */
 private const val SEGMENT_INDICATOR_ID = "glass_segment_indicator"
 
-/** 单行默认最小高度：配合外层 2.5.dp×2 内边距后整行恰好 32.dp（与 GlassSwitch / GlassCustomSlider 齐平），多行文字或大字号自动增高。 */
-private val DefaultSegmentMinHeight = 27.dp
+/** 单行默认最小高度：配合外层 2.dp×2 内边距后整行恰好 32.dp（与 GlassSwitch / GlassCustomSlider 齐平），多行文字或大字号自动增高。 */
+private val DefaultSegmentMinHeight = 28.dp
 private val DefaultSegmentVerticalPadding = 3.dp
 
 @Composable

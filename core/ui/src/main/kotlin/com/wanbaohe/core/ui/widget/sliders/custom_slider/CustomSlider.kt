@@ -351,7 +351,7 @@ private fun CustomSliderImpl(
 
         val thumbPlaceable = measurables.fastFirst {
             it.layoutId == SliderComponents.THUMB
-        }.measure(constraints)
+        }.measure(constraints.copy(minWidth = 0, minHeight = 0))
 
         val trackPlaceable = measurables.fastFirst {
             it.layoutId == SliderComponents.TRACK
