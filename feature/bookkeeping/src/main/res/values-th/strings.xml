@@ -65,7 +65,7 @@
     <string name="bookkeeping_unclassified">ไม่มีหมวดหมู่</string>
     <string name="bookkeeping_expense_short">รายจ่าย</string>
     <string name="bookkeeping_income_short">รายรับ</string>
-    <string name="bookkeeping_backup_file_name">bookkeeping-backup-%1$s.json</string>
+    <string name="bookkeeping_backup_file_name">สมุดบัญชี-สำรอง-%1$s.json</string>
     <string name="bookkeeping_backup_success">สำรองข้อมูลสำเร็จ</string>
     <string name="bookkeeping_backup_failed">สำรองข้อมูลล้มเหลว</string>
     <string name="bookkeeping_restore_success">กู้คืนสำเร็จ: %1$d หมวดหมู่, %2$d รายการ</string>

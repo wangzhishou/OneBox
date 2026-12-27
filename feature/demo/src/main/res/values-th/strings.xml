@@ -4,7 +4,7 @@
     <string name="demo_markdown_engine_kmp">KMP Markdown 1.7.2</string>
     <string name="demo_markdown_media_sample">ตัวอย่างสื่อ</string>
     <string name="demo_glass_showcase_title">การแสดงผลคอมโพเนนต์ Glass</string>
-    <string name="demo_glass_showcase_button_title">Glass Showcase</string>
+    <string name="demo_glass_showcase_button_title">ตัวอย่างกระจก</string>
     <string name="demo_glass_showcase_sheet_subtitle">แสดงเอฟเฟกต์การ์ดกระจกแบน ปุ่ม คอนเทนเนอร์ ตัวเลือก และคอนเทนเนอร์อินพุตภายใต้ธีมปัจจุบัน สีของตัวอย่างทั้งหมดจะเปลี่ยนตามธีม</string>
     <string name="demo_glass_showcase_mode_title">ระดับสไตล์</string>
     <string name="demo_glass_showcase_mode_desc">สลับความเข้มของกระจกในชุดคอมโพเนนต์เดียวกันด้วยปุ่มแบ่งส่วน สังเกตการเปลี่ยนแปลงของเลเยอร์ในธีมสว่าง/มืด</string>
@@ -24,7 +24,7 @@
     <string name="demo_glass_showcase_colored_liquid_body">เหมาะสำหรับเลเยอร์ลอย สถานะที่เลือก และเนื้อหาที่เน้น</string>
     <string name="demo_glass_showcase_consistency_title">การเปรียบเทียบความสอดคล้องของไปป์ไลน์</string>
     <string name="demo_glass_showcase_consistency_desc">โทนสีเดียวกันและระดับเดียวกันเรนเดอร์ผ่าน GlassCard, GlassSurface และ coloredGlass แยกกัน ทั้งสามแบบต้องดูสอดคล้องกันทั้งเมื่อเปิด/ปิดกระจก</string>
-    <string name="demo_glass_showcase_cards_title">Card</string>
+    <string name="demo_glass_showcase_cards_title">การ์ด</string>
     <string name="demo_glass_showcase_cards_desc">`GlassCard` ตอนนี้แยกเป็นโอเวอร์โหลดแบบคลิกได้และคลิกไม่ได้ ลำดับพารามิเตอร์พยายามใกล้เคียงกับ Card ของระบบ</string>
     <string name="demo_glass_showcase_primary_card_title">การ์ดเนื้อหาที่เชื่อมโยงกับธีม</string>
     <string name="demo_glass_showcase_primary_card_body">สีคอนเทนเนอร์และสีเนื้อหามาจากธีมปัจจุบัน ไม่กำหนดสีตายตัว เมื่อปิดกระจกจะกลับไปเป็น Material Card ปกติโดยอัตโนมัติ</string>
@@ -54,7 +54,7 @@
     <string name="demo_schedule_database_count">เหตุการณ์นัดหมายทั้งหมด %1$d รายการ</string>
     <string name="demo_schedule_database_more">อีก %1$d รายการ โปรดเข้าศูนย์นัดหมายเพื่อดู</string>
     <string name="demo_schedule_event_time">เวลา: %1$s</string>
-    <string name="demo_schedule_event_provider">Provider: %1$s</string>
+    <string name="demo_schedule_event_provider">ผู้ให้บริการ: %1$s</string>
     <string name="demo_schedule_event_sync">สถานะซิงค์: %1$s</string>
     <string name="demo_schedule_event_linked_task">รายการที่เชื่อมโยง: %1$s</string>
     <string name="demo_xiangqi_entry_title">หมากรุกจีน</string>

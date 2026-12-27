@@ -41,11 +41,11 @@
     <string name="cloud_storage_connection_sheet_title">การเชื่อมต่อคลาวด์สตอเรจ</string>
     <string name="cloud_storage_vendor_label">ผู้ให้บริการคลาวด์</string>
     <string name="cloud_storage_display_name">ชื่อการเชื่อมต่อ</string>
-    <string name="cloud_storage_endpoint">Endpoint</string>
-    <string name="cloud_storage_region">Region</string>
+    <string name="cloud_storage_endpoint">จุดเชื่อมต่อ</string>
+    <string name="cloud_storage_region">ภูมิภาค</string>
     <string name="cloud_storage_bucket_name">Bucket เริ่มต้น</string>
-    <string name="cloud_storage_access_key">Access Key</string>
-    <string name="cloud_storage_secret_key">Secret Key</string>
+    <string name="cloud_storage_access_key">คีย์เข้าถึง</string>
+    <string name="cloud_storage_secret_key">คีย์ลับ</string>
     <string name="cloud_storage_save_connection">บันทึกการเชื่อมต่อ</string>
     <string name="cloud_storage_connection_label">การเชื่อมต่อปัจจุบัน</string>
     <string name="cloud_storage_no_connection">ยังไม่ได้กำหนดค่าการเชื่อมต่อ</string>

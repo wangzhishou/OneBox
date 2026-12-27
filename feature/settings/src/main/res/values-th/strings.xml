@@ -206,7 +206,7 @@
     <string name="ai_engine_auth_token">รหัสสิทธิ์</string>
     <string name="ai_engine_auth_type_label">วิธีการยืนยันตัวตน</string>
     <string name="ai_engine_auth_type_bearer">Bearer</string>
-    <string name="ai_engine_auth_type_api_key">API Key</string>
+    <string name="ai_engine_auth_type_api_key">คีย์ API</string>
     <string name="ai_engine_auth_type_none">ไม่มีการยืนยันตัวตน</string>
     <string name="ai_engine_parameters_title">พารามิเตอร์และความสามารถ</string>
     <string name="ai_engine_temperature">อุณหภูมิการสุ่ม</string>
@@ -278,7 +278,7 @@
     <string name="tts_settings_api_url_hint">โปรดกรอกที่อยู่คำขอแบบเต็ม แอปจะไม่ต่อท้ายเส้นทาง API โดยอัตโนมัติอีก</string>
     <string name="tts_settings_openai_endpoint_placeholder">https://api.openai.com/v1/audio/speech</string>
     <string name="tts_settings_mimo_endpoint_placeholder">https://api.xiaomimimo.com/v1/chat/completions</string>
-    <string name="tts_settings_api_token_label">API Token</string>
+    <string name="tts_settings_api_token_label">โทเค็น API</string>
     <string name="tts_settings_api_token_placeholder">sk-...</string>
     <string name="tts_settings_show_token">แสดง Token</string>
     <string name="tts_settings_hide_token">ซ่อน Token</string>
