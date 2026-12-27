@@ -97,14 +97,14 @@ internal class CameraEngine(context: Context) {
     }
 
     /**
-     * 取景器 ViewPort 与拍照 EXIF 统一使用 display rotation（而非加速度计方向），
-     * 保证「屏幕方向锁定」或旋转切换窗口期内画面方向与导出像素裁切方向严格一致。
+     * 预览画面方向由 PreviewView 自身变换矩阵负责（Preview.targetRotation 保持默认，避免双重旋转）；
+     * 拍照 JPEG 的 targetRotation 与 ViewPort 同源使用 display rotation，
+     * 保证「屏幕方向锁定」或旋转切换窗口期内导出像素方向与取景框严格一致。
      */
     fun syncTargetRotation(rotation: Int) {
         if (rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_90 ||
             rotation == Surface.ROTATION_180 || rotation == Surface.ROTATION_270
         ) {
-            previewUseCase.targetRotation = rotation
             imageCapture.targetRotation = rotation
         }
     }
