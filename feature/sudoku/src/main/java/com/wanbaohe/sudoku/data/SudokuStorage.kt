@@ -20,6 +20,7 @@
 package com.wanbaohe.sudoku.data
 
 import com.tencent.mmkv.MMKV
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.wanbaohe.sudoku.logic.SudokuDifficulty
 import com.wanbaohe.sudoku.logic.SudokuEngine
 import com.wanbaohe.sudoku.logic.SudokuRecord
@@ -36,7 +37,8 @@ data class SudokuSettings(
     val hintEnabled: Boolean = true,
     val timerMode: SudokuTimerMode = SudokuTimerMode.AUTO,
     val soundEnabled: Boolean = true,
-    val bgmEnabled: Boolean = false
+    val bgmEnabled: Boolean = false,
+    val viewMode: TileStageViewMode = TileStageViewMode.Mode2D
 )
 
 /**
@@ -75,6 +77,7 @@ object SudokuStorage {
     private const val KEY_TIMER_MODE = "settings_timer_mode"
     private const val KEY_SOUND_ENABLED = "settings_sound_enabled"
     private const val KEY_BGM_ENABLED = "settings_bgm_enabled"
+    private const val KEY_VIEW_MODE = "settings_view_mode"
 
     private const val KEY_RECORDS = "records_v1"
     private const val KEY_BEST_PREFIX = "best_seconds_"
@@ -156,7 +159,8 @@ object SudokuStorage {
             SudokuTimerMode.valueOf(mmkv.decodeString(KEY_TIMER_MODE).orEmpty())
         }.getOrDefault(SudokuTimerMode.AUTO),
         soundEnabled = mmkv.decodeBool(KEY_SOUND_ENABLED, true),
-        bgmEnabled = mmkv.decodeBool(KEY_BGM_ENABLED, false)
+        bgmEnabled = mmkv.decodeBool(KEY_BGM_ENABLED, false),
+        viewMode = TileStageViewMode.fromCode(mmkv.decodeInt(KEY_VIEW_MODE, TileStageViewMode.Mode2D.code))
     )
 
     fun saveSettings(settings: SudokuSettings) {
@@ -166,6 +170,7 @@ object SudokuStorage {
         mmkv.encode(KEY_TIMER_MODE, settings.timerMode.name)
         mmkv.encode(KEY_SOUND_ENABLED, settings.soundEnabled)
         mmkv.encode(KEY_BGM_ENABLED, settings.bgmEnabled)
+        mmkv.encode(KEY_VIEW_MODE, settings.viewMode.code)
     }
 
     // ─── 战绩 ─────────────────────────────────────────────────────────────

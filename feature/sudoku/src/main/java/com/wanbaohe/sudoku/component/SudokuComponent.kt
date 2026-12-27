@@ -511,6 +511,9 @@ class SudokuComponent @AssistedInject internal constructor(
     fun updateBgmEnabled(enabled: Boolean) =
         saveSettings(_uiState.value.settings.copy(bgmEnabled = enabled))
 
+    fun cycleViewMode() =
+        saveSettings(_uiState.value.settings.copy(viewMode = _uiState.value.settings.viewMode.next()))
+
     /** 手动计时模式: 点用时卡开始/暂停。 */
     fun onTimeCardClick() {
         val state = _uiState.value

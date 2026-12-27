@@ -19,24 +19,25 @@
 
 package com.wanbaohe.sudoku.screen
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
@@ -49,6 +50,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +58,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -63,13 +66,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -82,6 +85,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBackspace
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGrid4x4
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
@@ -89,7 +93,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSingleEdit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.common.game.GameAdaptiveStage
 import com.wanbaohe.common.game.transparentGameTopBarColors
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
@@ -107,6 +110,9 @@ import com.wanbaohe.engine.android.tilestage.GlTileStage
 import com.wanbaohe.engine.android.tilestage.GlTileStageConfig
 import com.wanbaohe.engine.android.tilestage.GlTileStagePalette
 import com.wanbaohe.engine.android.tilestage.TileStageCameraProjection
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
+import com.wanbaohe.engine.android.tilestage.bakeTextGlyphAtlas
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.sudoku.R
 import com.wanbaohe.sudoku.component.SudokuComponent
 import com.wanbaohe.sudoku.component.SudokuFeedbackEvent
@@ -115,18 +121,24 @@ import com.wanbaohe.sudoku.data.SudokuTimerMode
 import com.wanbaohe.sudoku.logic.SudokuEngine
 import kotlin.math.roundToInt
 
-private const val BOARD_TILT_RAD = 0.03f
+private const val SUDOKU_PALACE_GAP_UV = 0.016f
+private const val SUDOKU_PALACE_SPAN_UV = (1f - 2f * SUDOKU_PALACE_GAP_UV) / 3f
+private const val SUDOKU_CELL_SPAN_UV = SUDOKU_PALACE_SPAN_UV / 3f
+private val SUDOKU_GLYPHS = (1..9).map { it.toString() }
 
-private val STAGE_CONFIG = GlTileStageConfig(
-    cols = 9,
-    rows = 9,
-    boardAspect = 1f,
-    tiltRad = BOARD_TILT_RAD,
-    yawRad = 0f,
-    trayPadding = 0.035f,
-    trayCornerRadius = 0.06f,
-    trayStyle = 1
-)
+private fun sudokuCellCenterUv(slotIndex: Int): Float {
+    val clamped = slotIndex.coerceIn(0, 8)
+    val palace = clamped / 3
+    val inPalace = clamped % 3
+    return palace * (SUDOKU_PALACE_SPAN_UV + SUDOKU_PALACE_GAP_UV) + (inPalace + 0.5f) * SUDOKU_CELL_SPAN_UV
+}
+
+private fun sudokuUvToSlot(coord: Float): Int {
+    val step = SUDOKU_PALACE_SPAN_UV + SUDOKU_PALACE_GAP_UV
+    val palace = ((coord + SUDOKU_PALACE_GAP_UV * 0.5f) / step).toInt().coerceIn(0, 2)
+    val inPalace = ((coord - palace * step) / SUDOKU_CELL_SPAN_UV).toInt().coerceIn(0, 2)
+    return palace * 3 + inPalace
+}
 
 private val GOLDEN_CAUSTIC = Color(0xFFFFD54F)
 
@@ -285,6 +297,10 @@ private fun handleSudokuKey(
             component.onHint()
             true
         }
+        Key.V -> {
+            component.cycleViewMode()
+            true
+        }
         Key.One, Key.NumPad1 -> digitKey(1, component)
         Key.Two, Key.NumPad2 -> digitKey(2, component)
         Key.Three, Key.NumPad3 -> digitKey(3, component)
@@ -343,7 +359,7 @@ private fun GameOverflowMenu(component: SudokuComponent) {
     }
 }
 
-// ─── 2.5D 光学棋盘 ─────────────────────────────────────────────────────────
+// ─── 2D / 2.5D / 3D 光学棋盘 ────────────────────────────────────────────────
 
 @Composable
 private fun SudokuBoard(
@@ -354,13 +370,43 @@ private fun SudokuBoard(
     val colorScheme = MaterialTheme.colorScheme
     val isGlassEnabled = LocalSettingsState.current.isGlassAlphaEnabled
     val isDarkTheme = colorScheme.surface.luminance() < 0.5f
+    val viewMode = state.settings.viewMode
+    val tiltRad by animateFloatAsState(
+        targetValue = viewMode.tiltRad,
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+        label = "sudokuTilt"
+    )
+    val currentTilt by rememberUpdatedState(tiltRad)
+    val currentOnCellClick by rememberUpdatedState(onCellClick)
+
+    val digitAtlas = remember {
+        bakeTextGlyphAtlas(
+            glyphs = SUDOKU_GLYPHS,
+            cols = 3,
+            rows = 3,
+            atlasSizePx = 512
+        )
+    }
+
+    val stageConfig = remember(tiltRad) {
+        GlTileStageConfig(
+            cols = 9,
+            rows = 9,
+            boardAspect = 1f,
+            tiltRad = tiltRad,
+            yawRad = 0f,
+            trayPadding = 0.020f,
+            trayCornerRadius = 0.065f,
+            trayStyle = 1
+        )
+    }
 
     val stagePalette = remember(colorScheme, isGlassEnabled, isDarkTheme) {
         GlTileStagePalette(
-            trayColor = colorScheme.surfaceContainer.copy(alpha = 0.72f),
-            trayBorderColor = colorScheme.outlineVariant.copy(alpha = 0.85f),
-            slotColor = colorScheme.surfaceContainerHighest.copy(alpha = 0.42f),
-            gridLineColor = colorScheme.outline.copy(alpha = 0.62f),
+            trayColor = colorScheme.surfaceContainer,
+            trayBorderColor = if (isDarkTheme) colorScheme.primaryContainer else colorScheme.onSurfaceVariant,
+            slotColor = colorScheme.primaryContainer.copy(alpha = if (isDarkTheme) 0.42f else 0.48f),
+            gridLineColor = Color.Transparent,
             accentColor = colorScheme.primary,
             isDarkTheme = isDarkTheme,
             isGlassTheme = isGlassEnabled
@@ -373,9 +419,12 @@ private fun SudokuBoard(
         state.solution,
         state.selectedIndex,
         state.settings.autoCheck,
-        colorScheme
+        colorScheme,
+        isGlassEnabled,
+        isDarkTheme,
+        viewMode
     ) {
-        buildBoardTiles(state, colorScheme)
+        buildBoardTiles(state, colorScheme, isGlassEnabled, isDarkTheme, viewMode)
     }
 
     var ripple by remember { mutableStateOf<GlTileRippleEvent?>(null) }
@@ -386,16 +435,16 @@ private fun SudokuBoard(
             is SudokuFeedbackEvent.Error -> {
                 ripple = GlTileRippleEvent(
                     seq = event.seq,
-                    u = (event.cellIndex % 9 + 0.5f) / 9f,
-                    v = (event.cellIndex / 9 + 0.5f) / 9f,
+                    u = sudokuCellCenterUv(event.cellIndex % 9),
+                    v = sudokuCellCenterUv(event.cellIndex / 9),
                     maxRadius = 0.34f,
                     color = colorScheme.error.copy(alpha = 0.92f)
                 )
             }
             is SudokuFeedbackEvent.UnitComplete -> {
                 val cells = event.cells.ifEmpty { listOf(event.cellIndex) }
-                val u = (cells.map { it % 9 }.average().toFloat() + 0.5f) / 9f
-                val v = (cells.map { it / 9 }.average().toFloat() + 0.5f) / 9f
+                val u = cells.map { sudokuCellCenterUv(it % 9) }.average().toFloat()
+                val v = cells.map { sudokuCellCenterUv(it / 9) }.average().toFloat()
                 ripple = GlTileRippleEvent(
                     seq = event.seq,
                     u = u,
@@ -417,8 +466,8 @@ private fun SudokuBoard(
             is SudokuFeedbackEvent.Hint -> {
                 ripple = GlTileRippleEvent(
                     seq = event.seq,
-                    u = (event.cellIndex % 9 + 0.5f) / 9f,
-                    v = (event.cellIndex / 9 + 0.5f) / 9f,
+                    u = sudokuCellCenterUv(event.cellIndex % 9),
+                    v = sudokuCellCenterUv(event.cellIndex / 9),
                     maxRadius = 0.26f,
                     color = colorScheme.primary.copy(alpha = 0.75f)
                 )
@@ -445,83 +494,130 @@ private fun SudokuBoard(
             val density = LocalDensity.current
             val squareSidePx = with(density) { boardSide.toPx() }
 
-            val origin = TileStageCameraProjection.boardUvToScreen(
-                u = 0f,
-                v = 0f,
-                viewportAspect = 1f,
-                boardAspect = 1f,
-                tiltRad = BOARD_TILT_RAD,
-                yawRad = 0f
-            )
-            val end = TileStageCameraProjection.boardUvToScreen(
-                u = 1f,
-                v = 1f,
-                viewportAspect = 1f,
-                boardAspect = 1f,
-                tiltRad = BOARD_TILT_RAD,
-                yawRad = 0f
-            )
-            val leftPx = origin.x * squareSidePx
-            val topPx = origin.y * squareSidePx
-            val gridWidthPx = (end.x - origin.x) * squareSidePx
-            val gridHeightPx = (end.y - origin.y) * squareSidePx
-
             Box(
                 modifier = Modifier
                     .size(boardSide)
                     .align(Alignment.Center)
+                    .pointerInput(Unit) {
+                        detectTapGestures { pos ->
+                            val w = size.width.toFloat()
+                            val h = size.height.toFloat()
+                            if (w <= 1f || h <= 1f) return@detectTapGestures
+                            val uv = TileStageCameraProjection.screenToBoardUv(
+                                nx = pos.x / w,
+                                ny = pos.y / h,
+                                viewportAspect = w / h,
+                                boardAspect = 1f,
+                                tiltRad = currentTilt,
+                                yawRad = 0f
+                            ) ?: return@detectTapGestures
+                            if (uv.x !in -0.02f..1.02f || uv.y !in -0.02f..1.02f) return@detectTapGestures
+                            val col = sudokuUvToSlot(uv.x.coerceIn(0f, 0.9999f))
+                            val row = sudokuUvToSlot(uv.y.coerceIn(0f, 0.9999f))
+                            currentOnCellClick(row * 9 + col)
+                        }
+                    }
             ) {
                 GlTileStage(
-                    config = STAGE_CONFIG,
+                    config = stageConfig,
                     palette = stagePalette,
                     tiles = tiles,
+                    atlas = digitAtlas,
                     modifier = Modifier.fillMaxSize(),
                     rippleEvent = ripple,
                     particleBurst = burst
                 )
 
-                val cellWidthPx = gridWidthPx / 9f
-                val digitFontSize = with(density) { (cellWidthPx * 0.56f).toSp() }
-                val noteFontSize = with(density) { (cellWidthPx * 0.225f).toSp() }
-
-                Column(
-                    modifier = Modifier
-                        .offset { IntOffset(leftPx.roundToInt(), topPx.roundToInt()) }
-                        .size(
-                            width = with(density) { gridWidthPx.toDp() },
-                            height = with(density) { gridHeightPx.toDp() }
+                // Candidate notes projected per-cell so they track accurately across 2D / 2.5D / 3D
+                val entries = state.entries
+                val notes = state.notes
+                if (entries.size == SudokuEngine.BOARD_CELLS && notes.any { it != 0 }) {
+                    val focusDigit = state.selectedIndex?.let { entries.getOrNull(it) }
+                        ?.takeIf { it != 0 }
+                        ?: state.lockedDigit
+                    val halfCell = SUDOKU_CELL_SPAN_UV * 0.46f
+                    for (index in 0 until SudokuEngine.BOARD_CELLS) {
+                        if (entries[index] != 0) continue
+                        val mask = notes.getOrElse(index) { 0 }
+                        if (mask == 0) continue
+                        val u = sudokuCellCenterUv(index % 9)
+                        val v = sudokuCellCenterUv(index / 9)
+                        val tl = TileStageCameraProjection.boardUvToScreen(
+                            u = u - halfCell,
+                            v = v - halfCell,
+                            viewportAspect = 1f,
+                            boardAspect = 1f,
+                            tiltRad = tiltRad,
+                            yawRad = 0f
                         )
-                ) {
-                    for (row in 0 until 9) {
-                        Row(
+                        val br = TileStageCameraProjection.boardUvToScreen(
+                            u = u + halfCell,
+                            v = v + halfCell,
+                            viewportAspect = 1f,
+                            boardAspect = 1f,
+                            tiltRad = tiltRad,
+                            yawRad = 0f
+                        )
+                        val cellW = ((br.x - tl.x) * squareSidePx).coerceAtLeast(1f)
+                        val cellH = ((br.y - tl.y) * squareSidePx).coerceAtLeast(1f)
+                        val noteFontSize = with(density) { (minOf(cellW, cellH) * 0.255f).toSp() }
+
+                        Column(
                             modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
+                                .offset {
+                                    IntOffset(
+                                        (tl.x * squareSidePx).roundToInt(),
+                                        (tl.y * squareSidePx).roundToInt()
+                                    )
+                                }
+                                .size(
+                                    width = with(density) { cellW.toDp() },
+                                    height = with(density) { cellH.toDp() }
+                                )
+                                .padding(1.dp),
+                            verticalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            for (col in 0 until 9) {
-                                SudokuCellOverlay(
-                                    state = state,
-                                    index = row * 9 + col,
-                                    digitFontSize = digitFontSize,
-                                    noteFontSize = noteFontSize,
-                                    onClick = onCellClick,
+                            for (noteRow in 0 until 3) {
+                                Row(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .fillMaxHeight()
-                                )
+                                        .fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    for (noteCol in 0 until 3) {
+                                        val digit = noteRow * 3 + noteCol + 1
+                                        val noted = mask and (1 shl (digit - 1)) != 0
+                                        Text(
+                                            text = if (noted) digit.toString() else "",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontSize = noteFontSize,
+                                            lineHeight = noteFontSize * 1.05f,
+                                            fontWeight = if (digit == focusDigit) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (digit == focusDigit) {
+                                                colorScheme.primary
+                                            } else {
+                                                colorScheme.onSurfaceVariant.copy(alpha = 0.82f)
+                                            },
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-
         }
     }
 }
 
 private fun buildBoardTiles(
     state: SudokuUiState,
-    colorScheme: androidx.compose.material3.ColorScheme
+    colorScheme: androidx.compose.material3.ColorScheme,
+    isGlassEnabled: Boolean,
+    isDarkTheme: Boolean,
+    viewMode: TileStageViewMode
 ): List<GlTileSpec> {
     val puzzle = state.puzzle
     val entries = state.entries
@@ -530,11 +626,29 @@ private fun buildBoardTiles(
     }
     val selected = state.selectedIndex
     val selectedEntry = selected?.let { entries.getOrNull(it) } ?: 0
-    val cellUv = 1f / 9f
+    val tileSizeUv = SUDOKU_CELL_SPAN_UV * 0.90f
+    val elevScale = when (viewMode) {
+        TileStageViewMode.Mode2D -> 0.42f
+        TileStageViewMode.Mode25D -> 0.85f
+        TileStageViewMode.Mode3D -> 1.15f
+    }
+    val containerCycle = arrayOf(
+        colorScheme.primaryContainer,
+        colorScheme.secondaryContainer,
+        colorScheme.tertiaryContainer
+    )
+    val accentCycle = arrayOf(
+        colorScheme.primary,
+        colorScheme.secondary,
+        colorScheme.tertiary
+    )
 
     return List(SudokuEngine.BOARD_CELLS) { index ->
         val row = index / 9
         val col = index % 9
+        val palaceTone = (row / 3 + col / 3) % 3
+        val palaceBase = containerCycle[palaceTone]
+        val palaceAccent = accentCycle[palaceTone]
         val given = puzzle[index] != 0
         val entry = entries[index]
         val isSelected = selected == index
@@ -544,139 +658,89 @@ private fun buildBoardTiles(
         val related = selected != null && isRelated(index, selected)
 
         val fill: Color
+        val accent: Color
         val elevation: Float
         val glow: Float
+        val specular: Float
         when {
             isSelected -> {
-                fill = colorScheme.primaryContainer.copy(alpha = 0.94f)
-                elevation = 0.038f
-                glow = 0.25f
+                fill = lerp(colorScheme.primaryContainer, colorScheme.primary, if (isDarkTheme) 0.18f else 0.16f)
+                    .copy(alpha = if (isGlassEnabled) 0.86f else 0.98f)
+                accent = colorScheme.primary
+                elevation = 0.044f * elevScale
+                glow = 0.28f
+                specular = 0.72f
             }
             isError -> {
-                fill = colorScheme.errorContainer.copy(alpha = 0.96f)
-                elevation = 0.032f
-                glow = 0.35f
+                fill = colorScheme.errorContainer.copy(alpha = if (isGlassEnabled) 0.84f else 0.96f)
+                accent = colorScheme.error
+                elevation = 0.038f * elevScale
+                glow = 0.36f
+                specular = 0.62f
             }
             sameNumber -> {
-                fill = colorScheme.secondaryContainer.copy(alpha = 0.88f)
-                elevation = 0.024f
-                glow = 0.14f
+                fill = lerp(colorScheme.secondaryContainer, colorScheme.secondary, 0.14f)
+                    .copy(alpha = if (isGlassEnabled) 0.76f else 0.92f)
+                accent = colorScheme.secondary
+                elevation = 0.030f * elevScale
+                glow = 0.16f
+                specular = 0.64f
             }
             related -> {
-                fill = colorScheme.primaryContainer.copy(alpha = 0.38f)
-                elevation = 0.012f
-                glow = 0.03f
+                fill = colorScheme.primaryContainer.copy(alpha = if (isGlassEnabled) (if (isDarkTheme) 0.42f else 0.56f) else 0.62f)
+                accent = colorScheme.primary
+                elevation = 0.018f * elevScale
+                glow = 0.04f
+                specular = 0.48f
+            }
+            given -> {
+                fill = palaceBase.copy(
+                    alpha = if (isGlassEnabled) (if (isDarkTheme) 0.42f else 0.62f) else 0.90f
+                )
+                accent = palaceAccent
+                elevation = 0.015f * elevScale
+                glow = 0f
+                specular = 0.44f
             }
             else -> {
-                fill = colorScheme.surfaceContainer.copy(alpha = 0.32f)
-                elevation = 0.004f
+                fill = palaceBase.copy(
+                    alpha = if (isGlassEnabled) (if (isDarkTheme) 0.20f else 0.36f) else 0.68f
+                )
+                accent = palaceBase
+                elevation = 0.006f * elevScale
                 glow = 0f
+                specular = 0.24f
             }
         }
 
-        val u = (col + 0.5f) * cellUv
-        val v = (row + 0.5f) * cellUv
+        val glyphTint = when {
+            isError -> colorScheme.error
+            given -> colorScheme.onSurface.copy(alpha = 0.92f)
+            else -> colorScheme.primary
+        }
+
+        val u = sudokuCellCenterUv(col)
+        val v = sudokuCellCenterUv(row)
         GlTileSpec(
             fromU = u,
             fromV = v,
             toU = u,
             toV = v,
-            sizeU = cellUv * 0.90f,
-            sizeV = cellUv * 0.90f,
+            sizeU = tileSizeUv,
+            sizeV = tileSizeUv,
             fromElevation = elevation,
             toElevation = elevation,
             fromScale = 1f,
             toScale = 1f,
-            cornerRadius = 0.20f,
+            cornerRadius = 0.22f,
             glow = glow,
-            specular = 0.42f,
+            specular = specular,
+            glyphIndex = if (entry in 1..9) entry - 1 else -1,
             alpha = 1f,
             fillColor = fill,
-            accentColor = fill
+            accentColor = accent,
+            glyphTint = glyphTint
         )
-    }
-}
-
-@Composable
-private fun SudokuCellOverlay(
-    state: SudokuUiState,
-    index: Int,
-    digitFontSize: TextUnit,
-    noteFontSize: TextUnit,
-    onClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val puzzle = state.puzzle
-    val entries = state.entries
-    if (puzzle.size != SudokuEngine.BOARD_CELLS || entries.size != SudokuEngine.BOARD_CELLS) return
-
-    val given = puzzle[index] != 0
-    val entry = entries[index]
-    val isError = state.settings.autoCheck && !given && entry != 0 &&
-        state.solution.getOrNull(index)?.let { it != entry } == true
-    val colorScheme = MaterialTheme.colorScheme
-
-    val interactionSource = remember { MutableInteractionSource() }
-    Box(
-        modifier = modifier.clickable(
-            interactionSource = interactionSource,
-            indication = null
-        ) { onClick(index) },
-        contentAlignment = Alignment.Center
-    ) {
-        if (entry != 0) {
-            Text(
-                text = entry.toString(),
-                style = MaterialTheme.typography.titleLarge,
-                fontSize = digitFontSize,
-                fontWeight = if (given) FontWeight.SemiBold else FontWeight.Bold,
-                color = when {
-                    isError -> colorScheme.error
-                    given -> colorScheme.onSurface.copy(alpha = 0.88f)
-                    else -> colorScheme.primary
-                },
-                textAlign = TextAlign.Center
-            )
-        } else {
-            val mask = state.notes.getOrElse(index) { 0 }
-            if (mask != 0) {
-                val focusDigit = state.selectedIndex?.let { entries.getOrNull(it) }
-                    ?.takeIf { it != 0 }
-                    ?: state.lockedDigit
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(1.dp),
-                    verticalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    for (noteRow in 0 until 3) {
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            for (noteCol in 0 until 3) {
-                                val digit = noteRow * 3 + noteCol + 1
-                                val noted = mask and (1 shl (digit - 1)) != 0
-                                Text(
-                                    text = if (noted) digit.toString() else "",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontSize = noteFontSize,
-                                    lineHeight = noteFontSize * 1.05f,
-                                    fontWeight = if (digit == focusDigit) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (digit == focusDigit) {
-                                        colorScheme.primary
-                                    } else {
-                                        colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
-                                    },
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -824,7 +888,7 @@ private fun StudioToolBar(
     SoundEffectOnInteraction(enabled = false) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         ToolButton(
             modifier = Modifier.weight(1f),
@@ -859,6 +923,14 @@ private fun StudioToolBar(
             enabled = state.settings.hintEnabled,
             active = false,
             onClick = component::onHint
+        )
+        ToolButton(
+            modifier = Modifier.weight(1f),
+            icon = Icons.Outlined.LineMarkupLayers,
+            label = state.settings.viewMode.label,
+            enabled = true,
+            active = state.settings.viewMode != TileStageViewMode.Mode2D,
+            onClick = component::cycleViewMode
         )
     }
     }

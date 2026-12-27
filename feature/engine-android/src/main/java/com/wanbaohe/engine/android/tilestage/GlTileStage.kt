@@ -47,6 +47,23 @@ enum class TileEaseMode(val wireValue: Float) {
     SpringPop(1f),
 }
 
+enum class TileStageViewMode(val code: Int, val label: String, val tiltRad: Float) {
+    Mode2D(0, "2D", 0.001f),
+    Mode25D(1, "2.5D", 0.16f),
+    Mode3D(2, "3D", 0.34f),
+    ;
+
+    fun next(): TileStageViewMode = when (this) {
+        Mode2D -> Mode25D
+        Mode25D -> Mode3D
+        Mode3D -> Mode2D
+    }
+
+    companion object {
+        fun fromCode(code: Int): TileStageViewMode = entries.firstOrNull { it.code == code } ?: Mode2D
+    }
+}
+
 @Immutable
 data class GlTileStageConfig(
     val cols: Int,
@@ -143,7 +160,7 @@ data class GlTileImpulseEvent(
  */
 object TileStageCameraProjection {
     private const val FOV_DEG = 34f
-    private const val MARGIN = 1.14f
+    private const val MARGIN = 1.06f
 
     private class Basis(
         val eyeX: Float,
@@ -177,7 +194,7 @@ object TileStageCameraProjection {
         val tilt = tiltRad.coerceIn(0.001f, 0.65f)
         val distH = (halfH * MARGIN) / tanHalf
         val distW = (halfW * MARGIN) / (tanHalf * aspect)
-        val dist = max(distH, distW) * (1f + tilt * 0.22f)
+        val dist = max(distH, distW) * (1f + tilt * 0.30f)
 
         val horiz = sin(tilt) * dist
         val eyeX = sin(yawRad) * horiz

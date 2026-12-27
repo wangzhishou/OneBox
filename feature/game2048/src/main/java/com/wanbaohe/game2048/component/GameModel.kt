@@ -20,6 +20,7 @@
 package com.wanbaohe.game2048.component
 
 import androidx.compose.runtime.Immutable
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 
 enum class Direction { Up, Down, Left, Right }
 
@@ -56,7 +57,7 @@ data class Game2048UiState(
     val movesCount: Int = 0,
     val canUndo: Boolean = false,
     val soundEnabled: Boolean = true,
-    val is3DView: Boolean = false,
+    val viewMode: TileStageViewMode = TileStageViewMode.Mode2D,
 ) {
     val maxTile: Int
         get() = grid.maxOfOrNull { row -> row.maxOrNull() ?: 0 } ?: 0

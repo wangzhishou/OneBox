@@ -25,6 +25,7 @@ import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.wanbaohe.game2048.data.Game2048Storage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -259,12 +260,12 @@ class Game2048Component @AssistedInject internal constructor(
 
     fun toggleSound() = setSoundEnabled(!_uiState.value.soundEnabled)
 
-    fun set3DView(enabled: Boolean) {
-        Game2048Storage.saveIs3DView(enabled)
-        _uiState.update { it.copy(is3DView = enabled) }
+    fun setViewMode(mode: TileStageViewMode) {
+        Game2048Storage.saveViewMode(mode)
+        _uiState.update { it.copy(viewMode = mode) }
     }
 
-    fun toggle3DView() = set3DView(!_uiState.value.is3DView)
+    fun cycleViewMode() = setViewMode(_uiState.value.viewMode.next())
 
     fun dismissWinDialog() {
         _uiState.update { it.copy(hasShownWinDialog = true) }
@@ -275,7 +276,7 @@ class Game2048Component @AssistedInject internal constructor(
         val bestScore = Game2048Storage.loadBestScore(boardSize)
         val savedBoard = Game2048Storage.loadBoard(boardSize)
         val soundEnabled = Game2048Storage.loadSoundEnabled()
-        val is3DView = Game2048Storage.loadIs3DView()
+        val viewMode = Game2048Storage.loadViewMode()
 
         return if (savedBoard != null) {
             val savedScore = Game2048Storage.loadCurrentScore(boardSize)
@@ -293,7 +294,7 @@ class Game2048Component @AssistedInject internal constructor(
                 hasShownWinDialog = won,
                 movesCount = moves,
                 soundEnabled = soundEnabled,
-                is3DView = is3DView,
+                viewMode = viewMode,
             )
         } else {
             val board = GameEngine.newBoard(boardSize)
@@ -306,7 +307,7 @@ class Game2048Component @AssistedInject internal constructor(
                 tiles = GameEngine.initialTiles(board, idGrid, spawned = true),
                 bestScore = bestScore,
                 soundEnabled = soundEnabled,
-                is3DView = is3DView,
+                viewMode = viewMode,
             )
         }
     }

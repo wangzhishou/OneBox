@@ -45,32 +45,13 @@ private:
         GLint rippleColors = -1;
     } trayU_;
 
-    struct SideUniforms {
-        GLint viewProj = -1;
-        GLint boardModel = -1;
-        GLint trayHalf = -1;
-        GLint trayRadius = -1;
-        GLint thickness = -1;
-        GLint trayColor = -1;
-        GLint trayBorderColor = -1;
-        GLint isGlass = -1;
-        GLint isDark = -1;
-        GLint camPos = -1;
-    } sideU_;
-
-    struct ShadowUniforms {
-        GLint viewProj = -1;
-        GLint boardModel = -1;
-        GLint halfSize = -1;
-        GLint strength = -1;
-    } shadowU_;
-
     struct TileUniforms {
         GLint viewProj = -1;
         GLint boardModel = -1;
         GLint halfSize = -1;
         GLint camPos = -1;
         GLint isDark = -1;
+        GLint isGlass = -1;
         GLint hasAtlas = -1;
         GLint atlasGrid = -1;
         GLint atlas = -1;
@@ -84,16 +65,11 @@ private:
 
     bool initialized_ = false;
     GLuint trayProgram_ = 0;
-    GLuint sideProgram_ = 0;
-    GLuint shadowProgram_ = 0;
     GLuint tileProgram_ = 0;
     GLuint particleProgram_ = 0;
 
     GLuint trayVao_ = 0;
     GLuint trayVbo_ = 0;
-    GLuint sideVao_ = 0;
-    GLuint sideVbo_ = 0;
-    GLsizei sideVertexCount_ = 0;
 
     GLuint tileVao_ = 0;
     GLuint tileVbo_ = 0;
@@ -101,9 +77,6 @@ private:
     GLsizei tileIndexCount_ = 0;
     GLuint instanceVbo_ = 0;
     std::size_t instanceCapacity_ = 0;
-
-    GLuint shadowVao_ = 0;
-    GLuint shadowQuadVbo_ = 0;
 
     GLuint particleVao_ = 0;
     GLuint particleVbo_ = 0;

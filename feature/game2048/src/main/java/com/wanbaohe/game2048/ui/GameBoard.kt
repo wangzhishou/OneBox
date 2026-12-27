@@ -51,6 +51,7 @@ import com.wanbaohe.engine.android.tilestage.GlTileStage
 import com.wanbaohe.engine.android.tilestage.GlTileStageConfig
 import com.wanbaohe.engine.android.tilestage.GlTileStagePalette
 import com.wanbaohe.engine.android.tilestage.TileEaseMode
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.wanbaohe.engine.android.tilestage.bakeTextGlyphAtlas
 import com.wanbaohe.game2048.component.Direction
 import com.wanbaohe.game2048.component.Game2048UiState
@@ -87,18 +88,20 @@ private fun ensureLegibleInk(bg: Color, preferred: Color): Color {
     return target
 }
 
-private fun buildTileMaterials(cs: ColorScheme): List<TileMaterial> {
+private fun buildTileMaterials(cs: ColorScheme, isGlassTheme: Boolean): List<TileMaterial> {
+    val isDark = cs.surface.luminance() < 0.5f
     val raw = listOf(
-        Triple(lerp(cs.surfaceContainerLow, cs.secondaryContainer, 0.25f), cs.secondaryContainer, cs.onSurfaceVariant),
-        Triple(lerp(cs.surfaceContainerLow, cs.secondaryContainer, 0.55f), cs.secondaryContainer, cs.onSecondaryContainer),
-        Triple(cs.secondaryContainer, cs.tertiaryContainer, cs.onSecondaryContainer),
-        Triple(lerp(cs.secondaryContainer, cs.tertiaryContainer, 0.5f), cs.tertiary, cs.onTertiaryContainer),
-        Triple(cs.tertiaryContainer, cs.tertiary, cs.onTertiaryContainer),
-        Triple(lerp(cs.tertiaryContainer, cs.primaryContainer, 0.5f), cs.primary, cs.onPrimaryContainer),
+        // Clean 3-container progression: primaryContainer -> secondaryContainer -> tertiaryContainer -> vibrant blends
         Triple(cs.primaryContainer, cs.primary, cs.onPrimaryContainer),
-        Triple(lerp(cs.primaryContainer, cs.primary, 0.22f), cs.primary, cs.onPrimaryContainer),
-        Triple(lerp(cs.primaryContainer, cs.primary, 0.42f), cs.primary, cs.onPrimaryContainer),
-        Triple(lerp(cs.primaryContainer, cs.primary, 0.62f), cs.tertiary, cs.onPrimary),
+        Triple(cs.secondaryContainer, cs.secondary, cs.onSecondaryContainer),
+        Triple(cs.tertiaryContainer, cs.tertiary, cs.onTertiaryContainer),
+        Triple(lerp(cs.primaryContainer, cs.secondaryContainer, 0.5f), cs.secondary, cs.onSecondaryContainer),
+        Triple(lerp(cs.secondaryContainer, cs.tertiaryContainer, 0.5f), cs.tertiary, cs.onTertiaryContainer),
+        Triple(lerp(cs.tertiaryContainer, cs.primaryContainer, 0.5f), cs.primary, cs.onPrimaryContainer),
+        Triple(lerp(cs.primaryContainer, cs.primary, 0.24f), cs.primary, cs.onPrimaryContainer),
+        Triple(lerp(cs.secondaryContainer, cs.secondary, 0.28f), cs.secondary, cs.onSecondaryContainer),
+        Triple(lerp(cs.tertiaryContainer, cs.tertiary, 0.30f), cs.tertiary, cs.onTertiaryContainer),
+        Triple(lerp(cs.primaryContainer, cs.primary, 0.55f), cs.tertiary, cs.onPrimary),
         Triple(cs.primary, cs.tertiary, cs.onPrimary),
         Triple(lerp(cs.primary, cs.tertiary, 0.45f), cs.tertiary, cs.onTertiary),
         Triple(cs.tertiary, cs.primary, cs.onTertiary),
@@ -106,11 +109,19 @@ private fun buildTileMaterials(cs: ColorScheme): List<TileMaterial> {
         Triple(lerp(cs.tertiary, cs.error, 0.78f), cs.tertiary, cs.onError),
         Triple(cs.error, cs.tertiary, cs.onError),
     )
-    return raw.map { (fill, accent, ink) ->
+    return raw.mapIndexed { idx, (fill, accent, ink) ->
+        val minAlpha = if (isDark) 0.58f else 0.70f
+        val maxAlpha = if (isDark) 0.88f else 0.92f
+        val glassAlpha = if (isGlassTheme) {
+            minAlpha + (idx / 11f).coerceIn(0f, 1f) * (maxAlpha - minAlpha)
+        } else {
+            1f
+        }
+        val effectiveBg = if (isGlassTheme) lerp(cs.surface, fill, glassAlpha) else fill
         TileMaterial(
-            fill = fill,
+            fill = fill.copy(alpha = glassAlpha),
             accent = accent,
-            ink = ensureLegibleInk(fill, ink),
+            ink = ensureLegibleInk(effectiveBg, ink),
         )
     }
 }
@@ -139,16 +150,20 @@ fun GameBoard(
         )
     }
 
-    val materials = remember(colorScheme) { buildTileMaterials(colorScheme) }
+    val materials = remember(colorScheme, isGlassTheme) { buildTileMaterials(colorScheme, isGlassTheme) }
     val currentMaterials by rememberUpdatedState(materials)
 
     val stagePalette = remember(colorScheme, isDarkTheme, isGlassTheme) {
-        val slotBase = lerp(colorScheme.surfaceContainer, colorScheme.onSurfaceVariant, if (isDarkTheme) 0.22f else 0.14f)
+        val slotBase = if (isDarkTheme) {
+            colorScheme.surfaceContainerHighest
+        } else {
+            lerp(colorScheme.surfaceContainer, colorScheme.primaryContainer, 0.35f)
+        }
         GlTileStagePalette(
             trayColor = colorScheme.surfaceContainer,
-            trayBorderColor = colorScheme.outlineVariant,
-            slotColor = Color(slotBase.red, slotBase.green, slotBase.blue, if (isGlassTheme) 0.62f else 0.85f),
-            gridLineColor = colorScheme.outlineVariant,
+            trayBorderColor = if (isDarkTheme) colorScheme.primaryContainer else colorScheme.onSurfaceVariant,
+            slotColor = slotBase.copy(alpha = if (isGlassTheme) (if (isDarkTheme) 0.42f else 0.46f) else 0.72f),
+            gridLineColor = Color.Transparent,
             accentColor = colorScheme.primary,
             isDarkTheme = isDarkTheme,
             isGlassTheme = isGlassTheme,
@@ -156,7 +171,7 @@ fun GameBoard(
     }
 
     val tiltRad by animateFloatAsState(
-        targetValue = if (state.is3DView) 0.36f else 0.055f,
+        targetValue = state.viewMode.tiltRad,
         animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
         label = "boardCameraTilt",
     )
@@ -167,15 +182,20 @@ fun GameBoard(
         boardAspect = 1f,
         tiltRad = tiltRad,
         yawRad = 0f,
-        trayPadding = 0.06f,
-        trayCornerRadius = 0.085f,
+        trayPadding = 0.022f,
+        trayCornerRadius = 0.065f,
         trayStyle = 0,
     )
 
-    val glTiles: List<GlTileSpec> = remember(state.tiles, state.boardSize, materials) {
+    val glTiles: List<GlTileSpec> = remember(state.tiles, state.boardSize, materials, isGlassTheme, state.viewMode) {
         val n = state.boardSize.coerceAtLeast(1)
-        val size = 0.83f / n
+        val size = 0.85f / n
         val mergedTargets = state.tiles.filter { it.isMerged }.map { it.toRow to it.toCol }.toSet()
+        val elevScale = when (state.viewMode) {
+            TileStageViewMode.Mode2D -> 0.42f
+            TileStageViewMode.Mode25D -> 0.85f
+            TileStageViewMode.Mode3D -> 1.15f
+        }
 
         state.tiles.map { item ->
             val fromU = (item.fromCol + 0.5f) / n
@@ -185,6 +205,9 @@ fun GameBoard(
             val idx = tileIndex(item.value)
             val mat = materials[idx]
             val tier = (idx + 1).coerceAtLeast(1)
+            val tierFrac = (idx / 11f).coerceIn(0f, 1f)
+            val restElev = (0.032f + tierFrac * 0.018f) * elevScale
+            val baseSpec = if (isGlassTheme) (0.56f + tierFrac * 0.18f) else 0.44f
 
             when {
                 item.isMerged -> GlTileSpec(
@@ -194,13 +217,13 @@ fun GameBoard(
                     toV = toV,
                     sizeU = size,
                     sizeV = size,
-                    fromElevation = 0.055f,
-                    toElevation = 0.038f,
+                    fromElevation = restElev + 0.020f,
+                    toElevation = restElev + 0.004f,
                     fromScale = 0.88f,
                     toScale = 1.0f,
-                    cornerRadius = 0.20f,
-                    glow = (tier / 11f).coerceIn(0.15f, 0.95f),
-                    specular = 0.55f,
+                    cornerRadius = 0.22f,
+                    glow = (tier / 11f).coerceIn(0.16f, 0.92f),
+                    specular = (baseSpec + 0.10f).coerceAtMost(0.85f),
                     glyphIndex = idx,
                     durationSeconds = 0.20f,
                     easeMode = TileEaseMode.SpringPop,
@@ -216,13 +239,13 @@ fun GameBoard(
                     toV = toV,
                     sizeU = size,
                     sizeV = size,
-                    fromElevation = 0.04f,
-                    toElevation = 0.035f,
+                    fromElevation = restElev + 0.008f,
+                    toElevation = restElev,
                     fromScale = 0.15f,
                     toScale = 1.0f,
-                    cornerRadius = 0.20f,
+                    cornerRadius = 0.22f,
                     glow = 0f,
-                    specular = 0.45f,
+                    specular = baseSpec,
                     glyphIndex = idx,
                     delaySeconds = 0.08f,
                     durationSeconds = 0.16f,
@@ -241,13 +264,13 @@ fun GameBoard(
                         toV = toV,
                         sizeU = size,
                         sizeV = size,
-                        fromElevation = 0.035f,
-                        toElevation = if (isAbsorbedIntoMerge) 0.028f else 0.035f,
+                        fromElevation = restElev,
+                        toElevation = if (isAbsorbedIntoMerge) restElev - 0.008f else restElev,
                         fromScale = 1.0f,
                         toScale = if (isAbsorbedIntoMerge) 0.72f else 1.0f,
-                        cornerRadius = 0.20f,
-                        glow = if (idx >= 6) 0.08f else 0f,
-                        specular = 0.45f,
+                        cornerRadius = 0.22f,
+                        glow = if (idx >= 6) 0.10f else 0f,
+                        specular = baseSpec,
                         glyphIndex = idx,
                         durationSeconds = 0.135f,
                         easeMode = TileEaseMode.EaseOut,

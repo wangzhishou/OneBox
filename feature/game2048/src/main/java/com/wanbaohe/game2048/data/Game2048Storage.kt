@@ -20,6 +20,7 @@
 package com.wanbaohe.game2048.data
 
 import com.tencent.mmkv.MMKV
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import org.json.JSONArray
 
 object Game2048Storage {
@@ -40,6 +41,7 @@ object Game2048Storage {
     private const val KEY_BOARD_SIZE = "board_size"
     private const val KEY_SOUND_ENABLED = "sound_enabled"
     private const val KEY_IS_3D_VIEW = "is_3d_view"
+    private const val KEY_VIEW_MODE = "view_mode"
 
     private fun bestScoreKey(size: Int) = if (size == 5) KEY_BEST_SCORE_5 else KEY_BEST_SCORE
     private fun currentScoreKey(size: Int) = if (size == 5) KEY_CURRENT_SCORE_5 else KEY_CURRENT_SCORE
@@ -104,9 +106,14 @@ object Game2048Storage {
         mmkv.encode(KEY_SOUND_ENABLED, enabled)
     }
 
-    fun loadIs3DView(): Boolean = mmkv.decodeBool(KEY_IS_3D_VIEW, false)
+    fun loadViewMode(): TileStageViewMode {
+        if (mmkv.containsKey(KEY_VIEW_MODE)) {
+            return TileStageViewMode.fromCode(mmkv.decodeInt(KEY_VIEW_MODE, TileStageViewMode.Mode2D.code))
+        }
+        return if (mmkv.decodeBool(KEY_IS_3D_VIEW, false)) TileStageViewMode.Mode3D else TileStageViewMode.Mode2D
+    }
 
-    fun saveIs3DView(is3D: Boolean) {
-        mmkv.encode(KEY_IS_3D_VIEW, is3D)
+    fun saveViewMode(mode: TileStageViewMode) {
+        mmkv.encode(KEY_VIEW_MODE, mode.code)
     }
 }

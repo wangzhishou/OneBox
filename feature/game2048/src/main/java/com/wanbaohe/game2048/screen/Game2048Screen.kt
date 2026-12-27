@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,6 +72,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.common.game.GameAdaptiveStage
 import com.wanbaohe.common.game.GameSoundCue
@@ -168,18 +170,6 @@ fun Game2048Screen(
                     )
                 }
                 GlassIconButton(
-                    onClick = component::toggle3DView,
-                    showBackground = isGlassEnabled,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineMarkupLayers,
-                        contentDescription = stringResource(
-                            if (state.is3DView) R.string.game_2048_view_3d else R.string.game_2048_view_2d
-                        ),
-                        tint = if (state.is3DView) colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                GlassIconButton(
                     onClick = component::undo,
                     enabled = state.canUndo,
                     showBackground = isGlassEnabled,
@@ -236,6 +226,11 @@ fun Game2048Screen(
 
                         Key.R -> {
                             component.newGame()
+                            true
+                        }
+
+                        Key.V -> {
+                            component.cycleViewMode()
                             true
                         }
 
@@ -352,6 +347,36 @@ fun Game2048Screen(
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     GlassButton(
+                                        onClick = component::cycleViewMode,
+                                        color = if (state.viewMode != TileStageViewMode.Mode2D) {
+                                            MaterialTheme.colorScheme.tertiaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainer
+                                        },
+                                        contentColor = if (state.viewMode != TileStageViewMode.Mode2D) {
+                                            MaterialTheme.colorScheme.onTertiaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        borderWidth = 0.dp,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 46.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.LineMarkupLayers,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = state.viewMode.label,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                    GlassButton(
                                         onClick = component::undo,
                                         enabled = state.canUndo,
                                         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -410,8 +435,8 @@ fun Game2048Screen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         BoardSizeSwitcher(
@@ -422,6 +447,30 @@ fun Game2048Screen(
                                             },
                                             modifier = Modifier.weight(1f),
                                         )
+                                        GlassButton(
+                                            onClick = component::cycleViewMode,
+                                            color = if (state.viewMode != TileStageViewMode.Mode2D) {
+                                                MaterialTheme.colorScheme.tertiaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                            },
+                                            contentColor = if (state.viewMode != TileStageViewMode.Mode2D) {
+                                                MaterialTheme.colorScheme.onTertiaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            },
+                                            shape = CircleShape,
+                                            borderWidth = 0.dp,
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                            modifier = Modifier.heightIn(min = 44.dp),
+                                        ) {
+                                            Text(
+                                                text = state.viewMode.label,
+                                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                            )
+                                        }
                                         GlassButton(
                                             onClick = component::undo,
                                             enabled = state.canUndo,
@@ -442,7 +491,7 @@ fun Game2048Screen(
                                             color = MaterialTheme.colorScheme.primaryContainer,
                                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                             borderWidth = 0.dp,
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                             modifier = Modifier.heightIn(min = 44.dp),
                                         ) {
                                             Icon(
@@ -450,7 +499,7 @@ fun Game2048Screen(
                                                 contentDescription = null,
                                                 modifier = Modifier.size(18.dp),
                                             )
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(Modifier.width(4.dp))
                                             Text(
                                                 text = stringResource(R.string.game_2048_new_game),
                                                 style = MaterialTheme.typography.labelLarge,

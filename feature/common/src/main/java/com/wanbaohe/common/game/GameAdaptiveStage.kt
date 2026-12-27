@@ -52,6 +52,7 @@ fun GameAdaptiveStage(
     controls: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 12.dp,
+    boardHorizontalPadding: Dp = 6.dp,
     showHeader: Boolean = true,
     companionContent: (@Composable BoxScope.() -> Unit)? = null,
     board: @Composable BoxScope.() -> Unit,
@@ -99,21 +100,26 @@ fun GameAdaptiveStage(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = horizontalPadding, vertical = 4.dp),
+                    .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (showHeader) {
-                    header()
+                    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
+                        header()
+                    }
                 }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(1f)
+                        .padding(horizontal = boardHorizontalPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     board()
                 }
-                controls()
+                Box(modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
+                    controls()
+                }
             }
         }
     }

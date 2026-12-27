@@ -30,6 +30,7 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.wanbaohe.minesweeper.logic.BOARD_COLS
 import com.wanbaohe.minesweeper.logic.BOARD_ROWS_DEFAULT
 import com.wanbaohe.minesweeper.logic.BoardDimensions
@@ -73,7 +74,15 @@ class MinesweeperComponent @AssistedInject internal constructor(
 
     init {
         val soundEnabled = runCatching { mmkv.decodeBool(KEY_SOUND_ENABLED, true) }.getOrDefault(true)
-        val is3DView = runCatching { mmkv.decodeBool(KEY_IS_3D_VIEW, false) }.getOrDefault(false)
+        val viewMode = runCatching {
+            if (mmkv.containsKey(KEY_VIEW_MODE)) {
+                TileStageViewMode.fromCode(mmkv.decodeInt(KEY_VIEW_MODE, TileStageViewMode.Mode2D.code))
+            } else if (mmkv.decodeBool(KEY_IS_3D_VIEW, false)) {
+                TileStageViewMode.Mode3D
+            } else {
+                TileStageViewMode.Mode2D
+            }
+        }.getOrDefault(TileStageViewMode.Mode2D)
         val difficulty = runCatching {
             mmkv.decodeString(KEY_DIFFICULTY, null)
                 ?.let { MinesweeperDifficulty.valueOf(it) }
@@ -90,7 +99,7 @@ class MinesweeperComponent @AssistedInject internal constructor(
         _uiState.update {
             it.copy(
                 soundEnabled = soundEnabled,
-                is3DView = is3DView,
+                viewMode = viewMode,
                 bestSeconds = bestTimes
             )
         }
@@ -170,10 +179,10 @@ class MinesweeperComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(soundEnabled = enabled) }
     }
 
-    fun toggle3DView() {
-        val enabled = !_uiState.value.is3DView
-        runCatching { mmkv.encode(KEY_IS_3D_VIEW, enabled) }
-        _uiState.update { it.copy(is3DView = enabled) }
+    fun cycleViewMode() {
+        val next = _uiState.value.viewMode.next()
+        runCatching { mmkv.encode(KEY_VIEW_MODE, next.code) }
+        _uiState.update { it.copy(viewMode = next) }
     }
 
     fun shareBitmap(bitmap: Bitmap, onComplete: () -> Unit = {}) {
@@ -498,6 +507,7 @@ class MinesweeperComponent @AssistedInject internal constructor(
         const val KEY_DIFFICULTY = "difficulty"
         const val KEY_SOUND_ENABLED = "sound_enabled"
         const val KEY_IS_3D_VIEW = "is_3d_view"
+        const val KEY_VIEW_MODE = "view_mode"
         const val KEY_BEST_PREFIX = "best_seconds"
     }
 }

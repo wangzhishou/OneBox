@@ -32,11 +32,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -83,6 +85,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.wanbaohe.minesweeper.R
 import com.wanbaohe.minesweeper.component.MinesweeperComponent
 import com.wanbaohe.minesweeper.logic.GameState
@@ -156,10 +159,10 @@ fun MinesweeperScreen(
                     CompanionDock(
                         difficulty = state.difficulty,
                         flagMode = state.flagMode,
-                        is3DView = state.is3DView,
+                        viewMode = state.viewMode,
                         onDifficultyChange = component::setDifficulty,
                         onToggleFlagMode = component::toggleFlagMode,
-                        onToggle3D = component::toggle3DView
+                        onCycleViewMode = component::cycleViewMode
                     )
                 },
                 board = {
@@ -187,13 +190,13 @@ fun MinesweeperScreen(
                             difficulty = state.difficulty,
                             flagMode = state.flagMode,
                             soundEnabled = state.soundEnabled,
-                            is3DView = state.is3DView,
+                            viewMode = state.viewMode,
                             immersive = immersiveState.isImmersive,
                             isWideLandscape = isWideLandscape,
                             onDifficultyChange = component::setDifficulty,
                             onToggleFlagMode = component::toggleFlagMode,
                             onToggleSound = component::toggleSound,
-                            onToggle3D = component::toggle3DView,
+                            onCycleViewMode = component::cycleViewMode,
                             onToggleImmersive = immersiveState::toggle,
                             onRestart = component::resetGame,
                             onShare = shareBoardSnapshot
@@ -295,10 +298,10 @@ private fun TelemetryPill(
 private fun CompanionDock(
     difficulty: MinesweeperDifficulty,
     flagMode: Boolean,
-    is3DView: Boolean,
+    viewMode: TileStageViewMode,
     onDifficultyChange: (MinesweeperDifficulty) -> Unit,
     onToggleFlagMode: () -> Unit,
-    onToggle3D: () -> Unit
+    onCycleViewMode: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -359,9 +362,9 @@ private fun CompanionDock(
         }
 
         GlassTonalButton(
-            onClick = onToggle3D,
+            onClick = onCycleViewMode,
             modifier = Modifier.fillMaxWidth(),
-            color = if (is3DView) {
+            color = if (viewMode != TileStageViewMode.Mode2D) {
                 MaterialTheme.colorScheme.primaryContainer
             } else {
                 MaterialTheme.colorScheme.surfaceContainer
@@ -375,7 +378,7 @@ private fun CompanionDock(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(if (is3DView) R.string.minesweeper_view_3d else R.string.minesweeper_view_2d),
+                text = viewMode.label,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -444,13 +447,13 @@ private fun GameControls(
     difficulty: MinesweeperDifficulty,
     flagMode: Boolean,
     soundEnabled: Boolean,
-    is3DView: Boolean,
+    viewMode: TileStageViewMode,
     immersive: Boolean,
     isWideLandscape: Boolean,
     onDifficultyChange: (MinesweeperDifficulty) -> Unit,
     onToggleFlagMode: () -> Unit,
     onToggleSound: () -> Unit,
-    onToggle3D: () -> Unit,
+    onCycleViewMode: () -> Unit,
     onToggleImmersive: () -> Unit,
     onRestart: () -> Unit,
     onShare: () -> Unit
@@ -559,14 +562,32 @@ private fun GameControls(
                         if (soundEnabled) R.string.minesweeper_sound_on else R.string.minesweeper_sound_off
                     )
                 )
-                ControlIconButton(
-                    onClick = onToggle3D,
-                    icon = Icons.Outlined.LineMarkupLayers,
-                    contentDescription = stringResource(
-                        if (is3DView) R.string.minesweeper_view_3d else R.string.minesweeper_view_2d
-                    ),
-                    active = is3DView
-                )
+                GlassButton(
+                    onClick = onCycleViewMode,
+                    color = if (viewMode != TileStageViewMode.Mode2D) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
+                    contentColor = if (viewMode != TileStageViewMode.Mode2D) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    shape = CircleShape,
+                    borderWidth = 0.dp,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    modifier = Modifier.heightIn(min = 40.dp)
+                ) {
+                    Text(
+                        text = viewMode.label,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontFeatureSettings = "tnum"
+                        ),
+                        maxLines = 1
+                    )
+                }
                 ControlIconButton(
                     onClick = onToggleImmersive,
                     icon = if (immersive) Icons.Outlined.LineFullscreenExit else Icons.Outlined.LineFullscreen,

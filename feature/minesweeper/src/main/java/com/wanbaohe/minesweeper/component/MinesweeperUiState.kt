@@ -19,6 +19,7 @@
 
 package com.wanbaohe.minesweeper.component
 
+import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.wanbaohe.minesweeper.logic.Cell
 import com.wanbaohe.minesweeper.logic.GameState
 import com.wanbaohe.minesweeper.logic.MinesweeperDifficulty
@@ -65,7 +66,7 @@ data class MinesweeperUiState(
     val flagMode: Boolean = false,
     val soundEnabled: Boolean = true,
     val difficulty: MinesweeperDifficulty = MinesweeperDifficulty.ADAPTIVE,
-    val is3DView: Boolean = false,
+    val viewMode: TileStageViewMode = TileStageViewMode.Mode2D,
     val bestSeconds: Map<MinesweeperDifficulty, Int> = emptyMap(),
     val newRecord: Boolean = false,
     val lastEvent: MinesweeperEvent? = null
