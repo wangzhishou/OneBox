@@ -1109,6 +1109,7 @@ struct Blessing3DScene {
     static constexpr std::size_t kMaxParticles = 56;
     static constexpr std::size_t kMaxRipples = 4;
     static constexpr int kArtifactCount = 9;
+    static constexpr int kWealthGod = 8;
 
     float time = 0.0F;
     // 0=ZenWood, 1=SacredHalo, 2=IncenseFlow, 3=StarryVeil
@@ -1138,7 +1139,8 @@ struct Blessing3DScene {
     std::array<float, 4> accentColor{0.88F, 0.68F, 0.30F, 1.0F};
 
     // (normX, normY from bottom, ageSec < 0 inactive, strength)
-    // Note: for artifactId == 1 (Incense), ripple slots drive 3D rising smoke surges instead of rings.
+    // Incense uses these slots for smoke. The God of Wealth stores launch yaw
+    // and pitch in place of touch XY so airborne ingots stay put during drags.
     std::array<std::array<float, 4>, kMaxRipples> ripples{};
     std::uint32_t particleCount = 0;
     std::array<BlessingParticle3D, kMaxParticles> particles{};

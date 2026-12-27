@@ -13,7 +13,7 @@ namespace onebox::android {
  *
  * 管线（标准 Premultiplied Alpha 透明叠加）：
  *   Pass 1: 透明舞台上的主题柔光与触点涟漪（上香模式抑制扩散光圈，交由檀烟涌动表现反馈）
- *   Pass 2: 按需懒编译特化 3D SDF 着色器，渲染 PBR 立体雕塑 + 接触阴影
+ *   Pass 2: 按需懒编译特化 3D SDF 着色器，渲染 PBR 立体雕塑 + 接触阴影，财神前后分层抛洒金元宝
  *   Pass 3: GPU 实例化 56 枚景深灵光粒子 / 上香舒卷檀烟团
  */
 class GlBlessingRenderer {
@@ -48,6 +48,7 @@ private:
         GLint ripplesLoc = -1;
     };
 
+    void drawWealthBurst(const Blessing3DScene& scene, float aspect, bool foreground);
     bool ensureInitialized();
     void ensureInternalTarget(int targetW, int targetH);
     ArtifactProgram* ensureArtifactProgram(int artifactId);
@@ -58,6 +59,10 @@ private:
     GLuint emptyVao_ = 0;
     GLuint backdropProgram_ = 0;
     GLuint particleProgram_ = 0;
+    GLuint burstProgram_ = 0;
+    GLint burstStageLoc_ = -1;
+    GLint burstDataLoc_ = -1;
+    GLint burstLayerLoc_ = -1;
     std::array<ArtifactProgram, kArtifactCount> artifactPrograms_{};
 
     GLuint stageFbo_ = 0;

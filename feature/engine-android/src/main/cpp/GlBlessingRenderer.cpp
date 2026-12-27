@@ -1,5 +1,6 @@
 #include "GlBlessingRenderer.hpp"
 #include "BlessingArtifactShader.hpp"
+#include "BlessingWealthBurst.hpp"
 
 #include <android/log.h>
 
@@ -7,6 +8,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <initializer_list>
 
 namespace onebox::android {
 namespace {
@@ -15,9 +17,9 @@ constexpr const char* kLogTag = "OneBoxBlessingGL";
 constexpr double kMaxRenderPixels = 1'200'000.0;
 constexpr float kMinRenderScale = 0.50F;
 
-GLuint compileShaderParts(GLenum type, const char* const* sources, GLsizei count) {
+GLuint compileShaderParts(GLenum type, std::initializer_list<const char*> sources) {
     GLuint shader = glCreateShader(type);
-    glShaderSource(shader, count, sources, nullptr);
+    glShaderSource(shader, static_cast<GLsizei>(sources.size()), sources.begin(), nullptr);
     glCompileShader(shader);
     GLint ok = 0;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
@@ -31,10 +33,9 @@ GLuint compileShaderParts(GLenum type, const char* const* sources, GLsizei count
     return shader;
 }
 
-GLuint linkProgramParts(const char* vertSrc, const char* const* fragParts, GLsizei fragCount) {
-    const char* vertParts[1] = {vertSrc};
-    GLuint vert = compileShaderParts(GL_VERTEX_SHADER, vertParts, 1);
-    GLuint frag = compileShaderParts(GL_FRAGMENT_SHADER, fragParts, fragCount);
+GLuint linkProgram(std::initializer_list<const char*> vertex, std::initializer_list<const char*> fragment) {
+    GLuint vert = compileShaderParts(GL_VERTEX_SHADER, vertex);
+    GLuint frag = compileShaderParts(GL_FRAGMENT_SHADER, fragment);
     if (!vert || !frag) {
         if (vert) glDeleteShader(vert);
         if (frag) glDeleteShader(frag);
@@ -56,11 +57,6 @@ GLuint linkProgramParts(const char* vertSrc, const char* const* fragParts, GLsiz
         return 0;
     }
     return program;
-}
-
-GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
-    const char* fragParts[1] = {fragSrc};
-    return linkProgramParts(vertSrc, fragParts, 1);
 }
 
 constexpr const char* kFullscreenVert = R"(#version 300 es
@@ -117,7 +113,7 @@ void main() {
     float accAlpha = falloff * (mix(0.10, 0.14, uIsDark) + 0.09 * uCharge);
     vec3 accColor = mix(uPrimary.rgb, uTertiary.rgb, 0.42) * accAlpha;
 
-    // 4-Slot Touch-Point Fluid Ripples (suppressed for Incense where clicks emit rising smoke instead of halo rings!)
+    // Incense and the God of Wealth use the same slots for their own effects.
     if (uSuppressRipples < 0.5) {
         vec3 rippleCol = clampLuma(mix(uAccent.rgb, uPrimary.rgb, 0.75), mix(0.56, 0.78, uIsDark));
         for (int i = 0; i < 4; ++i) {
@@ -274,8 +270,8 @@ bool GlBlessingRenderer::ensureInitialized() {
     if (initialized_) return ready_;
     initialized_ = true;
 
-    backdropProgram_ = linkProgram(kFullscreenVert, kBlessingBackdropFrag);
-    particleProgram_ = linkProgram(kBlessingParticleVert, kBlessingParticleFrag);
+    backdropProgram_ = linkProgram({kFullscreenVert}, {kBlessingBackdropFrag});
+    particleProgram_ = linkProgram({kBlessingParticleVert}, {kBlessingParticleFrag});
     if (!backdropProgram_ || !particleProgram_) {
         destroy();
         return false;
@@ -336,9 +332,18 @@ GlBlessingRenderer::ArtifactProgram* GlBlessingRenderer::ensureArtifactProgram(i
     slot.attempted = true;
     char header[64];
     std::snprintf(header, sizeof(header), "#version 300 es\n#define ARTIFACT_ID %d\n", artifactId);
-    const char* fragParts[2] = {header, kBlessingArtifactSdfFragBody};
-    slot.program = linkProgramParts(kFullscreenVert, fragParts, 2);
+    slot.program = linkProgram({kFullscreenVert}, {header, kBlessingGeometry, kBlessingArtifactSdfFragBody});
     if (slot.program == 0) return nullptr;
+    if (artifactId == Blessing3DScene::kWealthGod) {
+        constexpr const char* version = "#version 300 es\n";
+        burstProgram_ = linkProgram({version, kBlessingGeometry, kWealthBurstVert},
+                                    {version, kBlessingGeometry, kWealthBurstFrag});
+        if (burstProgram_) {
+            burstStageLoc_ = glGetUniformLocation(burstProgram_, "uStage");
+            burstDataLoc_ = glGetUniformLocation(burstProgram_, "uBurst");
+            burstLayerLoc_ = glGetUniformLocation(burstProgram_, "uLayerSeed");
+        }
+    }
     slot.resolutionLoc = glGetUniformLocation(slot.program, "uResolution");
     slot.timeLoc = glGetUniformLocation(slot.program, "uTime");
     slot.yawLoc = glGetUniformLocation(slot.program, "uYaw");
@@ -358,6 +363,26 @@ GlBlessingRenderer::ArtifactProgram* GlBlessingRenderer::ensureArtifactProgram(i
     return &slot;
 }
 
+void GlBlessingRenderer::drawWealthBurst(const Blessing3DScene& scene, float aspect, bool foreground) {
+    if (!burstProgram_ || scene.staticMode > 0.5F) return;
+    bool bound = false;
+    for (std::size_t i = 0; i < scene.ripples.size(); ++i) {
+        const auto& burst = scene.ripples[i];
+        if (burst[2] < 0.0F || burst[3] <= 0.0F) continue;
+        if (!bound) {
+            const float focus = std::min(aspect, 0.54F);
+            glUseProgram(burstProgram_);
+            glUniform4f(burstStageLoc_, scene.heroCenterX, scene.heroCenterY, focus / aspect, focus);
+            bound = true;
+        }
+        const bool charged = burst[3] > 1.35F;
+        const int ingots = foreground ? (charged ? 80 : 48) : (charged ? 56 : 32);
+        glUniform4fv(burstDataLoc_, 1, burst.data());
+        glUniform2f(burstLayerLoc_, foreground ? 1.0F : 0.0F, static_cast<float>(i));
+        glDrawArraysInstanced(GL_TRIANGLES, 0, 6, ingots * 4);
+    }
+}
+
 void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuffer, int width, int height) {
     if (!ensureInitialized() || width <= 0 || height <= 0) return;
 
@@ -367,6 +392,7 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
         : 1.0F;
     const int renderW = std::max(1, static_cast<int>(std::round(width * scale)));
     const int renderH = std::max(1, static_cast<int>(std::round(height * scale)));
+    const float aspect = static_cast<float>(renderW) / static_cast<float>(renderH);
     const bool useScaledTarget = (scale < 0.98F);
     GLuint targetFbo = sceneFramebuffer;
     if (useScaledTarget) {
@@ -389,8 +415,8 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
     }
 
     // Pass 1: Sanctuary backdrop & halo alcove (Premultiplied Alpha)
-    // Suppress expanding light rings for Incense (artifactId == 1) so taps emit rising smoke instead of halo rings.
-    const float suppressRipples = (scene.artifactId == 1) ? 1.0F : 0.0F;
+    const bool wealth = scene.artifactId == Blessing3DScene::kWealthGod;
+    const float suppressRipples = (scene.artifactId == 1 || wealth) ? 1.0F : 0.0F;
     glUseProgram(backdropProgram_);
     glUniform2f(bdResolutionLoc_, static_cast<float>(renderW), static_cast<float>(renderH));
     glUniform2f(bdHeroCenterLoc_, scene.heroCenterX, scene.heroCenterY);
@@ -412,6 +438,7 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
         if (auto* art = ensureArtifactProgram(scene.artifactId)) {
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+            if (wealth) drawWealthBurst(scene, aspect, false);
             glUseProgram(art->program);
             glUniform2f(art->resolutionLoc, static_cast<float>(renderW), static_cast<float>(renderH));
             glUniform1f(art->timeLoc, scene.time);
@@ -432,6 +459,7 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
                 glUniform4fv(art->ripplesLoc, static_cast<GLsizei>(Blessing3DScene::kMaxRipples), rippleData.data());
             }
             glDrawArrays(GL_TRIANGLES, 0, 3);
+            if (wealth) drawWealthBurst(scene, aspect, true);
         }
     }
 
@@ -451,7 +479,6 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
 
         std::array<float, Blessing3DScene::kMaxParticles * 4> dataA{};
         std::array<float, Blessing3DScene::kMaxParticles * 4> dataB{};
-        const float aspect = static_cast<float>(renderW) / static_cast<float>(renderH);
         const float focus = std::min(aspect, 0.54F);
         const bool isIncenseStage = (scene.artifactId == 1 || scene.archetype == 2);
         for (GLsizei i = 0; i < count; ++i) {
@@ -507,6 +534,7 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
 void GlBlessingRenderer::destroy() {
     if (emptyVao_ != 0) glDeleteVertexArrays(1, &emptyVao_);
     if (backdropProgram_ != 0) glDeleteProgram(backdropProgram_);
+    if (burstProgram_ != 0) glDeleteProgram(burstProgram_);
     if (particleProgram_ != 0) glDeleteProgram(particleProgram_);
     for (auto& slot : artifactPrograms_) {
         if (slot.program != 0) glDeleteProgram(slot.program);
@@ -515,7 +543,7 @@ void GlBlessingRenderer::destroy() {
     if (stageFbo_ != 0) glDeleteFramebuffers(1, &stageFbo_);
     if (stageTex_ != 0) glDeleteTextures(1, &stageTex_);
     emptyVao_ = 0;
-    backdropProgram_ = particleProgram_ = 0;
+    backdropProgram_ = particleProgram_ = burstProgram_ = 0;
     stageFbo_ = stageTex_ = 0;
     stageWidth_ = stageHeight_ = 0;
     initialized_ = false;

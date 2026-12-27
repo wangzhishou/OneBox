@@ -344,6 +344,13 @@ void spawnRipple(BlessingState& st, float nx, float ny, float strength) {
         st.yawVelocity += std::clamp(offCenter * yawScale, -1.1F, 1.1F) * r.strength;
     }
 
+    if (st.artifactId == Blessing3DScene::kWealthGod) {
+        r.x = st.yawRad;
+        r.y = st.pitchRad - kDefaultPitchRad;
+        if (st.staticMode) r.age = -1.0F;
+        return;
+    }
+
     // Incense burner: spawn rising curling smoke bursts from the sticks & censer mouth (no outward ring blow)
     if (st.artifactId == 1 || st.archetype == 2) {
         spawnIncenseSmokeBurst(st, r.strength);
@@ -550,7 +557,9 @@ public:
             st.accent = mixRgb(st.accent, st.targetAccent, smoothTheme);
             st.isDark += (st.targetIsDark - st.isDark) * smoothTheme;
 
-            const float rippleMaxAge = (st.artifactId == 1) ? 2.65F : 1.65F;
+            // Last ingot launches at 0.338 s and fades by 1.65 s of flight.
+            const float rippleMaxAge = st.artifactId == Blessing3DScene::kWealthGod
+                ? 2.0F : (st.artifactId == 1 ? 2.65F : 1.65F);
             bool hasActiveRipple = false;
             for (auto& r : st.ripples) {
                 if (r.age >= 0.0F) {
