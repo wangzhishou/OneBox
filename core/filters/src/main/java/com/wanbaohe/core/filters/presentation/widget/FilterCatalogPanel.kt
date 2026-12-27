@@ -92,9 +92,9 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExtension
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTableChart
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -107,6 +107,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
@@ -378,10 +379,10 @@ fun FilterCatalogPanel(
                                 if (collapsible) {
                                     // 装饰性箭头:不做独立语义,点击目标就是整个分类胶囊
                                     Icon(
-                                        imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                                        imageVector = Icons.Outlined.LineExpandMore,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(14.dp)
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize)
                                     )
                                 }
                             }

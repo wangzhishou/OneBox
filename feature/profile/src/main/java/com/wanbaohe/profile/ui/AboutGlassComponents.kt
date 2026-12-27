@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
@@ -102,7 +103,13 @@ fun AboutGlassListItem(
                 )
             }
             Icon(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(
+                    if (trailingIcon == com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight) {
+                        OneBoxDesignSystem.chevronSize
+                    } else {
+                        16.dp
+                    }
+                ),
                 imageVector = trailingIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

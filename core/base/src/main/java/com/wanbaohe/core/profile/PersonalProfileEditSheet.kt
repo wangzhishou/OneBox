@@ -36,8 +36,8 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccessTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.wanbaohe.base.ui.picker.ChineseTimePickerDialog
 import com.wanbaohe.core.interfaces.profile.LocalPersonalProfile
@@ -51,6 +51,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import dagger.hilt.android.EntryPointAccessors
 import java.time.Instant
 import java.time.LocalDate
@@ -283,9 +284,10 @@ fun PersonalProfileEditSheet(
                             }
                         } else {
                             Icon(
-                                imageVector = Icons.Outlined.LineChevronRight,
+                                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                                 contentDescription = null,
                                 tint = colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             )
                         }
                     }
@@ -344,9 +346,10 @@ fun PersonalProfileEditSheet(
                                 }
                             } else {
                                 Icon(
-                                    imageVector = Icons.Outlined.LineChevronRight,
+                                    imageVector = Icons.Outlined.LineKeyboardArrowRight,
                                     contentDescription = null,
                                     tint = colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                 )
                             }
                         }

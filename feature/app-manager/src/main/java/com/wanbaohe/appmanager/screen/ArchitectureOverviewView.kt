@@ -52,7 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.appmanager.R
 import com.wanbaohe.appmanager.data.AndroidAppManagerService
 import com.wanbaohe.appmanager.data.AppIconCache
@@ -65,6 +65,7 @@ import com.wanbaohe.appmanager.domain.Page16KbStatus
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @Composable
 internal fun ArchitectureOverviewContent(
@@ -567,9 +568,9 @@ private fun ArchSummaryAppRow(
                 }
             }
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

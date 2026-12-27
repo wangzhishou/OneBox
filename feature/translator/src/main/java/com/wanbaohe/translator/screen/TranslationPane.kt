@@ -79,7 +79,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -429,10 +429,10 @@ private fun ModelSelector(
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
-                    imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                    imageVector = Icons.Outlined.LineExpandMore,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
         }

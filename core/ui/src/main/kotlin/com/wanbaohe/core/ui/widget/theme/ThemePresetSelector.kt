@@ -71,9 +71,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.dynamic.theme.rememberAppColorTuple
 import com.t8rin.dynamic.theme.rememberColorScheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.settings.presentation.model.asColorTuple
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
@@ -192,9 +192,9 @@ fun ThemePresetSelector(
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }

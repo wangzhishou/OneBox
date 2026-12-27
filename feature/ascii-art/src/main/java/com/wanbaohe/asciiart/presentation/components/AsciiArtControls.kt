@@ -46,6 +46,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +66,6 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInvertColors
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSimpleSettingsInteractor
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
@@ -356,10 +357,10 @@ private fun PanelCollapseButton(onClick: () -> Unit) {
         glassBorderWidth = 0.dp,
     ) {
         Icon(
-            imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+            imageVector = CoreIcons.Outlined.LineExpandMore,
             contentDescription = stringResource(CoreRes.string.hide),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
         )
     }
 }

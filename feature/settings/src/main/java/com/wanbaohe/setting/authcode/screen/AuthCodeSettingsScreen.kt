@@ -424,7 +424,7 @@ private fun ProtectedItemsSection(
                 Icon(
                     imageVector = if (expanded) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

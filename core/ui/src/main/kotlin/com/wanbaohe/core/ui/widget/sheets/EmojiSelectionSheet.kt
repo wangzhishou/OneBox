@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -73,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.emoji.Emoji
 import com.t8rin.imagetoolbox.core.resources.emoji.EmojiData
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.shapes.CloverShape
 import com.wanbaohe.core.ui.utils.provider.SafeLocalContainerColor
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedBottomSheetDefaults
@@ -86,13 +88,13 @@ import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.other.EmojiItem
 import com.wanbaohe.core.ui.widget.other.GradientEdge
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShuffle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFace5
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFace6
@@ -263,9 +265,9 @@ fun EmojiSelectionSheet(
                                 icon = icon,
                                 endContent = {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                                         contentDescription = null,
-                                        modifier = Modifier.rotate(
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(
                                             animateFloatAsState(
                                                 if (expanded) 180f
                                                 else 0f

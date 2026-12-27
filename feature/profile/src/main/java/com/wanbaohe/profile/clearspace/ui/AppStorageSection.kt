@@ -49,9 +49,9 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClearCache
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStorage
@@ -71,6 +71,7 @@ import com.wanbaohe.core.ui.widget.other.RevealValue
 import com.wanbaohe.core.ui.widget.other.SwipeToReveal
 import com.wanbaohe.core.ui.widget.other.rememberRevealState
 import com.wanbaohe.core.ui.widget.other.reset
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.profile.clearspace.model.AppStorageSnapshot
 import com.wanbaohe.profile.clearspace.model.CacheBucket
 import com.wanbaohe.profile.clearspace.model.CacheBucketKind
@@ -502,11 +503,11 @@ private fun StorageItemRow(
                             )
                         }
                         Icon(
-                            imageVector = Icons.Outlined.LineChevronRight,
+                            imageVector = Icons.Outlined.LineKeyboardArrowRight,
                             contentDescription = stringResource(R.string.clear_space_action_browse),
                             modifier = Modifier
                                 .padding(start = 4.dp)
-                                .size(18.dp),
+                                .size(OneBoxDesignSystem.chevronSize),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

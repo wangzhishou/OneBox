@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.markdown.OneBoxMarkdown
 import com.shifenmiao.base.provider.LocalDataDraftHelper
 import com.shifenmiao.model.ListItemType
@@ -265,7 +266,7 @@ private fun CollapsedReasoningHeader(message: String) {
         )
         Spacer(modifier = Modifier.width(8.dp))
         Icon(
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
             contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -303,7 +304,7 @@ private fun ExpandableHeader(
         )
         Spacer(modifier = Modifier.width(8.dp))
         Icon(
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             imageVector = if (isExpanded) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
             contentDescription = if (isExpanded) "Collapse" else stringResource(com.shifenmiao.core.R.string.expand),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

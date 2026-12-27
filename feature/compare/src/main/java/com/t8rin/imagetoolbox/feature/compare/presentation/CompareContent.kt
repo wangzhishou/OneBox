@@ -123,6 +123,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -529,7 +530,7 @@ fun CompareContent(
                                                             if (isPanelExpanded) CoreR.string.ui_compare_stage_params_collapse
                                                             else CoreR.string.ui_compare_stage_params_expand
                                                         ),
-                                                        modifier = Modifier.size(18.dp),
+                                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                                     )
                                                 }
                                                 ExportActionButton(
@@ -644,7 +645,7 @@ fun CompareContent(
                                                             if (isPanelExpanded) CoreR.string.ui_compare_stage_params_collapse
                                                             else CoreR.string.ui_compare_stage_params_expand
                                                         ),
-                                                        modifier = Modifier.size(20.dp),
+                                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                                     )
                                                 }
                                             }

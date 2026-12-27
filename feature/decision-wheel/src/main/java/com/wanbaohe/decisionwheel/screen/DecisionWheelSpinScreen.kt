@@ -641,7 +641,7 @@ private fun PortraitStageOverlay(
                         Icon(
                             imageVector = Icons.Outlined.LineArrowDropDown,
                             contentDescription = stringResource(R.string.switch_wheel),
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             tint = colorScheme.onSurfaceVariant,
                         )
                     }

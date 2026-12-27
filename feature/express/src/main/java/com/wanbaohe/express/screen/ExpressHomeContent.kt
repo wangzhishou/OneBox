@@ -57,7 +57,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePackage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
@@ -73,6 +73,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.express.R
 import com.wanbaohe.express.component.EmptyJourneyArtwork
 import com.wanbaohe.express.component.ExpressRouterComponent
@@ -290,9 +291,9 @@ private fun ExpressQueryComposer(
                         }
                         Spacer(Modifier.width(4.dp))
                         Icon(
-                            imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                            imageVector = Icons.Outlined.LineExpandMore,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

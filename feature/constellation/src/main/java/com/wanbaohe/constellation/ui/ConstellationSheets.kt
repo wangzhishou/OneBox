@@ -35,7 +35,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccessTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.wanbaohe.base.ui.picker.ChineseTimePickerDialog
 import com.wanbaohe.constellation.R
@@ -47,6 +47,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -141,10 +142,10 @@ internal fun BirthSkyPickerSheet(
                                 color = colorScheme.onSurface,
                             )
                             Icon(
-                                imageVector = Icons.Outlined.LineChevronRight,
+                                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                                 contentDescription = null,
                                 tint = colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             )
                         }
                     }
@@ -193,10 +194,10 @@ internal fun BirthSkyPickerSheet(
                                 color = colorScheme.onSurface,
                             )
                             Icon(
-                                imageVector = Icons.Outlined.LineChevronRight,
+                                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                                 contentDescription = null,
                                 tint = colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             )
                         }
                     }

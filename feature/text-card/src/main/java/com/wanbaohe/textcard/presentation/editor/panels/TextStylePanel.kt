@@ -77,7 +77,7 @@ import com.shifenmiao.common.components.text.clearSelectionStyles
 import com.shifenmiao.common.components.text.fullRangeColor
 import com.shifenmiao.common.components.text.withoutFullRangeColor
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.wanbaohe.core.settings.di.FontCatalogEntryPoint
 import com.wanbaohe.core.settings.domain.model.displayName
@@ -95,6 +95,7 @@ import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.CardTextAlignment
 import com.wanbaohe.textcard.domain.model.TextBlock
@@ -646,10 +647,10 @@ internal fun TextCardOptionPill(
         )
         if (selected && onCollapse != null) {
             Icon(
-                imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                imageVector = Icons.Outlined.LineExpandMore,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(15.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     }
@@ -747,10 +748,10 @@ internal fun FontPickerRow(
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                imageVector = Icons.Outlined.LineExpandMore,
                 contentDescription = stringResource(CoreR.string.font),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     } else {
@@ -771,9 +772,10 @@ internal fun FontPickerRow(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                    imageVector = Icons.Outlined.LineExpandMore,
                     contentDescription = stringResource(CoreR.string.font),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
         }

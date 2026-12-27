@@ -51,10 +51,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.database.recordcenter.entity.HealthRecordEntity
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.base.ui.card.TonalCardIcon
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.registry.RecordTypeDefinition
 import com.wanbaohe.recordcenter.screen.util.formatRecordValueParts
@@ -202,13 +203,13 @@ private fun RecordTypeGridCard(
                 }
             }
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 tint = secondaryColor,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = 12.dp)
-                    .size(20.dp),
+                    .size(OneBoxDesignSystem.chevronSize),
             )
         }
     }

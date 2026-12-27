@@ -1335,7 +1335,7 @@ private fun UnifiedReadingSurface(
                                     },
                                     contentDescription = null,
                                     tint = colorScheme.primary,
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                 )
                             }
                         }

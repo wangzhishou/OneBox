@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.settings.presentation.model.UiFontFamily
 import com.wanbaohe.core.ui.theme.ProvideTypography
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -67,10 +69,10 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.modifier.scaleOnTap
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 
 @Composable
@@ -128,9 +130,9 @@ fun FontSelector(
                 onClick = { expanded = !expanded }
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                     contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
-                    modifier = Modifier.rotate(rotation)
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(rotation)
                 )
             }
         }

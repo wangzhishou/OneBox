@@ -55,7 +55,7 @@ import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.database.item.entity.Category
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -63,6 +63,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * 提示词选择底部弹窗（重构版）
@@ -381,9 +382,9 @@ private fun PromptCreateEntryCard(
                 )
             }
             Icon(
-                imageVector = Icons.Outlined.LineChevronRight,
+                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

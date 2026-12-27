@@ -111,6 +111,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.engine.android.surface.GameSurface
 import com.wanbaohe.mathvisualizer.R
 import com.wanbaohe.mathvisualizer.component.MathVisualizerComponent
@@ -572,7 +573,7 @@ private fun FloatingMathControlDock(
                     imageVector = if (state.panelExpanded) Icons.Outlined.LineExpandMore else Icons.Outlined.LineExpandLess,
                     contentDescription = null,
                     tint = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
 

@@ -52,7 +52,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.res.stringResource
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -71,6 +71,7 @@ import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.LocalPillButtonGlassStyle
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * 图像编辑器底部通栏 Tab 描述项，与「图片创作」EditorBottomBar 保持一致。
@@ -197,10 +198,10 @@ fun GlassEditorBottomChrome(
                     glassBorderWidth = 0.dp,
                 ) {
                     Icon(
-                        imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                        imageVector = CoreIcons.Outlined.LineExpandMore,
                         contentDescription = stringResource(CoreRes.string.hide),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     )
                 }
             }
@@ -250,10 +251,10 @@ private fun GlassEditorTabItem(
             )
             if (isActive && showCollapseMarker) {
                 Icon(
-                    imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                    imageVector = CoreIcons.Outlined.LineExpandMore,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
         }

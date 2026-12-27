@@ -19,6 +19,7 @@
 
 package com.wanbaohe.householditems.screen
 
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.compose.foundation.BorderStroke
@@ -74,7 +75,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendarAlert
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCatBulky
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocationOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePieChart
@@ -520,9 +520,9 @@ private fun BreadcrumbRow(
         items(breadcrumb, key = { it.id }) { location ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.LineChevronRight,
+                    imageVector = Icons.Outlined.LineKeyboardArrowRight,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 BreadcrumbSegment(

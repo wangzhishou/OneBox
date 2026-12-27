@@ -68,11 +68,11 @@ import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.model.login.LoginChannelConfig
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmail
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExitToApp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
 import com.wanbaohe.base.ui.ConfirmContentDialog
 import com.wanbaohe.base.ui.ConfirmDialog
@@ -87,6 +87,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
@@ -205,9 +206,9 @@ fun UserInfoScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
@@ -326,9 +327,9 @@ fun UserInfoScreen(
                                 },
                                 trailingContent = {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 },
@@ -370,9 +371,9 @@ fun UserInfoScreen(
                                         textAlign = TextAlign.End,
                                     )
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
@@ -409,9 +410,9 @@ fun UserInfoScreen(
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }

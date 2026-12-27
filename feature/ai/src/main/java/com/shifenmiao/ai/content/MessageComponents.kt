@@ -666,7 +666,7 @@ fun RobotReasoningHeader(
                     }
                 }
                 Icon(
-                    modifier = Modifier.size(12.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     imageVector = if (expanded) {
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess
                     } else {
@@ -699,7 +699,7 @@ private fun ReasoningCollapseFooter(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            modifier = Modifier.size(12.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess,
             contentDescription = null,
             tint = contentColor

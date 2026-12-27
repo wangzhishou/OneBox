@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.model.tts.TTSProviderType
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -110,10 +110,10 @@ internal fun StudioSelectorTrigger(
             )
             if (showArrow) {
                 Icon(
-                    imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                    imageVector = Icons.Outlined.LineExpandMore,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
         }
@@ -241,7 +241,7 @@ internal fun StudioActionCard(
                 imageVector = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     }

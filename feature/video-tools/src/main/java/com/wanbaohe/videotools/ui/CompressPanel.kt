@@ -60,6 +60,7 @@ import com.wanbaohe.core.interfaces.video.VideoResolutionCap
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
@@ -235,7 +236,7 @@ internal fun CompressPanel(
                 imageVector = if (showAdvanced) Icons.Outlined.LineExpandLess else Icons.Outlined.LineExpandMore,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
 

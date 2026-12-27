@@ -76,6 +76,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroupWork
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
@@ -105,6 +106,7 @@ import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.markuplayers.R
 import com.shifenmiao.core.R as SharedR
 import com.wanbaohe.markuplayers.domain.model.LayerBlendMode
@@ -601,7 +603,7 @@ private fun BlendModeDropdown(
                 imageVector = Icons.Outlined.LineExpandMore,
                 contentDescription = stringResource(R.string.markup_layer_blend_mode),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize)
             )
         }
         EnhancedDropdownMenu(
@@ -741,10 +743,10 @@ private fun SelectedLayerProperties(component: MarkupLayersComponent, layer: Mar
         ) {
             Text(stringResource(R.string.studio_layer_properties))
             Icon(
-                imageVector = if (expanded) Icons.Outlined.LineKeyboardArrowUp
-                else Icons.Outlined.LineKeyboardArrowDown,
+                imageVector = if (expanded) Icons.Outlined.LineExpandLess
+                else Icons.Outlined.LineExpandMore,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize)
             )
         }
         if (expanded) {

@@ -19,6 +19,7 @@
 
 package com.wanbaohe.period.screen
 
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.compose.foundation.background
@@ -59,7 +60,6 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -331,10 +331,10 @@ private fun DatePickerCard(
                 color = colors.onSurfaceVariant,
             )
             Icon(
-                imageVector = Icons.Outlined.LineChevronRight,
+                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     }

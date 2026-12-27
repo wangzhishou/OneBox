@@ -48,9 +48,9 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
@@ -72,6 +72,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -161,9 +162,10 @@ internal fun BirthZodiacPickerSheet(
                             }
                         }
                         Icon(
-                            imageVector = Icons.Outlined.LineChevronRight,
+                            imageVector = Icons.Outlined.LineKeyboardArrowRight,
                             contentDescription = null,
                             tint = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                         )
                     }
                 }

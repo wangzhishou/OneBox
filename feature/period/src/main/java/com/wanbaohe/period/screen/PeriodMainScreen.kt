@@ -19,6 +19,8 @@
 
 package com.wanbaohe.period.screen
 
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.compose.foundation.background
@@ -78,8 +80,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsFixed
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWoman
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
@@ -89,6 +89,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSearchTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.period.R
 import com.wanbaohe.period.component.PeriodComponent
 import com.wanbaohe.period.model.PeriodColors
@@ -303,15 +304,15 @@ private fun MonthGroupHeader(
         )
         Icon(
             imageVector = if (group.isCollapsed) {
-                Icons.Outlined.LineKeyboardArrowDown
+                Icons.Outlined.LineExpandMore
             } else {
-                Icons.Outlined.LineKeyboardArrowUp
+                Icons.Outlined.LineExpandLess
             },
             contentDescription = null,
             tint = colors.onSurfaceVariant,
             modifier = Modifier
                 .padding(start = 4.dp)
-                .size(26.dp),
+                .size(OneBoxDesignSystem.chevronSize),
         )
     }
 }

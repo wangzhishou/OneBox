@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -91,11 +93,11 @@ import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
 import com.wanbaohe.core.ui.widget.modifier.drawHorizontalStroke
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.other.BoxAnimatedVisibility
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.t8rin.imagetoolbox.feature.media_picker.domain.model.Album
 import com.t8rin.imagetoolbox.feature.media_picker.domain.model.AllowedMedia
 import com.t8rin.imagetoolbox.feature.media_picker.presentation.screenLogic.MediaPickerComponent
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 
 @Composable
 internal fun MediaPickerHavePermissions(
@@ -298,9 +300,9 @@ internal fun MediaPickerHavePermissions(
                 ) {
                     val rotation by animateFloatAsState(if (showAlbumThumbnail) 180f else 0f)
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
-                        modifier = Modifier.rotate(rotation)
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(rotation)
                     )
                 }
             }

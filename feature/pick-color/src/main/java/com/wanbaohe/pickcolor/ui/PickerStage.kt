@@ -66,6 +66,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.pickcolor.PickColorFromImageComponent
 import net.engawapg.lib.zoomable.rememberZoomState
 import net.engawapg.lib.zoomable.toggleScale
@@ -197,7 +198,8 @@ internal fun PickerReadout(
                 GlassIconButton(onClick = onToggle, showBackground = false) {
                     Icon(
                         if (expanded) Icons.Outlined.LineExpandMore else Icons.Outlined.LineExpandLess,
-                        stringResource(if (expanded) CoreR.string.robot_quick_hide else CoreR.string.expand)
+                        stringResource(if (expanded) CoreR.string.robot_quick_hide else CoreR.string.expand),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     )
                 }
             }

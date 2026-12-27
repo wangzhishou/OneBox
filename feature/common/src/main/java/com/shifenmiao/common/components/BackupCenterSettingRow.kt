@@ -31,8 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.R
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
 
@@ -78,8 +79,8 @@ fun BackupCenterSettingRow(
         },
         trailingContent = {
             Icon(
-                modifier = Modifier.size(14.dp),
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.56f),
             )

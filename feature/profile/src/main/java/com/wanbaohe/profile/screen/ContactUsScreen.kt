@@ -49,6 +49,7 @@ import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.webview.WebViewParams
 import com.shifenmiao.model.wechat.Wechat
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -60,7 +61,6 @@ import dagger.hilt.android.EntryPointAccessors
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 
 @Composable
 fun ContactUsScreen(
@@ -181,7 +181,7 @@ fun ContactUsScreen(
                         AboutGlassListItem(
                             headlineText = stringResource(R.string.profile_item_wechat_service),
                             trailingText = "",
-                            trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                            trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                             onClick = {
                                 Wechat.launchCustomerService()
                             },

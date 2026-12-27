@@ -87,6 +87,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMeshGradients
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
@@ -110,13 +111,13 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.sheets.PickImageFromUrisSheet
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.gradientmaker.R
 import com.wanbaohe.gradientmaker.domain.GradientType
 import com.wanbaohe.gradientmaker.presentation.components.DEVICE_FRAME_OFF
@@ -547,10 +548,10 @@ fun GradientMakerContent(
                                             glassBorderWidth = 0.dp,
                                         ) {
                                             Icon(
-                                                imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                                                imageVector = CoreIcons.Outlined.LineExpandMore,
                                                 contentDescription = stringResource(CoreRes.string.hide),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(20.dp),
+                                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                             )
                                         }
                                     }

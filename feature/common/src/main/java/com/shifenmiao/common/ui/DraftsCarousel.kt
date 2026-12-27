@@ -60,6 +60,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrafts
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @Composable
 fun DraftsCarousel(
@@ -109,7 +110,7 @@ fun DraftsCarousel(
                 Icon(
                     if (expanded) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                     contentDescription = if (expanded) collapseContentDescription else expandContentDescription,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

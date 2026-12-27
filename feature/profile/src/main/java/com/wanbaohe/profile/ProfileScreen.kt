@@ -774,7 +774,7 @@ private fun ProfileStatSummary(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

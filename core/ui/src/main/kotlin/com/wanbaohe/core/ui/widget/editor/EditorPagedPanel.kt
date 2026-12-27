@@ -74,8 +74,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.launch
 
 /**
@@ -187,10 +188,10 @@ fun EditorPagedPanel(
                         )
                         if (selected && onCollapse != null) {
                             Icon(
-                                imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                                imageVector = CoreIcons.Outlined.LineExpandMore,
                                 contentDescription = null,
                                 tint = contentColor,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             )
                         }
                     }

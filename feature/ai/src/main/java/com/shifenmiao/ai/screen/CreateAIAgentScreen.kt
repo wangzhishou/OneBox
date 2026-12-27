@@ -122,6 +122,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCodeEditor
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /** 内容卡片最小高度 */
 private val ContentCardMinHeight = 280.dp
@@ -1017,7 +1018,7 @@ private fun AgentPreviewSection(
                         if (isAdvancedExpanded) R.string.create_ai_agent_collapse
                         else R.string.create_ai_agent_expand
                     ),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

@@ -68,6 +68,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDashboard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDateRange
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.app.daily.model.DailyCalendarInfo
 import com.wanbaohe.app.daily.model.DailyTimeScope
 import com.wanbaohe.app.daily.model.DailyViewMode
@@ -79,6 +80,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -158,7 +160,7 @@ internal fun DailyDateHeader(
                     Icon(
                         imageVector = Icons.Outlined.LineExpandMore,
                         contentDescription = stringResource(CoreR.string.daily_calendar_picker_title),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -428,9 +430,9 @@ private fun LunarAlmanacStrip(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = Icons.Outlined.LineChevronRight,
+            imageVector = Icons.Outlined.LineKeyboardArrowRight,
             contentDescription = null,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

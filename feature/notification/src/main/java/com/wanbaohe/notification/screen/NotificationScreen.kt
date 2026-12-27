@@ -19,6 +19,7 @@
 
 package com.wanbaohe.notification.screen
 
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -78,7 +79,6 @@ import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.network.model.comment.MyComment
 import com.shifenmiao.network.model.notification.UserNotification
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNotifications
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
@@ -440,9 +440,9 @@ private fun MessageCard(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Icon(
-                    imageVector = Icons.Outlined.LineChevronRight,
+                    imageVector = Icons.Outlined.LineKeyboardArrowRight,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

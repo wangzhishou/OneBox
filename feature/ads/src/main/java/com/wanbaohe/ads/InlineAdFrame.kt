@@ -65,11 +65,12 @@ import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBusiness
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /** 外框水平总内边距（左右各 10dp），供各渠道控制器按内框可用宽度计算确定尺寸。 */
 internal const val INLINE_AD_FRAME_HORIZONTAL_INSET_DP = 20f
@@ -411,9 +412,9 @@ private fun InlineAdBusinessFallbackCard(
                                 maxLines = 1,
                             )
                             Icon(
-                                imageVector = Icons.Outlined.LineChevronRight,
+                                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                                 contentDescription = null,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }

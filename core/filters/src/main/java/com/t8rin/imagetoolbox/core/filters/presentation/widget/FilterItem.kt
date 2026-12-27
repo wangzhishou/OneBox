@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.wanbaohe.core.ui.theme.outlineVariant
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
@@ -78,10 +79,10 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.value.ValueDialog
 import com.wanbaohe.core.ui.widget.value.ValueText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExtension
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRemove
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
@@ -289,9 +290,9 @@ fun <T : Any> FilterItem(
                             }
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                                 contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
-                                modifier = Modifier.rotate(
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(
                                     animateFloatAsState(
                                         if (isControlsExpanded) 180f
                                         else 0f

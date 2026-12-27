@@ -66,9 +66,9 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAlarm
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.base.ui.icon.IconPickerSheet
 import com.wanbaohe.base.ui.picker.ChineseTimePickerDialog
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -269,10 +269,10 @@ fun HabitEditScreen(component: HabitEditComponent) {
                                 }
                             } else {
                                 Icon(
-                                    imageVector = Icons.Outlined.LineChevronRight,
+                                    imageVector = Icons.Outlined.LineKeyboardArrowRight,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                 )
                             }
                         },
@@ -403,7 +403,7 @@ private fun HabitIconLeadingPicker(
             imageVector = Icons.Outlined.LineExpandMore,
             contentDescription = null,
             tint = colorPair.content.copy(alpha = 0.72f),
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
         )
     }
 }

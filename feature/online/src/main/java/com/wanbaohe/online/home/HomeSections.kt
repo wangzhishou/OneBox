@@ -80,6 +80,7 @@ import com.wanbaohe.ads.rememberInlineAdsGate
 import com.wanbaohe.ads.selectBottomAdSlotIndices
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
@@ -666,7 +667,7 @@ internal fun HomeSectionHeader(
             Icon(
                 Icons.Outlined.LineExpandMore,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = rotation.value },
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize).graphicsLayer { rotationZ = rotation.value },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

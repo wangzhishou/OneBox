@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -109,7 +110,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapVert
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFunctions
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWoman
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSyncAlt
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -594,9 +594,9 @@ private fun RelativeTab(
                                 )
                                 state.steps.forEach { step ->
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                         tint = MaterialTheme.colorScheme.outline,
                                     )
                                     Text(
@@ -976,7 +976,7 @@ private fun ConverterKeypad(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                     contentDescription = null,
-                    modifier = Modifier.size(30.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -1147,7 +1147,8 @@ private fun UnitSelectorChip(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowDropDown,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     }

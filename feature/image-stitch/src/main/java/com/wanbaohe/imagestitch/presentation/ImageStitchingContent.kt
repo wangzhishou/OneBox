@@ -93,11 +93,11 @@ import com.t8rin.imagetoolbox.core.resources.R as StageRes
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.ImageEdit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineColorTools
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLineWeight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
@@ -454,8 +454,9 @@ fun ImageStitchingContent(
                                             .padding(10.dp),
                                     ) {
                                         Icon(
-                                            imageVector = CoreIcons.Outlined.LineKeyboardArrowUp,
+                                            imageVector = CoreIcons.Outlined.LineExpandLess,
                                             contentDescription = stringResource(StageRes.string.stitch_stage_show_controls),
+                                            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                         )
                                     }
                                 }
@@ -761,7 +762,7 @@ private fun StitchPortraitDock(
                     selected = activeTab == PANEL_LAYOUT,
                     onClick = { onTabChange(if (activeTab == PANEL_LAYOUT) null else PANEL_LAYOUT) },
                     trailingIcon = if (activeTab == PANEL_LAYOUT) {
-                        { Icon(CoreIcons.Outlined.LineKeyboardArrowDown, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                        { Icon(CoreIcons.Outlined.LineExpandMore, contentDescription = null, modifier = Modifier.size(OneBoxDesignSystem.chevronSize)) }
                     } else null,
                     label = { Text(stringResource(StitchR.string.stitch_tab_layout), maxLines = 1) },
                     style = GlassStyle.Thin,
@@ -770,7 +771,7 @@ private fun StitchPortraitDock(
                     selected = activeTab == PANEL_STYLE,
                     onClick = { onTabChange(if (activeTab == PANEL_STYLE) null else PANEL_STYLE) },
                     trailingIcon = if (activeTab == PANEL_STYLE) {
-                        { Icon(CoreIcons.Outlined.LineKeyboardArrowDown, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                        { Icon(CoreIcons.Outlined.LineExpandMore, contentDescription = null, modifier = Modifier.size(OneBoxDesignSystem.chevronSize)) }
                     } else null,
                     label = { Text(stringResource(StitchR.string.stitch_tab_style), maxLines = 1) },
                     style = GlassStyle.Thin,
@@ -779,7 +780,7 @@ private fun StitchPortraitDock(
                     selected = activeTab == PANEL_IMAGES,
                     onClick = { onTabChange(if (activeTab == PANEL_IMAGES) null else PANEL_IMAGES) },
                     trailingIcon = if (activeTab == PANEL_IMAGES) {
-                        { Icon(CoreIcons.Outlined.LineKeyboardArrowDown, contentDescription = null, modifier = Modifier.size(14.dp)) }
+                        { Icon(CoreIcons.Outlined.LineExpandMore, contentDescription = null, modifier = Modifier.size(OneBoxDesignSystem.chevronSize)) }
                     } else null,
                     label = {
                         Text(

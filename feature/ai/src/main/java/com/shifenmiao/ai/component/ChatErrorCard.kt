@@ -276,7 +276,7 @@ fun ChatErrorCard(
                         Icons.Outlined.LineArrowDropDown
                     },
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }

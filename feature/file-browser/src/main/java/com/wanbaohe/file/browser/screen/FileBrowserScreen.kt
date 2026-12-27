@@ -131,6 +131,7 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.file.browser.R
 import com.wanbaohe.file.browser.model.FileBrowserState
 import com.wanbaohe.file.browser.model.FileBrowserViewMode
@@ -672,7 +673,8 @@ fun FileBrowserScreen(
                                 } else {
                                     com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore
                                 },
-                                contentDescription = null
+                                contentDescription = null,
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(

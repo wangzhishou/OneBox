@@ -83,6 +83,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -509,7 +510,7 @@ private fun SaveLocationRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(Icons.Outlined.LineKeyboardArrowRight, contentDescription = null)
+            Icon(Icons.Outlined.LineKeyboardArrowRight, contentDescription = null, modifier = Modifier.size(OneBoxDesignSystem.chevronSize))
         }
     }
 }
@@ -534,7 +535,7 @@ private fun AdvancedHeader(
         Icon(
             imageVector = Icons.Outlined.LineExpandMore,
             contentDescription = null,
-            modifier = Modifier.rotate(if (expanded) 180f else 0f),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(if (expanded) 180f else 0f),
         )
     }
 }

@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.controls.selection.AlphaSelector
 import com.wanbaohe.core.ui.widget.controls.selection.BlendingModeSelector
 import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
@@ -66,8 +68,8 @@ import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.imagestacking.domain.StackImage
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRemove
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoSizeLarge
 
@@ -155,9 +157,9 @@ fun StackImageItem(
                     }
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
-                        modifier = Modifier.rotate(
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(
                             animateFloatAsState(
                                 if (isControlsExpanded) 180f
                                 else 0f

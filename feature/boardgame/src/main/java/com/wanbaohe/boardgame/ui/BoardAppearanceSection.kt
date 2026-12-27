@@ -55,8 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.wanbaohe.boardgame.R
@@ -204,10 +204,10 @@ fun BoardQuickStyleBar(
                     )
                 }
                 Icon(
-                    imageVector = if (expanded) Icons.Outlined.LineChevronRight else Icons.Outlined.LineExpandMore,
+                    imageVector = if (expanded) Icons.Outlined.LineKeyboardArrowRight else Icons.Outlined.LineExpandMore,
                     contentDescription = stringResource(R.string.boardgame_quick_style),
                     tint = tint,
-                    modifier = Modifier.size(13.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
         }

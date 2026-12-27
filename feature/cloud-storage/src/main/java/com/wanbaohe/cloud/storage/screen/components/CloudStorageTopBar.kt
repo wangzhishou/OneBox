@@ -22,6 +22,7 @@ package com.wanbaohe.cloud.storage.screen.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +80,7 @@ fun CloudStorageTopBar(
                 Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudStorage, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             },
             trailingContent = {
-                Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore, contentDescription = null)
+                Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore, contentDescription = null, modifier = Modifier.size(OneBoxDesignSystem.chevronSize))
             },
             onClick = onConnectionClick,
         )
@@ -112,7 +113,7 @@ fun CloudStorageTopBar(
                 Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
             },
             trailingContent = {
-                Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore, contentDescription = null)
+                Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore, contentDescription = null, modifier = Modifier.size(OneBoxDesignSystem.chevronSize))
             },
             onClick = onBucketClick,
         )

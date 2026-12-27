@@ -56,11 +56,11 @@ import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
@@ -77,6 +77,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import kotlin.math.roundToInt
 
@@ -427,9 +428,9 @@ private fun SettingsItem(
             }
         }
         Icon(
-            imageVector = Icons.Outlined.LineChevronRight,
+            imageVector = Icons.Outlined.LineKeyboardArrowRight,
             contentDescription = null,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             tint = scheme.onSurfaceVariant,
         )
     }

@@ -199,7 +199,7 @@ fun CloudStorageScreen(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier,
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     )
                 }
             } else {
@@ -327,7 +327,7 @@ fun CloudStorageScreen(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                                         contentDescription = stringResource(R.string.cloud_storage_bucket_sheet_title),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                     )
                                 }
                             }

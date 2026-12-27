@@ -101,6 +101,8 @@ object OneBoxDesignSystem {
     val settingRowSpacing: Dp = 24.dp
     val compactSpacing: Dp = 8.dp
     val microSpacing: Dp = 4.dp
+    /** 折叠/展开与详情进入类箭头统一尺寸（不含顶栏返回/前进、日历翻页与音视频播放控制箭头）。 */
+    val chevronSize: Dp = 14.dp
 
     val cardPadding: Dp
         @Composable

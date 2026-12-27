@@ -61,10 +61,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInvertColors
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLightMode
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.selfielight.R
 import com.wanbaohe.selfielight.domain.SELFIE_LIGHT_PRESETS
 import com.wanbaohe.selfielight.domain.SelfieLightPreset
@@ -211,15 +212,15 @@ internal fun CollapseToggleButton(
     ) {
         Icon(
             imageVector = if (expanded) {
-                Icons.Outlined.LineKeyboardArrowDown
+                Icons.Outlined.LineExpandMore
             } else {
-                Icons.Outlined.LineKeyboardArrowUp
+                Icons.Outlined.LineExpandLess
             },
             contentDescription = stringResource(
                 if (expanded) R.string.selfie_light_collapse_panel else R.string.selfie_light_expand_panel,
             ),
             tint = iconColor,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
         )
     }
 }

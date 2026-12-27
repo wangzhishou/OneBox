@@ -51,7 +51,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineToggle
 import kotlinx.parcelize.RawValue
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 
 sealed class ProfileSetting(
@@ -61,7 +61,7 @@ sealed class ProfileSetting(
     val groupTitle: Int = R.string.empty_string,
     val icon: @RawValue ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineText,
     val drawableIcon: Int = 0,
-    val trailingIcon: @RawValue ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+    val trailingIcon: @RawValue ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
     val settingsList: List<ProfileSetting>? = null,
     val isDebug: Boolean = false,
     var expanded: Boolean = false

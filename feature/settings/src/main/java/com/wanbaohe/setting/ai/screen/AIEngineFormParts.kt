@@ -64,7 +64,7 @@ import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.ai.openai.OpenAIModelItem
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineReplay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.wanbaohe.base.ui.ClearTextFieldTrailingIcon
@@ -164,10 +164,10 @@ internal fun CollapsibleSectionHeader(
             Spacer(modifier = Modifier.weight(1f))
         }
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
             contentDescription = null,
             modifier = Modifier
-                .size(18.dp)
+                .size(OneBoxDesignSystem.chevronSize)
                 .rotate(arrowRotation),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

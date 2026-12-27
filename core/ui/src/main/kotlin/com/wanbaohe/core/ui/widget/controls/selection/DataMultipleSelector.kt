@@ -68,7 +68,7 @@ import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNewLabel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
@@ -139,10 +139,10 @@ fun <T : Any> DataMultipleSelector(
                 )
                 if (newSpanCount > 1) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
                         modifier = Modifier
-                            .size(18.dp)
+                            .size(OneBoxDesignSystem.chevronSize)
                             .rotate(rotation),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

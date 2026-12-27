@@ -50,8 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSingleEdit
 import com.wanbaohe.boardgame.model.GameCardData
@@ -282,10 +282,10 @@ fun GameCard(
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
                     )
                     Icon(
-                        Icons.Outlined.LineArrowForwardIos,
+                        Icons.Outlined.LineKeyboardArrowRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(13.dp),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     )
                 }
             }

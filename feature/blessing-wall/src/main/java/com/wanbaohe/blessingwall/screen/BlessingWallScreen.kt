@@ -115,6 +115,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFullscreenExit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
@@ -345,10 +346,10 @@ private fun BlessingSanctuaryHome(
                                 }
                             }
                             Icon(
-                                imageVector = Icons.Outlined.LineChevronRight,
+                                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                                 contentDescription = null,
                                 tint = resumePalette.content,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                             )
                         }
                     }

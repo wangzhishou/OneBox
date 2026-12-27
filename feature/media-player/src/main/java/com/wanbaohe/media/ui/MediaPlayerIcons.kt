@@ -22,7 +22,7 @@ package com.wanbaohe.media.ui
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavoriteFilled
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFitScreen
@@ -131,7 +131,7 @@ internal val MediaShuffleIcon: ImageVector
     get() = Icons.Outlined.LineShuffle
 
 internal val MediaChevronRightIcon: ImageVector
-    get() = Icons.Outlined.LineChevronRight
+    get() = Icons.Outlined.LineKeyboardArrowRight
 
 internal val MediaCalendarIcon: ImageVector
     get() = Icons.Outlined.LineCalendar

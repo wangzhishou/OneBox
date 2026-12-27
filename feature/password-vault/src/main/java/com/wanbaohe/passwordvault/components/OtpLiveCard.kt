@@ -183,6 +183,7 @@ fun OtpListCard(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                         contentDescription = stringResource(R.string.password_vault_open_detail),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     )
                 }
             }

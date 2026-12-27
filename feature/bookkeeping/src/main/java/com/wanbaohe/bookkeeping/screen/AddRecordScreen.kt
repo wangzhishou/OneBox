@@ -75,8 +75,8 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBackspace
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
@@ -513,11 +513,11 @@ private fun KeypadCollapseBar(
                 maxLines = 1,
             )
             Icon(
-                imageVector = if (expanded) Icons.Outlined.LineKeyboardArrowDown
-                else Icons.Outlined.LineKeyboardArrowUp,
+                imageVector = if (expanded) Icons.Outlined.LineExpandMore
+                else Icons.Outlined.LineExpandLess,
                 contentDescription = toggleLabel,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     }

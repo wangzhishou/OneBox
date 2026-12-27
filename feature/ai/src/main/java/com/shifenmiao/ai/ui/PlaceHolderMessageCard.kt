@@ -76,6 +76,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.markdown.OneBoxMarkdown
 import com.shifenmiao.ai.R as AiR
 import com.shifenmiao.ai.component.AIChatComponent
@@ -394,7 +395,7 @@ private fun PromptWorkCard(
                         contentDescription = stringResource(
                             if (expanded) R.string.ai_reasoning_collapse else R.string.create_ai_agent_expand
                         ),
-                        iconSize = 22.dp,
+                        iconSize = OneBoxDesignSystem.chevronSize,
                         onClick = toggleExpanded
                     )
                 }

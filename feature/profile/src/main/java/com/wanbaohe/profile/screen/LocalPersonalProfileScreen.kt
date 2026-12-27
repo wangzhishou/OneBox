@@ -46,8 +46,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
@@ -65,6 +65,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.util.Locale
 
 private data class LinkedFeatureChipSpec(
@@ -671,10 +672,10 @@ private fun LinkedFeatureChip(spec: LinkedFeatureChipSpec) {
                 overflow = TextOverflow.Ellipsis,
             )
             Icon(
-                imageVector = Icons.Outlined.LineChevronRight,
+                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 tint = colorScheme.onSecondaryContainer.copy(alpha = 0.72f),
-                modifier = Modifier.size(13.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     }

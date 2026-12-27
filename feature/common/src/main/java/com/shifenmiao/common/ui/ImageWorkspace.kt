@@ -19,6 +19,7 @@
 
 package com.shifenmiao.common.ui
 
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import android.net.Uri
@@ -99,7 +100,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
@@ -621,13 +621,13 @@ fun ImageWorkspace(
                                                 modifier = Modifier.size(32.dp),
                                             ) {
                                                 Icon(
-                                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                                                     contentDescription = if (state.isPanelExpanded) {
                                                         stringResource(R.string.common_collapse)
                                                     } else {
                                                         stringResource(R.string.common_expand)
                                                     },
-                                                    modifier = Modifier.rotate(arrowRotation),
+                                                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(arrowRotation),
                                                 )
                                             }
 

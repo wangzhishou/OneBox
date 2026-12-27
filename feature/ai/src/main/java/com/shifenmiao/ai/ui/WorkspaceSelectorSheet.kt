@@ -62,6 +62,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
@@ -137,7 +138,7 @@ fun WorkspaceIndicatorPill(
             imageVector = Icons.Outlined.LineExpandMore,
             contentDescription = stringResource(R.string.ai_workspace_select_title),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
         )
     }
 }

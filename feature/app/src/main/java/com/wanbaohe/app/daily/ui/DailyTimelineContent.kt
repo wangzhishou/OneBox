@@ -62,10 +62,10 @@ import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneAll
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHealing
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
 import com.wanbaohe.app.daily.model.DailyFilterType
@@ -433,9 +433,9 @@ private fun DailyTimelineCard(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Outlined.LineChevronRight,
+                        imageVector = Icons.Outlined.LineKeyboardArrowRight,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                         tint = contentColor.copy(alpha = 0.65f),
                     )
                 }

@@ -44,6 +44,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 
 /** 「最近常用」分组标题：不可折叠，整行点击（含右侧箭头）跳转「最近访问」页。 */
@@ -67,7 +68,7 @@ internal fun HomeRecentSectionHeader(
             Icon(
                 Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = action,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },

@@ -733,7 +733,7 @@ private fun CompactModelSelectorPill(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
             contentDescription = stringResource(R.string.ai_chat_model_select),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
         )
     }
 }

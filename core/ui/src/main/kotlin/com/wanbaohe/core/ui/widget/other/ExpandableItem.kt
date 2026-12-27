@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -57,7 +58,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.hapticsCombinedClickable
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
@@ -133,9 +134,9 @@ fun ExpandableItem(
                     onClick = { expanded = !expanded }
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
-                        modifier = Modifier.rotate(rotation),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(rotation),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

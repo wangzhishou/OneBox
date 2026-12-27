@@ -69,6 +69,7 @@ import com.shifenmiao.interfaces.ads.AdsConsentEntryPoint
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.webview.WebViewParams
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -83,7 +84,6 @@ import com.wanbaohe.profile.ui.AboutGlassCard
 import com.wanbaohe.profile.ui.AboutGlassListItem
 import com.wanbaohe.profile.ui.AboutSectionTitle
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 
 private fun localizedLegalUrl(url: String): String {
     if (!FlavorType.fromName().isOverseas) return url
@@ -240,7 +240,7 @@ fun AboutUsContainer(
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.profile_item_about_model),
                         trailingText = "",
-                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                         onClick = { onNavigate(Screen.AboutAIModel) },
                     )
                 }
@@ -259,7 +259,7 @@ fun AboutUsContainer(
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.user_agreement),
                         trailingText = "",
-                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                         onClick = {
                             onNavigate(
                                 Screen.WebView(
@@ -274,7 +274,7 @@ fun AboutUsContainer(
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.privacy_title),
                         trailingText = "",
-                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                         onClick = {
                             onNavigate(
                                 Screen.WebView(
@@ -291,7 +291,7 @@ fun AboutUsContainer(
                         AboutGlassListItem(
                             headlineText = stringResource(R.string.ads_privacy_options),
                             trailingText = "",
-                            trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                            trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                             onClick = {
                                 coroutineScope.launch {
                                     adsConsent.showPrivacyOptions(context)
@@ -335,7 +335,7 @@ fun AboutUsContainer(
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.contact_us),
                         trailingText = "",
-                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                         onClick = {
                             onNavigate(Screen.AboutUs(showContactUs = true))
                         },
@@ -343,7 +343,7 @@ fun AboutUsContainer(
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.third_party),
                         trailingText = "",
-                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
+                        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                         onClick = { onNavigate(Screen.LibrariesInfo) },
                     )
                 }

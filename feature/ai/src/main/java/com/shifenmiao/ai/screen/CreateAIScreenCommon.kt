@@ -45,14 +45,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEnergyLeaf
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @Composable
 internal fun AIModelSelectorChip(
@@ -88,10 +89,10 @@ internal fun AIModelSelectorChip(
             modifier = Modifier.weight(1f, fill = false),
         )
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
             contentDescription = stringResource(R.string.create_ai_common_model_selector),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize)
         )
     }
 }

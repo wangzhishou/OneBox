@@ -37,12 +37,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCoffee
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * 广告画框底部独立的「任意打赏，永久免广告」行动条。
@@ -87,9 +88,9 @@ internal fun InlineAdVipPromoFooter(modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                imageVector = Icons.Outlined.LineChevronRight,
+                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }

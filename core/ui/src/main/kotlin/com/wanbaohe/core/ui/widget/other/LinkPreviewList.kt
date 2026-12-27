@@ -47,15 +47,16 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.LinkPreview
 import com.wanbaohe.core.ui.utils.helper.LinkUtils
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import kotlinx.coroutines.delay
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
 
 @Composable
@@ -127,9 +128,9 @@ fun LinkPreviewList(
                                 onClick = { expanded = !expanded }
                             ) {
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                                     contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
-                                    modifier = Modifier.rotate(rotation)
+                                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(rotation)
                                 )
                             }
                         }

@@ -76,10 +76,10 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBugReport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCasino
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCoffee
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDecisionWheel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocalDrink
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
@@ -427,10 +427,10 @@ private fun ContinueLastCard(
             }
 
             Icon(
-                imageVector = Icons.Outlined.LineChevronRight,
+                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 tint = colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize)
             )
         }
     }
@@ -492,10 +492,10 @@ private fun AiStartHeroCard(
                 )
             }
             Icon(
-                imageVector = Icons.Outlined.LineChevronRight,
+                imageVector = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 tint = colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize)
             )
         }
     }

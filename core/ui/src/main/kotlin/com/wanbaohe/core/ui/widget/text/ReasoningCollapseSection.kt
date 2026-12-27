@@ -141,7 +141,7 @@ fun ReasoningCollapseSection(
                     },
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
             if (expanded) {

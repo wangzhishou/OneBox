@@ -888,7 +888,7 @@ private fun RecentResultsToggle(
             imageVector = if (expanded) Icons.Outlined.LineExpandLess else Icons.Outlined.LineExpandMore,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
         )
     }
 }

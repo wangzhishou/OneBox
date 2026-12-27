@@ -60,9 +60,9 @@ import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.Constants.DRAWER_WIDTH
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Language
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getCurrentLocaleString
@@ -303,9 +303,9 @@ private fun DrawerNavEntryItem(
             )
         }
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

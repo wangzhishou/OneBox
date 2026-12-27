@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * 播放页/库页的小节标题（"最近观看""全部视频"）。
@@ -125,7 +126,7 @@ fun MediaInfoRow(
                 imageVector = MediaChevronRightIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
             )
         }
     }

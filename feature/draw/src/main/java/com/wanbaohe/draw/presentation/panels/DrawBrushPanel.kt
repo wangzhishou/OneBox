@@ -56,10 +56,10 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlurOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBorderColor
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBrush
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHealing
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.feature.draw.domain.DrawMode
 import com.t8rin.imagetoolbox.feature.draw.presentation.components.element.CustomPathEffectParamsSelector
@@ -71,6 +71,7 @@ import com.t8rin.imagetoolbox.feature.draw.presentation.components.element.TextP
 import com.wanbaohe.core.ui.widget.editor.LocalEditorPanelCollapse
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.draw.domain.DrawBrush
 import com.wanbaohe.draw.presentation.screenLogic.DrawComponent
 import kotlin.math.roundToInt
@@ -268,9 +269,9 @@ private fun BrushOptionChip(
             )
             if (showCollapseChevron) {
                 Icon(
-                    imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                    imageVector = Icons.Outlined.LineExpandMore,
                     contentDescription = null,
-                    modifier = Modifier.size(15.dp),
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                 )
             }
         }

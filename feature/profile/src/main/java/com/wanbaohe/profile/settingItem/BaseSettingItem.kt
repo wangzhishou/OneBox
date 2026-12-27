@@ -20,6 +20,7 @@
 package com.wanbaohe.profile.settingItem
 
 import com.shifenmiao.common.components.CompactSetting
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
@@ -45,6 +46,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getCurrentLocaleString
 import com.wanbaohe.core.ui.utils.helper.toUiPath
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
 import com.wanbaohe.profile.model.ProfileSetting
@@ -168,7 +170,13 @@ fun BaseSettingItem(
         },
         trailingContent = trailingContent ?: {
             Icon(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(
+                    if (setting.trailingIcon == com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight) {
+                        OneBoxDesignSystem.chevronSize
+                    } else {
+                        16.dp
+                    }
+                ),
                 imageVector = setting.trailingIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant

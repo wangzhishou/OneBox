@@ -71,7 +71,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
@@ -79,6 +79,7 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.modifier.scaleOnTap
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -185,9 +186,9 @@ fun <T : Any> DataSelector(
                         onClick = { expanded = !expanded }
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                             contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
-                            modifier = Modifier.rotate(rotation)
+                            modifier = Modifier.size(OneBoxDesignSystem.chevronSize).rotate(rotation)
                         )
                     }
                 }

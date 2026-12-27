@@ -538,6 +538,7 @@ fun RecentMediaCard(
                             if (expanded) R.string.media_collapse_recent else R.string.media_expand_recent
                         ),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                     )
                 }
             }

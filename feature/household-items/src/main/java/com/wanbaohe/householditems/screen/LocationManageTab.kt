@@ -51,12 +51,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.base.ui.icon.IconPickerSheet
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -343,7 +343,7 @@ private fun LocationTreeRow(
                 ) {
                     Icon(
                         imageVector = if (collapsed) {
-                            Icons.Outlined.LineChevronRight
+                            Icons.Outlined.LineKeyboardArrowRight
                         } else {
                             Icons.Outlined.LineExpandMore
                         },
@@ -351,7 +351,7 @@ private fun LocationTreeRow(
                             if (collapsed) R.string.household_location_expand
                             else R.string.household_location_collapse
                         ),
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
